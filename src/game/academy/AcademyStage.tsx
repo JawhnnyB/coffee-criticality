@@ -139,7 +139,7 @@ export function AcademyStage({
             ACADEMY · PRIYA · {index + 1}/{CURRICULUM.length} · {readCount} read · {doneCount} mastered
           </TeachMeta>
           <p className="mt-1 text-[11px] text-subtle" data-testid="academy-disclaimer">
-            A teaching course, not a license. Numbers are typical Westinghouse 4-loop values or say they are approximate; a real plant runs on its own COLR and procedures.
+            A teaching course, not a license. Numbers are typical Westinghouse 4-loop values. Anything marked ≈ approx. is close to the expected value but not exact, and says how close. A real plant runs on its own COLR and procedures.
           </p>
           <ol className="mt-2 flex flex-wrap gap-1" data-testid="academy-path" aria-label="The path">
             {CURRICULUM.map((x, i) => {
@@ -242,19 +242,39 @@ export function AcademyStage({
             <div className="mt-2">
               <TopicDiagram t={t} kind={kind} typesPanel={ex.right} />
             </div>
+            {t.approx.length > 0 && (
+              <div className="mt-2 border-t border-[#3a2e24] pt-2" data-testid="academy-approx">
+                <p className="font-mono text-[10px] tracking-widest text-[#e8c450]">≈ APPROXIMATIONS IN THIS PICTURE</p>
+                {t.approx.map((a) => (
+                  <p key={a.slice(0, 24)} className="mt-1 text-[12px] leading-snug text-[#b5a48c]">
+                    {a}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
           <div className="mt-3 border border-border p-3" data-testid="academy-numbers">
             <h3 className="font-mono text-[11px] tracking-widest text-subtle">KEY NUMBERS</h3>
             <table className="mt-1 w-full text-[12px]">
               <tbody>
                 {t.numbers.map((n) => (
-                  <tr key={n.label} className="border-b border-border align-top">
+                  <tr key={n.label} className="border-b border-border align-top" data-approx={n.approx ? "yes" : undefined}>
                     <td className="py-1 pr-2 text-muted">{n.label}</td>
-                    <td className="py-1 pr-2 text-fg">{n.value}</td>
+                    <td className="py-1 pr-2 text-fg">
+                      {n.value}
+                      {n.approx && <span className="mt-0.5 block text-[11px] text-muted">{n.approx}</span>}
+                    </td>
                     <td className="py-1 text-right">
-                      <a href={REFS[n.ref].url} target="_blank" rel="noreferrer" className="font-mono text-[10px] text-subtle underline" title={REFS[n.ref].title}>
-                        {n.ref}
-                      </a>
+                      {n.approx && (
+                        <span className="block font-mono text-[10px] text-[#c9a227]" title="Close to the expected value, not exact">
+                          ≈ approx.
+                        </span>
+                      )}
+                      {n.ref && (
+                        <a href={REFS[n.ref].url} target="_blank" rel="noreferrer" className="font-mono text-[10px] text-subtle underline" title={REFS[n.ref].title}>
+                          {n.ref}
+                        </a>
+                      )}
                     </td>
                   </tr>
                 ))}

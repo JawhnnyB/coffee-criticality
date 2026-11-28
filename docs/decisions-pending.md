@@ -246,7 +246,7 @@ The owner asked for everything in the education review to be fixed, academically
   - xenon half-lives;
   - β wording;
   - a mirrored pin's P_NL = 1.
-- **Numbers that remain approximate** (labelled as such in the game):
+- **Approximate numbers — decided 28 Nov:** the owner said approximations are fine if they are near the expected value, as long as the trainer makes it clear. Each one is now marked "≈ approx." with how near it is, in the Academy and on the ΔT bench. They are:
   - fresh-lattice k∞ ≈ 1.3;
   - M² ≈ 60 cm²;
   - the xenon peak's size after a trip;

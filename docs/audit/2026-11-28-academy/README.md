@@ -63,6 +63,24 @@ Startup / 1/M, boron and samarium are also new.
 | — | Tiers that ignored difficulty | Level 1 has no equations; level 3 has the engineers' equations |
 | — | Learning not tied to the story | Daily reading on the mission board; Friday = peaking; each topic says where it shows up |
 
+## Approximations, marked (owner: "an approximate is fine if it's near the expected value; make it clear")
+
+- **Under each diagram:** an "≈ Approximations in this picture" box says what the picture simplifies and how close it stays (`approx` in `curriculum.ts`). For example:
+  - the xenon curve's flux and its 2.2× peak against the published 1.5–2.5×;
+  - the 1,000 pcm bank;
+  - Way–Wigner against ANS-5.1.
+- **In the key numbers:** approximate rows carry "≈ approx." and a one-line reason. They are:
+  - fresh-lattice k∞ ≈ 1.3;
+  - leakage "a few percent";
+  - M² ≈ 60 cm²;
+  - the xenon peak's size;
+  - BWR ≈ 7 MPa.
+- **On the ΔT bench:** a "≈ approx." line names its one-group kinetics at 3× speed. It gives its power defect and coolant coefficient beside the real PWR ranges they sit in (1,200 pcm against 1,000–1,500 early in a cycle; −25 pcm/°C = −14 pcm/°F against 0 to −45).
+- **Tests:** `scripts/academy-curriculum.test.mjs` checks that:
+  - every number is either cited or marked approximate with a reason;
+  - each question has one right answer;
+  - the bench's coefficients stay inside the ranges it quotes.
+
 ## Research corrections applied
 
 The Academy follows the research sheet where it corrected the common figures:
@@ -79,17 +97,18 @@ Plant- and cycle-specific values (boron worth, MTC, rod worths, β_eff, F_ΔH) a
 
 ## Checks
 
-- **`academy.mjs`**, real input at 1280 and 390 (`academy.txt`, 35/35 pass). It:
+- **`academy.mjs`**, real input at 1280 and 390 (`academy.txt`, 43/43 pass). It:
   - reads the mission board (unfolded on the phone like a player);
   - opens the Academy from the taskbar and walks all 15 topics (`d01–d15-*.png`);
   - answers questions right and wrong;
   - drags the period and xenon sliders with the keyboard (`slider-*.png`);
+  - checks the approximation box, the ≈ marks, and the ΔT bench's approximation line, leaving the bench by its own button (`approx-numbers-*.png`, `bench-approx-*.png`);
   - opens a desk lesson;
   - opens ROD.BANK from its topic and performs a full startup with the on-screen ▲ buttons:
     - B is refused before A reaches the overlap point;
     - A–C come out in overlap;
     - it goes critical with D at 132 steps on a 0.42 DPM startup rate and holds to "Critical" (`rods-*.png`);
   - checks that nothing runs off the phone screen.
-- **Unit tests:** 451/451, including the 13 physics tests and the mission-board reading test.
+- **Unit tests:** 456/456, including the 13 physics tests, the 5 curriculum tests and the mission-board reading test.
 - **Typecheck:** best-effort typecheck of every edited file, clean.
 - **PHYS.CAB** stays playable with transparent cladding. Left alone, the void event still lets the chain die, which is the challenge.

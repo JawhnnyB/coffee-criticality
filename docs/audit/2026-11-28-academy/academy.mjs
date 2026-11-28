@@ -72,10 +72,28 @@ const restart = await p.locator("[data-testid='academy-diagram']").innerText();
 ok("9 h after the trip, the 4,500 pcm margin is in the pit", /in the pit/.test(restart));
 await p.locator("[data-testid='academy-diagram']").screenshot({ path: `slider-xenon-${tag}.png` });
 
+// approximations are marked where they appear
+const approxBox = await p.locator("[data-testid='academy-approx']").innerText();
+ok("xenon picture lists its approximations", /APPROXIMATIONS/i.test(approxBox) && /2\.2×/.test(approxBox));
+ok("approximate key numbers carry a ≈ approx. mark", (await p.locator("[data-testid='academy-numbers'] tr[data-approx='yes']").count()) >= 1);
+await p.locator("[data-testid='academy-numbers']").screenshot({ path: `approx-numbers-${tag}.png` });
+
 // a desk lesson opens
 await p.locator("[data-testid='academy-topic-delayed']").click(); await z(300);
 await p.locator("[data-testid='desk-period'] summary").click(); await z(200);
 ok("desk lesson shows the corrected prompt period", /Λ \/ \(ρ − β\)/.test(await p.locator("[data-testid='desk-period']").innerText()));
+
+// the ΔT bench says what it approximates
+await p.locator("[data-testid='academy-topic-heat']").click(); await z(300);
+await p.locator("[data-testid='bench-trainer']").click(); await z(1200);
+const benchApprox = (await p.locator("[data-testid='bench-approx']").count()) ? await p.locator("[data-testid='bench-approx']").innerText() : "";
+ok("ΔT bench marks its coefficients approximate, with real ranges", /approx/.test(benchApprox) && /pcm\/°F/.test(benchApprox), benchApprox.slice(0, 90));
+await p.screenshot({ path: `bench-approx-${tag}.png` });
+// leave with the bench's own button, then come back to the Academy the way a player would
+const leave = p.getByRole("button", { name: /^(Leave|Back)/ }).first();
+if (await leave.count()) { await leave.click(); await z(900); } else { await p.keyboard.press("Escape"); await z(900); }
+if ((await T("getMode")) !== "academy") { await p.getByRole("button", { name: "Academy", exact: true }).first().click().catch(() => {}); await z(900); }
+ok("back in the Academy after the bench", (await T("getMode")) === "academy", await T("getMode"));
 
 // bench: ROD.BANK startup with the on-screen buttons
 await p.locator("[data-testid='academy-topic-rods']").click(); await z(300);

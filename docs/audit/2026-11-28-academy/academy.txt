@@ -8,7 +8,11 @@ PASS 1280 wrong answer shows the right one with why
 PASS 1280 a right answer is saved as a flag
 PASS 1280 reactivity slider shortens the period (54.9 s → 1.2 s)
 PASS 1280 9 h after the trip, the 4,500 pcm margin is in the pit
+PASS 1280 xenon picture lists its approximations
+PASS 1280 approximate key numbers carry a ≈ approx. mark
 PASS 1280 desk lesson shows the corrected prompt period
+PASS 1280 ΔT bench marks its coefficients approximate, with real ranges (≈ approx. One delayed group (β 0.0065, λ 0.08 /s) run at 3× speed. Power defect 1,200 pcm )
+PASS 1280 back in the Academy after the bench (academy)
 PASS 1280 ROD.BANK opens from the rods topic
 PASS 1280 B cannot leave before A reaches the overlap point (0 0 0 0)
 PASS 1280 A, B, C withdrawn in overlap (228 228 228 52)
@@ -25,7 +29,11 @@ PASS 390 wrong answer shows the right one with why
 PASS 390 a right answer is saved as a flag
 PASS 390 reactivity slider shortens the period (54.9 s → 1.2 s)
 PASS 390 9 h after the trip, the 4,500 pcm margin is in the pit
+PASS 390 xenon picture lists its approximations
+PASS 390 approximate key numbers carry a ≈ approx. mark
 PASS 390 desk lesson shows the corrected prompt period
+PASS 390 ΔT bench marks its coefficients approximate, with real ranges (≈ approx. One delayed group (β 0.0065, λ 0.08 /s) run at 3× speed. Power defect 1,200 pcm )
+PASS 390 back in the Academy after the bench (academy)
 PASS 390 ROD.BANK opens from the rods topic
 PASS 390 B cannot leave before A reaches the overlap point (0 0 0 0)
 PASS 390 A, B, C withdrawn in overlap (228 228 228 52)

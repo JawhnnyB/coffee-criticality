@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DT_BAND, thermalState, type PlantDesign, type PlantType, type RunState } from "./plant";
 import { PixelSchematic } from "./PixelSchematic";
 import { PlantCutaway } from "./PlantCutaway";
-import { BENCH_HOLD, stepBench } from "./benchStep";
+import { BENCH_HOLD, COOLANT_COEFF, KINETICS, POWER_DEFECT, stepBench } from "./benchStep";
 import { commandFor, panelFor, pebblePass, siteStep, type OperatorMove } from "./siteControls";
 import { paintEvent, pickEvent, resolveEvent, type EventView, type ShiftEvent } from "./siteEvents";
 import { publishFace } from "./siteFace";
@@ -277,6 +277,10 @@ export function ReactorTrainer({
       <p className="mt-2 font-mono text-xs text-subtle">
         Q = ṁ × cp × ΔT · {band.lo}–{band.hi} °C · hold {Math.min(band.hold, hold).toFixed(1)} / {band.hold} s
       </p>
+      <p className="mt-1 text-[11px] leading-snug text-muted" data-testid="bench-approx">
+        <span className="font-mono text-[#c9a227]">≈ approx. </span>
+        {benchApprox(plant)}
+      </p>
       <div className="mt-2 border border-good/30 px-3 py-2 font-mono text-xs text-good/90" data-testid="site-panel">
         <p className="tracking-widest">{panel.title}</p>
         {panel.lines.map((line) => (
@@ -467,4 +471,18 @@ function Stat({ k, v, warn }: { k: string; v: string; warn?: boolean }) {
 /** One pixel drawing for every plant type: the same grid, labels, footer and colour bar. */
 function Schematic({ plant, tHot, tCold, colorSafe }: { plant: PlantType; tHot: number; tCold: number; colorSafe: boolean }) {
   return <PixelSchematic plant={plant} tHot={tHot} tCold={tCold} colorSafe={colorSafe} />;
+}
+
+/** What the bench simplifies, with the real ranges its numbers sit inside. Values come from benchStep.ts. */
+export function benchApprox(type: PlantType): string {
+  const defect = Math.round(POWER_DEFECT[type] * 1e5);
+  const perC = COOLANT_COEFF[type] * 1e5;
+  const kin = `One delayed group (β ${KINETICS.beta}, λ ${KINETICS.lambda} /s) run at ${KINETICS.timeScale}× speed.`;
+  if (type === "pwr") {
+    return `${kin} Power defect ${defect.toLocaleString("en-US")} pcm (a PWR runs about 1,000–1,500 early in a cycle, 2,000–3,000 late). Coolant coefficient ${perC.toFixed(0)} pcm/°C, which is ${(perC / 1.8).toFixed(0)} pcm/°F (a typical MTC runs from about 0 early in a cycle to −45 pcm/°F late). Close to a real core, not one plant's numbers.`;
+  }
+  if (type === "bwr") {
+    return `${kin} Power defect ${defect.toLocaleString("en-US")} pcm. The coolant number, ${perC.toFixed(0)} pcm/°C, stands in for voids (a BWR's void coefficient is about −60 to −140 pcm per % void). Illustrative sizes, not one plant's numbers.`;
+  }
+  return `${kin} Power defect ${defect.toLocaleString("en-US")} pcm and coolant coefficient ${perC.toFixed(perC > -1 ? 2 : 0)} pcm/°C are illustrative sizes for this type, small and negative as its feedback is, not published plant values.`;
 }

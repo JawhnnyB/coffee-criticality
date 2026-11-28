@@ -49,7 +49,10 @@ export type Topic = {
   diagram: DiagramId;
   /** One sentence telling the reader what the diagram shows and what to try. */
   diagramNote: string;
-  numbers: { label: string; value: string; ref: RefKey }[];
+  /** A row with approx is near the expected value but not exact; the reason says how near. ref may be absent then. */
+  numbers: { label: string; value: string; ref?: RefKey; approx?: string }[];
+  /** What the diagram and numbers simplify, and how close they stay to the real thing. Shown under the diagram. */
+  approx: string[];
   questions: Question[];
   floor?: { skill: string; text: string; question: Question };
   desk: string[];
@@ -75,6 +78,7 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "fission",
     diagramNote: "The bar is one fission's energy to scale. The line splits what arrives at the instant of fission from what arrives later by decay.",
+    approx: ["The split is DOE's rounded set; evaluated data differ by a few MeV (167–169 MeV for the fragments, ~200–203 MeV recoverable)."],
     numbers: [
       { label: "Energy per fission (recoverable)", value: "≈ 200 MeV", ref: "DOE1" },
       { label: "Fragments' kinetic energy", value: "167 MeV", ref: "DOE1" },
@@ -126,12 +130,13 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "lifecycle",
     diagramNote: "A thousand fast neutrons pass through each factor. Toggle boron or a hotter moderator and watch which bar moves.",
+    approx: ["The six factors are typical teaching values for a fresh, hot LWR lattice, not one plant's: p 0.75 (range 0.75–0.85), η 1.8 (1.8–2.0). The k∞ they give, ≈ 1.32, sits inside the usual 1.25–1.4."],
     numbers: [
       { label: "k_eff", value: "ε · p · f · η · P_FNL · P_TNL", ref: "DOE2" },
       { label: "ε, fast fission factor", value: "≈ 1.03", ref: "DOE2" },
       { label: "f, thermal utilisation", value: "≈ 0.95 unborated, ≈ 0.88–0.92 with BOC boron", ref: "DOE2" },
       { label: "η, low-enriched fuel", value: "≈ 1.8–2.0", ref: "DOE2" },
-      { label: "k∞, fresh hot lattice (approx.)", value: "≈ 1.3", ref: "DOE2" },
+      { label: "k∞, fresh hot lattice", value: "≈ 1.3", approx: "Usual range 1.25–1.4, set by enrichment and burnable absorber." },
     ],
     questions: [
       {
@@ -164,10 +169,12 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "leakage",
     diagramNote: "The curve is P_NL against core radius for a bare cylinder. Drag the radius down and watch the leak grow.",
+    approx: ["Bare cylinder, M² ≈ 60 cm² (an LWR lattice is roughly 50–65 cm²). A real core has a reflector and a shaped power, so its true leakage is a few percent, close to but not exactly this curve."],
     numbers: [
       { label: "P_NL (bare core)", value: "≈ 1 / (1 + M²B²)", ref: "DOE2" },
       { label: "Cylinder buckling", value: "B² = (2.405/R)² + (π/H)²", ref: "DOE2" },
-      { label: "Large PWR leakage", value: "a few percent", ref: "DOE2" },
+      { label: "Large PWR leakage", value: "a few percent", approx: "Bare-core diffusion gives ~2%; reflector and power shape move it a little either way." },
+      { label: "Migration area M²", value: "≈ 60 cm²", approx: "An LWR lattice runs roughly 50–65 cm²." },
     ],
     questions: [
       {
@@ -200,6 +207,7 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "startup",
     diagramNote: "Each dot is a pause in a real-shaped startup: the banks pull A→D with overlap, the counts are subcritical multiplication, and the dashed line is the operator's extrapolation.",
+    approx: ["Bank worths of 950–1,250 pcm and −3,880 pcm with all banks in are typical sizes, picked so the core goes critical with bank D near 120 steps, the way a real estimated critical position often does. The counts here settle at once; a real core takes a minute or two per pull."],
     numbers: [
       { label: "Reactivity", value: "ρ = (k − 1)/k; 1 pcm = 10⁻⁵", ref: "DOE2" },
       { label: "Subcritical multiplication", value: "M = 1/(1 − k)", ref: "DOE2" },
@@ -252,6 +260,7 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "period",
     diagramNote: "The curve solves the full six-group inhour equation. Slide the reactivity up through $1, and switch to end of cycle to see the dollar get cheaper.",
+    approx: ["The six groups are Keepin's U-235 data exactly. End of cycle uses β = 0.0050 for the 0.004–0.0055 range, and Λ = 20 µs for the 16–32 µs a PWR runs."],
     numbers: [
       { label: "β, U-235 thermal", value: "0.0065", ref: "KEEPIN" },
       { label: "β, Pu-239", value: "0.0020–0.0021", ref: "DOE2" },
@@ -315,6 +324,7 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "rods",
     diagramNote: "The rod comes down from the top. Its two curves are drawn from the same cosine-flux model: the S is the bell added up.",
+    approx: ["A pure cosine flux gives a symmetric bell. A real bank's curve leans with the power shape and the other banks, and a 1,000 pcm bank is a round, typical size."],
     numbers: [
       { label: "Full travel", value: "228 steps (142.5 in), 5/8 in per step", ref: "WTSM81" },
       { label: "Withdrawal order", value: "A → B → C → D, ~100-step overlap; insert D → A", ref: "WTSM81" },
@@ -362,6 +372,7 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "boron",
     diagramNote: "These are measured letdown points from a real Westinghouse core (MIT's BEAVRS benchmark): a first core, which carries a lot of burnable absorber and so less boron, and the reload after it. The calculator turns a reactivity need into a dilution.",
+    approx: ["−8 pcm/ppm is a typical full-power value (−7 to −10). The real worth changes with temperature, boron level and burnup. The letdown points are measured, not approximate."],
     numbers: [
       { label: "Boron worth (typical, HFP)", value: "≈ −7 to −10 pcm/ppm", ref: "SALEM" },
       { label: "Critical boron, BOC HFP eq. Xe (typical)", value: "≈ 1,000–1,300 ppm", ref: "CATAWBA" },
@@ -399,6 +410,7 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "doppler",
     diagramNote: "One U-238 capture resonance (6.67 eV) computed at two temperatures. Heat the fuel and the line widens. The readout is the self-shielded capture, which is what rises.",
+    approx: ["One resonance with a round peak height and a typical 60 b dilution. The trend (wider, lower, more capture as the fuel heats) is the physics; the percentages are illustrative, of the right size but not a coefficient for any core."],
     numbers: [
       { label: "Doppler coefficient (typical)", value: "≈ −1 to −3 pcm/°F", ref: "CATAWBA" },
       { label: "MTC, BOC HFP (typical)", value: "≈ 0 to −10 pcm/°F", ref: "CATAWBA" },
@@ -437,12 +449,14 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "xenon",
     diagramNote: "The curves integrate the iodine–xenon and promethium–samarium equations through a trip from full-power equilibrium. Set your spare reactivity to see when the pit opens and closes.",
+    approx: ["Flux-weighted 4 × 10¹³ n/cm²·s, with worths scaled to a typical 2,700 pcm of xenon and 650 pcm of samarium. The peak lands at 8.8 h and about 2.2× equilibrium; published teaching figures run 8–11 h and roughly 1.5–2.5×, depending on the flux."],
     numbers: [
       { label: "I-135 half-life", value: "6.57 h", ref: "DOE2" },
       { label: "Xe-135 half-life", value: "9.14 h (DOE prints 9.10)", ref: "XE135" },
       { label: "Xe-135 absorption", value: "≈ 2.6 × 10⁶ b", ref: "DOE2" },
       { label: "Equilibrium xenon worth (typical PWR)", value: "≈ 2,500–3,000 pcm", ref: "SALEM" },
       { label: "Peak after a trip", value: "≈ 8–11 h later (DOE example: 10–11 h)", ref: "DOE2" },
+      { label: "Peak size after a trip", value: "≈ 1.5–2.5× equilibrium", approx: "Grows with the flux before the trip; this diagram gives about 2.2×." },
       { label: "Axial xenon oscillation, large PWR", value: "≈ 30 h period", ref: "HRTD14" },
       { label: "Pm-149 half-life; Sm-149", value: "53.1 h; stable", ref: "DOE2" },
       { label: "Equilibrium samarium worth", value: "≈ 650 pcm", ref: "WTSM21" },
@@ -496,6 +510,7 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "heat",
     diagramNote: "The temperatures come straight from Q = ṁ c_p ΔT with c_p ≈ 5.4 kJ/kg·K. Drop the flow or raise the power and watch the hot leg.",
+    approx: ["c_p is held at 5.4 kJ/kg·K (it rises toward the hot leg) and T_cold at 292 °C, so the hot leg is close to, not exactly, a plant's program."],
     numbers: [
       { label: "Core power (4-loop)", value: "3,411 MWt", ref: "CATAWBA" },
       { label: "Pressure", value: "15.5 MPa (2250 psia)", ref: "WTSM32" },
@@ -535,7 +550,11 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "types",
     diagramNote: "Each loop is drawn from the plant schematics used in Priya's designer.",
-    numbers: [{ label: "PWR pressure", value: "15.5 MPa (2250 psia)", ref: "WTSM32" }],
+    approx: ["The BWR's ≈ 7 MPa (about 1,000 psi) is a textbook rounding; individual plants differ a little."],
+    numbers: [
+      { label: "PWR pressure", value: "15.5 MPa (2250 psia)", ref: "WTSM32" },
+      { label: "BWR pressure", value: "≈ 7 MPa (about 1,000 psi)", approx: "A textbook rounding; individual plants differ a little." },
+    ],
     questions: [
       {
         id: "types-boil",
@@ -567,6 +586,7 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "decay",
     diagramNote: "The curve is the Way–Wigner fit (good from about 10 s to 100 days) for a core that ran a year. Engineers use the ANS-5.1 standard for design.",
+    approx: ["Way–Wigner is a fit. It can differ from the ANS-5.1 standard by tens of percent at some times, which is why the one-hour figure is quoted anywhere from 1% to 1.5%."],
     numbers: [
       { label: "Way–Wigner", value: "P/P₀ ≈ 0.0622 [t^−0.2 − (t + T)^−0.2]", ref: "WAYWIGNER" },
       { label: "At shutdown", value: "≈ 6–7%", ref: "DOE2" },
@@ -617,6 +637,7 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "axial",
     diagramNote: "A one-group diffusion solve along the core height with lumped feedback. Push a bank in from the top and watch the shape, F_Z and axial offset move.",
+    approx: ["One energy group, one dimension, a smeared bank and one lumped feedback term: the shapes and trends are right; a real F_Z and axial offset come from 3-D core codes and flux maps."],
     numbers: [
       { label: "F_Q(Z) limit (typical)", value: "≈ 2.32–2.5", ref: "WTSM22" },
       { label: "F_ΔH limit (typical)", value: "≈ 1.49–1.65", ref: "SALEM" },
@@ -664,6 +685,7 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "barriers",
     diagramNote: "The rings are drawn in order from fuel to public. A dashed ring is one that only some frameworks count.",
+    approx: [],
     numbers: [
       { label: "US three barriers", value: "clad, RCS pressure boundary, containment", ref: "WTSM32" },
       { label: "IAEA four", value: "adds the fuel matrix", ref: "INSAG10" },
@@ -714,6 +736,7 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "mc",
     diagramNote: "Each batch here really is 200 random neutron histories in an infinite medium, whose exact k∞ is known, so you can watch the estimate close in and the band narrow as 1/√N.",
+    approx: ["An infinite medium with a known exact answer, so you can check the error bars. Real core models need inactive batches and far more histories."],
     numbers: [
       { label: "Fick's law", value: "J = −D ∇φ", ref: "DOE2" },
       { label: "Monte Carlo error", value: "σ ∝ 1/√N (active batches)", ref: "OPENMC" },
