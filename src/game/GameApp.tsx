@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, lazy, Suspense, type MutableRefObject, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, lazy, Suspense, type MutableRefObject, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { UserButton } from "@/lib/auth/gates";
 import { authEnabled } from "@/lib/auth/client";
@@ -125,6 +125,8 @@ import { coachLine } from "./dayCoach";
 import { addScene, knownAbout, nextHint, tierOf, TIER_NAME, type Tier } from "./social";
 import { backdropAt } from "./socialPlaces";
 import { TalkBackdrop } from "./TalkBackdrop";
+import { Scrapbook } from "./Scrapbook";
+import { albumCount, backfillAlbum, personCount, readAlbum } from "./album";
 import { cabLevel, LADDERS, recordCab } from "./cabLevels";
 import { hostDayTrust } from "./hostTrust";
 import { ShiftBar } from "./ShiftBar";
@@ -3053,6 +3055,12 @@ function PauseStage({
 }) {
   const [focus, setFocus] = useState<RoomId>(s.room);
   const [help, setHelp] = useState(false);
+  const [book, setBook] = useState(false);
+  const album = useMemo(() => {
+    backfillAlbum(s.flags);
+    return readAlbum();
+  }, [s.flags, book]);
+  const pages = albumCount(album);
   const here = npcsHere(s);
   const ties = floorTies(s.residue, s.flags);
   const pv = (t: string) => plantText(t, plantOf(s.flags));
@@ -3112,6 +3120,10 @@ function PauseStage({
         <div>
           <h2 className="font-display text-2xl">Relationships</h2>
           <p className="mt-1 text-xs text-subtle">Hearts are with you. The lines under the list are between them.</p>
+          <button type="button" className="btn-primary mt-2" onClick={() => setBook(true)} data-testid="open-scrapbook">
+            Scrapbook · {pages.got}/{pages.of} pages
+          </button>
+          {book ? <Scrapbook flags={s.flags} onClose={() => setBook(false)} /> : null}
           <FloorCultureCard s={s} />
           <div className="mt-3 space-y-2">
             {(Object.keys(NPCS) as NpcId[]).map((id) => {
@@ -3130,6 +3142,7 @@ function PauseStage({
                       <div className="mt-0.5 text-[11px]" data-testid={`crew-${id}`}>
                         <span className="font-mono tracking-wide text-fg">{TIER_NAME[tierOf(s, id)]}</span>
                         <span className="text-subtle"> · {nextHint(s, id)}</span>
+                        <span className="text-subtle"> · pages {personCount(id, album).got}/{personCount(id, album).of}</span>
                         <ul className="mt-0.5 space-y-0.5 text-muted">
                           {knownAbout(s, id).slice(1).map((k) => (
                             <li key={k}>· {pv(k)}</li>

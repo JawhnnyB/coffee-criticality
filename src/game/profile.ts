@@ -4,9 +4,9 @@
  */
 export const PROFILE_KEY = "cc.profile";
 
-export type ProfileSection = "crew" | "paper" | "endless" | "daily" | "carry" | "tokens" | "campaign" | "carryColt";
+export type ProfileSection = "crew" | "paper" | "endless" | "daily" | "carry" | "tokens" | "campaign" | "carryColt" | "album";
 
-const OLD: Record<ProfileSection, string> = {
+const OLD: Partial<Record<ProfileSection, string>> = {
   crew: "cc.crew",
   paper: "cc.paper",
   endless: "cc.endless",
@@ -21,6 +21,7 @@ type Bag = Partial<Record<ProfileSection, unknown>>;
 
 function dropOld() {
   for (const key of Object.values(OLD)) {
+    if (!key) continue;
     try {
       localStorage.removeItem(key);
     } catch {
@@ -56,9 +57,10 @@ function bag(): Bag {
   }
   let moved = false;
   for (const section of Object.keys(OLD) as ProfileSection[]) {
-    if (cur[section] != null) continue;
+    const old = OLD[section];
+    if (cur[section] != null || !old) continue;
     try {
-      const raw = localStorage.getItem(OLD[section]);
+      const raw = localStorage.getItem(old);
       if (raw == null) continue;
       cur[section] = JSON.parse(raw);
       moved = true;

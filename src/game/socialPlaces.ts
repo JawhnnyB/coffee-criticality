@@ -52,6 +52,7 @@ export const BACKDROPS: Record<string, Backdrop> = Object.fromEntries(
     bd("home-tommy", "home", "That evening · Tommy's garage", "A garage workshop under one bare bulb. A child's bike upside down on the bench; keys on a hook by the door."),
     bd("home-marcus", "home", "That evening · Marcus's flat", "A very tidy flat. A heat balance on the whiteboard, slide nine framed on the wall, a chess game mid-way."),
     bd("home-priya", "home", "That evening · Priya's flat", "A flat full of books. A plant drawing pinned up with red circles; big muddy boots by the door."),
+    bd("crew-together", "home", "After shift · everyone at the café", "The café after closing, the whole crew around two tables pushed together under the string lights, the chalk wall behind them."),
   ].map((b) => [b.id, b]),
 );
 
@@ -315,4 +316,38 @@ export function knownPlaces(flags: Record<string, boolean>, npc: NpcId): string[
   if (flags[`gift:${npc}`]) out.push(MEMORIES[npc].known);
   if (flags[homeKey(npc)]) out.push(HOMES[npc].known);
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The last page: once the other nineteen are in your scrapbook (album.ts), Mabel gets everyone to the café.
+// ---------------------------------------------------------------------------------------------------------------
+
+export const FINALE_ID = "crew-together";
+
+export const FINALE: { title: string; invite: Line; lines: Line[] } = {
+  title: "Everyone at the café",
+  invite: { speaker: "Mabel", text: "Café, after shift. Everyone's coming. I've pushed two tables together, so don't argue.", mood: "warm" },
+  lines: [
+    { speaker: "Mabel", text: "Look at this. Forty years, and I never once got the whole floor in one room off shift.", mood: "warm" },
+    { speaker: "Holt", text: "I'm told there's a rule tonight about talking shop. I'm told I'm the one who breaks it.", mood: "wry" },
+    { speaker: "Elena", text: "My sister has her till ten. I've got two hours, and I'm spending them here.", mood: "warm" },
+    { speaker: "Tommy", text: "All ten fingers, everybody. I counted on the way in.", mood: "warm" },
+    { speaker: "Marcus", text: "I'd like to say a number out loud. Eight. That's how many of us there are.", mood: "wry" },
+    { speaker: "Priya", text: "Somebody take the photo before Jordan starts bowling at the sugar bowl.", mood: "wry" },
+    { speaker: "Jordan", text: "Okay, everybody in. Tommy, don't blink. Tommy. Tommy.", mood: "warm" },
+    {
+      speaker: "Mabel",
+      text: "Well? Say something. It's your wall too, now.",
+      mood: "soft",
+      choices: [
+        { id: "finale-a", label: "Thanks for having me.", reply: "Having you? Love, you're the reason half of them are talking to the other half.", trust: 2 },
+        { id: "finale-b", label: "Same time next week?", reply: "Same time next week. I'll get more chalk.", trust: 2 },
+      ],
+    },
+  ],
+};
+
+/** The invitation, then the evening at the café. */
+export function finaleLines(): Line[] {
+  return [{ ...FINALE.invite }, ...FINALE.lines.map((l, i) => ({ ...l, ...(i === 0 ? { backdrop: FINALE_ID } : {}), choices: l.choices?.map((c) => ({ ...c })) }))];
 }

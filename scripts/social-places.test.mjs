@@ -38,9 +38,9 @@ function pngSize(path) {
   return [png.readUInt32BE(16), png.readUInt32BE(20)];
 }
 
-test("19 paintings, each a 320x180 PNG on disk, one memory and one home per toy and a place for everyone", () => {
+test("20 paintings (19 moments and the café finale), each a 320x180 PNG on disk, one memory and one home per toy and a place for everyone", () => {
   const ids = Object.keys(P.BACKDROPS);
-  assert.equal(ids.length, 19);
+  assert.equal(ids.length, 20);
   for (const id of ids) {
     const bd = P.BACKDROPS[id];
     assert.equal(bd.src, `/art/scenes/${id}.png`);

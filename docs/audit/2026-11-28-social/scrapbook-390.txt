@@ -1,0 +1,18 @@
+PASS 390 Esc opens the pause page
+PASS 390 fresh: 0 of 20 pages
+PASS 390 fresh: all 20 pages locked (20)
+PASS 390 a locked page says how to earn it (LOCKED MEMORY A memory Win the toy padlock at Mabel's parlor and give it to Tommy.)
+PASS 390 Esc closes the scrapbook
+PASS 390 the gift's memory shows NEW PAGE while it plays
+PASS 390 Esc opens the pause page
+PASS 390 after play: 3 of 20 (3)
+PASS 390 Tommy's row is complete (TOMMY 3/3 · COMPLETE NEW MEMORY Memory · the kitchen table, years ago NEW CLOSE )
+PASS 390 his pages are earned, the rest still locked
+PASS 390 an earned page opens and reads back what was said (EVENING THAT EVENING · TOMMY'S GARAGE Back TOMMY My garage, tonight. I'm fixing my kid's bike and I )
+PASS 390 Esc goes back from the page to the book
+PASS 390 Esc closes the scrapbook
+PASS 390 Mabel gets everyone to the café once the rest are in
+PASS 390 Esc opens the pause page
+PASS 390 20 of 20
+PASS 390 Esc closes the scrapbook
+PASS 390 no page errors

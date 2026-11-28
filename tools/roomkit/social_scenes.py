@@ -4,6 +4,8 @@ Three sets, in the order the owner asked for them (28 Nov 2026):
     flash-<npc>   a memory a gift brings back (sepia, dithered, darker at the edges)
     place-<npc>   where each person's close (tier 3) scene happens
     home-<npc>    the evening you're invited round
+    crew-together the scrapbook's last page: everyone at the cafe
+    locked/<id>   each one as a dark 32x18 mosaic, for the scrapbook before it's earned
 
     python3 tools/roomkit/social_scenes.py                 # all of them, into public/art/scenes
     python3 tools/roomkit/social_scenes.py flash-mabel     # just one
@@ -813,6 +815,57 @@ def home_priya():
     R.light(164, 32, 50, '#c8d8f8', .12)
     return R.render()
 
+# =====================================================================================================================
+# 4. The last page: everyone at the cafe after shift, once the other nineteen are in the scrapbook
+# =====================================================================================================================
+def crew_together():
+    """The cafe after closing, two tables pushed together under the string lights, the whole crew round them."""
+    R = Room(wall=66, seed=31)
+    c = R.c
+    wall_paper(c, 66)
+    window(R, 14, 8, 52, 36, 'night', panes=2, curtains='#c8645a', horizon='hills')
+    cat = drawn(14, 7, lambda h: (h.ellipse(7, 4, 6, 3, '#e8a060'), h.ellipse(3, 2, 2, 2, '#e8a060'), h.px(2, 0, '#e8a060'), h.px(4, 0, '#e8a060'),
+                                   h.r(6, 3, 5, 1, '#c87a40'), h.r(11, 5, 3, 1, '#e8a060')))
+    c.paste(cat, 26, 40)
+    chalkboard(c, 84, 6, 158, 46, tallies=124, title='SAID OUT LOUD', seed=9)
+    jar_shelves(c, 254, 20, 58, 2, seed=8)
+    string_lights(R, 4)
+    floor_planks(c, 66, '#c88a50', seed=31)
+    rug(c, 60, 128, 200, 50, '#a03a40', '#f0e0c0', '#e0b030')
+    R.add(monstera(), 276, 58, 112)
+    R.add(floor_lamp(), 4, 64, 116); R.glow(10, 75, 14, 2, '#fff2c0')
+    seats = [('elena', 94), ('holt', 120), ('mabel', 146), ('player', 172), ('marcus', 198), ('priya', 224)]
+    for who, cx_ in seats:
+        back, _ = dchair('#8a5030', '#c8645a')
+        R.add(back, cx_ - 8, 74, 92)
+        R.person(who, 'sit', cx_, 108)
+    tb = table(156, 18, '#a86a3a', 10, cloth='#f4ecd8')
+    for x in range(2, 156, 6): tb.r(x, 0, 3, 18, '#e8a0a8', 50)
+    for k, x in enumerate((10, 36, 62, 92, 118, 142)): mug(tb, x, 6, ['#f4f0e8', '#3e6a9a', '#e0b030', '#c84040', '#f4f0e8', '#5a9a5a'][k], steam=k % 2 == 0)
+    teapot(tb, 72, 3, '#3e8a86')
+    tb.r(44, 9, 14, 6, '#3b2318'); tb.r(45, 10, 12, 4, '#f4ecd8'); tb.px(47, 11, '#e8a060'); tb.px(50, 11, '#c87a40'); tb.px(53, 11, '#e8a060')   # pastries
+    tb.ellipse(106, 11, 7, 4, '#3b2318'); tb.ellipse(106, 11, 6, 3, '#e8b060'); tb.r(103, 10, 6, 1, '#c84040')                               # a pie
+    R.add(tb, 82, 94, 124)
+    R.person('tommy', 'rightstill', 66, 120)
+    R.person('jordan', 'leftstill', 256, 120)
+    camera_ = drawn(9, 7, lambda h: (h.r(0, 1, 9, 6, '#2a2a2a'), h.r(1, 0, 3, 1, '#2a2a2a'), h.ellipse(4, 4, 2, 2, '#9aa4ac'), h.px(7, 2, '#e8e4d8')))
+    R.add(camera_, 242, 96, 121)
+    R.ambient('#8a7a98', .8)
+    R.light(160, 70, 110, '#ffd890', .62, 1.4)
+    R.light(166, 24, 80, '#fff0c8', .3, 1.4)
+    R.light(14, 86, 44, '#ffd890', .4)
+    return R.render()
+
+def locked(img):
+    """The scrapbook's locked page: the painting as a dark mosaic, its colours and nothing else."""
+    a = np.asarray(img.convert('RGB').resize((32, 18), Image.BOX)).astype(float) / 255
+    lum = a.mean(axis=-1, keepdims=True)
+    a = a * .45 + lum * .55
+    dark = np.array(hx('#2a1c14'), dtype=float) / 255
+    a = a * .5 + dark * .5
+    a = np.round(a * 12) / 12
+    return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), 'RGB')
+
 SCENES = {
     'flash-mabel': flash_mabel,
     'flash-jordan': flash_jordan,
@@ -833,12 +886,14 @@ SCENES = {
     'home-tommy': home_tommy,
     'home-marcus': home_marcus,
     'home-priya': home_priya,
+    'crew-together': crew_together,
 }
 
 def paint(names, out):
     for n in names:
         img = SCENES[n]()
         save(img, f'{out}/{n}.png', PREVIEW)
+        save(locked(img), f'{out}/locked/{n}.png')
         print('painted', n)
 
 if __name__ == '__main__':
@@ -851,8 +906,9 @@ if __name__ == '__main__':
             paint(names, td)
             bad = []
             for n in names:
-                a = Image.open(f'{OUT}/{n}.png').convert('RGB'); b = Image.open(f'{td}/{n}.png').convert('RGB')
-                if a.size != b.size or ImageChops.difference(a, b).getbbox(): bad.append(n)
+                for f in (f'{n}.png', f'locked/{n}.png'):
+                    a = Image.open(f'{OUT}/{f}').convert('RGB'); b = Image.open(f'{td}/{f}').convert('RGB')
+                    if a.size != b.size or ImageChops.difference(a, b).getbbox(): bad.append(f)
             if bad: print('differs:', ' '.join(bad)); sys.exit(1)
             print('ok', len(names))
     else:

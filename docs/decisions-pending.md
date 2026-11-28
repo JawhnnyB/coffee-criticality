@@ -292,3 +292,15 @@ The owner asked for three things, in order and for every character: (1) a memory
 
   Say if either should change.
 - **Test hook.** `setTrust` was added to `window.__controlsTest` for labelled audit setup.
+
+### The scrapbook and the last page (28 November 2026, same branch)
+
+The owner asked for a showcase of these paintings, both before and after they're earned, and wanted it to be an end goal you can actually reach.
+- **Where it is.** On the pause page, the Scrapbook button opens it. It is also counted per person in the crew list.
+- **What's on each page.** There are 20 pages, grouped by person.
+  - A locked page shows a dark mosaic of its painting and says how to earn it.
+  - An earned page shows the painting. Opening it reads back what was said over it.
+  - A page earned this session is marked NEW, and the painting shows "NEW PAGE" the first time it plays.
+- **It's kept on this machine across weeks.** It lives in the profile section `album`, not the save, so a new week doesn't wipe it. `profile.ts` gained that section, since `save.ts` is frozen. Pages already in this week's save are added when the scrapbook opens.
+- **The last page (needs the owner).** Once the other 19 are in, the next talk with Mabel brings everyone to the café after shift. Everyone gets one line, and there's a closing choice. All of it is AI-drafted: `FINALE` in `src/game/socialPlaces.ts`. The painting is `crew-together`.
+- **To decide:** should finishing the scrapbook unlock anything else, such as a title-screen change or an ending plate? Right now the café evening and the full book are the reward.

@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Backdrop } from "./socialPlaces";
 import { prefersReducedMotion } from "./reducedMotion";
+import { freshPages } from "./album";
 
 const FADE_MS = 650;
 
@@ -50,12 +51,19 @@ function Painting({ b, className, caption }: { b: Backdrop; className: string; c
         draggable={false}
       />
       {caption ? (
-        <p
-          className="absolute left-2 top-2 border-2 border-[#3b2318] bg-[#f3e6d0] px-2 py-1 font-mono text-[10px] tracking-widest text-[#3b2318] sm:left-4 sm:top-4 portrait:hidden"
-          data-testid="talk-backdrop-caption"
-        >
-          {b.caption}
-        </p>
+        <div className="absolute left-2 top-2 flex flex-col items-start gap-1 sm:left-4 sm:top-4">
+          <p
+            className="border-2 border-[#3b2318] bg-[#f3e6d0] px-2 py-1 font-mono text-[10px] tracking-widest text-[#3b2318] portrait:hidden"
+            data-testid="talk-backdrop-caption"
+          >
+            {b.caption}
+          </p>
+          {freshPages.has(b.id) ? (
+            <p className="border-2 border-[#3b2318] bg-[#e0b030] px-2 py-0.5 font-mono text-[10px] tracking-widest text-[#3b2318]" data-testid="talk-backdrop-new">
+              NEW PAGE · SCRAPBOOK
+            </p>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

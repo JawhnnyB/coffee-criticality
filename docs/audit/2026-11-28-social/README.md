@@ -64,3 +64,24 @@ Run it:
     node docs/audit/2026-11-28-social/social.mjs 390x844 mabel
 
 Every new line of dialogue is AI-drafted and waits for the owner. See `docs/decisions-pending.md`, under "The crew's places".
+
+## The scrapbook (added the same day)
+
+`scrapbook.mjs` plays the scrapbook with real input:
+- Esc, then the Scrapbook button.
+- **Fresh profile:** 0 of 20 pages. All 20 are locked, and each says how to earn it.
+- **Tommy's three earned by playing:** the memory shows NEW PAGE. The book then reads 3 of 20, Tommy is 3/3 COMPLETE, and his evening opens to read back what was said. Esc steps back from the page to the book.
+- **The finale:** the other sixteen pages are put in as labelled setup, then Mabel brings everyone to the café. The book reads 20 of 20.
+
+Results:
+- `scrapbook-1280.txt`: 18/18 PASS.
+- `scrapbook-390.txt`: 18/18 PASS.
+
+Screenshots:
+- `scrapbook-locked-*.png`
+- `scrapbook-tommy-*.png`
+- `scrapbook-page-*.png`
+- `crew-together-*.png`
+- `scrapbook-full-*.png`
+
+Unit tests: `scripts/album.test.mjs` (5 tests). The full suite is 469/469.
