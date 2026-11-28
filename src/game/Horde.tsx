@@ -1,10 +1,13 @@
 "use client";
 
+import { TUNE, type CabLevel } from "./cabLevels";
 import { cabContext, cabFont } from "./cabCanvas";
 import { useEffect, useRef, useState } from "react";
 import { Bezel } from "./Arcade";
 import { HORDE_MAPS } from "./hordeMaps";
 import { hostOwnsKey, readHeld } from "./keyGate";
+import { actHeld } from "./binds";
+import { shiftHeld } from "./hold";
 
 type GunId = "pistol" | "pump" | "db" | "ak" | "m16" | "lmg";
 type ZedKind = "chase" | "flank" | "rush" | "wander";
@@ -188,7 +191,7 @@ function spawnZed(round: number, r: () => number, map: (typeof HORDE_MAPS)[numbe
   };
 }
 
-export function HordeGame({ onDone, onAbort }: { onDone: (score: number) => void; onAbort: () => void }) {
+export function HordeGame({ onDone, onAbort, level = 1 }: { onDone: (score: number) => void; onAbort: () => void; level?: CabLevel }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [end, setEnd] = useState<{ round: number; kills: number; map: string } | null>(null);
   const endRef = useRef(false);
@@ -256,7 +259,7 @@ export function HordeGame({ onDone, onAbort }: { onDone: (score: number) => void
     let reloadT = 0;
     let cool = 0;
     let kills = 0;
-    let round = 1;
+    let round: number = TUNE.hordeStartRound[level - 1];
     let toSpawn = 6;
     let waveWait = 1.4;
     let zeds: Zed[] = [];
@@ -297,6 +300,11 @@ export function HordeGame({ onDone, onAbort }: { onDone: (score: number) => void
     };
 
     const loop = (now: number) => {
+      if (shiftHeld()) {
+        last = now;
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       if (endRef.current) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -315,10 +323,10 @@ export function HordeGame({ onDone, onAbort }: { onDone: (score: number) => void
       const g = GUNS[gun];
       let vx = 0;
       let vy = 0;
-      if (readHeld("mini", keys, "KeyA") || readHeld("mini", keys, "ArrowLeft")) vx -= 1;
-      if (readHeld("mini", keys, "KeyD") || readHeld("mini", keys, "ArrowRight")) vx += 1;
-      if (readHeld("mini", keys, "KeyW") || readHeld("mini", keys, "ArrowUp")) vy -= 1;
-      if (readHeld("mini", keys, "KeyS") || readHeld("mini", keys, "ArrowDown")) vy += 1;
+      if (actHeld((c) => readHeld("mini", keys, c), "left", "ArrowLeft")) vx -= 1;
+      if (actHeld((c) => readHeld("mini", keys, c), "right", "ArrowRight")) vx += 1;
+      if (actHeld((c) => readHeld("mini", keys, c), "up", "ArrowUp")) vy -= 1;
+      if (actHeld((c) => readHeld("mini", keys, c), "down", "ArrowDown")) vy += 1;
       const len = Math.hypot(vx, vy) || 1;
       const moved = stepPlayer(x, y, (vx / len) * 78 * g.speed * dt, (vy / len) * 78 * g.speed * dt);
       x = moved.x;

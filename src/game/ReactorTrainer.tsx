@@ -4,13 +4,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DT_BAND, thermalState, type PlantDesign, type PlantType, type RunState } from "./plant";
 import { PixelSchematic } from "./PixelSchematic";
 import { PlantCutaway } from "./PlantCutaway";
-import { BENCH_HOLD, stepBench } from "./benchStep";
+import { BENCH_HOLD, COOLANT_COEFF, KINETICS, POWER_DEFECT, stepBench } from "./benchStep";
+import { commandFor, panelFor, pebblePass, siteStep, type OperatorMove } from "./siteControls";
+import { paintEvent, pickEvent, resolveEvent, type EventView, type ShiftEvent } from "./siteEvents";
+import { publishFace } from "./siteFace";
 
 const PLANTS: { id: PlantType; title: string; note: string }[] = [
   { id: "pwr", title: "PWR", note: "Pressurized primary. Steam generators. Rods from above. Heat leaves with flow." },
   { id: "bwr", title: "BWR", note: "Boils in the vessel. Steam to the turbine. Rods from below." },
-  { id: "pebble", title: "Pebble / TRISO", note: "Helium courier. Packed pebbles. Graphite reflector. Teaching only." },
-  { id: "msr", title: "MSR / salt", note: "Fuel is the salt. Graphite channels. Freeze plug. Near-atm. Teaching only." },
+  { id: "pebble", title: "Pebble / TRISO", note: "Helium courier. Packed pebbles. Graphite reflector." },
+  { id: "msr", title: "MSR / salt", note: "Fuel is the salt. Graphite channels. Freeze plug. Near-atm." },
 ];
 
 const BAND: Record<PlantType, { lo: number; hi: number; hold: number }> = {
@@ -51,10 +54,26 @@ export function ReactorTrainer({
   const [compare, setCompare] = useState(false);
   const [msg, setMsg] = useState(
     design
-      ? "This is the plant you designed. Match flow to power. Hold the ΔT band. Teaching only."
+      ? "This is the plant you designed. Match flow to power. Hold the ΔT band."
       : "The bench runs the reactor you design. Finish the builder first.",
   );
+  const [drain, setDrain] = useState(false);
+  const [drainSeconds, setDrainSeconds] = useState(0);
+  const [passes, setPasses] = useState(0);
+  const [burnup, setBurnup] = useState(0);
+  const [call, setCall] = useState<ShiftEvent | null>(null);
+  const [view, setView] = useState<EventView | null>(null);
+  const viewRef = useRef<EventView | null>(null);
+  viewRef.current = view;
+  const drainRef = useRef(drain);
+  const drainSecRef = useRef(drainSeconds);
+  const passesRef = useRef(passes);
+  const burnupRef = useRef(burnup);
   const rodsRef = useRef(rods);
+  drainRef.current = drain;
+  drainSecRef.current = drainSeconds;
+  passesRef.current = passes;
+  burnupRef.current = burnup;
   const flowRef = useRef(flow);
   const powerRef = useRef(power);
   const holdRef = useRef(hold);
@@ -69,6 +88,22 @@ export function ReactorTrainer({
   flowRef.current = flow;
   writeRef.current = writeRun;
   minuteRef.current = onMinute;
+
+  useEffect(() => {
+    if (!plant) return;
+    const move: OperatorMove = { rodsWithdrawnPct: rods, flowPct: flow, drain, drainSeconds, passes };
+    const sim = commandFor(plant, power, move, scram);
+    const base = panelFor(plant, move, sim, burnup);
+    const panel = view ? paintEvent(base, view) : base;
+    publishFace({ flowMul: panel.arrows ? 1 : 0, tubeMark: panel.tubeMark });
+  }, [plant, rods, flow, drain, drainSeconds, passes, power, scram, burnup, view]);
+
+  useEffect(
+    () => () => {
+      if (!viewRef.current) publishFace({ flowMul: 1, tubeMark: false });
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!plant || passed || scram) return;
@@ -87,10 +122,21 @@ export function ReactorTrainer({
         lastMin = openMin;
         minuteRef.current(openMin);
       }
+      if (plant === "msr" && drainRef.current) {
+        drainSecRef.current += dt;
+        setDrainSeconds(drainSecRef.current);
+      }
+      const move: OperatorMove = {
+        rodsWithdrawnPct: rodsRef.current,
+        flowPct: flowRef.current,
+        drain: drainRef.current,
+        drainSeconds: drainSecRef.current,
+        passes: passesRef.current,
+      };
       const step = stepBench({
         power: powerRef.current,
-        rods: rodsRef.current,
-        flow: flowRef.current,
+        rods: move.rodsWithdrawnPct,
+        flow: move.flowPct,
         hold: holdRef.current,
         dt,
         plant,
@@ -102,16 +148,25 @@ export function ReactorTrainer({
       precursorsRef.current = step.precursors;
       rodPosRef.current = step.rodPos;
       setRhoPcm(step.rhoPcm);
-      powerRef.current = step.power;
-      holdRef.current = step.hold;
-      writtenRef.current = step.lastWritten;
-      setPower(step.power);
-      setHold(step.hold);
-      if (step.msg) setMsg(step.msg);
-      if (step.write) writeRef.current(step.write);
-      if (step.scram) setScram(true);
-      if (step.passed) setPassed(true);
-      if (step.scram || step.passed) {
+      const site = siteStep(plant, step, move);
+      const powerOut = site.power;
+      const scramOut = site.scram;
+      powerRef.current = powerOut;
+      setPower(powerOut);
+      holdRef.current = site.hold;
+      setHold(site.hold);
+      if (site.msg) setMsg(site.msg);
+      if (powerOut === step.power && scramOut === step.scram) {
+        writtenRef.current = step.lastWritten;
+        if (step.write) writeRef.current(step.write);
+      } else if (scramOut || writtenRef.current === null || Math.round(writtenRef.current) !== Math.round(powerOut)) {
+        // The site layer changed the power (a salt drain). Write what the panel shows, once per rounded change.
+        writtenRef.current = powerOut;
+        writeRef.current({ powerPct: powerOut, ...(scramOut ? { scram: true } : {}) });
+      }
+      if (scramOut) setScram(true);
+      if (site.passed) setPassed(true);
+      if (scramOut || site.passed) {
         stopped = true;
         return;
       }
@@ -140,6 +195,25 @@ export function ReactorTrainer({
   const { dT, tCold, tHot } = ts;
   const band = BAND[plant];
   const inBand = dT >= band.lo && dT <= band.hi && !scram;
+  const moveNow: OperatorMove = { rodsWithdrawnPct: rods, flowPct: flow, drain, drainSeconds, passes };
+  const simCmd = commandFor(plant, power, moveNow, scram);
+  const panel = view ? paintEvent(panelFor(plant, moveNow, simCmd, burnup), view) : panelFor(plant, moveNow, simCmd, burnup);
+  const answer = (right: boolean) => {
+    if (!call) return;
+    const next = resolveEvent(call, right);
+    setView(next);
+    viewRef.current = next;
+    if (next.scram) {
+      setScram(true);
+      setPower(0);
+      powerRef.current = 0;
+      writeRun({ scram: true, powerPct: 0 });
+    } else if (next.benchFlow !== undefined) {
+      setFlow(next.benchFlow);
+      flowRef.current = next.benchFlow;
+      writeRun({ flowPct: next.benchFlow });
+    }
+  };
 
   if (passed) {
     return (
@@ -180,7 +254,16 @@ export function ReactorTrainer({
         testId="control-cutaway"
         maxScale={1}
         className="mt-3 w-full border border-[#c4783a]/40 bg-[#f3e6d0]"
-        live={{ power: scram ? 0 : power / 100, flow: flow / 100, rods: rods / 100, scram, tHot, tCold }}
+        live={{
+          power: scram ? 0 : power / 100,
+          flow: panel.arrows ? flow / 100 : 0,
+          rods: rods / 100,
+          scram,
+          tHot,
+          tCold,
+          arrows: panel.arrows,
+          tubeMark: panel.tubeMark,
+        }}
       />
       <Schematic plant={plant} tHot={tHot} tCold={tCold} colorSafe={colorSafe} />
       <p className="mt-2 text-sm text-muted">{msg}</p>
@@ -194,6 +277,18 @@ export function ReactorTrainer({
       <p className="mt-2 font-mono text-xs text-subtle">
         Q = ṁ × cp × ΔT · {band.lo}–{band.hi} °C · hold {Math.min(band.hold, hold).toFixed(1)} / {band.hold} s
       </p>
+      <p className="mt-1 text-[11px] leading-snug text-muted" data-testid="bench-approx">
+        <span className="font-mono text-[#c9a227]">≈ approx. </span>
+        {benchApprox(plant)}
+      </p>
+      <div className="mt-2 border border-good/30 px-3 py-2 font-mono text-xs text-good/90" data-testid="site-panel">
+        <p className="tracking-widest">{panel.title}</p>
+        {panel.lines.map((line) => (
+          <p key={line} className="mt-1 text-good/80">
+            {line}
+          </p>
+        ))}
+      </div>
       {compare && <CompareCard yours={plant} />}
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface">
         <div className="h-full bg-accent" style={{ width: `${Math.min(100, (hold / band.hold) * 100)}%` }} />
@@ -214,6 +309,14 @@ export function ReactorTrainer({
             setRhoPcm(0);
             holdRef.current = 0;
             writtenRef.current = 40;
+            setDrain(false);
+            setDrainSeconds(0);
+            drainRef.current = false;
+            drainSecRef.current = 0;
+            setCall(null);
+            setView(null);
+            viewRef.current = null;
+            publishFace({ flowMul: 1, tubeMark: false });
             writeRun({ scram: false, powerPct: 40, rodsWithdrawnPct: 40, flowPct: 100 });
             setMsg("Reset. Slower on the rods. Match the pump.");
           }}
@@ -223,7 +326,7 @@ export function ReactorTrainer({
       ) : (
         <div className="mt-5 space-y-4">
           <label className="block text-xs text-muted">
-            {plant === "msr" ? "Salt worth / rods" : plant === "pebble" ? "Reflector rods" : "Rods withdrawn"} {rods}%
+            {plant === "bwr" ? "Rods from below" : plant === "msr" ? "Salt worth / rods" : plant === "pebble" ? "Reflector rods" : "Rods withdrawn"} {rods}%
             <input
               type="range"
               min={20}
@@ -252,7 +355,67 @@ export function ReactorTrainer({
               className="mt-1 w-full"
             />
           </label>
+          {plant === "pebble" ? (
+            <button
+              type="button"
+              className="btn-ghost"
+              data-testid="pebble-pass"
+              onClick={() => {
+                const next = pebblePass(burnupRef.current);
+                burnupRef.current = next.burnupMWd;
+                passesRef.current += 1;
+                setBurnup(next.burnupMWd);
+                setPasses(passesRef.current);
+              }}
+            >
+              Pass a pebble
+            </button>
+          ) : null}
+          {plant === "msr" && !drain ? (
+            <button
+              type="button"
+              className="btn-ghost"
+              data-testid="freeze-valve"
+              onClick={() => {
+                drainRef.current = true;
+                setDrain(true);
+              }}
+            >
+              Open the freeze valve
+            </button>
+          ) : null}
         </div>
+      )}
+      {!call ? (
+        scram ? null : (
+          <button type="button" className="btn-ghost mt-4" data-testid="plant-call" onClick={() => setCall(pickEvent(plant, Math.random()))}>
+            A call from the plant
+          </button>
+        )
+      ) : !view ? (
+        <div className="mt-4 border border-warn/50 px-3 py-2 text-xs text-fg" data-testid="plant-event">
+          <p className="font-mono tracking-widest text-warn">{call.title}</p>
+          <p className="mt-1">{call.panel}</p>
+          <p className="mt-1 text-muted">{call.hall}</p>
+          <p className="mt-2 text-muted" data-testid="event-teaching">Teaching model only. Not a step for a real plant.</p>
+          <div className="mt-2 flex flex-col gap-2">
+            <button
+              type="button"
+              className="btn-primary"
+              data-testid="event-right"
+              onClick={() => answer(true)}
+            >
+              {call.right}
+            </button>
+            <button type="button" className="btn-ghost" data-testid="event-wrong" onClick={() => answer(false)}>
+              {call.wrong}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className="mt-4 font-mono text-xs text-warn" data-testid="event-result">
+          {view.ended ? "Worse." : "Held."} {view.panel}
+        </p>
       )}
     </Term>
   );
@@ -308,4 +471,18 @@ function Stat({ k, v, warn }: { k: string; v: string; warn?: boolean }) {
 /** One pixel drawing for every plant type: the same grid, labels, footer and colour bar. */
 function Schematic({ plant, tHot, tCold, colorSafe }: { plant: PlantType; tHot: number; tCold: number; colorSafe: boolean }) {
   return <PixelSchematic plant={plant} tHot={tHot} tCold={tCold} colorSafe={colorSafe} />;
+}
+
+/** What the bench simplifies, with the real ranges its numbers sit inside. Values come from benchStep.ts. */
+export function benchApprox(type: PlantType): string {
+  const defect = Math.round(POWER_DEFECT[type] * 1e5);
+  const perC = COOLANT_COEFF[type] * 1e5;
+  const kin = `One delayed group (β ${KINETICS.beta}, λ ${KINETICS.lambda} /s) run at ${KINETICS.timeScale}× speed.`;
+  if (type === "pwr") {
+    return `${kin} Power defect ${defect.toLocaleString("en-US")} pcm (a PWR runs about 1,000–1,500 early in a cycle, 2,000–3,000 late). Coolant coefficient ${perC.toFixed(0)} pcm/°C, which is ${(perC / 1.8).toFixed(0)} pcm/°F (a typical MTC runs from about 0 early in a cycle to −45 pcm/°F late). Close to a real core, not one plant's numbers.`;
+  }
+  if (type === "bwr") {
+    return `${kin} Power defect ${defect.toLocaleString("en-US")} pcm. The coolant number, ${perC.toFixed(0)} pcm/°C, stands in for voids (a BWR's void coefficient is about −60 to −140 pcm per % void). Illustrative sizes, not one plant's numbers.`;
+  }
+  return `${kin} Power defect ${defect.toLocaleString("en-US")} pcm and coolant coefficient ${perC.toFixed(perC > -1 ? 2 : 0)} pcm/°C are illustrative sizes for this type, small and negative as its feedback is, not published plant values.`;
 }

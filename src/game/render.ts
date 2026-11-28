@@ -4,12 +4,17 @@ import { boardFace } from "./boardMark";
 import { LOOKS, PAL, drawChibi, drawEmote, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
 import { A6_ROOMS } from "./roomArt";
+import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
+import { daylightAt, skyMinutes, skyOverridden } from "./daylight";
+import { prefersReducedMotion } from "./reducedMotion";
 import { ROOM_ATLAS, type AtlasStamp } from "./roomAtlas";
 import { HALL_PIPES, drawHallReactor, drawLaggedPipe, drawLotRoof, drawMimic, type HallState } from "./hallPlant";
 import { PLANTS, cherenkov, siteKind, sitePower } from "./plantLoops";
+import { readFace } from "./siteFace";
 import { worldZoom } from "./artScale";
 import { SEASON_INFO, seasonOrDefault } from "./parlorOS";
 import { npcsHere, type GameState } from "./sim";
+import { shakeOn } from "./frameRate";
 
 const artCache = new Map<string, HTMLImageElement>();
 let camX = 0;
@@ -38,8 +43,12 @@ const WALKERS = ["player", "mabel", "holt", "elena", "tommy", "marcus", "priya",
 /** Start atlas and walk-sheet loads. Call when a door fade begins so the next room is ready. */
 export function preloadRoomArt(roomId?: string) {
   const ids = roomId && ROOM_ATLAS[roomId] ? [roomId] : Object.keys(ROOM_ATLAS);
-  for (const id of ids) warm(ROOM_ATLAS[id].src);
-  for (const who of WALKERS) warm(`/art/gen/sprites/${who}_walk4.png`);
+  for (const id of ids) {
+    warm(ROOM_ATLAS[id].src);
+    const lit = ROOM_LIGHT[id];
+    if (lit) for (const src of [lit.shade, lit.lamps, lit.window]) warm(src);
+  }
+  for (const who of [...WALKERS, "colt"]) warm(`/art/gen/sprites/${who}_walk4.png`);
 }
 
 function getBuf(w: number, h: number) {
@@ -85,8 +94,9 @@ export function drawWorld(
   if (!g) return;
   pix(g);
 
-  const shakeX = s.shake > 0 ? Math.round(Math.sin(now * 48) * 2 * s.shake) : 0;
-  const shakeY = s.shake > 0 ? Math.round(Math.cos(now * 41) * 2 * s.shake) : 0;
+  const allowShake = shakeOn() && s.shake > 0;
+  const shakeX = allowShake ? Math.round(Math.sin(now * 48) * 2 * s.shake) : 0;
+  const shakeY = allowShake ? Math.round(Math.cos(now * 41) * 2 * s.shake) : 0;
   let targetX = s.x;
   let targetY = s.y - 6;
   if (room.w > bw) targetX = Math.max(bw / 2, Math.min(room.w - bw / 2, s.x));
@@ -123,10 +133,12 @@ export function drawWorld(
       blitStamp(g, atlas, st);
     }
     if (s.room === "corridor") drawHallRunner(g, room.w, room.h);
+    // Rooms with painted light (cafeLife.ts ROOM_LIGHT) carry their own lamp pools.
     for (const p of room.props) {
-      if (p.kind !== "lamp") continue;
+      if (p.kind !== "lamp" || ROOM_LIGHT[room.id]) continue;
       lampPool(g, p.rect.x + p.rect.w / 2, p.rect.y + p.rect.h);
     }
+    if (s.room === "cafe") drawCafeBack(g, now, skyMinutes(s.minutes), prefersReducedMotion());
   }
 
   fillEdge(g, room);
@@ -150,11 +162,13 @@ export function drawWorld(
       const power = sitePower(s.run);
       const ran = s.run.history.length > 0 || s.run.powerPct > 0;
       const level = s.run.scram ? 0.08 : power;
+      const face = readFace();
       const st: HallState = {
         kind,
         glow: cherenkov(PLANTS[kind], level > 0.02) ? level : 0,
-        flow: ran ? Math.max(0, s.run.flowPct / 100) : 1,
+        flow: (ran ? Math.max(0, s.run.flowPct / 100) : 1) * face.flowMul,
         hot: level > 0.02,
+        tubeMark: face.tubeMark,
       };
       const t = now;
       const pipes = HALL_PIPES[kind];
@@ -174,11 +188,13 @@ export function drawWorld(
       const kind = siteKind(s.plant);
       const level = s.run.scram ? 0.08 : sitePower(s.run);
       const ran = s.run.history.length > 0 || s.run.powerPct > 0;
+      const face = readFace();
       const st: HallState = {
         kind,
         glow: cherenkov(PLANTS[kind], level > 0.02) ? level : 0,
-        flow: ran ? Math.max(0, s.run.flowPct / 100) : 1,
+        flow: (ran ? Math.max(0, s.run.flowPct / 100) : 1) * face.flowMul,
         hot: level > 0.02,
+        tubeMark: face.tubeMark,
       };
       // The wall panel beside the window becomes the plant mimic.
       drawables.push({ y: 30, draw: () => drawMimic(g, { x: 190, y: 6, w: 44, h: 22 }, PLANTS[kind], st, now) });
@@ -213,6 +229,81 @@ export function drawWorld(
   for (const d of drawables) d.draw();
   for (const p of room.props) {
     if (p.kind === "laptop") drawLaptop(g, p.rect.x, p.rect.y);
+  }
+  if (usingA6 && s.room === "cafe") drawCafeFront(g, now, prefersReducedMotion(), skyMinutes(s.minutes));
+  const painted = usingA6 ? ROOM_LIGHT[room.id] : undefined;
+  if (painted) {
+    // Light that falls on people too, in room pixels, by the hour (daylight.ts). First a light map, multiplied over
+    // the room: the hour's ambient everywhere but the window, plus the lamps' warm light and the light through the
+    // window added on top, so after dark the lamp pools stay warm and bright while the rest goes blue. Then a gentle
+    // glow screened over it, which is all the light there is to see by day.
+    const day = daylightAt(skyMinutes(s.minutes));
+    const shade = img(painted.shade);
+    const lamps = img(painted.lamps);
+    const glow = img(painted.window);
+    const tinted = glow ? tintedMask(glow, day.outside) : null;
+    const gl = painted.glass;
+    const lm = lightBuffer(room.w, room.h);
+    if (lm) {
+      lm.globalCompositeOperation = "source-over";
+      lm.globalAlpha = 1;
+      lm.fillStyle = day.ambient;
+      lm.fillRect(0, 0, room.w, room.h);
+      lm.fillStyle = "#ffffff";
+      lm.fillRect(gl.x, gl.y, gl.w, gl.h);
+      lm.fillStyle = day.ambient;
+      for (const r of painted.inside) lm.fillRect(r.x, r.y, r.w, r.h);
+      lm.globalCompositeOperation = "lighter";
+      if (lamps) {
+        // The lamp mask is drawn soft for the glow; as light on the room it counts three times over.
+        lm.globalAlpha = Math.min(1, day.lamps);
+        for (let k = 0; k < 3; k++) lm.drawImage(lamps, 0, 0);
+      }
+      if (tinted) {
+        lm.globalAlpha = day.outsideStrength;
+        lm.drawImage(tinted, 0, 0);
+      }
+    }
+    g.save();
+    g.globalCompositeOperation = "multiply";
+    if (shade) g.drawImage(shade, 0, 0);
+    if (lm) g.drawImage(lm.canvas, 0, 0);
+    g.globalCompositeOperation = "screen";
+    if (lamps) {
+      g.globalAlpha = 0.25 + 0.35 * day.lamps;
+      g.drawImage(lamps, 0, 0);
+    }
+    if (tinted) {
+      g.globalAlpha = day.outsideStrength * 0.8;
+      g.drawImage(tinted, 0, 0);
+    }
+    g.restore();
+    if (s.room === "cafe") drawCafeLights(g, now, skyMinutes(s.minutes), prefersReducedMotion());
+  } else if (skyOverridden()) {
+    // Rooms without painted light, at night (the walk in to a night watch): the hour's ambient over everything,
+    // then warm pools round their lamps, in stepped rings.
+    const day = daylightAt(skyMinutes(s.minutes));
+    g.save();
+    g.globalCompositeOperation = "multiply";
+    g.fillStyle = day.ambient;
+    g.fillRect(0, 0, room.w, room.h);
+    g.globalCompositeOperation = "lighter";
+    for (const p of room.props) {
+      if (!/lamp/.test(p.kind)) continue;
+      const cx = p.rect.x + p.rect.w / 2;
+      const cy = p.rect.y + p.rect.h;
+      for (const [rx, ry, a] of [[44, 16, 0.12], [30, 11, 0.16], [17, 6, 0.22]] as const) {
+        g.globalAlpha = a * day.lamps;
+        g.fillStyle = "#ffcf80";
+        g.beginPath();
+        g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.globalAlpha = 0.5 * day.lamps;
+      g.fillStyle = "#fff0c0";
+      g.fillRect(Math.round(cx) - 2, Math.round(p.rect.y) - 2, 4, 3);
+    }
+    g.restore();
   }
   if (s.room === "maintenance" && maintenanceSteamOn(s.day, s.residue.valve)) {
     const valve = room.props.find((p) => p.kind === "valve");
@@ -267,7 +358,8 @@ export function drawWorld(
     applyWorldPostFx(ctx, { x: ox, y: oy, w: dw, h: dh }, lights);
   }
 
-  if (s.period !== "midday") {
+  // Rooms with painted light do their own time of day (daylight.ts); the rest take the period tint.
+  if (s.period !== "midday" && !(usingA6 && ROOM_LIGHT[room.id])) {
     ctx.save();
     ctx.globalCompositeOperation = "multiply";
     ctx.fillStyle = s.period === "morning" ? "#fff2dc" : "#f0c8a0";
@@ -497,4 +589,38 @@ function drawPaperLog(ctx: CanvasRenderingContext2D, day: number, mark: ResidueH
 
 export function roomName(id: RoomId) {
   return ROOMS[id].name;
+}
+
+/** A white light mask recoloured, cached by colour (the colour changes in five-minute steps). */
+const tintCache = new Map<string, HTMLCanvasElement>();
+function tintedMask(mask: HTMLImageElement, color: string): HTMLCanvasElement | null {
+  const key = `${mask.src}|${color}`;
+  const hit = tintCache.get(key);
+  if (hit) return hit;
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas");
+  c.width = mask.naturalWidth;
+  c.height = mask.naturalHeight;
+  const x = c.getContext("2d");
+  if (!x) return null;
+  x.drawImage(mask, 0, 0);
+  x.globalCompositeOperation = "source-in";
+  x.fillStyle = color;
+  x.fillRect(0, 0, c.width, c.height);
+  if (tintCache.size > 24) tintCache.clear();
+  tintCache.set(key, c);
+  return c;
+}
+
+/** The light map's own small canvas, reused frame to frame. */
+let lightCtx: CanvasRenderingContext2D | null = null;
+function lightBuffer(w: number, h: number): CanvasRenderingContext2D | null {
+  if (typeof document === "undefined") return null;
+  if (!lightCtx || lightCtx.canvas.width !== w || lightCtx.canvas.height !== h) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    lightCtx = c.getContext("2d");
+  }
+  return lightCtx;
 }

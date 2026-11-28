@@ -90,7 +90,7 @@ export const TERM_LESSONS: Record<string, TermLesson> = {
     what: "The Laplacian of flux is the net streaming out of a tiny volume. Combined with D it is leakage. On a bare reactor the lowest mode is a cosine (or Bessel in a cylinder), and ∇²φ = −B² φ with B² the geometric buckling.",
     equation: "−D ∇²φ + Σ_a φ = (1/k) νΣ_f φ\nIf φ ≈ φ₀ cos(B x):  ∇²φ = −B² φ\nso  (D B² + Σ_a) φ = (1/k) νΣ_f φ",
     where: "Rod: forced to zero. Assembly: axial only. Core: radial + axial, B² = B²_r + B²_z. Size class in the designer changes B². Full-core shuffle does not change ∇²φ of the fundamental mode much; it changes local φ, which is Fq.",
-    why: "This is the term that makes a pin not a plant. If you skip it you will export a lattice that sings on the rod card and goes subcritical in the hall. Teaching model — not a license.",
+    why: "This is the term that makes a pin not a plant. If you skip it you will export a lattice that sings on the rod card and goes subcritical in the hall.",
   },
   "Σ_a": {
     id: "Σ_a",
@@ -155,7 +155,7 @@ export const TERM_LESSONS: Record<string, TermLesson> = {
       "Some fission and pay ν new neutrons (νΣ_f).",
       "k is births next / births now. The eigenvalue form puts 1/k on the source so we can solve a steady equation even when the real k is not 1.",
     ],
-    what: "Effective multiplication factor k_eff. The number you divide the fission source by to hold a steady balance. Critical at 1. The k-ladder here is k∞ × PNL at three scales. Not OpenMC. Not a license.",
+    what: "Effective multiplication factor k_eff. The number you divide the fission source by to hold a steady balance. Critical at 1. The k-ladder here is k∞ × PNL at three scales. Not OpenMC.",
     equation: "−D∇²φ + Σ_a φ = (1/k) νΣ_f φ\nk_eff = k∞ · PNL\nCritical when k_eff = 1",
     where: "Every card. Rod ≈ k∞. Assembly ≈ k∞ × PNL_asm. Core ≈ k∞ × PNL_core(size, reflector, lattice). Toggles (depletion, full-core, reflector) move this number on purpose so you can watch the story, not so you can quote it.",
     why: "A plant is not a high score. Catch is k you understand. Heroics is k you brag about. The courier still has to leave with the heat.",
@@ -181,7 +181,7 @@ export const TERM_LESSONS: Record<string, TermLesson> = {
     id: "PNL",
     title: "PNL — the neutrons that stayed",
     plain:
-      "Non-leakage probability is the honest name for ‘we did not lose them out the side.’ PNL = 1 is an infinite medium: every neutron is absorbed somewhere in the fuel-moderator mix. Every real machine has PNL < 1. We split it for teaching: a pin with mirrors is almost 1 (0.998), an assembly leaks a little out the top and bottom (0.985), a core leaks out the vessel (0.90–0.97 depending on size and reflector). k_eff = k∞ × PNL. If k∞ is 1.04 and PNL is 0.94, the plant is 0.98 — subcritical until you change fuel, size, or reflector. That is not a bug. That is the ladder doing its job.",
+      "Non-leakage probability is the honest name for ‘we did not lose them out the side.’ PNL = 1 is an infinite medium: every neutron is absorbed somewhere in the fuel-moderator mix. Every real machine has PNL < 1. We split it for teaching: a pin with mirrored edges has nowhere to leak, so its PNL is exactly 1; an assembly leaks a little out the top and bottom (0.985), a core leaks out the vessel (0.90–0.97 depending on size and reflector). k_eff = k∞ × PNL. If k∞ is 1.04 and PNL is 0.94, the plant is 0.98 — subcritical until you change fuel, size, or reflector. That is not a bug. That is the ladder doing its job.",
     steps: [
       "Born. Fast. May leak while still fast (fast non-leakage).",
       "Slows down. May leak while slowing (we lump this).",
@@ -190,7 +190,7 @@ export const TERM_LESSONS: Record<string, TermLesson> = {
       "Reflector sends some of the walkers back. PNL goes up. Full-core lattice does not change PNL much; it changes where the ones that stayed deposit heat (Fq).",
     ],
     what: "Probability a neutron is absorbed in the system rather than leaking. k_eff = k∞ · PNL. OpenMC measures this with tallies, not with a factor.",
-    equation: "k_eff = k∞ · PNL\nPNL ≈ 1 / (1 + L² B²)\nThis ladder: k_rod ≈ k∞×0.998, k_asm ≈ k∞×0.985, k_core ≈ k∞×PNL_core",
+    equation: "k_eff = k∞ · PNL\nPNL ≈ 1 / (1 + M² B²)   (M² ≈ 60 cm² in a water lattice)\nThis ladder: k_rod = k∞ (mirrors), k_asm ≈ k∞×0.985, k_core ≈ k∞×PNL_core",
     where: "The difference between the three cards. Size, reflector, full-core toggles move PNL_core. The rod is the k∞ classroom. The core is the PNL classroom.",
     why: "A catch is often a leak you did not write down. Name it PNL and you will not confuse a pin with a plant.",
   },
@@ -206,27 +206,27 @@ export const TERM_LESSONS: Record<string, TermLesson> = {
       "Enrichment, type (PWR/BWR/pebble/MSR), and burnup move k∞ on these cards.",
       "Then we multiply by PNL to get the plant. That is the ladder.",
     ],
-    what: "Infinite-medium multiplication. The eigenvalue of the lattice with leakage forbidden. Teaching proxy on the rod card. OpenMC can compute a real k∞ with reflective boundaries; the download does that when you pick rod scale.",
+    what: "Infinite-medium multiplication. The eigenvalue of the lattice with leakage forbidden. OpenMC can compute a real k∞ with reflective boundaries; the download does that when you pick rod scale.",
     equation: "k∞ = νΣ_f / Σ_a     (one-group)\nTwo-group: k∞ from the removal/fission matrix at ∇² = 0\nk_eff = k∞ · PNL",
     where: "Rod card. Enrichment and burnup sliders. Plant type applies a small spectrum factor so pebble/MSR/BWR do not lie with a PWR’s k∞. Core card then applies PNL.",
     why: "So you can change the mix with one hand and the tank with the other. Catch is knowing which hand you are using.",
   },
   Fq: {
     id: "Fq",
-    title: "F_q — the hottest pin versus the average",
+    title: "Peaking — the hottest spot versus the average",
     plain:
-      "k = 1 means the core as a WHOLE is steady. It does not mean every assembly is polite. F_q is the loudest local heat flux divided by the average. Fresh fuel in the middle shouts. Burned fuel on the rim is quieter. A shuffle map is how you keep F_q from becoming a personality: fresh on the rim would flatten the hill of power, but the rim leaks, so a low-leakage map puts burned fuel toward the rim and scatters the fresh assemblies through the interior. The courier still has to carry the peak, not the average. Q = ṁ cp ΔT for the loop; q' for the pin. If F_q is high, one pin asks the water for more than the loop’s average promised.",
+      "k = 1 means the core as a WHOLE is steady. It does not mean every assembly is polite. F_Q is the hottest local heat flux divided by the core average. Fresh fuel in the middle shouts. Burned fuel on the rim is quieter. A shuffle map is how you keep peaking from becoming a personality: fresh on the rim would flatten the hill of power, but the rim leaks, so a low-leakage map puts burned fuel toward the rim and scatters the fresh assemblies through the interior. The courier still has to carry the peak, not the average. Q = ṁ cp ΔT for the loop; q' for the pin. If F_Q is high, one pin asks the water for more than the loop’s average promised.",
     steps: [
       "Power is not flat. Cosine hill plus enrichment differences plus burnup.",
-      "q''_max / q''_avg = F_q. Design limits live on the max, not the mean.",
+      "q'_max / q'_avg = F_Q (heat flux hot channel factor). The hottest whole rod is F_ΔH. Design limits live on the max, not the mean.",
       "Friday shuffle stamps which assembly is fresh, once-burned, twice-burned.",
-      "The k-ladder does not see F_q. The shuffle mini-game does. The OpenMC export, with full-core on, can too — as a teaching lattice, not a license.",
+      "The k-ladder does not see peaking. The shuffle scores assembly peaking (hottest assembly over average), a coarser cousin of F_Q and F_ΔH. The OpenMC export, with full-core on, can resolve pins.",
       "A catch here is moving an assembly, not turning a pump. Heat still has to leave through the same water.",
     ],
-    what: "Nuclear heat-flux peaking factor. Max local heat flux over core-average heat flux. Related to, but not the same as, F_ΔH (enthalpy rise) and F_Q (power peaking). We teach one name so the map has a handle.",
-    equation: "F_q = q''_max / q''_avg\nq' (kW/m) still leaves through the clad to the courier\nShuffle map → local enrich / burnup → local q'",
-    where: "Full-core scale, Friday shuffle, OpenMC export when full-core lattice is on. Not on the rod card. A uniform core assumption hides F_q — that is why the toggle exists.",
-    why: "k = 1 can still scald a pin. Catch the map. Do not hero the eigenvalue.",
+    what: "Peaking factors: hottest over average. F_Q(Z), the heat flux hot channel factor (tech spec 3.2.1, limit about 2.3–2.5), is the hottest local spot. F_ΔH, the nuclear enthalpy rise hot channel factor (3.2.2, about 1.5–1.65), is the hottest whole rod. The shuffle's number is assembly peaking.",
+    equation: "F_Q = q'_max / q'_avg   (local, 3-D)\nF_ΔH = hottest rod power / average rod power\nShuffle: assembly peaking = hottest assembly / average",
+    where: "Full-core scale, Friday shuffle, OpenMC export when full-core lattice is on. Not on the rod card. A uniform core assumption hides peaking — that is why the toggle exists.",
+    why: "k = 1 can still overheat a pin. Catch the map. Do not hero the eigenvalue.",
   },
   pellet: {
     id: "pellet",
@@ -300,7 +300,7 @@ export const TERM_LESSONS: Record<string, TermLesson> = {
     id: "vessel",
     title: "Vessel — the tank the hill has to fit",
     plain:
-      "The reactor pressure vessel is steel thick enough to hold the courier at temperature and pressure. Low-alloy carbon steel, stainless-clad on the wet face (a few millimetres — corrosion, not strength). Coolant hits the core barrel, down the downcomer, up the fuel, out the hot-leg nozzle. That path is the loop. Fast neutrons embrittle the beltline; plants treat the tank as irreplaceable. We draw a teaching cutaway. Not a license drawing. You do not walk into it.",
+      "The reactor pressure vessel is steel thick enough to hold the courier at temperature and pressure. Low-alloy carbon steel, stainless-clad on the wet face (a few millimetres — corrosion, not strength). Coolant hits the core barrel, down the downcomer, up the fuel, out the hot-leg nozzle. That path is the loop. Fast neutrons embrittle the beltline; plants treat the tank as irreplaceable. We draw a teaching cutaway. You do not walk into it.",
     steps: [
       "Steel wall. Pressure inside.",
       "Core barrel, fuel, water, all sit in this volume.",
@@ -385,16 +385,16 @@ export const TERM_LESSONS: Record<string, TermLesson> = {
     id: "xenon",
     title: "Xe-135 — the poison that grows after you stop",
     plain:
-      "Xenon-135 has a gigantic thermal absorption cross section. It is born mostly from iodine-135 decay (~6.6 hours), not from the fission itself. In power, flux burns xenon out about as fast as iodine makes it. After a trip the flux dies. Iodine keeps decaying. Xenon climbs. Hours later you have a pit — a core that will not come back until the poison decays or you have boron and rods to pay for it. A restart through that cloud is heroics. This classroom has no clock. We name the pit so Friday is not a surprise.",
+      "Xenon-135 has a gigantic thermal absorption cross section. About 95% of it is born from iodine-135 decay (half-life 6.57 hours), not from the fission itself. In power, flux burns xenon out about as fast as iodine makes it. After a trip the flux dies. Iodine keeps decaying. Xenon climbs. About 8–11 hours later it peaks, and you have a pit: a core that will not come back until the poison decays or you have enough reactivity in hand (boron to dilute, rods to pull) to override it. A restart through that cloud is heroics. This classroom has no clock. We name the pit so Friday is not a surprise.",
     steps: [
       "Fission makes I-135 (and some Xe-135).",
-      "I-135 → Xe-135 on a ~6.6 h half-life.",
+      "I-135 → Xe-135 on a 6.57 h half-life.",
       "In flux, xenon burns out (n,γ). After a trip, burnout stops. Production from iodine does not.",
       "Peak poison hours later. k down. Restart margin is a plan, not a mood.",
-      "Then xenon decays (~9.2 h). The pit empties. You wait, or you already accounted for it.",
+      "Then xenon decays (half-life 9.14 h). The pit empties; after about three days it is nearly gone. You wait, or you already accounted for it.",
     ],
-    what: "Xe-135 is a fission-product poison. Transient after power changes. Not the same as samarium (which plateaus).",
-    equation: "I-135 --β, ~6.6 h→ Xe-135\nXe-135 + n → Xe-136  (burnout in flux)\nAfter trip: burnout dies, iodine still feeds Xe  →  pit",
+    what: "Xe-135 is a fission-product poison (about 2.6 million barns). Transient after power changes. Samarium is different: its equilibrium does not depend on power, and after a shutdown it rises and stays.",
+    equation: "I-135 --β, 6.57 h→ Xe-135 --β, 9.14 h→ Cs-135\nXe-135 + n → Xe-136  (burnout in flux)\nAfter trip: burnout stops, iodine still feeds Xe → peak ≈ 8–11 h",
     where: "Named on the fuel-as-map page and here. Burnup slider is a steady poison lump, not a xenon transient. Do not quote it as a license calculation.",
     why: "Catch is knowing the core is still changing after the rods are in. Heroics is a restart because the board looks green.",
   },
@@ -402,24 +402,24 @@ export const TERM_LESSONS: Record<string, TermLesson> = {
     id: "period",
     title: "Reactor period — the slope, not the switch",
     plain:
-      "Period is the time for power to multiply by e if you left the reactivity alone. Think of it as the weather of the core: a gentle slope you can walk, or a cliff you do not live on. When delayed neutrons still matter (ρ < β), the period is long — seconds to minutes — because you are waiting on fragments to decay. When ρ reaches β, those delayed neutrons are no longer required and the period collapses to the prompt neutron lifetime, a fraction of a millisecond in a thermal lattice. The inhour equation is that sentence with more clothes on. This classroom k has no clock. We name the period so a jumping count rate is a Stop, not a vibe.",
+      "Period is the time for power to multiply by e if you left the reactivity alone. Think of it as the weather of the core: a gentle slope you can walk, or a cliff you do not live on. When delayed neutrons still matter (ρ < β), the period is long — seconds to minutes — because you are waiting on fragments to decay. When ρ reaches β (one dollar), the chain no longer needs the delayed neutrons. The period keeps shortening smoothly, but past that point the prompt generation time sets the pace (about 20 µs in a PWR): T ≈ Λ/(ρ − β), milliseconds. The inhour equation is that sentence with more clothes on. This classroom k has no clock. A jumping count rate is a short period in the model, not a vibe, and not a step.",
     steps: [
       "A small positive ρ. Delayed neutrons still required. Power rises on a slope.",
-      "T ≈ (β − ρ) / (λ̄ ρ). λ̄ is a lumped precursor decay (~0.1 /s classroom). Bigger ρ, shorter T.",
-      "Count rate jumping means T is shrinking. Stop. Think. Do not pull more rods to 'catch' it.",
-      "If ρ ≥ β the delayed fraction is spent. Prompt period T ≈ ℓ / ρ. ℓ ~ 10⁻⁴ s thermal. A cliff.",
+      "T ≈ (β − ρ) / (λ_eff ρ). DOE uses λ_eff ≈ 0.1 /s for a rise, 0.08 steady, 0.05 for a fall. Bigger ρ, shorter T.",
+      "A count rate jumping means T is shrinking: stop adding reactivity, then find out why.",
+      "If ρ > β the delayed neutrons are no longer needed. Prompt period T ≈ Λ / (ρ − β), with Λ ≈ 2 × 10⁻⁵ s in a PWR. Milliseconds.",
       "Our k-ladder is steady-state. The floor is not. Priya names this so you do not treat k as a switch.",
     ],
     what: "Reactor period T is the e-folding time of neutron population (and, at constant delayed fraction, of power). Delayed-critical: seconds. Prompt-critical: milliseconds. Named, not simulated.",
-    equation: "Delayed:  T ≈ (β − ρ) / (λ̄ ρ)\nPrompt:   T ≈ ℓ / ρ\nℓ ~ 10⁻⁴ s (thermal) ·  ρ = (k−1)/k\nThis k is steady-state. No clock.",
-    where: "Academy period page. Reactivity quiz. Named next to delayed and β. Not a slider. OpenMC eigenvalue has no period either.",
+    equation: "Delayed:  T ≈ (β − ρ) / (λ_eff ρ)\nPrompt:   T ≈ Λ / (ρ − β)   (ρ > β)\nΛ ≈ 2 × 10⁻⁵ s (PWR) · ρ = (k−1)/k\nSUR = 26.06 / T  decades per minute",
+    where: "Academy: delayed neutrons and the period, where the diagram solves the six-group inhour equation. OpenMC's eigenvalue has no period.",
     why: "Catch is a slope you can walk. Heroics is living on the cliff because the board went interesting.",
   },
   beta: {
     id: "beta",
     title: "β and dollars — how far you are from the cliff",
     plain:
-      "β is the delayed-neutron fraction: of all neutrons born in a generation, how many come late from a decaying fragment instead of now from the split. Thermal U-235: about 0.65%. Plutonium-239: less, so a burned core has a smaller β_eff and a shorter leash. Reactivity in dollars is ρ / β. One dollar means ρ = β: prompt-critical, the delayed neutrons are no longer required to hold k, and the period becomes the prompt lifetime. You do not 'want more β.' You want to know where the cliff is so you never name it as a plan. This classroom does not sell dollars. We name them so k is not a trophy.",
+      "β is the delayed-neutron fraction: of all neutrons born in a generation, how many come late from a decaying fragment instead of now from the split. Thermal U-235: about 0.65%. Plutonium-239: about 0.21%, so a burned core has a smaller β_eff (typically ~0.006–0.007 at the start of a cycle, ~0.004–0.0055 at the end) and a shorter leash. Reactivity in dollars is ρ / β. One dollar means ρ = β: prompt-critical. The delayed neutrons are no longer required to hold k, and from there the prompt generation time sets the pace. More β is more margin, but you cannot choose it; you have to know it, because the same pcm is more dollars at the end of a cycle.",
     steps: [
       "Most fission neutrons are prompt (ν_p). A few are delayed (ν_d). β = ν_d / ν.",
       "U-235 thermal β ≈ 0.0065. Pu-239 is smaller. β_eff weights the mix and the leakage of delayed vs prompt (delayed are born a little slower).",
@@ -429,7 +429,7 @@ export const TERM_LESSONS: Record<string, TermLesson> = {
     ],
     what: "β = delayed fraction. β_eff is the core’s effective delayed fraction. Dollar reactivity ρ($) = ρ/β. Prompt-critical at $1.",
     equation: "β = ν_d / ν        (~0.0065 U-235 thermal)\nρ = (k−1)/k\nρ($) = ρ / β\nPrompt-critical: ρ ≥ β  ($1)\nCirculating MSR: β_eff < β  (precursors born in the loop)",
-    where: "Academy β page. Delayed lesson. Reactivity management. Salt page: circulating fuel lowers β_eff. Not a slider. Teaching proxy — not a license.",
+    where: "Academy: delayed neutrons and the period. Salt page: circulating fuel lowers β_eff.",
     why: "Catch is knowing the clock. Heroics is treating k as instant, or quoting a dollar you did not earn.",
   },
   MTC: {
@@ -473,7 +473,7 @@ export function computeKeff(p: PlantDesign): KeffLadder {
   if (p.type === "msr") kInf *= 1.01;
   kInf = Math.max(0.7, Math.min(1.45, kInf));
 
-  const pnlRod = 0.998;
+  const pnlRod = 1; // mirrored edges: nothing leaks
   const pnlAsm = 0.985;
   let pnlCore = p.sizeClass === 0 ? 0.9 : p.sizeClass === 2 ? 0.97 : 0.94;
   if (p.reflector) pnlCore = Math.min(0.99, pnlCore + 0.025);
@@ -535,9 +535,9 @@ export { generateOpenMCPython, downloadOpenMC } from "./openmcExport";
 export function verdictWords(kCore: number, kInf: number): string {
   const leak = kInf > 0 ? Math.max(0, 1 - kCore / kInf) : 0;
   const leakLine = ` The edge takes about ${Math.round(leak * 100)}% of the crowd.`;
-  if (kCore > 1.05) return `Runs away. k is ${kCore.toFixed(3)}, so the core would keep climbing. Do not sign.` + leakLine;
-  if (kCore > 1.005) return `Creeping up. k is ${kCore.toFixed(3)}, so the crowd grows. Pull a little rod or give back a little enrichment before you sign.` + leakLine;
+  if (kCore > 1.05) return `Runs away. k is ${kCore.toFixed(3)}, so the core would keep climbing. The desk does not sign this.` + leakLine;
+  if (kCore > 1.005) return `Creeping up. k is ${kCore.toFixed(3)}, so the crowd grows. In this model a little less rod or a little less enrichment would hold it.` + leakLine;
   if (kCore >= 0.995) return `Holds. k is ${kCore.toFixed(3)}, so the crowd stays the same and power can sit still.` + leakLine;
-  if (kCore >= 0.95) return `Creeping down. k is ${kCore.toFixed(3)}, so the crowd shrinks. Raise enrichment or pull rods.` + leakLine;
-  return `Dies out. k is ${kCore.toFixed(3)}, so there is nothing to hold. Do not sign.` + leakLine;
+  if (kCore >= 0.95) return `Creeping down. k is ${kCore.toFixed(3)}, so the crowd shrinks. In this model a little more enrichment or a little more rod would hold it.` + leakLine;
+  return `Dies out. k is ${kCore.toFixed(3)}, so there is nothing to hold. The desk does not sign this.` + leakLine;
 }

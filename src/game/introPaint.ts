@@ -1,5 +1,6 @@
 /** 384×216 intro chrome. Glyphs match tools/artkit/intro_mock.py. Spoken lines are not drawn here. */
-import type { HairId, HoodieId, PlayerLook } from "./artSpec";
+import { artId, sceneArt } from "./bossArt";
+import { HAIR_RAMP, type HairId, type HoodieId, type PlayerLook } from "./artSpec";
 import { fillRect, nameChip, panel, pixelButton, text3, text5 } from "./pxFont";
 
 export const NW = 384;
@@ -40,28 +41,8 @@ const HOOD: Record<HoodieId, RGB[]> = {
     [0xb0, 0x84, 0x28],
   ],
 };
-const HAIR: Record<HairId, RGB[]> = {
-  brown: [
-    [0x7a, 0x4a, 0x2a],
-    [0x9a, 0x62, 0x38],
-    [0x57, 0x33, 0x20],
-  ],
-  ink: [
-    [0x2a, 0x18, 0x10],
-    [0x4a, 0x33, 0x28],
-    [0x1b, 0x11, 0x0e],
-  ],
-  silver: [
-    [0xc8, 0xc0, 0xb4],
-    [0xe4, 0xde, 0xd2],
-    [0xa8, 0xa0, 0x94],
-  ],
-  copper: [
-    [0x8a, 0x48, 0x20],
-    [0xb0, 0x64, 0x2c],
-    [0x64, 0x2a, 0x18],
-  ],
-};
+const hexRgb = (h: string): RGB => [Number.parseInt(h.slice(1, 3), 16), Number.parseInt(h.slice(3, 5), 16), Number.parseInt(h.slice(5, 7), 16)];
+const HAIR = Object.fromEntries(Object.entries(HAIR_RAMP).map(([id, r]) => [id, r.map(hexRgb)])) as Record<HairId, RGB[]>;
 
 const COPPER = HOOD.copper;
 
@@ -145,7 +126,7 @@ function topbar(ctx: CanvasRenderingContext2D, left: string, n?: number, total =
 
 function sceneWindow(ctx: CanvasRenderingContext2D, name: string, oy: number, x: number, y: number, w: number, h: number) {
   fillRect(ctx, x - 1, y - 1, w + 2, h + 2, "#3b2318");
-  const im = needImage(`/art/intro/scene-${name}.png`);
+  const im = needImage(`/art/intro/scene-${sceneArt(name)}.png`);
   if (!im) {
     fillRect(ctx, x, y, w, h, "#2a1c14");
     return;
@@ -246,7 +227,7 @@ export function playerPortrait(look: PlayerLook, mouth: "smile" | "talk"): Canva
 }
 
 export function castPortrait(who: string, mouth: "smile" | "talk"): CanvasImageSource | null {
-  return needImage(`/art/ui/portraits/portrait-${who}-${mouth}.png`);
+  return needImage(`/art/ui/portraits/portrait-${artId(who)}-${mouth}.png`);
 }
 
 function blitPortrait(ctx: CanvasRenderingContext2D, im: CanvasImageSource | null, x: number, y: number) {
@@ -361,17 +342,18 @@ export function paintBadge(
   text3(ctx, 24, 116, "BADGE PHOTO", "#a8937a");
   text3(ctx, 24, 124, "STILL WARM.", "#a8937a");
   fillRect(ctx, 23, 138, 136, 1, "#3a2a1e");
-  text3(ctx, 24, 143, "ON THE FLOOR", "#e0a850");
-  const faces = [0, 64, 128];
-  faces.forEach((sy, i) => {
-    const cx = 46 + i * 30;
+  text3(ctx, 104, 156, "ON THE FLOOR", "#e0a850");
+  // Front, side mid-stride, back. The people are taller than the old chibi cast, so the label sits beside them.
+  const faces: Array<[number, number]> = [[0, 0], [32, 64], [0, 128]];
+  faces.forEach(([sx, sy], i) => {
+    const cx = 38 + i * 24;
     ctx.fillStyle = "rgba(42,22,16,0.32)";
     ctx.beginPath();
     ctx.ellipse(cx, 175, 6, 2, 0, 0, Math.PI * 2);
     ctx.fill();
     if (!o.sprites) return;
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(o.sprites, 0, sy, 32, 64, cx - 16, 176 - 64, 32, 64);
+    ctx.drawImage(o.sprites, sx, sy, 32, 64, cx - 16, 176 - 64, 32, 64);
   });
   ROLES.forEach((r, i) => {
     const x = 176 + (i % 2) * 100;

@@ -1,5 +1,8 @@
 "use client";
 
+import { TUNE, type CabLevel } from "./cabLevels";
+import { actHeld } from "./binds";
+import { shiftHeld } from "./hold";
 import { cabContext, cabFont } from "./cabCanvas";
 import { useEffect, useRef, useState } from "react";
 import { PAL } from "./palette";
@@ -21,7 +24,7 @@ const FISH = [
 type Kind = (typeof FISH)[number];
 
 /** Follow the fish with the mouse. Harder fish run faster and juke. */
-export function FishGame({ onDone, onAbort }: { onDone: (score: number) => void; onAbort: () => void }) {
+export function FishGame({ onDone, onAbort, level = 1 }: { onDone: (score: number) => void; onAbort: () => void; level?: CabLevel }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [done, setDone] = useState<string[] | null>(null);
   const [hud, setHud] = useState({ name: "Cast", lock: 0, n: 0, got: 0, line: "Put the cursor on the fish. Hold it." });
@@ -44,6 +47,7 @@ export function FishGame({ onDone, onAbort }: { onDone: (score: number) => void;
     });
 
     const mouse = { x: W / 2, y: H / 2, in: false };
+    const held = new Set<string>();
     let kind: Kind | null = null;
     let fx = 20;
     let fy = 70;
@@ -99,21 +103,45 @@ export function FishGame({ onDone, onAbort }: { onDone: (score: number) => void;
     const onClick = () => {
       if (!kind && casts < 6) spawn();
     };
+    const onKey = (e: KeyboardEvent) => {
+      held.add(e.code);
+      if (e.code === "Enter" || e.code === "Space") onClick();
+    };
+    const onUp = (e: KeyboardEvent) => held.delete(e.code);
     canvas.addEventListener("mousemove", onMove);
     canvas.addEventListener("mousedown", onClick);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onUp);
 
     const loop = (now: number) => {
+      if (shiftHeld()) {
+        last = now;
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (kind) {
         twitchT += dt;
+        if (actHeld((c) => held.has(c), "left", "ArrowLeft")) mouse.x = Math.max(0, mouse.x - 70 * dt);
+        if (actHeld((c) => held.has(c), "right", "ArrowRight")) mouse.x = Math.min(W, mouse.x + 70 * dt);
+        if (actHeld((c) => held.has(c), "up", "ArrowUp")) mouse.y = Math.max(0, mouse.y - 70 * dt);
+        if (actHeld((c) => held.has(c), "down", "ArrowDown")) mouse.y = Math.min(H, mouse.y + 70 * dt);
+        if (
+          actHeld((c) => held.has(c), "left", "ArrowLeft") ||
+          actHeld((c) => held.has(c), "right", "ArrowRight") ||
+          actHeld((c) => held.has(c), "up", "ArrowUp") ||
+          actHeld((c) => held.has(c), "down", "ArrowDown")
+        ) {
+          mouse.in = true;
+        }
         if (twitchT > 1 / Math.max(0.2, kind.twitch)) {
           twitchT = 0;
           ang += (Math.random() - 0.5) * (0.6 + kind.twitch * 0.7);
         }
         ang += Math.sin(now / (180 / (1 + kind.twitch))) * kind.twitch * 0.012;
-        fx += Math.cos(ang) * kind.spd * dt;
-        fy += Math.sin(ang) * kind.spd * 0.55 * dt;
+        fx += Math.cos(ang) * kind.spd * TUNE.fishSpeed[level - 1] * dt;
+        fy += Math.sin(ang) * kind.spd * TUNE.fishSpeed[level - 1] * 0.55 * dt;
         if (fy < 18 || fy > H - 16) {
           ang = -ang;
           fy = Math.max(18, Math.min(H - 16, fy));
@@ -170,6 +198,8 @@ export function FishGame({ onDone, onAbort }: { onDone: (score: number) => void;
       cancelAnimationFrame(raf);
       canvas.removeEventListener("mousemove", onMove);
       canvas.removeEventListener("mousedown", onClick);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onUp);
     };
   }, [done]);
 
@@ -308,10 +338,10 @@ function PlotTile({ cell }: { cell: Cell }) {
   );
 }
 
-export function PlotGame({ onDone, onAbort }: { onDone: (score: number) => void; onAbort: () => void }) {
+export function PlotGame({ onDone, onAbort, level = 1 }: { onDone: (score: number) => void; onAbort: () => void; level?: CabLevel }) {
   const [grid, setGrid] = useState<Cell[]>(freshPlot);
   const [cut, setCut] = useState(0);
-  const [clock, setClock] = useState(45);
+  const [clock, setClock] = useState<number>(TUNE.plotClock[level - 1]);
   const [done, setDone] = useState(false);
   const [canCd, setCanCd] = useState(0);
   const cutRef = useRef(0);
@@ -321,9 +351,14 @@ export function PlotGame({ onDone, onAbort }: { onDone: (score: number) => void;
   useEffect(() => {
     if (done) return;
     let last = performance.now();
-    let t = 45;
+    let t: number = TUNE.plotClock[level - 1];
     let raf = 0;
     const loop = (now: number) => {
+      if (shiftHeld()) {
+        last = now;
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       if (doneRef.current) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -343,7 +378,7 @@ export function PlotGame({ onDone, onAbort }: { onDone: (score: number) => void;
               c.grow = 0;
             }
           }
-          if ((c.stage === 2 || c.stage === 3) && !c.pest && Math.random() < dt * 0.05) {
+          if ((c.stage === 2 || c.stage === 3) && !c.pest && Math.random() < dt * 0.05 * TUNE.plotPest[level - 1]) {
             c.pest = true;
             c.walk = 0;
             const opts = neighbors(i);

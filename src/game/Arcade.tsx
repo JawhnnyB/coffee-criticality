@@ -1,8 +1,12 @@
 "use client";
 
+import { TUNE, type CabLevel } from "./cabLevels";
 import { cabContext, cabFont } from "./cabCanvas";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useContext, useEffect, useRef, useState, createContext } from "react";
 import { playHuntHit, playHuntMiss } from "./audio";
+import { shakeOn } from "./frameRate";
+import { actHeld } from "./binds";
+import { shiftHeld } from "./hold";
 import { hostOwnsKey } from "./keyGate";
 
 export type CabId = "catch" | "fish" | "plot" | "horde" | "delay" | "golf" | "rods" | "pebble" | "bowl" | "phys" | "load";
@@ -29,7 +33,15 @@ const WALLS: { id: CabWall; title: string; line: string }[] = [
   { id: "after", title: "AFTER-SHIFT", line: "South wall. Not the thesis." },
 ];
 
+const ShownLevel = createContext<number | null>(null);
+
+/** Puts the cabinet's level on every bezel inside, including the end card. */
+export function CabLevelFrame({ level, children }: { level: number; children: ReactNode }) {
+  return <ShownLevel.Provider value={level}>{children}</ShownLevel.Provider>;
+}
+
 export function Bezel({ children }: { children: ReactNode }) {
+  const level = useContext(ShownLevel);
   return (
     <div className="cab-shell absolute inset-0 z-30 flex items-stretch justify-center bg-[#2a1c14]/80 p-2 sm:p-4">
       <div className="cabinet w-full max-w-6xl">
@@ -37,7 +49,14 @@ export function Bezel({ children }: { children: ReactNode }) {
           <span>Mabel’s parlor</span>
           <span>CRT · teaching only</span>
         </div>
-        <div className="cabinet-screen">{children}</div>
+        <div className="cabinet-screen">
+          {children}
+          {level ? (
+            <span data-testid="cab-level" className="cab-level">
+              Level {level}
+            </span>
+          ) : null}
+        </div>
         <div className="cabinet-deck" aria-hidden>
           <span />
         </div>
@@ -50,10 +69,13 @@ export function ArcadeHall({
   onPick,
   onAbort,
   fromEod = false,
+  children,
 }: {
   onPick: (id: CabId) => void;
   onAbort: () => void;
   fromEod?: boolean;
+  /** Under the cabinets: Mabel's prize shelf (PrizeShelf.tsx). */
+  children?: ReactNode;
 }) {
   return (
     <Bezel>
@@ -87,6 +109,7 @@ export function ArcadeHall({
           </div>
         ))}
       </div>
+      {children}
       <button type="button" className="btn-ghost mt-4" onClick={onAbort}>
         {fromEod ? "Back to clock-out" : "Back"}
       </button>
@@ -575,11 +598,13 @@ export function Arcade({
   onAbort,
   fromEod = false,
   day = 1,
+  level = 1,
 }: {
   onDone: (score: number, leftover?: number) => void;
   onAbort: () => void;
   fromEod?: boolean;
   day?: number;
+  level?: CabLevel;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState<"brief" | "play" | "end">("brief");
@@ -596,7 +621,7 @@ export function Arcade({
     const deck = deckFor(day);
     let round = 0;
     let board = deck[0];
-    let clock = CLOCK;
+    let clock = level === 1 ? CLOCK : TUNE.catchClock[level - 1];
     let caught = 0;
     let miss = 0;
     let flash = 0;
@@ -606,6 +631,14 @@ export function Arcade({
     let raf = 0;
     let over = false;
     let tPlay = 0;
+    let aimX = CW / 2;
+    let aimY = CH / 2;
+    const held = new Set<string>();
+
+    const aimHit = () => {
+      const r = canvas.getBoundingClientRect();
+      hit(r.left + (aimX / CW) * r.width, r.top + (aimY / CH) * r.height);
+    };
 
     const hit = (mx: number, my: number) => {
       if (over) return;
@@ -653,7 +686,9 @@ export function Arcade({
     };
     const key = (e: KeyboardEvent) => {
       if (!hostOwnsKey("mini", e.code)) return;
+      held.add(e.code);
       if (e.code === "Escape") onAbort();
+      if (e.code === "Enter" || (e.code === "Space" && !board.clean)) aimHit();
       if (e.code === "Space" && !over && board.clean) {
         // Signing a clean board is a catch too: you did not cry wolf and you still read it.
         caught += 1;
@@ -663,16 +698,27 @@ export function Arcade({
         advance();
       }
     };
+    const keyUp = (e: KeyboardEvent) => held.delete(e.code);
     canvas.addEventListener("mousedown", click);
     canvas.addEventListener("touchend", touch, { passive: true });
     window.addEventListener("keydown", key);
+    window.addEventListener("keyup", keyUp);
 
     const loop = (now: number) => {
+      if (shiftHeld()) {
+        last = now;
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       if (over) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       tPlay += dt;
       clock -= dt;
+      if (actHeld((c) => held.has(c), "left", "ArrowLeft")) aimX = Math.max(4, aimX - 90 * dt);
+      if (actHeld((c) => held.has(c), "right", "ArrowRight")) aimX = Math.min(CW - 4, aimX + 90 * dt);
+      if (actHeld((c) => held.has(c), "up", "ArrowUp")) aimY = Math.max(4, aimY - 90 * dt);
+      if (actHeld((c) => held.has(c), "down", "ArrowDown")) aimY = Math.min(CH - 4, aimY + 90 * dt);
       flash = Math.max(0, flash - dt);
       hitFlash = Math.max(0, hitFlash - dt);
       shake = Math.max(0, shake - dt);
@@ -689,7 +735,7 @@ export function Arcade({
       }
 
       ctx.save();
-      if (shake > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 6);
+      if (shake > 0 && shakeOn()) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 6);
       ctx.fillStyle = "#2a1c14";
       ctx.fillRect(0, 0, CW, CH);
       ctx.fillStyle = "#1a1814";
@@ -718,6 +764,8 @@ export function Arcade({
       ctx.fillText(`CATCH  ${round + 1}/${BOARDS}   ${clock.toFixed(1)}s   caught ${caught}   miss ${miss}`, 6, 11);
       ctx.fillStyle = "#e8d8b8";
       ctx.fillText(board.prompt, 6, CH - 6);
+      ctx.strokeStyle = "#f3e6d0";
+      ctx.strokeRect(aimX - 4, aimY - 4, 8, 8);
       ctx.restore();
 
       raf = requestAnimationFrame(loop);
@@ -728,6 +776,7 @@ export function Arcade({
       canvas.removeEventListener("mousedown", click);
       canvas.removeEventListener("touchend", touch);
       window.removeEventListener("keydown", key);
+      window.removeEventListener("keyup", keyUp);
     };
   }, [phase, onAbort, day]);
 

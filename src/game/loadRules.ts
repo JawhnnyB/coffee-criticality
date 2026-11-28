@@ -105,7 +105,7 @@ export function resolve(cells: Cell[], pulse: Line, act: Action, turn: number): 
       const edge = r === 0 || c === 0 || r === N - 1 || c === N - 1;
       if (edge) {
         cell.leak = 0;
-        fail = fail ?? "Leak walked off the board. PNL. Catch is cheaper than a search.";
+        fail = fail ?? "The leak walked off the board. Catching it early is cheaper than a search.";
       } else {
         cell.leak = 0;
         const nr = r < 2 ? r - 1 : r + 1;

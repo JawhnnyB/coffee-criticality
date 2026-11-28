@@ -5,10 +5,10 @@ import { PlantCutaway } from "./PlantCutaway";
 import { TeachReadout } from "./TeachFrame";
 
 const COPY: Record<PlantType, string> = {
-  pwr: "Hot core is Cherenkov blue. Cool core is stainless. Pipes are pipes. Teaching only — not a license.",
-  bwr: "Boils in the vessel. Separators and dryer above. Steam to the turbine — no SG. Rods from below. ~7 MPa. Not a license.",
-  pebble: "Helium down through a packed pebble bed. Graphite reflector. TRISO is the onion. Pebbles recirculate. Not a license.",
-  msr: "Fuel is the salt in graphite channels. Pump, heat exchanger, freeze plug, drain tank. Near-atm. Xenon leaves in the off-gas. Not a license.",
+  pwr: "Hot core is Cherenkov blue. Cool core is stainless. Pipes are pipes.",
+  bwr: "Boils in the vessel. Separators and dryer above. Steam to the turbine — no SG. Rods from below. ~7 MPa.",
+  pebble: "Helium down through a packed pebble bed. Graphite reflector. TRISO is the onion. Pebbles recirculate.",
+  msr: "Fuel is the salt in graphite channels. Pump, heat exchanger, freeze plug, drain tank. Near-atm. Xenon leaves in the off-gas.",
 };
 
 const LEGEND: Record<PlantType, string[]> = {
@@ -83,7 +83,7 @@ export function PlantHud({ plant }: { plant: PlantDesign }) {
         ))}
       </ul>
       <p className="mt-2 text-[14px] leading-relaxed text-[#b5a48c]" data-testid="why-drawing-body" style={{ fontFamily: "var(--font-body)" }}>
-        {plant.type === "pwr" ? (hot ? "Core HOT — Cherenkov blue. " : "Core COOL — stainless. ") : null}
+        {plant.type === "pwr" ? (hot ? "At power: Cherenkov blue (light from radiation, not heat). " : "Shut down: fuel still glows faintly from decay. ") : null}
         {COPY[plant.type]}
       </p>
     </div>

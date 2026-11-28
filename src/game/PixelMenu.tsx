@@ -3,6 +3,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { integerCover, integerScale } from "./artScale";
 import { isMuted, setMuted, unlockAudio } from "./audio";
+import { frameChoice, setFrameChoice, bootSettings, type FrameChoice } from "./frameRate";
+import { SettingsFields } from "./SettingsFields";
+import { UI } from "./uiStrings";
+import { GAME_VERSION } from "./version";
+import { KnownIssues } from "./KnownIssues";
 import { hostOwnsKey } from "./keyGate";
 
 /** Native layout from tools/artkit/menu.py. Do not redraw it. */
@@ -34,16 +39,21 @@ function useBox(ref: { current: HTMLElement | null }) {
 
 export function PixelMenu({
   saved,
+  saveNote,
   onBegin,
   onContinue,
   onHow,
   onCredits,
+  plantPick,
 }: {
   saved: boolean;
+  saveNote: string;
   onBegin: () => void;
   onContinue: () => void;
   onHow: () => void;
   onCredits: () => void;
+  /** Holt's plant or Colt's (campaign.ts), above New shift. */
+  plantPick?: ReactNode;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -53,11 +63,14 @@ export function PixelMenu({
   const [sel, setSel] = useState(0);
   const [mute, setMute] = useState(isMuted());
   const [sheet, setSheet] = useState(false);
+  const [issues, setIssues] = useState(false);
+  const [fps, setFps] = useState<FrameChoice>("auto");
   const sceneRef = useRef<HTMLImageElement | null>(null);
   const partsRef = useRef<HTMLImageElement | null>(null);
   const chipsRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
+    bootSettings();
     const load = (src: string) => {
       const im = new Image();
       im.src = src;
@@ -106,14 +119,22 @@ export function PixelMenu({
     if (i === 0) onBegin();
     else if (i === 1) {
       if (saved) onContinue();
-    } else setSheet(true);
+    } else {
+      setFps(frameChoice());
+      setSheet(true);
+    }
   };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       if (!hostOwnsKey("menu", e.code)) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (issues) {
+        if (e.code === "Escape") setIssues(false);
+        return;
+      }
       if (sheet) {
         if (e.code === "Escape") setSheet(false);
         return;
@@ -134,7 +155,7 @@ export function PixelMenu({
   };
 
   return (
-    <div ref={host} className="absolute inset-0 z-30" style={{ background: "#16110d", overflow: "clip" }} data-testid="pixel-menu">
+    <div ref={host} className="absolute inset-0 z-30" style={{ background: "#16110d", overflow: "clip" }} data-testid="pixel-menu" role="menu" aria-label="Main menu">
       <img
         src="/art/ui/menu-scene.png"
         alt=""
@@ -165,29 +186,68 @@ export function PixelMenu({
               }
         }
       >
+        {plantPick}
         <button type="button" data-testid="new-shift" className="btn-primary" onClick={() => activate(0)}>
-          Begin
+          {UI.menuBegin}
         </button>
         <button type="button" data-testid="continue-shift" className="btn-ghost" disabled={!saved} onClick={() => activate(1)}>
-          Continue
+          {UI.menuContinue}
         </button>
+        {saveNote ? (
+          <p data-testid="save-note" style={{ fontFamily: "var(--font-body)", fontSize: "var(--text-small)", color: "#f3e6d0", margin: 0 }}>
+            {saveNote}
+          </p>
+        ) : null}
         <button type="button" data-testid="menu-settings" className="btn-ghost" onClick={() => activate(2)}>
-          Settings
+          {UI.menuSettings}
         </button>
         <button type="button" data-testid="mute" className="btn-ghost" onClick={toggleMute}>
-          {mute ? "Sound off" : "Sound on"}
+          {mute ? UI.soundOff : UI.soundOn}
         </button>
         <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--text-small)", color: "#f3e6d0", margin: 0 }}>
-          Teaching model, not a license
+          {UI.teaching}
+        </p>
+        <p data-testid="game-version" style={{ fontFamily: "var(--font-body)", fontSize: "var(--text-small)", color: "#f3e6d0", margin: 0 }}>
+          {GAME_VERSION}
         </p>
       </div>
       {sheet ? (
         <div className="absolute inset-0 z-10 flex items-center justify-center" style={{ background: "rgba(22,17,13,0.72)" }}>
-          <div className="cc-sheet">
+          <div className="cc-sheet" style={{ maxHeight: "92vh", overflowY: "auto" }}>
             <h2 className="cc-title">SETTINGS</h2>
-            <button type="button" className="cc-btn" onClick={onHow}>
-              HOW TO PLAY
-            </button>
+            <p style={{ fontFamily: "\"CCPixel3x5\", monospace", fontSize: 16, margin: "10px 0 0", color: "#f3e6d0" }}>{UI.frameRate}</p>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  ["auto", "Auto"],
+                  ["60", "60"],
+                  ["30", "30"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={fps === id ? "btn-primary" : "btn-ghost"}
+                  data-testid={`fps-${id}`}
+                  aria-pressed={fps === id}
+                  onClick={() => {
+                    setFrameChoice(id);
+                    setFps(id);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <SettingsFields />
+            <div style={{ display: "flex", gap: 8 }}>
+              <button type="button" className="cc-btn" style={{ flex: 1, width: "auto" }} onClick={onHow}>
+                HOW TO PLAY
+              </button>
+              <button type="button" className="cc-btn" style={{ flex: 1, width: "auto" }} data-testid="known-issues" onClick={() => setIssues(true)}>
+                {UI.knownIssues}
+              </button>
+            </div>
             <button type="button" className="cc-btn" onClick={onCredits}>
               CREDITS
             </button>
@@ -197,6 +257,7 @@ export function PixelMenu({
           </div>
         </div>
       ) : null}
+      {issues ? <KnownIssues onClose={() => setIssues(false)} /> : null}
     </div>
   );
 }

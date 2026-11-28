@@ -119,6 +119,11 @@
     cursor: pointer;
   }
 
+  :focus-visible {
+    outline: 3px solid var(--cc-amber);
+    outline-offset: 2px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -127,6 +132,34 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+
+  html[data-text="small"] {
+    font-size: 14px;
+    --text-body: 14px;
+    --text-small: 12px;
+    --text-title: 24px;
+    --text-title-sm: 16px;
+  }
+
+  html[data-text="normal"] {
+    font-size: 16px;
+  }
+
+  html[data-text="large"] {
+    font-size: 19px;
+    --text-body: 19px;
+    --text-small: 16px;
+    --text-title: 36px;
+    --text-title-sm: 24px;
+  }
+
+  html[data-motion="reduce"] *,
+  html[data-motion="reduce"] *::before,
+  html[data-motion="reduce"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -615,6 +648,86 @@
   opacity: 0.92;
 }
 
+.cc-juice {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  animation: cc-juice 0.42s ease-out;
+}
+.cc-juice[data-juice="catch"] {
+  box-shadow: inset 0 0 0 6px rgba(196, 120, 58, 0.9);
+}
+.cc-juice[data-juice="brew"] {
+  box-shadow: inset 0 0 90px rgba(231, 194, 122, 0.55);
+}
+.cc-juice[data-juice="grade"] {
+  position: static;
+  box-shadow: none;
+  animation: cc-grade 0.45s ease-out;
+}
+@keyframes cc-juice {
+  0% { opacity: 0.2; }
+  35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes cc-grade {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-juice {
+    animation: none;
+    box-shadow: none;
+  }
+}
+
+/*
+ * Moving between parts of the game (25 November 2026). Scene lines arrive one by one; paper cards ease in; the
+ * plant shrinks into its taskbar tab when you step out to the desk, and grows back out of it when you return.
+ * Settings > Reduced motion and the system setting both turn all of it off.
+ */
+@keyframes cc-line-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cc-paper-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cc-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes cc-plant-out {
+  to { opacity: 0; transform: scale(0.1); }
+}
+@keyframes cc-plant-in {
+  from { opacity: 0; transform: scale(0.1); }
+  to { opacity: 1; transform: none; }
+}
+.cc-paper-in { animation: cc-paper-in 0.35s ease-out both; }
+.cc-fade-in { animation: cc-fade-in 0.25s ease-out both; }
+.cc-plant-out { animation: cc-plant-out 0.22s ease-in both; transform-origin: 90px 100%; }
+.cc-plant-in { animation: cc-plant-in 0.3s ease-out both; transform-origin: 90px 100%; }
+.cc-calm .cc-paper-in,
+.cc-calm .cc-fade-in,
+.cc-calm .cc-plant-in,
+.cc-calm .cc-plant-out,
+.cc-calm [data-testid="scene-line"] {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-paper-in,
+  .cc-fade-in,
+  .cc-plant-in,
+  .cc-plant-out,
+  [data-testid="scene-line"] {
+    animation: none !important;
+  }
+}
+
 /* Teaching desk — builder + Academy share this grid. 12 col / 16px gutter. */
 .teach-grid {
   display: grid;
@@ -787,6 +900,22 @@
 }
 .cabinet-screen :where(p, h2, h3, li) {
   color: #e8d8b8;
+}
+/* The desktop window hides the marquee. The level still has to be on the screen. */
+.cab-level {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  right: 10px;
+  margin: 0;
+  padding: 3px 8px;
+  background: #c4783a;
+  color: #1a1410;
+  font-family: var(--font-tag);
+  font-size: var(--text-tag-sm);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.2;
 }
 /* cabCanvas.ts sets the size: the drawing's own shape, never a stretch. */
 .cabinet-screen canvas {

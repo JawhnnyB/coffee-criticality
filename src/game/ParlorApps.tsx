@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, lazy, Suspense, type CSSProperties, type ReactNode } from "react";
 import { PAL } from "./palette";
 import { ReactorBuilder } from "./ReactorBuilder";
 import { NuclearDesk } from "./NuclearDesk";
-import { TrackPlayer, TRACKS } from "./parlorMusic";
+import { TRACKS, musicPlayer, onMusic } from "./parlorMusic";
+import { BAR_OFF_FLAG } from "./barRules";
 import { setMuted, isMuted, unlockAudio } from "./audio";
 import { hostOwnsKey } from "./keyGate";
 import { CoreCamApp, CoreMapApp, ResultsApp } from "./ReactorApps";
+import { PlantMonitorApp } from "./PlantMonitorApp";
 import { NewsApp } from "./NewsApp";
 import { ACADEMY } from "./content";
 import { NRC_ROWS, filterNrc } from "./nrcIndex";
-import type { DesktopSave, GameState, ResultsSave } from "./sim";
+import { CodexPanel } from "./CodexPanel";
 import type { PlantDesign } from "./plant";
+import type { DesktopSave, GameState, ResultsSave } from "./sim";
 import {
   ACCENTS,
   APPS,
@@ -33,6 +36,9 @@ import {
   DEFAULT_SEASON,
   DEFAULT_STANCE,
 } from "./parlorOS";
+
+const OutageApp = lazy(() => import("./OutageApp").then((m) => ({ default: m.OutageApp })));
+const NightWatchApp = lazy(() => import("./NightWatch").then((m) => ({ default: m.NightWatchApp })));
 
 /* ---------------------------------------------------------------- boot */
 
@@ -65,7 +71,11 @@ export function BootLog({ reduced, onDone }: { reduced: boolean; onDone: () => v
   };
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced) {
+      setShown(BOOT_LINES.length);
+      finish();
+      return;
+    }
     const t = window.setInterval(() => {
       setShown((n) => {
         if (n >= BOOT_LINES.length) {
@@ -103,7 +113,8 @@ export function BootLog({ reduced, onDone }: { reduced: boolean; onDone: () => v
         finish();
       }}
       data-testid="boot-log"
-      role="presentation"
+      role="status"
+      aria-label="Starting the plant"
     >
       <div className="mx-auto w-full max-w-xl" style={{ fontFamily: "var(--font-body)", fontSize: "var(--text-body)", lineHeight: 1.5 }}>
         {BOOT_LINES.slice(0, shown).map((line, i) => (
@@ -278,12 +289,25 @@ export function AppBody({ app, ctx }: { app: AppDef; ctx: AppCtx }) {
   if (app.id === "settings") return <SettingsApp ctx={ctx} />;
   if (app.id === "music") return <MusicApp ctx={ctx} />;
   if (app.id === "design") return <DesignApp ctx={ctx} />;
+  if (app.id === "outage")
+    return (
+      <Suspense fallback={null}>
+        <OutageApp s={ctx.s} />
+      </Suspense>
+    );
+  if (app.id === "monitor") return <PlantMonitorApp s={ctx.s} />;
+  if (app.id === "nightwatch")
+    return (
+      <Suspense fallback={null}>
+        <NightWatchApp s={ctx.s} />
+      </Suspense>
+    );
   if (app.id === "cam") return <CoreCamApp s={ctx.s} />;
   if (app.id === "results") return <ResultsApp s={ctx.s} />;
   if (app.id === "coremap") return <CoreMapApp s={ctx.s} onResults={ctx.onResults} />;
   if (app.id === "news") return <NewsApp s={ctx.s} />;
   if (app.id === "radiation") return <RadiationApp ctx={ctx} />;
-  if (app.id === "nrc") return <NrcApp />;
+  if (app.id === "nrc") return <NrcApp s={ctx.s} />;
   if (app.kind === "placeholder") return <PlaceholderApp app={app} />;
   return null;
 }
@@ -311,7 +335,8 @@ const RAD_ROWS: { label: string }[] = [
 const REGION_SLOTS = Array.from({ length: 9 }, (_, i) => `Region slot ${i + 1}`);
 
 export function RadiationApp({ ctx }: { ctx: AppCtx }) {
-  const alara = ACADEMY.findIndex((p) => p.title === "ALARA with eyes open");
+  const alara = ACADEMY.findIndex((p) => p.extra === "barriers");
+  if (!ctx.s.flags["codex:rad"]) ctx.s.flags["codex:rad"] = true;
   return (
     <div className="app-pad" style={{ ...FIELD, color: PAL.ink }} data-testid="app-radiation">
       <p style={{ fontFamily: "var(--font-title)", fontSize: "var(--text-title-sm)", margin: 0 }}>Radiation</p>
@@ -342,16 +367,24 @@ export function RadiationApp({ ctx }: { ctx: AppCtx }) {
         onClick={() => ctx.onAcademy(alara)}
         style={{ fontFamily: "inherit", fontSize: "var(--text-small)", marginTop: 10, textDecoration: "underline", background: "transparent", border: 0, color: PAL.copper, padding: 0 }}
       >
-        ALARA with eyes open
+        Academy: barriers, the pool and ALARA
       </button>
     </div>
   );
 }
 
-export function NrcApp() {
+export function NrcApp({ s }: { s: GameState }) {
   const [q, setQ] = useState("");
   const rows = filterNrc(NRC_ROWS, q);
   const needle = q.trim();
+  const play = {
+    flags: s.flags,
+    valve: s.residue.valve,
+    tag: s.residue.tag,
+    dose: s.residue.dose,
+    plant: s.plant?.type ?? "",
+    shuffleDone: s.shuffleDone,
+  };
   return (
     <div className="app-pad" style={{ ...FIELD, color: PAL.ink }} data-testid="app-nrc">
       <p style={{ fontFamily: "var(--font-title)", fontSize: "var(--text-title-sm)", margin: 0 }}>NRC Regulations</p>
@@ -386,6 +419,7 @@ export function NrcApp() {
           No match. Titles are not in this build.
         </p>
       ) : null}
+      <CodexPanel play={play} />
     </div>
   );
 }
@@ -517,6 +551,28 @@ function SettingsApp({ ctx }: { ctx: AppCtx }) {
         </Chip>
         <span style={FIELD}>Now {clockText(ctx.s.minutes, d.clock24)}</span>
       </Row>
+      <Row label="Taskbar in the plant" note="Cameras, plant data, the Academy and music under the plant, with your own clock beside the plant's. Hide it to stay inside the story.">
+        <Chip
+          on={!ctx.s.flags[BAR_OFF_FLAG]}
+          onClick={() => {
+            delete ctx.s.flags[BAR_OFF_FLAG];
+            ctx.onPatch({});
+          }}
+          testId="bar-show"
+        >
+          Show
+        </Chip>
+        <Chip
+          on={!!ctx.s.flags[BAR_OFF_FLAG]}
+          onClick={() => {
+            ctx.s.flags[BAR_OFF_FLAG] = true;
+            ctx.onPatch({});
+          }}
+          testId="bar-hide"
+        >
+          Hide
+        </Chip>
+      </Row>
       <Row label="Season" note={`Set at setup: ${SEASON_INFO[seasonOrDefault(setup.season)].label}. Region: ${REGION_PENDING}.`}>
         <span />
       </Row>
@@ -535,18 +591,22 @@ function SettingsApp({ ctx }: { ctx: AppCtx }) {
 }
 
 function MusicApp({ ctx }: { ctx: AppCtx }) {
-  const playerRef = useRef<TrackPlayer | null>(null);
-  if (!playerRef.current) playerRef.current = new TrackPlayer();
-  const player = playerRef.current;
-  const [now, setNow] = useState<Season | null>(null);
-  const [playing, setPlaying] = useState(false);
+  // The shared player: closing this window does not stop the music. Pause does.
+  const player = musicPlayer();
+  const [now, setNow] = useState<Season | null>(player.current);
+  const [playing, setPlaying] = useState(player.playing);
   const [vol, setVol] = useState(ctx.s.desktop.music);
   const setup = seasonOrDefault(ctx.s.setup.season);
   const shown = now ?? setup;
 
-  useEffect(() => {
-    return () => player.stop();
-  }, [player]);
+  useEffect(
+    () =>
+      onMusic(() => {
+        setNow(player.current);
+        setPlaying(player.playing);
+      }),
+    [player],
+  );
 
   useEffect(() => {
     player.setVolume(vol);
@@ -610,7 +670,7 @@ function MusicApp({ ctx }: { ctx: AppCtx }) {
         ))}
       </ol>
       <p style={{ ...FIELD, color: PAL.wood, marginTop: 10 }}>
-        Procedural, written in code. The existing bed ducks while a track plays.
+        Procedural, written in code. The existing bed ducks while a track plays. It keeps playing when you close this window and walk back into the plant; the taskbar has the same play and pause.
       </p>
     </div>
   );
@@ -679,6 +739,9 @@ export const APP_ICON_TONE: Record<AppId, string> = {
   phys: PAL.leafD,
   load: PAL.leafD,
   lototo: PAL.leafD,
+  outage: PAL.steelD,
+  monitor: PAL.steel,
+  nightwatch: PAL.steelD,
 };
 
 export { APPS };

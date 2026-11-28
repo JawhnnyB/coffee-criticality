@@ -1,4 +1,7 @@
 /** Pillar F — the plant has a voice. Web Audio only. No sample library. */
+import { hallDistance, hallTone, type HallTone } from "./siteAudio";
+import { mixLevels } from "./frameRate";
+import type { SiteKind } from "./plantLoops";
 
 export type BedKind = "cafe" | "plant" | "menu" | "lot";
 export type FootKind = "wood" | "stone" | "grass" | "asphalt" | "metal" | "curb" | "stripe" | "water";
@@ -17,6 +20,7 @@ let master: GainNode | null = null;
 let music: GainNode | null = null;
 let sfx: GainNode | null = null;
 let tracks: GainNode | null = null;
+let ambience: GainNode | null = null;
 let musicHold = false;
 let lastMode = "play";
 let lastDuck = 1;
@@ -46,6 +50,36 @@ let steamGain: GainNode | null = null;
 let steamSrc: AudioBufferSourceNode | null = null;
 let coreOsc: OscillatorNode | null = null;
 let coreGain: GainNode | null = null;
+let hallHum: OscillatorNode | null = null;
+let hallHumGain: GainNode | null = null;
+let hallHiss: AudioBufferSourceNode | null = null;
+let hallHissFilter: BiquadFilterNode | null = null;
+let hallHissGain: GainNode | null = null;
+let hallTickAcc = 0;
+let paAcc = 0;
+let officeGain: GainNode | null = null;
+let coffeeGain: GainNode | null = null;
+
+/** Which day layers a room should hear. Office, the machine, and a distant page. */
+export function dayLayers(room: string, mode: string): { office: boolean; coffee: boolean; pa: boolean } {
+  const live = mode === "play" || mode === "dialogue" || mode === "incident";
+  return {
+    office: live && (room === "control" || room === "engineering"),
+    coffee: live && (room === "cafe" || room === "breakroom"),
+    pa: live && room !== "gate",
+  };
+}
+
+/** Seconds between distant pages. */
+export const PA_GAP = 22;
+
+/** Advance the page timer. A page fires once, then the wait starts over. Off resets it. */
+export function stepPa(acc: number, dt: number, on: boolean): { acc: number; fire: boolean } {
+  if (!on || dt <= 0) return { acc: on ? acc : 0, fire: false };
+  const next = acc + dt;
+  if (next < PA_GAP) return { acc: next, fire: false };
+  return { acc: 0, fire: true };
+}
 
 function ac() {
   if (ctx) return ctx;
@@ -59,13 +93,17 @@ function ac() {
   music = ctx.createGain();
   sfx = ctx.createGain();
   tracks = ctx.createGain();
-  master.gain.value = muted ? 0 : MASTER;
-  music.gain.value = 1;
-  sfx.gain.value = 1;
-  tracks.gain.value = TRACKS_GAIN;
+  const mix = mixLevels();
+  master.gain.value = muted ? 0 : MASTER * mix.master;
+  music.gain.value = mix.music;
+  sfx.gain.value = mix.sound;
+  tracks.gain.value = TRACKS_GAIN * mix.music;
+  ambience = ctx.createGain();
+  ambience.gain.value = mix.ambience;
   music.connect(master);
   sfx.connect(master);
   tracks.connect(master);
+  ambience.connect(master);
   master.connect(ctx.destination);
   return ctx;
 }
@@ -86,15 +124,30 @@ function noiseBuf() {
   return buf;
 }
 
+function masterTarget() {
+  return muted ? 0 : MASTER * mixLevels().master;
+}
+
 export function isMuted() {
   return muted;
+}
+
+/** Re-read the volume sliders. Safe before the audio context exists. */
+export function refreshMix() {
+  if (!ctx || !master || !music || !sfx || !tracks || !ambience) return;
+  const m = mixLevels();
+  master.gain.setTargetAtTime(masterTarget(), ctx.currentTime, 0.03);
+  music.gain.setTargetAtTime(lastDuck * m.music, ctx.currentTime, 0.03);
+  sfx.gain.setTargetAtTime(m.sound, ctx.currentTime, 0.03);
+  tracks.gain.setTargetAtTime(TRACKS_GAIN * m.music, ctx.currentTime, 0.03);
+  ambience.gain.setTargetAtTime(m.ambience, ctx.currentTime, 0.03);
 }
 
 export function setMuted(v: boolean) {
   muted = v;
   const { c, master: m } = bus();
   m.gain.cancelScheduledValues(c.currentTime);
-  m.gain.setTargetAtTime(v ? 0 : MASTER, c.currentTime, 0.04);
+  m.gain.setTargetAtTime(masterTarget(), c.currentTime, 0.04);
   try {
     localStorage.setItem("cc.mute", v ? "1" : "0");
   } catch {
@@ -115,23 +168,23 @@ function onGesture() {
 }
 
 export function unlockAudio() {
-  if (unlocked) {
-    onGesture();
-    return;
+  if (!unlocked) {
+    unlocked = true;
+    try {
+      if (localStorage.getItem("cc.mute") === "1") muted = true;
+    } catch {
+      /* ignore */
+    }
+    window.addEventListener("pointerdown", onGesture, { capture: true });
+    window.addEventListener("keydown", onGesture, { capture: true });
+    window.addEventListener("touchend", onGesture, { capture: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && ctx?.state === "suspended") void ctx.resume();
+    });
   }
-  unlocked = true;
-  try {
-    if (localStorage.getItem("cc.mute") === "1") muted = true;
-  } catch {
-    /* ignore */
-  }
-  window.addEventListener("pointerdown", onGesture, { capture: true });
-  window.addEventListener("keydown", onGesture, { capture: true });
-  window.addEventListener("touchend", onGesture, { capture: true });
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && ctx?.state === "suspended") void ctx.resume();
-  });
-  onGesture();
+  // A context built on load, before any gesture, is the warning Chrome prints.
+  const act = typeof navigator !== "undefined" ? navigator.userActivation : undefined;
+  if (act?.isActive) onGesture();
 }
 
 function killVoice(v: Voice, when: number) {
@@ -286,13 +339,19 @@ function duckTo(mode: string) {
   if (Math.abs(next - lastDuck) < 0.01) return;
   lastDuck = next;
   m.gain.cancelScheduledValues(c.currentTime);
-  m.gain.setTargetAtTime(next, c.currentTime, 0.07);
+  m.gain.setTargetAtTime(next * mixLevels().music, c.currentTime, 0.07);
 }
 
 /** The Music app's output bus. Tracks connect here, not to the bed. */
 export function playbackBus(): { c: AudioContext; dest: GainNode } {
   const b = bus();
   return { c: b.c, dest: tracks! };
+}
+
+/** Room tone and the hall hum. The ambience slider is this bus. Mute is still the master. */
+export function ambienceBus(): { c: AudioContext; dest: GainNode } {
+  ac();
+  return { c: ctx!, dest: ambience! };
 }
 
 /** On while a Music track plays. Ducks the existing bed to a low level and holds it there. */
@@ -424,6 +483,10 @@ export function syncWorld(w: {
   mode: string;
   valveSteam: boolean;
   dt: number;
+  site?: SiteKind;
+  power?: number;
+  scram?: boolean;
+  soundOn?: boolean;
 }) {
   if (!ctx && !gesturing) return;
   const c = ac();
@@ -452,6 +515,174 @@ export function syncWorld(w: {
     }
   } else {
     kettleAcc = 0;
+  }
+  const tone = hallTone(w.site ?? "pwr", w.power ?? 0, !!w.scram, hallDistance(w.room), w.soundOn !== false && !muted);
+  applyHall(tone, w.dt);
+  const layers = dayLayers(w.room, w.mode);
+  setOffice(layers.office);
+  setCoffee(layers.coffee);
+  const page = stepPa(paAcc, w.dt, layers.pa);
+  paAcc = page.acc;
+  if (page.fire) playPa();
+}
+
+function layerGain(node: GainNode | null, on: boolean, level: number) {
+  if (!node || !ctx) return;
+  node.gain.setTargetAtTime(on && !muted ? level : 0.0001, ctx.currentTime, 0.2);
+}
+
+function setOffice(on: boolean) {
+  const c = ac();
+  const dest = ambience!;
+  if (!officeGain) {
+    const g = c.createGain();
+    g.gain.value = 0.0001;
+    const hum = c.createOscillator();
+    hum.type = "sine";
+    hum.frequency.value = 120;
+    const hg = c.createGain();
+    hg.gain.value = 0.55;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuf();
+    src.loop = true;
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 180;
+    const ng = c.createGain();
+    ng.gain.value = 0.22;
+    hum.connect(hg);
+    hg.connect(g);
+    src.connect(lp);
+    lp.connect(ng);
+    ng.connect(g);
+    g.connect(dest);
+    hum.start();
+    src.start();
+    officeGain = g;
+  }
+  layerGain(officeGain, on, 0.02);
+}
+
+function setCoffee(on: boolean) {
+  const c = ac();
+  const dest = ambience!;
+  if (!coffeeGain) {
+    const g = c.createGain();
+    g.gain.value = 0.0001;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuf();
+    src.loop = true;
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 420;
+    bp.Q.value = 0.8;
+    const lfo = c.createOscillator();
+    const lfoG = c.createGain();
+    lfo.frequency.value = 3.2;
+    lfoG.gain.value = 0.35;
+    const base = c.createGain();
+    base.gain.value = 0.55;
+    lfo.connect(lfoG);
+    lfoG.connect(base.gain);
+    src.connect(bp);
+    bp.connect(base);
+    base.connect(g);
+    g.connect(dest);
+    src.start();
+    lfo.start();
+    coffeeGain = g;
+  }
+  layerGain(coffeeGain, on, 0.016);
+}
+
+/** A distant page: two tones, then three formant bursts. No sample. */
+function playPa() {
+  const c = ac();
+  const dest = ambience!;
+  const t0 = c.currentTime + 0.02;
+  const beep = (freq: number, at: number) => {
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = "sine";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.03, at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
+    o.connect(g);
+    g.connect(dest);
+    o.start(at);
+    o.stop(at + 0.2);
+  };
+  beep(880, t0);
+  beep(660, t0 + 0.22);
+  const burst = (freq: number, at: number) => {
+    const src = c.createBufferSource();
+    src.buffer = noiseBuf();
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = freq;
+    bp.Q.value = 6;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(0.02, at + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.28);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(dest);
+    src.start(at);
+    src.stop(at + 0.3);
+  };
+  burst(700, t0 + 0.5);
+  burst(1100, t0 + 0.82);
+  burst(520, t0 + 1.1);
+}
+
+function applyHall(tone: HallTone, dt: number) {
+  const c = ac();
+  const dest = ambience!;
+  if (!hallHum || !hallHumGain) {
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = "sine";
+    o.frequency.value = 55;
+    g.gain.value = 0.0001;
+    o.connect(g);
+    g.connect(dest);
+    o.start();
+    hallHum = o;
+    hallHumGain = g;
+  }
+  if (!hallHiss || !hallHissGain || !hallHissFilter) {
+    const src = c.createBufferSource();
+    src.buffer = noiseBuf();
+    src.loop = true;
+    const hp = c.createBiquadFilter();
+    hp.type = "bandpass";
+    hp.frequency.value = 1200;
+    hp.Q.value = 0.7;
+    const g = c.createGain();
+    g.gain.value = 0.0001;
+    src.connect(hp);
+    hp.connect(g);
+    g.connect(dest);
+    src.start();
+    hallHiss = src;
+    hallHissFilter = hp;
+    hallHissGain = g;
+  }
+  const gain = muted ? 0 : tone.gain;
+  hallHum.frequency.setTargetAtTime(Math.max(30, tone.humHz || 42), c.currentTime, 0.2);
+  hallHumGain.gain.setTargetAtTime(Math.max(0.0001, gain), c.currentTime, 0.15);
+  if (tone.hissHz > 0) hallHissFilter.frequency.setTargetAtTime(tone.hissHz, c.currentTime, 0.2);
+  hallHissGain.gain.setTargetAtTime(tone.hissHz > 0 ? Math.max(0.0001, gain * 0.45) : 0.0001, c.currentTime, 0.15);
+  if (tone.tickHz > 0 && gain > 0.001) {
+    hallTickAcc += dt;
+    if (hallTickAcc >= 1 / tone.tickHz) {
+      hallTickAcc = 0;
+      burst(880, 0.03, Math.min(0.02, gain), "square");
+    }
+  } else {
+    hallTickAcc = 0;
   }
 }
 

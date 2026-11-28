@@ -4,6 +4,9 @@ import { cabContext, cabFont } from "./cabCanvas";
 import { useEffect, useRef, useState } from "react";
 import { Bezel } from "./Arcade";
 import { playHuntHit, playHuntMiss } from "./audio";
+import { shakeOn } from "./frameRate";
+import { actHeld } from "./binds";
+import { shiftHeld } from "./hold";
 import { hostOwnsKey } from "./keyGate";
 
 const W = 320;
@@ -61,6 +64,9 @@ export function MaintGame({
     let last = performance.now();
     let raf = 0;
     let over = false;
+    let aimX = W / 2;
+    let aimY = H / 2;
+    const held = new Set<string>();
 
     const hit = (mx: number, my: number) => {
       if (over) return;
@@ -104,17 +110,33 @@ export function MaintGame({
     };
     const key = (e: KeyboardEvent) => {
       if (!hostOwnsKey("mini", e.code)) return;
+      held.add(e.code);
       if (e.code === "Escape") onAbort();
+      if (e.code === "Enter" || e.code === "Space") {
+        const r = canvas.getBoundingClientRect();
+        hit(r.left + (aimX / W) * r.width, r.top + (aimY / H) * r.height);
+      }
     };
+    const keyUp = (e: KeyboardEvent) => held.delete(e.code);
     canvas.addEventListener("mousedown", click);
     canvas.addEventListener("touchend", touch, { passive: true });
     window.addEventListener("keydown", key);
+    window.addEventListener("keyup", keyUp);
 
     const loop = (now: number) => {
+      if (shiftHeld()) {
+        last = now;
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       if (over) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       clock -= dt;
+      if (actHeld((c) => held.has(c), "left", "ArrowLeft")) aimX = Math.max(4, aimX - 90 * dt);
+      if (actHeld((c) => held.has(c), "right", "ArrowRight")) aimX = Math.min(W - 4, aimX + 90 * dt);
+      if (actHeld((c) => held.has(c), "up", "ArrowUp")) aimY = Math.max(4, aimY - 90 * dt);
+      if (actHeld((c) => held.has(c), "down", "ArrowDown")) aimY = Math.min(H - 4, aimY + 90 * dt);
       flash = Math.max(0, flash - dt);
       hitFlash = Math.max(0, hitFlash - dt);
       shake = Math.max(0, shake - dt);
@@ -126,7 +148,7 @@ export function MaintGame({
       }
 
       ctx.save();
-      if (shake > 0) ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 4);
+      if (shake > 0 && shakeOn()) ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 4);
       ctx.fillStyle = "#2a2218";
       ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "#1a1814";
@@ -165,6 +187,8 @@ export function MaintGame({
       ctx.fillText(`LOTOTO  hunt  ${clock.toFixed(1)}s  ·  catch the orange`, 6, 11);
       ctx.fillStyle = "#8a7864";
       ctx.fillText("IN SERVICE does not hang here.", 6, H - 6);
+      ctx.strokeStyle = "#f3e6d0";
+      ctx.strokeRect(aimX - 4, aimY - 4, 8, 8);
       ctx.restore();
       raf = requestAnimationFrame(loop);
     };
@@ -174,6 +198,7 @@ export function MaintGame({
       canvas.removeEventListener("mousedown", click);
       canvas.removeEventListener("touchend", touch);
       window.removeEventListener("keydown", key);
+      window.removeEventListener("keyup", keyUp);
     };
   }, [phase, onAbort, lieAt]);
 
@@ -202,7 +227,7 @@ export function MaintGame({
         <h2 className="font-display mt-2 text-2xl text-good">{end.ok ? "The pump stays quiet" : "The orange walked"}</h2>
         <p className="mt-3 font-mono text-sm leading-relaxed text-good/80">
           {end.ok
-            ? "Tommy: That's a lockout. Finish the sentence. Teaching only."
+            ? "Tommy: That's a lockout, done right. Thank you. It's a teaching model, but the habit is real."
             : "Look again. IN SERVICE does not hang here."}
         </p>
         <button type="button" className="btn-primary mt-5" onClick={() => onDone(end.ok ? 1 : 0)}>

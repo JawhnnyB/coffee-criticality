@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { monitorAlarm } from "./nightwatch/monitor";
 import { PAL } from "./palette";
 import { isMuted, setMuted } from "./audio";
+import { usePrefersReducedMotion } from "./reducedMotion";
 import {
   APPS,
   CABINET_FOUND_FLAG,
@@ -76,6 +78,10 @@ export interface DesktopProps {
   onDesign: (plant: PlantDesign) => void;
   onResults: (patch: Partial<ResultsSave>) => void;
   onAcademy: (index: number) => void;
+  /** Opened from the plant's taskbar: bring this app forward (or open the start menu) once the desk is shown. n changes per click. */
+  openRequest?: { app: AppId | "start"; n: number } | null;
+  /** The plant's own tab on this taskbar, e.g. "Unit 1 · Day 2 · Tags". Clicking it goes back into the plant. */
+  plantTask?: string | null;
 }
 
 function useSize(ref: RefObject<HTMLDivElement | null>) {
@@ -93,21 +99,30 @@ function useSize(ref: RefObject<HTMLDivElement | null>) {
 }
 
 export function Desktop(props: DesktopProps) {
-  const { shown, s, simMode, simContent, onLaunchSim, onAbortSim, onLeave, onMenu, onStartShift, onSaveShift, onPatch, onDesign, onResults, onAcademy } = props;
+  const { shown, s, simMode, simContent, onLaunchSim, onAbortSim, onLeave, onMenu, onStartShift, onSaveShift, onPatch, onDesign, onResults, onAcademy, openRequest, plantTask } = props;
   const rootRef = useRef<HTMLDivElement>(null);
   const size = useSize(rootRef);
   const [wins, setWins] = useState<WinState[]>([]);
   const [startOpen, setStartOpen] = useState(false);
   const [phoneApp, setPhoneApp] = useState<AppId | null>(null);
   const [muteTick, setMuteTick] = useState(0);
+  const quietMotion = usePrefersReducedMotion();
 
   const d = s.desktop;
   const phone = size.w > 0 && size.w < PHONE_BREAKPOINT;
   const season: Season = themeSeason(d.followSeason, d.wallpaper, s.setup.season);
   const info = SEASON_INFO[season];
   const hasShift = s.role !== null;
-  const input = { hasPlant: !!s.plant, foundCabinets: !!s.flags[CABINET_FOUND_FLAG], showAll: d.showAllApps && import.meta.env.DEV };
+  const input = {
+    hasPlant: !!s.plant,
+    foundCabinets: !!s.flags[CABINET_FOUND_FLAG],
+    showAll: d.showAllApps && import.meta.env.DEV,
+    outageOpen: !!s.flags.outageOpen || s.day >= 4,
+  };
   const apps = visibleApps(input);
+  // The Plant Monitor's alarm: its icon, its taskbar tab and the Start button flash red.
+  const plantAlarm = !!s.plant && monitorAlarm(siteKind(s.plant), s.run, s.minutes);
+  const alarmApps = new Set<string>(plantAlarm ? ["monitor"] : []);
   const pinned = pinnedVisible(d.pinned, input);
   const screen = { w: size.w, h: size.h };
   // A game or bench needs room: sim windows open near full size, and clamp to the screen when it is smaller.
@@ -268,17 +283,32 @@ export function Desktop(props: DesktopProps) {
     openStatic(app);
   };
 
+  // A click on the plant's taskbar opened the desk for one app. Wait for the desk's size, then open it once.
+  const handledRequest = useRef(0);
+  useEffect(() => {
+    if (!shown || !openRequest || size.w <= 0 || handledRequest.current === openRequest.n) return;
+    handledRequest.current = openRequest.n;
+    if (openRequest.app === "start") {
+      if (!phone) setStartOpen(true);
+      return;
+    }
+    if (apps.some((a) => a.id === openRequest.app)) openApp(APPS[openRequest.app]);
+    // openApp and apps are rebuilt each render; the request number is what matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, openRequest?.n, size.w]);
+
   const focused = focusedWin(wins);
   const simOpenOnPhone = phone && !!simMode;
 
   return (
+    <AlarmApps.Provider value={alarmApps}>
     <div
       ref={rootRef}
       data-testid="desktop"
       data-season={season}
       aria-hidden={!shown}
       hidden={!shown}
-      className="absolute inset-0 z-40 overflow-hidden"
+      className="cc-fade-in absolute inset-0 z-40 overflow-hidden"
       style={
         {
           background: info.wall,
@@ -289,8 +319,9 @@ export function Desktop(props: DesktopProps) {
         } as CSSProperties
       }
     >
+      <style>{`@keyframes deskalarm { 0%,49% { background: ${PAL.bad}; } 50%,100% { background: ${PAL.ink}; } }`}</style>
       <LakeScene season={season} testId="wallpaper" site={siteKind(props.s.plant)} power={sitePower(props.s.run)} />
-      <ParticleLayer kind={info.particle} active={shown && !d.reducedMotion} />
+      <ParticleLayer kind={info.particle} active={shown && !d.reducedMotion && !quietMotion} />
 
       {phone ? (
         <PhoneHome
@@ -384,9 +415,13 @@ export function Desktop(props: DesktopProps) {
             setMuteTick((n) => n + 1);
           }}
           muteTick={muteTick}
+          alarmApps={alarmApps}
+          plantTask={hasShift && !simMode ? plantTask ?? null : null}
+          onPlant={onLeave}
         />
       ) : null}
     </div>
+    </AlarmApps.Provider>
   );
 }
 
@@ -443,16 +478,22 @@ function ParticleLayer({ kind, active }: { kind: "rain" | "heat" | "leaves" | "s
   );
 }
 
+/** Apps with a live alarm. Their icon flashes red wherever it is drawn (desk, Start menu, phone grid). */
+const AlarmApps = createContext<Set<string>>(new Set());
+
 function AppIcon({ app }: { app: AppDef }) {
+  const alarm = useContext(AlarmApps).has(app.id);
   return (
     <span
       className="flex items-center justify-center"
+      data-alarm={alarm ? "1" : "0"}
       style={{
         width: 32,
         height: 32,
         background: PAL.ink,
-        border: `2px solid ${PAL.outline}`,
+        border: `2px solid ${alarm ? PAL.bad : PAL.outline}`,
         color: PAL.cream,
+        animation: alarm ? "deskalarm 0.8s infinite" : undefined,
       }}
     >
       <AppGlyph id={app.id} />
@@ -597,6 +638,9 @@ function Taskbar({
   muted,
   onSound,
   muteTick,
+  alarmApps,
+  plantTask,
+  onPlant,
 }: {
   season: string;
   taskbar: string;
@@ -609,6 +653,11 @@ function Taskbar({
   muted: boolean;
   onSound: () => void;
   muteTick: number;
+  /** Apps whose tab flashes red (an alarm on the Plant Monitor). */
+  alarmApps?: Set<string>;
+  /** The shift, minimized: its tab sits first, and clicking it goes back into the plant. */
+  plantTask?: string | null;
+  onPlant?: () => void;
 }) {
   void muteTick;
   return (
@@ -620,13 +669,27 @@ function Taskbar({
       <button
         type="button"
         onClick={onStart}
+        aria-label={alarmApps?.size ? "Start, alarm" : "Start"}
         aria-expanded={startOpen}
         data-testid="start-button"
-        style={{ height: 26, padding: "0 10px", background: PAL.copper, color: PAL.ink, border: `2px solid ${PAL.outline}`, fontFamily: "var(--font-body)", fontSize: "var(--text-small)", lineHeight: "1.2", cursor: "pointer" }}
+        data-alarm={alarmApps?.size ? "1" : "0"}
+        style={{ animation: alarmApps?.size ? "deskalarm 0.8s infinite" : undefined, height: 26, padding: "0 10px", background: PAL.copper, color: PAL.ink, border: `2px solid ${PAL.outline}`, fontFamily: "var(--font-body)", fontSize: "var(--text-small)", lineHeight: "1.2", cursor: "pointer" }}
       >
-        Start
+        {alarmApps?.size ? "▲ " : ""}Start
       </button>
       <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
+        {plantTask ? (
+          <button
+            type="button"
+            onClick={onPlant}
+            className="truncate"
+            title="Back into the plant. Its clock starts again."
+            data-testid="task-plant"
+            style={{ maxWidth: 200, height: 26, padding: "0 8px", background: "transparent", color: PAL.goldL, border: `1px dashed ${PAL.goldL}`, fontFamily: "var(--font-body)", fontSize: "var(--text-small)", lineHeight: "1.2", cursor: "pointer" }}
+          >
+            {plantTask}
+          </button>
+        ) : null}
         {wins.map((w) => (
           <button
             key={w.id}
@@ -634,7 +697,10 @@ function Taskbar({
             aria-pressed={focusedId === w.id && !w.minimized}
             onClick={() => onWin(w)}
             className="truncate"
+            data-testid={`task-${w.appId}`}
+            data-alarm={alarmApps?.has(w.appId) ? "1" : "0"}
             style={{
+              animation: alarmApps?.has(w.appId) ? "deskalarm 0.8s infinite" : undefined,
               maxWidth: 140,
               height: 26,
               padding: "0 8px",

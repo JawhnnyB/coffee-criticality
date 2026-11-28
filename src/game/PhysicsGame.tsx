@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { Bezel } from "./Arcade";
 import { duckHit, playHuntHit, playPeriodTick } from "./audio";
 import { hostOwnsKey, readHeld } from "./keyGate";
+import { actHeld } from "./binds";
+import { shiftHeld } from "./hold";
 import type { PlantType } from "./plant";
 
 const W = 320;
@@ -35,7 +37,7 @@ function Dth(type: PlantType, voidAmt: number) {
 
 function matName(m: Mat, type: PlantType): string {
   if (m === "fuel") return type === "msr" ? "SALT · fuel + courier" : type === "pebble" ? "TRISO · kernel fission" : "PELLET · fission + Doppler";
-  if (m === "clad") return type === "pebble" ? "SiC · particle vessel" : "CLAD · capture, not fission";
+  if (m === "clad") return type === "pebble" ? "SiC · particle vessel" : "CLAD · zirconium, nearly transparent";
   if (m === "water") return type === "bwr" ? "H2O/steam · scatter + void" : "H2O · scatter / slow";
   if (m === "gap") return "He GAP · large D, long flight";
   if (m === "graph") return "GRAPHITE · scatter / slow";
@@ -59,7 +61,7 @@ export function PhysicsGame({
   const [phase, setPhase] = useState<"brief" | "play" | "end">("brief");
   const [lab, setLab] = useState<"pin" | "mc">(startLab);
   const [end, setEnd] = useState<{ ok: boolean; line: string; score: number } | null>(null);
-  const [hud, setHud] = useState(startLab === "mc" ? "ANALOG MC" : "FISSION  ·  k∞");
+  const [hud, setHud] = useState(startLab === "mc" ? "ANALOG MC" : "FISSION  ·  k");
   const [probe, setProbe] = useState(
     startLab === "mc" ? "Space fires the fission bank. σ is the opponent." : "Hover a region. Pellet, clad, water, rod.",
   );
@@ -358,7 +360,8 @@ export function PhysicsGame({
         return;
       }
       if (m === "rod" || m === "clad" || m === "plug") {
-        const eat = m === "clad" ? 0.42 : 0.9;
+        // Zircaloy absorbs ~0.2 b against ~2.4 b for iron: a pin's clad takes well under 1% of thermal absorptions.
+        const eat = m === "clad" ? 0.03 : 0.9;
         if (u < eat) {
           p.live = false;
           if (board === "mc") genCap += p.w;
@@ -387,6 +390,11 @@ export function PhysicsGame({
     const bins = new Array(16).fill(0);
 
     const loop = (now: number) => {
+      if (shiftHeld()) {
+        last = now;
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       if (endRef.current) return;
       const dt = Math.min(0.04, (now - last) / 1000);
       last = now;
@@ -418,8 +426,8 @@ export function PhysicsGame({
           duckHit();
           evI += 1;
         }
-        if (readHeld("mini", keys, "KeyW") || readHeld("mini", keys, "ArrowUp")) insert = Math.min(1, insert + 0.55 * dt);
-        if (readHeld("mini", keys, "KeyS") || readHeld("mini", keys, "ArrowDown")) insert = Math.max(0, insert - 0.55 * dt);
+        if (actHeld((c) => readHeld("mini", keys, c), "up", "ArrowUp")) insert = Math.min(1, insert + 0.55 * dt);
+        if (actHeld((c) => readHeld("mini", keys, c), "down", "ArrowDown")) insert = Math.max(0, insert - 0.55 * dt);
         if (pointer) insert = Math.max(0, Math.min(1, below ? 1 - (my - 18) / 130 : (my - 18) / 130));
       } else if (board === "diff") {
         while (evI < DIFF_EV.length && tPlay >= DIFF_EV[evI].at) {
@@ -439,8 +447,8 @@ export function PhysicsGame({
           duckHit();
           evI += 1;
         }
-        if (readHeld("mini", keys, "KeyA") || readHeld("mini", keys, "ArrowLeft")) curtain -= 90 * dt;
-        if (readHeld("mini", keys, "KeyD") || readHeld("mini", keys, "ArrowRight")) curtain += 90 * dt;
+        if (actHeld((c) => readHeld("mini", keys, c), "left", "ArrowLeft")) curtain -= 90 * dt;
+        if (actHeld((c) => readHeld("mini", keys, c), "right", "ArrowRight")) curtain += 90 * dt;
         if (pointer) curtain += (mx - curtain) * 8 * dt;
         curtain = Math.max(28, Math.min(W - 28, curtain));
       } else {
@@ -457,8 +465,8 @@ export function PhysicsGame({
           duckHit();
           evI += 1;
         }
-        if (readHeld("mini", keys, "KeyW") || readHeld("mini", keys, "ArrowUp")) insert = Math.min(1, insert + 0.55 * dt);
-        if (readHeld("mini", keys, "KeyS") || readHeld("mini", keys, "ArrowDown")) insert = Math.max(0, insert - 0.55 * dt);
+        if (actHeld((c) => readHeld("mini", keys, c), "up", "ArrowUp")) insert = Math.min(1, insert + 0.55 * dt);
+        if (actHeld((c) => readHeld("mini", keys, c), "down", "ArrowDown")) insert = Math.max(0, insert - 0.55 * dt);
         if (pointer && !bankReady) insert = Math.max(0, Math.min(1, below ? 1 - (my - 18) / 130 : (my - 18) / 130));
       }
 
@@ -646,7 +654,7 @@ export function PhysicsGame({
         if (kEma < 0.55) dead += dt;
         else dead = 0;
         if (hot > 1.8) {
-          reason = "k ran away. Prompt in a pin is still a cliff. Teaching analog — not a license.";
+          reason = "k ran away: too much reactivity, too fast. Rod in first, questions after.";
           score = 0;
         } else if (dead > 2.4) {
           reason = "The chain died. Delayed neutrons still sitting, nothing to feed.";
@@ -864,7 +872,7 @@ export function PhysicsGame({
       ctx.fillStyle = "#f3e6d0";
       ctx.font = cabFont(8);
       if (board === "fiss") {
-        ctx.fillText(`k∞ ${kEma.toFixed(2)}   rod ${Math.round(insert * 100)}%   hold ${hold.toFixed(1)}/${HOLD_FISS}   n ${live}`, 6, 12);
+        ctx.fillText(`k ${kEma.toFixed(2)}   rod ${Math.round(insert * 100)}%   hold ${hold.toFixed(1)}/${HOLD_FISS}   n ${live}`, 6, 12);
         ctx.fillStyle = "#8a7864";
         ctx.fillText("cream=fast  leaf=thermal  gold=fission  W in  S out", 6, 22);
       } else if (board === "mc") {
@@ -924,20 +932,23 @@ export function PhysicsGame({
     const mcBrief = lab === "mc";
     return (
       <Bezel>
-        <p className="font-mono text-xs tracking-widest text-good">PHYS.CAB  ·  analog MC  ·  P1 diffusion  ·  teaching only</p>
+        <p className="font-mono text-xs tracking-widest text-good">PHYS.CAB  ·  analog MC  ·  P1 diffusion</p>
         <h2 className="font-display mt-2 text-2xl text-good">{mcBrief ? "Fire the fission bank" : "Watch the neutrons"}</h2>
         {mcBrief ? (
           <p className="mt-3 font-mono text-xs leading-relaxed text-good/80">
             Analog generation k. N0 = 24 histories. Fission sites go in the bank. Space or click fires the next
-            generation. k = ν × fissions / N0. σ is the stderr of generation k. It falls ~ 1/√G. Implicit capture is a
-            transient: weight survives, Russian roulette. Leak at the pin edge. Classroom analog — not OpenMC, not a
-            license.
+            generation. k = ν × fissions / N0. σ is the standard error of the mean k over G generations; it falls as
+            1/√G. Real codes add variance reduction: implicit capture lets a neutron survive a collision at a lower
+            weight, and Russian roulette fairly ends the lightest. Neutrons that cross the pin edge leak. A classroom
+            analog of what OpenMC does.
           </p>
         ) : (
           <p className="mt-3 font-mono text-xs leading-relaxed text-good/80">
-            Two boards. First a pin: fission in the pellet, scatter in the moderator, capture in clad and rod. Hold k∞
-            near 1 through xenon, Doppler heat, and a void. Then a core: P1 diffusion. Flux is a hill. J = −D ∇φ. Leakage
-            at the edge is why a pin is not a plant. Analog MC is the third lab: histories, a fission bank, k ± σ.
+            Two boards. First a pin: fission in the pellet, slowing down in the water, capture in the rod. The zirconium
+            clad is nearly transparent to neutrons, which is why it is used. Hold k near 1 with the rod through xenon,
+            Doppler heat and a void; neutrons that cross the edge are lost (leakage). Then a core: P1 diffusion. Flux is
+            a hill, J = −D ∇φ, and a big core leaks less, which is why a pin is not a plant. Analog MC is the third lab:
+            histories, a fission bank, k ± σ.
           </p>
         )}
         <p className="mt-2 font-mono text-xs leading-relaxed text-good/80">
@@ -959,7 +970,7 @@ export function PhysicsGame({
             data-testid="phys-start"
             onClick={() => {
               setLab("pin");
-              setHud("FISSION  ·  k∞");
+              setHud("FISSION  ·  k");
               setProbe("Hover a region. Pellet, clad, water, rod.");
               setPhase("play");
             }}
@@ -1007,7 +1018,7 @@ export function PhysicsGame({
 
   return (
     <Bezel>
-      <p className="font-mono text-xs tracking-widest text-good">PHYS.CAB  ·  analog MC  ·  P1  ·  not a license</p>
+      <p className="font-mono text-xs tracking-widest text-good">PHYS.CAB  ·  analog MC  ·  P1</p>
       <p className="mt-1 font-mono text-[10px] text-good/80" data-testid="phys-hud">
         {hud}
       </p>

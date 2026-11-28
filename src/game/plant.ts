@@ -194,16 +194,20 @@ export function withTypeDefaults(p: PlantDesign, type: PlantType): PlantDesign {
 }
 
 export function pressureMPa(p: PlantDesign) {
-  if (p.type === "bwr") return 7.2;
-  if (p.type === "pebble") return 6.0;
+  if (p.type === "bwr") return 7.0; // near 1,000 psi, same as the night board
+  if (p.type === "pebble") return 7.0; // HTR-PM helium, same as the night board
   if (p.type === "msr") return 0.1;
   return 15.5;
 }
 
+/**
+ * Average linear heat rate, kW/m: power over total fuel length, so it scales with power and core size, not with
+ * enrichment (enrichment sets cycle length and local peaking). A 4-loop PWR runs about 17.8 kW/m (5.44 kW/ft).
+ */
 export function linearHeat(p: PlantDesign) {
-  if (p.type === "pebble") return Math.round(p.powerMW * 0.004 * (p.enrich / 8.5) * 10) / 10;
+  if (p.type === "pebble") return Math.round(p.powerMW * 0.004 * 10) / 10;
   if (p.type === "msr") return Math.round(p.powerMW * 0.012 * 10) / 10;
-  return Math.round((p.powerMW * 0.018 * (p.enrich / 4.5)) * 10) / 10;
+  return Math.round(p.powerMW * 0.018 * 10) / 10;
 }
 
 export function courierName(p: PlantDesign) {

@@ -51,6 +51,7 @@ PAIRS = [
     ("scene-bench.png", "reference/intro/scene-bench.png"),
     ("scene-break.png", "reference/intro/scene-break.png"),
     ("scene-control.png", "reference/intro/scene-control.png"),
+    ("scene-control-colt.png", "reference/intro/scene-control-colt.png"),
     ("scene-threshold.png", "reference/intro/scene-threshold.png"),
     ("portrait-priya-smile.png", "reference/portraits/portrait-priya-smile.png"),
     ("portrait-priya-talk.png", "reference/portraits/portrait-priya-talk.png"),
@@ -66,6 +67,8 @@ PAIRS = [
     ("portrait-jordan-talk.png", "reference/portraits/portrait-jordan-talk.png"),
     ("portrait-holt-smile.png", "reference/portraits/portrait-holt-smile.png"),
     ("portrait-holt-talk.png", "reference/portraits/portrait-holt-talk.png"),
+    ("portrait-colt-smile.png", "reference/portraits/portrait-colt-smile.png"),
+    ("portrait-colt-talk.png", "reference/portraits/portrait-colt-talk.png"),
     ("portrait-player-smile.png", "reference/portraits/portrait-player-smile.png"),
     ("portrait-player-talk.png", "reference/portraits/portrait-player-talk.png"),
     ("portrait-player-smile-noglasses.png", "reference/portraits/portrait-player-smile-noglasses.png"),
@@ -77,6 +80,32 @@ PAIRS = [
     ("intro-you.png", "reference/intro/intro-you.png"),
     ("intro-door.png", "reference/intro/intro-door.png"),
     ("badge.png", "reference/intro/badge.png"),
+    ("chibi-sheet.png", "reference/cast/chibi-sheet.png"),
+    ("cast/player_walk4.png", "public/art/gen/sprites/player_walk4.png"),
+    ("cast/mabel_walk4.png", "public/art/gen/sprites/mabel_walk4.png"),
+    ("cast/holt_walk4.png", "public/art/gen/sprites/holt_walk4.png"),
+    ("cast/colt_walk4.png", "public/art/gen/sprites/colt_walk4.png"),
+    ("cast/elena_walk4.png", "public/art/gen/sprites/elena_walk4.png"),
+    ("cast/tommy_walk4.png", "public/art/gen/sprites/tommy_walk4.png"),
+    ("cast/marcus_walk4.png", "public/art/gen/sprites/marcus_walk4.png"),
+    ("cast/priya_walk4.png", "public/art/gen/sprites/priya_walk4.png"),
+    ("cast/jordan_walk4.png", "public/art/gen/sprites/jordan_walk4.png"),
+    ("cafe/candy.png", "public/art/rooms/cafe/candy.png"),
+    ("cafe/candy-window.png", "public/art/rooms/cafe/candy-window.png"),
+    ("cafe/candy-lamps.png", "public/art/rooms/cafe/candy-lamps.png"),
+    ("cafe/candy-shade.png", "public/art/rooms/cafe/candy-shade.png"),
+    ("toy-mabel.png", "reference/toys/toy-mabel.png"),
+    ("toy-jordan.png", "reference/toys/toy-jordan.png"),
+    ("toy-elena.png", "reference/toys/toy-elena.png"),
+    ("toy-tommy.png", "reference/toys/toy-tommy.png"),
+    ("toy-marcus.png", "reference/toys/toy-marcus.png"),
+    ("toy-priya.png", "reference/toys/toy-priya.png"),
+    ("toys-sheet.png", "reference/toys/toys-sheet.png"),
+    ("plate-standdown.png", "reference/plates/plate-standdown.png"),
+    ("plate-regroup.png", "reference/plates/plate-regroup.png"),
+    ("plate-transfer.png", "reference/plates/plate-transfer.png"),
+    ("plate-finale.png", "reference/plates/plate-finale.png"),
+    ("plate-finale-colt.png", "reference/plates/plate-finale-colt.png"),
     ("brief.png", "reference/intro/brief.png"),
 ]
 
@@ -102,7 +131,13 @@ def main() -> int:
     env = os.environ.copy()
     env["UI_OUT"] = str(ui)
     env["REACTOR_OUT"] = str(reactors)
+    env["TOYS_GAME"] = str(ui / "game")    # the check never writes into public/
+    env["PLATES_GAME"] = str(ui / "game")
+    env["CAST_OUT"] = str(ui / "cast")         # the chibi sheets, regenerated beside public/ and compared
+    env["CAFE_OUT"] = str(ui / "cafe")
     steps = [
+        [sys.executable, str(ART / "chibi.py")],
+        [sys.executable, str(ROOT / "tools" / "roomkit" / "cafe_candy.py")],
         [sys.executable, str(ART / "menu.py")],
         [sys.executable, str(ART / "cab.py")],
         [sys.executable, str(ART / "portrait.py")],
@@ -111,6 +146,8 @@ def main() -> int:
         [sys.executable, str(ART / "scenes.py")],
         [sys.executable, str(ART / "cast.py")],
         [sys.executable, str(ART / "intro_mock.py")],
+        [sys.executable, str(ART / "toys.py")],
+        [sys.executable, str(ART / "plates.py")],
     ]
     for cmd in steps:
         subprocess.check_call(cmd, cwd=ROOT, env=env)

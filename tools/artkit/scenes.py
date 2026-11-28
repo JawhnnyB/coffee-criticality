@@ -12,6 +12,22 @@ OUT = os.environ.get('UI_OUT', './out/ui')
 os.makedirs(OUT, exist_ok=True)
 
 _cache = {}
+def _hx(h): return tuple(int(h[k:k+2], 16) for k in (1, 3, 5))
+def _shade(c, k): return tuple(max(0, min(255, int(v * k + 0.5))) for v in c)
+def tint_player(im, hoodie='#c4783a', hair=('#7a4a2a', '#9a6238', '#573320'), glasses=True):
+    """pixel.ts recolorA6, key for key. Defaults = artSpec DEFAULT_PLAYER_LOOK (copper hoodie, brown hair, glasses)."""
+    hood = _hx(hoodie); base, light, dark = (_hx(h) for h in hair)
+    step = tuple(int((a + b) / 2 + 0.5) for a, b in zip(base, dark))
+    swap = {(0x5a, 0x94, 0x38): hood, (0x3a, 0x68, 0x24): _shade(hood, .72), (0x98, 0xc8, 0x60): _shade(hood, 1.22),
+            (0x7a, 0x40, 0x28): base, (0xc4, 0x78, 0x40): light, (0x6a, 0x40, 0x28): step,
+            (0x4e, 0x28, 0x18): dark, (0x4a, 0x2c, 0x1c): dark, (0x4a, 0x2c, 0x18): dark}
+    if not glasses: swap.update({(0x3a, 0x2a, 0x2c): (0xf5, 0xc9, 0xa0), (0xfb, 0xe6, 0xd2): (0xf5, 0xc9, 0xa0)})
+    im = im.copy(); px_ = im.load()
+    for yy in range(im.height):
+        for xx in range(im.width):
+            r, g, b, a = px_[xx, yy]
+            if a >= 8 and (r, g, b) in swap: px_[xx, yy] = swap[(r, g, b)] + (a,)
+    return im
 def spr(who, facing='down'):
     k = (who, facing)
     if k in _cache: return _cache[k]
@@ -20,16 +36,10 @@ def spr(who, facing='down'):
     else:
         sh = Image.open(f'{SPR}/{who}_walk4.png').convert('RGBA')
         row = 2 if facing == 'up' else 1
-        im = sh.crop((0, row*64, 32, row*64+64))
+        col = 1 if row == 1 else 0      # side views mid-stride, so the tableau has some life
+        im = sh.crop((col*32, row*64, col*32+32, row*64+64))
         if facing == 'left': im = im.transpose(Image.FLIP_LEFT_RIGHT)
-    if who == 'player':   # default look = copper hoodie (artSpec DEFAULT_PLAYER_LOOK)
-        px_ = im.load()
-        for yy in range(im.height):
-            for xx in range(im.width):
-                r, g, b, a = px_[xx, yy]
-                if a and g > r + 20 and g > b + 20:           # green hoodie -> copper ramp by brightness
-                    lum = g
-                    px_[xx, yy] = ((0xe8, 0xa8, 0x60) if lum > 0x90 else (0xc4, 0x78, 0x3a) if lum > 0x60 else (0x8a, 0x48, 0x20)) + (a,)
+    if who == 'player': im = tint_player(im)
     bb = im.getbbox(); im = im.crop(bb); _cache[k] = im; return im
 def put(cv, who, facing, cx, feet):
     im = spr(who, facing)
@@ -79,11 +89,33 @@ def scene_core():
     put(cv, 'priya', 'right', 148, 178); sheet(cv, 158, 150)
     put(cv, 'player', 'left', 230, 180)
     return crop(cv, 16, 44)
+def candy_cafe(people):
+    """The painted cafe (tools/roomkit/cafe_candy.py) as the game draws it: shell, stamps and people by their feet,
+    the pendants last, then the room's shade and light. people: (who, facing, cx, feet)."""
+    import json
+    from PIL import ImageChops
+    base = f'{REPO}/public/art/rooms/cafe'
+    atlas = Image.open(f'{base}/candy.png').convert('RGBA')
+    meta = json.load(open(f'{base}/candy.json'))
+    cv = Cv(320, 256)
+    cv.im.alpha_composite(atlas.crop((0, 0, 320, 256)), (0, 0))
+    items = [(m['foot'], 0, m) for m in meta] + [(p[3], 1, p) for p in people]
+    for foot, kind, it in sorted(items, key=lambda t: (t[0], t[1])):
+        if kind == 0:
+            cv.im.alpha_composite(atlas.crop((it['sx'], it['sy'], it['sx'] + it['sw'], it['sy'] + it['sh'])), (it['x'], it['y']))
+        else:
+            put(cv, it[0], it[1], it[2], it[3])
+    shade = Image.open(f'{base}/candy-shade.png').convert('RGB')
+    sys.path.insert(0, f'{REPO}/tools/roomkit')
+    import cafe_candy
+    rgb = cafe_candy.daylight_light(ImageChops.multiply(cv.im.convert('RGB'), shade), base)
+    cv.im = rgb.convert('RGBA'); cv.d = __import__('PIL.ImageDraw', fromlist=['ImageDraw']).Draw(cv.im)
+    return cv
+
 def scene_cafe():
-    cv = rr.render_room('cafe', chars=False, border_on=False)
-    put(cv, 'mabel', 'sit', 154, 184); cup(cv, 172, 99)
-    put(cv, 'player', 'right', 122, 176)
-    return crop(cv, 0, 36)
+    # Mabel in her armchair, you coming in past the little table.
+    cv = candy_cafe([('mabel', 'sit', 160, 190), ('player', 'right', 124, 198)])
+    return crop(cv, 0, 28)
 def scene_lot():
     import lot
     os.environ['LOT_CHARS'] = '0'
@@ -109,7 +141,7 @@ def scene_break():
     put(cv, 'jordan', 'left', 98, 170)
     put(cv, 'player', 'left', 140, 178)
     return crop(cv, -16, 52)
-def scene_control():
+def scene_control(boss='holt'):
     cv = rr.render_room('control', chars=False, border_on=False)
     import random
     rg = random.Random(4)
@@ -117,7 +149,7 @@ def scene_control():
         for c in range(8):
             col = '#7ac870' if rg.random() > .08 else '#e8d070'
             cv.r(74+c*8, 90+r*8, 4, 4, hx(col)); 
-    put(cv, 'holt', 'down', 182, 176)
+    put(cv, boss, 'down', 182, 176)      # Colt's plant gets its own bake (scene-control-colt.png)
     put(cv, 'player', 'up', 150, 196)
     return crop(cv, 16, 56)
 def scene_threshold():
@@ -125,7 +157,7 @@ def scene_threshold():
     hooks(cv, 98, 22)
     put(cv, 'player', 'up', 186, 78)
     return crop(cv, 32, 0)
-SCENES = [('core', scene_core), ('cafe', scene_cafe), ('lot', scene_lot), ('wing', scene_wing), ('bench', scene_bench), ('break', scene_break), ('control', scene_control), ('threshold', scene_threshold)]
+SCENES = [('core', scene_core), ('cafe', scene_cafe), ('lot', scene_lot), ('wing', scene_wing), ('bench', scene_bench), ('break', scene_break), ('control', scene_control), ('control-colt', lambda: scene_control('colt')), ('threshold', scene_threshold)]
 if __name__ == '__main__':
     want = sys.argv[1:] or [n for n, _ in SCENES]
     for n, f in SCENES:

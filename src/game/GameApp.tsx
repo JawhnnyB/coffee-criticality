@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
+import { useEffect, useRef, useState, lazy, Suspense, type MutableRefObject, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { UserButton } from "@/lib/auth/gates";
 import { authEnabled } from "@/lib/auth/client";
@@ -25,13 +25,7 @@ import {
   type Period,
   type RoomId,
 } from "./content";
-import { Arcade, ArcadeHall } from "./Arcade";
-import { FishGame, PlotGame } from "./Leisure";
-import { HordeGame } from "./Horde";
-import { DelayGame } from "./DelayGame";
-import { PhysicsGame } from "./PhysicsGame";
-import { BowlGame, GolfGame, PebbleGame, RodsGame } from "./MoreGames";
-import { LoadGame } from "./LoadGame";
+import { Arcade, ArcadeHall, CabLevelFrame } from "./Arcade";
 import { ReactorTrainer } from "./ReactorTrainer";
 import { ReactorBuilder } from "./ReactorBuilder";
 import { FuelShuffle } from "./FuelShuffle";
@@ -45,24 +39,39 @@ import { siteKind, type CutawayKind } from "./plantLoops";
 import { seasonOrDefault, type Season } from "./parlorOS";
 import { maintenanceSteamOn } from "./steamRule";
 import { applyWorldKey, CABINET_MODES, getKeyOwner, setKeyOwner } from "./keyGate";
+import { binds } from "./binds";
+import { setShiftHeld, shiftHeld } from "./hold";
+import { applyPad, arrowNav, dirOf, emptyPad, isKeyMode, isPadEcho, moveFocus, readPad } from "./screenNav";
 import { BootLog, SetupScreen } from "./ParlorApps";
+import { CornerMonitor } from "./PlantMonitorApp";
 import { isMuted, playBed, playBlip, setMuted, unlockAudio, syncWorld, getAudioProbe, bedForRoom } from "./audio";
 import { isRevealing, requestSkip } from "./chatter";
 import { Chatter } from "./ChatterLine";
 import { heartCount } from "./pixel";
 import { drawWorld, glyphWidth, paintGlyphs, preloadRoomArt } from "./render";
-import { DEFAULT_PLANT, plantTitle, thermalState, type PlantDesign } from "./plant";
-import { systemReducedMotion } from "./reducedMotion";
+import { DEFAULT_PLANT, plantTitle, thermalState, type PlantDesign, type PlantType, type ShuffleCell } from "./plant";
+import { prefersReducedMotion, usePrefersReducedMotion } from "./reducedMotion";
+import { bootSettings, frameChoice, setFrameChoice, type FrameChoice } from "./frameRate";
 import { hasSave, hydrateSave, peekSave, wipeSave, writeSave } from "./save";
+import { setNextNightSeed } from "./nightwatch/model";
 import { computeKeff } from "./nuclearLab";
 import { NuclearDesk } from "./NuclearDesk";
+import { anatomyLines, hallBlurb, siteLine } from "./siteText";
 import { LoopSchematic } from "./LoopSchematic";
-import { DEPARTMENTS, dayDef, eodNpcLine, incidentOwner, shoreLine, yesterdayLine } from "./week";
+import { readFace } from "./siteFace";
+import { DEPARTMENTS, dayDef, eodNpcLine, incidentOwner, NOT_HELD_SHORE, setWeekContext, shoreLine, yesterdayLine } from "./week";
 import { DEFAULT_PLAYER_LOOK, type PlayerLook } from "./artSpec";
 import { MAP_HUD, ROOM_BLURB, roomLinks } from "./site";
-import { TeachMeta, TeachPriya, TYPE_THUMB } from "./TeachFrame";
+import { TYPE_THUMB } from "./TeachFrame";
+import { AcademyStage } from "./academy/AcademyStage";
+import { readFlag, topicForDay, type Bench, type TopicId } from "./academy/curriculum";
 import { ART } from "./artFlags";
 import { PixelMenu, PixelRead } from "./PixelMenu";
+import { SettingsFields } from "./SettingsFields";
+import { ControlsCard } from "./ControlsCard";
+import { UI } from "./uiStrings";
+import { GAME_VERSION } from "./version";
+import { KnownIssues } from "./KnownIssues";
 import { CastFace, PixelBadge, PixelBeat, PixelBrief } from "./IntroScreens";
 import {
   abortOverlay,
@@ -95,6 +104,7 @@ import {
   openCab,
   openShufflePractice,
   pickChoice,
+  pushMsg,
   resolveIncident,
   startShift,
   travelTo,
@@ -103,6 +113,7 @@ import {
   unstick,
   openTalk,
   openStill,
+  bumpTrust,
   update,
   type Actions,
   type GameState,
@@ -110,6 +121,47 @@ import {
   type ParlorScores,
 } from "./sim";
 import type { AcademyTier, Choice, Line, NpcId, RoleId } from "./content";
+import { coachLine } from "./dayCoach";
+import { addScene, knownAbout, nextHint, tierOf, TIER_NAME, type Tier } from "./social";
+import { cabLevel, LADDERS, recordCab } from "./cabLevels";
+import { hostDayTrust } from "./hostTrust";
+import { ShiftBar } from "./ShiftBar";
+import { PrizeShelf } from "./PrizeShelf";
+import { readJar, tokensForRun, writeJar } from "./parlorPrizes";
+import { CULTURE_INFO, cultureAxes, cultureOf } from "./floorCulture";
+import { RETURNING_FLAG, applyCrew, readCarry, snapshotCrew, writeCarry } from "./crewCarry";
+import {
+  PLANTS,
+  advanceWeek,
+  choosePlant,
+  contextOf,
+  cycleWeek,
+  decideWeek,
+  fridayJob,
+  fuelLine,
+  readCampaign,
+  runOf,
+  stampShift,
+  transferTo,
+  verdictCard,
+  weekOf,
+  weekText,
+  writeCampaign,
+  STANDDOWN_FLAG,
+  type Campaign,
+  type PlantId,
+  type Verdict,
+} from "./campaign";
+import { setBossArt } from "./bossArt";
+import { NIGHT_WALK_MINUTES, setSkyOverride } from "./daylight";
+import { type Mission, missionBoard, nightMissions, withReading } from "./missionBoard";
+import { nightWalkDirection, setNightWalk } from "./week";
+import { fridayLog } from "./refuel/byType";
+import { validBundle, referenceBundle } from "./refuel/bwrBundle";
+import { BundleBench, PassDesk, SaltDesk, TipTrace } from "./refuel/RefuelDesks";
+import { coltDeskNote, coltDialogue, plantOf, plantSpeaker, plantText } from "./coltVoice";
+import { barShown } from "./barRules";
+import type { AppId } from "./parlorOS";
 
 const GAME_CODES = new Set([
   "KeyW",
@@ -220,6 +272,47 @@ function AuthChip() {
   );
 }
 
+/** What the menu says about the save on disk. Wall-clock time, then day or night. */
+function formatSaveNote(data: ReturnType<typeof peekSave>): string {
+  if (!data || !Number.isFinite(data.savedAt)) return "";
+  const d = new Date(data.savedAt);
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  const flags = data.flags ?? {};
+  let where = `Day ${data.day}`;
+  if (flags["rot:dawn"] || flags["rot:complete"]) where = "Dawn";
+  else if (flags["rot:nights"]) {
+    let n = 0;
+    while (flags[`night:${n + 1}:done`]) n += 1;
+    where = `Night ${Math.min(4, n + 1)}`;
+  }
+  return `Saved ${hh}:${mm}, ${where}`;
+}
+
+/** A screen that is not part of the menu. Its module loads the first time it is shown. */
+function later(load: () => Promise<{ default: (props: any) => ReactNode }>) {
+  const Inner = lazy(load);
+  return function Later(props: any) {
+    return (
+      <Suspense fallback={null}>
+        <Inner {...props} />
+      </Suspense>
+    );
+  };
+}
+
+const FishGame = later(() => import("./Leisure").then((m) => ({ default: m.FishGame })));
+const PlotGame = later(() => import("./Leisure").then((m) => ({ default: m.PlotGame })));
+const HordeGame = later(() => import("./Horde").then((m) => ({ default: m.HordeGame })));
+const DelayGame = later(() => import("./DelayGame").then((m) => ({ default: m.DelayGame })));
+const PhysicsGame = later(() => import("./PhysicsGame").then((m) => ({ default: m.PhysicsGame })));
+const GolfGame = later(() => import("./MoreGames").then((m) => ({ default: m.GolfGame })));
+const RodsGame = later(() => import("./MoreGames").then((m) => ({ default: m.RodsGame })));
+const PebbleGame = later(() => import("./MoreGames").then((m) => ({ default: m.PebbleGame })));
+const BowlGame = later(() => import("./MoreGames").then((m) => ({ default: m.BowlGame })));
+const LoadGame = later(() => import("./LoadGame").then((m) => ({ default: m.LoadGame })));
+const NightRotation = later(() => import("./NightWatch").then((m) => ({ default: m.NightRotation })));
+
 export function GameApp() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -228,18 +321,96 @@ export function GameApp() {
   const keysRef = useRef<Set<string>>(new Set());
   const edgesRef = useRef<Set<string>>(new Set());
   const stickRef = useRef({ x: 0, y: 0, active: false });
+  const padRef = useRef(emptyPad());
   const modeRef = useRef<Mode>("splash");
   const sigRef = useRef("");
+  const talkRef = useRef<{ dialogue: Line[] | null; acc: number }>({ dialogue: null, acc: 0 });
   const [mode, setMode] = useState<Mode>("splash");
   const [ready, setReady] = useState(false);
   const [touch, setTouch] = useState(false);
   const [saved, setSaved] = useState(false);
+  /** The long game (campaign.ts): which plant, which week, stand-downs. Machine profile, not the shift save. */
+  const [camp, setCamp] = useState<Campaign>(() => readCampaign());
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  /** The plant shrinking into its taskbar tab on the way out, or growing back out of it on return. */
+  const [plantAnim, setPlantAnim] = useState<"out" | "in" | null>(null);
+  const leavingRef = useRef(false);
+  const prevModeRef = useRef<Mode>(mode);
+  useEffect(() => {
+    const prev = prevModeRef.current;
+    prevModeRef.current = mode;
+    const fromDesk = prev === "desktop" || (stateRef.current.deskHost && DESK_HOSTS.includes(prev));
+    if (!fromDesk || mode !== "play") return;
+    setPlantAnim("in");
+    const id = window.setTimeout(() => setPlantAnim(null), 320);
+    return () => window.clearTimeout(id);
+    // Only the mode change matters here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
+  // A returning week (crewCarry.ts): they've met you. The introductions are for the first week, so the intro
+  // hands straight to the morning brief, however the build finished.
+  useEffect(() => {
+    const st = stateRef.current;
+    if (mode !== "intro" || !st.flags[RETURNING_FLAG]) return;
+    st.mode = "brief";
+    st.introLock = 1.05;
+    modeRef.current = "brief";
+    setMode("brief");
+  }, [mode]);
+  /** The plant's taskbar asked the desktop to open one app (or the start menu). n changes per click. */
+  const [deskReq, setDeskReq] = useState<{ app: AppId | "start"; n: number } | null>(null);
   const [askWipe, setAskWipe] = useState(false);
   const [wipeNext, setWipeNext] = useState<WipeNext>("setup");
   const [booted, setBooted] = useState(false);
   const [look, setLook] = useState<PlayerLook>(DEFAULT_PLAYER_LOOK);
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
+  /**
+   * The walk in to a night watch: from the café at 18:00, across the lot and through the hall to the watch desk
+   * in Control, in the dark (daylight.ts holds the sky at night; week.ts sends the day crew home). Arriving in
+   * Control hands over to the night shift. Nothing is saved mid-walk: a reload goes back to the night's opener.
+   */
+  const nightWalkRef = useRef<null | { n: number; arrived: number; prev: Pick<GameState, "mode" | "room" | "x" | "y" | "facing" | "minutes" | "period" | "timeLabel"> }>(null);
+  const [nightWalkNo, setNightWalkNo] = useState(0);
+  const startNightWalk = (n: number) => {
+    const s = stateRef.current;
+    nightWalkRef.current = { n, arrived: 0, prev: { mode: s.mode, room: s.room, x: s.x, y: s.y, facing: s.facing, minutes: s.minutes, period: s.period, timeLabel: s.timeLabel } };
+    setNightWalk(true);
+    setSkyOverride(NIGHT_WALK_MINUTES);
+    s.mode = "play";
+    s.room = "cafe";
+    s.x = CAFE_SPAWN.x;
+    s.y = CAFE_SPAWN.y;
+    s.facing = "up";
+    s.sitting = false;
+    s.minutes = 700; // the sim's clock sits mid-shift, well clear of the day's close; the sky says 18:00
+    s.period = "midday";
+    s.closePrompt = false;
+    s.npcLive = {};
+    s.announce = `Night ${n} · Cafe`;
+    s.announceT = 2.6;
+    pushMsg(s, "Mabel's closing up. \"Go on, love. The light will be on when you're done.\"");
+    setNightWalkNo(n);
+    applyMode("play");
+    refresh();
+  };
+  const endNightWalk = () => {
+    const w = nightWalkRef.current;
+    if (!w) return;
+    const s = stateRef.current;
+    Object.assign(s, w.prev);
+    s.npcLive = {};
+    s.flags["rot:atDesk"] = true;
+    nightWalkRef.current = null;
+    setNightWalk(false);
+    setSkyOverride(null);
+    setNightWalkNo(0);
+    applyMode(s.mode);
+    refresh();
+  };
+  const [hold, setHold] = useState(false);
+  const [issues, setIssues] = useState(false);
+  const quietMotion = usePrefersReducedMotion();
 
   const applyMode = (next: Mode) => {
     if (next === "reactor") ensureRun(stateRef.current);
@@ -249,6 +420,7 @@ export function GameApp() {
   };
 
   useEffect(() => {
+    bootSettings();
     setReady(true);
     preloadRoomArt();
     setTouch(window.matchMedia("(pointer: coarse)").matches);
@@ -257,10 +429,58 @@ export function GameApp() {
     const edges = edgesRef.current;
 
     const down = (e: KeyboardEvent) => {
+      const nights = !!stateRef.current.flags["rot:nights"] && !nightWalkRef.current;
+      if (isPadEcho() && (arrowNav(modeRef.current, nights) || isKeyMode(modeRef.current))) return;
+      // Night rotation owns 1–8, Space, B, R and E. The lot underneath does not walk or pause.
+      if (nights) return;
       applyWorldKey(e, modeRef.current, keys, edges, GAME_CODES);
+    };
+    const holdKey = (e: KeyboardEvent) => {
+      if (e.code !== "Escape") return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const mode = modeRef.current;
+      const nights = !!stateRef.current.flags["rot:nights"] && !nightWalkRef.current;
+      if (shiftHeld()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setShiftHeld(false);
+        setHold(false);
+        return;
+      }
+      if (mode === "desktop" || mode === "menu" || mode === "splash" || mode === "pause") return;
+      const cabinet = CABINET_MODES.has(mode);
+      if (!nights && !cabinet) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setShiftHeld(true);
+      setHold(true);
+    };
+    const nav = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const nights = !!stateRef.current.flags["rot:nights"] && !nightWalkRef.current;
+      if (!arrowNav(modeRef.current, nights)) return;
+      const dir = dirOf(e.code);
+      if (dir) {
+        e.preventDefault();
+        e.stopPropagation();
+        moveFocus(dir);
+        return;
+      }
+      if (modeRef.current === "menu" && (e.code === "Enter" || e.code === "Space")) {
+        const el = document.activeElement as HTMLElement | null;
+        if (el && el.tagName === "BUTTON" && el.closest("[data-testid=pixel-menu]")) {
+          e.preventDefault();
+          e.stopPropagation();
+          el.click();
+        }
+      }
     };
     const up = (e: KeyboardEvent) => keys.delete(e.code);
     const clear = () => keys.clear();
+    window.addEventListener("keydown", holdKey, true);
+    window.addEventListener("keydown", nav, true);
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", clear);
@@ -378,6 +598,19 @@ export function GameApp() {
       getCatch: () => stateRef.current.catches,
       setFlag: (k: string, v: boolean) => {
         stateRef.current.flags[k] = v;
+        bump((n) => n + 1);
+      },
+      setNightSeed: (n: number) => {
+        setNextNightSeed(n);
+      },
+      setResidue: (key: string, how: string) => {
+        const s = stateRef.current;
+        if (key !== "valve" && key !== "tag" && key !== "dose" && key !== "log") return;
+        if (how !== "open" && how !== "caught" && how !== "hid") return;
+        s.residue[key] = how;
+      },
+      setMaintDone: (v: boolean) => {
+        stateRef.current.maintDone = v;
       },
       canClose: () => canCloseShift(stateRef.current),
       reportHere: () => {
@@ -548,6 +781,7 @@ export function GameApp() {
       getEnded: () => stateRef.current.ended,
       getTimeLabel: () => stateRef.current.timeLabel,
       getClosePrompt: () => stateRef.current.closePrompt,
+      setSky: (m: number | null) => setSkyOverride(m),
       getSitting: () => stateRef.current.sitting,
       getMoving: () => stateRef.current.moving,
       getPhase: () => stateRef.current.walkPhase,
@@ -567,16 +801,122 @@ export function GameApp() {
       },
     };
 
-    let last = performance.now();
+    let lastPaint = performance.now();
     let raf = 0;
     let saveAcc = 0;
+    let simAcc = 0;
+    let pace: "full" | "half" = "full";
+    let lastWork = 0;
+    let lastHold = 0;
+    const gaps: { t: number; ms: number }[] = [];
+    const holds: { t: number; ms: number }[] = [];
+    let record: number[] | null = null;
+    const STEP = 1 / 60;
+    const HALF = 1000 / 30;
+    // Auto stays on the display clock. Drop to 30 only when a 2s run of pictures
+    // is later than 18 ms, or the thread hold averages over 14 ms. Come back
+    // after 2s under 10 ms. 60 and 30 in settings skip that and force a rate.
+    const choiceOf = () => frameChoice(stateRef.current.desktop);
+    let holdOpen = false;
+    let holdStart = 0;
+    const holdBox = new MessageChannel();
+    holdBox.port1.onmessage = () => {
+      if (!holdOpen) return;
+      holdOpen = false;
+      const t = performance.now();
+      const ms = t - holdStart;
+      lastHold = ms;
+      if (!(ms > 0 && ms < 80)) return;
+      if (choiceOf() !== "auto") return;
+      holds.push({ t, ms });
+      const horizon = t - 2000;
+      while (holds.length && holds[0].t < horizon) holds.shift();
+      if (holds.length < 8) return;
+      const span = holds[holds.length - 1].t - holds[0].t;
+      if (span < 1900) return;
+      let sum = 0;
+      for (const h of holds) sum += h.ms;
+      const avg = sum / holds.length;
+      if (pace === "full" && avg > 14) {
+        pace = "half";
+        holds.length = 0;
+        gaps.length = 0;
+      } else if (pace === "half" && avg < 10) {
+        pace = "full";
+        holds.length = 0;
+        gaps.length = 0;
+      }
+    };
+    const held = (a: Actions): Actions => ({
+      moveX: a.moveX,
+      moveY: a.moveY,
+      interact: false,
+      peer: false,
+      report: false,
+      hide: false,
+      confirm: false,
+      heldConfirm: a.heldConfirm,
+      back: false,
+      pause: false,
+    });
+    window.__framePace = {
+      rate: () => pace,
+      work: () => lastWork,
+      hold: () => lastHold,
+      choice: () => choiceOf(),
+      start: () => {
+        record = [];
+      },
+      stop: () => {
+        const out = record ? record.slice() : [];
+        record = null;
+        return out;
+      },
+    };
     const onPlantDl = () => {
       writeSave(stateRef.current, false);
     };
     window.addEventListener("cc-plant-download", onPlantDl);
     const loop = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
+      if (shiftHeld()) {
+        lastPaint = now;
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      // Settings win. Auto drops only when pictures are late or the hold is over 14 ms.
+      const choice = choiceOf();
+      if (choice === "60" && pace !== "full") {
+        pace = "full";
+        holds.length = 0;
+        gaps.length = 0;
+      } else if (choice === "30" && pace !== "half") {
+        pace = "half";
+        holds.length = 0;
+        gaps.length = 0;
+      }
+      if (pace === "half" && now - lastPaint < HALF - 2) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      const gap = now - lastPaint;
+      lastPaint = now;
+      if (record && gap > 0 && gap < 500) record.push(gap);
+      if (gap > 0 && gap < 80) gaps.push({ t: now, ms: gap });
+      const horizon = now - 2000;
+      while (gaps.length && gaps[0].t < horizon) gaps.shift();
+      if (choiceOf() === "auto" && pace === "full" && gaps.length > 1) {
+        const span = gaps[gaps.length - 1].t - gaps[0].t;
+        let sum = 0;
+        for (const g of gaps) sum += g.ms;
+        if (span >= 1900 && sum / gaps.length > 18) {
+          pace = "half";
+          holds.length = 0;
+          gaps.length = 0;
+        }
+      }
+      const work0 = performance.now();
+      const frameSec = gap > 80 ? STEP : Math.min(0.05, gap / 1000);
+      simAcc = Math.min(0.1, simAcc + frameSec);
       const s = stateRef.current;
       // A full-screen cabinet keeps the owner at "world". The desk, when it is open, sets its own.
       if (!s.deskHost && getKeyOwner() !== "world") setKeyOwner("world");
@@ -588,18 +928,87 @@ export function GameApp() {
         for (const code of ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Enter"]) {
           keys.delete(code);
         }
+        for (const code of Object.values(binds())) keys.delete(code);
       }
-      const a = collectActions(keys, edges, stickRef.current);
-      if (edges.has("KeyK")) tryCloseShift(s);
-      update(s, a, dt);
+      if (s.flags["rot:nights"] && !nightWalkRef.current) {
+        keys.clear();
+        edges.clear();
+        stickRef.current.x = 0;
+        stickRef.current.y = 0;
+        stickRef.current.active = false;
+      }
+      padRef.current = applyPad(padRef.current, readPad(), {
+        mode: s.mode,
+        nights: !!s.flags["rot:nights"] && !nightWalkRef.current,
+        edges,
+      });
+      const walking = nightWalkRef.current;
+      const a = s.flags["rot:nights"] && !walking ? emptyActions() : collectActions(keys, edges, stickRef.current);
+      if (walking) {
+        // A walk, not a shift: no talking, sitting, peer-checks or reports on the way in.
+        a.interact = false;
+        a.peer = false;
+        a.report = false;
+        a.hide = false;
+      }
+      if (!s.flags["rot:nights"] && edges.has("KeyK")) tryCloseShift(s);
+      // Fixed 1/60 step. A 30 Hz picture runs two of them, so walking speed does not change.
+      let edge = true;
+      let steps = 0;
+      while (simAcc >= STEP - 1e-4 && steps < 4) {
+        update(s, edge ? a : held(a), STEP);
+        edge = false;
+        simAcc -= STEP;
+        steps += 1;
+      }
+      const dt = steps * STEP;
+      if (walking && s.room === "control" && !s.pendingRoom && s.fade === 0) {
+        walking.arrived += dt;
+        if (walking.arrived > 0.9) endNightWalk();
+      }
+      // A conversation just opened: add the person's due scene after what they would have said anyway.
+      if (s.mode === "dialogue" && s.dialogue !== talkRef.current.dialogue) {
+        talkRef.current.dialogue = s.dialogue;
+        const npc = s.talkNpc;
+        if (npc) {
+          const first = !s.flags[`social:met:${npc}`];
+          s.flags[`social:met:${npc}`] = true;
+          addScene(s, first);
+        }
+        // At Colt's plant, Holt's lines are Colt's (coltVoice.ts); on a Friday with no outage, "outage" talk reads
+        // as the end of the week (refuel/byType.ts). Copies: the content arrays are shared.
+        const ctx = contextOf(s.flags, s.plant?.type ?? "pwr");
+        if (ctx.plant === "colt" || ctx.week >= 1) {
+          const voiced = ctx.plant === "colt" ? coltDialogue(s.dialogue) : s.dialogue.map((l) => ({ ...l }));
+          s.dialogue = voiced.map((l) => ({ ...l, text: weekText(l.text, ctx) }));
+          talkRef.current.dialogue = s.dialogue;
+        }
+      }
+      // Someone moved up a tier: say so once.
+      talkRef.current.acc += dt;
+      if (talkRef.current.acc > 0.5 && s.mode === "play") {
+        talkRef.current.acc = 0;
+        for (const id of Object.keys(NPCS) as NpcId[]) {
+          const t = tierOf(s, id);
+          const key = `social:tier:${id}:${t}`;
+          if (t > 0 && s.flags[`${id}Talked`] && !s.flags[key]) {
+            s.flags[key] = true;
+            pushMsg(s, `${shortName(id)} · ${TIER_NAME[t as Tier]}.`);
+          }
+        }
+      }
       syncWorld({
         room: s.room,
         period: s.period,
         mode: s.mode,
         valveSteam: s.room === "maintenance" && maintenanceSteamOn(s.day, s.residue.valve),
         dt,
+        site: siteKind(s.plant),
+        power: sitePower(s.run),
+        scram: s.run.scram,
+        soundOn: !isMuted(),
       });
-      if (s.mode === "play") {
+      if (s.mode === "play" && !nightWalkRef.current) {
         saveAcc += dt;
         if (saveAcc >= 60) {
           writeSave(s);
@@ -655,16 +1064,27 @@ export function GameApp() {
           veil.style.pointerEvents = "none";
         }
       }
+      lastWork = performance.now() - work0;
+      if (!holdOpen) {
+        holdStart = work0;
+        holdOpen = true;
+        holdBox.port2.postMessage(null);
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("keydown", holdKey, true);
+      window.removeEventListener("keydown", nav, true);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", clear);
       window.removeEventListener("cc-plant-download", onPlantDl);
+      holdBox.port1.close();
+      holdBox.port2.close();
       delete window.__controlsTest;
+      delete window.__framePace;
     };
   }, []);
 
@@ -674,11 +1094,64 @@ export function GameApp() {
     if (mode === "splash" || mode === "menu") setSaved(hasSave());
   }, [mode]);
 
+  // The week's verdict (campaign.ts), decided once when its ending is shown: held, stand-down, lifted, transfer,
+  // Colt's regroup, or the week-10 finale.
+  useEffect(() => {
+    if (mode !== "ending") return;
+    const st = stateRef.current;
+    const fear = cultureOf(st) === "fear";
+    const r = decideWeek(readCampaign(), st.flags, fear);
+    writeCampaign(r.c);
+    setCamp(r.c);
+    setVerdict(r.verdict);
+  }, [mode]);
+
   const s = stateRef.current;
+  // Which week and plant the shift is in. sim.ts reads its days through dayDef, so this keeps them in step.
+  const kindNow = s.plant?.type ?? "pwr";
+  const ctxNow = contextOf(s.flags, kindNow);
+  setWeekContext(ctxNow);
+  setBossArt(plantOf(s.flags));
+  const plantNow: PlantId = s.role ? plantOf(s.flags) : camp.plant;
+  /** A line as it reads at this plant, this week. */
+  const say = (t: string) => weekText(plantText(t, plantNow), ctxNow);
   const stage = cultureStage(s.culture);
   const playing = PLAY_MODES.includes(mode);
   const line = s.dialogue[s.dialogueI] as Line | undefined;
   const pendingChoices = line?.choices?.filter((c) => !s.flags[`choice:${c.id}`]) ?? [];
+
+  /**
+   * The plant's taskbar: step out of the plant onto the desktop, with one app in front (or the start menu, or
+   * nothing for a plain minimize). The same door as the desk in the plant, so sim.ts freezes the clock the same way.
+   */
+  const stepOut = (app: AppId | "start" | null) => {
+    if (s.mode !== "play" || leavingRef.current) return;
+    const calm = !!s.desktop.reducedMotion || prefersReducedMotion();
+    if (!calm) {
+      // Shrink the plant into its tab first, then open the desk. The clock is still running for these 0.2 s.
+      leavingRef.current = true;
+      setPlantAnim("out");
+      window.setTimeout(() => {
+        leavingRef.current = false;
+        setPlantAnim(null);
+        if (s.mode === "play") openOnDesk(app);
+      }, 200);
+      return;
+    }
+    openOnDesk(app);
+  };
+
+  const openOnDesk = (app: AppId | "start" | null) => {
+    keysRef.current.clear();
+    edgesRef.current.clear();
+    stickRef.current = { x: 0, y: 0, active: false };
+    unlockAudio();
+    playBlip("click");
+    openDesktop(s);
+    setDeskReq(app ? { app, n: Date.now() } : null);
+    applyMode("desktop");
+    refresh();
+  };
 
   const goMenu = (next: Mode) => {
     unlockAudio();
@@ -693,7 +1166,12 @@ export function GameApp() {
     unlockAudio();
     playBlip("ok");
     playBed("cafe");
+    const c = readCampaign();
+    const run = runOf(c);
+    setWeekContext({ week: run.week, plant: c.plant, standDown: c.plant === "holt" && run.standDown });
     startShift(s, id, look);
+    stampShift(s.flags, c);
+    applyCrew(s, readCarry(c.plant));
     setSaved(false);
     setAskWipe(false);
     applyMode("build");
@@ -701,7 +1179,16 @@ export function GameApp() {
   };
 
   /** A new week discards the saved shift. The setup and the desktop settings stay. */
-  const beginNewWeek = (next: WipeNext) => {
+  const beginNewWeek = (next: WipeNext, strangers = false) => {
+    // The crew remembers the week being thrown away (crewCarry.ts), unless the player asked to start as a stranger.
+    const was = s.role ? s : (peekSave() ?? s);
+    const wasPlant = plantOf(was.flags);
+    writeCarry(strangers ? null : snapshotCrew(was, readCarry(wasPlant)), wasPlant);
+    // The campaign moves on if the week reached its ending; a week abandoned part-way replays.
+    const nextCamp = advanceWeek(readCampaign());
+    writeCampaign(nextCamp);
+    setCamp(nextCamp);
+    setVerdict(null);
     wipeSave();
     resetShift(s);
     setSaved(false);
@@ -718,6 +1205,36 @@ export function GameApp() {
       applyMode("desktop");
     }
     refresh();
+  };
+
+  /**
+   * The transfer ending (campaign.ts): leave Holt's plant for Colt's. Colt's crew don't know you, and Holt's plant
+   * starts over if you ever go back. No wipe question: the player already chose this on the ending card.
+   */
+  const startAtColt = () => {
+    const c = transferTo(readCampaign());
+    writeCampaign(c);
+    setCamp(c);
+    setVerdict(null);
+    writeCarry(null, "holt");
+    writeCarry(null, "colt");
+    wipeSave();
+    resetShift(s);
+    setSaved(false);
+    setAskWipe(false);
+    unlockAudio();
+    playBlip("ok");
+    playBed("menu");
+    applyMode("role");
+    refresh();
+  };
+
+  /** Pick a plant from the title screen. Each keeps its own week and its own crew memory. */
+  const pickPlant = (plant: PlantId) => {
+    const c = choosePlant(readCampaign(), plant);
+    writeCampaign(c);
+    setCamp(c);
+    playBlip("ok");
   };
 
   /** Start shift from the desktop. A running shift asks first, the same way Begin does. */
@@ -754,12 +1271,17 @@ export function GameApp() {
               applyMode(s.mode);
               refresh();
             }}
-          />
+          >
+            <PrizeShelf flags={s.flags} onBought={() => playBlip("ok")} />
+          </ArcadeHall>
         )}
 
         {mode === "fish" && (
+          <CabLevelFrame level={cabLevel(s.flags, "fish")}>
           <FishGame
+            level={cabLevel(s.flags, "fish")}
             onDone={(score) => {
+              noteCab(s, "fish", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
@@ -771,10 +1293,14 @@ export function GameApp() {
               refresh();
             }}
           />
+          </CabLevelFrame>
         )}
         {mode === "plot" && (
+          <CabLevelFrame level={cabLevel(s.flags, "plot")}>
           <PlotGame
+            level={cabLevel(s.flags, "plot")}
             onDone={(score) => {
+              noteCab(s, "plot", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
@@ -786,11 +1312,15 @@ export function GameApp() {
               refresh();
             }}
           />
+          </CabLevelFrame>
         )}
 
         {mode === "horde" && (
+          <CabLevelFrame level={cabLevel(s.flags, "horde")}>
           <HordeGame
+            level={cabLevel(s.flags, "horde")}
             onDone={(score) => {
+              noteCab(s, "horde", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
@@ -802,6 +1332,7 @@ export function GameApp() {
               refresh();
             }}
           />
+          </CabLevelFrame>
         )}
         {mode === "delay" && (
           <DelayGame
@@ -819,8 +1350,11 @@ export function GameApp() {
           />
         )}
         {mode === "golf" && (
+          <CabLevelFrame level={cabLevel(s.flags, "golf")}>
           <GolfGame
+            level={cabLevel(s.flags, "golf")}
             onDone={(score) => {
+              noteCab(s, "golf", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
@@ -832,10 +1366,14 @@ export function GameApp() {
               refresh();
             }}
           />
+          </CabLevelFrame>
         )}
         {mode === "rods" && (
+          <CabLevelFrame level={cabLevel(s.flags, "rods")}>
           <RodsGame
+            level={cabLevel(s.flags, "rods")}
             onDone={(score) => {
+              noteCab(s, "rods", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
@@ -847,10 +1385,14 @@ export function GameApp() {
               refresh();
             }}
           />
+          </CabLevelFrame>
         )}
         {mode === "pebble" && (
+          <CabLevelFrame level={cabLevel(s.flags, "pebble")}>
           <PebbleGame
+            level={cabLevel(s.flags, "pebble")}
             onDone={(score) => {
+              noteCab(s, "pebble", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
@@ -862,10 +1404,14 @@ export function GameApp() {
               refresh();
             }}
           />
+          </CabLevelFrame>
         )}
         {mode === "bowl" && (
+          <CabLevelFrame level={cabLevel(s.flags, "bowl")}>
           <BowlGame
+            level={cabLevel(s.flags, "bowl")}
             onDone={(score) => {
+              noteCab(s, "bowl", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
@@ -877,6 +1423,7 @@ export function GameApp() {
               refresh();
             }}
           />
+          </CabLevelFrame>
         )}
         {mode === "phys" && (
           <PhysicsGame
@@ -914,10 +1461,13 @@ export function GameApp() {
         )}
 
         {mode === "arcade" && (
+          <CabLevelFrame level={cabLevel(s.flags, "catch")}>
           <Arcade
             day={s.day}
             fromEod={s.returnMode === "eod"}
+            level={cabLevel(s.flags, "catch")}
             onDone={(score, leftover = 0) => {
+              noteCab(s, "catch", score);
               finishArcade(s, score, leftover);
               applyMode(s.mode);
               playBlip("ok");
@@ -929,6 +1479,7 @@ export function GameApp() {
               refresh();
             }}
           />
+          </CabLevelFrame>
         )}
 
         {mode === "reactor" && (
@@ -958,23 +1509,7 @@ export function GameApp() {
           />
         )}
 
-        {mode === "shuffle" && (
-          <FuelShuffle
-            plant={s.plant ?? DEFAULT_PLANT}
-            practice={s.returnMode === "academy" || s.day < 5 || !!s.flags.cabPractice}
-            onDone={(fq, map) => {
-              finishShuffle(s, fq, map);
-              applyMode(s.mode);
-              playBlip("ok");
-              refresh();
-            }}
-            onAbort={() => {
-              abortOverlay(s);
-              applyMode(s.mode);
-              refresh();
-            }}
-          />
-        )}
+        {mode === "shuffle" && <FridayDesk s={s} camp={camp} setCamp={setCamp} done={() => { applyMode(s.mode); playBlip("ok"); refresh(); }} abort={() => { abortOverlay(s); applyMode(s.mode); refresh(); }} />}
 
         {mode === "maint" && (
           <MaintGame
@@ -1002,6 +1537,15 @@ export function GameApp() {
             hide={dayIncident(s).hide}
             time={s.timeLabel}
             room={ROOMS[s.room].name}
+            coach={nightWalkNo ? null : coachLine({
+              day: s.day,
+              mode,
+              moved: true,
+              mabel: !!s.flags.mabelTalked,
+              entered: !!s.flags.plantEntered,
+              holt: !!s.flags.holtTalked,
+              resolved: s.incidentResolved,
+            })}
             onReport={() => {
               playBlip("ok");
               keysRef.current.clear();
@@ -1024,11 +1568,11 @@ export function GameApp() {
         {mode === "academy" && (
           <AcademyStage
             index={s.academyI}
-            done={s.academyDone}
-            plant={s.plant}
+            flags={s.flags}
+            kind={siteKind(s.plant)}
             stance={s.setup.stance}
-            onPlant={(p) => {
-              s.plant = p;
+            onFlag={(k) => {
+              s.flags[k] = true;
               refresh();
             }}
             onPrev={() => {
@@ -1043,43 +1587,21 @@ export function GameApp() {
               s.academyI = i;
               refresh();
             }}
-            onTrainer={() => {
-              s.returnMode = "academy";
-              applyMode("reactor");
-              refresh();
-            }}
-            onShuffle={() => {
-              if (s.day >= 5 || s.plant?.fullCore) {
-                openShufflePractice(s);
-                applyMode("shuffle");
+            onBench={(b) => {
+              if (b === "shuffle") {
+                if (s.day >= 5 || s.plant?.fullCore) {
+                  openShufflePractice(s);
+                  applyMode("shuffle");
+                }
+                refresh();
+                return;
               }
-              refresh();
-            }}
-            onDelay={() => {
+              const to: Partial<Record<Bench, Mode>> = { delay: "delay", rods: "rods", phys: "phys", mc: "phys", load: "load", trainer: "reactor" };
+              const next = to[b];
+              if (!next) return;
+              s.flags.physMc = b === "mc";
               s.returnMode = "academy";
-              applyMode("delay");
-              refresh();
-            }}
-            onRods={() => {
-              s.returnMode = "academy";
-              applyMode("rods");
-              refresh();
-            }}
-            onPhys={() => {
-              s.flags.physMc = false;
-              s.returnMode = "academy";
-              applyMode("phys");
-              refresh();
-            }}
-            onLoad={() => {
-              s.returnMode = "academy";
-              applyMode("load");
-              refresh();
-            }}
-            onMc={() => {
-              s.flags.physMc = true;
-              s.returnMode = "academy";
-              applyMode("phys");
+              applyMode(next);
               refresh();
             }}
             onClose={() => {
@@ -1088,6 +1610,13 @@ export function GameApp() {
               refresh();
             }}
             canShuffle={s.day >= 5 || !!s.plant?.fullCore}
+            hasPlant={!!s.plant}
+            extra={(id) =>
+              academyExtra(id, s.plant, (p) => {
+                s.plant = p;
+                refresh();
+              })
+            }
           />
         )}
 
@@ -1095,7 +1624,7 @@ export function GameApp() {
   );
 
   return (
-    <div className={"relative flex h-svh min-h-[100dvh] flex-col overflow-hidden bg-bg text-fg" + (ART.hud || ART.menu ? " art-on" : "")}>
+    <div className={"relative flex h-svh min-h-[100dvh] flex-col overflow-hidden bg-bg text-fg" + (ART.hud || ART.menu ? " art-on" : "") + (s.desktop.reducedMotion ? " cc-calm" : "")}>
       <header className="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-3 p-3 sm:p-4">
         {!playing && mode !== "splash" && mode !== "brief" && mode !== "intro" && mode !== "role" && mode !== "build" && mode !== "eod" && !(ART.menu && mode === "menu") ? (
           <div className="pointer-events-auto max-w-[58%] border border-border bg-bg-elevated px-3 py-2">
@@ -1114,7 +1643,18 @@ export function GameApp() {
         </div>
       </header>
 
-      <div ref={wrapRef} className="relative min-h-0 flex-1">
+      <div ref={wrapRef} className={"relative min-h-0 flex-1" + (plantAnim === "out" ? " cc-plant-out" : plantAnim === "in" ? " cc-plant-in" : "")}>
+        {hold ? (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-bg/80" data-testid="hold-pause">
+            <div className="cc-sheet">
+              <h2 className="cc-title">{UI.paused}</h2>
+              <p className="mt-2 text-sm text-fg">{UI.clockStopped}</p>
+              <button type="button" className="btn-primary mt-3" data-testid="hold-resume" onClick={() => { setShiftHeld(false); setHold(false); }}>
+                {UI.resume}
+              </button>
+            </div>
+          </div>
+        ) : null}
         {!playing && !deskShown && !(ART.menu && (mode === "role" || mode === "intro" || mode === "brief")) && (
           <MenuBackdrop season={seasonOrDefault(s.setup.season)} site={siteKind(s.plant)} power={sitePower(s.run)} />
         )}
@@ -1129,18 +1669,32 @@ export function GameApp() {
 
         {!ready && <div className="absolute inset-0 z-50 bg-bg" />}
 
-        {mode === "play" && (
+        {mode === "play" && !s.flags["rot:nights"] && !nightWalkNo ? <CornerMonitor s={s} calm={!!s.desktop.reducedMotion || quietMotion} /> : null}
+
+        {/* The night rotation draws its own scenes; the day's room card and objective stay out from behind them. */}
+        {mode === "play" && (!s.flags["rot:nights"] || nightWalkNo > 0) && (
           <Hud
             room={ROOMS[s.room].name}
             roomId={s.room}
             culture={s.culture}
             stage={stage}
-            time={s.timeLabel}
             period={s.period}
-            dusk={!!s.flags.endingWalk}
-            toast={s.toastT > 0 ? s.toast : ""}
-            objective={s.objective}
+            dusk={!!s.flags.endingWalk && !nightWalkNo}
+            toast={s.toastT > 0 ? say(s.toast) : ""}
+            objective={nightWalkNo ? nightWalkDirection(s.room) : say(s.objective)}
+            missions={nightWalkNo ? nightMissions(false) : withReading(missionBoard(s.goals.map((g) => ({ ...g, label: say(g.label) }))), topicForDay(s.day).title, !!s.flags[readFlag(topicForDay(s.day).id)])}
+            night={nightWalkNo}
+            time={nightWalkNo ? "18:00" : s.timeLabel}
             day={s.day}
+            coach={nightWalkNo ? null : coachLine({
+              day: s.day,
+              mode,
+              moved: s.room !== "cafe" || Math.hypot(s.x - 152, s.y - 220) > 8,
+              mabel: !!s.flags.mabelTalked,
+              entered: !!s.flags.plantEntered,
+              holt: !!s.flags.holtTalked,
+              resolved: s.incidentResolved,
+            })}
             nearLabel={hallLabel(s.nearLabel, siteKind(s.plant), s.room)}
           />
         )}
@@ -1153,7 +1707,7 @@ export function GameApp() {
 
         {mode === "splash" && !booted && (
           <BootLog
-            reduced={s.desktop.reducedMotion || systemReducedMotion()}
+            reduced={s.desktop.reducedMotion || quietMotion}
             onDone={() => setBooted(true)}
           />
         )}
@@ -1161,6 +1715,7 @@ export function GameApp() {
         {ART.menu && (mode === "menu" || (mode === "splash" && booted)) && (
           <PixelMenu
             saved={saved}
+            saveNote={formatSaveNote(saved ? peekSave() : null)}
             onBegin={() => {
               if (saved) {
                 setWipeNext("setup");
@@ -1184,6 +1739,7 @@ export function GameApp() {
             }}
             onHow={() => goMenu("how")}
             onCredits={() => goMenu("credits")}
+            plantPick={<PlantPick plant={camp.plant} week={runOf(camp).week} standDown={camp.plant === "holt" && runOf(camp).standDown} onPick={pickPlant} dark />}
           />
         )}
 
@@ -1205,7 +1761,7 @@ export function GameApp() {
                 goMenu("menu");
               }}
             >
-              Begin
+              {UI.menuBegin}
             </button>
           </Panel>
         )}
@@ -1216,8 +1772,11 @@ export function GameApp() {
             <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
               Design Unit 1 with Priya. Then walk {SITE} for a week. Catch errors. Do not hide them.
             </p>
+            <p className="mt-2 text-xs text-subtle" data-testid="game-version">{GAME_VERSION}</p>
             <div className="mt-6 flex w-full max-w-xs flex-col gap-2">
+              <PlantPick plant={camp.plant} week={runOf(camp).week} standDown={camp.plant === "holt" && runOf(camp).standDown} onPick={pickPlant} />
               {saved ? (
+                <>
                 <button
                   type="button"
                   className={peekSave()?.ended ? "btn-ghost" : "btn-primary"}
@@ -1239,6 +1798,8 @@ export function GameApp() {
                 >
                   {peekSave()?.ended ? `Review week · Day ${peekSave()?.day ?? 1}` : `Continue · Day ${peekSave()?.day ?? 1}`}
                 </button>
+                <p className="text-sm text-muted" data-testid="save-note">{formatSaveNote(peekSave())}</p>
+                </>
               ) : null}
               <button
                 type="button"
@@ -1255,9 +1816,14 @@ export function GameApp() {
               >
                 New shift
               </button>
-              <button type="button" className="btn-ghost" onClick={() => goMenu("how")} onPointerDown={() => goMenu("how")}>
-                How to play
-              </button>
+              <div className="flex gap-2">
+                <button type="button" className="btn-ghost flex-1" onClick={() => goMenu("how")} onPointerDown={() => goMenu("how")}>
+                  {UI.howTitle}
+                </button>
+                <button type="button" className="btn-ghost flex-1" data-testid="known-issues" onClick={() => setIssues(true)}>
+                  {UI.knownIssues}
+                </button>
+              </div>
               <button type="button" className="btn-ghost" onClick={() => goMenu("credits")} onPointerDown={() => goMenu("credits")}>
                 Thesis / credits
               </button>
@@ -1266,32 +1832,18 @@ export function GameApp() {
           </Panel>
         )}
 
+        {issues && !ART.menu ? <KnownIssues onClose={() => setIssues(false)} /> : null}
+
         {mode === "how" && ART.menu && (
           <PixelRead title="HOW TO PLAY" onBack={() => goMenu("menu")}>
-            <ul>
-              <li>New shift starts at the academic designer. You build the core you will walk. It discards a saved week.</li>
-              <li>WASD or the stick to walk. A is left, D is right. The clock pauses while you talk, study, or play.</li>
-              <li>E is the near prompt. P peer-checks. R reports. H hides. Three hides close the week as unfinished power.</li>
-              <li>ESC pauses for the plant map, hearts, Academy, and the arcade. K closes the shift.</li>
-              <li>Teaching model only. Not a real plant. Not a license.</li>
-            </ul>
+            <ControlsCard />
           </PixelRead>
         )}
         {mode === "how" && !ART.menu && (
           <Panel>
-            <h2 className="font-display text-2xl">How to play</h2>
-            <ul className="mt-4 max-w-md space-y-2 text-sm leading-relaxed text-muted">
-              <li>New shift starts at the academic designer — you build the core you will walk. It discards a saved week.</li>
-              <li>WASD or stick — walk. A is left, D is right. Clock pauses while you talk, study, or play.</li>
-              <li>E — the near prompt (Talk / Academy / Hang tag / Shuffle / Look / Catch).</li>
-              <li>P — peer-check. R — report. H — hide (three hides close the week as unfinished power).</li>
-              <li>ESC — pause for the plant map, hearts, Academy, arcade. K closes the shift.</li>
-              <li>Mabel's parlor: same bezel, different jobs. North wall is Unit 1. South is after-shift. Pebble is a comparison.</li>
-              <li>Academy in Control. Priya's ΔT bench. Tommy's LOTOTO. Day 5: fuel shuffle.</li>
-              <li>Teaching model only — not a real plant, not a license.</li>
-            </ul>
+            <ControlsCard />
             <button type="button" className="btn-primary mt-6" onPointerDown={() => goMenu("menu")}>
-              Back
+              {UI.back}
             </button>
           </Panel>
         )}
@@ -1320,7 +1872,7 @@ export function GameApp() {
               Lake Master. Education is frozen teaching content — not a license.
             </p>
             <button type="button" className="btn-primary mt-6" onPointerDown={() => goMenu("menu")}>
-              Back
+              {UI.back}
             </button>
           </Panel>
         )}
@@ -1384,12 +1936,13 @@ export function GameApp() {
           />
         )}
 
+        {mode === "brief" && <WeekStrip s={s} />}
         {mode === "brief" && (
           <PixelBrief
             day={s.day || 1}
-            kicker={dayDef(s.day || 1).kicker}
+            kicker={say(dayDef(s.day || 1).kicker)}
             title={dayDef(s.day || 1).title}
-            holt={dayDef(s.day || 1).holt}
+            holt={say(dayDef(s.day || 1).holt)}
             items={dayDef(s.day || 1).items}
             yesterday={yesterdayLine(s.day || 1, s.weekLog, s.residue)}
             onWalk={() => {
@@ -1402,10 +1955,11 @@ export function GameApp() {
         {mode === "dialogue" && line && (
           <DialogueStage
             line={line}
-            npc={s.talkNpc}
-            role={s.talkNpc ? NPCS[s.talkNpc].role : ""}
-            beat={s.talkNpc ? NPC_INTRO[s.talkNpc].beat : undefined}
-            who={s.talkNpc && s.dialogueI === 0 ? NPC_INTRO[s.talkNpc].who : undefined}
+            item={heldItem(s.dialogue, s.dialogueI)}
+            npc={speakerNpc(line.speaker) ?? s.talkNpc}
+            role={(speakerNpc(line.speaker) ?? s.talkNpc) ? NPCS[(speakerNpc(line.speaker) ?? s.talkNpc)!].role : ""}
+            beat={s.talkNpc && (speakerNpc(line.speaker) ?? s.talkNpc) === s.talkNpc ? say(NPC_INTRO[s.talkNpc].beat) : undefined}
+            who={s.talkNpc && s.dialogueI === 0 && line.speaker ? say(NPC_INTRO[s.talkNpc].who) : undefined}
             time={s.timeLabel}
             room={ROOMS[s.room].name}
             hearts={s.talkNpc ? heartCount(s.trust[s.talkNpc]) : 0}
@@ -1444,7 +1998,11 @@ export function GameApp() {
           />
         )}
 
-        {!deskHosted && simOverlays}
+        {!deskHosted && simOverlays ? (
+          <div key={mode} className="cc-fade-in">
+            {simOverlays}
+          </div>
+        ) : null}
         {mode === "pause" && (
           <PauseStage
             s={s}
@@ -1494,8 +2052,9 @@ export function GameApp() {
         )}
 
         {mode === "eod" && (
-          <div className="absolute inset-0 z-30 flex items-end justify-center overflow-y-auto bg-bg/70 p-3 pb-28 sm:items-center sm:p-6">
-            <div className="paper mx-auto w-full max-w-xl p-4 sm:p-5" data-testid="paper-eod">
+          <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/70">
+            <div className="flex min-h-full items-start justify-center p-3 pb-28 sm:items-center sm:p-6">
+            <div className="paper cc-paper-in mx-auto w-full max-w-xl p-4 sm:p-5" data-testid="paper-eod">
               <div className="relative mb-3 h-[120px] w-[214px] max-w-full overflow-hidden border border-[#3a2818] sm:h-[180px] sm:w-[320px]" data-testid="eod-site">
                 <LakeScene season={seasonOrDefault(s.setup.season)} site={siteKind(s.plant)} power={sitePower(s.run)} testId="eod-lake" />
               </div>
@@ -1512,7 +2071,10 @@ export function GameApp() {
               </p>
               {s.plant ? <p className="mt-2 font-mono text-xs text-[#3d5c44]">{plantTitle(s.plant)}</p> : null}
               <p className="mt-2 text-sm leading-relaxed text-[#6a4a32]">
-                {eodNpcLine({ hides: s.hides, ended: s.ended, flags: s.flags })}
+                {say(eodNpcLine({ hides: s.hides, ended: s.ended, flags: s.flags }))}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[#3a2818]" data-testid="eod-culture">
+                The floor today: <strong>{CULTURE_INFO[cultureOf(s)].name}</strong>. {CULTURE_INFO[cultureOf(s)].line}
               </p>
               {s.weekLog.length > 0 ? (
                 <ul className="mt-3 space-y-1 text-left text-[12px] leading-relaxed text-[#3a2818]" data-testid="week-log">
@@ -1526,12 +2088,12 @@ export function GameApp() {
               ) : null}
               <p className="mt-2 text-[11px] text-[#6a4a32]">
                 {s.hides >= 3
-                  ? "Three hides close the week as unfinished power — even if the culture number looks fine."
+                  ? "Three things went unsaid. However good the numbers look, a week can't hold on that."
                   : s.ended === "a"
-                    ? "Honest catches outnumbered silence. Holt can fund a real review."
-                    : "Skill without a safe floor is unfinished power. The numbers can still run."}
+                    ? "More got said out loud than kept quiet. That's something Holt can take to a review."
+                    : "You're good at the work. The floor isn't safe enough yet for that to be enough."}
               </p>
-              <p className="mt-2 text-[11px] text-[#6a4a32]">Teaching model — not a license. Catch greater than heroics.</p>
+              <p className="mt-2 text-[11px] text-[#6a4a32]">Teaching model, not a license.</p>
               <div className="mt-5 flex flex-col gap-2">
                 <button
                   type="button"
@@ -1558,6 +2120,7 @@ export function GameApp() {
                 <button
                   type="button"
                   className="paper-btn-primary"
+                  data-testid="eod-next"
                   onClick={() => {
                     nextDay(s);
                     applyMode(s.mode);
@@ -1568,20 +2131,25 @@ export function GameApp() {
                 </button>
               </div>
             </div>
+            </div>
           </div>
         )}
 
         {mode === "ending" && (
-          <div className="absolute inset-0 z-30 flex items-end justify-center overflow-y-auto bg-bg/55 p-3 pb-28 sm:items-center sm:p-6">
-            <div className="paper mx-auto w-full max-w-xl p-4 sm:p-5" data-testid="paper-ending">
+          <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/55">
+            <div className="flex min-h-full items-start justify-center p-3 pb-28 sm:items-center sm:p-6">
+            <div
+              className={"paper cc-paper-in mx-auto w-full max-w-xl p-4 sm:p-5" + (verdict && weekOf(s.flags) >= 1 && verdictCard(verdict, weekOf(s.flags), plantNow, kindNow).plate ? " md:max-w-[688px]" : "")}
+              data-testid="paper-ending"
+            >
               <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">
                 Dusk · {s.timeLabel} · Lot · Lake north
               </p>
-              <h2 className="font-display mt-2 text-3xl">{s.ended === "a" ? "The floor holds" : "Unfinished power"}</h2>
+              <h2 className="font-display mt-2 text-3xl">{s.ended === "a" ? "The floor holds" : "The week didn't hold"}</h2>
               <p className="mt-3 text-sm leading-relaxed">
                 {s.ended === "a"
-                  ? shoreLine(s.ended, s.residue, s.shuffleDone, !!s.flags.elenaSecondEyes)
-                  : "The shore is empty except Mabel and Jordan. They are not looking at you. The hiss kept talking."}
+                  ? say(shoreLine(s.ended, s.residue, s.shuffleDone, !!s.flags.elenaSecondEyes))
+                  : NOT_HELD_SHORE}
               </p>
               {s.weekLog.length > 0 ? (
                 <ul className="mt-3 space-y-1 text-left text-[12px] leading-relaxed text-[#3a2818]" data-testid="week-log-ending">
@@ -1590,8 +2158,38 @@ export function GameApp() {
                   ))}
                 </ul>
               ) : null}
-              <p className="mt-3 text-[11px] text-[#6a4a32]">Teaching model — not a license. Catch greater than heroics.</p>
+              <p className="mt-3 text-[11px] text-[#6a4a32]">Teaching model, not a license.</p>
+              {verdict && weekOf(s.flags) >= 1 ? <VerdictBlock verdict={verdict} week={weekOf(s.flags)} plant={plantNow} kind={kindNow} /> : null}
               <div className="mt-5 flex flex-col gap-2">
+                {verdict === "transfer" ? (
+                  <button type="button" className="paper-btn-primary" style={{ minHeight: 44 }} data-testid="transfer-colt" onClick={startAtColt}>
+                    {verdictCard("transfer", weekOf(s.flags), plantNow, kindNow).next}
+                  </button>
+                ) : null}
+                {verdict === "transfer" ? null : (
+                <button
+                  type="button"
+                  className="paper-btn-primary"
+                  style={{ minHeight: 44 }}
+                  data-testid="rotate-nights"
+                  onClick={() => {
+                    // Ending mode is not a shift the menu can continue. Stand on the dusk lot, which can be saved.
+                    beginEndingWalk(s);
+                    s.flags["rot:nights"] = true;
+                    s.closePrompt = false;
+                    keysRef.current.clear();
+                    edgesRef.current.clear();
+                    stickRef.current = { x: 0, y: 0, active: false };
+                    writeSave(s, true);
+                    setSaved(true);
+                    applyMode("play");
+                    refresh();
+                  }}
+                >
+                  Rotate to nights
+                </button>
+                )}
+                {verdict === "transfer" ? null : (
                 <button
                   type="button"
                   className="paper-btn-primary"
@@ -1601,8 +2199,9 @@ export function GameApp() {
                     setAskWipe(true);
                   }}
                 >
-                  New week
+                  {verdict && weekOf(s.flags) >= 1 ? verdictCard(verdict, weekOf(s.flags), plantNow, kindNow).next : "New week"}
                 </button>
+                )}
                 <button
                   type="button"
                   className="paper-btn"
@@ -1614,10 +2213,23 @@ export function GameApp() {
                 </button>
               </div>
             </div>
+            </div>
           </div>
         )}
 
-        {mode === "play" && s.closePrompt && (
+        {s.flags["rot:nights"] && !nightWalkNo && (!s.flags["rot:complete"] || mode === "play") ? (
+          <NightRotation
+            s={s}
+            onWalk={startNightWalk}
+            onNewWeek={() => {
+              setWipeNext("desk");
+              setAskWipe(true);
+            }}
+            onMenu={() => goMenu("menu")}
+          />
+        ) : null}
+
+        {mode === "play" && s.closePrompt && !nightWalkNo && (
           <div className="pointer-events-none absolute inset-x-0 bottom-20 z-20 flex justify-center px-4 sm:bottom-12">
             <button
               type="button"
@@ -1634,10 +2246,20 @@ export function GameApp() {
           </div>
         )}
 
-        {touch && (mode === "play" || mode === "dialogue" || mode === "incident") && (
+        {touch && (!s.flags["rot:nights"] || nightWalkNo > 0) && (mode === "play" || mode === "dialogue" || mode === "incident") && (
           <TouchPad stickRef={stickRef} edges={edgesRef} />
         )}
       </div>
+
+      {!deskShown && s.role && barShown(mode, s.flags) ? (
+        <ShiftBar
+          s={s}
+          mode={mode}
+          onStart={() => stepOut("start")}
+          onMinimize={() => stepOut(null)}
+          onOpen={(app) => stepOut(app)}
+        />
+      ) : null}
 
       {deskShown ? (
         <Desktop
@@ -1645,6 +2267,8 @@ export function GameApp() {
           s={s}
           simMode={deskHosted ? mode : null}
           simContent={deskHosted ? simOverlays : null}
+          openRequest={deskReq}
+          plantTask={`Unit 1 · ${dayDef(s.day).name}`}
           onLaunchSim={(app) => {
             if (!app.mode) return;
             launchFromDesk(s, app.mode as Mode);
@@ -1707,10 +2331,16 @@ export function GameApp() {
               {(peekSave()?.plant ?? s.plant) ? ` and ${plantTitle((peekSave()?.plant ?? s.plant)!)}` : ""}. Culture,
               catches, and the saved shift go with it.
             </p>
-            <p className="mt-2 text-[11px] text-[#6a4a32]">You pick a badge again. Priya's designer is first.</p>
+            <p className="mt-2 text-sm leading-relaxed text-[#3a2818]" data-testid="wipe-crew-note">
+              The crew remembers you: who you've met, what you've been through together, and what they gave you.
+            </p>
+            <p className="mt-2 text-[11px] text-[#6a4a32]">You pick a badge again and design a new core. Priya's designer is first.</p>
             <div className="mt-5 flex flex-col gap-2">
               <button type="button" className="btn-primary" data-testid="wipe-confirm-yes" onClick={() => beginNewWeek(wipeNext)}>
                 New week
+              </button>
+              <button type="button" className="btn-ghost" data-testid="wipe-confirm-strangers" style={{ color: "#16110d", borderColor: "#16110d" }} onClick={() => beginNewWeek(wipeNext, true)}>
+                New week, as a stranger
               </button>
               <button type="button" className="btn-ghost" data-testid="wipe-confirm-no" style={{ color: "#16110d", borderColor: "#16110d" }} onClick={() => setAskWipe(false)}>
                 Keep this week
@@ -1738,6 +2368,257 @@ function paperMood(mood?: Line["mood"]) {
   return "text-[#c4783a]";
 }
 
+/**
+ * The floor's culture (floorCulture.ts): which one, what it means, and which way your choices are pulling it.
+ */
+/**
+ * The fuel desk in the reactor hall, by reactor type and week (refuel/byType.ts). The Academy and week 0 (saves from
+ * before the campaign) keep the original PWR shuffle. Everything signs through the sim's finishShuffle (sim.ts is
+ * frozen); each desk passes its own figure, and the toast and week log are reworded for the desk.
+ */
+function FridayDesk({
+  s,
+  camp,
+  setCamp,
+  done,
+  abort,
+}: {
+  s: GameState;
+  camp: Campaign;
+  setCamp: (c: Campaign) => void;
+  done: () => void;
+  abort: () => void;
+}) {
+  const kind = s.plant?.type ?? "pwr";
+  const week = weekOf(s.flags);
+  const academy = s.returnMode === "academy";
+  const practice = academy || s.day < 5 || !!s.flags.cabPractice;
+  const job = academy ? "legacy" : fridayJob(week, kind);
+  const plant = plantOf(s.flags);
+  const run = runOf(camp, plant);
+  const save = (patch: (r: typeof run) => typeof run) => {
+    const c0 = readCampaign();
+    const c1 = plant === "colt" ? { ...c0, colt: patch(c0.colt) } : { ...c0, holt: patch(c0.holt) };
+    writeCampaign(c1);
+    setCamp(c1);
+  };
+  /** Sign through the sim, then reword its week-log line for this desk. */
+  const sign = (figure: number, map: ShuffleCell[]) => {
+    const wasDone = s.shuffleDone;
+    finishShuffle(s, figure, map);
+    const fresh = s.shuffleDone && !wasDone;
+    const line = fresh ? fridayLog(job, figure) : null;
+    if (line) {
+      const last = [...s.weekLog].reverse().find((e) => e.kind === "shuffle");
+      if (last) last.text = line;
+    }
+    return fresh;
+  };
+  const keepMap = s.plant?.shuffleMap ?? [];
+  if (job === "bundle" || (practice && !academy && kind === "bwr")) {
+    return (
+      <BundleBench
+        start={validBundle(run.lastDesk?.bundle)}
+        practice={practice}
+        onAbort={abort}
+        onDone={(hot, bundle) => {
+          if (sign(hot, keepMap)) save((r) => ({ ...r, lastDesk: { ...r.lastDesk, bundle } }));
+          done();
+        }}
+      />
+    );
+  }
+  if (job === "tip") {
+    const cw = cycleWeek(week, "bwr");
+    const last = validBundle(run.lastDesk?.bundle);
+    return (
+      <TipTrace
+        bundle={last ?? referenceBundle()}
+        phase={cw.phase}
+        where={last ? cw.label : "the plant's starting bundle"}
+        onAbort={abort}
+        onDone={(fz) => {
+          sign(fz, keepMap);
+          done();
+        }}
+      />
+    );
+  }
+  if (job === "passes" || (practice && !academy && kind === "pebble")) {
+    return (
+      <PassDesk
+        start={run.lastDesk?.passes ?? null}
+        practice={practice}
+        onAbort={abort}
+        onDone={(k, passes) => {
+          if (sign(k, keepMap)) save((r) => ({ ...r, lastDesk: { ...r.lastDesk, passes } }));
+          done();
+        }}
+      />
+    );
+  }
+  if (job === "salt" || (practice && !academy && kind === "msr")) {
+    return (
+      <SaltDesk
+        week={Math.max(1, week)}
+        start={run.lastDesk?.salt ?? null}
+        practice={practice}
+        onAbort={abort}
+        onDone={(maxC, salt) => {
+          if (sign(maxC, keepMap)) save((r) => ({ ...r, lastDesk: { ...r.lastDesk, salt } }));
+          done();
+        }}
+      />
+    );
+  }
+  // The PWR: the fuel shuffle at an outage, the flux map in between, the original shuffle in week 0.
+  const flux = !practice && job === "fluxmap";
+  return (
+    <FuelShuffle
+      plant={s.plant ?? DEFAULT_PLANT}
+      practice={practice}
+      review={flux ? { map: run.lastMap, where: run.lastMap ? cycleWeek(week).label : "the starting core" } : undefined}
+      onDone={(fq, map) => {
+        const fresh = sign(fq, map);
+        if (fresh && (job === "shuffle" || job === "legacy")) {
+          // Signing an outage's plan hands you the outage that carries it out (outage/fridayPlan.ts), and it's the
+          // core every Flux map Friday measures until the next one.
+          s.flags.outageOpen = true;
+          save((r) => ({ ...r, lastMap: map }));
+        }
+        done();
+      }}
+      onAbort={abort}
+    />
+  );
+}
+
+/** Holt's plant or Colt's, on the title screen. A saved shift keeps its own plant; this picks the next new one. */
+function PlantPick({ plant, week, standDown, onPick, dark = false }: { plant: PlantId; week: number; standDown: boolean; onPick: (p: PlantId) => void; dark?: boolean }) {
+  const ink = dark ? "#f3e6d0" : undefined;
+  const chosen = PLANTS.find((p) => p.id === plant) ?? PLANTS[0];
+  return (
+    <div data-testid="plant-pick" role="radiogroup" aria-label="Which plant">
+      <div className="grid grid-cols-2 gap-2">
+        {PLANTS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            role="radio"
+            aria-checked={plant === p.id}
+            data-testid={`plant-${p.id}`}
+            className={plant === p.id ? "btn-primary" : "btn-ghost"}
+            style={{ minHeight: 44 }}
+            onClick={() => onPick(p.id)}
+          >
+            {p.title}
+          </button>
+        ))}
+      </div>
+      <div className="mt-1 text-[12px] leading-snug" style={{ color: ink }} data-testid="plant-line">
+        {chosen.line} Week {week} of 10{standDown ? ", stand-down" : ""}.
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Above the morning brief: where this week sits in the fuel cycle (campaign.ts), how much of the core is still the
+ * starting fuel, a stand-down notice, and at Colt's plant whatever he left on your desk.
+ */
+function WeekStrip({ s }: { s: GameState }) {
+  const week = weekOf(s.flags);
+  const [open, setOpen] = useState(false);
+  if (week < 1) return null;
+  const kind = s.plant?.type ?? "pwr";
+  const cw = cycleWeek(week, kind);
+  const colt = plantOf(s.flags) === "colt";
+  const standDown = !!s.flags[STANDDOWN_FLAG];
+  return (
+    <div className="absolute inset-x-0 top-0 z-40 flex justify-center px-2 pt-2" data-testid="week-strip">
+      <button
+        type="button"
+        className="paper w-full max-w-xl px-3 py-2 text-left"
+        style={{ minHeight: 44 }}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <div className="font-mono text-[10px] tracking-widest text-[#6a4a32]">
+          {cw.label}
+          {standDown ? " · STAND-DOWN" : ""}
+          {colt ? " · Colt's plant" : ""}
+        </div>
+        <div className="mt-1 text-[12px] leading-snug text-[#3a2818]" data-testid="week-strip-line">
+          {colt && s.day >= 1 ? coltDeskNote(s.day) : standDown ? "Work stops until people talk. Say the small things this week, out loud, to the person." : cw.line.split(". ")[0] + "."}
+        </div>
+        {open ? (
+          <div className="mt-1 space-y-1 text-[12px] leading-snug text-[#3a2818]" data-testid="week-strip-more">
+            <div>{cw.line}</div>
+            <div>{fuelLine(week, kind)}</div>
+            <div className="font-mono text-[10px] text-[#6a4a32]">
+              {cw.numbers} · {cw.friday}
+            </div>
+            <div className="text-[10px] text-[#6a4a32]">Teaching numbers, typical of a large PWR. Not any real plant&apos;s.</div>
+          </div>
+        ) : (
+          <div className="font-mono text-[10px] text-[#6a4a32]">Tap for the cycle</div>
+        )}
+      </button>
+    </div>
+  );
+}
+
+/** The week's verdict on the ending card: stand-down, lifted, transfer, Colt's regroup or the finale. */
+function VerdictBlock({ verdict, week, plant, kind }: { verdict: Verdict; week: number; plant: PlantId; kind: PlantType }) {
+  const card = verdictCard(verdict, week, plant, kind);
+  if (!card.title) return null;
+  return (
+    <div className="mt-4 border-t-2 border-[#16110d] pt-3" data-testid={`verdict-${verdict}`}>
+      {card.plate ? (
+        // 320x180 native, plus a 2px frame (border-box): 1x on a phone, 2x from md up (the ending paper widens to fit it).
+        <img
+          src={`/art/plates/plate-${card.plate}.png`}
+          alt=""
+          width={320}
+          height={180}
+          data-testid="verdict-plate"
+          className="mb-3 block h-auto w-[324px] max-w-full border-2 border-[#16110d] md:w-[644px]"
+          style={{ imageRendering: "pixelated" }}
+        />
+      ) : null}
+      <div className="font-display text-2xl">{card.title}</div>
+      <div className="mt-2 space-y-2 text-sm leading-relaxed">
+        {card.body.map((b) => (
+          <div key={b}>{b}</div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FloorCultureCard({ s }: { s: GameState }) {
+  const c = cultureOf(s);
+  const { trust, candor } = cultureAxes(s);
+  const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+  return (
+    <div className="mt-3 border border-border bg-surface px-2 py-1.5 text-[11px]" data-testid="floor-culture" data-culture={c}>
+      <div className="font-mono tracking-wide text-fg">FLOOR CULTURE · {CULTURE_INFO[c].name.toUpperCase()}</div>
+      <div className="text-muted">{CULTURE_INFO[c].line}</div>
+      <div className="mt-0.5 text-subtle">
+        Trust {sign(trust)} · calling each other out {sign(candor)}. Backing people up builds trust; naming the problem builds calling out;
+        hiding costs both. Respect needs both.
+      </div>
+    </div>
+  );
+}
+
+/** Whose face goes with a line: an overheard exchange (floorTalks.ts) has more than one speaker. */
+function speakerNpc(speaker: string): NpcId | null {
+  const id = speaker.toLowerCase();
+  if (id === "colt") return "holt"; // Colt's plant: the same chair, the same portrait for now.
+  return id in NPCS ? (id as NpcId) : null;
+}
+
 function PixelPortrait({ npc }: { npc: NpcId }) {
   return <CastFace id={npc} zoom={4} live />;
 }
@@ -1758,8 +2639,19 @@ function HeartRow({ n }: { n: number }) {
   );
 }
 
+/** The item held up over the talk box: the nearest line at or before this one that carries one. A gift scene is the
+ * tail of the talk (social.ts), so a choice's reply line (sim.ts adds it without the item) keeps the toy up. */
+function heldItem(lines: Line[], i: number): string | undefined {
+  for (let k = Math.min(i, lines.length - 1); k >= 0; k--) {
+    const it = lines[k]?.item;
+    if (it) return it;
+  }
+  return undefined;
+}
+
 function DialogueStage({
   line,
+  item,
   npc,
   role,
   beat,
@@ -1772,6 +2664,7 @@ function DialogueStage({
   onContinue,
 }: {
   line: Line;
+  item?: string;
   npc: NpcId | null;
   role: string;
   beat?: string;
@@ -1786,7 +2679,7 @@ function DialogueStage({
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-3 pb-24 sm:p-5 sm:pb-8">
       <div
-        className="paper pointer-events-auto mx-auto flex max-w-2xl flex-col gap-3 p-3 sm:flex-row sm:gap-4 sm:p-4"
+        className="paper pointer-events-auto relative mx-auto flex max-w-2xl flex-col gap-3 p-3 sm:flex-row sm:gap-4 sm:p-4"
         data-testid="paper-talk"
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("button")) return;
@@ -1794,6 +2687,11 @@ function DialogueStage({
           else onContinue();
         }}
       >
+        {item ? (
+          <div className="pointer-events-none absolute -top-[92px] right-4 border-2 border-[#3b2318] bg-[#f3e6d0] p-1">
+            <img src={item} alt="" width={72} height={72} data-testid="talk-item" className="block" style={{ imageRendering: "pixelated" }} />
+          </div>
+        ) : null}
         {npc ? <PixelPortrait npc={npc} /> : null}
         <div className="min-w-0 flex-1">
           <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">
@@ -1813,7 +2711,7 @@ function DialogueStage({
           <Chatter
             key={`${line.speaker}-${line.text}`}
             text={line.text}
-            voice={line.speaker}
+            voice={line.speaker === "Colt" ? "Holt" : line.speaker}
             className="dialogue-line mt-2 font-display text-base leading-relaxed"
           />
           {pendingChoices.length > 0 ? (
@@ -1842,6 +2740,7 @@ function IncidentStage({
   hide,
   time,
   room,
+  coach,
   onReport,
   onPeer,
   onHide,
@@ -1854,6 +2753,7 @@ function IncidentStage({
   hide: string;
   time: string;
   room: string;
+  coach: string | null;
   onReport: () => void;
   onPeer: () => void;
   onHide: () => void;
@@ -1875,6 +2775,11 @@ function IncidentStage({
             A catch changes the board. A hide leaves it wrong. Three hides end the week unfinished.
           </p>
           <p className="mt-1 text-[11px] text-[#6a4a32]">The cheaper truth. Teaching model — not a license.</p>
+          {coach ? (
+            <p className="mt-2 font-mono text-[12px] text-[#3a2818]" data-testid="day-coach">
+              {coach}
+            </p>
+          ) : null}
           <div className="mt-4 flex flex-col gap-2">
             <button type="button" className="paper-btn" onPointerDown={onReport}>
               <span className="font-mono text-[11px] text-[#6a4a32]">R · Report.</span> Your name goes on it. The board changes.
@@ -1925,6 +2830,34 @@ function ScoresBoard({ scores, onClose }: { scores: ParlorScores; onClose: () =>
 const SITE_NAME: Record<"pwr" | "bwr" | "pebble" | "msr", string> = { pwr: "PWR", bwr: "BWR", pebble: "Pebble bed", msr: "MSR" };
 
 /** The hall pipes keep their places; their names follow what the site's pipes carry. */
+/** "Dr. Mabel Quinn" → "Mabel", "Mr. Reginald Holt" → "Holt": how the floor says their names. */
+function shortName(id: NpcId): string {
+  const parts = NPCS[id].name.split(" ");
+  if (parts[0] === "Mr.") return parts[parts.length - 1];
+  return parts[0] === "Dr." ? parts[1] : parts[0];
+}
+
+/** Record a levelled cabinet run and say what it unlocked. */
+function noteCab(s: GameState, id: string, score: number) {
+  const ladder = LADDERS[id];
+  if (!ladder) return;
+  const host = ladder.host;
+  const level = cabLevel(s.flags, id); // before this run can unlock the next one
+  const out = recordCab(s.flags, id, cabLevel(s.flags, id), score, host ? { trust: s.trust[host], start: NPCS[host].startTrust } : undefined);
+  const extra = hostDayTrust(s.flags, id, s.day, score);
+  if (extra) bumpTrust(s, extra.npc, extra.trust);
+  const name = id === "catch" ? "CATCH.CAB" : `${id.toUpperCase()}.CAB`;
+  // Parlor tokens (parlorPrizes.ts): a run pays 1, clearing the level's score pays 2, at most 3 a cabinet a day.
+  const paid = tokensForRun(s.flags, id, s.day, score, score >= ladder.clear[Math.min(level, 2) - 1]);
+  if (paid > 0) {
+    const jar = readJar();
+    writeJar({ ...jar, tokens: jar.tokens + paid });
+    pushMsg(s, `+${paid} token${paid === 1 ? "" : "s"} · ${jar.tokens + paid} in Mabel's jar.`);
+  }
+  if (out.unlocked) pushMsg(s, `${name} level ${out.unlocked}: ${ladder.what[out.unlocked - 1]}.`);
+  else if (out.waitsOn) pushMsg(s, `${name} level 3 is cleared. ${shortName(out.waitsOn)} sets it up once they trust you.`);
+}
+
 function hallLabel(label: string, site: CutawayKind, room: string): string {
   if (room !== "reactor" || site === "fhr" || site === "msfr") return label;
   const p = HALL_PIPES[site];
@@ -1939,8 +2872,18 @@ function siteLive(s: GameState): LiveRun | undefined {
   const ran = s.run.history.length > 0 || s.run.powerPct > 0;
   const powerPct = ran ? s.run.powerPct : 100;
   const flowPct = ran ? s.run.flowPct : 100;
+  const face = readFace();
   const ts = thermalState(s.plant, { powerPct, flowPct });
-  return { power: s.run.scram ? 0 : powerPct / 100, flow: flowPct / 100, rods: ran ? s.run.rodsWithdrawnPct / 100 : 0.85, scram: s.run.scram, tHot: ts.tHot, tCold: ts.tCold };
+  return {
+    power: s.run.scram ? 0 : powerPct / 100,
+    flow: face.flowMul <= 0 ? 0 : flowPct / 100,
+    rods: ran ? s.run.rodsWithdrawnPct / 100 : 0.85,
+    scram: s.run.scram,
+    tHot: ts.tHot,
+    tCold: ts.tCold,
+    arrows: face.flowMul > 0,
+    tubeMark: face.tubeMark,
+  };
 }
 
 function StillStage({
@@ -1961,11 +2904,20 @@ function StillStage({
   const site = siteKind(sitePlant);
   const ofSite = stillId === "pwr" || stillId === "mural_criticality" || stillId === "window_reactor";
   const kind = ofSite ? site : stillId ? STILL_CUTAWAY[stillId] : undefined;
+  if (stillId === "reactor") {
+    still = { ...still, body: siteLine(site, "hallFloor") };
+  }
+  if (stillId === "msr_fast") {
+    still = { ...still, title: "Fast fluoride (MSFR) — no graphite", body: siteLine("msr", "fastSalt") };
+  }
   if (ofSite && site !== "pwr") {
     const own = STILLS[site];
     still = { ...own, title: `${SITE_NAME[site]} loop (this site)` };
   }
-  const showLoop = kind === "pwr" && (stillId === "pwr" || stillId === "mural_criticality");
+  if (stillId === "window_reactor") {
+    still = { ...still, body: siteLine(site, "windowReactor") };
+  }
+  const showLoop = stillId === "pwr" || stillId === "mural_criticality";
   return (
     <div className="absolute inset-0 z-50 flex flex-col bg-[#16110d]" data-testid="still-stage">
       <div className="relative min-h-0 flex-1">
@@ -2005,7 +2957,7 @@ function StillStage({
           </div>
           {showLoop ? (
             <div className="mt-3">
-              <LoopSchematic />
+              <LoopSchematic kind={site} />
             </div>
           ) : null}
         </div>
@@ -2014,423 +2966,6 @@ function StillStage({
   );
 }
 
-function AcademyQuiz({
-  options,
-}: {
-  options: { id: string; label: string; ok: boolean; good: string; bad: string }[];
-}) {
-  const [pick, setPick] = useState<string | null>(null);
-  return (
-    <div className="mt-4 flex flex-col gap-2">
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          className={
-            "rounded-md border px-3 py-2.5 text-left text-sm " +
-            (pick === o.id
-              ? o.ok
-                ? "border-good bg-good/20 text-fg"
-                : "border-bad bg-bad/20 text-fg"
-              : "border-border bg-surface text-fg hover:border-border-strong")
-          }
-          onClick={() => setPick(o.id)}
-        >
-          {o.label}
-          {pick === o.id ? (o.ok ? " — " + o.good : " — " + o.bad) : ""}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** The stance points at one existing page: the first page of its track. It is shown, not forced. */
-const REC_TRACK: Record<string, NonNullable<(typeof ACADEMY)[number]["track"]>> = { cautious: "safety", steady: "heat", bold: "physics" };
-
-function AcademyStage({
-  index,
-  done,
-  plant,
-  stance,
-  onPlant,
-  onPrev,
-  onNext,
-  onJump,
-  onTrainer,
-  onShuffle,
-  onDelay,
-  onRods,
-  onPhys,
-  onLoad,
-  onMc,
-  onClose,
-  canShuffle = false,
-}: {
-  index: number;
-  done: boolean[];
-  plant: PlantDesign | null;
-  stance?: string | null;
-  onPlant: (p: PlantDesign) => void;
-  onPrev: () => void;
-  onNext: () => void;
-  onJump: (i: number) => void;
-  onTrainer: () => void;
-  onShuffle: () => void;
-  onDelay: () => void;
-  onRods: () => void;
-  onPhys: () => void;
-  onLoad: () => void;
-  onMc: () => void;
-  onClose: () => void;
-  canShuffle?: boolean;
-}) {
-  const page = ACADEMY[index];
-  const still = STILLS[page.still];
-  const [tierOnly, setTierOnly] = useState<AcademyTier | null>(null);
-  const shown = ACADEMY.map((_, i) => i).filter((i) => tierOnly === null || ACADEMY[i].tier === tierOnly);
-  const pos = shown.indexOf(index);
-  const stepTo = (dir: 1 | -1) => {
-    if (tierOnly === null) return (dir > 0 ? onNext : onPrev)();
-    if (shown.length === 0) return;
-    const next = pos < 0 ? shown[0] : shown[(pos + dir + shown.length) % shown.length];
-    onJump(next);
-  };
-  const recIndex = ACADEMY.findIndex((p) => p.track === (REC_TRACK[stance ?? "steady"] ?? "heat"));
-  const rec = ACADEMY[recIndex];
-  const tracks: { id: NonNullable<(typeof ACADEMY)[number]["track"]>; label: string }[] = [
-    { id: "culture", label: "Culture" },
-    { id: "heat", label: "Heat" },
-    { id: "safety", label: "Safety" },
-    { id: "physics", label: "Physics" },
-    { id: "fuel", label: "Fuel" },
-  ];
-  return (
-    <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/90 px-4 pb-28 pt-16 sm:px-8" data-testid="academy-stage">
-      <div className="teach-grid">
-        <div className="teach-span-12">
-          <TeachMeta>
-            UNIT 1 · PRIYA · {index + 1}/{ACADEMY.length} · {done.filter(Boolean).length} read · teaching only
-          </TeachMeta>
-          <div className="mt-2 flex flex-wrap gap-1">
-            {tracks.map((t) => {
-              const jump = ACADEMY.findIndex((p) => p.track === t.id);
-              const on = page.track === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={"px-2 py-1 font-mono text-[10px] tracking-widest " + (on ? "instrument text-fg" : "border border-border text-subtle")}
-                  onClick={() => jump >= 0 && onJump(jump)}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-1">
-            {([1, 2, 3] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={tierOnly === t}
-                data-testid={`academy-filter-${t}`}
-                className={"px-2 py-1 font-mono text-[12px] tracking-widest " + (tierOnly === t ? "instrument text-fg" : "border border-border text-subtle")}
-                onClick={() => setTierOnly(tierOnly === t ? null : t)}
-              >
-                {`Tier ${t}`}
-              </button>
-            ))}
-          </div>
-          {tierOnly !== null && (
-            <ul className="mt-2 space-y-1 text-sm" data-testid="academy-tier-list">
-              {shown.map((i) => (
-                <li key={i}>
-                  <button type="button" className={"text-left underline " + (i === index ? "text-fg" : "text-muted")} onClick={() => onJump(i)}>
-                    {ACADEMY[i].title}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <h2 className="teach-title mt-3">{page.title}</h2>
-        </div>
-        <div className="teach-span-7">
-          {rec && (
-            <div className="mb-4 border border-border p-3" data-testid="academy-recommended">
-              <p className="font-mono text-[10px] tracking-widest text-subtle">Recommended for you</p>
-              <button type="button" className="mt-1 text-left text-sm text-fg underline" onClick={() => onJump(recIndex)}>
-                {rec.title}
-              </button>
-            </div>
-          )}
-          <div className="mb-4 border border-dashed border-border p-3 font-mono text-[11px] text-subtle" data-testid="academy-calculus" aria-disabled="true">
-            Not in this build.
-          </div>
-          <p className="text-[12px]" data-testid="academy-tier">{`Tier ${page.tier}`}</p>
-          <TeachPriya line={page.body} size={96} />
-          <p className="mt-2 text-[11px] text-subtle">Teaching model only — not a license. k-numbers stay classroom proxies.</p>
-        {page.extra === "trainer" && (
-          <button type="button" className="btn-primary mt-4" onClick={onTrainer}>
-            Open ΔT bench
-          </button>
-        )}
-        {page.extra === "shuffle" && (
-          canShuffle ? (
-            <button type="button" className="btn-primary mt-4" onClick={onShuffle}>
-              Open fuel shuffle
-            </button>
-          ) : (
-            <p className="mt-3 text-sm text-muted">Unlock the full-core lattice in the designer, or wait for Friday. Teaching only.</p>
-          )
-        )}
-        {page.extra === "fluids" && (
-          <p className="mt-3 font-mono text-xs text-good">
-            IN cold leg → downcomer → lower plenum → core up → OUT hot leg → steam generator. PWR classroom ~16 MPa, liquid. BWR boils in-vessel instead. Teaching only.
-          </p>
-        )}
-        {page.extra === "anatomy" && (
-          <ul className="mt-4 space-y-1 text-left text-sm text-muted">
-            {[
-              "Reactor pressure vessel — thick steel, ~16 MPa classroom",
-              "CRDMs on the head — rods from above",
-              "Downcomer annulus · core barrel · fuel assemblies",
-              "Hot leg · steam generator U-tubes (heat leaves here)",
-              "Cold leg · reactor coolant pump",
-              "Pressurizer — keeps the primary from boiling",
-            ].map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        )}
-        {page.extra === "alara" && (
-          <AcademyQuiz
-            options={[
-              { id: "hero", label: "Stand in the shine until you are sure.", ok: false, good: "", bad: "That is how rooms go blind." },
-              { id: "good", label: "Binoculars from the platform. Two minutes. Then leave.", ok: true, good: "ALARA. Time, distance, still seeing.", bad: "" },
-              { id: "far", label: "Don't look. Distance is infinite if you never see it.", ok: false, good: "", bad: "Infinite distance is another kind of hide." },
-            ]}
-          />
-        )}
-        {page.extra === "barriers" && (
-          <ul className="mt-4 space-y-1 text-left text-sm text-muted">
-            {[
-              "Fuel ceramic — the split happens here",
-              "Clad — first wall the water is allowed to see",
-              "Reactor coolant system — the pressure boundary",
-              "Containment — last wall before the weather",
-              "People who still look — the cheap layer",
-            ].map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        )}
-        {page.extra === "barriers" && (
-          <p className="mt-2 font-mono text-[11px] text-good/80">
-            PWR/BWR live on those four walls. MSR has no pellet and no clad — the salt is the fuel, graphite and a freeze-plug drain are the cheap layers. Pebble: SiC on each TRISO is the particle's own vessel.
-          </p>
-        )}
-        {page.extra === "star" && (
-          <AcademyQuiz
-            options={[
-              { id: "skip", label: "Twist it. Review later if it hisses.", ok: false, good: "", bad: "Faster is how occurrence reports get born." },
-              { id: "star", label: "Stop. Think. Act. Review. The hiss is the stop.", ok: true, good: "STAR. Questioning attitude is a protocol.", bad: "" },
-              { id: "hero", label: "If you know the plant, skip the tag.", ok: false, good: "", bad: "Knowing is how pride skips the sentence." },
-            ]}
-          />
-        )}
-        {page.extra === "comms" && (
-          <AcademyQuiz
-            options={[
-              { id: "nod", label: "A nod is enough if you both heard it.", ok: false, good: "", bad: "A nod is how blanks get initials." },
-              { id: "three", label: "Say it. Hear it back. Acknowledge.", ok: true, good: "Three-way. Elena will not be the only name.", bad: "" },
-              { id: "after", label: "Write it after the shift if it mattered.", ok: false, good: "", bad: "After is how hides grow." },
-            ]}
-          />
-        )}
-        {page.extra === "reactivity" && (
-          <>
-            <p className="mt-3 font-mono text-xs text-good">
-              Delayed: T ≈ (β − ρ) / (λ̄ ρ), a slope. Prompt: T ≈ ℓ / ρ, a cliff. ℓ ~ 10⁻⁴ s thermal. If the count rate surprises you, stop.
-            </p>
-            <AcademyQuiz
-              options={[
-                { id: "pull", label: "Count rate jumped. Pull more rods to catch it.", ok: false, good: "", bad: "Prompt is a cliff. Stop." },
-                { id: "stop", label: "Count rate jumped. Stop. Period is shortening.", ok: true, good: "Reactivity management. The delay is the clock.", bad: "" },
-                { id: "wait", label: "Green board. Wait and see.", ok: false, good: "", bad: "Green boards hide expensive rooms." },
-              ]}
-            />
-            <AcademyQuiz
-              options={[
-                { id: "more", label: "You want more β. Higher is safer, always.", ok: false, good: "", bad: "β is a mix, not a trophy. Know where the cliff is." },
-                { id: "dollar", label: "ρ / β. One dollar is prompt-critical. We do not live there.", ok: true, good: "Dollars name the cliff. Delayed neutrons are the clock.", bad: "" },
-                { id: "switch", label: "k is a switch. Delayed is a footnote.", ok: false, good: "", bad: "k has no clock on these cards. The floor does." },
-              ]}
-            />
-            <button type="button" className="btn-primary mt-4" onClick={onDelay} data-testid="play-delay">
-              Play DELAY.CAB
-            </button>
-          </>
-        )}
-        {page.extra === "rods" && (
-          <button type="button" className="btn-primary mt-4" onClick={onRods} data-testid="play-rods">
-            Play ROD.BANK
-          </button>
-        )}
-        {page.extra === "six" && (
-          <>
-            <p className="mt-3 font-mono text-xs text-good">
-              k∞ = ε · p · f · η. Then two non-leakage doors. Rod ≈ k∞. Core ≈ k∞ × PNL. A pin is not a plant.
-            </p>
-            <button type="button" className="btn-primary mt-4" onClick={onPhys} data-testid="play-phys">
-              Play PHYS.CAB
-            </button>
-          </>
-        )}
-        {page.extra === "mc" && (
-          <>
-            <p className="mt-3 font-mono text-xs text-good">
-              Analog generation k. Fire the bank. σ ~ 1/√G. Implicit capture is an event. OpenMC stays a letter.
-            </p>
-            <button type="button" className="btn-primary mt-4" onClick={onMc} data-testid="play-mc">
-              Play analog MC
-            </button>
-          </>
-        )}
-        {page.extra === "feedback" && (
-          <AcademyQuiz
-            options={[
-              { id: "pos", label: "Hotter fuel should raise k. More splits.", ok: false, good: "", bad: "Doppler fattens resonances. k falls. Negative is the catch." },
-              { id: "dop", label: "Hot fuel fattens U-238 traps. k falls. Prompt, negative.", ok: true, good: "Doppler. The pellet argues with you.", bad: "" },
-              { id: "void", label: "Void the PWR on purpose to raise power.", ok: false, good: "", bad: "This site is a PWR. Void is not a knob." },
-            ]}
-          />
-        )}
-        {page.extra === "xenon" && (
-          <>
-            <AcademyQuiz
-              options={[
-                { id: "go", label: "Trip, then restart as soon as the board is green.", ok: false, good: "", bad: "Iodine is still feeding xenon. The pit is hours away." },
-                { id: "pit", label: "After a trip, xenon climbs. Wait, or already have the boron.", ok: true, good: "Iodine pit. The core is still changing.", bad: "" },
-                { id: "fuel", label: "Xenon is extra fuel. Burn it out by pulling rods.", ok: false, good: "", bad: "Xe-135 eats neutrons. It is not fuel." },
-              ]}
-            />
-            <button type="button" className="btn-primary mt-4" onClick={onLoad} data-testid="play-load">
-              Play LOAD.CAB
-            </button>
-          </>
-        )}
-        {page.extra === "lototo" && (
-          <AcademyQuiz
-            options={[
-              { id: "green", label: "Board is green. Twist it. Tag it after.", ok: false, good: "", bad: "A leftover IN SERVICE tag is how people go home late." },
-              { id: "try", label: "Lock. Tag. Try. Zero energy. Then the hand.", ok: true, good: "LOTOTO. Isolation is a sentence.", bad: "" },
-              { id: "tommy", label: "Tommy can hang it later. You're faster.", ok: false, good: "", bad: "Faster is how occurrence reports get born." },
-            ]}
-          />
-        )}
-        {page.extra === "verify" && (
-          <AcademyQuiz
-            options={[
-              { id: "same", label: "Two people watching the same twist is independent.", ok: false, good: "", bad: "That is concurrent. Independent walks away and comes back." },
-              { id: "two", label: "Two people, two times, one component. Own eyes.", ok: true, good: "Independent verification. Marcus will write it once.", bad: "" },
-              { id: "one", label: "One good engineer is enough if they are sure.", ok: false, good: "", bad: "Sure is how stickers walk a decimal." },
-            ]}
-          />
-        )}
-        {page.extra === "conservative" && (
-          <AcademyQuiz
-            options={[
-              { id: "fine", label: "Probably fine. Keep the board green.", ok: false, good: "", bad: "Proceeding because green is how rooms go expensive." },
-              { id: "prove", label: "Prove it is safe to go — not unsafe to stop.", ok: true, good: "Conservative decision-making. Stop-work is allowed.", bad: "" },
-              { id: "holt", label: "Holt wants volume, so keep moving.", ok: false, good: "", bad: "Holt wants times. A hide is not volume." },
-            ]}
-          />
-        )}
-        {page.extra === "types" && (
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            {(["pwr", "bwr", "pebble", "msr"] as const).map((id) => (
-              <div key={id} className={"overflow-hidden border " + (plant?.type === id ? "border-accent bg-[#f3e6d0]" : "border-border bg-surface")}>
-                <img
-                  src={TYPE_THUMB[id] ?? STILLS[id].src}
-                  alt=""
-                  className="h-16 w-full object-contain teach-pixel"
-                  style={{ imageRendering: "pixelated" }}
-                />
-                <p className={"px-2 pt-2 text-xs font-medium " + (plant?.type === id ? "text-[#16110d]" : "text-fg")}>{STILLS[id].title}</p>
-                <p className={"px-2 pb-2 text-[11px] leading-snug " + (plant?.type === id ? "text-[#3a2818]" : "text-muted")}>{STILLS[id].body}</p>
-              </div>
-            ))}
-          </div>
-        )}
-        {page.extra === "msr" && (
-          <div className="mt-4 grid gap-3">
-            {(["msr", "msr_fhr", "msr_fast"] as const).map((id) => (
-              <div key={id} className="overflow-hidden rounded-md border border-border bg-surface">
-                {STILL_CUTAWAY[id] ? (
-                  <PlantCutaway kind={STILL_CUTAWAY[id]} className="w-full bg-[#f3e6d0]" />
-                ) : STILLS[id].video ? (
-                  <video
-                    src={STILLS[id].video}
-                    poster={STILLS[id].src}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="aspect-video w-full object-cover"
-                  />
-                ) : (
-                  <img src={STILLS[id].src} alt="" className="aspect-video w-full object-contain teach-pixel" style={{ imageRendering: "pixelated" }} />
-                )}
-                <p className="px-2 pt-2 text-xs font-medium text-fg">{STILLS[id].title}</p>
-                <p className="px-2 pb-2 text-[11px] leading-snug text-muted">{STILLS[id].body}</p>
-              </div>
-            ))}
-            <p className="font-mono text-[11px] text-good/80">
-              Circulating fuel: some delayed-neutron precursors are born in the pipe, not the core. β_eff is smaller than β. FHR does not have that sentence — the fuel sits still. Teaching proxy.
-            </p>
-          </div>
-        )}
-        {(page.extra === "lab" || page.extra === "export") && plant && (
-          <NuclearDesk plant={plant} onChange={onPlant} compact={page.extra === "export"} showExport />
-        )}
-        {page.extra === "lab" && (
-          <button type="button" className="btn-primary mt-4" onClick={onPhys} data-testid="play-phys-lab">
-            Play PHYS.CAB
-          </button>
-        )}
-        {(page.extra === "lab" || page.extra === "export") && !plant && (
-          <p className="mt-3 text-sm text-muted">Sign a unit with Priya first. The desk needs a design.</p>
-        )}
-        <div className="mt-6 flex flex-wrap gap-2">
-          <button type="button" className="btn-ghost" onClick={() => stepTo(-1)}>
-            Previous
-          </button>
-          <button type="button" className="btn-ghost" onClick={() => stepTo(1)}>
-            Next
-          </button>
-          <button type="button" className="btn-primary" onClick={onClose}>
-            Close
-          </button>
-        </div>
-        </div>
-        <div className="teach-span-5">
-          {still ? (
-            <div className="teach-ink">
-              <p className="teach-kicker">{still.title} · teaching only</p>
-              <img
-                src={still.src}
-                alt=""
-                className="mt-2 aspect-video w-full object-contain teach-pixel"
-                style={{ imageRendering: "pixelated" }}
-              />
-              <p className="mt-2 text-[12px] leading-relaxed text-[#b5a48c]">{still.body}</p>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function MuteToggle() {
   const [mute, setMute] = useState(isMuted());
@@ -2448,8 +2983,37 @@ function MuteToggle() {
   }
   return (
     <button type="button" data-testid="mute" className="btn-ghost" onClick={toggle}>
-      {mute ? "Sound off" : "Sound on"}
+      {mute ? UI.soundOff : UI.soundOn}
     </button>
+  );
+}
+
+function FrameRateRow() {
+  const [fps, setFps] = useState<FrameChoice>(() => frameChoice());
+  const pick = (v: FrameChoice) => {
+    setFrameChoice(v);
+    setFps(v);
+  };
+  const chip = (id: FrameChoice, label: string) => (
+    <button
+      type="button"
+      className={fps === id ? "btn-primary" : "btn-ghost"}
+      data-testid={`fps-${id}`}
+      aria-pressed={fps === id}
+      onClick={() => pick(id)}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div className="flex flex-col gap-2" data-testid="pause-frame-rate">
+      <p className="font-mono text-[10px] tracking-widest text-subtle">{UI.frameRate}</p>
+      <div className="grid grid-cols-3 gap-2">
+        {chip("auto", "Auto")}
+        {chip("60", "60")}
+        {chip("30", "30")}
+      </div>
+    </div>
   );
 }
 
@@ -2479,8 +3043,10 @@ function PauseStage({
   onTravel: (id: RoomId) => void;
 }) {
   const [focus, setFocus] = useState<RoomId>(s.room);
+  const [help, setHelp] = useState(false);
   const here = npcsHere(s);
   const ties = floorTies(s.residue, s.flags);
+  const pv = (t: string) => plantText(t, plantOf(s.flags));
   const k = s.plant ? computeKeff(s.plant) : null;
   const visited = !!s.flags[`seen:${focus}`];
   return (
@@ -2497,7 +3063,7 @@ function PauseStage({
             <span>Control · Core</span>
             <span>Eng · Maint · Break · Arcade</span>
           </p>
-          <p className="mt-2 text-sm text-fg">{ROOM_BLURB[focus]}</p>
+          <p className="mt-2 text-sm text-fg">{hallBlurb(siteKind(s.plant), focus, ROOM_BLURB[focus])}</p>
           <p className="font-mono text-[11px] text-subtle">{roomLinks(focus)} · teaching layout — not a license</p>
           {focus !== s.room && visited ? (
             <button type="button" className="btn-primary mt-2" onClick={() => onTravel(focus)}>
@@ -2537,6 +3103,7 @@ function PauseStage({
         <div>
           <h2 className="font-display text-2xl">Relationships</h2>
           <p className="mt-1 text-xs text-subtle">Hearts are with you. The lines under the list are between them.</p>
+          <FloorCultureCard s={s} />
           <div className="mt-3 space-y-2">
             {(Object.keys(NPCS) as NpcId[]).map((id) => {
               const met = !!s.flags[`${id}Talked`];
@@ -2545,12 +3112,23 @@ function PauseStage({
                   <div className="flex items-center gap-2">
                     <CastFace id={id} zoom={1} />
                     <div>
-                    <div className="text-sm text-fg">{NPCS[id].name}</div>
+                    <div className="text-sm text-fg">{pv(NPCS[id].name)}</div>
                     <div className="text-[11px] text-subtle">
                       {NPCS[id].role} · {met ? trustState(s.trust[id]) : "Not introduced"}
                     </div>
-                    {met ? <div className="text-[11px] text-muted">{relationLine(id, s.flags, s.trust[id])}</div> : null}
-                    <div className="text-[11px] text-[#b5a48c]">{met ? NPC_INTRO[id].who : NPC_INTRO[id].beat}</div>
+                    {met ? <div className="text-[11px] text-muted">{pv(relationLine(id, s.flags, s.trust[id]))}</div> : null}
+                    {met ? (
+                      <div className="mt-0.5 text-[11px]" data-testid={`crew-${id}`}>
+                        <span className="font-mono tracking-wide text-fg">{TIER_NAME[tierOf(s, id)]}</span>
+                        <span className="text-subtle"> · {nextHint(s, id)}</span>
+                        <ul className="mt-0.5 space-y-0.5 text-muted">
+                          {knownAbout(s, id).slice(1).map((k) => (
+                            <li key={k}>· {pv(k)}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                    <div className="text-[11px] text-[#b5a48c]">{pv(met ? NPC_INTRO[id].who : NPC_INTRO[id].beat)}</div>
                     </div>
                   </div>
                   {met ? <HeartRow n={heartCount(s.trust[id])} /> : <span className="text-[11px] text-subtle">—</span>}
@@ -2564,8 +3142,8 @@ function PauseStage({
             <ul className="mt-3 space-y-1" data-testid="floor-ties">
               {ties.map((t) => (
                 <li key={t.pair} className="border border-border bg-surface px-2 py-1.5 text-[11px]">
-                  <div className="font-mono tracking-wide text-fg">{t.pair}</div>
-                  <div className="text-muted">{t.line}</div>
+                  <div className="font-mono tracking-wide text-fg">{pv(t.pair)}</div>
+                  <div className="text-muted">{pv(t.line)}</div>
                 </li>
               ))}
             </ul>
@@ -2593,6 +3171,12 @@ function PauseStage({
               Save shift
             </button>
             <MuteToggle />
+            <button type="button" className="btn-ghost" data-testid="pause-controls" onClick={() => setHelp(true)}>
+              {UI.controls}
+            </button>
+            {help ? <ControlsCard onClose={() => setHelp(false)} /> : null}
+            <SettingsFields />
+            <FrameRateRow />
             <button type="button" className="btn-ghost" onClick={onAcademy}>
               Academy
             </button>
@@ -2773,6 +3357,67 @@ function PixelLine({ text, color = "#16110d", scale = 2 }: { text: string; color
   );
 }
 
+/** A 9px pixel tick-box: ticked green when done, amber while it's the thing to do now, empty otherwise. */
+function MissionBox({ state }: { state: Mission["state"] }) {
+  const fill = state === "done" ? "#6b8f71" : state === "now" ? "#e0a850" : "#fff8e4";
+  const edge = state === "optional" ? "#a89478" : "#3b2318";
+  return (
+    <svg width="11" height="11" viewBox="0 0 11 11" shapeRendering="crispEdges" aria-hidden className="mt-[2px] shrink-0">
+      <rect x="0" y="0" width="11" height="11" fill={edge} />
+      <rect x="1" y="1" width="9" height="9" fill={fill} />
+      {state === "done" ? (
+        <g fill="#fff8e4">
+          <rect x="2" y="5" width="1" height="1" />
+          <rect x="3" y="6" width="1" height="1" />
+          <rect x="4" y="7" width="1" height="1" />
+          <rect x="5" y="6" width="1" height="1" />
+          <rect x="6" y="5" width="1" height="1" />
+          <rect x="7" y="4" width="1" height="1" />
+          <rect x="8" y="3" width="1" height="1" />
+        </g>
+      ) : state === "now" ? (
+        <rect x="4" y="4" width="3" height="3" fill="#3b2318" />
+      ) : null}
+    </svg>
+  );
+}
+
+/** What the day (or the night's walk) asks of you, in order, in place of the old corner site plan. */
+function MissionBoard({ missions, title }: { missions: Mission[]; title: string }) {
+  const required = missions.filter((m) => m.state !== "optional");
+  const done = required.filter((m) => m.state === "done").length;
+  return (
+    <div className="mt-2 border border-[#3b2318]/60 bg-[#fff8e4]/55 px-2 pb-1.5 pt-1" data-testid="mission-board">
+      <div className="flex items-center justify-between">
+        <span className="cc-label-sm">{title}</span>
+        <span className="cc-label-sm" style={{ color: "#8a5a38" }} data-testid="mission-count">
+          {done}/{required.length}
+        </span>
+      </div>
+      <ul className="mt-1 space-y-[3px]">
+        {missions.map((m) => (
+          <li key={m.id} className="flex items-start gap-1.5" data-testid={`mission-${m.id}`} data-state={m.state}>
+            <MissionBox state={m.state} />
+            <span
+              style={{
+                fontFamily: "var(--font-body)",
+                fontSize: "var(--text-small)",
+                lineHeight: 1.3,
+                color: m.state === "now" ? "#16110d" : m.state === "done" ? "#8a7864" : "#5a4430",
+                fontWeight: m.state === "now" ? 600 : 400,
+                textDecoration: m.state === "done" ? "line-through" : "none",
+              }}
+            >
+              {m.label}
+              {m.state === "optional" ? <span style={{ color: "#a89478" }}> · if you like</span> : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Hud({
   room,
   roomId,
@@ -2784,7 +3429,10 @@ function Hud({
   toast,
   objective,
   day,
+  coach,
   nearLabel,
+  missions,
+  night = 0,
 }: {
   room: string;
   roomId: RoomId;
@@ -2796,13 +3444,15 @@ function Hud({
   toast: string;
   objective: string;
   day: number;
+  coach: string | null;
   nearLabel: string;
+  missions: Mission[];
+  /** On the walk in to a night watch: which night. */
+  night?: number;
 }) {
-  const hud = MAP_HUD[roomId] ?? MAP_HUD.cafe;
   const [open, setOpen] = useState(() => typeof window === "undefined" || window.innerWidth >= 720);
-  const wash =
-    period === "afternoon" ? "rgba(90,48,28,0.28)" : period === "morning" ? "rgba(243,214,170,0.22)" : "rgba(170,200,220,0.16)";
-  const when = `${time} D${day} ${dusk ? "DUSK" : periodLabel(period)}`;
+  const when = night ? `${time} NIGHT ${night}` : `${time} D${day} ${dusk ? "DUSK" : periodLabel(period)}`;
+  const now = missions.find((m) => m.state === "now");
   const obj = objective;
   const label = (text: string, small = false) =>
     ART.hud ? (
@@ -2832,31 +3482,28 @@ function Hud({
         <div className="mt-1">{label(room)}</div>
         {open ? (
           <>
-            <div className="relative mt-2 aspect-[2/1] w-full border border-[#1a1410]" data-testid="site-plan">
-              <img
-                src="/art/gen/ui/site_plan.png?v=plan3"
-                alt=""
-                width={64}
-                height={32}
-                className="h-full w-full"
-                style={{ imageRendering: "pixelated" }}
-              />
-              <span className="pointer-events-none absolute inset-0" style={{ background: wash }} />
-              <span
-                className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 border border-[#16110d] bg-[#c4783a]"
-                style={{ left: `${hud.x}%`, top: `${hud.y}%` }}
-              />
-            </div>
+            <MissionBoard missions={missions} title={night ? "TONIGHT" : "TODAY"} />
             <div className="mt-2 flex items-center gap-2">
               {ART.hud ? <span className="cc-label-sm">{stage}</span> : <PixelLine text={stage} color="#16110d" scale={1} />}
               <div className="pixel-meter" aria-hidden>
                 <span style={{ width: `${Math.max(4, Math.min(100, culture))}%` }} />
               </div>
             </div>
-            <div className="mt-2 border-t border-[#3b2318]/30 pt-1">
-              <span style={{ display: "block", fontFamily: "var(--font-body)", fontSize: "var(--text-small)", lineHeight: 1.4, color: "#3a2818" }}>{obj}</span>
+            <div className="mt-2 border-t border-[#3b2318]/30 pt-1" data-testid="next-step">
+              <span className="cc-label-sm" style={{ color: "#8a5a38" }}>NEXT STEP</span>
+              <span style={{ display: "block", marginTop: 2, fontFamily: "var(--font-body)", fontSize: "var(--text-small)", lineHeight: 1.4, color: "#3a2818" }}>{obj}</span>
             </div>
           </>
+        ) : now ? (
+          <div className="mt-1 flex items-start gap-1.5" data-testid="mission-now-folded">
+            <MissionBox state="now" />
+            <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--text-small)", lineHeight: 1.3, color: "#16110d" }}>{now.label}</span>
+          </div>
+        ) : null}
+        {coach ? (
+          <span data-testid="day-coach" style={{ display: "block", marginTop: 4, fontFamily: "var(--font-mono, monospace)", fontSize: "var(--text-small)", lineHeight: 1.4, color: "#6a4a32" }}>
+            {coach}
+          </span>
         ) : null}
       </div>
       {nearLabel ? (
@@ -2973,10 +3620,13 @@ function collectActions(
   stick: { x: number; y: number; active: boolean },
 ): Actions {
   const a = emptyActions();
-  if (keys.has("KeyA") || keys.has("ArrowLeft")) a.moveX -= 1;
-  if (keys.has("KeyD") || keys.has("ArrowRight")) a.moveX += 1;
-  if (keys.has("KeyW") || keys.has("ArrowUp")) a.moveY -= 1;
-  if (keys.has("KeyS") || keys.has("ArrowDown")) a.moveY += 1;
+  const b = binds();
+  const down = (code: string) => !!code && keys.has(code);
+  const hit = (code: string) => !!code && edges.has(code);
+  if (down(b.left) || keys.has("ArrowLeft")) a.moveX -= 1;
+  if (down(b.right) || keys.has("ArrowRight")) a.moveX += 1;
+  if (down(b.up) || keys.has("ArrowUp")) a.moveY -= 1;
+  if (down(b.down) || keys.has("ArrowDown")) a.moveY += 1;
   if (typeof navigator !== "undefined") {
     const pads = navigator.getGamepads?.() ?? [];
     for (const pad of pads) {
@@ -2993,7 +3643,6 @@ function collectActions(
       if (pad.buttons[13]?.pressed) a.moveY += 1;
       if (pad.buttons[14]?.pressed) a.moveX -= 1;
       if (pad.buttons[15]?.pressed) a.moveX += 1;
-      if (pad.buttons[0]?.pressed) edges.add("KeyE");
     }
   }
   if (stick.active) {
@@ -3002,12 +3651,12 @@ function collectActions(
   }
   a.moveX = Math.max(-1, Math.min(1, a.moveX));
   a.moveY = Math.max(-1, Math.min(1, a.moveY));
-  a.interact = edges.has("KeyE");
-  a.peer = edges.has("KeyP");
-  a.report = edges.has("KeyR");
-  a.hide = edges.has("KeyH");
-  a.confirm = edges.has("Space") || edges.has("Enter");
-  a.heldConfirm = keys.has("Space") || keys.has("Enter");
+  a.interact = hit(b.interact);
+  a.peer = hit(b.peer);
+  a.report = hit(b.report);
+  a.hide = hit(b.hide);
+  a.confirm = hit(b.confirm) || edges.has("Enter");
+  a.heldConfirm = down(b.confirm) || keys.has("Enter");
   a.back = edges.has("Escape");
   a.pause = edges.has("Escape");
   return a;
@@ -3037,6 +3686,14 @@ function paint(
 
 declare global {
   interface Window {
+    __framePace?: {
+      rate: () => string;
+      work: () => number;
+      hold: () => number;
+      choice: () => string;
+      start: () => void;
+      stop: () => number[];
+    };
     __controlsTest?: {
       getX: () => number;
       getY: () => number;
@@ -3069,6 +3726,10 @@ declare global {
       getObjective: () => string;
       getCatch: () => number;
       setFlag: (k: string, v: boolean) => void;
+      setNightSeed?: (n: number) => void;
+      setNightSpeed?: (n: number) => void;
+      setResidue?: (key: string, how: string) => void;
+      setMaintDone?: (v: boolean) => void;
       canClose: () => boolean;
       reportHere: () => void;
       travel: (room: string) => void;
@@ -3101,6 +3762,7 @@ declare global {
       getEnded: () => "a" | "c" | null;
       getTimeLabel: () => string;
       getClosePrompt: () => boolean;
+      setSky: (m: number | null) => void;
       getSitting: () => boolean;
       getMoving: () => boolean;
       getPhase: () => number;
@@ -3125,4 +3787,67 @@ declare global {
       }) => void;
     };
   }
+}
+
+/** Plant-specific pieces the Academy borrows: your site's loop lines, the four types, and Priya's design desk. */
+function academyExtra(id: TopicId, plant: PlantDesign | null, onPlant: (p: PlantDesign) => void): { left?: ReactNode; right?: ReactNode } {
+  const kind = siteKind(plant);
+  if (id === "heat") {
+    return {
+      left: (
+        <div className="mt-3 space-y-1 border border-border p-3" data-testid="academy-site">
+          <p className="font-mono text-[11px] tracking-widest text-subtle">YOUR PLANT</p>
+          <p className="text-[13px] text-fg">{siteLine(kind, "heatLeaves")}</p>
+          <p className="text-[13px] text-fg">{siteLine(kind, "vesselNames")}</p>
+          <p className="font-mono text-xs text-good">{siteLine(kind, "fluids")}</p>
+          <ul className="mt-1 space-y-1 text-sm text-muted">
+            {anatomyLines(kind).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      ),
+    };
+  }
+  if (id === "types") {
+    return {
+      right: (
+        <div className="grid gap-2" data-testid="academy-types">
+          <div className="grid grid-cols-2 gap-2">
+            {(["pwr", "bwr", "pebble", "msr"] as const).map((t) => (
+              <div key={t} className={"overflow-hidden border " + (plant?.type === t ? "border-accent bg-[#f3e6d0]" : "border-border bg-surface")}>
+                <img src={TYPE_THUMB[t] ?? STILLS[t].src} alt="" className="h-16 w-full object-contain teach-pixel" style={{ imageRendering: "pixelated" }} />
+                <p className={"px-2 pt-2 text-xs font-medium " + (plant?.type === t ? "text-[#16110d]" : "text-fg")}>{STILLS[t].title}</p>
+                <p className={"px-2 pb-2 text-[11px] leading-snug " + (plant?.type === t ? "text-[#3a2818]" : "text-muted")}>{STILLS[t].body}</p>
+              </div>
+            ))}
+          </div>
+          {(["msr_fhr", "msr_fast"] as const).map((t) => (
+            <div key={t} className="overflow-hidden border border-border bg-surface">
+              {STILL_CUTAWAY[t] ? (
+                <PlantCutaway kind={STILL_CUTAWAY[t]} className="w-full bg-[#f3e6d0]" />
+              ) : (
+                <img src={STILLS[t].src} alt="" className="aspect-video w-full object-contain teach-pixel" style={{ imageRendering: "pixelated" }} />
+              )}
+              <p className="px-2 pt-2 text-xs font-medium text-fg">{STILLS[t].title}</p>
+              <p className="px-2 pb-2 text-[11px] leading-snug text-muted">{STILLS[t].body}</p>
+            </div>
+          ))}
+        </div>
+      ),
+    };
+  }
+  if (id === "methods") {
+    return {
+      left: plant ? (
+        <details className="mt-3 border border-border p-2" data-testid="academy-lab">
+          <summary className="cursor-pointer text-sm text-fg">Priya&apos;s design desk: the diffusion ladder and the OpenMC export</summary>
+          <NuclearDesk plant={plant} onChange={onPlant} showExport />
+        </details>
+      ) : (
+        <p className="mt-3 text-sm text-muted">Sign a unit with Priya first. The desk needs a design.</p>
+      ),
+    };
+  }
+  return {};
 }
