@@ -128,7 +128,8 @@ test("every toy has its 24x24 pixel art, and the gift scene holds it up", () => 
   const scene = F.addScene(s, false);
   assert.equal(scene?.title, toy.name);
   const gift = s.dialogue.slice(1);
-  assert.equal(gift.length, toy.scene.length);
+  // The toy scene, with the memory it brings back inside it (socialPlaces.ts, social-places.test.mjs).
+  assert.equal(gift.length, toy.scene.length + 3);
   assert.ok(gift.every((l) => l.item === "/art/ui/toys/toy-tommy.png"), "every gift line carries the toy");
   assert.equal(s.dialogue[0].item, undefined, "the hello before it doesn't");
   assert.equal(toy.scene[0].item, undefined, "the shelf's own scene isn't changed");

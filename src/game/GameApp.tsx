@@ -123,6 +123,8 @@ import {
 import type { AcademyTier, Choice, Line, NpcId, RoleId } from "./content";
 import { coachLine } from "./dayCoach";
 import { addScene, knownAbout, nextHint, tierOf, TIER_NAME, type Tier } from "./social";
+import { backdropAt } from "./socialPlaces";
+import { TalkBackdrop } from "./TalkBackdrop";
 import { cabLevel, LADDERS, recordCab } from "./cabLevels";
 import { hostDayTrust } from "./hostTrust";
 import { ShiftBar } from "./ShiftBar";
@@ -599,6 +601,12 @@ export function GameApp() {
       setFlag: (k: string, v: boolean) => {
         stateRef.current.flags[k] = v;
         bump((n) => n + 1);
+      },
+      // Labelled setup for audits: someone's trust, as if earned (the close scenes need 24 gained, day 4 on).
+      setTrust: (npc: string, n: number) => {
+        const s = stateRef.current;
+        if (npc in s.trust) s.trust[npc as NpcId] = Math.max(0, Math.min(100, n));
+        bump((v) => v + 1);
       },
       setNightSeed: (n: number) => {
         setNextNightSeed(n);
@@ -1952,16 +1960,17 @@ export function GameApp() {
           />
         )}
 
+        {mode === "dialogue" && line && <TalkBackdrop backdrop={backdropAt(s.dialogue, s.dialogueI)} />}
         {mode === "dialogue" && line && (
           <DialogueStage
             line={line}
-            item={heldItem(s.dialogue, s.dialogueI)}
+            item={backdropAt(s.dialogue, s.dialogueI)?.kind === "memory" ? undefined : heldItem(s.dialogue, s.dialogueI)}
             npc={speakerNpc(line.speaker) ?? s.talkNpc}
             role={(speakerNpc(line.speaker) ?? s.talkNpc) ? NPCS[(speakerNpc(line.speaker) ?? s.talkNpc)!].role : ""}
             beat={s.talkNpc && (speakerNpc(line.speaker) ?? s.talkNpc) === s.talkNpc ? say(NPC_INTRO[s.talkNpc].beat) : undefined}
             who={s.talkNpc && s.dialogueI === 0 && line.speaker ? say(NPC_INTRO[s.talkNpc].who) : undefined}
             time={s.timeLabel}
-            room={ROOMS[s.room].name}
+            room={backdropAt(s.dialogue, s.dialogueI)?.caption ?? ROOMS[s.room].name}
             hearts={s.talkNpc ? heartCount(s.trust[s.talkNpc]) : 0}
             pendingChoices={pendingChoices}
             onChoice={(c) => {
@@ -3726,6 +3735,7 @@ declare global {
       getObjective: () => string;
       getCatch: () => number;
       setFlag: (k: string, v: boolean) => void;
+      setTrust: (npc: string, n: number) => void;
       setNightSeed?: (n: number) => void;
       setNightSpeed?: (n: number) => void;
       setResidue?: (key: string, how: string) => void;

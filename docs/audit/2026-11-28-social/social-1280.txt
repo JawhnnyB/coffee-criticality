@@ -1,0 +1,90 @@
+PASS 1280 flash-mabel: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 mabel: the gift fades into the memory
+PASS 1280 mabel: three lines over the memory, captioned (3 · Memory · the old control room, 3 a.m.)
+PASS 1280 mabel: the toy is put down during the memory
+PASS 1280 mabel: the toy is held up before it
+PASS 1280 mabel: back to the room after it, toy up again
+PASS 1280 place-mabel: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 mabel: the close scene happens in its place
+PASS 1280 mabel: the hello is in the room, the scene in the place (The café at closing)
+PASS 1280 mabel: the place stays up to the end of the scene
+PASS 1280 home-mabel: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 mabel: asks you round, and the evening plays
+PASS 1280 mabel: invited at work first, then that evening (That evening · Mabel's kitchen)
+PASS 1280 mabel: remembered as visited
+PASS 1280 flash-jordan: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 jordan: the gift fades into the memory
+PASS 1280 jordan: three lines over the memory, captioned (3 · Memory · his last night at the old plant)
+PASS 1280 jordan: the toy is put down during the memory
+PASS 1280 jordan: the toy is held up before it
+PASS 1280 jordan: back to the room after it, toy up again
+PASS 1280 place-jordan: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 jordan: the close scene happens in its place
+PASS 1280 jordan: the hello is in the room, the scene in the place (The lanes, after close)
+PASS 1280 jordan: the place stays up to the end of the scene
+PASS 1280 home-jordan: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 jordan: asks you round, and the evening plays
+PASS 1280 jordan: invited at work first, then that evening (That evening · Jordan's flat)
+PASS 1280 jordan: remembered as visited
+PASS 1280 flash-elena: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 elena: the gift fades into the memory
+PASS 1280 elena: three lines over the memory, captioned (3 · Memory · the plant lot, 5:20 a.m.)
+PASS 1280 elena: the toy is put down during the memory
+PASS 1280 elena: the toy is held up before it
+PASS 1280 elena: back to the room after it, toy up again
+PASS 1280 place-elena: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 elena: the close scene happens in its place
+PASS 1280 elena: the hello is in the room, the scene in the place (The pipe gallery, before the lineup)
+PASS 1280 elena: the place stays up to the end of the scene
+PASS 1280 home-elena: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 elena: asks you round, and the evening plays
+PASS 1280 elena: invited at work first, then that evening (That evening · Elena's kitchen)
+PASS 1280 elena: remembered as visited
+PASS 1280 flash-tommy: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 tommy: the gift fades into the memory
+PASS 1280 tommy: three lines over the memory, captioned (3 · Memory · the kitchen table, years ago)
+PASS 1280 tommy: the toy is put down during the memory
+PASS 1280 tommy: the toy is held up before it
+PASS 1280 tommy: back to the room after it, toy up again
+PASS 1280 place-tommy: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 tommy: the close scene happens in its place
+PASS 1280 tommy: the hello is in the room, the scene in the place (The shop, after shift)
+PASS 1280 tommy: the place stays up to the end of the scene
+PASS 1280 home-tommy: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 tommy: asks you round, and the evening plays
+PASS 1280 tommy: invited at work first, then that evening (That evening · Tommy's garage)
+PASS 1280 tommy: remembered as visited
+PASS 1280 flash-marcus: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 marcus: the gift fades into the memory
+PASS 1280 marcus: three lines over the memory, captioned (3 · Memory · his first year as senior)
+PASS 1280 marcus: the toy is put down during the memory
+PASS 1280 marcus: the toy is held up before it
+PASS 1280 marcus: back to the room after it, toy up again
+PASS 1280 place-marcus: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 marcus: the close scene happens in its place
+PASS 1280 marcus: the hello is in the room, the scene in the place (The board room, the morning after)
+PASS 1280 marcus: the place stays up to the end of the scene
+PASS 1280 home-marcus: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 marcus: asks you round, and the evening plays
+PASS 1280 marcus: invited at work first, then that evening (That evening · Marcus's flat)
+PASS 1280 marcus: remembered as visited
+PASS 1280 flash-priya: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 priya: the gift fades into the memory
+PASS 1280 priya: three lines over the memory, captioned (3 · Memory · her first walkdown)
+PASS 1280 priya: the toy is put down during the memory
+PASS 1280 priya: the toy is held up before it
+PASS 1280 priya: back to the room after it, toy up again
+PASS 1280 place-priya: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 priya: the close scene happens in its place
+PASS 1280 priya: the hello is in the room, the scene in the place (Engineering, late)
+PASS 1280 priya: the place stays up to the end of the scene
+PASS 1280 home-priya: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 priya: asks you round, and the evening plays
+PASS 1280 priya: invited at work first, then that evening (That evening · Priya's flat)
+PASS 1280 priya: remembered as visited
+PASS 1280 place-holt: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":1280,"top":0})
+PASS 1280 holt: the close scene happens in its place
+PASS 1280 holt: the hello is in the room, the scene in the place (The board room, dusk)
+PASS 1280 holt: the place stays up to the end of the scene
+PASS 1280 no page errors
+PASS 1280 paintings seen (flash-mabel,place-mabel,home-mabel,flash-jordan,place-jordan,home-jordan,flash-elena,place-elena,home-elena,flash-tommy,place-tommy,home-tommy,flash-marcus,place-marcus,home-marcus,flash-priya,place-priya,home-priya,place-holt)

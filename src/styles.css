@@ -1016,3 +1016,26 @@ video[poster*="/art/gen/stills/"] {
 }
 
 
+
+/*
+ * Painted places behind a talk (socialPlaces.ts, 28 November 2026): a memory a gift brings back, the place a close
+ * scene happens, an evening at someone's home. The painting fades in over the room and out again; a memory takes
+ * longer. Reduced motion (the .cc-calm class or the system setting) cuts straight to it.
+ */
+@keyframes cc-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.cc-backdrop-in { animation: cc-fade-in 0.6s ease-out both; }
+.cc-backdrop-in[data-kind="memory"] { animation-duration: 1.1s; }
+.cc-backdrop-out { animation: cc-backdrop-out 0.6s ease-in both; }
+.cc-calm .cc-backdrop-in,
+.cc-calm .cc-backdrop-out {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-backdrop-in,
+  .cc-backdrop-out {
+    animation: none;
+  }
+}

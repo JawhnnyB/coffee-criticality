@@ -258,3 +258,37 @@ The owner asked for everything in the education review to be fixed, academically
   Its old "SCRAM for a worth spike" ending is gone. Say if the levels should feel different.
 - **Existing dialogue was left alone.** Old lines that still say "Teaching model only" were not edited, because dialogue changes are yours: Priya's lines in `sim.ts`, `refuel`, and `siteText.ts`. Trim them if you like.
 - **Teaching limits** (from the open list): the shuffle's "assembly peaking under 1.5" is now named for what it is, and the codex states the real F_Q and F_ΔH limits beside it.
+
+## The crew's places: gift memories, close-scene places, homes (28 November 2026, Claude, `c/social`)
+
+The owner asked for three things, in order and for every character: (1) a memory each gift brings back, (2) the close (tier 3) scenes set somewhere that means something, (3) an evening at each person's home once you're close and they have your gift. Mabel's café was the art baseline. Done on `c/social`; evidence is in `docs/audit/2026-11-28-social/`. These are the owner's calls:
+- **Approve the new dialogue (counts toward the Steam AI disclosure).** All of it is AI-drafted and lives in `src/game/socialPlaces.ts`:
+  - six memories of three lines each (`MEMORIES`), played inside each toy's gift scene after the line that names the memory;
+  - six home visits (`HOMES`), each with one invitation line, four lines that evening, and a two-way question (twelve choice replies);
+  - the crew-page lines for each memory and each evening;
+  - one new hint in `social.ts nextHint` ("Win their toy at Mabel's parlor...").
+- **New canon in those lines.** Please confirm or change each one:
+  - Mabel's husband waited up for 40 years of night shifts and is still alive, offstage. He has no name.
+  - Mabel knocked the control room kettle off the console at 3 a.m. in her first winter.
+  - Jordan cleared out his old locker at 2 a.m. He still has an unopened box from that plant, labelled OLD JOB.
+  - Tommy's kid was seven when they gave him the keychain, wrapped in the Sunday comics. The kid said "So you come home with all your fingers." This does not claim to be where his ten-fingers rule comes from.
+  - Elena's evening is half four to five to twenty past.
+  - Marcus has slide nine framed at home, and plays chess.
+  - Priya has a plant drawing at home with a red circle for every mismatch she has walked.
+- **Places chosen for the close scenes:**
+  - Mabel: the café at closing, at the chalk wall.
+  - Holt: the board room at dusk.
+  - Elena: the pipe gallery before the lineup. This was picked over "her van after shift" because her scene happens at the lineup card.
+  - Tommy: the shop after shift.
+  - Marcus: the board room the morning after.
+  - Priya: her desk at night.
+  - Jordan: the lanes after close. This is a bowling alley in the parlor's purple and neon, not the BOWL.CAB cabinet.
+
+  Holt gets a place but no home, because he takes no gifts.
+- **One home each, once.** The visit plays on the first talk after tier 3 is heard and the gift is given. The invitation is said at work, then the evening plays at once (you can't decline). It's stored in a save flag, `home:<npc>`, alongside the other social flags.
+- **Art.** The 19 paintings are `public/art/scenes/*.png`, 320×180, shown at 4× on a 1280×720 screen. They are painted by `tools/roomkit/social_scenes.py` with `tools/roomkit/scenekit.py`, which is built out of `cafe_candy.py`: same canvas, outline, palette, light from the top-left, and lighting in flat steps. Memories are graded to sepia. Running `python3 tools/roomkit/social_scenes.py --check` repaints them and fails if a pixel differs. Two details are open:
+  - The young Mabel in her memory is her own sprite with chestnut hair.
+  - Tommy's seven-year-old is a small hand-drawn figure, not a sprite.
+
+  Say if either should change.
+- **Test hook.** `setTrust` was added to `window.__controlsTest` for labelled audit setup.

@@ -76,6 +76,8 @@ export interface Line {
   choices?: Choice[];
   /** Something held up over the talk box while this line plays (an image under /art), e.g. a gift toy. */
   item?: string;
+  /** A painted place behind the talk from this line on (socialPlaces.ts BACKDROPS id); "" takes it away. */
+  backdrop?: string;
 }
 
 /** 1: plain terms, one idea, no formula. 2: heat, physics or several ideas. 3: states an equation already in nuclearLab.ts. */
