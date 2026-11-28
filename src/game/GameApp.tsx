@@ -73,6 +73,7 @@ import { UI } from "./uiStrings";
 import { GAME_VERSION } from "./version";
 import { KnownIssues } from "./KnownIssues";
 import { CastFace, PixelBadge, PixelBeat, PixelBrief } from "./IntroScreens";
+import { AnimeFace, hasAnimeFace } from "./AnimeFace";
 import {
   abortOverlay,
   beginDay,
@@ -120,7 +121,7 @@ import {
   type Mode,
   type ParlorScores,
 } from "./sim";
-import type { AcademyTier, Choice, Line, NpcId, RoleId } from "./content";
+import type { AcademyTier, Choice, Line, Mood, NpcId, RoleId } from "./content";
 import { coachLine } from "./dayCoach";
 import { addScene, knownAbout, nextHint, tierOf, TIER_NAME, type Tier } from "./social";
 import { backdropAt } from "./socialPlaces";
@@ -2630,7 +2631,9 @@ function speakerNpc(speaker: string): NpcId | null {
   return id in NPCS ? (id as NpcId) : null;
 }
 
-function PixelPortrait({ npc }: { npc: NpcId }) {
+function PixelPortrait({ npc, mood }: { npc: NpcId; mood?: Mood }) {
+  // The crew's faces move with the line: the mood picks the face, the mouth flaps as it types (AnimeFace.tsx).
+  if (hasAnimeFace(npc)) return <AnimeFace id={npc} mood={mood ?? "even"} live size={192} />;
   return <CastFace id={npc} zoom={4} live />;
 }
 
@@ -2692,6 +2695,7 @@ function DialogueStage({
       <div
         className="paper pointer-events-auto relative mx-auto flex max-w-2xl flex-col gap-3 p-3 sm:flex-row sm:gap-4 sm:p-4"
         data-testid="paper-talk"
+        data-line-mood={line.mood ?? "even"}
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("button")) return;
           if (isRevealing()) requestSkip();
@@ -2703,7 +2707,7 @@ function DialogueStage({
             <img src={item} alt="" width={72} height={72} data-testid="talk-item" className="block" style={{ imageRendering: "pixelated" }} />
           </div>
         ) : null}
-        {npc ? <PixelPortrait npc={npc} /> : null}
+        {npc ? <PixelPortrait npc={npc} mood={line.mood} /> : null}
         <div className="min-w-0 flex-1">
           <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">
             {time} · {room} · clock frozen

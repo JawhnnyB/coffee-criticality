@@ -304,3 +304,13 @@ The owner asked for a showcase of these paintings, both before and after they're
 - **It's kept on this machine across weeks.** It lives in the profile section `album`, not the save, so a new week doesn't wipe it. `profile.ts` gained that section, since `save.ts` is frozen. Pages already in this week's save are added when the scrapbook opens.
 - **The last page (needs the owner).** Once the other 19 are in, the next talk with Mabel brings everyone to the café after shift. Everyone gets one line, and there's a closing choice. All of it is AI-drafted: `FINALE` in `src/game/socialPlaces.ts`. The painting is `crew-together`.
 - **To decide:** should finishing the scrapbook unlock anything else, such as a title-screen change or an ending plate? Right now the café evening and the full book are the reward.
+
+## Talk faces with feeling (28 November 2026, Claude, `c/social`)
+
+The owner likes the overhead sprites as they are, but said the talk faces showed no emotion, and asked for the anime direction so the faces would animate. Done; evidence is in `docs/audit/2026-11-28-faces/`. No dialogue changed. To decide:
+- **Each person's look:** the art is in `public/art/ui/faces/*.png`, painted by `tools/artkit/anime_faces.py`. Say which faces need work.
+- **The anime marks:** sparkle, heart, vein and sweat drop. Keep, cut, or change which moods get one?
+- **Your own face:** it stays the old style for now, because your look is customisable. Should it get the same treatment, with one sheet per hair, hoodie and glasses combination?
+- **The old 48×48 faces** (`public/art/ui/portraits/*`) are still used by the intro's briefing panel and by your face. Should they be retired once you get a mood sheet?
+
+Also: the talk box now has a `data-line-mood` attribute, for audits.
