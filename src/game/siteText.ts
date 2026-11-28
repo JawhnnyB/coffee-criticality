@@ -36,7 +36,7 @@ export const SITE_TEXT: Record<SiteKind, Record<SiteLineKey, string>> = {
     fluids:
       "IN cold leg → downcomer → lower plenum → core up → OUT hot leg → steam generator. PWR classroom ~16 MPa, liquid. BWR boils in-vessel instead. Teaching only.",
     vesselPlain:
-      "The reactor pressure vessel is steel thick enough to hold the courier at temperature and pressure. Low-alloy carbon steel, stainless-clad on the wet face (a few millimetres — corrosion, not strength). Coolant hits the core barrel, down the downcomer, up the fuel, out the hot-leg nozzle. That path is the loop. Fast neutrons embrittle the beltline; plants treat the tank as irreplaceable. We draw a teaching cutaway. Not a license drawing. You do not walk into it.",
+      "The reactor pressure vessel is steel thick enough to hold the courier at temperature and pressure. Low-alloy carbon steel, stainless-clad on the wet face (a few millimetres — corrosion, not strength). Coolant hits the core barrel, down the downcomer, up the fuel, out the hot-leg nozzle. That path is the loop. Fast neutrons embrittle the beltline; plants treat the tank as irreplaceable. We draw a teaching cutaway. You do not walk into it.",
     coolantStepPwr: "PWR: keep it liquid. Pressure is a promise.",
     steamPath:
       "Fragments dump kinetic energy as heat in the pellet. That heat has to reach the clad, then the water, then the steam generator. Q = ṁ cp ΔT still applies.",

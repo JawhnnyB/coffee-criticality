@@ -16,7 +16,8 @@
  * BEAVRS Cycle 1 zero-power detector map with the core critical at the measured 975 ppm. The feedback
  * coefficient is fitted to measured at-power detector maps.
  *
- * What it leaves out, said plainly: pin power inside an assembly, axial shape, thermal feedback, control rods,
+ * What it leaves out, said plainly: pin power inside an assembly, axial shape, any explicit fuel or moderator
+ * temperature model (one fitted power-feedback term stands in for both), control rods,
  * two energy groups, and the small absorber spectral effect after the inserts come out. It is a teaching
  * simulator calibrated to measured BEAVRS data (see preset.ts), not a licensing code.
  */

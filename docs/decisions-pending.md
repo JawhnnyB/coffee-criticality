@@ -235,3 +235,26 @@ The player's look (28 Nov, owner's ask: "something feels off about his new desig
 - **Diagnosis:** the glasses were 1-px outline posts that read as a squint; the picker's brown hair was a step off the outline, so his head looked like a helmet; his mouth pouted; and he had no signature item while every NPC has one.
 - **Fixed:** bold square glasses in their own key colours (so the no-glasses toggle is exact), a tousled cut with a tuft, a smile, and hair that uses the portrait's ramps for every choice.
 - **Chosen without the owner:** the satchel as his signature item (variant C), because it's the one item that reads from the back and side. The other kits (dosimeter badge, travel mug, or all three) are one env var away: `CHIBI_PLAYER_KIT=badge,bag,mug`. See `docs/audit/2026-11-28-player/variants.png` and say if you'd rather have B, D or E.
+
+## The Academy, rebuilt (28 November 2026, Claude, `c/academy`)
+
+The owner asked for everything in the education review to be fixed, academically sound, with visuals that match the physics. Done on `c/academy`; evidence is in `docs/audit/2026-11-28-academy/`. These are the owner's calls:
+- **Approve the teaching text.** All of it is AI-drafted: 15 topics, 20 "predict" questions, 5 floor-culture scenarios and 15 Priya lines in `src/game/academy/curriculum.ts`. Priya's lines count as dialogue for the Steam AI disclosure. Many are adapted from the old Academy lines.
+- **The term-lesson corrections** in `nuclearLab.ts` change existing teaching text:
+  - prompt period Λ/(ρ − β);
+  - the peaking names;
+  - xenon half-lives;
+  - β wording;
+  - a mirrored pin's P_NL = 1.
+- **Numbers that remain approximate** (labelled as such in the game):
+  - fresh-lattice k∞ ≈ 1.3;
+  - M² ≈ 60 cm²;
+  - the xenon peak's size after a trip;
+  - BWR pressure, which still needs a primary source.
+- **ROD.BANK now plays real physics:**
+  - level 1 is a startup (withdraw A→D in overlap, go critical under 1 DPM);
+  - levels 2–3 hold critical at power against drift.
+
+  Its old "SCRAM for a worth spike" ending is gone. Say if the levels should feel different.
+- **Existing dialogue was left alone.** Old lines that still say "Teaching model only" were not edited, because dialogue changes are yours: Priya's lines in `sim.ts`, `refuel`, and `siteText.ts`. Trim them if you like.
+- **Teaching limits** (from the open list): the shuffle's "assembly peaking under 1.5" is now named for what it is, and the codex states the real F_Q and F_ΔH limits beside it.

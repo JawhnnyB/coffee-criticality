@@ -3,6 +3,7 @@
 import { TUNE, type CabLevel } from "./cabLevels";
 import { cabContext, cabFont } from "./cabCanvas";
 import { useEffect, useRef, useState } from "react";
+import { STARTUP_BANKS, STARTUP_RHO_ALL_IN, STEPS_OUT, differentialWorth, integralWorthInserted, kOfRho, multiplication, rhoForBanks, sequenceOk, stablePeriod, startupRate } from "./academy/physics";
 import { Bezel } from "./Arcade";
 import { hostOwnsKey, readHeld } from "./keyGate";
 import { actHeld } from "./binds";
@@ -354,11 +355,23 @@ export function GolfGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
 }
 
 /** Magnetic jack: one step per cycle. Overlap the banks or worth spikes. */
+/**
+ * ROD.BANK: four Westinghouse-style control banks, counted in steps withdrawn (0 all in, 228 all out), drawn coming
+ * down from the top. Reactivity is each bank's integral (S-curve) worth from academy/physics.ts; the period comes
+ * from the six-group inhour equation, and the startup rate from SUR = 26.06/τ.
+ *   Level 1, startup: pull A→D in overlap and go critical on a startup rate between 0.2 and 1 DPM.
+ *   Levels 2–3, at power: hold the core critical with bank D while boron and xenon drift the reactivity.
+ * Over 1 DPM the rate trip comes in.
+ */
 export function RodsGame({ onDone, onAbort, level = 1 }: { onDone: (score: number) => void; onAbort: () => void; level?: CabLevel }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [end, setEnd] = useState<{ ok: boolean; line: string; hold: number } | null>(null);
+  const [end, setEnd] = useState<{ ok: boolean; title: string; line: string; hold: number } | null>(null);
   const endRef = useRef(false);
   const keys = useKeys(onAbort);
+  /** On-screen buttons: bank index and direction held down (+1 out, −1 in). */
+  const press = useRef<{ bank: number; dir: number } | null>(null);
+  const [hud, setHud] = useState("");
+  const startup = level === 1;
 
   useEffect(() => {
     if (end) return;
@@ -367,37 +380,21 @@ export function RodsGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
     const ctx = cabContext(canvas);
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
-    const banks = [0, 0, 0, 0];
-    const cool = [0, 0, 0, 0];
+    // [A, B, C, D] steps withdrawn
+    const steps = startup ? [0, 0, 0, 0] : [228, 228, 228, 180];
+    const base = startup ? 0 : integralWorthInserted(180, STARTUP_BANKS[3]) - (STARTUP_RHO_ALL_IN + STARTUP_BANKS.reduce((x, w) => x + w, 0));
+    const drift = (t: number) => (level === 3 ? 70 * Math.sin(t * 0.32) + 30 * Math.sin(t * 1.1) : 45 * Math.sin(t * 0.22));
+    const band = level === 3 ? 15 : 25;
+    let cool = 0;
     let hold = 0;
+    let t = 0;
+    let n = 1; // relative neutron level (counts at all-in = 1)
+    let blocked = 0;
     let last = performance.now();
     let raf = 0;
-    let hover = -1;
-    let click = false;
-    let pull = false;
-    let t = 0;
-    let inBandT = 0;
-    let scram = 0;
-
-    const move = (e: MouseEvent) => {
-      const r = canvas.getBoundingClientRect();
-      const mx = ((e.clientX - r.left) / r.width) * W;
-      hover = mx > 24 && mx < 300 ? Math.min(3, Math.floor((mx - 24) / 72)) : -1;
-    };
-    const md = (e: MouseEvent) => {
-      click = true;
-      pull = e.button === 2;
-    };
-    const ctxMenu = (e: Event) => e.preventDefault();
-    canvas.addEventListener("mousemove", move);
-    canvas.addEventListener("mousedown", md);
-    canvas.addEventListener("contextmenu", ctxMenu);
-    canvas.addEventListener("touchstart", () => {
-      click = true;
-    });
 
     const loop = (now: number) => {
-      if (shiftHeld()) {
+      if (shiftHeld() && !press.current) {
         last = now;
         raf = requestAnimationFrame(loop);
         return;
@@ -406,104 +403,121 @@ export function RodsGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       t += dt;
-      const freq = inBandT > 6 ? 1.55 : 0.7;
-      const demand = 0.72 + 0.42 * Math.sin(t * freq);
-      for (let i = 0; i < 4; i++) cool[i] = Math.max(0, cool[i] - dt);
+      cool = Math.max(0, cool - dt);
+      blocked = Math.max(0, blocked - dt);
 
-      const shift = readHeld("mini", keys.current, "ShiftLeft") || readHeld("mini", keys.current, "ShiftRight");
-      const want = [
-        readHeld("mini", keys.current, "Digit1"),
-        readHeld("mini", keys.current, "Digit2"),
-        readHeld("mini", keys.current, "Digit3"),
-        readHeld("mini", keys.current, "Digit4"),
-      ];
-      if (click && hover >= 0) want[hover] = true;
-      const withdrawing = pull || shift;
-      click = false;
-      pull = false;
-
-      for (let i = 0; i < 4; i++) {
-        if (!want[i] || cool[i] > 0) continue;
-        if (withdrawing) {
-          if (i < 3 && banks[i + 1] > banks[i] + 8) continue;
-          banks[i] = Math.max(0, banks[i] - 8);
-        } else {
-          const prev = i === 0 ? 228 : banks[i - 1];
-          if (i > 0 && prev < 80) continue;
-          banks[i] = Math.min(228, banks[i] + 8);
+      const out = readHeld("mini", keys.current, "ShiftLeft") || readHeld("mini", keys.current, "ShiftRight");
+      let bank = -1;
+      let dir = 0;
+      ["Digit1", "Digit2", "Digit3", "Digit4"].forEach((k, i) => {
+        if (readHeld("mini", keys.current, k)) {
+          bank = i;
+          dir = out ? 1 : -1;
         }
-        cool[i] = 0.28;
+      });
+      if (press.current) {
+        bank = press.current.bank;
+        dir = press.current.dir;
+      }
+      if (bank >= 0 && cool <= 0) {
+        const next = [...steps];
+        next[bank] = Math.max(0, Math.min(STEPS_OUT, next[bank] + dir * 4));
+        if (sequenceOk(next)) steps.splice(0, 4, ...next);
+        else blocked = 1.2;
+        cool = 0.12;
       }
 
-      const worth = banks.map((s) => Math.sin((s / 228) * Math.PI) * (0.4 + s / 500));
-      const dWorth = worth.reduce((a, b) => a + b, 0);
-      const spike = worth.some((w, i) => i > 0 && banks[i] > 40 && banks[i - 1] < 70 && w > 0.35);
-      const overlapOk = banks[0] < 40 || banks[1] > Math.max(0, banks[0] - 110);
-      const inBand = Math.abs(dWorth - demand) < TUNE.rodsBand[level - 1] && !spike && overlapOk && banks[0] > 24;
-      if (inBand) {
-        hold += dt;
-        inBandT += dt;
-      } else hold = Math.max(0, hold - dt * 0.22);
-
-      if (scram > 0) {
-        scram -= dt;
-        for (let i = 0; i < 4; i++) banks[i] = Math.min(228, banks[i] + 320 * dt);
-        if (scram <= 0) {
-          endRef.current = true;
-          setEnd({ ok: false, hold, line: "SCRAM. One bank through the fat of the S-curve. Worth spiked. Holt: volume, not a speech." });
-          return;
-        }
-      } else if (spike && banks.some((s) => s > 180)) {
-        scram = 0.85;
+      const rhoRods = rhoForBanks(steps);
+      const rho = startup ? rhoRods : rhoRods + base + drift(t);
+      const tau = stablePeriod(rho / 1e5);
+      const sur = rho === 0 ? 0 : startupRate(tau);
+      if (startup) {
+        if (rho < 0) {
+          const target = multiplication(kOfRho(rho / 1e5)) / multiplication(kOfRho(STARTUP_RHO_ALL_IN / 1e5));
+          n += (target - n) * Math.min(1, dt / 1.5);
+        } else n *= Math.exp((dt * 4) / tau);
       }
-      if (hold >= 12) {
+      const good = startup ? sur >= 0.2 && sur <= 1 : Math.abs(rho) <= band;
+      if (good) hold += dt;
+      else hold = Math.max(0, hold - dt * 0.3);
+
+      if (sur > 1) {
         endRef.current = true;
-        setEnd({ ok: true, hold, line: "Demand chased. Overlap held. Teaching model — not a rod procedure." });
+        setEnd({ ok: false, hold, title: "Startup rate trip", line: `The startup rate passed 1 DPM (period ${tau.toFixed(0)} s), so the rod stop and rate trip came in. That was too much reactivity too fast: stop, think, then pull in smaller steps and let the counts settle.` });
+        return;
+      }
+      if (hold >= (startup ? 10 : 12)) {
+        endRef.current = true;
+        setEnd({
+          ok: true,
+          hold,
+          title: startup ? "Critical" : "Held critical",
+          line: startup
+            ? "Critical, on a steady positive period under 1 DPM. You pulled in sequence, A to D with overlap, and let the counts tell you where critical was."
+            : "You held the core critical with bank D while boron and xenon drifted. Rods for minutes, boron for months.",
+        });
         return;
       }
 
+      // draw
       ctx.fillStyle = "#2a1c14";
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#f3e6d0";
       ctx.font = cabFont(8);
-      ctx.fillText(`demand ${demand.toFixed(2)}  worth ${dWorth.toFixed(2)}  hold ${hold.toFixed(1)}/12`, 8, 12);
-      const names = ["D", "C", "B", "A"];
+      const names = ["A", "B", "C", "D"];
       for (let i = 0; i < 4; i++) {
-        const x = 28 + i * 72;
-        ctx.fillStyle = hover === i ? "#3a2818" : "#1a1410";
-        ctx.fillRect(x, 24, 56, 140);
-        const h = (banks[i] / 228) * 120;
-        ctx.fillStyle = spike && i === worth.indexOf(Math.max(...worth)) ? "#b85c4a" : "#c4783a";
-        ctx.fillRect(x + 18, 150 - h, 20, h);
-        ctx.fillStyle = "#6b8f71";
-        ctx.fillRect(x + 22, 150 - h - 4, 12, 4);
+        const x = 16 + i * 52;
+        ctx.fillStyle = "#1a1410";
+        ctx.fillRect(x, 22, 40, 132);
+        ctx.fillStyle = "rgba(201,162,39,0.28)";
+        ctx.fillRect(x + 4, 36, 32, 114); // fuel height
+        const inFrac = (STEPS_OUT - steps[i]) / STEPS_OUT;
+        const len = Math.round(114 * inFrac);
+        const hot = differentialWorth(steps[i], STARTUP_BANKS[i]) / ((2 * STARTUP_BANKS[i]) / STEPS_OUT);
+        ctx.fillStyle = "#8a7864";
+        ctx.fillRect(x + 16, 26, 8, 10 + len); // drive line + rod from the top
+        ctx.fillStyle = hot > 0.7 ? "#e8a860" : "#c4783a";
+        ctx.fillRect(x + 14, 34 + len, 12, 3); // rod tip, brighter where a step is worth most
         ctx.fillStyle = "#f3e6d0";
-        ctx.fillText(`BANK ${names[i]}`, x + 8, 36);
-        ctx.fillText(`${banks[i]}`, x + 16, 168);
+        ctx.fillText(names[i], x + 17, 18);
+        ctx.fillText(String(Math.round(steps[i])).padStart(3, " "), x + 10, 166);
       }
-      ctx.fillStyle = "#c9a227";
-      ctx.fillRect(8, H - 18, Math.max(2, Math.min(200, demand * 140)), 3);
-      ctx.fillStyle = inBand ? "#6b8f71" : "#8a7864";
-      ctx.fillRect(8, H - 14, Math.max(2, Math.min(200, dWorth * 140)), 3);
+      const rx = 228;
+      ctx.fillStyle = "#f3e6d0";
+      ctx.fillText(`ρ ${rho >= 0 ? "+" : ""}${Math.round(rho)} pcm`, rx, 34);
+      ctx.fillText(`τ ${Math.abs(tau) > 999 ? "∞" : Math.round(tau) + " s"}`, rx, 48);
+      ctx.fillStyle = sur > 0.8 ? "#b85c4a" : "#f3e6d0";
+      ctx.fillText(`SUR ${sur.toFixed(2)} DPM`, rx, 62);
+      ctx.fillStyle = "#f3e6d0";
+      if (startup) ctx.fillText(`counts ×${n < 1000 ? n.toFixed(1) : n.toExponential(1)}`, rx, 76);
+      else ctx.fillText(`band ±${band} pcm`, rx, 76);
+      ctx.fillText(`hold ${hold.toFixed(1)}/${startup ? 10 : 12}`, rx, 90);
+      // SUR meter: 0..1 DPM, green window
+      ctx.fillStyle = "#1a1410";
+      ctx.fillRect(rx, 100, 84, 8);
+      if (startup) {
+        ctx.fillStyle = "#3d5c44";
+        ctx.fillRect(rx + 17, 100, 67, 8);
+      }
+      ctx.fillStyle = sur > 0.8 ? "#b85c4a" : "#c9a227";
+      ctx.fillRect(rx + Math.round(84 * Math.max(0, Math.min(1, startup ? sur : 0.5 + rho / (4 * band)))), 98, 2, 12);
       ctx.fillStyle = "#e8d8b8";
-      ctx.fillText(inBand ? "on demand — keep overlapping" : scram > 0 ? "SCRAM" : "gold=demand  1–4 in  shift/right-click out", 8, H - 4);
+      ctx.fillText(blocked > 0 ? "out of sequence" : good ? "steady" : startup ? "pull, wait, count" : "chase the drift", rx, 124);
+      ctx.fillText("0 = all in · 228 = all out", 16, H - 4);
+      setHud(`rho ${Math.round(rho)} sur ${sur.toFixed(2)} steps ${steps.map((v) => Math.round(v)).join(" ")} hold ${hold.toFixed(1)}`);
 
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => {
-      cancelAnimationFrame(raf);
-      canvas.removeEventListener("mousemove", move);
-      canvas.removeEventListener("mousedown", md);
-      canvas.removeEventListener("contextmenu", ctxMenu);
-    };
-  }, [end, keys, onAbort]);
+    return () => cancelAnimationFrame(raf);
+  }, [end, keys, onAbort, startup, level]);
 
   if (end) {
     return (
       <Bezel>
-        <p className="font-mono text-xs tracking-widest text-good">ROD.BANK  ·  teaching only</p>
-        <h2 className="font-display mt-2 text-2xl text-good">{end.ok ? "Overlap held" : "Worth spiked"}</h2>
+        <p className="font-mono text-xs tracking-widest text-good">ROD.BANK</p>
+        <h2 className="font-display mt-2 text-2xl text-good" data-testid="rods-end">
+          {end.title}
+        </h2>
         <p className="mt-3 font-mono text-sm leading-relaxed text-good/80">{end.line}</p>
         <button type="button" className="btn-primary mt-5" onClick={() => onDone(end.ok ? 7 : Math.round(end.hold))}>
           Leave board
@@ -512,19 +526,38 @@ export function RodsGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
     );
   }
 
+  const hold = (bank: number, dir: number) => ({
+    onPointerDown: (e: { preventDefault: () => void }) => {
+      e.preventDefault();
+      press.current = { bank, dir };
+    },
+    onPointerUp: () => (press.current = null),
+    onPointerLeave: () => (press.current = null),
+    onPointerCancel: () => (press.current = null),
+  });
   return (
     <Bezel>
-      <p className="font-mono text-xs tracking-widest text-good">ROD.BANK  ·  magnetic jack  ·  one step / cycle</p>
-      <canvas
-        ref={canvasRef}
-        width={W}
-        height={H}
-        className="mt-2 w-full cursor-pointer border border-[#3d5c66] touch-none"
-        style={{ imageRendering: "pixelated" }}
-      />
+      <p className="font-mono text-xs tracking-widest text-good">ROD.BANK · {startup ? "startup" : "at power"} · steps withdrawn</p>
+      <canvas ref={canvasRef} width={W} height={H} className="mt-2 w-full border border-[#3d5c66] touch-none" style={{ imageRendering: "pixelated" }} />
+      <div className="mt-2 grid grid-cols-4 gap-1">
+        {["A", "B", "C", "D"].map((b, i) => (
+          <div key={b} className="grid gap-1">
+            <button type="button" className="btn-ghost px-1 py-1 text-xs" data-testid={`rods-out-${b}`} {...hold(i, 1)}>
+              {b} out ▲
+            </button>
+            <button type="button" className="btn-ghost px-1 py-1 text-xs" data-testid={`rods-in-${b}`} {...hold(i, -1)}>
+              {b} in ▼
+            </button>
+          </div>
+        ))}
+      </div>
       <p data-testid="rods-hud" className="mt-2 font-mono text-[10px] text-good/70">
-        PWR banks from above. 1–4 insert, shift or right-click withdraw. Gold bar is demand — chase it. C cannot run ahead of D.
-        Worth is an S-curve. Not a license.
+        {startup
+          ? "Withdraw A, then B, C, D, each starting when the one before is 100 steps from the top (Shift + 1–4, or hold ▲). Keep the startup rate between 0.2 and 1 DPM."
+          : "At power. Boron and xenon drift the reactivity; hold it inside the band with bank D (1–4 inserts, Shift withdraws)."}
+      </p>
+      <p data-testid="rods-state" className="sr-only">
+        {hud}
       </p>
       <button type="button" className="btn-ghost mt-2" onClick={onAbort}>
         Leave board

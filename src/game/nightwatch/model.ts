@@ -166,7 +166,7 @@ const SHARED_EVENTS: EventDef[] = [
     title: "Fuel pool level falling",
     camera: "pool",
     accept: ["leak"],
-    effect: { pool: -0.6 },
+    effect: { pool: -0.8 },
     develop: 45,
     escalate: 90,
     consequence: "finding",
@@ -222,7 +222,8 @@ function shared(prefix: Metric[], cams: Camera[], events: EventDef[], oddities: 
     { id: "steam", label: "Steam flow", unit: "%", base: 100, lo: 92, hi: 108, digits: 0 },
     { id: "vacuum", label: "Condenser vacuum", unit: "%", base: 100, lo: 95, hi: 101, digits: 0 },
     { id: "grid", label: "Grid voltage", unit: "%", base: 100, lo: 97, hi: 103, digits: 1 },
-    { id: "pool", label: "Fuel pool level", unit: "m", base: 7.0, lo: 6.7, hi: 7.3, digits: 2 },
+    // Water over the top of the stored fuel. Standard Tech Specs: at least 23 ft (7.0 m), for shielding, cooling inventory and iodine scrubbing.
+    { id: "pool", label: "Pool water over fuel", unit: "m", base: 7.6, lo: 7.0, hi: 7.9, digits: 2 },
     { id: "gAux", label: "Gamma, aux building", unit: "", base: 1, lo: 0, hi: 3, digits: 1, ratio: true },
   ];
   return { metrics: [...prefix, ...common], cameras: [...cams, ...SHARED_CAMERAS], events: [...events, ...SHARED_EVENTS], oddities: [...oddities, ...SHARED_ODDITIES] };

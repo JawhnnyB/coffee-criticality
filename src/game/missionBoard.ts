@@ -41,3 +41,8 @@ export function nightMissions(atDesk: boolean): Mission[] {
     { id: "watch", label: "Take the watch", state: atDesk ? "now" : "todo" },
   ];
 }
+
+/** Priya's reading for the day, as an optional item at the end of the board, ticked once the topic has been opened. */
+export function withReading(missions: Mission[], title: string, read: boolean): Mission[] {
+  return [...missions, { id: "academy", label: `Priya's reading: ${title}`, state: read ? "done" : "optional" }];
+}

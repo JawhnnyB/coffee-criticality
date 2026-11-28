@@ -33,7 +33,7 @@ import {
 } from "./loadRules";
 
 /** LOAD.CAB — the load is the opponent. Perfect-info, one action, then it moves.
- *  PWR rods from above (a row or a column). Xenon follows power. A leak at the edge is PNL.
+ *  PWR rods from above (a row or a column). Xenon follows power. A leak is a small coolant leak to catch early.
  *  Teaching model — not a license. Not a quiz. */
 
 export function LoadGame({ onDone, onAbort }: { onDone: (score: number) => void; onAbort: () => void }) {
@@ -233,7 +233,7 @@ export function LoadGame({ onDone, onAbort }: { onDone: (score: number) => void;
         setEnd({
           ok: true,
           score,
-          line: "Five pulses. Xenon followed power. The leak did not walk. Teaching model — not a license.",
+          line: "Five pulses. Xenon followed power. The leak did not walk.",
         });
         return;
       }
@@ -338,11 +338,13 @@ export function LoadGame({ onDone, onAbort }: { onDone: (score: number) => void;
         <h2 className="font-display mt-2 text-2xl text-good">You see the next pulse</h2>
         <p className="mt-3 font-mono text-xs leading-relaxed text-good/80">
           Five turns. Gold outline is the load — it moves after you. Place <span className="text-good">one rod line</span> (a
-          row or a column, PWR from above) or <span className="text-good">one catch</span> on a leak. Xenon follows power and
-          bites next. A leak at the edge is PNL. If it walks off the board, you search. Catch is cheaper.
+          row or a column, PWR from above) or <span className="text-good">one catch</span> on a coolant leak. Xenon builds where
+          the power was and bites the turn after. A leak left alone spreads; if it walks off the board, you search. Catch
+          is cheaper.
         </p>
         <p className="mt-2 font-mono text-xs leading-relaxed text-good/80">
-          Not a quiz. Not a license. The load is the opponent. Delay still owns the slope. This board owns the night.
+          A puzzle about following load, not a xenon calculator. For the real curve, iodine pit and all, see the
+          Academy&apos;s xenon and samarium topic.
         </p>
         <button type="button" className="btn-primary mt-4" onClick={() => setPhase("play")} data-testid="load-start">
           Face the load

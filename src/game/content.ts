@@ -1,3 +1,4 @@
+import { CURRICULUM, type TopicId } from "./academy/curriculum";
 import { RETURNING_FLAG } from "./crewCarry";
 import { TILE } from "./const";
 
@@ -48,32 +49,8 @@ export type Mood = "warm" | "soft" | "tired" | "sharp" | "even" | "wry";
 export type FloorKind = "wood" | "stone" | "grass" | "asphalt" | "metal" | "curb" | "stripe" | "water";
 export type PropKind = string;
 
-export type AcademyExtra =
-  | "trainer"
-  | "shuffle"
-  | "fluids"
-  | "alara"
-  | "types"
-  | "lab"
-  | "export"
-  | "anatomy"
-  | "barriers"
-  | "star"
-  | "comms"
-  | "reactivity"
-  | "six"
-  | "feedback"
-  | "xenon"
-  | "lototo"
-  | "verify"
-  | "conservative"
-  | "period"
-  | "beta"
-  | "delay"
-  | "rods"
-  | "msr"
-  | "phys"
-  | "mc";
+/** Each Academy page is one topic of the curriculum (src/game/academy/curriculum.ts). */
+export type AcademyExtra = TopicId;
 export type AcademyTrack = "culture" | "heat" | "safety" | "physics" | "fuel";
 
 export interface Rect {
@@ -1186,29 +1163,29 @@ function still(src: string, title: string, body: string, extra: { video?: string
 }
 
 export const STILLS: Record<string, { src: string; title: string; body: string; teaching?: boolean; video?: string; photo?: boolean }> = {
-  lake: still("/art/gen/stills/plate_lake.png?v=key", "Lake Master", "The stack is still breathing. Teaching plant, not a licensed layout."),
+  lake: still("/art/gen/stills/plate_lake.png?v=key", "Lake Master", "The stack is still breathing."),
   cafe: still("/art/gen/stills/cafe_plate.png?v=eval1", "Criticality Cafe", "Sit first. The floor will still be there."),
   culture: still("/art/gen/stills/plate_culture.png?v=beauty", "Just Culture", "Mistakes are expected. Hiding them is the hazard."),
-  peer: still("/art/gen/stills/peer.png?v=key", "Peer-check", "Two sets of eyes. Teaching only."),
+  peer: still("/art/gen/stills/peer.png?v=key", "Peer-check", "Two sets of eyes."),
   gate: still("/art/gen/stills/gate_plate.png?v=gate2", "Gate / Parking", "Elena's van. Child seat. Cold coffee."),
   corridor: still("/art/gen/stills/corridor_plate.png?v=key", "Main Corridor", "The spine of Unit 1."),
   control: still("/art/gen/stills/control_plate.png?v=key", "Control Room", "Board A and the paper log should agree."),
-  reactor: still("/art/gen/stills/reactor_plate.png?v=metal", "Reactor Hall — operating floor", "CRDMs on the head. Insulated legs. Polar crane. Teaching only."),
+  reactor: still("/art/gen/stills/reactor_plate.png?v=metal", "Reactor Hall — operating floor", "CRDMs on the head. Insulated legs. Polar crane."),
   engineering: still("/art/gen/stills/engineering_plate.png?v=key", "Engineering Offices", "Priya's bench. Drawings are honest if the people are."),
   breakroom: still("/art/gen/stills/breakroom_plate.png?v=key", "Break Room", "A pause is not a hide."),
   maintenance: still("/art/gen/stills/maintenance_plate.png?v=metal", "Maintenance Wing", "Insulated run. Flange. Handwheel. Finish the sentence."),
   window_lake: still("/art/gen/stills/plate_lake.png?v=key", "Master's Power Station", "North glass. The lake holds."),
   window_control: still("/art/gen/stills/control_win.png?v=key", "Control glass", "Board A from the hall."),
   window_reactor: still("/art/gen/stills/glimpse_reactor.png?v=eval1", "Core window", "The vessel has names. CRDMs from above."),
-  pwr: still("/art/gen/stills/plate_pwr.png?v=loops", "PWR loop (this site)", "CRDMs on the head. Cold down the downcomer, core up, hot to the steam generator. Primary stays liquid ~16 MPa. Teaching only."),
-  bwr: still("/art/gen/stills/plate_bwr.png?v=loops", "BWR — teaching comparison", "One vessel does the boiling. Rods from below. ~7 MPa. Teaching only."),
+  pwr: still("/art/gen/stills/plate_pwr.png?v=loops", "PWR loop (this site)", "CRDMs on the head. Cold down the downcomer, core up, hot to the steam generator. Primary stays liquid ~16 MPa."),
+  bwr: still("/art/gen/stills/plate_bwr.png?v=loops", "BWR — teaching comparison", "One vessel does the boiling. Rods from below. ~7 MPa."),
   pebble: still("/art/gen/stills/plate_pebble.png?v=loops", "Pebble / TRISO — teaching comparison", "Fuel as 6 cm pebbles. Helium is the courier. The SiC is the pressure vessel of the particle."),
-  msr: still("/art/gen/stills/plate_msr.png?v=loops", "MSR — teaching comparison", "Thermal circulating fuel. FLiBe + UF4, 7Li, freeze plug, off-gas. β_eff is smaller than β. Teaching only."),
+  msr: still("/art/gen/stills/plate_msr.png?v=loops", "MSR — teaching comparison", "Thermal circulating fuel. FLiBe + UF4, 7Li, freeze plug, off-gas. β_eff is smaller than β."),
   msr_fhr: still("/art/gen/stills/plate_fhr.png?v=loops", "FHR — salt cools solid fuel", "Not a liquid-fuel MSR. TRISO pebbles. Salt is only the courier. Kairos-family teaching card."),
-  msr_fast: still("/art/gen/stills/plate_msfr.png?v=loops", "Fast fluoride (MSFR) — no graphite", "Fuel dissolved in fluoride salt, the CNRS MSFR teaching card. Thorium blanket. Freeze plug if circulating. Not a chloride pool. Teaching only."),
+  msr_fast: still("/art/gen/stills/plate_msfr.png?v=loops", "Fast fluoride (MSFR) — no graphite", "Fuel dissolved in fluoride salt, the CNRS MSFR teaching card. Thorium blanket. Freeze plug if circulating. Not a chloride pool."),
   mural_catch: still("/art/gen/stills/plate_culture.png?v=beauty", "Catch > heroics", "Two sets of eyes and a clipboard. The catch is shared."),
   mural_criticality: still("/art/gen/stills/plate_pwr.png?v=loops", "The core holds", "A living claim. Heat is born here."),
-  mural_openmc: still("/art/gen/stills/plate_assembly.png?v=metal", "Lattice (teaching)", "Pins and a couple of guide tubes. A map, not a license."),
+  mural_openmc: still("/art/gen/stills/plate_assembly.png?v=metal", "Lattice (teaching)", "Pins and a couple of guide tubes."),
   alara: still("/art/gen/stills/plate_alara.png?v=beauty", "ALARA with eyes open", "Time, distance, shielding — and still seeing."),
   scales: still("/art/gen/stills/plate_assembly.png?v=metal", "Rod, assembly, core", "A pin is not a plant. Leakage is how k comes down."),
   shuffle: still("/art/gen/stills/plate_shuffle.png?v=beauty", "Fuel as a map", "Burned toward the rim, fresh scattered inside. Flat power leaks; peaked power burns. Fq is a personality."),
@@ -1222,39 +1199,21 @@ export const STILLS: Record<string, { src: string; title: string; body: string; 
   six: still("/art/gen/stills/plate_six.png?v=metal", "Six-factor formula", "k∞ is four doors. Leakage is the last two."),
   feedback: still("/art/gen/stills/plate_doppler.png?v=metal", "Doppler and temperature", "The pellet argues first. The water argues later."),
   xenon: still("/art/gen/stills/plate_xenon.png?v=metal", "Xenon-135", "The iodine pit is a clock you do not get to skip."),
-  reactivity: still("/art/gen/stills/plate_reactivity.png?v=beauty", "Reactivity management", "Hold it in time. Teaching proxy."),
+  reactivity: still("/art/gen/stills/plate_reactivity.png?v=beauty", "Reactivity management", "Hold it in time."),
   lototo: still("/art/gen/stills/plate_lototo.png?v=beauty", "LOTOTO — finish the sentence", "Lock. Tag. Try. Zero energy."),
   verify: still("/art/gen/stills/plate_verify.png?v=beauty", "Independent verification", "A second set of eyes. Not a nod."),
   conservative: still("/art/gen/stills/plate_stop.png?v=beauty", "Stop when unsure", "Stop-work is allowed. Faster is how occurrence reports get born."),
-  scores: still("/art/gen/stills/glimpse_parlor.png?v=eval1", "Mabel's board", "Chalk and high scores. The parlor remembers. Teaching only."),
+  scores: still("/art/gen/stills/glimpse_parlor.png?v=eval1", "Mabel's board", "Chalk and high scores. The parlor remembers."),
 };
 
-export const ACADEMY: AcademyPage[] = [
-  { title: "Just Culture", tier: 1, still: "culture", track: "culture", body: "Mistakes are expected. Hiding them is the hazard. A catch while it is cheap is the product. Heroics are a lagging indicator that the room went quiet. Teaching model — not a license." },
-  { title: "Heat has to leave", tier: 3, still: "pwr", extra: "fluids", track: "heat", body: "On this site (PWR): Q = ṁ × cp × ΔT. Cold leg in, downcomer down, core up, hot leg out. Primary stays liquid at ~16 MPa classroom. Teaching model — not a license." },
-  { title: "The vessel has names", tier: 2, still: "pwr", extra: "anatomy", track: "heat", body: "A PWR pressure vessel holds the fuel, the water, and the control rods. Inlet nozzle, core barrel, downcomer, lower plenum, fuel, upper internals, outlet nozzle. Not a design basis." },
-  { title: "ALARA with eyes open", tier: 1, still: "alara", extra: "alara", track: "safety", body: "Time, distance, shielding — and still seeing. Infinite distance is how rooms go blind. Binoculars from the platform. Two minutes. Then leave." },
-  { title: "Four ways heat leaves", tier: 2, still: "reactor", extra: "types", track: "heat", body: "PWR, BWR, pebble, salt. Different plumbing. Same law: heat leaves. Comparison decks, not a shopping list. Teaching only — not a design basis." },
-  { title: "Salt, three ways", tier: 2, still: "msr", extra: "msr", track: "heat", body: "Call it molten salt and people hear one machine. There are three. Thermal circulating fuel (this classroom). FHR (solid TRISO). Fast fluoride, the MSFR (no graphite). Circulating fuel: β_eff is smaller than β. Teaching only — not a license." },
-  { title: "Rod, assembly, core", tier: 2, still: "scales", extra: "lab", track: "physics", body: "A pin in an infinite lattice is not a plant. Leakage is how k comes down from k∞. Play PHYS.CAB — fission in the pellet, P1 diffusion at the edge. Priya will not sign a peak she cannot explain at three scales." },
-  { title: "Fuel as a map", tier: 2, still: "shuffle", extra: "shuffle", track: "fuel", body: "Fresh in the middle peaks. Fresh on the rim flattens but leaks. Low-leakage loading puts burned fuel toward the rim and scatters fresh inside. Fq is a personality, not a score. Outage is Friday. Do not sign a shuffle you cannot walk." },
-  { title: "Export is a letter, not a license", tier: 1, still: "export", extra: "export", track: "fuel", body: "The OpenMC script is a teaching letter to a code. It is not a design basis. Watermark stays on." },
-  { title: "ΔT with your hands", tier: 2, still: "dt", extra: "trainer", track: "heat", body: "Priya's bench. Put heat into coolant until the numbers and the feeling agree." },
-  { title: "Four barriers", tier: 2, still: "barriers", extra: "barriers", track: "safety", body: "Fuel ceramic. Clad. Reactor coolant pressure boundary. Containment. A catch on a tag is the cheap layer." },
-  { title: "STAR — stop before the twist", tier: 2, still: "star", extra: "star", track: "safety", body: "Stop. Think. Act. Review. Questioning attitude is a protocol, not a personality. Stop-work is allowed." },
-  { title: "Three-way communication", tier: 2, still: "comms", extra: "comms", track: "safety", body: "Sender speaks. Receiver repeats. Sender acknowledges. A nod is how blanks get initials." },
-  { title: "Reactivity in three stages", tier: 3, still: "reactivity", extra: "reactivity", track: "physics", body: "Stage 1, the delay: about 0.65% of U-235 thermal neutrons come late, from fragments. That is β. Stage 2, the dollar: ρ($) = ρ/β, so $1 is prompt-critical, the cliff. Stage 3, the period: T is the slope. Delayed neutrons buy seconds. Past $1 the period collapses to the prompt lifetime. The cards have no clock." },
-  { title: "Control rods are a spare absorber", tier: 2, still: "reactor", extra: "rods", track: "physics", body: "A rod is a block of absorber you can move. Pull it out and the pellet eats fewer neutrons, so k rises. Push it in and k falls. Operators hold k near 1 with rods and boron as spare Σ_a. Rods hold power; they are not a switch that makes it. Four banks, 228 steps, a cooldown between moves. Play ROD.BANK. Teaching model — not a license." },
-  { title: "Six-factor formula", tier: 3, still: "six", extra: "six", track: "physics", body: "k∞ = ε p f η. k_eff = k∞ · PNL. A pin is not a plant. Play PHYS.CAB — fission in the pellet, leak at the edge." },
-  { title: "Monte Carlo methods", tier: 2, still: "export", extra: "mc", track: "physics", body: "Analog generation k. Histories, fission bank, k ± σ. 1/√G is the wait. Implicit capture is a transient, not a quiz. OpenMC stays a letter. Play analog MC in PHYS.CAB." },
-  { title: "Temperature is a catch", tier: 2, still: "feedback", extra: "feedback", track: "physics", body: "Doppler is the pellet. MTC is the water. Two temperatures, two timescales." },
-  { title: "Xenon and the iodine pit", tier: 2, still: "xenon", extra: "xenon", track: "physics", body: "Xe-135 is a poison with a clock. You do not get to skip the pit. Play LOAD.CAB — xenon follows power, the load is the opponent." },
-  { title: "LOTOTO — lock, tag, try", tier: 2, still: "lototo", extra: "lototo", track: "safety", body: "Lock out. Tag out. Try out. Zero energy. A leftover IN SERVICE tag is how people go home late." },
-  { title: "Independent verification", tier: 1, still: "verify", extra: "verify", track: "safety", body: "A second set of eyes. Not a nod. Teaching only." },
-  { title: "Stop when unsure", tier: 1, still: "conservative", extra: "conservative", track: "safety", body: "Stop-work is allowed. Faster is how occurrence reports get born." },
-];
+/**
+ * The Academy's pages, one per curriculum topic, in path order. The frozen sim pages through these by index and marks
+ * one read on close; the topic content itself lives in src/game/academy/curriculum.ts.
+ */
+export const ACADEMY: AcademyPage[] = CURRICULUM.map((t) => ({ title: t.title, tier: t.tier, still: t.still, extra: t.id, track: t.track, body: t.priya }));
 
-export const ACADEMY_FUEL = ACADEMY.findIndex((p) => p.extra === "shuffle");
+/** Priya sends you here before Friday's shuffle: peaking and thermal limits. */
+export const ACADEMY_FUEL = CURRICULUM.findIndex((t) => t.id === "limits");
 
 function fenceLine(): { rect: Rect; kind: string; block?: boolean }[] {
   const out: { rect: Rect; kind: string; block?: boolean }[] = [];

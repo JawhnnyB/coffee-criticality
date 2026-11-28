@@ -12,8 +12,8 @@ import { publishFace } from "./siteFace";
 const PLANTS: { id: PlantType; title: string; note: string }[] = [
   { id: "pwr", title: "PWR", note: "Pressurized primary. Steam generators. Rods from above. Heat leaves with flow." },
   { id: "bwr", title: "BWR", note: "Boils in the vessel. Steam to the turbine. Rods from below." },
-  { id: "pebble", title: "Pebble / TRISO", note: "Helium courier. Packed pebbles. Graphite reflector. Teaching only." },
-  { id: "msr", title: "MSR / salt", note: "Fuel is the salt. Graphite channels. Freeze plug. Near-atm. Teaching only." },
+  { id: "pebble", title: "Pebble / TRISO", note: "Helium courier. Packed pebbles. Graphite reflector." },
+  { id: "msr", title: "MSR / salt", note: "Fuel is the salt. Graphite channels. Freeze plug. Near-atm." },
 ];
 
 const BAND: Record<PlantType, { lo: number; hi: number; hold: number }> = {
@@ -54,7 +54,7 @@ export function ReactorTrainer({
   const [compare, setCompare] = useState(false);
   const [msg, setMsg] = useState(
     design
-      ? "This is the plant you designed. Match flow to power. Hold the ΔT band. Teaching only."
+      ? "This is the plant you designed. Match flow to power. Hold the ΔT band."
       : "The bench runs the reactor you design. Finish the builder first.",
   );
   const [drain, setDrain] = useState(false);

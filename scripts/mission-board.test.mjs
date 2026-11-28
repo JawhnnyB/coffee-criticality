@@ -76,3 +76,11 @@ test("the walk's directions lead from the café to Control, and it's night out",
   const d = M.daylightAt(M.NIGHT_WALK_MINUTES);
   assert.ok(d.lamps > 0.9 && d.stars > 0.5, "18:00: lamps up, stars out");
 });
+
+test("Priya's reading sits at the end as optional, and ticks once read", () => {
+  const base = M.missionBoard([{ id: "a", label: "Do the thing", done: false }]);
+  const r = M.withReading(base, "Decay heat", false);
+  assert.equal(r[r.length - 1].state, "optional");
+  assert.match(r[r.length - 1].label, /Decay heat/);
+  assert.equal(M.withReading(base, "Decay heat", true).at(-1).state, "done");
+});

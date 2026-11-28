@@ -335,7 +335,7 @@ const RAD_ROWS: { label: string }[] = [
 const REGION_SLOTS = Array.from({ length: 9 }, (_, i) => `Region slot ${i + 1}`);
 
 export function RadiationApp({ ctx }: { ctx: AppCtx }) {
-  const alara = ACADEMY.findIndex((p) => p.title === "ALARA with eyes open");
+  const alara = ACADEMY.findIndex((p) => p.extra === "barriers");
   if (!ctx.s.flags["codex:rad"]) ctx.s.flags["codex:rad"] = true;
   return (
     <div className="app-pad" style={{ ...FIELD, color: PAL.ink }} data-testid="app-radiation">
@@ -367,7 +367,7 @@ export function RadiationApp({ ctx }: { ctx: AppCtx }) {
         onClick={() => ctx.onAcademy(alara)}
         style={{ fontFamily: "inherit", fontSize: "var(--text-small)", marginTop: 10, textDecoration: "underline", background: "transparent", border: 0, color: PAL.copper, padding: 0 }}
       >
-        ALARA with eyes open
+        Academy: barriers, the pool and ALARA
       </button>
     </div>
   );

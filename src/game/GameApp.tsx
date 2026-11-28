@@ -62,7 +62,9 @@ import { readFace } from "./siteFace";
 import { DEPARTMENTS, dayDef, eodNpcLine, incidentOwner, NOT_HELD_SHORE, setWeekContext, shoreLine, yesterdayLine } from "./week";
 import { DEFAULT_PLAYER_LOOK, type PlayerLook } from "./artSpec";
 import { MAP_HUD, ROOM_BLURB, roomLinks } from "./site";
-import { TeachMeta, TeachPriya, TYPE_THUMB } from "./TeachFrame";
+import { TYPE_THUMB } from "./TeachFrame";
+import { AcademyStage } from "./academy/AcademyStage";
+import { readFlag, topicForDay, type Bench, type TopicId } from "./academy/curriculum";
 import { ART } from "./artFlags";
 import { PixelMenu, PixelRead } from "./PixelMenu";
 import { SettingsFields } from "./SettingsFields";
@@ -152,7 +154,7 @@ import {
 } from "./campaign";
 import { setBossArt } from "./bossArt";
 import { NIGHT_WALK_MINUTES, setSkyOverride } from "./daylight";
-import { type Mission, missionBoard, nightMissions } from "./missionBoard";
+import { type Mission, missionBoard, nightMissions, withReading } from "./missionBoard";
 import { nightWalkDirection, setNightWalk } from "./week";
 import { fridayLog } from "./refuel/byType";
 import { validBundle, referenceBundle } from "./refuel/bwrBundle";
@@ -1566,11 +1568,11 @@ export function GameApp() {
         {mode === "academy" && (
           <AcademyStage
             index={s.academyI}
-            done={s.academyDone}
-            plant={s.plant}
+            flags={s.flags}
+            kind={siteKind(s.plant)}
             stance={s.setup.stance}
-            onPlant={(p) => {
-              s.plant = p;
+            onFlag={(k) => {
+              s.flags[k] = true;
               refresh();
             }}
             onPrev={() => {
@@ -1585,43 +1587,21 @@ export function GameApp() {
               s.academyI = i;
               refresh();
             }}
-            onTrainer={() => {
-              s.returnMode = "academy";
-              applyMode("reactor");
-              refresh();
-            }}
-            onShuffle={() => {
-              if (s.day >= 5 || s.plant?.fullCore) {
-                openShufflePractice(s);
-                applyMode("shuffle");
+            onBench={(b) => {
+              if (b === "shuffle") {
+                if (s.day >= 5 || s.plant?.fullCore) {
+                  openShufflePractice(s);
+                  applyMode("shuffle");
+                }
+                refresh();
+                return;
               }
-              refresh();
-            }}
-            onDelay={() => {
+              const to: Partial<Record<Bench, Mode>> = { delay: "delay", rods: "rods", phys: "phys", mc: "phys", load: "load", trainer: "reactor" };
+              const next = to[b];
+              if (!next) return;
+              s.flags.physMc = b === "mc";
               s.returnMode = "academy";
-              applyMode("delay");
-              refresh();
-            }}
-            onRods={() => {
-              s.returnMode = "academy";
-              applyMode("rods");
-              refresh();
-            }}
-            onPhys={() => {
-              s.flags.physMc = false;
-              s.returnMode = "academy";
-              applyMode("phys");
-              refresh();
-            }}
-            onLoad={() => {
-              s.returnMode = "academy";
-              applyMode("load");
-              refresh();
-            }}
-            onMc={() => {
-              s.flags.physMc = true;
-              s.returnMode = "academy";
-              applyMode("phys");
+              applyMode(next);
               refresh();
             }}
             onClose={() => {
@@ -1630,6 +1610,13 @@ export function GameApp() {
               refresh();
             }}
             canShuffle={s.day >= 5 || !!s.plant?.fullCore}
+            hasPlant={!!s.plant}
+            extra={(id) =>
+              academyExtra(id, s.plant, (p) => {
+                s.plant = p;
+                refresh();
+              })
+            }
           />
         )}
 
@@ -1695,7 +1682,7 @@ export function GameApp() {
             dusk={!!s.flags.endingWalk && !nightWalkNo}
             toast={s.toastT > 0 ? say(s.toast) : ""}
             objective={nightWalkNo ? nightWalkDirection(s.room) : say(s.objective)}
-            missions={nightWalkNo ? nightMissions(false) : missionBoard(s.goals.map((g) => ({ ...g, label: say(g.label) })))}
+            missions={nightWalkNo ? nightMissions(false) : withReading(missionBoard(s.goals.map((g) => ({ ...g, label: say(g.label) }))), topicForDay(s.day).title, !!s.flags[readFlag(topicForDay(s.day).id)])}
             night={nightWalkNo}
             time={nightWalkNo ? "18:00" : s.timeLabel}
             day={s.day}
@@ -2979,423 +2966,6 @@ function StillStage({
   );
 }
 
-function AcademyQuiz({
-  options,
-}: {
-  options: { id: string; label: string; ok: boolean; good: string; bad: string }[];
-}) {
-  const [pick, setPick] = useState<string | null>(null);
-  return (
-    <div className="mt-4 flex flex-col gap-2">
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          className={
-            "rounded-md border px-3 py-2.5 text-left text-sm " +
-            (pick === o.id
-              ? o.ok
-                ? "border-good bg-good/20 text-fg"
-                : "border-bad bg-bad/20 text-fg"
-              : "border-border bg-surface text-fg hover:border-border-strong")
-          }
-          onClick={() => setPick(o.id)}
-        >
-          {o.label}
-          {pick === o.id ? (o.ok ? " — " + o.good : " — " + o.bad) : ""}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** The stance points at one existing page: the first page of its track. It is shown, not forced. */
-const REC_TRACK: Record<string, NonNullable<(typeof ACADEMY)[number]["track"]>> = { cautious: "safety", steady: "heat", bold: "physics" };
-
-function AcademyStage({
-  index,
-  done,
-  plant,
-  stance,
-  onPlant,
-  onPrev,
-  onNext,
-  onJump,
-  onTrainer,
-  onShuffle,
-  onDelay,
-  onRods,
-  onPhys,
-  onLoad,
-  onMc,
-  onClose,
-  canShuffle = false,
-}: {
-  index: number;
-  done: boolean[];
-  plant: PlantDesign | null;
-  stance?: string | null;
-  onPlant: (p: PlantDesign) => void;
-  onPrev: () => void;
-  onNext: () => void;
-  onJump: (i: number) => void;
-  onTrainer: () => void;
-  onShuffle: () => void;
-  onDelay: () => void;
-  onRods: () => void;
-  onPhys: () => void;
-  onLoad: () => void;
-  onMc: () => void;
-  onClose: () => void;
-  canShuffle?: boolean;
-}) {
-  const page = ACADEMY[index];
-  const still = STILLS[page.still];
-  const kind = siteKind(plant);
-  const body =
-    page.title === "Heat has to leave"
-      ? siteLine(kind, "heatLeaves")
-      : page.title === "The vessel has names"
-        ? siteLine(kind, "vesselNames")
-        : page.body;
-  const [tierOnly, setTierOnly] = useState<AcademyTier | null>(null);
-  const shown = ACADEMY.map((_, i) => i).filter((i) => tierOnly === null || ACADEMY[i].tier === tierOnly);
-  const pos = shown.indexOf(index);
-  const stepTo = (dir: 1 | -1) => {
-    if (tierOnly === null) return (dir > 0 ? onNext : onPrev)();
-    if (shown.length === 0) return;
-    const next = pos < 0 ? shown[0] : shown[(pos + dir + shown.length) % shown.length];
-    onJump(next);
-  };
-  const recIndex = ACADEMY.findIndex((p) => p.track === (REC_TRACK[stance ?? "steady"] ?? "heat"));
-  const rec = ACADEMY[recIndex];
-  const tracks: { id: NonNullable<(typeof ACADEMY)[number]["track"]>; label: string }[] = [
-    { id: "culture", label: "Culture" },
-    { id: "heat", label: "Heat" },
-    { id: "safety", label: "Safety" },
-    { id: "physics", label: "Physics" },
-    { id: "fuel", label: "Fuel" },
-  ];
-  return (
-    <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/90 px-4 pb-28 pt-16 sm:px-8" data-testid="academy-stage">
-      <div className="teach-grid">
-        <div className="teach-span-12">
-          <TeachMeta>
-            UNIT 1 · PRIYA · {index + 1}/{ACADEMY.length} · {done.filter(Boolean).length} read · teaching only
-          </TeachMeta>
-          <div className="mt-2 flex flex-wrap gap-1">
-            {tracks.map((t) => {
-              const jump = ACADEMY.findIndex((p) => p.track === t.id);
-              const on = page.track === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={"px-2 py-1 font-mono text-[10px] tracking-widest " + (on ? "instrument text-fg" : "border border-border text-subtle")}
-                  onClick={() => jump >= 0 && onJump(jump)}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-1">
-            {([1, 2, 3] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={tierOnly === t}
-                data-testid={`academy-filter-${t}`}
-                className={"px-2 py-1 font-mono text-[12px] tracking-widest " + (tierOnly === t ? "instrument text-fg" : "border border-border text-subtle")}
-                onClick={() => setTierOnly(tierOnly === t ? null : t)}
-              >
-                {`Tier ${t}`}
-              </button>
-            ))}
-          </div>
-          {tierOnly !== null && (
-            <ul className="mt-2 space-y-1 text-sm" data-testid="academy-tier-list">
-              {shown.map((i) => (
-                <li key={i}>
-                  <button type="button" className={"text-left underline " + (i === index ? "text-fg" : "text-muted")} onClick={() => onJump(i)}>
-                    {ACADEMY[i].title}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <h2 className="teach-title mt-3">{page.title}</h2>
-        </div>
-        <div className="teach-span-7">
-          {rec && (
-            <div className="mb-4 border border-border p-3" data-testid="academy-recommended">
-              <p className="font-mono text-[10px] tracking-widest text-subtle">Recommended for you</p>
-              <button type="button" className="mt-1 text-left text-sm text-fg underline" onClick={() => onJump(recIndex)}>
-                {rec.title}
-              </button>
-            </div>
-          )}
-          <div className="mb-4 border border-dashed border-border p-3 font-mono text-[11px] text-subtle" data-testid="academy-calculus" aria-disabled="true">
-            Not in this build.
-          </div>
-          <p className="text-[12px]" data-testid="academy-tier">{`Tier ${page.tier}`}</p>
-          <TeachPriya line={body} size={96} />
-          <p className="mt-2 text-[11px] text-subtle">Teaching model only — not a license. k-numbers stay classroom proxies.</p>
-        {page.extra === "trainer" && (
-          <button type="button" className="btn-primary mt-4" onClick={onTrainer}>
-            Open ΔT bench
-          </button>
-        )}
-        {page.extra === "shuffle" && (
-          canShuffle ? (
-            <button type="button" className="btn-primary mt-4" onClick={onShuffle}>
-              Open fuel shuffle
-            </button>
-          ) : (
-            <p className="mt-3 text-sm text-muted">Unlock the full-core lattice in the designer, or wait for Friday. Teaching only.</p>
-          )
-        )}
-        {page.extra === "fluids" && (
-          <p className="mt-3 font-mono text-xs text-good">
-            {siteLine(kind, "fluids")}
-          </p>
-        )}
-        {page.extra === "anatomy" && (
-          <ul className="mt-4 space-y-1 text-left text-sm text-muted">
-            {anatomyLines(kind).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        )}
-        {page.extra === "alara" && (
-          <AcademyQuiz
-            options={[
-              { id: "hero", label: "Stand in the shine until you are sure.", ok: false, good: "", bad: "That is how rooms go blind." },
-              { id: "good", label: "Binoculars from the platform. Two minutes. Then leave.", ok: true, good: "ALARA. Time, distance, still seeing.", bad: "" },
-              { id: "far", label: "Don't look. Distance is infinite if you never see it.", ok: false, good: "", bad: "Infinite distance is another kind of hide." },
-            ]}
-          />
-        )}
-        {page.extra === "barriers" && (
-          <ul className="mt-4 space-y-1 text-left text-sm text-muted">
-            {[
-              "Fuel ceramic — the split happens here",
-              "Clad — first wall the water is allowed to see",
-              "Reactor coolant system — the pressure boundary",
-              "Containment — last wall before the weather",
-              "People who still look — the cheap layer",
-            ].map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        )}
-        {page.extra === "barriers" && (
-          <p className="mt-2 font-mono text-[11px] text-good/80">
-            PWR/BWR live on those four walls. MSR has no pellet and no clad — the salt is the fuel, graphite and a freeze-plug drain are the cheap layers. Pebble: SiC on each TRISO is the particle's own vessel.
-          </p>
-        )}
-        {page.extra === "star" && (
-          <AcademyQuiz
-            options={[
-              { id: "skip", label: "Twist it. Review later if it hisses.", ok: false, good: "", bad: "Faster is how occurrence reports get born." },
-              { id: "star", label: "Stop. Think. Act. Review. The hiss is the stop.", ok: true, good: "STAR. Questioning attitude is a protocol.", bad: "" },
-              { id: "hero", label: "If you know the plant, skip the tag.", ok: false, good: "", bad: "Knowing is how pride skips the sentence." },
-            ]}
-          />
-        )}
-        {page.extra === "comms" && (
-          <AcademyQuiz
-            options={[
-              { id: "nod", label: "A nod is enough if you both heard it.", ok: false, good: "", bad: "A nod is how blanks get initials." },
-              { id: "three", label: "Say it. Hear it back. Acknowledge.", ok: true, good: "Three-way. Elena will not be the only name.", bad: "" },
-              { id: "after", label: "Write it after the shift if it mattered.", ok: false, good: "", bad: "After is how hides grow." },
-            ]}
-          />
-        )}
-        {page.extra === "reactivity" && (
-          <>
-            <p className="mt-3 font-mono text-xs text-good">
-              Delayed: T ≈ (β − ρ) / (λ̄ ρ), a slope. Prompt: T ≈ ℓ / ρ, a cliff. ℓ ~ 10⁻⁴ s thermal. If the count rate surprises you, stop.
-            </p>
-            <AcademyQuiz
-              options={[
-                { id: "pull", label: "Count rate jumped. Pull more rods to catch it.", ok: false, good: "", bad: "Prompt is a cliff. Stop." },
-                { id: "stop", label: "Count rate jumped. Stop. Period is shortening.", ok: true, good: "Reactivity management. The delay is the clock.", bad: "" },
-                { id: "wait", label: "Green board. Wait and see.", ok: false, good: "", bad: "Green boards hide expensive rooms." },
-              ]}
-            />
-            <AcademyQuiz
-              options={[
-                { id: "more", label: "You want more β. Higher is safer, always.", ok: false, good: "", bad: "β is a mix, not a trophy. Know where the cliff is." },
-                { id: "dollar", label: "ρ / β. One dollar is prompt-critical. We do not live there.", ok: true, good: "Dollars name the cliff. Delayed neutrons are the clock.", bad: "" },
-                { id: "switch", label: "k is a switch. Delayed is a footnote.", ok: false, good: "", bad: "k has no clock on these cards. The floor does." },
-              ]}
-            />
-            <button type="button" className="btn-primary mt-4" onClick={onDelay} data-testid="play-delay">
-              Play DELAY.CAB
-            </button>
-          </>
-        )}
-        {page.extra === "rods" && (
-          <button type="button" className="btn-primary mt-4" onClick={onRods} data-testid="play-rods">
-            Play ROD.BANK
-          </button>
-        )}
-        {page.extra === "six" && (
-          <>
-            <p className="mt-3 font-mono text-xs text-good">
-              k∞ = ε · p · f · η. Then two non-leakage doors. Rod ≈ k∞. Core ≈ k∞ × PNL. A pin is not a plant.
-            </p>
-            <button type="button" className="btn-primary mt-4" onClick={onPhys} data-testid="play-phys">
-              Play PHYS.CAB
-            </button>
-          </>
-        )}
-        {page.extra === "mc" && (
-          <>
-            <p className="mt-3 font-mono text-xs text-good">
-              Analog generation k. Fire the bank. σ ~ 1/√G. Implicit capture is an event. OpenMC stays a letter.
-            </p>
-            <button type="button" className="btn-primary mt-4" onClick={onMc} data-testid="play-mc">
-              Play analog MC
-            </button>
-          </>
-        )}
-        {page.extra === "feedback" && (
-          <AcademyQuiz
-            options={[
-              { id: "pos", label: "Hotter fuel should raise k. More splits.", ok: false, good: "", bad: "Doppler fattens resonances. k falls. Negative is the catch." },
-              { id: "dop", label: "Hot fuel fattens U-238 traps. k falls. Prompt, negative.", ok: true, good: "Doppler. The pellet argues with you.", bad: "" },
-              { id: "void", label: "Void the PWR on purpose to raise power.", ok: false, good: "", bad: "This site is a PWR. Void is not a knob." },
-            ]}
-          />
-        )}
-        {page.extra === "xenon" && (
-          <>
-            <AcademyQuiz
-              options={[
-                { id: "go", label: "Trip, then restart as soon as the board is green.", ok: false, good: "", bad: "Iodine is still feeding xenon. The pit is hours away." },
-                { id: "pit", label: "After a trip, xenon climbs. Wait, or already have the boron.", ok: true, good: "Iodine pit. The core is still changing.", bad: "" },
-                { id: "fuel", label: "Xenon is extra fuel. Burn it out by pulling rods.", ok: false, good: "", bad: "Xe-135 eats neutrons. It is not fuel." },
-              ]}
-            />
-            <button type="button" className="btn-primary mt-4" onClick={onLoad} data-testid="play-load">
-              Play LOAD.CAB
-            </button>
-          </>
-        )}
-        {page.extra === "lototo" && (
-          <AcademyQuiz
-            options={[
-              { id: "green", label: "Board is green. Twist it. Tag it after.", ok: false, good: "", bad: "A leftover IN SERVICE tag is how people go home late." },
-              { id: "try", label: "Lock. Tag. Try. Zero energy. Then the hand.", ok: true, good: "LOTOTO. Isolation is a sentence.", bad: "" },
-              { id: "tommy", label: "Tommy can hang it later. You're faster.", ok: false, good: "", bad: "Faster is how occurrence reports get born." },
-            ]}
-          />
-        )}
-        {page.extra === "verify" && (
-          <AcademyQuiz
-            options={[
-              { id: "same", label: "Two people watching the same twist is independent.", ok: false, good: "", bad: "That is concurrent. Independent walks away and comes back." },
-              { id: "two", label: "Two people, two times, one component. Own eyes.", ok: true, good: "Independent verification. Marcus will write it once.", bad: "" },
-              { id: "one", label: "One good engineer is enough if they are sure.", ok: false, good: "", bad: "Sure is how stickers walk a decimal." },
-            ]}
-          />
-        )}
-        {page.extra === "conservative" && (
-          <AcademyQuiz
-            options={[
-              { id: "fine", label: "Probably fine. Keep the board green.", ok: false, good: "", bad: "Proceeding because green is how rooms go expensive." },
-              { id: "prove", label: "Prove it is safe to go — not unsafe to stop.", ok: true, good: "Conservative decision-making. Stop-work is allowed.", bad: "" },
-              { id: "holt", label: "Holt wants volume, so keep moving.", ok: false, good: "", bad: "Holt wants times. A hide is not volume." },
-            ]}
-          />
-        )}
-        {page.extra === "types" && (
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            {(["pwr", "bwr", "pebble", "msr"] as const).map((id) => (
-              <div key={id} className={"overflow-hidden border " + (plant?.type === id ? "border-accent bg-[#f3e6d0]" : "border-border bg-surface")}>
-                <img
-                  src={TYPE_THUMB[id] ?? STILLS[id].src}
-                  alt=""
-                  className="h-16 w-full object-contain teach-pixel"
-                  style={{ imageRendering: "pixelated" }}
-                />
-                <p className={"px-2 pt-2 text-xs font-medium " + (plant?.type === id ? "text-[#16110d]" : "text-fg")}>{STILLS[id].title}</p>
-                <p className={"px-2 pb-2 text-[11px] leading-snug " + (plant?.type === id ? "text-[#3a2818]" : "text-muted")}>{STILLS[id].body}</p>
-              </div>
-            ))}
-          </div>
-        )}
-        {page.extra === "msr" && (
-          <div className="mt-4 grid gap-3">
-            {(["msr", "msr_fhr", "msr_fast"] as const).map((id) => (
-              <div key={id} className="overflow-hidden rounded-md border border-border bg-surface">
-                {STILL_CUTAWAY[id] ? (
-                  <PlantCutaway kind={STILL_CUTAWAY[id]} className="w-full bg-[#f3e6d0]" />
-                ) : STILLS[id].video ? (
-                  <video
-                    src={STILLS[id].video}
-                    poster={STILLS[id].src}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="aspect-video w-full object-cover"
-                  />
-                ) : (
-                  <img src={STILLS[id].src} alt="" className="aspect-video w-full object-contain teach-pixel" style={{ imageRendering: "pixelated" }} />
-                )}
-                <p className="px-2 pt-2 text-xs font-medium text-fg">{STILLS[id].title}</p>
-                <p className="px-2 pb-2 text-[11px] leading-snug text-muted">{STILLS[id].body}</p>
-              </div>
-            ))}
-            <p className="font-mono text-[11px] text-good/80">
-              Circulating fuel: some delayed-neutron precursors are born in the pipe, not the core. β_eff is smaller than β. FHR does not have that sentence — the fuel sits still. Teaching proxy.
-            </p>
-          </div>
-        )}
-        {(page.extra === "lab" || page.extra === "export") && plant && (
-          <NuclearDesk plant={plant} onChange={onPlant} compact={page.extra === "export"} showExport />
-        )}
-        {page.extra === "lab" && (
-          <button type="button" className="btn-primary mt-4" onClick={onPhys} data-testid="play-phys-lab">
-            Play PHYS.CAB
-          </button>
-        )}
-        {(page.extra === "lab" || page.extra === "export") && !plant && (
-          <p className="mt-3 text-sm text-muted">Sign a unit with Priya first. The desk needs a design.</p>
-        )}
-        <div className="mt-6 flex flex-wrap gap-2">
-          <button type="button" className="btn-ghost" onClick={() => stepTo(-1)}>
-            Previous
-          </button>
-          <button type="button" className="btn-ghost" onClick={() => stepTo(1)}>
-            Next
-          </button>
-          <button type="button" className="btn-primary" onClick={onClose}>
-            Close
-          </button>
-        </div>
-        </div>
-        <div className="teach-span-5">
-          {still ? (
-            <div className="teach-ink">
-              <p className="teach-kicker">{still.title} · teaching only</p>
-              <img
-                src={still.src}
-                alt=""
-                className="mt-2 aspect-video w-full object-contain teach-pixel"
-                style={{ imageRendering: "pixelated" }}
-              />
-              <p className="mt-2 text-[12px] leading-relaxed text-[#b5a48c]">{still.body}</p>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function MuteToggle() {
   const [mute, setMute] = useState(isMuted());
@@ -4217,4 +3787,67 @@ declare global {
       }) => void;
     };
   }
+}
+
+/** Plant-specific pieces the Academy borrows: your site's loop lines, the four types, and Priya's design desk. */
+function academyExtra(id: TopicId, plant: PlantDesign | null, onPlant: (p: PlantDesign) => void): { left?: ReactNode; right?: ReactNode } {
+  const kind = siteKind(plant);
+  if (id === "heat") {
+    return {
+      left: (
+        <div className="mt-3 space-y-1 border border-border p-3" data-testid="academy-site">
+          <p className="font-mono text-[11px] tracking-widest text-subtle">YOUR PLANT</p>
+          <p className="text-[13px] text-fg">{siteLine(kind, "heatLeaves")}</p>
+          <p className="text-[13px] text-fg">{siteLine(kind, "vesselNames")}</p>
+          <p className="font-mono text-xs text-good">{siteLine(kind, "fluids")}</p>
+          <ul className="mt-1 space-y-1 text-sm text-muted">
+            {anatomyLines(kind).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      ),
+    };
+  }
+  if (id === "types") {
+    return {
+      right: (
+        <div className="grid gap-2" data-testid="academy-types">
+          <div className="grid grid-cols-2 gap-2">
+            {(["pwr", "bwr", "pebble", "msr"] as const).map((t) => (
+              <div key={t} className={"overflow-hidden border " + (plant?.type === t ? "border-accent bg-[#f3e6d0]" : "border-border bg-surface")}>
+                <img src={TYPE_THUMB[t] ?? STILLS[t].src} alt="" className="h-16 w-full object-contain teach-pixel" style={{ imageRendering: "pixelated" }} />
+                <p className={"px-2 pt-2 text-xs font-medium " + (plant?.type === t ? "text-[#16110d]" : "text-fg")}>{STILLS[t].title}</p>
+                <p className={"px-2 pb-2 text-[11px] leading-snug " + (plant?.type === t ? "text-[#3a2818]" : "text-muted")}>{STILLS[t].body}</p>
+              </div>
+            ))}
+          </div>
+          {(["msr_fhr", "msr_fast"] as const).map((t) => (
+            <div key={t} className="overflow-hidden border border-border bg-surface">
+              {STILL_CUTAWAY[t] ? (
+                <PlantCutaway kind={STILL_CUTAWAY[t]} className="w-full bg-[#f3e6d0]" />
+              ) : (
+                <img src={STILLS[t].src} alt="" className="aspect-video w-full object-contain teach-pixel" style={{ imageRendering: "pixelated" }} />
+              )}
+              <p className="px-2 pt-2 text-xs font-medium text-fg">{STILLS[t].title}</p>
+              <p className="px-2 pb-2 text-[11px] leading-snug text-muted">{STILLS[t].body}</p>
+            </div>
+          ))}
+        </div>
+      ),
+    };
+  }
+  if (id === "methods") {
+    return {
+      left: plant ? (
+        <details className="mt-3 border border-border p-2" data-testid="academy-lab">
+          <summary className="cursor-pointer text-sm text-fg">Priya&apos;s design desk: the diffusion ladder and the OpenMC export</summary>
+          <NuclearDesk plant={plant} onChange={onPlant} showExport />
+        </details>
+      ) : (
+        <p className="mt-3 text-sm text-muted">Sign a unit with Priya first. The desk needs a design.</p>
+      ),
+    };
+  }
+  return {};
 }

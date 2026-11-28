@@ -1,0 +1,35 @@
+PASS 1280 mission board shows Priya's reading
+PASS 1280 Academy opens from the taskbar
+PASS 1280 one disclaimer line, no dead 'Not in this build' box
+PASS 1280 the path has 15 topics (15)
+PASS 1280 every topic opened in order (WHERE THE HEAT COMES FROM | A NEUTRON'S LIFE: THE SIX FACTORS | SIZE AND LEAKAGE | CRITICAL, SUBCRITICAL, AND THE STARTUP | DELAYED NEUTRONS AND THE PERIOD | CONTROL RODS | BORON: THE CHEMICAL SHIM | TEMPERATURE FEEDBACK | XENON AND SAMARIUM | HEAT HAS TO LEAVE | FOUR WAYS HEAT LEAVES | DECAY HEAT | PEAKING AND THERMAL LIMITS | BARRIERS, THE POOL, AND THE BLUE GLOW | HOW ENGINEERS CALCULATE A CORE)
+PASS 1280 right answer says Right and explains
+PASS 1280 wrong answer shows the right one with why
+PASS 1280 a right answer is saved as a flag
+PASS 1280 reactivity slider shortens the period (54.9 s → 1.2 s)
+PASS 1280 9 h after the trip, the 4,500 pcm margin is in the pit
+PASS 1280 desk lesson shows the corrected prompt period
+PASS 1280 ROD.BANK opens from the rods topic
+PASS 1280 B cannot leave before A reaches the overlap point (0 0 0 0)
+PASS 1280 A, B, C withdrawn in overlap (228 228 228 52)
+PASS 1280 critical on a positive startup rate under 1 DPM (ρ 92 pcm, SUR 0.42, D 132)
+PASS 1280 the startup ends Critical (CRITICAL)
+PASS 1280 no page or console errors
+PASS 390 mission board shows Priya's reading
+PASS 390 Academy opens from the taskbar
+PASS 390 one disclaimer line, no dead 'Not in this build' box
+PASS 390 the path has 15 topics (15)
+PASS 390 every topic opened in order (WHERE THE HEAT COMES FROM | A NEUTRON'S LIFE: THE SIX FACTORS | SIZE AND LEAKAGE | CRITICAL, SUBCRITICAL, AND THE STARTUP | DELAYED NEUTRONS AND THE PERIOD | CONTROL RODS | BORON: THE CHEMICAL SHIM | TEMPERATURE FEEDBACK | XENON AND SAMARIUM | HEAT HAS TO LEAVE | FOUR WAYS HEAT LEAVES | DECAY HEAT | PEAKING AND THERMAL LIMITS | BARRIERS, THE POOL, AND THE BLUE GLOW | HOW ENGINEERS CALCULATE A CORE)
+PASS 390 right answer says Right and explains
+PASS 390 wrong answer shows the right one with why
+PASS 390 a right answer is saved as a flag
+PASS 390 reactivity slider shortens the period (54.9 s → 1.2 s)
+PASS 390 9 h after the trip, the 4,500 pcm margin is in the pit
+PASS 390 desk lesson shows the corrected prompt period
+PASS 390 ROD.BANK opens from the rods topic
+PASS 390 B cannot leave before A reaches the overlap point (0 0 0 0)
+PASS 390 A, B, C withdrawn in overlap (228 228 228 52)
+PASS 390 critical on a positive startup rate under 1 DPM (ρ 92 pcm, SUR 0.42, D 132)
+PASS 390 the startup ends Critical (CRITICAL)
+PASS 390 phone: nothing in the Academy runs off the right edge
+PASS 390 no page or console errors
