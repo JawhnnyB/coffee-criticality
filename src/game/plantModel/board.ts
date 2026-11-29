@@ -60,7 +60,10 @@ export const fmtAmps = (a: number) => `${sci(a)} A`;
 export const fmtCps = (c: number | null) => (c === null ? "blocked" : c >= 1e4 ? `${sci(c)} cps` : `${Math.round(c)} cps`);
 export const fmtSur = (dpm: number) => `${dpm >= 0 ? "+" : "−"}${Math.abs(dpm).toFixed(2)} DPM`;
 export const fmtF = (c: number) => `${cToF(c).toFixed(1)} °F`;
-export const fmtPcm = (p: number) => `${p >= 0 ? "+" : "−"}${Math.abs(Math.round(p)).toLocaleString("en-US")}`;
+export const fmtPcm = (p: number) => {
+  const r = Math.round(p);
+  return r === 0 ? "0" : `${r > 0 ? "+" : "−"}${Math.abs(r).toLocaleString("en-US")}`;
+};
 
 /** Where reactivity has gone since the scenario began, pcm, largest movers first. */
 export function rhoSince(now: Readings["rho"], base: Readings["rho"]) {

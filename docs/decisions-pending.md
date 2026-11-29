@@ -299,3 +299,40 @@ These are the owner's calls:
   - two-phase pressurizer physics.
 
   Each could be added next. The Tavg-mode dumps would let a large load rejection ride through without a trip.
+
+## The live BWR (29 November 2026, Claude, `c/bwr`)
+
+The owner asked for the live plant for every reactor type, BWR first. Done on `c/bwr`. The engine is `src/game/plantModel/bwr.ts`, a GE BWR/4 sized to Peach Bottom 2. The board is `src/game/LiveBwr.tsx`, on a **Boiling water** tab beside **Pressurized water** in the Live plant. The Reactor Trainer opens the BWR tab when the player's design is a BWR. Tests: `scripts/bwr-model.test.mjs` (19). Evidence: `docs/audit/2026-11-29-bwr/`. None of the frozen files are touched. The board never writes to the shift's run state, and the audit checks that.
+
+These are the owner's calls:
+- **Teaching text for approval (AI-drafted; counts toward the Steam AI disclosure):**
+  - the three scenario lines (`BWR_SCENARIOS` in `plantModel/bwrBoard.ts`);
+  - the short hints under each panel and the map legend (`LiveBwr.tsx`);
+  - the "What this model is, and what it leaves out" note;
+  - the messages the board gives back when an action is refused (`bwrAct` in `bwr.ts`), and the rod-block line ("Withdraw stopped; clear it, then press again.");
+  - the bench note, now "The live plants are reference reactors, a PWR and a BWR, not your design".
+- **The TT2 spike is too small.** Replaying Peach Bottom's 1977 test, the model gets the pressure wave and the timing of the power peak, but the peak is 1.35× against the measured 4.5×. Closing that needs an axial core (several nodes, with the top of the core collapsing hardest at end of cycle). Leave it as a known gap (written up in the audit README, not on the board), or make the axial core a next step?
+- **Units.** Like a GE board: psig, inches of level from instrument zero, °F with °C beside it, MWt and percent. The rest of the game leads with °C. Same question as the PWR: keep it, or lead with °C?
+- **Who sees it.** The BWR opens for every player, like the PWR. Keep both open to everyone, or show only the player's own type?
+- **Progress.** Nothing is saved yet. A finished startup to Run, or a pump trip handled (rods in to the 80 % rod line), could count toward missions or a scrapbook page, stored in save flags only.
+- **A behaviour choice.** A rod block now drops the withdraw signal, so the player must press again once it clears. Without that, holding OUT against the IRM block lets the rods creep each time feedback dips the needle under 108. The engine still allows the creep if a caller keeps asking; the board doesn't.
+- **Tuned numbers.** Marked "typical" in the code; say if any should be one plant's numbers:
+  - rod worths: eight groups of 3000, 2500, 2000, 1600, 1200, 900, 700 and 600 pcm, 24 notches each, and rods-out core reactivity +6900 pcm;
+  - Peach Bottom's bypass capacity, assumed 25 % (it is not in the benchmark; the TT2 pressure rise runs 73 psi against 52 with it);
+  - SRV lift 1105 psig and reseat 1080 psig (the tech specs give the valve count and total capacity, not individual set points);
+  - the APRM 120 % clamp and the 12 % Startup rod block (the 15 % setdown scram is the tech specs');
+  - the stability corner's edge (the 80 % rod line below 45 % flow);
+  - recirculation pump limits (30 % minimum speed, 1 %/s, 5 s coastdown) and natural circulation near 28 % flow;
+  - the feedwater controller's gains, the void time constants, the level's free surface area and the metal's heat capacity;
+  - Doppler and void coefficients held fixed for the cycle (they come from a patent's background section; a better source would be welcome).
+- **Left out, on purpose:**
+  - the density-wave oscillations themselves (the map only marks where they can happen);
+  - spatial flux and an axial core;
+  - the downcomer's separate inventory;
+  - containment;
+  - the rod worth minimizer and rod sequence control;
+  - single-loop operation.
+
+  The oscillations would be the most striking addition, but they need the axial core first.
+
+Not checked this pass: GE R-304B 5.4 (APRMs). The fetch needed an approval nobody was there to give, so the 12 % setdown rod block stays marked typical.

@@ -36,6 +36,7 @@ import {
   poisonEquilibrium,
   type PoisonState,
 } from "../academy/physics";
+import { decayFor, decayStep, kineticsStepWith, poisonStep, precursorsWith } from "./core";
 import { DECAY_GROUPS, DECAY_TOTAL } from "./decay";
 import { cToF, dpsatdT, mpaToPsig, psat, psigToMPa, rho155, tsat } from "./steam";
 
@@ -172,7 +173,6 @@ export const BORON = { diluteKgS: 7.5, borateKgS: 2.5, acidPpm: 7000, rcsKg: 250
 
 /* ------------------------------------------------------------------- state */
 
-const BETA = KEEPIN_U235.reduce((a, g) => a + g.beta, 0);
 /** Neutron source, per second in units of full-power fission rate: puts the all-in startup core (−3880 pcm) at 10⁻⁹. */
 export const SOURCE = (1e-9 * 0.0388) / GEN_TIME_PWR;
 
@@ -358,7 +358,7 @@ function baseState(): PlantState {
 function setKinetics(s: PlantState, n: number) {
   s.n = n;
   s.c = precursorsFor(n);
-  s.dh = DECAY_GROUPS.map((g) => g.a * n);
+  s.dh = decayFor(n);
   s.nLag = n;
 }
 
@@ -595,35 +595,14 @@ export function autoRodSpeed(s: PlantState) {
 
 /* ---------------------------------------------------------------- the step */
 
-/**
- * One backward-Euler step of six-group point kinetics with a source:
- *   dn/dt = (ρ − β)/Λ · n + Σ λᵢcᵢ + S,   dcᵢ/dt = βᵢ/Λ · n − λᵢcᵢ.
- * The precursors are eliminated, so the new n is one division; then each cᵢ follows. L-stable: a step far longer
- * than the prompt time Λ/β (3 ms) still lands on the prompt-jump solution instead of blowing up. Updates c in
- * place and returns the new n. Exported so the tests can hold the solver alone to the inhour equation.
- */
+/** One kinetics step for this core (Keepin U-235 groups, Λ = 20 µs); see core.ts. Exported for the tests. */
 export function kineticsStep(n: number, c: number[], rho: number, h: number, source = SOURCE): number {
-  const L = GEN_TIME_PWR;
-  let coef = 1 - (h * (rho - BETA)) / L;
-  let rhs = n + h * source;
-  for (let i = 0; i < KEEPIN_U235.length; i++) {
-    const g = KEEPIN_U235[i];
-    const d = 1 + h * g.lambda;
-    coef -= (h * h * g.lambda * g.beta) / (L * d);
-    rhs += (h * g.lambda * c[i]) / d;
-  }
-  // coef ≤ 0 only when a step is far too long for a prompt-supercritical core; take a bounded rise instead
-  const n1 = coef > 0 ? rhs / coef : n * 10;
-  for (let i = 0; i < KEEPIN_U235.length; i++) {
-    const g = KEEPIN_U235[i];
-    c[i] = (c[i] + ((h * g.beta) / L) * n1) / (1 + h * g.lambda);
-  }
-  return n1;
+  return kineticsStepWith(KEEPIN_U235, GEN_TIME_PWR, n, c, rho, h, source);
 }
 
 /** Precursors in equilibrium with a steady n. */
 export function precursorsFor(n: number) {
-  return KEEPIN_U235.map((g) => (g.beta * n) / (g.lambda * GEN_TIME_PWR));
+  return precursorsWith(KEEPIN_U235, GEN_TIME_PWR, n);
 }
 
 /** Advances the plant by dt seconds in place and returns it. Internal steps are adaptive; see StepOptions. */
@@ -670,30 +649,10 @@ function subStep(s: PlantState, inp: PlantInputs, h: number, opts: StepOptions) 
   s.nLag += ((s.n - s.nLag) / NI.rateTau) * h;
 
   /* decay heat */
-  let decay = 0;
-  for (let j = 0; j < DECAY_GROUPS.length; j++) {
-    const g = DECAY_GROUPS[j];
-    s.dh[j] += g.lambda * (g.a * s.n - s.dh[j]) * h;
-    decay += s.dh[j];
-  }
+  const decay = decayStep(s.dh, s.n, h);
 
   /* poisons (academy rate equations, flux ∝ fission rate) */
-  if (!opts.freezePoisons) {
-    const p = s.n;
-    const phi = POISON.phi * p;
-    const lI = Math.LN2 / POISON.halfI;
-    const lX = Math.LN2 / POISON.halfXe;
-    const lP = Math.LN2 / POISON.halfPm;
-    const y = s.poison;
-    const dI = POISON.gammaI * p - lI * y.I;
-    const dX = POISON.gammaXe * p + lI * y.I - lX * y.Xe - POISON.sigmaXe * phi * y.Xe;
-    const dP = POISON.gammaPm * p - lP * y.Pm;
-    const dS = lP * y.Pm - POISON.sigmaSm * phi * y.Sm;
-    y.I += dI * h;
-    y.Xe += dX * h;
-    y.Pm += dP * h;
-    y.Sm += dS * h;
-  }
+  if (!opts.freezePoisons) poisonStep(s.poison, s.n, h);
 
   /* heat */
   const qFission = PLANT.coreMW * (1 - DECAY_TOTAL) * s.n;

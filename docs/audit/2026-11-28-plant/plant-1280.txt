@@ -2,22 +2,22 @@ PASS 1280 Live plant opens from the bench
 PASS 1280 no sideways scroll (1280px)
 PASS 1280 hot standby: banks on the bottom, source range in the low hundreds (126 cps)
 PASS 1280 hot standby sits at 557 °F and 2235 psig
-     1280 1/M approach (bank steps summed : cps): 34:126 69:131 102:142 144:156 213:172 280:191 338:221 386:263 454:313 521:376 572:480 627:658 694:967 763:1844
-PASS 1280 counts rise as the banks come out (subcritical multiplication) (126 → 1865 cps at banks 228/228/218/90)
-PASS 1280 rods pulled to a positive startup rate (18 pulls, SUR 0.316 DPM, D 127 steps, ρ 50.33 pcm)
-PASS 1280 P-6 lights in the intermediate range (power 2.01e-7, SUR 0.27, trip '')
+     1280 1/M approach (bank steps summed : cps): 34:126 68:131 102:142 144:156 213:172 282:192 339:223 390:265 457:315 524:379 574:490 632:674 699:1000 768:1977
+PASS 1280 counts rise as the banks come out (subcritical multiplication) (126 → 2001 cps at banks 228/228/220/92)
+PASS 1280 rods pulled to a positive startup rate (17 pulls, SUR 0.321 DPM, D 127 steps, ρ 51.49 pcm)
+PASS 1280 P-6 lights in the intermediate range (power 2.01e-7, SUR 0.276, trip '')
 PASS 1280 Block SR is offered at P-6 and taken
-PASS 1280 startup rate turns over at the point of adding heat (power 1.35 %, SUR 0.076, Tavg 558.7 °F)
-PASS 1280 turbine at 10 %, Tavg held on Tref by hand (power 16.0 %, Tavg−Tref -0.13 °F)
+PASS 1280 startup rate turns over at the point of adding heat (power 1.39 %, SUR 0.077, Tavg 558.8 °F)
+PASS 1280 turbine at 10 %, Tavg held on Tref by hand (power 15.9 %, Tavg−Tref -0.10 °F)
 PASS 1280 P-10 lights and Block IR/PR-lo is taken (power 15.9 %)
 PASS 1280 rods to automatic above C-5
-PASS 1280 automatic rods hold Tavg within the 1.5 °F deadband at 20 % (Tavg−Tref -1.38 °F, power 20.4 %, pressure 2234.1 psig, level 31.15 %)
+PASS 1280 automatic rods hold Tavg within the 1.5 °F deadband at 20 % (Tavg−Tref -1.31 °F, power 20.5 %, pressure 2235 psig, level 31.2 %)
 PASS 1280 TRIP drops the rods and says why (Reactor trip: manual, at 20.4 %.)
 PASS 1280 power falls on the −1/3 DPM tail (SUR -0.358 DPM)
 PASS 1280 reset clears the trip; the shutdown banks withdraw
 PASS 1280 full power: 100 %, 587 °F, 2235 psig, xenon −2700 pcm (power 100.0 %; thermal 3411 MW; SUR −0.00 DPM; source range blocked; Tavg 587.3 °F; Tref 587.3 °F; pressurizer 2235 psig; level 61.5 %; steam 986 psig; turbine 100.0 %; banks 228/228/228/215; boron 859 ppm; xenon -2700 pcm; not tripped)
-PASS 1280 load cut to 80 % on automatic: Tavg on program, pressure back near 2235 (Tavg−Tref -1.47 °F, power 79.7 %, 2234.6 psig, D 151)
-PASS 1280 xenon builds in after the cut and automatic rods withdraw to follow it (5.5 h: xenon -2777.1 → -2985.5 pcm, D 151 → 228, Tavg−Tref -2.91 °F)
+PASS 1280 load cut to 80 % on automatic: Tavg on program, pressure back near 2235 (Tavg−Tref -1.50 °F, power 79.8 %, 2234.4 psig, D 151)
+PASS 1280 xenon builds in after the cut and automatic rods withdraw to follow it (5.5 h: xenon -2777.1 → -2985.4 pcm, D 151 → 228, Tavg−Tref -2.90 °F)
      1280 the rods ran out of worth before the xenon peak: past this point the operator dilutes, which the board leaves to the player
 PASS 1280 rods yanked out at 600× are halted by the C-1 rod stop, short of the 25 % trip (power 20.1 %, D 200 steps; "Withdrawal blocked: C-1 intermediate range rod stop.")
 PASS 1280 back to the bench, and the board never moved the shift's run ({"powerPct":62.00000000011278,"flowPct":100,"rodsWithdrawnPct":62,"scram":false,"history":1} vs {"powerPct":62.00000000011278,"flowPct":100,"rodsWithdrawnPct":62,"scram":false,"history":1})

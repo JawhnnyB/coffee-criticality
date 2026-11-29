@@ -182,7 +182,7 @@ export function ReactorTrainer({
   if (live) {
     return (
       <Term scroll>
-        <LivePlant onBack={() => setLive(false)} colorSafe={colorSafe} />
+        <LivePlant onBack={() => setLive(false)} colorSafe={colorSafe} initialType={design?.type === "bwr" ? "bwr" : "pwr"} />
       </Term>
     );
   }
@@ -204,7 +204,7 @@ export function ReactorTrainer({
           </button>
         </div>
         <p className="mt-2 max-w-md font-mono text-[11px] leading-snug text-good/60">
-          The live plant is the reference PWR the Academy teaches, not your design. It runs whether or not you have built one.
+          The live plants are reference reactors, a PWR and a BWR, not your design. They run whether or not you have built one.
         </p>
       </Term>
     );

@@ -69,3 +69,39 @@ Training material, not NRC pages; used because the numbers match what the manual
 - Rod speeds: manual 48 steps/min. Automatic runs at 8 steps/min for a 1.5–3 °F error, rising to 72 steps/min at 5 °F. Shutdown banks move at 64 steps/min.
 - Steam dumps in steam pressure mode hold 1092 psig, which is saturation at 557 °F. IF97 agrees to 0.1 °F.
 - Pressurizer: 1800 kW of heaters and about 800 gpm of spray.
+
+## The live BWR's numbers (29 Nov 2026)
+
+The live BWR (`src/game/plantModel/bwr.ts`) shares the PWR's kinetics solver, decay heat and poisons. The boiling plant's own numbers come from these sources; the code tags each number with the short name in brackets.
+
+Opened in this pass:
+- **[PB2TS]** Peach Bottom technical specifications, NRC ML20003E147 (OCR'd scan): <https://www.nrc.gov/docs/ML2000/ML20003E147.pdf>
+  - APRM flux scram in Run: S ≤ 0.66W + 54 %, of 3293 MWt rated, W the loop recirculation flow in percent of design.
+  - APRM rod block: 0.66W + 42 %. APRM scram in Startup: 15 % or less.
+  - IRM scram at 120/125 of full scale.
+  - Turbine stop valve closure scram, bypassed below 30 % of rated steam flow.
+  - MSIV closure in Run when main steam line pressure falls below 850 psig.
+  - The Bases put the IRM downscale trip at "2.5 indicated on scale"; the scan is poor there, and the code uses GE's 5/125 below.
+- **[GE 3.1]** NRC GE BWR/4 Technology Manual (R-304B) 3.1, Reactor Vessel Instrumentation, ML11258A315: <https://www.nrc.gov/docs/ML1125/ML11258A315.pdf>
+  - Levels above instrument zero: L8 +56.5 in (turbine and feed pumps trip), L7 +40.5 (alarm), normal +37, L4 +33.5 (alarm), L3 +12.5 (scram), L2 −38 (HPCI and RCIC start, recirculation pumps trip), L1 −132 in the table (−132.5 in the text; the code uses −132.5).
+  - Pressures: 1120 psig recirculation pump trip (ATWS-RPT), 1043 psig high-pressure scram, 1025 psig alarm, 1005 psig normal operating pressure.
+- **[GE 5.2]** The same manual, 5.2, Intermediate Range Monitor, ML11258A331: <https://www.nrc.gov/docs/ML1125/ML11258A331.pdf>
+  - Scram at 120/125; rod block at 108/125; downscale rod block at 5/125.
+  - Ten ranges; alternate ranges differ by ten, so neighbours by about half a decade.
+  - Range 1 should be on scale with the SRMs between 10⁴ and 10⁵ cps. The model's range 1 reads 5/125 at 2.2×10⁴ cps, and a test holds it there.
+  - The APRMs come on scale about range 8; the mode switch goes to Run once they are well on scale, about 5–10 %.
+- **[GE A4.3]** NRC GE Advanced Technology Manual 4.3, Power Oscillations, ML14140A074: <https://www.nrc.gov/docs/ML1414/ML14140A074.pdf>
+  - GE SIL-380: if a recirculation pump trip puts the plant in the high-power, low-flow region, insert rods to or below the 80 % rod line. The text gives the 80 % rod line but not the regions' exact boundaries (those are in figures). The board's shaded corner is the 80 % rod line below 45 % flow, marked typical.
+  - Feedwater temperature: at LaSalle in 1988 it fell 45 °F in 4 minutes after both recirculation pumps tripped (from 84 % power, 76 % flow), raising the power-to-flow ratio. The board's pump-trip run shows the same climb.
+- **[BWRCOEF]** US patent 5,812,621 (Hitachi), which quotes operating BWRs at a Doppler coefficient of −1.6×10⁻⁵ Δk/k per °C and a void coefficient of −7.0×10⁻⁴ Δk/k per % void. A patent's background, not a plant's data book; the owner may want a better source.
+- The R-304B chapter list, NRC ML11258A231, to tie each chapter to its accession number: <https://www.nrc.gov/docs/ML1125/ML11258A231.html>
+
+Used while the engine was built; not re-opened in this pass:
+- **[PB2], [TT2], [NEA TT]** OECD/NEA, *Boiling Water Reactor Turbine Trip (TT) Benchmark, Volume I: Final Specifications*, NEA/NSC/DOC(2001)1: <https://www.oecd-nea.org/jcms/pl_13532/js/upload/docs/application/pdf/2019-12/nsc-doc2001-1.pdf>
+  - Peach Bottom 2 rated: 3293 MWt, 12 915 kg/s core flow, 1686 kg/s steam, 1020 psia dome, 965 psia at the turbine, core exit quality 0.129.
+  - Kinetics: β 0.5526 % (end of cycle 2), prompt lifetime 45.085 µs; scram timing.
+  - 11 SRVs of 49.13 kg/s each; vessel fluid volume 518 m³; 2 % of fission power deposited straight in the coolant.
+  - The TT2 test: 2030 MWt (61.65 %), 10 445 kg/s, 6.798 MPa dome, core average void 0.304; the vessel first responds at 432 ms, flux peaks at 726 ms, and the vessel rises from 986 to 1038 psia.
+- **[GE 3.2]** R-304B 3.2, Electro-Hydraulic Control: the pressure regulator's 920 psig setpoint at the turbine inlet.
+
+Physics from textbooks, not plant data: Zuber–Findlay drift flux (C₀ = 1.13, V_gj from the Zuber correlation) and Keepin's U-235 delayed-neutron group shape.

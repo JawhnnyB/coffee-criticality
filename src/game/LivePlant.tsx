@@ -1,86 +1,86 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
+import { BwrBoard } from "./LiveBwr";
+import { Annunciators, ClockBar, Hold, Panel, Read, Section, StripChart, usePlantLoop, type ChartPanel, type ChartSample } from "./LiveParts";
 import { act, annunciators, readings, rodStop, stepPlant, type PlantAction, type PlantInputs, type PlantState } from "./plantModel/model";
-import {
-  LOG_MAX,
-  LOG_MIN,
-  SCENARIOS,
-  SPEEDS,
-  clock,
-  decadeLabel,
-  fmtAmps,
-  fmtCps,
-  fmtF,
-  fmtPcm,
-  fmtPower,
-  fmtSur,
-  rhoSince,
-  sample,
-  speedLabel,
-  statusLine,
-  tempRange,
-  yLog,
-  type Sample,
-  type Scenario,
-  type Speed,
-} from "./plantModel/board";
+import { SCENARIOS, fmtAmps, fmtCps, fmtF, fmtPcm, fmtPower, fmtSur, rhoSince, sample, statusLine, type Scenario, type Speed } from "./plantModel/board";
 
-const KEEP = 240; // samples on the chart: one every 0.25 s of your time, so the window is a minute of yours
+export type LiveType = "pwr" | "bwr";
 
 /**
- * The live plant: a reference 4-loop PWR on a control board, running in real time (or faster). Everything shown
- * comes from plantModel/model.ts; this file only draws it and passes the levers through. It does not touch the
- * shift's run state, so nothing here moves the bench, the save or the frozen simulation.
+ * The live plants: reference reactors on control boards, running in real time (or faster). Everything shown comes
+ * from plantModel/; these files only draw it and pass the levers through. Nothing here touches the shift's run
+ * state, so the bench, the save and the frozen simulation stay as they were.
  */
-export function LivePlant({ onBack, colorSafe = false }: { onBack: () => void; colorSafe?: boolean }) {
+export function LivePlant({ onBack, colorSafe = false, initialType = "pwr" }: { onBack: () => void; colorSafe?: boolean; initialType?: LiveType }) {
+  const [type, setType] = useState<LiveType>(initialType);
+  return (
+    <div data-testid="live-plant" data-type={type} className="live-plant font-mono text-good">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs tracking-widest">{type === "pwr" ? "LIVE PLANT · 4-LOOP PWR · 3411 MWt" : "LIVE PLANT · BWR/4 · 3293 MWt"}</p>
+          <h2 className="mt-1 text-xl">Run the reference plant</h2>
+        </div>
+        <button type="button" className="btn-ghost" data-testid="lp-back" onClick={onBack}>
+          Bench
+        </button>
+      </div>
+      <div className="mt-3 flex gap-1" role="group" aria-label="Plant type">
+        {(["pwr", "bwr"] as const).map((t) => (
+          <button key={t} type="button" data-testid={`lp-type-${t}`} aria-pressed={type === t} className="btn-ghost px-3 py-1 text-xs" onClick={() => setType(t)}>
+            {t === "pwr" ? "Pressurized water" : "Boiling water"}
+          </button>
+        ))}
+      </div>
+      {type === "pwr" ? <PwrBoard colorSafe={colorSafe} /> : <BwrBoard colorSafe={colorSafe} />}
+    </div>
+  );
+}
+
+const PWR_PANELS: ChartPanel[] = [
+  { kind: "log" },
+  {
+    kind: "lines",
+    unit: "°F",
+    minSpan: 10,
+    series: [
+      { key: "trefF", color: "rgba(181,164,140,0.8)", dash: [4, 3] },
+      { key: "tavgF", color: "#6b8f71" },
+    ],
+  },
+];
+
+function PwrBoard({ colorSafe }: { colorSafe: boolean }) {
   const [scenario, setScenario] = useState<Scenario>("hzp");
   const plantRef = useRef<PlantState>(SCENARIOS[1].make());
   const baseRef = useRef(readings(plantRef.current).rho);
   const inputsRef = useRef<PlantInputs>({ rods: 0, boron: 0 });
   const [speed, setSpeedState] = useState<Speed>(1);
-  const speedRef = useRef<Speed>(1);
-  const samplesRef = useRef<Sample[]>([]);
+  const speedRef = useRef<number>(1);
+  const samplesRef = useRef<ChartSample[]>([]);
   const [boron, setBoron] = useState<-1 | 0 | 1>(0);
   const [lever, setLever] = useState<-1 | 0 | 1>(0);
   const [msg, setMsg] = useState<string | null>(null);
   const [, setTick] = useState(0);
   const lastTripRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    let raf = 0;
-    let last = performance.now();
-    let draw = 0;
-    let sampleAcc = 0;
-    const loop = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      const s = plantRef.current;
-      if (speedRef.current > 0) {
-        stepPlant(s, inputsRef.current, dt * speedRef.current);
-        sampleAcc += dt;
-        if (sampleAcc >= 0.25) {
-          sampleAcc = 0;
-          samplesRef.current.push(sample(s));
-          if (samplesRef.current.length > KEEP) samplesRef.current.shift();
-        }
-      }
+  usePlantLoop<PlantState>({
+    plantRef,
+    speedRef,
+    samplesRef,
+    step: (s, dt) => stepPlant(s, inputsRef.current, dt),
+    sample: (s) => sample(s) as ChartSample,
+    onFrame: (s) => {
       if (s.trip && lastTripRef.current !== s.trip.t) {
         lastTripRef.current = s.trip.t;
         inputsRef.current = { rods: 0, boron: inputsRef.current.boron };
         setLever(0);
         setMsg(`Reactor trip: ${s.trip.cause}, at ${fmtPower(s.trip.n * 100)}.`);
       }
-      draw += dt;
-      if (draw >= 0.1) {
-        draw = 0;
-        setTick((t) => (t + 1) % 1e6);
-      }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+    },
+    redraw: () => setTick((t) => (t + 1) % 1e6),
+  });
 
   const s = plantRef.current;
   const r = readings(s);
@@ -121,16 +121,7 @@ export function LivePlant({ onBack, colorSafe = false }: { onBack: () => void; c
   const devF = (r.tavg - r.tref) * 1.8;
 
   return (
-    <div data-testid="live-plant" className="live-plant font-mono text-good">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs tracking-widest">LIVE PLANT · 4-LOOP PWR · 3411 MWt</p>
-          <h2 className="mt-1 text-xl">Run the reference plant</h2>
-        </div>
-        <button type="button" className="btn-ghost" data-testid="lp-back" onClick={onBack}>
-          Bench
-        </button>
-      </div>
+    <>
 
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Scenario">
         {SCENARIOS.map((x) => (
@@ -150,25 +141,7 @@ export function LivePlant({ onBack, colorSafe = false }: { onBack: () => void; c
         {scen.goal}
       </p>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-        <span className="tabular text-sm text-fg" data-testid="lp-clock">
-          {clock(s.t)}
-        </span>
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Clock speed">
-          {SPEEDS.map((v) => (
-            <button
-              key={v}
-              type="button"
-              data-testid={`lp-speed-${v}`}
-              aria-pressed={speed === v}
-              className={"rounded border px-2 py-1 " + (speed === v ? "border-good bg-good/15 text-fg" : "border-good/30 text-good/80")}
-              onClick={() => setSpeed(v)}
-            >
-              {speedLabel(v)}
-            </button>
-          ))}
-        </div>
-      </div>
+      <ClockBar t={s.t} speed={speed} setSpeed={setSpeed} />
 
       <Annunciators items={ann} colorSafe={colorSafe} />
 
@@ -197,7 +170,15 @@ export function LivePlant({ onBack, colorSafe = false }: { onBack: () => void; c
         </p>
       ) : null}
 
-      <Chart samples={samplesRef.current} />
+      <StripChart
+        samples={samplesRef.current}
+        panels={PWR_PANELS}
+        legend={
+          <>
+            <span className="text-accent">━ power (log)</span> · <span className="text-good">━ Tavg</span> · <span className="text-muted">┅ Tref</span>
+          </>
+        }
+      />
 
       <Section title="Nuclear">
         <Read k="Power range" v={fmtPower(r.pr)} id="lp-pr" />
@@ -245,8 +226,8 @@ export function LivePlant({ onBack, colorSafe = false }: { onBack: () => void; c
             <span className="text-good/60"> · SD {Math.round(r.sdSteps)}</span>
           </p>
           <div className="mt-2 flex gap-2">
-            <Hold testId="lp-rods-in" label="IN" active={lever === -1} onHold={(on) => pull(on ? -1 : 0)} />
-            <Hold testId="lp-rods-out" label="OUT" active={lever === 1} disabled={s.rodsAuto} onHold={(on) => pull(on ? 1 : 0)} />
+            <Hold testId="lp-rods-in" label="Rods IN" active={lever === -1} onHold={(on) => pull(on ? -1 : 0)} />
+            <Hold testId="lp-rods-out" label="Rods OUT" active={lever === 1} disabled={s.rodsAuto} onHold={(on) => pull(on ? 1 : 0)} />
             <button
               type="button"
               data-testid="lp-auto"
@@ -320,164 +301,6 @@ export function LivePlant({ onBack, colorSafe = false }: { onBack: () => void; c
           the Tavg mode of the steam dumps, and two-phase pressurizer physics. Teaching model, not a procedure.
         </p>
       </details>
-    </div>
-  );
-}
-
-function Annunciators({ items, colorSafe }: { items: ReturnType<typeof annunciators>; colorSafe: boolean }) {
-  return (
-    <div className="mt-3 grid grid-cols-3 gap-1 sm:grid-cols-7" data-testid="lp-annunciators">
-      {items.map((a) => {
-        const on = a.on;
-        const lit =
-          a.kind === "trip"
-            ? "border-bad bg-bad text-fg"
-            : a.kind === "alarm"
-              ? colorSafe
-                ? "border-fg bg-fg text-bg"
-                : "border-warn bg-warn text-bg"
-              : "border-good bg-good/40 text-fg";
-        return (
-          <div
-            key={a.id}
-            data-testid={`lp-ann-${a.id}`}
-            data-on={on ? "yes" : "no"}
-            className={"flex min-h-8 items-center justify-center border px-1 py-1 text-center text-[9px] leading-tight " + (on ? lit : "border-good/20 text-good/35")}
-          >
-            {on && a.kind !== "status" ? "■ " : ""}
-            {a.label}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function Chart({ samples }: { samples: readonly Sample[] }) {
-  const ref = useRef<HTMLCanvasElement | null>(null);
-  useEffect(() => {
-    const c = ref.current;
-    if (!c) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = c.clientWidth;
-    const h = c.clientHeight;
-    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
-      c.width = Math.round(w * dpr);
-      c.height = Math.round(h * dpr);
-    }
-    const g = c.getContext("2d");
-    if (!g) return;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, w, h);
-    const left = 34;
-    const top1 = 6;
-    const h1 = h * 0.55 - 14;
-    const top2 = h * 0.55 + 12;
-    const h2 = h - top2 - 6;
-    g.font = "9px ui-monospace, monospace";
-    g.fillStyle = "rgba(107,143,113,0.7)";
-    g.strokeStyle = "rgba(107,143,113,0.18)";
-    g.lineWidth = 1;
-    for (let d = LOG_MIN; d <= 0; d += 2) {
-      const y = yLog(d, top1, h1);
-      g.beginPath();
-      g.moveTo(left, y);
-      g.lineTo(w, y);
-      g.stroke();
-      g.fillText(decadeLabel(d), 2, y + 3);
-    }
-    const tr = tempRange(samples);
-    for (const f of [tr.lo, (tr.lo + tr.hi) / 2, tr.hi]) {
-      const y = top2 + h2 * (1 - (f - tr.lo) / (tr.hi - tr.lo));
-      g.beginPath();
-      g.moveTo(left, y);
-      g.lineTo(w, y);
-      g.stroke();
-      g.fillText(`${f.toFixed(0)}°F`, 2, y + 3);
-    }
-    if (samples.length < 2) return;
-    const x = (i: number) => left + ((w - left) * i) / (KEEP - 1);
-    const off = KEEP - samples.length;
-    const line = (color: string, y: (s: Sample) => number, dash: number[] = []) => {
-      g.strokeStyle = color;
-      g.lineWidth = 1.6;
-      g.setLineDash(dash);
-      g.beginPath();
-      samples.forEach((s, i) => (i ? g.lineTo(x(i + off), y(s)) : g.moveTo(x(i + off), y(s))));
-      g.stroke();
-      g.setLineDash([]);
-    };
-    line("#c4783a", (s) => yLog(s.logN, top1, h1));
-    const yT = (f: number) => top2 + h2 * (1 - (f - tr.lo) / (tr.hi - tr.lo));
-    line("rgba(181,164,140,0.8)", (s) => yT(s.trefF), [4, 3]);
-    line("#6b8f71", (s) => yT(s.tavgF));
-  }, [samples, samples.length, samples.at(-1)?.t]);
-  return (
-    <figure className="mt-3 border border-good/30 bg-black/20 p-1">
-      <canvas ref={ref} data-testid="lp-chart" className="block h-40 w-full" aria-label="Strip chart: power on a log scale above, Tavg and Tref below" role="img" />
-      <figcaption className="px-1 pb-0.5 text-[10px] text-good/60">
-        <span className="text-accent">━ power (log)</span> · <span className="text-good">━ Tavg</span> · <span className="text-muted">┅ Tref</span> · last minute of your time
-      </figcaption>
-    </figure>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="mt-3">
-      <p className="text-[10px] tracking-widest text-good/70">{title.toUpperCase()}</p>
-      <div className="mt-1 grid grid-cols-2 gap-1.5 sm:grid-cols-4">{children}</div>
-    </div>
-  );
-}
-
-function Read({ k, v, sub, id, warn }: { k: string; v: string; sub?: string; id: string; warn?: boolean }) {
-  return (
-    <div className="rounded-md border border-border bg-surface px-2 py-1.5" data-testid={id}>
-      <div className="text-[10px] text-subtle">{k}</div>
-      <div className={"tabular text-sm " + (warn ? "text-warn" : "text-fg")}>{v}</div>
-      {sub ? <div className="tabular text-[10px] text-subtle">{sub}</div> : null}
-    </div>
-  );
-}
-
-function Panel({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="border border-good/30 px-3 py-2">
-      <p className="text-xs tracking-widest">{title.toUpperCase()}</p>
-      <div className="mt-1">{children}</div>
-    </div>
-  );
-}
-
-/** A press-and-hold lever: moves while held (pointer, or Space/Enter), stops on release. */
-function Hold({ label, testId, active, disabled, onHold }: { label: string; testId: string; active: boolean; disabled?: boolean; onHold: (on: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      data-testid={testId}
-      aria-pressed={active}
-      disabled={disabled}
-      className={"btn-ghost flex-1 touch-none select-none " + (active ? "border-good bg-good/20 text-fg" : "")}
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-        onHold(true);
-      }}
-      onPointerUp={() => onHold(false)}
-      onPointerCancel={() => onHold(false)}
-      onLostPointerCapture={() => onHold(false)}
-      onKeyDown={(e) => {
-        if ((e.key === " " || e.key === "Enter") && !e.repeat) {
-          e.preventDefault();
-          onHold(true);
-        }
-      }}
-      onKeyUp={(e) => {
-        if (e.key === " " || e.key === "Enter") onHold(false);
-      }}
-      onBlur={() => onHold(false)}
-    >
-      Rods {label}
-    </button>
+    </>
   );
 }
