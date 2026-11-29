@@ -8,6 +8,7 @@ import { BENCH_HOLD, COOLANT_COEFF, KINETICS, POWER_DEFECT, stepBench } from "./
 import { commandFor, panelFor, pebblePass, siteStep, type OperatorMove } from "./siteControls";
 import { paintEvent, pickEvent, resolveEvent, type EventView, type ShiftEvent } from "./siteEvents";
 import { publishFace } from "./siteFace";
+import { LivePlant } from "./LivePlant";
 
 const PLANTS: { id: PlantType; title: string; note: string }[] = [
   { id: "pwr", title: "PWR", note: "Pressurized primary. Steam generators. Rods from above. Heat leaves with flow." },
@@ -63,6 +64,8 @@ export function ReactorTrainer({
   const [burnup, setBurnup] = useState(0);
   const [call, setCall] = useState<ShiftEvent | null>(null);
   const [view, setView] = useState<EventView | null>(null);
+  /** The live reference plant is open. The bench's own loop stands still meanwhile, so it writes nothing to the run. */
+  const [live, setLive] = useState(false);
   const viewRef = useRef<EventView | null>(null);
   viewRef.current = view;
   const drainRef = useRef(drain);
@@ -106,7 +109,7 @@ export function ReactorTrainer({
   );
 
   useEffect(() => {
-    if (!plant || passed || scram) return;
+    if (!plant || passed || scram || live) return;
     let last = performance.now();
     let acc = 0;
     let lastMin = -1;
@@ -174,7 +177,15 @@ export function ReactorTrainer({
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [plant, passed, scram, flowDesign]);
+  }, [plant, passed, scram, flowDesign, live]);
+
+  if (live) {
+    return (
+      <Term scroll>
+        <LivePlant onBack={() => setLive(false)} colorSafe={colorSafe} />
+      </Term>
+    );
+  }
 
   if (!design || !plant) {
     return (
@@ -184,9 +195,17 @@ export function ReactorTrainer({
         <p className="mt-3 max-w-md font-mono text-sm leading-relaxed text-good/80">
           This bench runs the reactor you design. It does not keep a separate toy plant. Finish the builder, then come back.
         </p>
-        <button type="button" className="btn-ghost mt-5" onClick={onAbort}>
-          Leave bench
-        </button>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <button type="button" className="btn-ghost" onClick={onAbort}>
+            Leave bench
+          </button>
+          <button type="button" className="btn-ghost" data-testid="open-live-plant" onClick={() => setLive(true)}>
+            Live plant
+          </button>
+        </div>
+        <p className="mt-2 max-w-md font-mono text-[11px] leading-snug text-good/60">
+          The live plant is the reference PWR the Academy teaches, not your design. It runs whether or not you have built one.
+        </p>
       </Term>
     );
   }
@@ -243,6 +262,9 @@ export function ReactorTrainer({
         <div className="flex gap-2">
           <button type="button" className="btn-ghost" onClick={() => setCompare((v) => !v)}>
             {compare ? "Your plant" : "Compare"}
+          </button>
+          <button type="button" className="btn-ghost" data-testid="open-live-plant" onClick={() => setLive(true)}>
+            Live plant
           </button>
           <button type="button" className="btn-ghost" onClick={onAbort}>
             Leave

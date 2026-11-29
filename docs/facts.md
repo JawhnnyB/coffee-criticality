@@ -51,3 +51,21 @@ Still approximate, and labelled that way:
 - M² ≈ 60 cm² and the bare-core leakage;
 - xenon peak magnitude after a trip;
 - BWR pressure.
+
+## The live plant's numbers (28 Nov 2026)
+
+The live plant (`src/game/plantModel/`) runs on the Academy's physics, plus these sources, which were opened for this pass:
+- NRC Westinghouse Technology Systems Manual §10.2 (ML11223A287): normal pressure 2235 psig. Proportional heaters are fully on at 2220 psig and off at 2250. Backup heaters come on at 2210 and go off at 2217. Spray starts at 2260 and is full at 2310. A PORV opens at 2335. The reactor trips on high pressure at 2385 and on low pressure at 1865. SI is at 1807.
+- The same manual, §9.1 (ML11223A263):
+  - The source range reads 10⁰–10⁶ cps and trips at 10⁵ cps.
+  - The intermediate range reads 10⁻¹¹–10⁻³ A, reaching about 200 % power. P-6 is at 10⁻¹⁰ A, where the source range reads about 3/5 decade under its trip. C-1 is at 20 % and the trip at 25 %.
+  - The power range trips at 109 %, and at 25 % on its low setpoint. P-10 is at 10 % and C-2 at 103 %.
+  - The startup rate meter reads −0.5 to +5 DPM. The manual describes no startup rate trip.
+- NRC Generic Issue 90: the source range trips at 10⁵ cps; the intermediate range and the power range low setpoint trip at 25 %.
+- AP1000 DCD Tier 2 §7.7 and §10.3: plant load ramps at 5 %/min, steps are ±10 %, and the steam dumps take 40 % of full-load steam flow.
+- IAPWS-IF97 region 4 for saturation. Its verification point, 0.00353658941 MPa at 300 K, is checked in the test.
+
+Training material, not NRC pages; used because the numbers match what the manual implies:
+- Rod speeds: manual 48 steps/min. Automatic runs at 8 steps/min for a 1.5–3 °F error, rising to 72 steps/min at 5 °F. Shutdown banks move at 64 steps/min.
+- Steam dumps in steam pressure mode hold 1092 psig, which is saturation at 557 °F. IF97 agrees to 0.1 °F.
+- Pressurizer: 1800 kW of heaters and about 800 gpm of spray.

@@ -258,3 +258,44 @@ The owner asked for everything in the education review to be fixed, academically
   Its old "SCRAM for a worth spike" ending is gone. Say if the levels should feel different.
 - **Existing dialogue was left alone.** Old lines that still say "Teaching model only" were not edited, because dialogue changes are yours: Priya's lines in `sim.ts`, `refuel`, and `siteText.ts`. Trim them if you like.
 - **Teaching limits** (from the open list): the shuffle's "assembly peaking under 1.5" is now named for what it is, and the codex states the real F_Q and F_ΔH limits beside it.
+
+## The live plant (28 November 2026, Claude, `c/plant`)
+
+The owner asked for a technical build instead of art: a real-time plant model. Done on `c/plant`. The engine is in `src/game/plantModel/`, the board is `src/game/LivePlant.tsx`, and it opens from the Reactor Trainer with **Live plant** (on the bench and on the "No plant yet" screen). Tests: `scripts/plant-model.test.mjs` (30). Evidence: `docs/audit/2026-11-28-plant/`. None of the frozen files are touched. The board never writes to the shift's run state, and the audit checks that.
+
+What it runs: six-group kinetics with a source, Doppler and moderator feedback, xenon and samarium, decay heat, the Academy's rod worths, boron, a lumped loop with steam generators and pump heat, the turbine and the condenser steam dumps, the pressurizer at Westinghouse setpoints, and the startup and power trips with P-6, P-10 and the rod stops. It reuses the Academy's physics, so the bank position where the core goes critical is the same in both.
+
+These are the owner's calls:
+- **Teaching text for approval (AI-drafted; counts toward the Steam AI disclosure):**
+  - the three scenario lines (`SCENARIOS` in `plantModel/board.ts`);
+  - the short hints under each panel;
+  - the "What this model is" note;
+  - the bench note that says the live plant is the reference PWR, not the player's design.
+- **Units.** The board shows °F and psig, as a Westinghouse board does, with °C and MPa beside them. The rest of the game leads with °C. Keep it this way, or lead with °C here too?
+- **A separate plant.** The bench says it "does not keep a separate toy plant". The live plant is separate on purpose: it is the Academy's reference PWR, and it opens for every design type. Keep it open to everyone, or show it only when the player built a PWR?
+- **Progress.** Nothing is saved yet. Should a finished startup, or a load cut held on program, count toward missions or a scrapbook page? It would be stored in save flags only.
+- **A correction to what I told you.** I said the plant trips on a fast startup rate. A Westinghouse plant doesn't. The startup rate is a meter, and over 1 DPM is a procedure limit, so the board shows it as an alarm. The startup trips are:
+  - source range high flux (10⁵ cps);
+  - intermediate range high flux (25 %);
+  - power range low setpoint (25 %);
+  - the power range positive rate trip (5 % in 2 s).
+- **Tuned numbers.** Some numbers are typical sizes, not one plant's, and the code marks them "typical":
+  - the coolant node masses;
+  - the fuel's average temperature (620 °C at full power);
+  - the steam generators' heat capacity;
+  - the pressurizer bubble's stiffness;
+  - the charging controller's gains;
+  - the PORV and safety valve capacities;
+  - the shutdown banks' worth (3500 pcm);
+  - boron worth (−8 pcm/ppm), Doppler (−2.8 pcm/K) and the moderator coefficient (−20 pcm/K), all fixed for the whole cycle.
+
+  Say if any should be one plant's numbers instead.
+- **Left out, on purpose:**
+  - flux shape and axial offset;
+  - the ΔT trips;
+  - reactor coolant pump trips;
+  - steam generator level;
+  - the Tavg mode of the steam dumps;
+  - two-phase pressurizer physics.
+
+  Each could be added next. The Tavg-mode dumps would let a large load rejection ride through without a trip.

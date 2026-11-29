@@ -220,6 +220,12 @@
   background: var(--color-surface);
 }
 
+/* Live plant: a pressed toggle or a held lever reads as lit, like a backlit switch. Scoped to the board. */
+.live-plant .btn-ghost[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--color-good) 30%, transparent);
+  border-color: var(--color-good);
+}
+
 .pixel-canvas {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
