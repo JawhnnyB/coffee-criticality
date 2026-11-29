@@ -105,3 +105,53 @@ Used while the engine was built; not re-opened in this pass:
 - **[GE 3.2]** R-304B 3.2, Electro-Hydraulic Control: the pressure regulator's 920 psig setpoint at the turbine inlet.
 
 Physics from textbooks, not plant data: Zuber–Findlay drift flux (C₀ = 1.13, V_gj from the Zuber correlation) and Keepin's U-235 delayed-neutron group shape.
+
+## The live MSR's numbers (29 Nov 2026)
+
+The live MSR (`src/game/plantModel/msr.ts`) is ORNL's Molten-Salt Reactor Experiment on U-235. It shares only decay heat with the other plants; the kinetics carry the precursors round the loop. Tags in brackets are the code's.
+
+Opened in this pass:
+- **[KERLIN]** Kerlin, Ball & Steffy, "Theoretical Dynamics Analysis of the Molten-Salt Reactor Experiment", *Nuclear Technology* 10 (1971), OCR text: <https://openmsr.github.io/msr-archive/ocr/NAT_MSREdynamicsAnalysis.txt>
+  - Λ 2.4 × 10⁻⁴ s; β 0.00666 with the fuel stationary.
+  - Fuel −4.84 × 10⁻⁵ and graphite −3.70 × 10⁻⁵ per °F.
+  - Graphite 3.58 MW·s/°F; fuel–graphite heat transfer 0.02 MW/°F; 0.934 of the power in the fuel.
+  - Core transit 8.46 s, outside it 16.73 s, coolant loop 21.48 s.
+  - 8 MW at 1170 → 1210 °F.
+  - Relative stability rising with power.
+  - The OCR'd fuel heat capacity (4.19 MW·s/°F) does not fit the flow and volumes, so the code uses the flow × residence instead.
+- **[ORNL4233]** Prince et al., *Zero-Power Physics Experiments on the MSRE*, ORNL-4233 (1968): <https://www.osti.gov/servlets/purl/4558029>
+  - The six delayed groups (Table 2).
+  - Circulation loss 0.212 ± 0.004 % measured (0.222 % calculated with the plena, 0.30 % without).
+  - One rod 2.26 %, two 4.05 %, all three 5.59 %; 51 in of stroke.
+  - Isothermal coefficient −7.3 × 10⁻⁵/°F measured.
+  - Recirculated precursors felt about 13 s after the pump starts.
+- **[TM732]** MSRE Design and Operations Report Part V, Reactor Safety Analysis, ORNL-TM-732: <https://www.osti.gov/servlets/purl/4034157>
+  - Rods at 0.5 in/s, dropping from 51 in in 0.8 s.
+  - Liquidus about 840 °F (fuel) and 850 °F (coolant).
+  - 1200 gpm fuel, 850 gpm coolant.
+  - Radiator design: 164 000 cfm, air 100 → 300 °F.
+  - Scram above 15 MW and at a 1300 °F outlet; emergency drain at 1300 °F.
+  - Freeze valve FV-103 thaws in 5 min.
+  - Doors close within 30 s if coolant flow stops.
+  - Manual withdrawal needs a period no shorter than 10 s.
+- **[TM733]** MSRE operating limits, ORNL-TM-733, as quoted in the search result for <https://media.githubusercontent.com/media/openmsr/msr-archive/master/docs/ORNL-TM-0733REV.pdf>: a positive period of 1 s or less scrams; flux scram 15 MW or less; rods 0.5 in/s; maximum scram time 1.3 s. The PDF itself was not opened.
+- **[CF68511]** ORNL-CF-68-5-11, temperature servo and automatic load control tests: <https://openmsr.github.io/msr-archive/ocr/ORNL-CF-68-5-11.txt>
+  - The servo works above 1 MW and holds the outlet; demand runs from 500 kW to 8.625 MW.
+  - The rod withdraw inhibit holds the period at 25 s or longer; the regulating rod's normal travel is 6 in.
+  - The setpoint moves at 5 °F/min, and about 1 MW followed a setpoint change.
+  - A −25 °F error took power from about 7.1 to 1.5 MW.
+  - 2 → 7 MW took about 50 s with no rod movement.
+  - About 1.9 MW with the doors at minimum; a gap near 6 MW where the second blower starts.
+- **[HXPERF]** ORNL review of MSRE heat-exchanger and radiator performance: <https://www.osti.gov/servlets/purl/4157686>
+  - Exchanger U 656 Btu/h·ft²·°F measured over 279 ft²; radiator 42.7 over 706 ft².
+  - 8.0 MW by heat balance (7.34 isotopic); 1200 gpm fuel, 850 gpm coolant.
+- **[XENON]** ORNL study of xenon behaviour in the MSRE: <https://www.osti.gov/servlets/purl/4731186>. Full-power xenon on U-235 was 0.26–0.28 % (0.34–0.35 % in run 14). About 50 gpm went through the pump bowl's spray ring.
+- **[MSREBENCH]** the MSRE zero-power reactor physics benchmark: <https://www.osti.gov/servlets/purl/1617123>
+  - Fuel volumes, m³: lower head 0.283, core 0.708, upper head 0.297, vessel to pump 0.059, pump bowl 0.116, pump to exchanger 0.023, exchanger 0.173, exchanger to vessel 0.062, vessel inlet 0.275; 1.996 in the loop.
+  - The downcomer annulus is 2.54 cm wide.
+- **[NUCAVG]** MSRE core temperature distributions, <https://www.osti.gov/servlets/purl/4749259>, and Part III Nuclear Analysis, <https://www.osti.gov/biblio/4114686>
+  - At 10 MW (1175 → 1225 °F), nuclear means of 1213 °F (fuel) and 1257 °F (graphite).
+  - Power coefficient with the outlet held: −0.006 to −0.008 % per MW.
+  - Rods 5.6–7.6 % in all; shutdown margin at 1200 °F 3.5 % or more.
+
+Estimated, not found in these sources: see "The live MSR" in docs/decisions-pending.md for the list and the reasoning behind each.

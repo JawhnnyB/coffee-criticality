@@ -336,3 +336,54 @@ These are the owner's calls:
   The oscillations would be the most striking addition, but they need the axial core first.
 
 Not checked this pass: GE R-304B 5.4 (APRMs). The fetch needed an approval nobody was there to give, so the 12 % setdown rod block stays marked typical.
+
+## The live MSR (29 November 2026, Claude, `c/msr`)
+
+The owner asked for the molten salt reactor next, with scientific guesses where the data isn't published, rounded to a sensible figure. Done on `c/msr`. The engine is `src/game/plantModel/msr.ts`, ORNL's MSRE on U-235. The board is `src/game/LiveMsr.tsx`, on a **Molten salt** tab. Tests: `scripts/msr-model.test.mjs` (19). Evidence: `docs/audit/2026-11-29-msr/`. None of the frozen files are touched, and the board never writes to the run state.
+
+These are the owner's calls:
+- **Teaching text for approval (AI-drafted; counts toward the Steam AI disclosure):**
+  - the three scenario lines (`MSR_SCENARIOS` in `plantModel/msrBoard.ts`);
+  - the hints under each panel, the loop map's captions, and the "What this model is" note (`LiveMsr.tsx`);
+  - the messages `msrAct` gives back;
+  - the inhibit line ("Withdraw inhibit: period under 10 s. Clear it, then press again.");
+  - the bench note, now "a PWR, a BWR and the MSRE".
+- **The model's estimates.** Each is rounded and marked "(estimate)" in the code. Say if any should change:
+
+  **Thermal and layout**
+  - Coolant heat capacity rate: 0.13 MW/°F, from 850 gpm, about 120 lb/ft³ and 0.55 Btu/lb·°F.
+  - Air: 0.05 MW/°F at full flow (the design's 164 000 cfm, about 6 % lower as run). Blowers give 1.0 (both), 0.6 (one) or 0.1 (natural draft) of full air flow. The radiator's UA scales with air flow to the 0.6 power. These were sized so one blower carries about 6 MW and the doors at minimum about 2 MW, as the load tests found.
+  - The heads are 0.35 m deep each; the axial sine reaches zero 0.1 m beyond them.
+  - The downcomer counts at 0.1 of the core's shape: it sits at the core's edge, where the radial flux has nearly reached its zero.
+  - Radial weighting κ = 1.3 for the salt and 1.65 for the graphite, sized so the nuclear means land where ORNL's 2-D calculation put them.
+  - Cell splits: the exchanger shell 2.25 s; the coolant's exchanger tubes 1.3 s and radiator 4.7 s.
+  - Air in at 100 °F.
+
+  **Neutronics**
+  - Rods-out reactivity: +1000 pcm at 1200 °F, fuel stationary, no xenon. With the shims at 40 in, this puts the regulating rod near 33 in at zero power and 40 in at full load.
+  - Neutron source: about 10 mW with every rod in.
+  - Xenon without stripping would be worth about 1.5 %; full-power thermal flux 1 × 10¹³. The stripping constant is then fitted to the measured 0.27 %.
+
+  **Pumps, controls and protection**
+  - The fuel pump comes up with a 2 s lag and coasts down with 5 s.
+  - Natural circulation is 0.012·√(core rise in °F) of full flow: about 6 % at 300 kW, 17 % at 7 MW.
+  - Coolant natural circulation is 2 %.
+  - Servo gains: 0.5 MW/°F, 60 s reset, 20 s lead on the period. They were sized to the error tests.
+  - The servo drops to Start when the fuel pump stops.
+  - The doors take 100 s for full travel and drop shut in 10 s on a load scram. The blowers take 5 s to spin up.
+  - The load scram trips at 900 °F radiator salt; the radiator freezes after 30 s under 850 °F.
+  - A drain takes 10 min once the plug has thawed; the drained core is −30 000 pcm.
+- **The one fitted number.** HEAD = 0.6 is how strongly the heads, which hold salt but no graphite, take part. It is fitted so circulating costs the measured 0.212 %, and the model gets 0.210 %.
+- **A gap to know about.** With the servo out, 2 MW → full load takes about 95 s in the model against ORNL's "about 50 s". At its measured UA, the heat exchanger cools the salt only about 10 °F per pass. Leave it, or look for what the real loop had that this one lacks, such as better mixing or a different blower sequence?
+- **Behaviour choices:**
+  - A drain also scrams the rods and stops the pump.
+  - The servo can't ask for less than 0.5 MW, so after a load scram in Run the salt slowly warms until the player switches to Start. The real controller had that same floor.
+- **Units.** Like the MSRE's own logs: °F (with °C beside), MW, inches and gpm. The same question as the other two plants.
+- **Progress.** Nothing is saved yet. Stopping the pump at zero power, a startup to Run, or riding out a pump trip could count, stored in save flags only.
+- **Left out:**
+  - U-233 fuel;
+  - cover gas and circulating bubbles;
+  - plate-out;
+  - the drain tanks' cooling;
+  - refilling;
+  - flux-shape changes.
