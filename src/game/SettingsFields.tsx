@@ -13,6 +13,8 @@ import {
   setNightPace,
   setReducedMotion,
   setShakeOn,
+  setFaceStyle,
+  faceStyle,
   setTextSize,
   shakeOn,
   textSize,
@@ -53,6 +55,7 @@ export function SettingsFields() {
   const [pace, setPace] = useState<NightPace>(() => nightPace());
   const [motion, setMotion] = useState(() => reducedMotionOn());
   const [shake, setShake] = useState(() => shakeOn());
+  const [faces, setFaces] = useState(() => faceStyle());
   const [bound, setBound] = useState(() => binds());
   const [listen, setListen] = useState<Act | null>(null);
   const [desk, setDesk] = useState(() => isDesktop());
@@ -159,6 +162,19 @@ export function SettingsFields() {
         }}
       >
         {shake ? UI.shakeOn : UI.shakeOff}
+      </button>
+      <button
+        type="button"
+        className="btn-ghost"
+        data-testid="face-style-toggle"
+        data-faces={faces}
+        onClick={() => {
+          const next = faces === "ds" ? "anime" : "ds";
+          setFaceStyle(next);
+          setFaces(next);
+        }}
+      >
+        {faces === "ds" ? UI.facesDs : UI.facesAnime}
       </button>
       {desk ? (
         <>

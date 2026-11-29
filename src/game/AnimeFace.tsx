@@ -12,8 +12,17 @@ import type { Mood } from "./content";
 import { artId } from "./bossArt";
 import { isRevealing, subscribeReveal } from "./chatter";
 import { prefersReducedMotion } from "./reducedMotion";
+import { faceStyle, watchFaceStyle, type FaceStyle } from "./frameRate";
 
 export const FACE_SIZE = 64;
+/** The two sets share a layout (3 frames x 6 moods); the DS trainer-card set is 80px a frame and transparent. */
+const STYLE: Record<FaceStyle, { dir: string; px: number }> = { anime: { dir: "faces", px: 64 }, ds: { dir: "faces-gen4", px: 80 } };
+
+export function useFaceStyle(): FaceStyle {
+  const [v, setV] = useState<FaceStyle>(() => faceStyle());
+  useEffect(() => watchFaceStyle(setV), []);
+  return v;
+}
 export const MOOD_ROW: Record<Mood, number> = { even: 0, warm: 1, soft: 2, wry: 3, sharp: 4, tired: 5 };
 const EMOTE: Partial<Record<Mood, string>> = { warm: "sparkle", soft: "heart", sharp: "vein", tired: "sweat" };
 const HAS_SHEET = new Set(["mabel", "holt", "colt", "elena", "tommy", "marcus", "priya", "jordan"]);
@@ -28,8 +37,12 @@ function useTalking(on: boolean): boolean {
   return on && talking;
 }
 
-export function AnimeFace({ id, mood = "even", live = false, size = 192 }: { id: string; mood?: Mood; live?: boolean; size?: number }) {
+export function AnimeFace({ id, mood = "even", live = false, size: asked = 192 }: { id: string; mood?: Mood; live?: boolean; size?: number }) {
   const who = artId(id);
+  const style = useFaceStyle();
+  const { dir, px } = STYLE[style];
+  // Whole pixels: the talk box's 192 is 3x an anime frame; a DS frame shows at 2x (160). Small uses show 1x.
+  const size = style === "ds" ? (asked >= 128 ? px * 2 : px) : asked;
   const calm = prefersReducedMotion();
   const talking = useTalking(live && !calm);
   const [open, setOpen] = useState(false);
@@ -73,6 +86,7 @@ export function AnimeFace({ id, mood = "even", live = false, size = 192 }: { id:
       data-face={who}
       data-mood={mood}
       data-frame={["idle", "talk", "blink"][col]}
+      data-style={style}
     >
       <div
         key={live ? mood : "still"}
@@ -80,7 +94,9 @@ export function AnimeFace({ id, mood = "even", live = false, size = 192 }: { id:
         role="img"
         aria-label={`${who}, ${mood}`}
         style={{
-          backgroundImage: `url(/art/ui/faces/${who}.png)`,
+          backgroundColor: style === "ds" ? "#f4f6fb" : undefined,
+          boxShadow: style === "ds" ? "inset 0 0 0 2px #7890b0" : undefined,
+          backgroundImage: `url(/art/ui/${dir}/${who}.png)`,
           backgroundSize: `${size * 3}px ${size * 6}px`,
           backgroundPosition: `-${col * size}px -${row * size}px`,
           imageRendering: "pixelated",

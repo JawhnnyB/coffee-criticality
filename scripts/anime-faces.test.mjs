@@ -41,3 +41,28 @@ test("the faces repaint the same, pixel for pixel", () => {
   if (r.status !== 0 && /No module named/.test(r.stderr)) return;
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
+
+test("the DS trainer-card set: same layout at 80px a frame, 15 colours a frame at most", () => {
+  const gdir = join(root, "public/art/ui/faces-gen4");
+  for (const who of CREW) {
+    const b = readFileSync(join(gdir, `${who}.png`));
+    assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [240, 480], who);
+  }
+  const r = spawnSync("python3", ["-c", `
+import sys
+from PIL import Image
+import numpy as np
+for who in ${JSON.stringify(CREW)}:
+    a = np.asarray(Image.open('public/art/ui/faces-gen4/' + who + '.png').convert('RGBA'))
+    for ry in range(6):
+        for cx in range(3):
+            f = a[ry*80:(ry+1)*80, cx*80:(cx+1)*80]
+            n = len(np.unique(f[f[..., 3] > 0][:, :3], axis=0))
+            if n > 15: print(who, ry, cx, n); sys.exit(1)
+`], { encoding: "utf8", cwd: root });
+  if (r.status !== 0 && /No module named/.test(r.stderr)) return;
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const c = spawnSync("python3", ["tools/artkit/gen4_faces.py", "--check"], { encoding: "utf8", cwd: root });
+  if (c.status !== 0 && /No module named/.test(c.stderr)) return;
+  assert.equal(c.status, 0, c.stdout + c.stderr);
+});

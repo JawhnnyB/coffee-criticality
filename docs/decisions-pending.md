@@ -314,3 +314,4 @@ The owner likes the overhead sprites as they are, but said the talk faces showed
 - **The old 48×48 faces** (`public/art/ui/portraits/*`) are still used by the intro's briefing panel and by your face. Should they be retired once you get a mood sheet?
 
 Also: the talk box now has a `data-line-mood` attribute, for audits.
+- **Gen 4 / DS trainer-card faces (same evening):** a second set, `public/art/ui/faces-gen4/*.png`, painted by `tools/artkit/gen4_faces.py`, switched by **Talk faces** on the pause page. Anime stays the default. Pick one to keep as the default, or keep both as a player option. If the DS set wins, it could also cover your own face.

@@ -48,3 +48,24 @@ Unit tests: `scripts/anime-faces.test.mjs` (4 tests). They check:
 - that the rows match `content.ts` `Mood`, in the painter's order;
 - that the emotes exist;
 - that the faces repaint the same, pixel for pixel.
+
+## The DS trainer-card set (added the same evening)
+
+The owner asked for a version that looks like Gen 4 Pokémon. `tools/artkit/gen4_faces.py` paints the same crew, in the same layout, the way DS-era trainer sprites are made:
+- 80×80 frames;
+- at most 15 colours plus transparency in each frame (the DS 16-colour limit, checked by the tests);
+- waist-up, with grown-up proportions and smaller eyes;
+- hard three-tone cel shading and a near-black outline;
+- a trainer-card pose with each person's prop.
+
+They're our cast in our colours. Nothing is copied from any game.
+
+**How to see them.** On the pause page, the **Talk faces** button switches between the two sets. The choice is saved with the other settings (`cc.settings`), and anime stays the default. In the talk box the DS faces show at 2× (160px), on a pale panel with a blue-grey edge. Everything else works the same: the face follows each line's mood, the mouth flaps and blinks, the marks appear, and reduced motion keeps it still.
+
+`ds-all-moods.png` shows every person in every mood. `ds-talk-<mood>-1280.png` shows the talk box in each mood.
+
+`ds.mjs` (`ds-1280.txt`, **12/12 PASS**) plays it with real input:
+- Esc, then the Talk faces button, which switches to DS;
+- conversations clicked through: all six moods seen as DS faces at 160px;
+- the switch back returns the talk box to the anime face;
+- no page errors.
