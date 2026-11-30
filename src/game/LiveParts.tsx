@@ -172,8 +172,21 @@ export function Panel({ title, children }: { title: string; children: ReactNode 
   );
 }
 
-/** A press-and-hold lever: moves while held (pointer, or Space/Enter), stops on release. */
+/**
+ * A press-and-hold lever: moves while held (pointer, or Space/Enter), stops on release. Each lever releases only what
+ * it pressed itself, so focus leaving one button of a pair can't cancel the other one's press.
+ */
 export function Hold({ label, testId, active, disabled, onHold }: { label: string; testId: string; active: boolean; disabled?: boolean; onHold: (on: boolean) => void }) {
+  const mine = useRef(false);
+  const down = () => {
+    mine.current = true;
+    onHold(true);
+  };
+  const up = () => {
+    if (!mine.current) return;
+    mine.current = false;
+    onHold(false);
+  };
   return (
     <button
       type="button"
@@ -183,21 +196,21 @@ export function Hold({ label, testId, active, disabled, onHold }: { label: strin
       className="btn-ghost flex-1 touch-none select-none"
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture?.(e.pointerId);
-        onHold(true);
+        down();
       }}
-      onPointerUp={() => onHold(false)}
-      onPointerCancel={() => onHold(false)}
-      onLostPointerCapture={() => onHold(false)}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onLostPointerCapture={up}
       onKeyDown={(e) => {
         if ((e.key === " " || e.key === "Enter") && !e.repeat) {
           e.preventDefault();
-          onHold(true);
+          down();
         }
       }}
       onKeyUp={(e) => {
-        if (e.key === " " || e.key === "Enter") onHold(false);
+        if (e.key === " " || e.key === "Enter") up();
       }}
-      onBlur={() => onHold(false)}
+      onBlur={up}
     >
       {label}
     </button>

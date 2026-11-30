@@ -387,3 +387,61 @@ These are the owner's calls:
   - the drain tanks' cooling;
   - refilling;
   - flux-shape changes.
+
+## The live pebble bed (30 November 2026, Claude, `c/pebble`)
+
+The owner asked for the pebble bed next. Done on `c/pebble`. The engine is `src/game/plantModel/pebble.ts`, China's HTR-10. The board is `src/game/LivePebble.tsx`, on a **Pebble bed** tab. Tests: `scripts/pebble-model.test.mjs` (16). Evidence: `docs/audit/2026-11-30-pebble/`. None of the frozen files are touched, and the board never writes to the run state.
+
+These are the owner's calls:
+- **Teaching text for approval (AI-drafted; counts toward the Steam AI disclosure):**
+  - the three scenario lines (`HTR_SCENARIOS` in `plantModel/pebbleBoard.ts`);
+  - the hints under each panel, the core map's captions, and the "What this model is" note (`LivePebble.tsx`);
+  - the messages `htrAct` gives back, including the test switch's ("…as for the 2003–2005 demonstrations. The manual scram still works.");
+  - the inhibit line ("Withdraw inhibit: period under 30 s. Clear it, then press again.");
+  - the bench note, now "a PWR, a BWR, the MSRE and the HTR-10 pebble bed".
+- **The model's estimates.** Each is rounded and marked "(estimate)" in the code. Say if any should change:
+
+  **Neutronics**
+  - Rods-out reactivity: +8500 pcm, isothermal at 250 °C, no xenon. This puts the bank 113 cm in at hot zero power, 63 cm at the 3 MW test state and 41 cm at full power.
+  - The ten rods move as one bank over 220 cm, S-shaped in worth, falling in 8 s. Near mid-stroke the bank is worth about 144 pcm/cm, so a startup takes short taps.
+  - Axial power shape, top to bottom: 0.85, 1.15, 1.2, 1.0, 0.8, peaking a little above the middle where the gas is still cool. Temperatures are weighted by its square.
+  - Xenon: saturated about 2.7 %; full-power flux about 2.5 × 10¹³, so σφ ≈ 5 × 10⁻⁵/s and 1.9 % at full power.
+  - Neutron source: about 10 mW with every rod in.
+
+  **Thermal**
+  - Pebbles: 27 000 of about 0.2 kg at 1.6 kJ/kg·K, so 8.6 MJ/K in all.
+  - Reflector 25 MJ/K; carbon bricks, barrel and vessel 40 MJ/K.
+  - Pebble to helium: 0.036 MW/K per layer at full flow (the graphite about 55 K over the gas), rising with flow to the 0.6 power.
+  - The fuel follows its pebble with a 5 s lag.
+  - Bed conductivity 1.2 + 4 × 10⁻⁹ T³ W/m·K (conduction plus radiation, T in kelvin).
+  - Natural convection between layers 0.002 MW/K; bypass helium to the reflector 0.02 MW/K; reflector to vessel 0.002; cold helium along the vessel 0.01.
+  - Vessel to the cavity panels 0.0011 MW/K, sized to about 200 kW with the vessel near 230 °C.
+  - The hottest fuel is the hottest layer's, plus 40 % of that layer's rise over the one above it (the channel near the axis).
+  - At hot zero power the blower's own heat holds the loop at 250 °C.
+
+  **Hardware and protection**
+  - The blower ramps 2 %/s by hand, down to 10 %, and coasts down with a 10 s time constant on a trip.
+  - Without feedwater the steam generator stops cooling over about 2 minutes.
+  - Trips: 120 % power, 750 °C outlet, 350 °C inlet, the blower lost above 5 % power. The inhibit is a period under 30 s. The HTR-10's own setpoints were not in the sources; Lang & Dong's HTR-10GT study used 123 % flux and an 800 °C outlet.
+  - Alarms under them: 105 % power, 720 °C outlet, 300 °C inlet, 1100 °C fuel, flow under 25 %.
+  - Pebble traffic: 25 fresh balls a day at full power and about 125 passes, five passes each.
+- **The one fitted number.** REFL_FIT = 3 sets how fast the core's heat soaks into the graphite wall. It is chosen so that after the blower trip at 3 MW the power comes back near the measured 4075 s. The model's fission power is back above 1 % of the start at 3850 s.
+- **Gaps to know about:**
+  - **Rod-withdrawal peaks.** The model peaks at 133 % for 1 mk in 20 s (measured 149 %) and 134 % for 5 mk over 128 s (measured **241 %**). With no feedback at all, point kinetics gives only 152 % and 173 % for those ramps. So the measured peaks are at or past what any point model can give from a straight ramp. Most likely the ex-core chambers next to the pulled rod read high, or the rod's worth came out faster than a straight line. Leave it as documented, or find TECDOC-1694's reactivity-versus-time table and drive the test from that?
+  - **Return peaks** run about two thirds of the measured ones (17 % against 25 % of the start).
+  - **Long term.** Four hours after the blower trip the model is at about 100 kW and still cooling, with the panels taking 170 kW. The test settled near 200 kW.
+  - The point-kinetics benchmark's 853/827.6 °C at full power is much hotter than this model's core averages (607/581 °C). Only the 25 K between them is used. See facts.md.
+- **Behaviour choices:**
+  - The power trips read fission power, as neutron detectors do. A scram can be reset with the blower off once fission has died away.
+  - The test switch lifts the inhibit and every automatic trip, but not the manual scram.
+  - One bank for all ten rods. The real plant drives them singly or in groups, and the absorber balls aren't modelled.
+  - **Every board's hold buttons** now release only what they pressed (`Hold` in `LiveParts.tsx`). Before, pressing IN right after OUT could be cancelled at once by OUT losing focus. The other three boards' audits were re-run with it.
+- **Units.** °C, MW, kg/s and cm, as the HTR-10's papers use. The same question as the other plants.
+- **Progress.** Nothing is saved yet. Riding out the blower trip to recriticality, a startup from hot zero power, or holding power on the blower alone could count, stored in save flags only.
+- **Left out:**
+  - the flux shape changing, and the detectors' view of a pulled rod;
+  - the absorber balls;
+  - the pebbles' burnup spread and the fuel handling itself;
+  - air or water getting in;
+  - helium pressure and inventory;
+  - the steam side beyond a heat sink.

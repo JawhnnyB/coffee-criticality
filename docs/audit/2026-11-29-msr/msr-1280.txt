@@ -1,21 +1,21 @@
 PASS 1280 Live plant opens and switches to the MSR board
 PASS 1280 no sideways scroll (1280px)
 PASS 1280 zero power: 10 W, salt at 1200 °F, pump running, 212 pcm of delayed neutrons carried off (10.0 W, loss 210 pcm)
-PASS 1280 fuel pump stopped: the delayed neutrons stay in the core and power climbs on about a 17 s period (period 17.3 s, power 240 W, loss now 0 pcm)
-PASS 1280 fuel pump started again: the precursors are swept out again and the climb stops (period 153 s, loss 210 pcm)
+PASS 1280 fuel pump stopped: the delayed neutrons stay in the core and power climbs on about a 17 s period (period 17.3 s, power 254 W, loss now 0 pcm)
+PASS 1280 fuel pump started again: the precursors are swept out again and the climb stops (period 150 s, loss 210 pcm)
 PASS 1280 regulating rod pulled in short bursts to a startup period of a minute or so (1 pulls, reg 33.6 in, period 36 s)
-PASS 1280 radiator doors raised on natural draft: power settles where the radiator takes the heat (1.10 MW against 1.08 MW at the radiator, doors 43 % after 7 raises, outlet 1206 °F)
+PASS 1280 radiator doors raised on natural draft: power settles where the radiator takes the heat (1.17 MW against 1.17 MW at the radiator, doors 49 % after 8 raises, outlet 1206 °F)
 PASS 1280 Run: the servo takes the regulating rod (Run: the servo now holds the core outlet with the regulating rod.)
-PASS 1280 the servo brings the core outlet to 1210 °F and holds it (outlet 1210.0 °F at 1.08 MW, reg 34.1 in)
+PASS 1280 the servo brings the core outlet to 1210 °F and holds it (outlet 1210.0 °F at 1.17 MW, reg 34.1 in)
 PASS 1280 load raised to full under the servo: power follows the radiator, the outlet holds (7.57 MW, doors 100 %, outlet within 7.2 °F, reg 35.3 in)
 PASS 1280 load raised with the servo out: power follows with no rod moving (7.50 MW, reg 34.67 in (was 34.67), outlet 1200–1212 °F)
 PASS 1280 withdrawal stops at a 10 s period and the withdraw signal drops while OUT is still held (Withdraw inhibit: period under 10 s. Clear it, the; reg 33.59 → 33.59 with OUT still held)
 PASS 1280 manual scram drops all three rods
 PASS 1280 full load: about 7.5 MW, doors open, both blowers, servo holding 1210 °F (7.53 MW, xenon -256 pcm)
-PASS 1280 fuel pump trip: the servo drops out, natural circulation carries the heat, the outlet stays under 1300 °F (flow 16.9 %, 7.01 MW, outlet peaked 1273 °F)
-PASS 1280 load scram: the radiator doors drop shut within seconds (doors 0 % 16 s after)
+PASS 1280 fuel pump trip: the servo drops out, natural circulation carries the heat, the outlet stays under 1300 °F (flow 16.9 %, 6.99 MW, outlet peaked 1273 °F)
+PASS 1280 load scram: the radiator doors drop shut within seconds (doors 0 % 17 s after)
 PASS 1280 with nowhere to put the heat, the salt warms and power falls away (0.63 MW, outlet 1222 °F)
 PASS 1280 drain: rods drop, pump stops, the freeze valve starts to thaw (Rod scram: manual, at 7.59 MW.)
-PASS 1280 five minutes to thaw, then the salt drains to the tanks and the core is far subcritical (drained at 931 s, core -33632 pcm)
+PASS 1280 five minutes to thaw, then the salt drains to the tanks and the core is far subcritical (drained at 935 s, core -33632 pcm)
 PASS 1280 back to the bench; the shift's run state is untouched
 PASS 1280 no console errors

@@ -3,11 +3,12 @@
 import { useRef, useState } from "react";
 import { BwrBoard } from "./LiveBwr";
 import { MsrBoard } from "./LiveMsr";
+import { PebbleBoard } from "./LivePebble";
 import { Annunciators, ClockBar, Hold, Panel, Read, Section, StripChart, usePlantLoop, type ChartPanel, type ChartSample } from "./LiveParts";
 import { act, annunciators, readings, rodStop, stepPlant, type PlantAction, type PlantInputs, type PlantState } from "./plantModel/model";
 import { SCENARIOS, fmtAmps, fmtCps, fmtF, fmtPcm, fmtPower, fmtSur, rhoSince, sample, statusLine, type Scenario, type Speed } from "./plantModel/board";
 
-export type LiveType = "pwr" | "bwr" | "msr";
+export type LiveType = "pwr" | "bwr" | "msr" | "pebble";
 
 /**
  * The live plants: reference reactors on control boards, running in real time (or faster). Everything shown comes
@@ -20,21 +21,21 @@ export function LivePlant({ onBack, colorSafe = false, initialType = "pwr" }: { 
     <div data-testid="live-plant" data-type={type} className="live-plant font-mono text-good">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs tracking-widest">{type === "pwr" ? "LIVE PLANT · 4-LOOP PWR · 3411 MWt" : type === "bwr" ? "LIVE PLANT · BWR/4 · 3293 MWt" : "LIVE PLANT · MSRE · 8 MWt"}</p>
+          <p className="text-xs tracking-widest">{type === "pwr" ? "LIVE PLANT · 4-LOOP PWR · 3411 MWt" : type === "bwr" ? "LIVE PLANT · BWR/4 · 3293 MWt" : type === "msr" ? "LIVE PLANT · MSRE · 8 MWt" : "LIVE PLANT · HTR-10 · 10 MWt"}</p>
           <h2 className="mt-1 text-xl">Run the reference plant</h2>
         </div>
         <button type="button" className="btn-ghost" data-testid="lp-back" onClick={onBack}>
           Bench
         </button>
       </div>
-      <div className="mt-3 flex gap-1" role="group" aria-label="Plant type">
-        {(["pwr", "bwr", "msr"] as const).map((t) => (
+      <div className="mt-3 flex flex-wrap gap-1" role="group" aria-label="Plant type">
+        {(["pwr", "bwr", "msr", "pebble"] as const).map((t) => (
           <button key={t} type="button" data-testid={`lp-type-${t}`} aria-pressed={type === t} className="btn-ghost px-3 py-1 text-xs" onClick={() => setType(t)}>
-            {t === "pwr" ? "Pressurized water" : t === "bwr" ? "Boiling water" : "Molten salt"}
+            {t === "pwr" ? "Pressurized water" : t === "bwr" ? "Boiling water" : t === "msr" ? "Molten salt" : "Pebble bed"}
           </button>
         ))}
       </div>
-      {type === "pwr" ? <PwrBoard colorSafe={colorSafe} /> : type === "bwr" ? <BwrBoard colorSafe={colorSafe} /> : <MsrBoard colorSafe={colorSafe} />}
+      {type === "pwr" ? <PwrBoard colorSafe={colorSafe} /> : type === "bwr" ? <BwrBoard colorSafe={colorSafe} /> : type === "msr" ? <MsrBoard colorSafe={colorSafe} /> : <PebbleBoard colorSafe={colorSafe} />}
     </div>
   );
 }

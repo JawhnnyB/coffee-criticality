@@ -1,20 +1,20 @@
 PASS 390 Live plant opens and switches to the BWR board
 PASS 390 no sideways scroll (390px)
 PASS 390 hot standby: every rod in, SRMs in the low hundreds, 920 psig, level +37 (99 cps)
-     390 approach (notches withdrawn : SRM cps): 0:99 18:192 36:407 37:482 38:583 39:738 40:946 41:1246 42:1671 43:2267 44:3039 45:3903 46:4649 47:5113 48:5321 49:5478 50:5839 51:6850 52:9708 53:2.1×10⁴
-PASS 390 critical on group 3 with the counts climbing notch by notch, and the period holding with the rods still (53 notches; period +0.19 DPM; IRM 6/125 on range 1; rods group 3 position 10)
-PASS 390 IRMs ranged up by hand through the climb, no IRM scram (ranged 5 times, now range 6, IRM 47/125)
-PASS 390 point of adding heat: boiling starts, the voids push back and the period turns over with no rod motion (power 0.15 %, voids 0.22 %, period 0.36 DPM (peak 1.33))
+     390 approach (notches withdrawn : SRM cps): 0:99 19:200 38:525 39:647 40:816 41:1081 42:1472 43:1998 44:2693 45:3575 46:4384 47:4977 48:5264 49:5413 50:5677 51:6478 52:8882 53:1.8×10⁴
+PASS 390 critical on group 3 with the counts climbing notch by notch, and the period holding with the rods still (53 notches; period +0.16 DPM; IRM 5/125 on range 1; rods group 3 position 10)
+PASS 390 IRMs ranged up by hand through the climb, no IRM scram (ranged 5 times, now range 6, IRM 48/125)
+PASS 390 point of adding heat: boiling starts, the voids push back and the period turns over with no rod motion (power 0.15 %, voids 0.24 %, period 0.26 DPM (peak 1.09))
 PASS 390 the IRM upscale rod block comes in at 108/125 and drops the withdraw signal while OUT is still held (Rod block: IRM upscale (108/125): range up. Withdraw stopped; clear it, then press again.; demand 57.97 → 57.97 over the next 10 s)
 PASS 390 ranging up clears it
 PASS 390 rods pulled toward 8 % with the IRMs kept on scale (power 8.6 %, IRM range 9)
-PASS 390 turbine rolled and synced; the generator picks up the steam (107.8 MWe)
+PASS 390 turbine rolled and synced; the generator picks up the steam (107.3 MWe)
 PASS 390 mode switch to Run with the APRMs on scale; IRMs bypassed
 PASS 390 recirculation flow down to 80 %: power slides down the rod line (83.8 % power at 80 % flow)
 PASS 390 pressure setpoint up 15 psi: the dome follows and power rises (the voids collapse, then boiling harder brings them back) (100.9 → 101.9 %, dome 1006 → 1022.5 psig, voids 35.59 → 35.52 %)
-PASS 390 turbine trip: stop-valve scram, the pressure spike, the bypass and SRVs (peak 1110 psig; Scram: turbine stop valve closure, at 100.0 %.)
+PASS 390 turbine trip: stop-valve scram, the pressure spike, the bypass and SRVs (peak 1109 psig; Scram: turbine stop valve closure, at 100.0 %.)
 PASS 390 level shrinks after the scram, and the feedwater brings it back (level 33 in)
-PASS 390 recirculation pumps trip: the pumps coast down to natural circulation near 30 % flow, no scram (36 % at 29 % flow after 35 s)
+PASS 390 recirculation pumps trip: the pumps coast down to natural circulation near 30 % flow, no scram (36 % at 29 % flow after 36 s)
 PASS 390 then, as the feedwater heaters lose their extraction steam, colder feedwater pushes power up into the stability corner (36 % at 29 % flow → 45 % at 31 % flow, stability lamp on)
 PASS 390 back to the bench, and the board never moved the shift's run
 PASS 390 no console errors

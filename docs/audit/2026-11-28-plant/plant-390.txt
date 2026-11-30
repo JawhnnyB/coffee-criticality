@@ -2,22 +2,22 @@ PASS 390 Live plant opens from the bench
 PASS 390 no sideways scroll (390px)
 PASS 390 hot standby: banks on the bottom, source range in the low hundreds (126 cps)
 PASS 390 hot standby sits at 557 °F and 2235 psig
-     390 1/M approach (bank steps summed : cps): 34:126 67:131 101:141 141:155 208:171 275:190 335:218 382:260 449:309 516:370 570:470 622:642 690:937 757:1696
-PASS 390 counts rise as the banks come out (subcritical multiplication) (126 → 1713 cps at banks 228/228/214/86)
-PASS 390 rods pulled to a positive startup rate (20 pulls, SUR 0.315 DPM, D 127 steps, ρ 49.33 pcm)
-PASS 390 P-6 lights in the intermediate range (power 2.02e-7, SUR 0.265, trip '')
+     390 1/M approach (bank steps summed : cps): 34:126 69:131 102:142 144:156 211:172 278:191 338:222 388:264 455:314 522:378 573:483 629:662 696:978 763:1845
+PASS 390 counts rise as the banks come out (subcritical multiplication) (126 → 1865 cps at banks 228/228/218/90)
+PASS 390 rods pulled to a positive startup rate (19 pulls, SUR 0.35 DPM, D 128 steps, ρ 59.99 pcm)
+PASS 390 P-6 lights in the intermediate range (power 2.02e-7, SUR 0.325, trip '')
 PASS 390 Block SR is offered at P-6 and taken
-PASS 390 startup rate turns over at the point of adding heat (power 1.30 %, SUR 0.076, Tavg 558.7 °F)
-PASS 390 turbine at 10 %, Tavg held on Tref by hand (power 16.1 %, Tavg−Tref -1.13 °F)
-PASS 390 P-10 lights and Block IR/PR-lo is taken (power 16.1 %)
+PASS 390 startup rate turns over at the point of adding heat (power 1.80 %, SUR 0.077, Tavg 559.1 °F)
+PASS 390 turbine at 10 %, Tavg held on Tref by hand (power 15.6 %, Tavg−Tref -0.91 °F)
+PASS 390 P-10 lights and Block IR/PR-lo is taken (power 15.5 %)
 PASS 390 rods to automatic above C-5
-PASS 390 automatic rods hold Tavg within the 1.5 °F deadband at 20 % (Tavg−Tref -0.80 °F, power 20.8 %, pressure 2237.2 psig, level 31.65 %)
+PASS 390 automatic rods hold Tavg within the 1.5 °F deadband at 20 % (Tavg−Tref -0.76 °F, power 20.8 %, pressure 2237.6 psig, level 31.55 %)
 PASS 390 TRIP drops the rods and says why (Reactor trip: manual, at 20.5 %.)
-PASS 390 power falls on the −1/3 DPM tail (SUR -0.358 DPM)
+PASS 390 power falls on the −1/3 DPM tail (SUR -0.359 DPM)
 PASS 390 reset clears the trip; the shutdown banks withdraw
 PASS 390 full power: 100 %, 587 °F, 2235 psig, xenon −2700 pcm (power 100.0 %; thermal 3411 MW; SUR −0.00 DPM; source range blocked; Tavg 587.3 °F; Tref 587.3 °F; pressurizer 2235 psig; level 61.5 %; steam 986 psig; turbine 100.0 %; banks 228/228/228/215; boron 859 ppm; xenon -2700 pcm; not tripped)
 PASS 390 load cut to 80 % on automatic: Tavg on program, pressure back near 2235 (Tavg−Tref -1.47 °F, power 79.7 %, 2234.6 psig, D 151)
-PASS 390 xenon builds in after the cut and automatic rods withdraw to follow it (5.5 h: xenon -2777.2 → -2985.4 pcm, D 151 → 228, Tavg−Tref -2.90 °F)
+PASS 390 xenon builds in after the cut and automatic rods withdraw to follow it (5.5 h: xenon -2777.1 → -2985.4 pcm, D 151 → 228, Tavg−Tref -2.90 °F)
      390 the rods ran out of worth before the xenon peak: past this point the operator dilutes, which the board leaves to the player
 PASS 390 rods yanked out at 600× are halted by the C-1 rod stop, short of the 25 % trip (power 20.1 %, D 200 steps; "Withdrawal blocked: C-1 intermediate range rod stop.")
 PASS 390 back to the bench, and the board never moved the shift's run ({"powerPct":62.00000000011278,"flowPct":100,"rodsWithdrawnPct":62,"scram":false,"history":1} vs {"powerPct":62.00000000011278,"flowPct":100,"rodsWithdrawnPct":62,"scram":false,"history":1})

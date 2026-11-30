@@ -155,3 +155,32 @@ Opened in this pass:
   - Rods 5.6–7.6 % in all; shutdown margin at 1200 °F 3.5 % or more.
 
 Estimated, not found in these sources: see "The live MSR" in docs/decisions-pending.md for the list and the reasoning behind each.
+
+## The live pebble bed's numbers (30 Nov 2026)
+
+The live pebble bed (`src/game/plantModel/pebble.ts`) is China's HTR-10 at Tsinghua's INET, the 10 MWt test module that reached full power in January 2003. It shares decay heat and the kinetics solver with the other plants. Tags in brackets are the code's.
+
+Opened in this pass or the one before it:
+- **[TE1694]** IAEA-TECDOC-1694, *Evaluation of High Temperature Gas Cooled Reactor Performance: Benchmark Analysis Related to the PBMR-400, PBMM, GT-MHR, HTR-10 and the ASTRA Critical Facility* (2013): <https://www-pub.iaea.org/MTCD/Publications/PDF/TE-1694_web.pdf>
+  - 10 MW; 4.32 kg/s of helium at 3.0 MPa, 250 °C in and 700 °C out.
+  - The flow split: 87 % through the bed, 10 % between reflector blocks, 2 % down the rod channels, 1 % the discharge tube.
+  - The steam generator: 4.0 MPa and 440 °C steam, 3.47 kg/s, feed at 104 °C. Cavity cooling panels at 50 °C.
+  - β = 0.726 %, Λ = 1.68 ms; temperature coefficients: fuel −2.13, moderator −16.2, reflector +7.71 pcm/K.
+  - The loss-of-flow test without scram at 3 MW: recriticality at 4075 s, the first return peak about 25 % of the start at 4325 s.
+  - The rod-withdrawal test without scram is its own benchmark problem (section 2.4).
+- **[TE1382]** IAEA-TECDOC-1382, *Evaluation of HTGR Performance: Benchmark Analysis Related to Initial Testing of the HTTR and HTR-10*, chapter 4: <https://www-pub.iaea.org/MTCD/Publications/PDF/te_1382_web/TE_1382_Part2.pdf>
+  - Ten control rods and seven absorber-ball units in the side reflector.
+  - Multi-pass fuelling; about 27 000 pebbles in the equilibrium core.
+- **[MCNP]** Zuhair, Suwoto, Setiadipura & Kuijper, "The effects of fuel type on control rod reactivity of pebble-bed reactor", *Nukleonika* 64 (2019) 131–138, doi:10.2478/nuka-2019-0017: <https://reference-global.com/article/10.2478/nuka-2019-0017>. All ten rods are worth 15.87 % Δk/k in the UO₂ core; the strongest single rod 1.64 %.
+- **[GT-ATWS]** Lang & Dong (INET), ATWS analysis for the HTR-10GT, NURETH-16: <https://glc.ans.org/nureth-16/data/papers/13093.pdf>; and their THERMIX study of one rod withdrawn by mistake (summary at <https://hero.epa.gov/hero/index.cfm/reference/details/reference_id/2674540>). The rod moves out at 1 cm/s.
+- **[KNS2008]** Jun, Lim, Noh & Lee (KAERI), "The GAMMA Code Assessment of the HTR-10 Safety Demonstration Experiments – CRW ATWS", Transactions of the KNS Spring Meeting, Gyeongju, 29–30 May 2008: <https://kns.org/files/pre_paper/12/22전지수.pdf>
+  - Both rod-withdrawal tests started at 3315 kW. 1 mk came out in 20 s; 4.98 mk in 128 s. The circulator tripped at 120 % (3.96 MW).
+  - Measured peaks: 149 % at 22 s and 241 % at 30 s. For 1 mk, the return peak was 25 % at 4200 s (calculated 28 % at 4100 s).
+- **[HU]** Hu et al., the HTR-10 safety demonstration tests (abstract at <https://www.bohrium.com/scholar/p9151450/Shouyin_Hu>): the blower trip without scram on 15 October 2003, no rod moved, power falling at once on the negative temperature coefficient, the maximum fuel temperature under 1230 °C in both tests. The 3 MW test settled near 200 kW. Also Chen et al., "Post-test analysis of helium circulator trip without scram at 3 MW power level on the HTR-10", *Nucl. Eng. Des.* 239 (2009) 1010–1018, doi:10.1016/j.nucengdes.2009.02.009.
+- **[HTR2008]** Dong, Chen et al., "Simulation and Analysis of Helium Circulator Trip ATWS Test at Full Power on the HTR-10", HTR2008: <https://asmedc.silverchair.com/HTR/proceedings/HTR2008/48548/579/334862>. The fuel limit for the first phase of the HTR-10 is 1230 °C; the full-power trip was in July 2005.
+- **[PKBENCH]** Ganapol et al., "HTR-10 Multiphysics Point Kinetics Benchmark", M&C 2017: <https://www.kns.org/files/int_paper/paper/MC2017_2017_6/P269S06-04GanapolB.pdf>
+  - Table I gives the fuel at 853 °C and the moderator at 827.6 °C at 10 MW. The paper's footnote says all temperatures are in °C.
+  - The model takes only the 25 K between them. Its own core-average temperatures run lower: about 607 °C for the fuel and 581 °C for the pebbles, nuclear-weighted. That is closer to what a 250 → 700 °C helium stream allows.
+  - The paper's coefficients (−1.9 and −15.7 pcm/K) are close to TECDOC-1694's.
+
+Estimated, not found in these sources: see "The live pebble bed" in docs/decisions-pending.md for the list and the reasoning behind each.
