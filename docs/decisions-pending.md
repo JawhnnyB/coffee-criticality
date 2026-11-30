@@ -320,7 +320,9 @@ Also: the talk box now has a `data-line-mood` attribute, for audits.
 
 The owner approved Mabel and Holt, then asked for the other six. The eight sheets in `public/art/ui/faces-gen4/` replace the procedural placeholders. Anime stays the default until you say otherwise. The **Talk faces** button still switches.
 
-**How the pictures were made (Steam AI disclosure).** An image model drew one waist-up reference per person, in a DS trainer-card style, using our cast and nobody else's characters. Each reference was keyed off magenta, scaled to 80×80, and snapped to that person's existing colours (15 plus transparency at most). The masters are `tools/artkit/masters/*.png`. Eyes, mouth and blush for the six moods were then placed by hand (`tools/artkit/talk_faces.py`). Hair, clothes, props and the outline are the same pixel in every frame.
+**How the pictures were made (Steam AI disclosure).** An image model drew one waist-up reference per person, in a chunky handheld portrait style, using our cast and nobody else's characters. Each reference was keyed, scaled to 80×80, and snapped to a palette of at most 15 colours. On 30 November the same model drew the six expressions from each master. Only the face box was pasted back onto the master, so hair, clothes and props are the master's pixels in every frame. Talk opens that mouth; blink shuts those eyes. The masters are `tools/artkit/masters/*.png`. The paste is `tools/artkit/paste_faces.py`.
+
+Each person has a skin ramp that is not their clothes: Mabel's face is no longer the cardigan orange, Elena's is not the mustard jacket, Jordan's is not the bowling shirt, and Priya's red patches were repainted as an even deep brown. Holt's tie is maroon `#a82a3a`. Marcus's tablet has a trend line. Jordan has a small lane pin.
 
 `tools/artkit/gen4_faces.py` is not the source anymore. The face test still checks the sheet size and the 15-colour limit. It no longer checks that the old painter can repaint these PNGs.
 
