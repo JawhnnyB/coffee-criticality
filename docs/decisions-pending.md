@@ -315,3 +315,14 @@ The owner likes the overhead sprites as they are, but said the talk faces showed
 
 Also: the talk box now has a `data-line-mood` attribute, for audits.
 - **Gen 4 / DS trainer-card faces (same evening):** a second set, `public/art/ui/faces-gen4/*.png`, painted by `tools/artkit/gen4_faces.py`, switched by **Talk faces** on the pause page. Anime stays the default. Pick one to keep as the default, or keep both as a player option. If the DS set wins, it could also cover your own face.
+
+## Talk faces, the Gen 4 set (29 November 2026, Grok, `g/talk-faces`)
+
+The owner approved Mabel and Holt, then asked for the other six. The eight sheets in `public/art/ui/faces-gen4/` replace the procedural placeholders. Anime stays the default until you say otherwise. The **Talk faces** button still switches.
+
+**How the pictures were made (Steam AI disclosure).** An image model drew one waist-up reference per person, in a DS trainer-card style, using our cast and nobody else's characters. Each reference was keyed off magenta, scaled to 80×80, and snapped to that person's existing colours (15 plus transparency at most). The masters are `tools/artkit/masters/*.png`. Eyes, mouth and blush for the six moods were then placed by hand (`tools/artkit/talk_faces.py`). Hair, clothes, props and the outline are the same pixel in every frame.
+
+`tools/artkit/gen4_faces.py` is not the source anymore. The face test still checks the sheet size and the 15-colour limit. It no longer checks that the old painter can repaint these PNGs.
+
+**To decide:** should the DS set be the default talk face?
+

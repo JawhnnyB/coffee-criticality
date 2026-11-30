@@ -1,4 +1,10 @@
-"""Talk faces in the style of DS-era (Gen 4) trainer sprites, 28 Nov 2026, for the owner to compare with the anime set.
+"""The PNGs in public/art/ui/faces-gen4/ are now the source.
+
+This painter drew the first placeholder sheets. The owner rejected them. The
+sheets on disk were traced and cleaned by hand (tools/artkit/talk_faces.py
+reads the masters and only moves eyes, mouth and blush). Do not repaint the
+PNGs from this file. --check is no longer part of the test.
+
 
 What makes that style, and what this holds to:
   - 80x80 frames, as DS trainer sprites are; each frame at most 15 colours plus transparency (the 16-colour limit),

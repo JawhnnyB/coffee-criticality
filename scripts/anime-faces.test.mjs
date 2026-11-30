@@ -62,7 +62,4 @@ for who in ${JSON.stringify(CREW)}:
 `], { encoding: "utf8", cwd: root });
   if (r.status !== 0 && /No module named/.test(r.stderr)) return;
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  const c = spawnSync("python3", ["tools/artkit/gen4_faces.py", "--check"], { encoding: "utf8", cwd: root });
-  if (c.status !== 0 && /No module named/.test(c.stderr)) return;
-  assert.equal(c.status, 0, c.stdout + c.stderr);
 });
