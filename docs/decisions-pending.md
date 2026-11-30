@@ -328,3 +328,5 @@ Each person has a skin ramp that is not their clothes: Mabel's face is no longer
 
 **To decide:** should the DS set be the default talk face?
 
+**Story plates (30 November 2026, Grok).** The five ending cards and the scrapbook's last page are painted in the same outlined palette as the talk faces. They are `public/art/plates/plate-standdown.png`, `plate-regroup.png`, `plate-transfer.png`, `plate-finale.png`, `plate-finale-colt.png`, and `public/art/scenes/crew-together.png`. An image model drew each one from the face masters. They were then snapped to the cast's colours at 320×180. The overhead sprites, Mabel's café room, the Night Watch cameras, and the computed physics drawings were not touched. `plates.py` no longer overwrites the five cards. `social_scenes.py` no longer repaints the café evening.
+

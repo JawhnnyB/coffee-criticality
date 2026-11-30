@@ -7,7 +7,12 @@ Same recipe as the intro tableaux (scenes.py): the real room art with no charact
     finale       the reactor hall, one last time this rotation: Holt, you and Priya at the rail
     finale-colt  the same at Colt's plant
 
-    python3 tools/artkit/plates.py      # writes UI_OUT/plate-*.png and PLATES_GAME/plate-*.png (public/art/plates)
+    python3 tools/artkit/plates.py      # writes the procedural plates to ./out/ui only
+
+The five pictures the game shows (public/art/plates/plate-*.png) are the painted
+ones from 30 November 2026. This script must not overwrite them. The art check
+still regenerates the old procedural plates into a temp directory and compares
+those to reference/plates. Set PLATES_GAME to write a copy somewhere else.
 """
 import os, sys
 REPO = os.environ.get('CC_REPO', os.getcwd())
@@ -16,7 +21,7 @@ import scenes
 from scenes import put, crop, cup, sheet, rr, OUT
 from kit import hx, OL, Cv
 
-GAME = os.environ.get('PLATES_GAME', f'{REPO}/public/art/plates')
+GAME = os.environ.get('PLATES_GAME', '')
 
 def notice(cv, x, y):
     """The stand-down notice: a sheet with a red header, pinned."""
@@ -78,10 +83,12 @@ PLATES = [('standdown', lambda: crew_room('holt')), ('regroup', lambda: crew_roo
           ('finale', lambda: finale('holt')), ('finale-colt', lambda: finale('colt'))]
 
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); os.makedirs(GAME, exist_ok=True)
+    os.makedirs(OUT, exist_ok=True)
+    if GAME: os.makedirs(GAME, exist_ok=True)
     want = sys.argv[1:] or [n for n, _ in PLATES]
     for n, f in PLATES:
         if n not in want: continue
         cv = f()
-        cv.save(f'{OUT}/plate-{n}.png'); cv.save(f'{OUT}/plate-{n}-3x.png', 3); cv.save(f'{GAME}/plate-{n}.png')
+        cv.save(f'{OUT}/plate-{n}.png'); cv.save(f'{OUT}/plate-{n}-3x.png', 3)
+        if GAME: cv.save(f'{GAME}/plate-{n}.png')
         print('ok', n, cv.w, cv.h)
