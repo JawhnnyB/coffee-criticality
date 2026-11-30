@@ -866,6 +866,10 @@ def locked(img):
     a = np.round(a * 12) / 12
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), 'RGB')
 
+# The café evening is a painted plate (30 November 2026). The PNG is the source.
+# Running this script must not repaint it, and --check does not compare it.
+PAINTED = {'crew-together'}
+
 SCENES = {
     'flash-mabel': flash_mabel,
     'flash-jordan': flash_jordan,
@@ -891,6 +895,9 @@ SCENES = {
 
 def paint(names, out):
     for n in names:
+        if n in PAINTED:
+            print('kept', n)
+            continue
         img = SCENES[n]()
         save(img, f'{out}/{n}.png', PREVIEW)
         save(locked(img), f'{out}/locked/{n}.png')
@@ -901,6 +908,7 @@ if __name__ == '__main__':
     names = args or list(SCENES)
     if '--check' in sys.argv:
         from PIL import ImageChops
+        names = [n for n in names if n not in PAINTED]
         with tempfile.TemporaryDirectory() as td:
             PREVIEW = None
             paint(names, td)

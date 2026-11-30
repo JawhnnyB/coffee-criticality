@@ -127,6 +127,7 @@ import { addScene, knownAbout, nextHint, tierOf, TIER_NAME, type Tier } from "./
 import { backdropAt } from "./socialPlaces";
 import { TalkBackdrop } from "./TalkBackdrop";
 import { Scrapbook } from "./Scrapbook";
+import { Paintings } from "./Paintings";
 import { albumCount, backfillAlbum, personCount, readAlbum } from "./album";
 import { cabLevel, LADDERS, recordCab } from "./cabLevels";
 import { hostDayTrust } from "./hostTrust";
@@ -3060,6 +3061,7 @@ function PauseStage({
   const [focus, setFocus] = useState<RoomId>(s.room);
   const [help, setHelp] = useState(false);
   const [book, setBook] = useState(false);
+  const [paintings, setPaintings] = useState(false);
   const album = useMemo(() => {
     backfillAlbum(s.flags);
     return readAlbum();
@@ -3127,7 +3129,11 @@ function PauseStage({
           <button type="button" className="btn-primary mt-2" onClick={() => setBook(true)} data-testid="open-scrapbook">
             Scrapbook · {pages.got}/{pages.of} pages
           </button>
+          <button type="button" className="btn-ghost mt-2" onClick={() => setPaintings(true)} data-testid="open-paintings">
+            Paintings
+          </button>
           {book ? <Scrapbook flags={s.flags} onClose={() => setBook(false)} /> : null}
+          {paintings ? <Paintings onClose={() => setPaintings(false)} /> : null}
           <FloorCultureCard s={s} />
           <div className="mt-3 space-y-2">
             {(Object.keys(NPCS) as NpcId[]).map((id) => {

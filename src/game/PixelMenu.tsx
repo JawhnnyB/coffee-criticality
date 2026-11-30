@@ -9,6 +9,7 @@ import { UI } from "./uiStrings";
 import { GAME_VERSION } from "./version";
 import { KnownIssues } from "./KnownIssues";
 import { hostOwnsKey } from "./keyGate";
+import { Paintings } from "./Paintings";
 
 /** Native layout from tools/artkit/menu.py. Do not redraw it. */
 const MW = 384;
@@ -63,6 +64,7 @@ export function PixelMenu({
   const [sel, setSel] = useState(0);
   const [mute, setMute] = useState(isMuted());
   const [sheet, setSheet] = useState(false);
+  const [paintings, setPaintings] = useState(false);
   const [issues, setIssues] = useState(false);
   const [fps, setFps] = useState<FrameChoice>("auto");
   const sceneRef = useRef<HTMLImageElement | null>(null);
@@ -135,8 +137,11 @@ export function PixelMenu({
         if (e.code === "Escape") setIssues(false);
         return;
       }
-      if (sheet) {
-        if (e.code === "Escape") setSheet(false);
+      if (sheet || paintings) {
+        if (e.code === "Escape") {
+          setSheet(false);
+          setPaintings(false);
+        }
         return;
       }
       if (e.code === "ArrowDown") setSel((s) => Math.min(2, s + 1));
@@ -201,6 +206,9 @@ export function PixelMenu({
         <button type="button" data-testid="menu-settings" className="btn-ghost" onClick={() => activate(2)}>
           {UI.menuSettings}
         </button>
+        <button type="button" data-testid="open-paintings" className="btn-ghost" onClick={() => setPaintings(true)}>
+          Paintings
+        </button>
         <button type="button" data-testid="mute" className="btn-ghost" onClick={toggleMute}>
           {mute ? UI.soundOff : UI.soundOn}
         </button>
@@ -211,6 +219,7 @@ export function PixelMenu({
           {GAME_VERSION}
         </p>
       </div>
+      {paintings ? <Paintings onClose={() => setPaintings(false)} /> : null}
       {sheet ? (
         <div className="absolute inset-0 z-10 flex items-center justify-center" style={{ background: "rgba(22,17,13,0.72)" }}>
           <div className="cc-sheet" style={{ maxHeight: "92vh", overflowY: "auto" }}>
