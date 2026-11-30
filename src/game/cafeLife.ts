@@ -43,6 +43,14 @@ export const ROOM_LIGHT: Record<string, RoomLight> = {
       return catRects(CAT_AT.x, CAT_AT.y);
     },
   },
+  // No window to the sky. glass is empty so the hall view dims with the room. The window mask is blank.
+  control: {
+    shade: "/art/rooms/control/candy-shade.png?v=candy1",
+    lamps: "/art/rooms/control/candy-lamps.png?v=candy1",
+    window: "/art/rooms/control/candy-window.png?v=candy1",
+    glass: { x: 0, y: 0, w: 0, h: 0 },
+    inside: [],
+  },
 };
 
 /** Multiply two colours, the way the room's dimming does, for the window frame drawn over the glass. */

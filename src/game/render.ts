@@ -203,7 +203,7 @@ export function drawWorld(
       const board = room.props.find((p) => p.kind === "board");
       drawBoardA(g, board?.rect ?? { x: 64, y: 16, w: 80, h: 32 }, s.day, dayMark(s), now);
       drawables.push({
-        y: 212,
+        y: 180,
         draw: () => drawPaperLog(g, s.day, dayMark(s)),
       });
     }
@@ -574,10 +574,11 @@ function drawBoardA(
 
 function drawPaperLog(ctx: CanvasRenderingContext2D, day: number, mark: ResidueHow) {
   const face = boardFace(day, mark);
-  const x = 88;
-  const y = 164;
-  const w = 104;
-  const h = 48;
+  // On the shift-log interact (t(11, 8) in content.ts), clear of the chair, so the prompt sits on the sheet.
+  const x = 160;
+  const y = 134;
+  const w = 100;
+  const h = 46;
   ctx.fillStyle = face.leaf ? PAL.leaf : PAL.gold;
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = PAL.cream;

@@ -268,6 +268,17 @@ Older interface art: the `builder_*` thumbnails, the eight `card_*` and two `lot
 
 </details>
 
+### `public/art/rooms/control/`: The control room's old atlas (1)
+
+`atlas.png` and `atlas.json`: the control room now draws from `candy.png` (`tools/roomkit/control_candy.py`), 30 November 2026.
+
+<details><summary>Files</summary>
+
+- `atlas.png`
+- `atlas.json`
+
+</details>
+
 ### `public/art/ui/`: The old menu (1)
 
 `menu.png`: the menu draws `menu-scene.png`, `menu-parts.png` and `menu-chips.png`.
