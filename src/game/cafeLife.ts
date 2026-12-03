@@ -75,6 +75,14 @@ export const ROOM_LIGHT: Record<string, RoomLight> = {
     glass: { x: 0, y: 0, w: 0, h: 0 },
     inside: [],
   },
+  // No window to the sky. The parlor sits behind the café.
+  parlor: {
+    shade: "/art/rooms/parlor/candy-shade.png?v=candy1",
+    lamps: "/art/rooms/parlor/candy-lamps.png?v=candy1",
+    window: "/art/rooms/parlor/candy-window.png?v=candy1",
+    glass: { x: 0, y: 0, w: 0, h: 0 },
+    inside: [],
+  },
 };
 
 /** Multiply two colours, the way the room's dimming does, for the window frame drawn over the glass. */
