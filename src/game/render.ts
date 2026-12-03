@@ -196,8 +196,8 @@ export function drawWorld(
         hot: level > 0.02,
         tubeMark: face.tubeMark,
       };
-      // The wall panel beside the window becomes the plant mimic.
-      drawables.push({ y: 30, draw: () => drawMimic(g, { x: 190, y: 6, w: 44, h: 22 }, PLANTS[kind], st, now) });
+      // Wall panel left of the hall window. Not on the glass, and not on the paper sign.
+      drawables.push({ y: 30, draw: () => drawMimic(g, { x: 64, y: 6, w: 40, h: 22 }, PLANTS[kind], st, now) });
     }
     if (s.room === "control") {
       const board = room.props.find((p) => p.kind === "board");
@@ -574,19 +574,19 @@ function drawBoardA(
 
 function drawPaperLog(ctx: CanvasRenderingContext2D, day: number, mark: ResidueHow) {
   const face = boardFace(day, mark);
-  // Hung on the wall under the hall window. The rect ends at y=64, above the walk line,
-  // so the player can stand at the log and cannot put their feet on the words.
-  const x = 126;
-  const y = 24;
-  const w = 100;
-  const h = 40;
+  // On the wall, to the right of the hall window. Ends at y=34, above the walk line,
+  // so a player standing under it cannot put their feet on the words.
+  const x = 186;
+  const y = 2;
+  const w = 94;
+  const h = 32;
   ctx.fillStyle = face.leaf ? PAL.leaf : PAL.gold;
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = PAL.cream;
-  ctx.fillRect(x + 3, y + 3, w - 6, h - 6);
-  pixText(ctx, "PAPER LOG", x + w / 2, y + 4, PAL.ink, w - 8);
-  pixText(ctx, face.paperMid, x + w / 2, y + 15, PAL.ink, w - 8);
-  pixText(ctx, face.paperFoot, x + w / 2, y + 26, face.leaf ? PAL.leaf : "#8a3a32", w - 8);
+  ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+  pixText(ctx, "PAPER LOG", x + w / 2, y + 1, PAL.ink, w - 6);
+  pixText(ctx, face.paperMid, x + w / 2, y + 11, PAL.ink, w - 6);
+  pixText(ctx, face.paperFoot, x + w / 2, y + 21, face.leaf ? PAL.leaf : "#8a3a32", w - 6);
 }
 
 export function roomName(id: RoomId) {

@@ -1418,7 +1418,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     interacts: [
       { id: "academy", rect: t(14, 5, 3, 3), label: "Academy terminal", kind: "academy" },
       { id: "board", rect: t(4, 5, 6, 3), label: "Board A", kind: "log" },
-      { id: "shift-log", rect: t(11, 8, 2, 2), label: "Paper log", kind: "log" },
+      { id: "shift-log", rect: t(11, 4, 2, 3), label: "Paper log", kind: "log" },
       { id: "valve", rect: t(2, 9, 2, 3), label: "Valve 14", kind: "job" },
     ],
   },

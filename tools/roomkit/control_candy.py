@@ -1,16 +1,16 @@
 """Control room, painted to the café's standard.
 
-Same room, same collision (src/game/content.ts ROOMS.control). Board A, the console, the chair, the cabinet,
-the valve and its pipe, the doors and the interact spots stay where they are.
+Same room, same solid collision (src/game/content.ts ROOMS.control). Board A, the console, the chair, the cabinet,
+the valve and its pipe, and the doors stay where they are. The paper-log interact is the one spot that moved:
+it sits on the floor tiles under the sign (t(11, 4, 2, 3)), not mid-floor.
 
-Pass 2 (owner, after the first look): the walls and floor are lifted onto a honey ramp in the café wainscot's
-family, so the room is not a cave. Objects stay on PAL. A cable tray, procedure binders, a mug, panel labels
-and a rug under the chair fill the empty floor. The hall glass is a wood window with mullions and a vessel,
-not stacked boxes, and not a face. Lamp light is flat elliptical steps, like candy-lamps.png in the café,
-kept off Board A's lamps and off the paper-log sign, and soft on the floor so it does not wash the walkers.
+Pass 3 (owner, after the second look): the hall window and the paper sign sit side by side, so the sign does not
+cover the vessel. The painted A on Board A is gone (the live status plate stays). The procedure binders moved
+to the left of the 14-B plate. Lamp light is flat steps, a stronger step replacing a weaker one, the same jumps
+as the café, not a blended glow. A cart, a step stool and floor tape sit on the floor and are not solids.
 
-An image model was allowed and was used once, as a reference for that brighter room. Its picture moved the
-furniture and added a person, so it was not shipped. Every pixel here is hand-painted on the collision.
+An image model was allowed. Pass 2 used it once as a reference; that picture moved the furniture and added a
+person, so it was not shipped. Every pixel here is hand-painted.
 
     python3 tools/roomkit/control_candy.py
 """
@@ -27,6 +27,11 @@ WALL, WALL_D, WALL_L = "#b06a3c", "#9a5832", "#c88050"
 TRIM, TRIM_D = "#f0dcb8", "#c8a878"
 FLOOR, FLOOR_D = "#e6d0aa", "#d4b88e"
 SKIRT = "#8a5a38"
+
+# The code-drawn paper sign (src/game/render.ts drawPaperLog). Punched out of the lamp map.
+SIGN = (186, 2, 94, 32)
+# Hall window, including its sill. Beside the sign, not under it.
+WINDOW = (108, 2, 68, 28)
 
 def hx(s):
     s = s.lstrip("#")
@@ -51,6 +56,15 @@ class C:
             else:
                 t = a / 255
                 self.p[x, y] = tuple(round(o[i] * (1 - t) + rgb[i] * t) for i in range(3)) + (max(o[3], a),)
+    def top(self, x, y, c, a):
+        """A flat light step. A stronger step replaces a weaker one. Colours do not blend."""
+        x, y = int(x), int(y)
+        if not (0 <= x < self.w and 0 <= y < self.h) or a <= 0:
+            return
+        if self.p[x, y][3] >= a:
+            return
+        rgb = hx(c) if isinstance(c, str) else c[:3]
+        self.p[x, y] = rgb + (a,)
     def r(self, x, y, w, h, c, a=255):
         for yy in range(int(y), int(y + h)):
             for xx in range(int(x), int(x + w)):
@@ -64,6 +78,12 @@ class C:
             for x in range(int(cx - rx), int(cx + rx) + 1):
                 if ((x - cx + 0.5) / (rx + 0.01)) ** 2 + ((y - cy + 0.5) / (ry + 0.01)) ** 2 <= 1:
                     self.px(x, y, c, a)
+    def ellipse_top(self, cx, cy, rx, ry, c, a):
+        rx, ry = max(1, int(rx)), max(1, int(ry))
+        for y in range(int(cy - ry), int(cy + ry) + 1):
+            for x in range(int(cx - rx), int(cx + rx) + 1):
+                if ((x - cx + 0.5) / rx) ** 2 + ((y - cy + 0.5) / ry) ** 2 <= 1:
+                    self.top(x, y, c, a)
 
 def text3(c, x, y, txt, col):
     """3x5 caps. Signage that reads at native size, same glyphs as the café chalk."""
@@ -93,34 +113,29 @@ def shell():
             band = (y // 8) % 2
             c.px(x, y, WALL_D if stile else WALL_L if band else WALL)
     c.r(0, 0, RW, 2, "#6a4a32")
-    # Cable tray under the ceiling. Cables drop on the wall only, and stop before the floor.
+    # Cable tray under the ceiling. Drops stay on the wall, clear of the window and the sign.
     c.box(0, 2, RW, 5, "#3d5c66")
     c.r(0, 3, RW, 1, "#5a7a84")
     for x in range(6, RW - 4, 14):
         c.r(x, 4, 5, 2, "#243840")
-    for x in (78, 248):
-        c.r(x, 7, 2, 22, "#5a7a84")
-        c.r(x + 1, 7, 1, 22, "#243840")
-        c.px(x, 28, "#c4783a")
-    # Three ceiling lamps, flanking the window. The bulbs are flat steps, not a glow.
-    for x0 in (6, 248, 316):
+    for x in (36, 330):
+        c.r(x, 7, 2, 18, "#5a7a84")
+        c.r(x + 1, 7, 1, 18, "#243840")
+        c.px(x, 24, "#c4783a")
+    # Ceiling lamps, flanking the window and the sign. The bulbs are flat, not a glow.
+    for x0 in (6, 36, 300):
         c.box(x0, 8, 22, 8, "#f3e6d0")
         c.r(x0 + 3, 10, 16, 4, "#fff8e4")
         c.r(x0 + 9, 16, 4, 3, "#6a4a32")
-    # Hall window. A frame, two mullions, a sill, and a vessel. Not a stack of boxes, not a face.
+    # Hall window, left of the paper sign. The sign is drawn in code and must not cover this glass.
     hall_window(c)
-    # Procedure binders, on the wall between the prints and the window.
-    c.box(50, 32, 64, 5, "#6a4a32")
-    c.r(51, 33, 62, 1, WALL_L)
-    for i, col in enumerate(("#c4783a", "#6b8f71", "#c9a227", "#3d5c66", "#8a4820")):
-        c.box(52 + i * 12, 16, 10, 16, col)
-        c.r(54 + i * 12, 18, 6, 3, "#f3e6d0")
-    text3(c, 62, 33, "PROC", "#f3e6d0")
     # Rail and skirting. The blocked strip (y < 66) stays wall, not floor.
     c.r(0, 44, RW, 2, TRIM)
     c.r(0, 46, RW, 8, WALL_L)
     c.r(0, 54, RW, 12, SKIRT)
     c.r(0, 64, RW, 2, "#6a4a32")
+    # Binders after the skirting, so the skirt does not erase them. Right of the 14-B plate.
+    binders(c)
     # Stone floor, lifted. Two honey tiles and a wood grout, not a black grid.
     for y in range(66, RH):
         for x in range(RW):
@@ -132,6 +147,12 @@ def shell():
         c.r(0, y, RW, 1, "#6a4a32")
     # Rug under the chair. Flat, so it is walked on. The chair stamp sits on top of it.
     rug(c, 78, 168, 64, 34)
+    # Floor tape in front of Board A. Flat. Walked on. Not a solid.
+    floor_tape(c, 70, 132, 84)
+    # A cart against the left wall, below the valve. Not a solid.
+    cart(c, 14, 200)
+    # A step stool tucked against the cabinet. Not a solid.
+    stool(c, 270, 176)
     # A flat mat in front of the hall door. Not a solid.
     c.r(150, 224, 52, 10, "#3b2318")
     c.r(151, 225, 50, 8, "#6b8f71")
@@ -147,40 +168,43 @@ def shell():
     text3(c, 304, 34, "CORE", "#f3e6d0")
     return c
 
+def binders(c):
+    """Five spines under the paper sign, right of the 14-B plate (that plate is about x=68–140, y=48–76)."""
+    x, y = 196, 40
+    for i, col in enumerate(("#c4783a", "#6b8f71", "#c9a227", "#3d5c66", "#8a4820")):
+        c.box(x + i * 10, y, 9, 14, col)
+        c.r(x + 1 + i * 10, y + 2, 7, 2, "#f3e6d0")
+    c.box(x - 2, y + 14, 54, 5, "#6a4a32")
+    c.r(x - 1, y + 15, 52, 1, WALL_L)
+    text3(c, x + 16, y + 14, "PROC", "#f3e6d0")
+
 def hall_window(c):
-    """Wood frame, two mullions, glass, a dome-topped vessel in the middle pane, a sill."""
-    x, y, w, h = 120, 4, 112, 22
-    c.r(x - 2, y - 1, w + 4, h + 4, "#3b2318")
-    c.r(x - 1, y, w + 2, h + 2, "#6a4a32")
-    c.r(x, y + 1, w, h, TRIM)
-    # glass
-    gx, gy, gw, gh = x + 3, y + 3, w - 6, h - 5
+    """Wood frame, two mullions, glass, a dome-topped vessel, a sill. Not a face. Not under the sign."""
+    x, y, w, h = 108, 2, 68, 22
+    c.r(x - 2, y, w + 4, h + 2, "#3b2318")
+    c.r(x - 1, y + 1, w + 2, h, "#6a4a32")
+    c.r(x, y + 2, w, h - 2, TRIM)
+    gx, gy, gw, gh = x + 3, y + 4, w - 6, h - 6
     c.r(gx, gy, gw, gh, "#243840")
-    # depth: a darker hall floor along the bottom of the glass
-    c.r(gx, gy + gh - 3, gw, 3, "#2a221b")
-    # vessel, centered. Dome, barrel, gold band, a pipe to the right. No face.
-    vx = x + w // 2 - 6
-    c.r(vx + 2, gy + 1, 6, 2, "#5a7a84")
-    c.r(vx, gy + 3, 10, 2, "#5a7a84")
-    c.r(vx - 1, gy + 5, 12, 7, "#3d5c66")
-    c.r(vx, gy + 6, 3, 5, "#5a7a84")
-    c.r(vx - 2, gy + 12, 14, 2, "#c9a227")
-    c.r(vx + 11, gy + 7, 8, 2, "#5a7a84")
-    # mullions
-    for mx in (gx + 32, gx + 68):
+    c.r(gx, gy + gh - 2, gw, 2, "#2a221b")
+    # vessel, in the middle pane. Dome, barrel, gold band, a pipe to the right. No face.
+    vx = x + w // 2 - 5
+    c.r(vx + 2, gy + 1, 5, 2, "#5a7a84")
+    c.r(vx, gy + 3, 9, 6, "#3d5c66")
+    c.r(vx + 1, gy + 4, 2, 4, "#5a7a84")
+    c.r(vx - 1, gy + 9, 11, 2, "#c9a227")
+    c.r(vx + 9, gy + 5, 6, 2, "#5a7a84")
+    for mx in (gx + 18, gx + 40):
         c.r(mx, gy, 2, gh, TRIM)
         c.r(mx + 1, gy, 1, gh, TRIM_D)
-    # a crossbar
-    c.r(gx, gy + 8, gw, 2, TRIM)
-    # glint on the left pane, one step, not a glow
-    c.r(gx + 3, gy + 2, 1, 4, "#fff8e4")
-    c.px(gx + 4, gy + 2, "#fff8e4")
-    # sill
-    c.r(x - 6, y + h + 1, w + 12, 3, TRIM)
-    c.r(x - 6, y + h + 1, w + 12, 1, "#fff8e4")
-    c.r(x - 7, y + h + 1, 1, 3, "#3b2318")
-    c.r(x + w + 6, y + h + 1, 1, 3, "#3b2318")
-    c.r(x - 6, y + h + 4, w + 12, 1, "#6a4a32")
+    c.r(gx + 2, gy + 1, 1, 3, "#fff8e4")
+    # sill, still above the walk line and clear of the sign (the sign starts at x=186)
+    sy = y + h + 1
+    c.r(x - 4, sy, w + 8, 3, TRIM)
+    c.r(x - 4, sy, w + 8, 1, "#fff8e4")
+    c.r(x - 5, sy, 1, 3, "#3b2318")
+    c.r(x + w + 4, sy, 1, 3, "#3b2318")
+    c.r(x - 4, sy + 3, w + 8, 1, "#6a4a32")
 
 def rug(c, x, y, w, h):
     c.r(x, y, w, h, "#3b2318")
@@ -192,32 +216,44 @@ def rug(c, x, y, w, h):
     c.r(cx - 3, cy - 1, 7, 3, "#c9a227")
     c.px(cx, cy, TRIM)
 
-def letter_a(c, x, y, col):
-    rows = (
-        "01110",
-        "10001",
-        "10001",
-        "11111",
-        "10001",
-        "10001",
-        "10001",
-    )
-    for dy, row in enumerate(rows):
-        for dx, ch in enumerate(row):
-            if ch == "1":
-                c.px(x + dx, y + dy, col)
+def floor_tape(c, x, y, w):
+    """Hazard tape on the floor in front of Board A. Flat stripes. Walked on."""
+    for i in range(0, w, 4):
+        c.r(x + i, y, min(4, w - i), 4, "#c9a227" if (i // 4) % 2 == 0 else "#3b2318")
+    c.r(x, y, w, 1, "#e8c450")
+
+def cart(c, x, y):
+    """A small parts cart against the wall. Wheels and a tray. Not a collision."""
+    c.box(x + 2, y, 24, 12, "#4a3424")
+    c.r(x + 4, y + 2, 20, 3, "#6a4a32")
+    c.r(x + 4, y + 6, 8, 3, "#3d5c66")
+    c.r(x + 14, y + 6, 8, 3, "#c4783a")
+    c.box(x, y + 12, 6, 6, "#243840")
+    c.box(x + 20, y + 12, 6, 6, "#243840")
+    c.px(x + 2, y + 14, "#5a7a84")
+    c.px(x + 22, y + 14, "#5a7a84")
+    c.r(x + 24, y + 2, 2, 8, "#6a4a32")
+
+def stool(c, x, y):
+    """A two-step stool, tucked against the cabinet. Not a collision."""
+    c.box(x + 3, y, 10, 4, "#6a4a32")
+    c.r(x + 4, y + 1, 8, 1, "#8a6242")
+    c.box(x, y + 6, 16, 4, "#4a3424")
+    c.r(x + 1, y + 7, 14, 1, "#6a4a32")
+    c.r(x + 1, y + 4, 2, 8, "#3a2818")
+    c.r(x + 13, y + 4, 2, 8, "#3a2818")
 
 def board():
     c = C(96, 48)
     c.box(0, 0, 96, 48, "#2a221b")
     c.r(2, 2, 92, 4, "#3d5c66")
     c.r(3, 3, 90, 1, "#5a7a84")
-    letter_a(c, 8, 12, "#e8c450")
-    for row, y in enumerate((12, 22, 32)):
-        for i in range(10):
+    # No painted A. The live plate above the board is the status. These are only the lamps.
+    for row, yy in enumerate((12, 22, 32)):
+        for i in range(16):
             on = (i + row) % 3 != 0
-            c.r(36 + i * 5, y, 4, 4, "#8cb094" if on else "#3d5c44")
-            c.r(36 + i * 5, y, 4, 1, "#dcc8aa" if on else "#2a221b")
+            c.r(6 + i * 5, yy, 4, 4, "#8cb094" if on else "#3d5c44")
+            c.r(6 + i * 5, yy, 4, 1, "#dcc8aa" if on else "#2a221b")
     c.r(4, 42, 88, 3, "#3a2818")
     return c
 
@@ -313,33 +349,37 @@ def punch(im, x, y, w, h):
                 p[xx, yy] = (r, g, b, 0)
 
 def lamps():
-    """Flat elliptical steps, the café's lamp map, not hard rectangles.
+    """Flat steps, like the café lamp map. A stronger step replaces a weaker one. No blended falloff.
 
-    Cores sit on the ceiling lamps and the standing lamp's shade. Floor pools stay soft.
-    Board A's lamps and the paper-log sign are punched out so the screen blend does not wash them.
+    Floor pools stay at 22 and 40 so a walker is not blown out. Board A's lamps, the 14-B plate,
+    the paper sign and the hall glass are punched out.
     """
     L = C(RW, RH)
-    for cx in (17, 259, 327):
-        for rr, a in ((1.0, 22), (0.62, 40), (0.3, 78)):
-            L.ellipse(cx, 12, round(16 * rr), round(7 * rr), "#ffdc98", a)
-        L.ellipse(cx, 11, 5, 2, "#fff4c8", 110)
-    # Standing lamp: a small core on the shade, a soft pool on the floor in front of it.
-    L.ellipse(296, 64, 7, 4, "#ffe8b0", 55)
-    L.ellipse(296, 64, 3, 2, "#fff4c8", 100)
-    for rr, a in ((1.0, 16), (0.62, 28), (0.34, 40)):
-        L.ellipse(300, 124, round(22 * rr), round(8 * rr), "#ffd088", a)
-    # Light the board casts on the floor in front of it. Not on the indicator lamps.
-    for rr, a in ((1.0, 14), (0.66, 26), (0.36, 38)):
-        L.ellipse(112, 158, round(34 * rr), round(10 * rr), "#ffd088", a)
-    # Walkers stand on the floor. Cap the pool so a body is not blown out.
+    for cx in (17, 47, 311):
+        for rr, a in ((1.0, 22), (0.68, 40), (0.38, 64), (0.16, 86)):
+            L.ellipse_top(cx, 14, max(2, round(22 * rr)), max(2, round(10 * rr)), "#ffdc98", a)
+        L.ellipse_top(cx, 12, 4, 2, "#fff4c8", 110)
+    # Standing lamp: a hard core on the shade, two floor steps in front of it.
+    L.ellipse_top(296, 58, 11, 5, "#ffe8b0", 40)
+    L.ellipse_top(296, 58, 6, 3, "#fff4c8", 86)
+    L.ellipse_top(296, 58, 3, 2, "#fff4c8", 110)
+    L.ellipse_top(300, 124, 26, 10, "#ffd088", 22)
+    L.ellipse_top(300, 124, 14, 5, "#ffd088", 40)
+    # The board's pool on the floor in front of it. Not on the indicator lamps.
+    L.ellipse_top(112, 162, 38, 12, "#ffd088", 22)
+    L.ellipse_top(112, 162, 20, 6, "#ffd088", 40)
     p = L.p
     for y in range(66, RH):
         for x in range(RW):
             r, g, b, a = p[x, y]
             if a > 40:
                 p[x, y] = (r, g, b, 40)
-    punch(L.im, 64, 80, 96, 48)     # Board A, including its lamps
-    punch(L.im, 126, 24, 100, 40)   # the paper-log sign
+    punch(L.im, 64, 46, 88, 82)          # 14-B plate and Board A
+    sx, sy, sw, sh = SIGN
+    punch(L.im, sx, sy, sw, sh)
+    wx, wy, ww, wh = WINDOW
+    punch(L.im, wx, wy, ww, wh)
+    punch(L.im, 64, 6, 40, 22)           # the plant mimic, left of the window
     return L.im
 
 def window_mask():
@@ -399,19 +439,31 @@ def build():
     for s in placed:
         atlas.alpha_composite(s["im"].im, (s["sx"], s["sy"]))
     px = atlas.load()
+    bad = 0
     for yy in range(atlas.height):
         for xx in range(atlas.width):
             r, g, b, a = px[xx, yy]
-            px[xx, yy] = (r, g, b, 255 if a >= 128 else 0)
+            na = 255 if a >= 128 else 0
+            if a not in (0, 255):
+                bad += 1
+            px[xx, yy] = (r, g, b, na)
     atlas.save(f"{OUT}/candy.png")
-    lamps().save(f"{OUT}/candy-lamps.png")
+    lamp_im = lamps()
+    lamp_im.save(f"{OUT}/candy-lamps.png")
     window_mask().save(f"{OUT}/candy-window.png")
     shade_map().save(f"{OUT}/candy-shade.png")
     meta = [{k: v for k, v in s.items() if k != "im"} for s in placed]
     with open(f"{OUT}/candy.json", "w") as fh:
         json.dump(meta, fh, indent=1)
         fh.write("\n")
-    print("atlas", atlas.size, "stamps", len(meta))
+    alphas = {}
+    lp = lamp_im.load()
+    for yy in range(lamp_im.height):
+        for xx in range(lamp_im.width):
+            a = lp[xx, yy][3]
+            alphas[a] = alphas.get(a, 0) + 1
+    print("atlas", atlas.size, "stamps", len(meta), "partial", bad)
+    print("lamp alphas", dict(sorted(alphas.items())))
     return meta
 
 if __name__ == "__main__":
