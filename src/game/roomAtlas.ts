@@ -66,7 +66,8 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "chair", x: 98, y: 163, foot: 192, sx: 418, sy: 84, sw: 29, sh: 30 },
     { kind: "lamp", x: 132, y: 156, foot: 192, sx: 418, sy: 114, sw: 25, sh: 37 },
   ] },
-  breakroom: { src: "/art/rooms/breakroom/atlas.png", stamps: [
+  // Painted by tools/roomkit/breakroom_candy.py (candy.json), not pack_atlas.py.
+  breakroom: { src: "/art/rooms/breakroom/candy.png?v=candy1", stamps: [
     { kind: "kettle", x: 96, y: 87, foot: 128, sx: 288, sy: 0, sw: 50, sh: 43 },
     { kind: "couch", x: 158, y: 128, foot: 160, sx: 288, sy: 43, sw: 36, sh: 34 },
     { kind: "vending", x: 48, y: 128, foot: 160, sx: 288, sy: 77, sw: 34, sh: 34 },

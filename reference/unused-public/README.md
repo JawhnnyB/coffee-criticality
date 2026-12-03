@@ -301,6 +301,17 @@ Older interface art: the `builder_*` thumbnails, the eight `card_*` and two `lot
 
 </details>
 
+### `public/art/rooms/breakroom/`: The break room's old atlas (1)
+
+`atlas.png` and `atlas.json`: the break room now draws from `candy.png` (`tools/roomkit/breakroom_candy.py`), 2 December 2026. `shell.png` and the stamp sheets stay in `public/`, because `roomArt.ts` still names them.
+
+<details><summary>Files</summary>
+
+- `atlas.png`
+- `atlas.json`
+
+</details>
+
 ### `public/art/ui/`: The old menu (1)
 
 `menu.png`: the menu draws `menu-scene.png`, `menu-parts.png` and `menu-chips.png`.

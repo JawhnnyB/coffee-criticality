@@ -59,6 +59,14 @@ export const ROOM_LIGHT: Record<string, RoomLight> = {
     glass: { x: 56, y: 12, w: 68, h: 18 },
     inside: [],
   },
+  // The north glass is the lake, same as engineering.
+  breakroom: {
+    shade: "/art/rooms/breakroom/candy-shade.png?v=candy1",
+    lamps: "/art/rooms/breakroom/candy-lamps.png?v=candy1",
+    window: "/art/rooms/breakroom/candy-window.png?v=candy1",
+    glass: { x: 100, y: 12, w: 60, h: 16 },
+    inside: [],
+  },
   // No window to the sky. glass is empty so the hall view dims with the room. The window mask is blank.
   control: {
     shade: "/art/rooms/control/candy-shade.png?v=candy3",
