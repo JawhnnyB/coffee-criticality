@@ -51,6 +51,14 @@ export const ROOM_LIGHT: Record<string, RoomLight> = {
     glass: { x: 0, y: 0, w: 0, h: 0 },
     inside: [],
   },
+  // The north glass is the lake. The mask is the outdoors light, not a second picture.
+  engineering: {
+    shade: "/art/rooms/engineering/candy-shade.png?v=candy1",
+    lamps: "/art/rooms/engineering/candy-lamps.png?v=candy1",
+    window: "/art/rooms/engineering/candy-window.png?v=candy1",
+    glass: { x: 56, y: 12, w: 68, h: 18 },
+    inside: [],
+  },
   // No window to the sky. glass is empty so the hall view dims with the room. The window mask is blank.
   control: {
     shade: "/art/rooms/control/candy-shade.png?v=candy3",
