@@ -34,7 +34,8 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "cab_floor", x: 333, y: 144, foot: 192, sx: 460, sy: 51, sw: 38, sh: 51 },
     { kind: "chair", x: 162, y: 211, foot: 240, sx: 460, sy: 102, sw: 29, sh: 30 },
   ] },
-  corridor: { src: "/art/rooms/corridor/atlas.png", stamps: [
+  // Painted by tools/roomkit/corridor_candy.py (candy.json), not pack_atlas.py.
+  corridor: { src: "/art/rooms/corridor/candy.png?v=candy1", stamps: [
     { kind: "poster", x: 66, y: 18, foot: 48, sx: 384, sy: 0, sw: 28, sh: 28 },
     { kind: "poster", x: 290, y: 18, foot: 48, sx: 384, sy: 28, sw: 28, sh: 28 },
     { kind: "lamp", x: 68, y: 124, foot: 160, sx: 384, sy: 56, sw: 25, sh: 37 },

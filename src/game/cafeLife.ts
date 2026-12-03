@@ -43,6 +43,14 @@ export const ROOM_LIGHT: Record<string, RoomLight> = {
       return catRects(CAT_AT.x, CAT_AT.y);
     },
   },
+  // No window to the sky. The north glass looks into control, so the mask stays empty.
+  corridor: {
+    shade: "/art/rooms/corridor/candy-shade.png?v=candy1",
+    lamps: "/art/rooms/corridor/candy-lamps.png?v=candy1",
+    window: "/art/rooms/corridor/candy-window.png?v=candy1",
+    glass: { x: 0, y: 0, w: 0, h: 0 },
+    inside: [],
+  },
   // No window to the sky. glass is empty so the hall view dims with the room. The window mask is blank.
   control: {
     shade: "/art/rooms/control/candy-shade.png?v=candy3",
