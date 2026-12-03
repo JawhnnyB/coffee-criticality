@@ -43,7 +43,7 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "plant", x: 31, y: 182, foot: 224, sx: 384, sy: 179, sw: 34, sh: 44 },
   ] },
   // Painted by tools/roomkit/control_candy.py (candy.json), not pack_atlas.py.
-  control: { src: "/art/rooms/control/candy.png?v=candy1", stamps: [
+  control: { src: "/art/rooms/control/candy.png?v=candy2", stamps: [
     { kind: "prints", x: 16, y: 16, foot: 48, sx: 352, sy: 0, sw: 32, sh: 32 },
     { kind: "lamp", x: 284, y: 44, foot: 80, sx: 352, sy: 32, sw: 25, sh: 37 },
     { kind: "board", x: 64, y: 80, foot: 128, sx: 352, sy: 69, sw: 96, sh: 48 },

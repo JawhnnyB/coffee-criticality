@@ -203,7 +203,7 @@ export function drawWorld(
       const board = room.props.find((p) => p.kind === "board");
       drawBoardA(g, board?.rect ?? { x: 64, y: 16, w: 80, h: 32 }, s.day, dayMark(s), now);
       drawables.push({
-        y: 180,
+        y: 65,
         draw: () => drawPaperLog(g, s.day, dayMark(s)),
       });
     }
@@ -574,18 +574,19 @@ function drawBoardA(
 
 function drawPaperLog(ctx: CanvasRenderingContext2D, day: number, mark: ResidueHow) {
   const face = boardFace(day, mark);
-  // On the shift-log interact (t(11, 8) in content.ts), clear of the chair, so the prompt sits on the sheet.
-  const x = 160;
-  const y = 134;
+  // Hung on the wall under the hall window. The rect ends at y=64, above the walk line,
+  // so the player can stand at the log and cannot put their feet on the words.
+  const x = 126;
+  const y = 24;
   const w = 100;
-  const h = 46;
+  const h = 40;
   ctx.fillStyle = face.leaf ? PAL.leaf : PAL.gold;
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = PAL.cream;
   ctx.fillRect(x + 3, y + 3, w - 6, h - 6);
-  pixText(ctx, "PAPER LOG", x + w / 2, y + 6, PAL.ink, w - 8);
-  pixText(ctx, face.paperMid, x + w / 2, y + 18, PAL.ink, w - 8);
-  pixText(ctx, face.paperFoot, x + w / 2, y + 30, face.leaf ? PAL.leaf : "#8a3a32", w - 8);
+  pixText(ctx, "PAPER LOG", x + w / 2, y + 4, PAL.ink, w - 8);
+  pixText(ctx, face.paperMid, x + w / 2, y + 15, PAL.ink, w - 8);
+  pixText(ctx, face.paperFoot, x + w / 2, y + 26, face.leaf ? PAL.leaf : "#8a3a32", w - 8);
 }
 
 export function roomName(id: RoomId) {
