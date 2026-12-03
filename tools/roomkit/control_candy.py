@@ -29,7 +29,7 @@ FLOOR, FLOOR_D = "#e6d0aa", "#d4b88e"
 SKIRT = "#8a5a38"
 
 # The code-drawn paper sign (src/game/render.ts drawPaperLog). Punched out of the lamp map.
-SIGN = (186, 2, 94, 32)
+SIGN = (186, 2, 94, 36)
 # Hall window, including its sill. Beside the sign, not under it.
 WINDOW = (108, 2, 68, 28)
 

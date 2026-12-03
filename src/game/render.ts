@@ -574,19 +574,20 @@ function drawBoardA(
 
 function drawPaperLog(ctx: CanvasRenderingContext2D, day: number, mark: ResidueHow) {
   const face = boardFace(day, mark);
-  // On the wall, to the right of the hall window. Ends at y=34, above the walk line,
-  // so a player standing under it cannot put their feet on the words.
+  // Hung on the wall, to the right of the hall window. The three lines sit two pixels
+  // under the gold frame so the letters clear it, and the box is tall enough that the
+  // last line clears the bottom frame too. The rect ends above the walk line.
   const x = 186;
   const y = 2;
   const w = 94;
-  const h = 32;
+  const h = 36;
   ctx.fillStyle = face.leaf ? PAL.leaf : PAL.gold;
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = PAL.cream;
   ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
-  pixText(ctx, "PAPER LOG", x + w / 2, y + 1, PAL.ink, w - 6);
-  pixText(ctx, face.paperMid, x + w / 2, y + 11, PAL.ink, w - 6);
-  pixText(ctx, face.paperFoot, x + w / 2, y + 21, face.leaf ? PAL.leaf : "#8a3a32", w - 6);
+  pixText(ctx, "PAPER LOG", x + w / 2, y + 3, PAL.ink, w - 6);
+  pixText(ctx, face.paperMid, x + w / 2, y + 13, PAL.ink, w - 6);
+  pixText(ctx, face.paperFoot, x + w / 2, y + 23, face.leaf ? PAL.leaf : "#8a3a32", w - 6);
 }
 
 export function roomName(id: RoomId) {
