@@ -240,9 +240,42 @@ def desk():
     c.r(54, 4, 4, 3, "#6a4a32")
     c.box(2, 18, 62, 10, "#6a4a32")
     c.r(4, 20, 58, 3, "#c8a878")
+    # Two rolled drawings on the top. Inside the desk's stand-off, not out on the floor.
+    c.box(10, 21, 16, 5, "#f3e6d0")
+    c.r(10, 21, 3, 5, "#6a4a32")
+    c.r(23, 21, 3, 5, "#8a6242")
+    c.r(14, 23, 8, 1, "#c8a878")
+    c.box(28, 22, 12, 4, "#dcc8aa")
+    c.r(28, 22, 3, 4, "#6a4a32")
+    c.r(37, 22, 3, 4, "#8a6242")
+    # Drafting lamp: shade over the front of the top, base on it.
+    c.box(42, 20, 14, 6, "#f3e6d0")
+    c.r(44, 22, 10, 2, "#fff8e4")
+    c.r(48, 26, 2, 6, "#3a2818")
+    c.box(44, 30, 10, 4, "#3d5c66")
     c.r(6, 28, 5, 24, "#3a2818")
     c.r(55, 28, 5, 24, "#3a2818")
     c.r(16, 36, 34, 10, "#4a3424")
+    # Parts bin in the desk's solid, between the legs.
+    c.box(22, 38, 18, 14, "#4a3424")
+    c.r(24, 40, 14, 5, "#2a221b")
+    c.r(26, 41, 3, 3, "#c9a227")
+    c.r(31, 41, 3, 3, "#5a7a84")
+    c.r(26, 46, 10, 3, "#c4783a")
+    # The new objects stay inside the desk solid's stand-off. The old top is unchanged.
+    # Solid is the native 48×24, bottom-centred in t(4, 6, 4, 3): world (72, 120).
+    ox, oy = 64, 92
+    rx, ry, rw, rh = 72, 120, 48, 24
+    for y0, x0, w, h in ((21, 10, 16, 5), (22, 28, 12, 4), (20, 42, 14, 14), (38, 22, 18, 14)):
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                if c.p[x, y][3] == 0:
+                    continue
+                wx, wy = ox + x, oy + y
+                nx = min(max(wx, rx), rx + rw)
+                ny = min(max(wy, ry), ry + rh)
+                if (wx - nx) ** 2 + (wy - ny) ** 2 >= 81:
+                    raise SystemExit(f"desk life outside the hit at {wx},{wy}")
     return c
 
 def bench():

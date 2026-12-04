@@ -84,7 +84,8 @@ G = {
     "I": ["111", "010", "010", "010", "111"], "L": ["100", "100", "100", "100", "111"],
     "O": ["010", "101", "101", "101", "010"], "P": ["110", "101", "110", "100", "100"],
     "R": ["110", "101", "110", "101", "101"], "S": ["011", "100", "010", "001", "110"],
-    "T": ["111", "010", "010", "010", "010"], "Y": ["101", "101", "010", "010", "010"],
+    "T": ["111", "010", "010", "010", "010"], "W": ["101", "101", "101", "111", "101"],
+    "Y": ["101", "101", "010", "010", "010"],
     " ": ["000", "000", "000", "000", "000"],
 }
 
@@ -109,19 +110,77 @@ def shell():
     c.box(228, 2, RW - 228, 5, "#3d5c66")
     c.r(0, 3, 156, 1, "#5a7a84")
     c.r(228, 3, RW - 228, 1, "#5a7a84")
-    # A short run of bulbs, flat colour, not a glow.
-    for x in list(range(12, 148, 18)) + list(range(236, RW - 10, 18)):
-        c.box(x, 8, 8, 6, "#c9a227")
-        c.r(x + 2, 10, 4, 2, "#fff8e4")
+    # A wire of bulbs, broken across the café door. Flat colour, not a glow.
+    def wire(x0, x1):
+        for x in range(x0, x1):
+            c.px(x, 9, "#3a2818")
+    def bulb(x):
+        c.px(x + 3, 10, "#6a4a32")
+        c.box(x, 11, 7, 6, "#c9a227")
+        c.r(x + 2, 13, 3, 2, "#fff8e4")
+    wire(4, 156)
+    wire(228, RW - 4)
+    for x in list(range(10, 146, 18)) + list(range(232, RW - 16, 18)):
+        bulb(x)
     # Café door, the top strip only.
     c.box(160, 0, 64, 16, "#6a4a32")
     c.r(164, 2, 56, 12, "#3a2818")
     c.r(190, 6, 4, 4, "#c9a227")
     text3(c, 172, 5, "CAFE", "#f3e6d0")
+    # Prize case on the left wall. Toys are shapes, not faces. Clear of the door lane.
+    c.box(8, 18, 136, 24, "#6a4a32")
+    c.r(10, 20, 132, 14, "#2a221b")
+    c.r(12, 21, 36, 1, "#f3e6d0")
+    c.r(10, 34, 132, 3, "#8a6242")
+    c.r(18, 26, 2, 8, "#e8c450")
+    c.r(16, 28, 6, 2, "#c9a227")
+    c.r(16, 32, 6, 2, "#e8c450")
+    c.box(28, 27, 7, 7, "#b85c4a")
+    c.r(30, 29, 3, 3, "#f3e6d0")
+    c.r(40, 30, 12, 3, "#5a7a84")
+    c.r(44, 27, 2, 3, "#f3e6d0")
+    c.box(58, 27, 8, 7, "#6b8f71")
+    c.r(58, 30, 8, 1, "#c9a227")
+    c.box(72, 28, 12, 5, "#c4783a")
+    c.r(74, 32, 3, 2, "#2a221b")
+    c.r(80, 32, 3, 2, "#2a221b")
+    c.r(92, 29, 5, 2, "#e8c450")
+    c.r(94, 27, 1, 6, "#e8c450")
+    c.box(104, 26, 6, 8, "#f3e6d0")
+    c.r(106, 28, 2, 3, "#6a4a32")
+    c.box(116, 28, 8, 6, "#8cb094")
+    c.r(118, 30, 4, 2, "#fff8e4")
+    # Posters on the right wall, outside the door lane (the lane ends near x234).
+    c.box(248, 18, 40, 24, "#f3e6d0")
+    c.r(256, 26, 18, 6, "#6a9aaa")
+    c.r(272, 24, 6, 4, "#5a7a84")
+    c.r(252, 27, 5, 4, "#8cb094")
+    c.box(296, 18, 40, 24, "#dcc8aa")
+    c.r(312, 24, 8, 3, "#c9a227")
+    c.r(315, 21, 2, 12, "#c9a227")
+    c.r(306, 28, 20, 2, "#e8c450")
+    c.box(344, 18, 32, 24, "#8a4820")
+    c.r(348, 22, 24, 16, "#f3e6d0")
+    c.r(352, 26, 16, 2, "#c9a227")
+    c.r(352, 30, 12, 2, "#6a4a32")
+    c.r(352, 34, 8, 2, "#b85c4a")
     c.r(0, 44, RW, 2, TRIM)
     c.r(0, 46, RW, 8, WALL_L)
     c.r(0, 54, RW, 12, SKIRT)
     c.r(0, 64, RW, 2, "#6a4a32")
+    # Coin and ticket ledge. On the wall, above the walk line, not in the door lane.
+    c.box(248, 46, 120, 16, "#6a4a32")
+    c.r(250, 48, 116, 3, "#c8a878")
+    c.box(256, 49, 5, 4, "#e8c450")
+    c.box(264, 49, 5, 4, "#c9a227")
+    c.box(272, 49, 5, 4, "#e8c450")
+    c.r(286, 49, 14, 5, "#f3e6d0")
+    c.r(288, 51, 10, 1, "#b85c4a")
+    c.r(304, 49, 14, 5, "#dcc8aa")
+    c.r(306, 51, 10, 1, "#6b8f71")
+    c.box(328, 48, 28, 12, "#3d5c66")
+    c.r(332, 50, 20, 4, "#2a221b")
+    c.r(338, 51, 6, 2, "#c9a227")
     for y in range(66, RH):
         for x in range(RW):
             tile = ((x // 16) + (y // 16)) % 2
@@ -130,10 +189,24 @@ def shell():
         c.r(x, 66, 1, RH - 66, "#6a4a32")
     for y in range(66, RH, 16):
         c.r(0, y, RW, 1, "#6a4a32")
-    # A flat rug under the chair. The chair is not a solid.
-    c.r(150, 200, 52, 28, TRIM_D)
-    c.r(150, 200, 52, 2, "#6a4a32")
-    c.r(150, 226, 52, 2, "#6a4a32")
+    # A rug under the chair. Patterned, and only floor: the chair is not a solid.
+    rx, ry, rw, rh = 146, 200, 80, 42
+    c.r(rx, ry, rw, rh, "#c4783a")
+    c.r(rx, ry, rw, 2, "#3b2318")
+    c.r(rx, ry + rh - 2, rw, 2, "#3b2318")
+    c.r(rx, ry, 2, rh, "#3b2318")
+    c.r(rx + rw - 2, ry, 2, rh, "#3b2318")
+    c.r(rx + 4, ry + 4, rw - 8, 2, "#e8a860")
+    c.r(rx + 4, ry + rh - 6, rw - 8, 2, "#e8a860")
+    c.r(rx + 4, ry + 4, 2, rh - 8, "#e8a860")
+    c.r(rx + rw - 6, ry + 4, 2, rh - 8, "#e8a860")
+    cx, cy = rx + rw // 2, ry + rh // 2
+    for yy in range(ry + 8, ry + rh - 8):
+        for xx in range(rx + 8, rx + rw - 8):
+            if abs(xx - cx) + abs(yy - cy) < 10:
+                c.px(xx, yy, "#8a4820")
+            elif (xx + yy) % 6 == 0:
+                c.px(xx, yy, "#e8c450")
     return c
 
 def cab(word, marquee, ink, draw):
@@ -277,6 +350,29 @@ def check_palette(im, where):
     if bad:
         raise SystemExit(f"{where} off palette {sorted(bad)[:12]}")
 
+def verify_word(im, word, ink, x0, y0, where):
+    """Read the baked letters back off the pixels. A missing glyph is a space, which is a bug."""
+    rgb = hx(ink)
+    rows = ["", "", "", "", ""]
+    for i, ch in enumerate(word):
+        if ch not in G:
+            raise SystemExit(f"{where} missing glyph {ch!r}")
+        g = G[ch]
+        for yy, row in enumerate(g):
+            bits = ""
+            for xx, bit in enumerate(row):
+                px = im.p[x0 + i * 4 + xx, y0 + yy]
+                on = px[3] == 255 and px[:3] == rgb
+                if (bit == "1") != on:
+                    raise SystemExit(
+                        f"{where} {word} letter {ch} at {xx},{yy}: pixel {tuple(px)} wanted {'ink' if bit == '1' else 'empty'}"
+                    )
+                bits += "#" if bit == "1" else "."
+            rows[yy] += bits + " "
+    print(f"MARQUEE {where} {word}")
+    for row in rows:
+        print("   " + row)
+
 def build():
     os.makedirs(OUT, exist_ok=True)
     sh = shell()
@@ -296,8 +392,12 @@ def build():
         ("cab_floor", "BOARD", "#dcc8aa", "#16110d", screen_board, 333, 144, 192),
     ]
     stamps = []
+    verify_word(sh, "CAFE", "#f3e6d0", 172, 5, "door")
     for kind, word, marquee, ink, draw, x, y, foot in cabs:
-        stamps.append((kind, cab(word, marquee, ink, draw), x, y, foot))
+        im = cab(word, marquee, ink, draw)
+        tw = len(word) * 4 - 1
+        verify_word(im, word, ink, 19 - tw // 2, 4, kind)
+        stamps.append((kind, im, x, y, foot))
     stamps.append(("chair", chair(), 162, 211, 240))
     expect = [
         (384, 0, 38, 51), (384, 51, 38, 51), (384, 102, 38, 51), (384, 153, 38, 51), (384, 204, 38, 51),

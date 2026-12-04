@@ -1,9 +1,7 @@
 # Engineering, blind read
 
-Shown `after-1100x720.png` with no caption.
+Shot beside the café at the same scale: both ×4 on the wide window (`compare-cafe-zoom4.png`), both ×2 on the phone (`compare-cafe-390x844.png`). The 1100×720 pair is the same scale too.
 
-It is an office in the same honey as control and the hall. The north wall has a wood window onto a lake: sky, one cloud bar, a green shore, water, and mullions. It is not a face. Beside it, a wood door reads HALL. On the right wall, MAINT. A whiteboard shows a three-step line and DT. Below that, a filing cabinet, a fuel desk with a grid and a mug, a bench with two gauges and a hot line over a cold line, a pin-cell sheet, a chair on a flat rug, a lamp, and a plant. The floor is honey tile.
+The fuel desk still has the sheet, the grid and the mug. On the top, inside the desk's stand-off: two rolled drawings and a drafting lamp. A parts bin sits between the legs, inside the desk solid. Collision was not changed.
 
-The wide frame crops the right-hand door. Walking north entered the corridor. Walking east entered maintenance. Standing at the bench, the chip reads E - ΔT BENCH. At the left desk, E - FUEL DESK. At the sheet, E - PIN CELL.
-
-At 390×844 the same office reads, full height, cropped on the sides. The chair, the lamp, the poster and the whiteboard were already not solids. The rug is only floor.
+The bench, the pin-cell sheet, the chair, the rug, the floor lamp, the plant, the whiteboard, the lake window, and the HALL and MAINT doors are as they were. The doors were not re-walked.

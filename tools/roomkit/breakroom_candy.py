@@ -150,35 +150,101 @@ def shell():
     c.r(2, 84, 12, 56, "#3a2818")
     c.r(5, 92, 6, 10, "#8a6242")
     c.r(6, 110, 4, 4, "#c9a227")
+    # Cork board, left of the window. Notes are scraps, not words. Above the HALL label.
+    c.box(6, 18, 40, 26, "#8a6242")
+    c.r(8, 20, 36, 22, "#c4783a")
+    c.r(10, 22, 10, 8, "#f3e6d0")
+    c.r(12, 24, 6, 1, "#5a7a84")
+    c.r(12, 26, 4, 1, "#5a7a84")
+    c.r(22, 22, 10, 8, "#fff8e4")
+    c.r(24, 24, 6, 1, "#b85c4a")
+    c.r(22, 32, 12, 8, "#dcc8aa")
+    c.r(24, 34, 8, 1, "#6b8f71")
+    c.r(34, 23, 8, 8, "#6b8f71")
+    c.px(14, 22, "#b85c4a")
+    c.px(26, 22, "#c9a227")
+    c.px(27, 32, "#3d5c66")
+    # Fridge against the wall, between the board and the lake. Ends at the walk line.
+    c.box(50, 16, 38, 50, "#dcc8aa")
+    c.r(52, 18, 34, 20, "#f3e6d0")
+    c.r(52, 40, 34, 22, "#c8a878")
+    c.r(80, 26, 2, 6, "#3a2818")
+    c.r(80, 48, 2, 8, "#3a2818")
+    c.r(54, 18, 30, 2, "#fff8e4")
+    c.r(68, 38, 18, 2, "#3b2318")
+    # Clock under the right-hand light, left of the core door's lane.
+    c.box(174, 18, 16, 16, "#f3e6d0")
+    c.r(181, 21, 2, 5, "#3a2818")
+    c.r(181, 25, 5, 2, "#b85c4a")
+    c.px(181, 25, "#c9a227")
+    # Bin in the east margin. That strip is solid, so the bin is not a floor you can stand on.
+    c.box(277, 184, 11, 26, "#3d5c66")
+    c.r(279, 186, 7, 18, "#2a221b")
+    c.r(279, 188, 7, 2, "#5a7a84")
+    c.r(281, 194, 3, 3, "#c4783a")
     return c
 
 def kettle():
-    """A low table, a kettle, two mugs. The hit is smaller than this stamp."""
+    """Kettle, two mugs, and the table they sit on.
+
+    content.ts names t(6, 6, 3, 2). A kettle's native size is 16×16, so the solid is that
+    square, bottom-centred in the tile rect: world (112, 112, 16, 16). This stamp is drawn
+    at (96, 87). Every opaque pixel stays inside the radius-9 stand-off of that solid, so
+    the legs cannot be walked. Collision is unchanged.
+    """
     c = C(50, 43)
-    c.box(18, 2, 16, 12, "#3d5c66")
-    c.r(20, 4, 12, 5, "#5a7a84")
-    c.r(22, 0, 6, 3, "#2a221b")
-    c.r(32, 6, 6, 3, "#c4783a")
-    c.r(14, 7, 5, 2, "#c9a227")
-    c.box(6, 8, 8, 7, "#f3e6d0")
-    c.r(8, 10, 4, 3, "#6a4a32")
-    c.box(38, 8, 8, 7, "#c4783a")
-    c.r(40, 10, 4, 3, "#f3e6d0")
-    c.box(2, 16, 46, 8, "#6a4a32")
-    c.r(4, 18, 42, 3, "#c8a878")
-    c.r(6, 24, 4, 16, "#3a2818")
-    c.r(40, 24, 4, 16, "#3a2818")
+    c.r(18, 26, 3, 14, "#3a2818")
+    c.r(27, 26, 3, 14, "#3a2818")
+    c.box(10, 20, 28, 7, "#6a4a32")
+    c.r(12, 22, 24, 2, "#c8a878")
+    c.box(12, 17, 5, 5, "#f3e6d0")
+    c.r(13, 18, 3, 2, "#6a4a32")
+    c.box(31, 17, 5, 5, "#c4783a")
+    c.r(32, 18, 3, 2, "#f3e6d0")
+    c.box(18, 17, 10, 5, "#3d5c66")
+    c.r(20, 18, 5, 2, "#5a7a84")
+    c.r(21, 17, 3, 1, "#2a221b")
+    c.r(27, 18, 3, 2, "#c4783a")
+    assert_unstodable(c, (96, 87), (112, 112, 16, 16), "kettle")
     return c
 
+def assert_unstodable(c, origin, solid, where):
+    ox, oy = origin
+    rx, ry, rw, rh = solid
+    bad = []
+    for y in range(c.h):
+        for x in range(c.w):
+            if c.p[x, y][3] == 0:
+                continue
+            wx, wy = ox + x, oy + y
+            nx = min(max(wx, rx), rx + rw)
+            ny = min(max(wy, ry), ry + rh)
+            dx, dy = wx - nx, wy - ny
+            if dx * dx + dy * dy >= 81:
+                bad.append((wx, wy))
+    if bad:
+        raise SystemExit(f"{where} paintable outside the hit, first {bad[:8]}")
+
 def couch():
+    """Back, arms, two cushions. The stamp sits inside the couch hit."""
     c = C(36, 34)
-    c.box(0, 6, 8, 18, "#6a4a32")
-    c.box(28, 6, 8, 18, "#6a4a32")
-    c.box(2, 10, 32, 14, "#8a4820")
-    c.r(8, 12, 8, 6, "#dcc8aa")
-    c.r(18, 12, 8, 6, "#e8a860")
-    c.r(4, 24, 4, 8, "#3a2818")
-    c.r(28, 24, 4, 8, "#3a2818")
+    c.box(0, 0, 36, 12, "#6a4a32")
+    c.r(2, 2, 32, 3, "#8a6242")
+    c.r(2, 6, 32, 4, "#4a3424")
+    c.box(0, 10, 8, 16, "#6a4a32")
+    c.box(28, 10, 8, 16, "#6a4a32")
+    c.r(2, 12, 4, 4, "#8a6242")
+    c.r(30, 12, 4, 4, "#8a6242")
+    c.box(6, 12, 24, 14, "#8a4820")
+    c.box(8, 14, 9, 10, "#dcc8aa")
+    c.r(9, 15, 7, 2, "#f3e6d0")
+    c.box(19, 14, 9, 10, "#e8a860")
+    c.r(20, 15, 7, 2, "#f0dcb8")
+    c.r(6, 26, 24, 3, "#4a3424")
+    c.r(8, 28, 4, 5, "#3a2818")
+    c.r(24, 28, 4, 5, "#3a2818")
+    # Native couch is 48×24, bottom-centred in t(10, 8, 2, 2) → world (152, 136, 48, 24).
+    assert_unstodable(c, (158, 128), (152, 136, 48, 24), "couch")
     return c
 
 def vending():

@@ -1,9 +1,9 @@
 # Break room, blind read
 
-Shown `after-1100x720.png` with no caption.
+Shot beside the café at the same scale: both ×4 on the wide window (`compare-cafe-zoom4.png`), both ×2 on the phone (`compare-cafe-390x844.png`). The 1100×720 pair is the same scale too.
 
-It is a small room in the same honey as the hall. The north wall has a wood window onto a lake: sky, one cloud bar, a shore, water, and mullions. It is not a face. To its right, a green door reads CORE. On the left wall, HALL. In the room: a kettle and two mugs on a low table, a copper couch, and a vending machine with no brand. The floor is honey tile.
+The table is no longer wider than the solid. A kettle's native size is 16×16, bottom-centred in `t(6, 6, 3, 2)`, so the solid is world (112, 112, 16, 16). The painter refuses any pixel of that stamp a player could stand on. What is painted is a top, two legs, a kettle and two mugs, all inside that stand-off. Collision was not changed.
 
-Walking west entered the corridor. Walking north entered the reactor hall. Standing at the table, the chip reads E - KETTLE.
+The couch has a back along the far edge, an arm on each side, and two cushions.
 
-At 390×844 the same room reads, full height, cropped on the sides. The kettle's stamp is wider than its hit, which was already true, so the table's edges can be walked. The couch and the machine sit on their old hits.
+On the wall, off the walk: a corkboard and a fridge left of the lake, a clock right of the lake and left of the core door's lane, and a bin in the east margin, which is already solid. The lake is still sky, one cloud bar, a shore, water, and mullions. HALL and CORE are unchanged. The doors were not re-walked.

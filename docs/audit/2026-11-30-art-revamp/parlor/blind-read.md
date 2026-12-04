@@ -1,9 +1,9 @@
 # Mabel's parlor, blind read
 
-Shown `after-1100x720.png` with no caption.
+The marquees were read off the atlas at ×1, one letter at a time. The earlier note that said BOWL reads was wrong. The font had no W, so the marquee was B, O, a blank, and L.
 
-It is a game room in the same honey as the café. Twelve cabinets stand in two rows. Each marquee reads, and each screen is a different picture, none of them a face: CATCH, DELAY, RODS, LOAD, PHYS, PEBBLE on the back row, and FISH, GOLF, BOWL, HORDE, PLOT, BOARD on the front. A wood door at the north reads CAFE. A chair sits on a flat rug in the middle. The floor is honey tile. There is no window.
+W is now `101 / 101 / 101 / 111 / 101`. Read back from `cab_bowl`, the ink is B O W L. The same check passed for CATCH, DELAY, RODS, LOAD, PHYS, PEBBLE, FISH, GOLF, HORDE, PLOT, BOARD, and the door CAFE. A missing or mismatched glyph fails the painter.
 
-Walking north entered the café. Standing at each cabinet, the chip named that cabinet: CATCH.CAB, DELAY.CAB, ROD.BANK, LOAD.CAB, PHYS.CAB, PEBBLE.CAB, FISH.CAB, GOLF.CAB, BOWL.CAB, HORDE.CAB, PLOT.CAB, and MABEL.BOARD. At the chair, the chip reads E - SIT.
+Shot beside the café at the same scale: both ×4 on the wide window (`compare-cafe-zoom4.png`), both ×2 on the phone (`compare-cafe-390x844.png`). On a 1100×720 window the parlor is ×3 and the café is ×4, because the parlor is wider. That pair is saved too, and it is not the same scale.
 
-At 390×844 the same room reads, full height, cropped to the middle, so the cabinets at the ends sit off the frame. The chair was already not a solid. The rug is only floor.
+Honey walls. A wire of bulbs, broken at the café door. A prize case on the left wall. Three posters and a coin-and-ticket ledge on the right wall, outside the door lane. Twelve cabinets. A patterned rug under the chair, not a plain box. No window. The chair is still not a solid. Collision was not changed, and the doors and cabinet kinds were not re-walked.
