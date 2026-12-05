@@ -20,7 +20,7 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "pendant", x: 110, y: 0, foot: 999, sx: 454, sy: 80, sw: 16, sh: 80 },
   ] },
   // Painted by tools/roomkit/parlor_candy.py (candy.json), not pack_atlas.py.
-  parlor: { src: "/art/rooms/parlor/candy.png?v=candy2", stamps: [
+  parlor: { src: "/art/rooms/parlor/candy.png?v=candy3", stamps: [
     { kind: "cab_catch", x: 13, y: 64, foot: 112, sx: 384, sy: 0, sw: 38, sh: 51 },
     { kind: "cab_delay", x: 77, y: 64, foot: 112, sx: 384, sy: 51, sw: 38, sh: 51 },
     { kind: "cab_rods", x: 141, y: 64, foot: 112, sx: 384, sy: 102, sw: 38, sh: 51 },

@@ -10,6 +10,7 @@ No image model. Every pixel is hand-painted.
 """
 import os, json
 from PIL import Image
+from materials import finish_shell, restep_image, shadow_under, allow_set
 
 REPO = os.environ.get("CC_REPO", os.getcwd())
 OUT = os.environ.get("PARLOR_OUT", f"{REPO}/public/art/rooms/parlor")
@@ -207,6 +208,12 @@ def shell():
                 c.px(xx, yy, "#8a4820")
             elif (xx + yy) % 6 == 0:
                 c.px(xx, yy, "#e8c450")
+    # Cloth rug under the chair, Mabel's chalk card, a cork slip, a rose mat.
+    # The prize case, the posters, the ticket ledge and the café door stay.
+    finish_shell(c, (146, 200, 80, 42), (200, 28, 28, 12), (200, 48, 24, 12), (96, 210, 18, 12))
+    for x0 in (13, 77, 141, 205, 269, 333):
+        shadow_under(c, x0 + 2, 113, 34, 4)
+        shadow_under(c, x0 + 2, 193, 34, 4)
     return c
 
 def cab(word, marquee, ink, draw):
@@ -335,6 +342,7 @@ def shade_map():
 
 def check_palette(im, where):
     bad = set()
+    allowed = allow_set()
     px = im.load()
     for y in range(im.height):
         for x in range(im.width):
@@ -345,7 +353,7 @@ def check_palette(im, where):
                 bad.add(f"alpha {a}")
                 continue
             col = f"#{r:02x}{g:02x}{b:02x}"
-            if col not in ALLOW:
+            if col not in allowed:
                 bad.add(col)
     if bad:
         raise SystemExit(f"{where} off palette {sorted(bad)[:12]}")
@@ -397,8 +405,11 @@ def build():
         im = cab(word, marquee, ink, draw)
         tw = len(word) * 4 - 1
         verify_word(im, word, ink, 19 - tw // 2, 4, kind)
+        restep_image(im)
+        verify_word(im, word, ink, 19 - tw // 2, 4, kind + "-ramped")
         stamps.append((kind, im, x, y, foot))
     stamps.append(("chair", chair(), 162, 211, 240))
+    restep_image(stamps[-1][1])
     expect = [
         (384, 0, 38, 51), (384, 51, 38, 51), (384, 102, 38, 51), (384, 153, 38, 51), (384, 204, 38, 51),
         (422, 0, 38, 51), (422, 51, 38, 51), (422, 102, 38, 51), (422, 153, 38, 51), (422, 204, 38, 51),

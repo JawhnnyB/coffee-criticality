@@ -59,6 +59,24 @@ export function drawBreakLife(g: Pen, t: number, still: boolean) {
     px(g, 108 + (i % 2) * 2, 84 - rise, "#f3e6d0", 2, 2);
   }
 }
+const PARLOR_CABS: Array<[number, number]> = [
+  [13, 64], [77, 64], [141, 64], [205, 64], [269, 64], [333, 64],
+  [13, 144], [77, 144], [141, 144], [205, 144], [269, 144], [333, 144],
+];
+
+/** Attract mode: each screen cycles, and they don't all show the same frame. */
+export function drawParlorLife(g: Pen, t: number, still: boolean, row: "top" | "bottom") {
+  const phase = still ? 0 : Math.floor(t * 2);
+  const y0 = row === "top" ? 64 : 144;
+  PARLOR_CABS.forEach(([x, y], i) => {
+    if (y !== y0) return;
+    const on = (phase + i) % 3;
+    px(g, x + 8, y + 16, on === 0 ? "#c9a227" : on === 1 ? "#8cb094" : "#f3e6d0", 10, 8);
+    px(g, x + 20, y + 18, on === 2 ? "#b85c4a" : "#2a221b", 8, 6);
+  });
+}
+
+/** The bench monitor scrolls. */
 export function drawEngineeringLife(g: Pen, t: number, still: boolean) {
   const shift = still ? 2 : Math.floor(t * 6) % 8;
   px(g, 201, 99, "#243840", 10, 10);
