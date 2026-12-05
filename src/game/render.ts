@@ -5,6 +5,7 @@ import { LOOKS, PAL, drawChibi, drawEmote, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
 import { A6_ROOMS } from "./roomArt";
 import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
+import { drawControlLife } from "./roomLife";
 import { daylightAt, skyMinutes, skyOverridden } from "./daylight";
 import { prefersReducedMotion } from "./reducedMotion";
 import { ROOM_ATLAS, type AtlasStamp } from "./roomAtlas";
@@ -206,6 +207,7 @@ export function drawWorld(
         y: 65,
         draw: () => drawPaperLog(g, s.day, dayMark(s)),
       });
+      drawables.push({ y: 129, draw: () => drawControlLife(g, now, prefersReducedMotion()) });
     }
   }
 

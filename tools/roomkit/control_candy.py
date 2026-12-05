@@ -14,8 +14,10 @@ person, so it was not shipped. Every pixel here is hand-painted.
 
     python3 tools/roomkit/control_candy.py
 """
-import os, json
+import os, json, sys
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from materials import finish_shell, restep_image, paint_ramp, shadow_under
 
 REPO = os.environ.get("CC_REPO", os.getcwd())
 OUT = os.environ.get("CONTROL_OUT", f"{REPO}/public/art/rooms/control")
@@ -166,6 +168,13 @@ def shell():
     c.r(338, 100, 12, 56, "#243840")
     c.r(338, 124, 12, 3, "#c9a227")
     text3(c, 304, 34, "CORE", "#f3e6d0")
+    # Holt's room: a cloth rug, a chalk card, a cork slip, a rose mat.
+    # The clipboard itself is on the console stamp.
+    finish_shell(c, (78, 168, 64, 34), (8, 28, 28, 14), (48, 26, 32, 16), (230, 208, 24, 16))
+    shadow_under(c, 70, 126, 84, 5)
+    shadow_under(c, 224, 128, 48, 5)
+    shadow_under(c, 288, 192, 34, 4)
+    shadow_under(c, 98, 174, 28, 4)
     return c
 
 def binders(c):
@@ -426,6 +435,11 @@ def build():
     x, y, colw = RW, 0, 0
     placed = []
     for kind, im, sx, sy, foot in stamps:
+        restep_image(im)
+        if kind == "console":
+            # Holt's clipboard, on the desk, readable as a pale slip. Not a lettered word.
+            paint_ramp(im, 4, 34, 22, 12, "paper")
+            paint_ramp(im, 7, 37, 8, 6, "chalk")
         w, h = im.w, im.h
         if y + h > RH:
             x += colw
