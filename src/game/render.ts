@@ -207,7 +207,10 @@ export function drawWorld(
         y: 65,
         draw: () => drawPaperLog(g, s.day, dayMark(s)),
       });
-      drawables.push({ y: 129, draw: () => drawControlLife(g, now, prefersReducedMotion()) });
+      drawables.push({
+        y: 129,
+        draw: () => drawControlLife(g, now, prefersReducedMotion(), !boardFace(s.day, dayMark(s)).leaf),
+      });
     }
     if (s.room === "corridor") {
       drawables.push({ y: 50, draw: () => drawCorridorLife(g, now, skyMinutes(s.minutes), prefersReducedMotion()) });

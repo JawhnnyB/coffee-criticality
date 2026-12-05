@@ -10,7 +10,6 @@ No image model. Every pixel is hand-painted.
 """
 import os, json
 from PIL import Image
-from materials import finish_shell, restep_image, shadow_under, allow_set
 
 REPO = os.environ.get("CC_REPO", os.getcwd())
 OUT = os.environ.get("PARLOR_OUT", f"{REPO}/public/art/rooms/parlor")
@@ -29,6 +28,7 @@ ALLOW = {
     "#6b8f71", "#8cb094", "#3d5c44", "#16110d", "#3d5c66", "#5a7a84", "#243840",
     "#c9a227", "#e8c450", "#6a4a32", "#4a3424", "#3a2818", "#8a6242", "#b85c4a",
     "#6a9aaa", "#2a221b",
+    "#4a3844", "#3a2c36", "#2e2430", "#6a4558",
 }
 
 def hx(s):
@@ -101,12 +101,9 @@ def text3(c, x, y, txt, col):
 
 def shell():
     c = C(RW, RH)
-    for y in range(0, 46):
-        for x in range(RW):
-            stile = (x % 26) < 2
-            band = (y // 8) % 2
-            c.px(x, y, WALL_D if stile else WALL_L if band else WALL)
-    c.r(0, 0, RW, 2, "#6a4a32")
+    # One dark wall. The floor is carpet.
+    c.r(0, 0, RW, 46, "#4a3844")
+    c.r(0, 0, RW, 2, "#3a2c36")
     c.box(0, 2, 156, 5, "#3d5c66")
     c.box(228, 2, RW - 228, 5, "#3d5c66")
     c.r(0, 3, 156, 1, "#5a7a84")
@@ -165,10 +162,8 @@ def shell():
     c.r(352, 26, 16, 2, "#c9a227")
     c.r(352, 30, 12, 2, "#6a4a32")
     c.r(352, 34, 8, 2, "#b85c4a")
-    c.r(0, 44, RW, 2, TRIM)
-    c.r(0, 46, RW, 8, WALL_L)
-    c.r(0, 54, RW, 12, SKIRT)
-    c.r(0, 64, RW, 2, "#6a4a32")
+    c.r(0, 44, RW, 22, "#4a3844")
+    c.r(0, 62, RW, 4, "#3a2c36")
     # Coin and ticket ledge. On the wall, above the walk line, not in the door lane.
     c.box(248, 46, 120, 16, "#6a4a32")
     c.r(250, 48, 116, 3, "#c8a878")
@@ -182,38 +177,17 @@ def shell():
     c.box(328, 48, 28, 12, "#3d5c66")
     c.r(332, 50, 20, 4, "#2a221b")
     c.r(338, 51, 6, 2, "#c9a227")
+    # Dark carpet. A small plus on a wide repeat, not a grain and not a rug patch.
     for y in range(66, RH):
         for x in range(RW):
-            tile = ((x // 16) + (y // 16)) % 2
-            c.px(x, y, FLOOR if tile else FLOOR_D)
-    for x in range(0, RW, 16):
-        c.r(x, 66, 1, RH - 66, "#6a4a32")
-    for y in range(66, RH, 16):
-        c.r(0, y, RW, 1, "#6a4a32")
-    # A rug under the chair. Patterned, and only floor: the chair is not a solid.
-    rx, ry, rw, rh = 146, 200, 80, 42
-    c.r(rx, ry, rw, rh, "#c4783a")
-    c.r(rx, ry, rw, 2, "#3b2318")
-    c.r(rx, ry + rh - 2, rw, 2, "#3b2318")
-    c.r(rx, ry, 2, rh, "#3b2318")
-    c.r(rx + rw - 2, ry, 2, rh, "#3b2318")
-    c.r(rx + 4, ry + 4, rw - 8, 2, "#e8a860")
-    c.r(rx + 4, ry + rh - 6, rw - 8, 2, "#e8a860")
-    c.r(rx + 4, ry + 4, 2, rh - 8, "#e8a860")
-    c.r(rx + rw - 6, ry + 4, 2, rh - 8, "#e8a860")
-    cx, cy = rx + rw // 2, ry + rh // 2
-    for yy in range(ry + 8, ry + rh - 8):
-        for xx in range(rx + 8, rx + rw - 8):
-            if abs(xx - cx) + abs(yy - cy) < 10:
-                c.px(xx, yy, "#8a4820")
-            elif (xx + yy) % 6 == 0:
-                c.px(xx, yy, "#e8c450")
-    # Cloth rug under the chair, Mabel's chalk card, a cork slip, a rose mat.
-    # The prize case, the posters, the ticket ledge and the café door stay.
-    finish_shell(c, (146, 200, 80, 42), (200, 28, 28, 12), (200, 48, 24, 12), (96, 210, 18, 12))
-    for x0 in (13, 77, 141, 205, 269, 333):
-        shadow_under(c, x0 + 2, 113, 34, 4)
-        shadow_under(c, x0 + 2, 193, 34, 4)
+            c.px(x, y, "#2e2430")
+    for y in range(78, RH - 4, 24):
+        for x in range(12, RW - 4, 24):
+            c.px(x, y, "#6a4558")
+            c.px(x - 1, y, "#6a4558")
+            c.px(x + 1, y, "#6a4558")
+            c.px(x, y - 1, "#6a4558")
+            c.px(x, y + 1, "#6a4558")
     return c
 
 def cab(word, marquee, ink, draw):
@@ -342,7 +316,7 @@ def shade_map():
 
 def check_palette(im, where):
     bad = set()
-    allowed = allow_set()
+    allowed = ALLOW
     px = im.load()
     for y in range(im.height):
         for x in range(im.width):
@@ -405,11 +379,8 @@ def build():
         im = cab(word, marquee, ink, draw)
         tw = len(word) * 4 - 1
         verify_word(im, word, ink, 19 - tw // 2, 4, kind)
-        restep_image(im)
-        verify_word(im, word, ink, 19 - tw // 2, 4, kind + "-ramped")
         stamps.append((kind, im, x, y, foot))
     stamps.append(("chair", chair(), 162, 211, 240))
-    restep_image(stamps[-1][1])
     expect = [
         (384, 0, 38, 51), (384, 51, 38, 51), (384, 102, 38, 51), (384, 153, 38, 51), (384, 204, 38, 51),
         (422, 0, 38, 51), (422, 51, 38, 51), (422, 102, 38, 51), (422, 153, 38, 51), (422, 204, 38, 51),

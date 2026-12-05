@@ -15,7 +15,6 @@ No image model. Every pixel is hand-painted.
 """
 import os, json
 from PIL import Image
-from materials import finish_shell, restep_image, shadow_under, paint_ramp
 
 REPO = os.environ.get("CC_REPO", os.getcwd())
 OUT = os.environ.get("CORRIDOR_OUT", f"{REPO}/public/art/rooms/corridor")
@@ -96,12 +95,10 @@ def text3(c, x, y, txt, col):
 
 def shell():
     c = C(RW, RH)
-    for y in range(0, 46):
-        for x in range(RW):
-            stile = (x % 26) < 2
-            band = (y // 8) % 2
-            c.px(x, y, WALL_D if stile else WALL_L if band else WALL)
-    c.r(0, 0, RW, 2, "#6a4a32")
+    # One plaster wall. The runner is drawn in code, on top of the linoleum.
+    c.r(0, 0, RW, 66, "#ddd4c6")
+    c.r(0, 0, RW, 2, "#b7aea0")
+    c.r(0, 62, RW, 4, "#b7aea0")
     # Cable tray under the ceiling, broken where the control door is.
     c.box(0, 2, 150, 5, "#3d5c66")
     c.box(234, 2, RW - 234, 5, "#3d5c66")
@@ -122,31 +119,20 @@ def shell():
     c.r(38, 30, 6, 4, "#f3e6d0")
     c.r(39, 24, 4, 4, "#3d5c66")
     c.r(40, 22, 2, 3, "#5a7a84")
-    c.r(0, 44, RW, 2, TRIM)
-    c.r(0, 46, RW, 8, WALL_L)
-    c.r(0, 54, RW, 12, SKIRT)
-    c.r(0, 64, RW, 2, "#6a4a32")
+    c.r(0, 44, RW, 22, "#ddd4c6")
+    c.r(0, 62, RW, 4, "#b7aea0")
     # A hall plan on the wall under the right poster, where Look is answered.
     hall_plan(c, 292, 48)
+    # Linoleum. One colour, and a few scuffs. Not a tile grid.
     for y in range(66, RH):
         for x in range(RW):
-            tile = ((x // 16) + (y // 16)) % 2
-            c.px(x, y, FLOOR if tile else FLOOR_D)
-    for x in range(0, RW, 16):
-        c.r(x, 66, 1, RH - 66, "#6a4a32")
-    for y in range(66, RH, 16):
-        c.r(0, y, RW, 1, "#6a4a32")
+            c.px(x, y, "#b7c0b4")
+    for x, y, w in ((72, 118, 12), (210, 176, 9), (300, 148, 7), (140, 210, 8)):
+        c.r(x, y, w, 1, "#7e8a80")
+    c.r(250, 130, 1, 6, "#8a968c")
     west_door(c)
     east_door(c)
     south_door(c)
-    # Cloth runner, a chalk card, cork, a rose mat. Doors, the control glass and the hall plan stay.
-    finish_shell(c, (180, 150, 56, 30), (78, 28, 26, 14), (248, 46, 28, 14), (250, 200, 22, 14))
-    # A lake postcard on the wainscot, under the CTRL plate and left of the glass.
-    paint_ramp(c, 130, 48, 22, 12, "lake")
-    shadow_under(c, 70, 158, 20, 4)
-    shadow_under(c, 290, 176, 30, 4)
-    shadow_under(c, 34, 222, 26, 4)
-    shadow_under(c, 100, 206, 42, 4)
     return c
 
 def north_door(c):
@@ -356,7 +342,6 @@ def build():
     x, y, colw = RW, 0, 0
     placed = []
     for i, (kind, im, sx, sy, foot) in enumerate(stamps):
-        restep_image(im)
         w, h = im.w, im.h
         if y + h > RH:
             x += colw

@@ -14,10 +14,8 @@ person, so it was not shipped. Every pixel here is hand-painted.
 
     python3 tools/roomkit/control_candy.py
 """
-import os, json, sys
+import os, json
 from PIL import Image
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from materials import finish_shell, restep_image, paint_ramp, shadow_under
 
 REPO = os.environ.get("CC_REPO", os.getcwd())
 OUT = os.environ.get("CONTROL_OUT", f"{REPO}/public/art/rooms/control")
@@ -108,13 +106,10 @@ def text3(c, x, y, txt, col):
 
 def shell():
     c = C(RW, RH)
-    # Wall, down to the walk line. Honey boards, a stile every panel, like the café wainscot.
-    for y in range(0, 46):
-        for x in range(RW):
-            stile = (x % 26) < 2
-            band = (y // 8) % 2
-            c.px(x, y, WALL_D if stile else WALL_L if band else WALL)
-    c.r(0, 0, RW, 2, "#6a4a32")
+    # One grey-blue wall. No plank grain.
+    c.r(0, 0, RW, 66, "#6e8494")
+    c.r(0, 0, RW, 2, "#546878")
+    c.r(0, 62, RW, 4, "#546878")
     # Cable tray under the ceiling. Drops stay on the wall, clear of the window and the sign.
     c.box(0, 2, RW, 5, "#3d5c66")
     c.r(0, 3, RW, 1, "#5a7a84")
@@ -131,22 +126,23 @@ def shell():
         c.r(x0 + 9, 16, 4, 3, "#6a4a32")
     # Hall window, left of the paper sign. The sign is drawn in code and must not cover this glass.
     hall_window(c)
-    # Rail and skirting. The blocked strip (y < 66) stays wall, not floor.
-    c.r(0, 44, RW, 2, TRIM)
-    c.r(0, 46, RW, 8, WALL_L)
-    c.r(0, 54, RW, 12, SKIRT)
-    c.r(0, 64, RW, 2, "#6a4a32")
+    # Rail is the same paint, one step darker. Not a wood skirt.
+    c.r(0, 44, RW, 22, "#6e8494")
+    c.r(0, 62, RW, 4, "#546878")
     # Binders after the skirting, so the skirt does not erase them. Right of the 14-B plate.
     binders(c)
-    # Stone floor, lifted. Two honey tiles and a wood grout, not a black grid.
+    # Grey-blue vinyl. A raised seam every two tiles (32px). No grain.
     for y in range(66, RH):
         for x in range(RW):
-            tile = ((x // 16) + (y // 16)) % 2
-            c.px(x, y, FLOOR if tile else FLOOR_D)
-    for x in range(0, RW, 16):
-        c.r(x, 66, 1, RH - 66, "#6a4a32")
-    for y in range(66, RH, 16):
-        c.r(0, y, RW, 1, "#6a4a32")
+            c.px(x, y, "#8e9eaa")
+    for x in range(0, RW, 32):
+        c.r(x, 66, 1, RH - 66, "#5c7080")
+        if x + 1 < RW:
+            c.r(x + 1, 66, 1, RH - 66, "#d5e0e6")
+    for y in range(66, RH, 32):
+        c.r(0, y, RW, 1, "#5c7080")
+        if y + 1 < RH:
+            c.r(0, y + 1, RW, 1, "#d5e0e6")
     # Rug under the chair. Flat, so it is walked on. The chair stamp sits on top of it.
     rug(c, 78, 168, 64, 34)
     # Floor tape in front of Board A. Flat. Walked on. Not a solid.
@@ -168,13 +164,6 @@ def shell():
     c.r(338, 100, 12, 56, "#243840")
     c.r(338, 124, 12, 3, "#c9a227")
     text3(c, 304, 34, "CORE", "#f3e6d0")
-    # Holt's room: a cloth rug, a chalk card, a cork slip, a rose mat.
-    # The clipboard itself is on the console stamp.
-    finish_shell(c, (78, 168, 64, 34), (8, 28, 28, 14), (48, 26, 32, 16), (230, 208, 24, 16))
-    shadow_under(c, 70, 126, 84, 5)
-    shadow_under(c, 224, 128, 48, 5)
-    shadow_under(c, 288, 192, 34, 4)
-    shadow_under(c, 98, 174, 28, 4)
     return c
 
 def binders(c):
@@ -435,11 +424,12 @@ def build():
     x, y, colw = RW, 0, 0
     placed = []
     for kind, im, sx, sy, foot in stamps:
-        restep_image(im)
         if kind == "console":
-            # Holt's clipboard, on the desk, readable as a pale slip. Not a lettered word.
-            paint_ramp(im, 4, 34, 22, 12, "paper")
-            paint_ramp(im, 7, 37, 8, 6, "chalk")
+            # Holt's clipboard. A flat slip, not a planked swatch.
+            im.box(4, 34, 22, 12, "#f3e6d0")
+            im.r(7, 37, 10, 1, "#8a6242")
+            im.r(7, 39, 8, 1, "#8a6242")
+            im.r(7, 41, 6, 1, "#b85c4a")
         w, h = im.w, im.h
         if y + h > RH:
             x += colw

@@ -11,7 +11,6 @@ No image model. Every pixel is hand-painted.
 """
 import os, json
 from PIL import Image
-from materials import finish_shell, restep_image, paint_ramp, shadow_under, allow_set, RAMPS
 
 REPO = os.environ.get("CC_REPO", os.getcwd())
 OUT = os.environ.get("ENG_OUT", f"{REPO}/public/art/rooms/engineering")
@@ -34,6 +33,7 @@ ALLOW = {
     "#6b8f71", "#8cb094", "#3d5c44", "#16110d", "#3d5c66", "#5a7a84", "#243840",
     "#c9a227", "#e8c450", "#6a4a32", "#4a3424", "#3a2818", "#8a6242", "#b85c4a",
     "#6a9aaa", "#2a221b",
+    "#d2cfc6", "#b7b3aa", "#9aa3a8", "#6a5e52", "#7a7064", "#5c5348", "#6a5344",
 }
 
 def hx(s):
@@ -124,12 +124,9 @@ def lake(c, x, y, w, h):
 
 def shell():
     c = C(RW, RH)
-    for y in range(0, 46):
-        for x in range(RW):
-            stile = (x % 26) < 2
-            band = (y // 8) % 2
-            c.px(x, y, WALL_D if stile else WALL_L if band else WALL)
-    c.r(0, 0, RW, 2, "#6a4a32")
+    # One plaster wall. The floor is sealed concrete.
+    c.r(0, 0, RW, 46, "#d2cfc6")
+    c.r(0, 0, RW, 2, "#b7b3aa")
     # Cable tray, broken across the hall door.
     c.box(0, 2, 140, 5, "#3d5c66")
     c.box(212, 2, RW - 212, 5, "#3d5c66")
@@ -147,35 +144,32 @@ def shell():
     c.r(148, 2, 56, 12, "#3a2818")
     c.r(174, 6, 4, 4, "#c9a227")
     text3(c, 152, 5, "HALL", "#f3e6d0")
-    c.r(0, 44, RW, 2, TRIM)
-    c.r(0, 46, RW, 8, WALL_L)
-    c.r(0, 54, RW, 12, SKIRT)
-    c.r(0, 64, RW, 2, "#6a4a32")
+    c.r(0, 44, RW, 22, "#d2cfc6")
+    c.r(0, 62, RW, 4, "#b7b3aa")
     text3(c, 216, 50, "MAINT", "#f3e6d0")
+    # Sealed concrete. A few stains under the bench. No tile grain.
     for y in range(66, RH):
         for x in range(RW):
-            tile = ((x // 16) + (y // 16)) % 2
-            c.px(x, y, FLOOR if tile else FLOOR_D)
-    for x in range(0, RW, 16):
-        c.r(x, 66, 1, RH - 66, "#6a4a32")
-    for y in range(66, RH, 16):
-        c.r(0, y, RW, 1, "#6a4a32")
+            c.px(x, y, "#9aa3a8")
     # A flat rug under the chair. The chair itself is not a solid.
-    c.r(88, 168, 48, 28, TRIM_D)
-    c.r(88, 168, 48, 2, "#6a4a32")
-    c.r(88, 194, 48, 2, "#6a4a32")
+    c.r(88, 168, 48, 28, "#6a5344")
+    c.r(88, 168, 48, 1, "#3b2318")
+    c.r(88, 195, 48, 1, "#3b2318")
+    c.r(88, 168, 1, 28, "#3b2318")
+    c.r(135, 168, 1, 28, "#3b2318")
+    # Stains on the concrete in front of the bench.
+    for x, y, col, pts in (
+        (208, 152, "#6a5e52", ((0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (1, 1), (2, 1), (3, 1), (4, 1), (2, 2), (3, 2))),
+        (234, 160, "#7a7064", ((0, 0), (1, 0), (2, 0), (3, 0), (1, 1), (2, 1), (3, 1), (2, 2))),
+        (198, 166, "#5c5348", ((0, 0), (1, 0), (2, 0), (1, 1), (2, 1))),
+    ):
+        for dx, dy in pts:
+            c.px(x + dx, y + dy, col)
     # Maintenance door, the right column only.
     c.box(336, 96, 16, 64, "#3d5c66")
     c.r(338, 100, 12, 56, "#243840")
     c.r(341, 108, 6, 10, "#5a7a84")
     c.r(342, 126, 4, 4, "#c9a227")
-    # Cloth under the chair, a chalk card, cork, a rose mat. The lake glass and both doors stay.
-    finish_shell(c, (88, 168, 48, 28), (160, 28, 24, 12), (8, 48, 26, 12), (250, 200, 20, 14))
-    shadow_under(c, 66, 144, 60, 4)
-    shadow_under(c, 194, 144, 60, 4)
-    shadow_under(c, 18, 128, 30, 4)
-    shadow_under(c, 305, 96, 28, 4)
-    shadow_under(c, 290, 190, 28, 4)
     return c
 
 def poster():
@@ -377,27 +371,24 @@ def shade_map():
     return S
 
 def priya(im):
-    """Notes and two coffee rings on the fuel desk. Painted after the ramp, so the rings stay rings."""
-    paint_ramp(im, 8, 4, 20, 14, "paper")
-    ink, rose = RAMPS["ink"][3], RAMPS["rose"][1]
+    """Notes and two coffee rings on the fuel desk. Flat paper, not a ramp."""
+    im.box(8, 4, 20, 14, "#f3e6d0")
+    im.r(10, 7, 14, 1, "#8a6242")
+    im.r(10, 9, 10, 1, "#8a6242")
+    im.r(10, 11, 8, 1, "#6a4a32")
     p = im.p
-    for cx, cy in ((16, 10), (40, 10)):
+    for cx, cy in ((18, 10), (40, 10)):
         for y in range(cy - 4, cy + 5):
             for x in range(cx - 4, cx + 5):
                 d = (x - cx) ** 2 + (y - cy) ** 2
-                if 7 <= d <= 13:
-                    p[x, y] = rose + (255,)
+                if 8 <= d <= 13:
+                    p[x, y] = (0xB8, 0x5C, 0x4A, 255)
                 elif d == 5:
-                    p[x, y] = ink + (255,)
-    p[10, 6] = ink + (255,)
-    p[11, 6] = ink + (255,)
-    p[12, 6] = ink + (255,)
-    p[10, 8] = ink + (255,)
-    p[11, 8] = ink + (255,)
+                    p[x, y] = (0x3A, 0x28, 0x18, 255)
 
 def check_palette(im, where):
     bad = set()
-    allowed = allow_set()
+    allowed = ALLOW
     px = im.load()
     for y in range(im.height):
         for x in range(im.width):
@@ -442,7 +433,6 @@ def build():
     x, y, colw = RW, 0, 0
     placed = []
     for i, (kind, im, sx, sy, foot) in enumerate(stamps):
-        restep_image(im)
         if kind == "desk":
             priya(im)
         check_palette(im.im, kind)

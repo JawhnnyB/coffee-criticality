@@ -10,7 +10,6 @@ No image model. Every pixel is hand-painted.
 """
 import os, json
 from PIL import Image
-from materials import finish_shell, restep_image, shadow_under, allow_set
 
 REPO = os.environ.get("CC_REPO", os.getcwd())
 OUT = os.environ.get("BRK_OUT", f"{REPO}/public/art/rooms/breakroom")
@@ -30,6 +29,7 @@ ALLOW = {
     "#6b8f71", "#8cb094", "#3d5c44", "#16110d", "#3d5c66", "#5a7a84", "#243840",
     "#c9a227", "#e8c450", "#6a4a32", "#4a3424", "#3a2818", "#8a6242", "#b85c4a",
     "#6a9aaa", "#2a221b",
+    "#e7dcc8", "#cfc4b0", "#f3ead8", "#5f9a94",
 }
 
 def hx(s):
@@ -112,12 +112,9 @@ def lake(c, x, y, w, h):
 
 def shell():
     c = C(RW, RH)
-    for y in range(0, 46):
-        for x in range(RW):
-            stile = (x % 26) < 2
-            band = (y // 8) % 2
-            c.px(x, y, WALL_D if stile else WALL_L if band else WALL)
-    c.r(0, 0, RW, 2, "#6a4a32")
+    # One cream wall. The floor is a cream and teal checker.
+    c.r(0, 0, RW, 46, "#e7dcc8")
+    c.r(0, 0, RW, 2, "#cfc4b0")
     c.box(0, 2, 96, 5, "#3d5c66")
     c.box(176, 2, 28, 5, "#3d5c66")
     c.r(0, 3, 96, 1, "#5a7a84")
@@ -133,19 +130,14 @@ def shell():
     c.r(212, 2, 56, 12, "#2a221b")
     c.r(236, 6, 4, 4, "#c9a227")
     text3(c, 220, 5, "CORE", "#f3e6d0")
-    c.r(0, 44, RW, 2, TRIM)
-    c.r(0, 46, RW, 8, WALL_L)
-    c.r(0, 54, RW, 12, SKIRT)
-    c.r(0, 64, RW, 2, "#6a4a32")
+    c.r(0, 44, RW, 22, "#e7dcc8")
+    c.r(0, 62, RW, 4, "#cfc4b0")
     text3(c, 22, 50, "HALL", "#f3e6d0")
+    # Cream and teal checker lino. Two colours, no grout grain.
     for y in range(66, RH):
         for x in range(RW):
             tile = ((x // 16) + (y // 16)) % 2
-            c.px(x, y, FLOOR if tile else FLOOR_D)
-    for x in range(0, RW, 16):
-        c.r(x, 66, 1, RH - 66, "#6a4a32")
-    for y in range(66, RH, 16):
-        c.r(0, y, RW, 1, "#6a4a32")
+            c.px(x, y, "#f3ead8" if tile else "#5f9a94")
     # Hall door, the left column only.
     c.box(0, 80, 16, 64, "#6a4a32")
     c.r(2, 84, 12, 56, "#3a2818")
@@ -183,12 +175,6 @@ def shell():
     c.r(279, 186, 7, 18, "#2a221b")
     c.r(279, 188, 7, 2, "#5a7a84")
     c.r(281, 194, 3, 3, "#c4783a")
-    # Cloth on the open floor, a card under the clock, a cork coaster, a rose mat.
-    # The lake, the fridge, the corkboard, the doors and the bin stay.
-    finish_shell(c, (110, 164, 40, 20), (176, 36, 18, 10), (210, 188, 16, 12), (230, 168, 18, 12))
-    shadow_under(c, 98, 128, 44, 4)
-    shadow_under(c, 160, 160, 32, 4)
-    shadow_under(c, 50, 160, 30, 4)
     return c
 
 def kettle():
@@ -320,7 +306,7 @@ def shade_map():
 
 def check_palette(im, where):
     bad = set()
-    allowed = allow_set()
+    allowed = ALLOW
     px = im.load()
     for y in range(im.height):
         for x in range(im.width):
@@ -353,7 +339,6 @@ def build():
     x, y, colw = RW, 0, 0
     placed = []
     for i, (kind, im, sx, sy, foot) in enumerate(stamps):
-        restep_image(im)
         check_palette(im.im, kind)
         w, h = im.w, im.h
         if y + h > RH:

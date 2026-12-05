@@ -17,14 +17,15 @@ function hand(g: Pen, x0: number, y0: number, x1: number, y1: number, c: string)
   for (let i = 0; i <= n; i++) px(g, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, c);
 }
 
-/** Board A lamps blink. A slip of paper feeds out of the console. */
-export function drawControlLife(g: Pen, t: number, still: boolean) {
-  const phase = still ? 0 : Math.floor(t * 2) % 2;
+/** Board A lamps hold. They blink only while the board is in a warning state. A slip of paper feeds out of the console. */
+export function drawControlLife(g: Pen, t: number, still: boolean, alarm = false) {
+  const blink = alarm && !still;
+  const phase = blink ? Math.floor(t * 2) % 2 : 0;
   const rows = [12, 22, 32];
   for (let row = 0; row < rows.length; row++) {
     for (let i = 0; i < 16; i++) {
-      if ((i + row + phase) % 3 === 0) continue;
-      const on = still ? (i + row) % 2 === 0 : (i + phase) % 2 === 0;
+      if ((i + row) % 3 === 0) continue;
+      const on = blink ? (i + phase) % 2 === 0 : (i + row) % 2 === 0;
       px(g, 64 + 6 + i * 5, 80 + rows[row], on ? "#8cb094" : "#3d5c44", 4, 4);
       px(g, 64 + 6 + i * 5, 80 + rows[row], on ? "#dcc8aa" : "#2a221b", 4, 1);
     }
