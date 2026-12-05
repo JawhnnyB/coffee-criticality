@@ -5,7 +5,7 @@ import { LOOKS, PAL, drawChibi, drawEmote, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
 import { A6_ROOMS } from "./roomArt";
 import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
-import { drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass } from "./roomLife";
+import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass } from "./roomLife";
 import { daylightAt, skyMinutes, skyOverridden } from "./daylight";
 import { prefersReducedMotion } from "./reducedMotion";
 import { ROOM_ATLAS, type AtlasStamp } from "./roomAtlas";
@@ -217,6 +217,12 @@ export function drawWorld(
       const minutes = skyMinutes(s.minutes);
       drawables.push({ y: 20, draw: () => drawLakeGlass(g, { x: 56, y: 12, w: 68, h: 18 }, minutes, now, still) });
       drawables.push({ y: 144.5, draw: () => drawEngineeringLife(g, now, still) });
+    }
+    if (s.room === "breakroom") {
+      const still = prefersReducedMotion();
+      const minutes = skyMinutes(s.minutes);
+      drawables.push({ y: 20, draw: () => drawLakeGlass(g, { x: 100, y: 12, w: 60, h: 16 }, minutes, now, still) });
+      drawables.push({ y: 128.5, draw: () => drawBreakLife(g, now, still) });
     }
   }
 

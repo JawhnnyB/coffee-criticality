@@ -49,7 +49,16 @@ export function drawCorridorLife(g: Pen, t: number, minutes: number, still: bool
   px(g, cx, cy, "#3b2318");
 }
 
-/** The bench monitor scrolls. The lake is drawn separately, behind anyone walking. */
+/** Fridge light, and steam off the kettle. The lake is drawn behind anyone walking. */
+export function drawBreakLife(g: Pen, t: number, still: boolean) {
+  const lit = still || Math.floor(t * 2) % 5 !== 0;
+  px(g, 54, 20, lit ? "#fff8e4" : "#c8a878", 26, 10);
+  const puffs = still ? 2 : 3;
+  for (let i = 0; i < puffs; i++) {
+    const rise = still ? i * 4 : Math.floor(t * 8 + i * 5) % 14;
+    px(g, 108 + (i % 2) * 2, 84 - rise, "#f3e6d0", 2, 2);
+  }
+}
 export function drawEngineeringLife(g: Pen, t: number, still: boolean) {
   const shift = still ? 2 : Math.floor(t * 6) % 8;
   px(g, 201, 99, "#243840", 10, 10);

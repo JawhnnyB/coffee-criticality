@@ -1474,9 +1474,9 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { to: "reactor", rect: t(13, 0, 4, 1), label: "Core" },
     ],
     props: [
-      { rect: t(6, 6, 3, 2), kind: "kettle" },
-      { rect: t(10, 8, 2, 2), kind: "couch" },
-      { rect: t(3, 8, 2, 2), kind: "vending" },
+      { rect: t(6, 6, 3, 2), kind: "kettle", hit: [{ x: 96, y: 87, w: 50, h: 43 }] },
+      { rect: t(10, 8, 2, 2), kind: "couch", hit: [{ x: 158, y: 128, w: 36, h: 34 }] },
+      { rect: t(3, 8, 2, 2), kind: "vending", hit: [{ x: 48, y: 128, w: 34, h: 34 }] },
     ],
     interacts: [{ id: "coffee-break", rect: t(6, 6, 3, 2), label: "Kettle", kind: "coffee" }],
   },

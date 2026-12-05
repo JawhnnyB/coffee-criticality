@@ -10,6 +10,7 @@ No image model. Every pixel is hand-painted.
 """
 import os, json
 from PIL import Image
+from materials import finish_shell, restep_image, shadow_under, allow_set
 
 REPO = os.environ.get("CC_REPO", os.getcwd())
 OUT = os.environ.get("BRK_OUT", f"{REPO}/public/art/rooms/breakroom")
@@ -182,30 +183,37 @@ def shell():
     c.r(279, 186, 7, 18, "#2a221b")
     c.r(279, 188, 7, 2, "#5a7a84")
     c.r(281, 194, 3, 3, "#c4783a")
+    # Cloth on the open floor, a card under the clock, a cork coaster, a rose mat.
+    # The lake, the fridge, the corkboard, the doors and the bin stay.
+    finish_shell(c, (110, 164, 40, 20), (176, 36, 18, 10), (210, 188, 16, 12), (230, 168, 18, 12))
+    shadow_under(c, 98, 128, 44, 4)
+    shadow_under(c, 160, 160, 32, 4)
+    shadow_under(c, 50, 160, 30, 4)
     return c
 
 def kettle():
-    """Kettle, two mugs, and the table they sit on.
+    """A table the size of the stamp, with the kettle, two mugs and Tommy's lunchbox.
 
-    content.ts names t(6, 6, 3, 2). A kettle's native size is 16×16, so the solid is that
-    square, bottom-centred in the tile rect: world (112, 112, 16, 16). This stamp is drawn
-    at (96, 87). Every opaque pixel stays inside the radius-9 stand-off of that solid, so
-    the legs cannot be walked. Collision is unchanged.
+    The hit is the whole stamp, so the legs are solid.
     """
     c = C(50, 43)
-    c.r(18, 26, 3, 14, "#3a2818")
-    c.r(27, 26, 3, 14, "#3a2818")
-    c.box(10, 20, 28, 7, "#6a4a32")
-    c.r(12, 22, 24, 2, "#c8a878")
-    c.box(12, 17, 5, 5, "#f3e6d0")
-    c.r(13, 18, 3, 2, "#6a4a32")
-    c.box(31, 17, 5, 5, "#c4783a")
-    c.r(32, 18, 3, 2, "#f3e6d0")
-    c.box(18, 17, 10, 5, "#3d5c66")
-    c.r(20, 18, 5, 2, "#5a7a84")
-    c.r(21, 17, 3, 1, "#2a221b")
-    c.r(27, 18, 3, 2, "#c4783a")
-    assert_unstodable(c, (96, 87), (112, 112, 16, 16), "kettle")
+    c.r(3, 16, 5, 26, "#3a2818")
+    c.r(42, 16, 5, 26, "#3a2818")
+    c.r(4, 18, 3, 3, "#6a4a32")
+    c.r(43, 18, 3, 3, "#6a4a32")
+    c.box(2, 12, 46, 8, "#6a4a32")
+    c.r(4, 14, 42, 2, "#c8a878")
+    c.box(6, 2, 12, 11, "#3d5c66")
+    c.r(8, 4, 8, 4, "#5a7a84")
+    c.r(16, 6, 4, 2, "#243840")
+    c.r(10, 1, 3, 2, "#2a221b")
+    c.box(20, 6, 6, 6, "#f3e6d0")
+    c.r(21, 7, 4, 2, "#6a4a32")
+    c.box(28, 6, 6, 6, "#c4783a")
+    c.r(29, 7, 4, 2, "#f3e6d0")
+    c.box(36, 4, 12, 8, "#c9a227")
+    c.r(38, 6, 8, 2, "#e8c450")
+    c.r(41, 5, 2, 2, "#3a2818")
     return c
 
 def assert_unstodable(c, origin, solid, where):
@@ -312,6 +320,7 @@ def shade_map():
 
 def check_palette(im, where):
     bad = set()
+    allowed = allow_set()
     px = im.load()
     for y in range(im.height):
         for x in range(im.width):
@@ -322,7 +331,7 @@ def check_palette(im, where):
                 bad.add(f"alpha {a}")
                 continue
             col = f"#{r:02x}{g:02x}{b:02x}"
-            if col not in ALLOW:
+            if col not in allowed:
                 bad.add(col)
     if bad:
         raise SystemExit(f"{where} off palette {sorted(bad)[:12]}")
@@ -344,6 +353,7 @@ def build():
     x, y, colw = RW, 0, 0
     placed = []
     for i, (kind, im, sx, sy, foot) in enumerate(stamps):
+        restep_image(im)
         check_palette(im.im, kind)
         w, h = im.w, im.h
         if y + h > RH:
