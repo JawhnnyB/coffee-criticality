@@ -5,6 +5,7 @@ import { LOOKS, PAL, drawChibi, drawEmote, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
 import { A6_ROOMS } from "./roomArt";
 import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
+import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass, drawLotLife, drawMaintenanceLife, drawParlorLife, drawReactorLife } from "./roomLife";
 import { daylightAt, skyMinutes, skyOverridden } from "./daylight";
 import { prefersReducedMotion } from "./reducedMotion";
 import { ROOM_ATLAS, type AtlasStamp } from "./roomAtlas";
@@ -196,16 +197,49 @@ export function drawWorld(
         hot: level > 0.02,
         tubeMark: face.tubeMark,
       };
-      // The wall panel beside the window becomes the plant mimic.
-      drawables.push({ y: 30, draw: () => drawMimic(g, { x: 190, y: 6, w: 44, h: 22 }, PLANTS[kind], st, now) });
+      // Wall panel left of the hall window. Not on the glass, and not on the paper sign.
+      drawables.push({ y: 30, draw: () => drawMimic(g, { x: 64, y: 6, w: 40, h: 22 }, PLANTS[kind], st, now) });
     }
     if (s.room === "control") {
       const board = room.props.find((p) => p.kind === "board");
       drawBoardA(g, board?.rect ?? { x: 64, y: 16, w: 80, h: 32 }, s.day, dayMark(s), now);
       drawables.push({
-        y: 212,
+        y: 65,
         draw: () => drawPaperLog(g, s.day, dayMark(s)),
       });
+      drawables.push({
+        y: 129,
+        draw: () => drawControlLife(g, now, prefersReducedMotion(), !boardFace(s.day, dayMark(s)).leaf),
+      });
+    }
+    if (s.room === "corridor") {
+      drawables.push({ y: 50, draw: () => drawCorridorLife(g, now, skyMinutes(s.minutes), prefersReducedMotion()) });
+    }
+    if (s.room === "engineering") {
+      const still = prefersReducedMotion();
+      const minutes = skyMinutes(s.minutes);
+      drawables.push({ y: 20, draw: () => drawLakeGlass(g, { x: 56, y: 12, w: 68, h: 18 }, minutes, now, still) });
+      drawables.push({ y: 144.5, draw: () => drawEngineeringLife(g, now, still) });
+    }
+    if (s.room === "breakroom") {
+      const still = prefersReducedMotion();
+      const minutes = skyMinutes(s.minutes);
+      drawables.push({ y: 20, draw: () => drawLakeGlass(g, { x: 100, y: 12, w: 60, h: 16 }, minutes, now, still) });
+      drawables.push({ y: 128.5, draw: () => drawBreakLife(g, now, still) });
+    }
+    if (s.room === "parlor") {
+      const still = prefersReducedMotion();
+      drawables.push({ y: 113, draw: () => drawParlorLife(g, now, still, "top") });
+      drawables.push({ y: 193, draw: () => drawParlorLife(g, now, still, "bottom") });
+    }
+    if (s.room === "maintenance") {
+      drawables.push({ y: 81, draw: () => drawMaintenanceLife(g, now, prefersReducedMotion()) });
+    }
+    if (s.room === "reactor") {
+      drawables.push({ y: 65, draw: () => drawReactorLife(g, now, prefersReducedMotion()) });
+    }
+    if (s.room === "gate") {
+      drawables.push({ y: 197, draw: () => drawLotLife(g, now, prefersReducedMotion()) });
     }
   }
 
@@ -574,17 +608,20 @@ function drawBoardA(
 
 function drawPaperLog(ctx: CanvasRenderingContext2D, day: number, mark: ResidueHow) {
   const face = boardFace(day, mark);
-  const x = 88;
-  const y = 164;
-  const w = 104;
-  const h = 48;
+  // Hung on the wall, to the right of the hall window. The three lines sit two pixels
+  // under the gold frame so the letters clear it, and the box is tall enough that the
+  // last line clears the bottom frame too. The rect ends above the walk line.
+  const x = 186;
+  const y = 2;
+  const w = 94;
+  const h = 36;
   ctx.fillStyle = face.leaf ? PAL.leaf : PAL.gold;
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = PAL.cream;
-  ctx.fillRect(x + 3, y + 3, w - 6, h - 6);
-  pixText(ctx, "PAPER LOG", x + w / 2, y + 6, PAL.ink, w - 8);
-  pixText(ctx, face.paperMid, x + w / 2, y + 18, PAL.ink, w - 8);
-  pixText(ctx, face.paperFoot, x + w / 2, y + 30, face.leaf ? PAL.leaf : "#8a3a32", w - 8);
+  ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+  pixText(ctx, "PAPER LOG", x + w / 2, y + 3, PAL.ink, w - 6);
+  pixText(ctx, face.paperMid, x + w / 2, y + 13, PAL.ink, w - 6);
+  pixText(ctx, face.paperFoot, x + w / 2, y + 23, face.leaf ? PAL.leaf : "#8a3a32", w - 6);
 }
 
 export function roomName(id: RoomId) {

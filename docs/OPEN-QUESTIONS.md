@@ -8,7 +8,9 @@ Question: may Imagine-generated art ship, given `docs/GROK_HANDOFF.md` section 1
 
 Options: allow Imagine for plates, the menu video, and the talk-face expressions, or do not.
 
-Owner, 30 November 2026: Imagine may be used for the talk-face expressions. The old default ("no new Imagine art") is lifted for that work. Plates and the menu video are still undecided. Each Imagine picture is recorded in the Steam disclosure in `docs/decisions-pending.md`.
+Owner, 30 November 2026: Imagine may be used for the talk-face expressions. The old default ("no new Imagine art") is lifted for that work.
+
+Owner, 30 November 2026 (art revamp): Imagine may be used for the pictures listed in `docs/grok/2026-11-30-art-revamp.md`. That is the rooms (control first, then the others), the intro tableaux, the room stills and glimpses, the social scenes, and the remaining stills including `plate_scores`. Each set is recorded in the Steam disclosure in `docs/decisions-pending.md` as it ships. The menu video is still undecided.
 
 ## DELAY LAMBDA
 

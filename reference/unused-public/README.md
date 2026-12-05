@@ -268,6 +268,61 @@ Older interface art: the `builder_*` thumbnails, the eight `card_*` and two `lot
 
 </details>
 
+### `public/art/rooms/control/`: The control room's old atlas (1)
+
+`atlas.png` and `atlas.json`: the control room now draws from `candy.png` (`tools/roomkit/control_candy.py`), 30 November 2026.
+
+<details><summary>Files</summary>
+
+- `atlas.png`
+- `atlas.json`
+
+</details>
+
+### `public/art/rooms/corridor/`: The corridor's old atlas (1)
+
+`atlas.png` and `atlas.json`: the corridor now draws from `candy.png` (`tools/roomkit/corridor_candy.py`), 2 December 2026. `shell.png` and `p0`–`p5` stay in `public/`, because `roomArt.ts` still names them.
+
+<details><summary>Files</summary>
+
+- `atlas.png`
+- `atlas.json`
+
+</details>
+
+### `public/art/rooms/engineering/`: The engineering office's old atlas (1)
+
+`atlas.png` and `atlas.json`: engineering now draws from `candy.png` (`tools/roomkit/engineering_candy.py`), 2 December 2026. `shell.png` and the stamp sheets stay in `public/`, because `roomArt.ts` still names them.
+
+<details><summary>Files</summary>
+
+- `atlas.png`
+- `atlas.json`
+
+</details>
+
+### `public/art/rooms/breakroom/`: The break room's old atlas (1)
+
+`atlas.png` and `atlas.json`: the break room now draws from `candy.png` (`tools/roomkit/breakroom_candy.py`), 2 December 2026. `shell.png` and the stamp sheets stay in `public/`, because `roomArt.ts` still names them.
+
+<details><summary>Files</summary>
+
+- `atlas.png`
+- `atlas.json`
+
+</details>
+
+### `public/art/rooms/parlor/`: The parlor's old atlas (1)
+
+`atlas.png` and `atlas.json`: the parlor now draws from `candy.png` (`tools/roomkit/parlor_candy.py`), 2 December 2026. `shell.png` and the stamp sheets stay in `public/`, because `roomArt.ts` still names them.
+
+<details><summary>Files</summary>
+
+- `atlas.png`
+- `atlas.json`
+
+</details>
+
 ### `public/art/ui/`: The old menu (1)
 
 `menu.png`: the menu draws `menu-scene.png`, `menu-parts.png` and `menu-chips.png`.
