@@ -34,6 +34,7 @@ ALLOW = {
     "#c9a227", "#e8c450", "#6a4a32", "#4a3424", "#3a2818", "#8a6242", "#b85c4a",
     "#6a9aaa", "#2a221b",
     "#d2cfc6", "#b7b3aa", "#9aa3a8", "#6a5e52", "#7a7064", "#5c5348", "#6a5344",
+    "#ddd4c4", "#b7aa98", "#c4b6a4", "#d4c6b2", "#b0a090",
 }
 
 def hx(s):
@@ -106,6 +107,12 @@ def text3(c, x, y, txt, col):
                     c.px(x + xx, y + yy, col)
         x += 4
 
+def sign(c, x, y, txt):
+    """Cream letters on a dark plate, so a label reads on a light wall."""
+    w = len(txt) * 4 + 3
+    c.box(x - 2, y - 2, w, 9, "#2a221b")
+    text3(c, x, y, txt, "#f3e6d0")
+
 def lake(c, x, y, w, h):
     """A wood window onto the lake. One cloud bar, a shore, water. Not a face."""
     c.r(x - 2, y - 1, w + 4, h + 4, "#3b2318")
@@ -124,9 +131,9 @@ def lake(c, x, y, w, h):
 
 def shell():
     c = C(RW, RH)
-    # One plaster wall. The floor is sealed concrete.
-    c.r(0, 0, RW, 46, "#d2cfc6")
-    c.r(0, 0, RW, 2, "#b7b3aa")
+    # Warm plaster. The floor is sealed concrete.
+    c.r(0, 0, RW, 46, "#ddd4c4")
+    c.r(0, 0, RW, 2, "#b7aa98")
     # Cable tray, broken across the hall door.
     c.box(0, 2, 140, 5, "#3d5c66")
     c.box(212, 2, RW - 212, 5, "#3d5c66")
@@ -144,27 +151,42 @@ def shell():
     c.r(148, 2, 56, 12, "#3a2818")
     c.r(174, 6, 4, 4, "#c9a227")
     text3(c, 152, 5, "HALL", "#f3e6d0")
-    c.r(0, 44, RW, 22, "#d2cfc6")
-    c.r(0, 62, RW, 4, "#b7b3aa")
-    text3(c, 216, 50, "MAINT", "#f3e6d0")
-    # Sealed concrete. A few stains under the bench. No tile grain.
+    c.r(0, 44, RW, 22, "#ddd4c4")
+    c.r(0, 62, RW, 4, "#b7aa98")
+    sign(c, 216, 50, "MAINT")
+    # Warm sealed concrete. A few trowel strokes, not a grain and not a tile.
     for y in range(66, RH):
         for x in range(RW):
-            c.px(x, y, "#9aa3a8")
+            c.px(x, y, "#c4b6a4")
+    for y, x, w, col in (
+        (78, 40, 84, "#d4c6b2"),
+        (84, 200, 72, "#b0a090"),
+        (114, 28, 56, "#d4c6b2"),
+        (122, 214, 78, "#b0a090"),
+        (158, 36, 48, "#d4c6b2"),
+        (198, 168, 86, "#b0a090"),
+        (222, 64, 60, "#d4c6b2"),
+    ):
+        c.r(x, y, w, 2, col)
     # A flat rug under the chair. The chair itself is not a solid.
     c.r(88, 168, 48, 28, "#6a5344")
     c.r(88, 168, 48, 1, "#3b2318")
     c.r(88, 195, 48, 1, "#3b2318")
     c.r(88, 168, 1, 28, "#3b2318")
     c.r(135, 168, 1, 28, "#3b2318")
-    # Stains on the concrete in front of the bench.
-    for x, y, col, pts in (
-        (208, 152, "#6a5e52", ((0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (1, 1), (2, 1), (3, 1), (4, 1), (2, 2), (3, 2))),
-        (234, 160, "#7a7064", ((0, 0), (1, 0), (2, 0), (3, 0), (1, 1), (2, 1), (3, 1), (2, 2))),
-        (198, 166, "#5c5348", ((0, 0), (1, 0), (2, 0), (1, 1), (2, 1))),
-    ):
-        for dx, dy in pts:
-            c.px(x + dx, y + dy, col)
+    # A coffee ring and an oil spot in front of the bench. Shapes, not specks.
+    for y in range(152, 172):
+        for x in range(204, 228):
+            d = (x - 216) ** 2 + (y - 161) ** 2
+            if 28 <= d <= 46:
+                c.px(x, y, "#6a4a32")
+            elif d == 20:
+                c.px(x, y, "#8a6242")
+    for y in range(166, 176):
+        for x in range(234, 250):
+            dx, dy = (x - 241) / 7, (y - 170) / 4
+            if dx * dx + dy * dy <= 1:
+                c.px(x, y, "#2a221b" if dx * dx + dy * dy < 0.35 else "#3a2818")
     # Maintenance door, the right column only.
     c.box(336, 96, 16, 64, "#3d5c66")
     c.r(338, 100, 12, 56, "#243840")
@@ -327,15 +349,14 @@ def lamps():
     """Flat steps. Floor pools stay at 22 and 40. The lake glass is punched."""
     L = C(RW, RH)
     for cx in (25, 237, 309):
-        for rr, a in ((1.0, 22), (0.68, 40), (0.38, 64), (0.16, 86)):
-            L.ellipse_top(cx, 14, max(2, round(18 * rr)), max(2, round(8 * rr)), "#ffdc98", a)
-        L.ellipse_top(cx, 12, 4, 2, "#fff4c8", 110)
-    # The desk lamp. Its hit is not a solid; the pool is still the lamp's.
-    L.ellipse_top(144, 168, 10, 5, "#ffe8b0", 40)
-    L.ellipse_top(144, 168, 5, 3, "#fff4c8", 86)
-    L.ellipse_top(144, 168, 3, 2, "#fff4c8", 110)
-    L.ellipse_top(148, 196, 22, 9, "#ffd088", 22)
-    L.ellipse_top(148, 196, 12, 5, "#ffd088", 40)
+        L.r(cx - 7, 8, 14, 7, "#ffdc98", 22)
+        L.r(cx - 4, 9, 9, 5, "#ffdc98", 40)
+        L.r(cx - 2, 10, 4, 3, "#fff4c8", 86)
+        L.r(cx - 1, 11, 3, 2, "#fff4c8", 110)
+    # Desk lamp: three hard steps on the floor, not an oval.
+    L.r(120, 186, 48, 16, "#ffd088", 22)
+    L.r(128, 188, 32, 10, "#ffd088", 40)
+    L.r(136, 190, 16, 5, "#ffe8b0", 40)
     p = L.p
     for y in range(66, RH):
         for x in range(RW):
@@ -351,8 +372,10 @@ def window_mask():
     L = C(RW, RH)
     gx, gy, gw, gh = GLASS
     L.r(gx, gy, gw, gh, "#ffffff", 80)
-    L.ellipse_top(gx + gw // 2, 78, 36, 10, "#ffffff", 44)
-    L.ellipse_top(gx + gw // 2, 78, 18, 5, "#ffffff", 80)
+    cx = gx + gw // 2
+    L.r(cx - 28, 66, 56, 16, "#ffffff", 22)
+    L.r(cx - 18, 66, 36, 10, "#ffffff", 40)
+    L.r(cx - 10, 66, 20, 5, "#ffffff", 64)
     return L.im
 
 def shade_map():

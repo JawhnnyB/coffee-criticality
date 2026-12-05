@@ -29,7 +29,7 @@ ALLOW = {
     "#6b8f71", "#8cb094", "#3d5c44", "#16110d", "#3d5c66", "#5a7a84", "#243840",
     "#c9a227", "#e8c450", "#6a4a32", "#4a3424", "#3a2818", "#8a6242", "#b85c4a",
     "#6a9aaa", "#2a221b",
-    "#e7dcc8", "#cfc4b0", "#f3ead8", "#5f9a94",
+    "#e7dcc8", "#cfc4b0", "#f3ead8", "#5f9a94", "#a8b8ae",
 }
 
 def hx(s):
@@ -95,6 +95,12 @@ def text3(c, x, y, txt, col):
                     c.px(x + xx, y + yy, col)
         x += 4
 
+def sign(c, x, y, txt):
+    """Cream letters on a dark plate, so a label reads on a light wall."""
+    w = len(txt) * 4 + 3
+    c.box(x - 2, y - 2, w, 9, "#2a221b")
+    text3(c, x, y, txt, "#f3e6d0")
+
 def lake(c, x, y, w, h):
     c.r(x - 2, y - 1, w + 4, h + 4, "#3b2318")
     c.r(x - 1, y, w + 2, h + 2, "#6a4a32")
@@ -132,12 +138,12 @@ def shell():
     text3(c, 220, 5, "CORE", "#f3e6d0")
     c.r(0, 44, RW, 22, "#e7dcc8")
     c.r(0, 62, RW, 4, "#cfc4b0")
-    text3(c, 22, 50, "HALL", "#f3e6d0")
-    # Cream and teal checker lino. Two colours, no grout grain.
+    sign(c, 22, 50, "HALL")
+    # Cream and a dusty tile. Half the old square, and the teal is no longer the loudest floor.
     for y in range(66, RH):
         for x in range(RW):
-            tile = ((x // 16) + (y // 16)) % 2
-            c.px(x, y, "#f3ead8" if tile else "#5f9a94")
+            tile = ((x // 8) + (y // 8)) % 2
+            c.px(x, y, "#f3ead8" if tile else "#a8b8ae")
     # Hall door, the left column only.
     c.box(0, 80, 16, 64, "#6a4a32")
     c.r(2, 84, 12, 56, "#3a2818")
@@ -268,9 +274,10 @@ def punch(im, x, y, w, h):
 def lamps():
     L = C(RW, RH)
     for cx in (29, 193):
-        for rr, a in ((1.0, 22), (0.68, 40), (0.38, 64), (0.16, 86)):
-            L.ellipse_top(cx, 14, max(2, round(18 * rr)), max(2, round(8 * rr)), "#ffdc98", a)
-        L.ellipse_top(cx, 12, 4, 2, "#fff4c8", 110)
+        L.r(cx - 7, 8, 14, 7, "#ffdc98", 22)
+        L.r(cx - 4, 9, 9, 5, "#ffdc98", 40)
+        L.r(cx - 2, 10, 4, 3, "#fff4c8", 86)
+        L.r(cx - 1, 11, 3, 2, "#fff4c8", 110)
     p = L.p
     for y in range(66, RH):
         for x in range(RW):
@@ -285,8 +292,10 @@ def window_mask():
     L = C(RW, RH)
     gx, gy, gw, gh = GLASS
     L.r(gx, gy, gw, gh, "#ffffff", 80)
-    L.ellipse_top(gx + gw // 2, 72, 32, 10, "#ffffff", 44)
-    L.ellipse_top(gx + gw // 2, 72, 16, 5, "#ffffff", 80)
+    cx = gx + gw // 2
+    L.r(cx - 26, 66, 52, 14, "#ffffff", 22)
+    L.r(cx - 16, 66, 32, 9, "#ffffff", 40)
+    L.r(cx - 8, 66, 16, 5, "#ffffff", 64)
     return L.im
 
 def shade_map():

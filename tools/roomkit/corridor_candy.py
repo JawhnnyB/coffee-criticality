@@ -93,12 +93,18 @@ def text3(c, x, y, txt, col):
                     c.px(x + xx, y + yy, col)
         x += 4
 
+def sign(c, x, y, txt):
+    """Cream letters on a dark plate, so a label reads on a light wall."""
+    w = len(txt) * 4 + 3
+    c.box(x - 2, y - 2, w, 9, "#2a221b")
+    text3(c, x, y, txt, "#f3e6d0")
+
 def shell():
     c = C(RW, RH)
-    # One plaster wall. The runner is drawn in code, on top of the linoleum.
-    c.r(0, 0, RW, 66, "#ddd4c6")
-    c.r(0, 0, RW, 2, "#b7aea0")
-    c.r(0, 62, RW, 4, "#b7aea0")
+    # Warm plaster. The runner is drawn in code, on top of the linoleum.
+    c.r(0, 0, RW, 66, "#e6d4b8")
+    c.r(0, 0, RW, 2, "#c4b094")
+    c.r(0, 62, RW, 4, "#c4b094")
     # Cable tray under the ceiling, broken where the control door is.
     c.box(0, 2, 150, 5, "#3d5c66")
     c.box(234, 2, RW - 234, 5, "#3d5c66")
@@ -113,23 +119,24 @@ def shell():
         c.r(x0 + 9, 16, 4, 3, "#6a4a32")
     north_door(c)
     control_window(c)
-    text3(c, 118, 22, "CTRL", "#f3e6d0")
+    sign(c, 118, 22, "CTRL")
     # Extinguisher on the wall, left of the posters. Not on the floor.
     c.box(36, 28, 10, 16, "#b85c4a")
     c.r(38, 30, 6, 4, "#f3e6d0")
     c.r(39, 24, 4, 4, "#3d5c66")
     c.r(40, 22, 2, 3, "#5a7a84")
-    c.r(0, 44, RW, 22, "#ddd4c6")
-    c.r(0, 62, RW, 4, "#b7aea0")
+    c.r(0, 44, RW, 22, "#e6d4b8")
+    c.r(0, 62, RW, 4, "#c4b094")
     # A hall plan on the wall under the right poster, where Look is answered.
     hall_plan(c, 292, 48)
-    # Linoleum. One colour, and a few scuffs. Not a tile grid.
+    # Warm beige lino. A faint two-tone tile, and a few scuffs. Not a plank.
     for y in range(66, RH):
         for x in range(RW):
-            c.px(x, y, "#b7c0b4")
-    for x, y, w in ((72, 118, 12), (210, 176, 9), (300, 148, 7), (140, 210, 8)):
-        c.r(x, y, w, 1, "#7e8a80")
-    c.r(250, 130, 1, 6, "#8a968c")
+            tile = ((x // 32) + (y // 32)) % 2
+            c.px(x, y, "#e4d2b0" if tile else "#d8c4a0")
+    for x, y, w in ((72, 118, 14), (210, 176, 11), (300, 148, 9), (140, 210, 12)):
+        c.r(x, y, w, 2, "#8a6844")
+    c.r(248, 128, 2, 8, "#a07850")
     west_door(c)
     east_door(c)
     south_door(c)
@@ -180,7 +187,7 @@ def west_door(c):
     c.r(2, 100, 12, 56, "#243840")
     c.r(4, 108, 8, 14, "#5a7a84")
     c.r(6, 128, 4, 4, "#c9a227")
-    text3(c, 18, 50, "LOT", "#f3e6d0")
+    sign(c, 18, 50, "LOT")
 
 def east_door(c):
     """Break-room door, the right column only."""
@@ -188,7 +195,7 @@ def east_door(c):
     c.r(370, 100, 12, 56, "#6a4a32")
     c.r(372, 110, 8, 16, "#c4783a")
     c.r(374, 128, 4, 4, "#c9a227")
-    text3(c, 332, 50, "BRK", "#f3e6d0")
+    sign(c, 332, 50, "BRK")
 
 def south_door(c):
     """Engineering door, the bottom row only."""
@@ -283,15 +290,14 @@ def lamps():
     """Flat steps. Floor pools stay at 22 and 40. The control glass is punched so it is not washed."""
     L = C(RW, RH)
     for cx in (31, 119, 261, 343):
-        for rr, a in ((1.0, 22), (0.68, 40), (0.38, 64), (0.16, 86)):
-            L.ellipse_top(cx, 14, max(2, round(20 * rr)), max(2, round(9 * rr)), "#ffdc98", a)
-        L.ellipse_top(cx, 12, 4, 2, "#fff4c8", 110)
-    # Standing lamp, left of the runner.
-    L.ellipse_top(80, 140, 10, 5, "#ffe8b0", 40)
-    L.ellipse_top(80, 140, 5, 3, "#fff4c8", 86)
-    L.ellipse_top(80, 140, 3, 2, "#fff4c8", 110)
-    L.ellipse_top(96, 176, 24, 10, "#ffd088", 22)
-    L.ellipse_top(96, 176, 12, 5, "#ffd088", 40)
+        L.r(cx - 8, 8, 16, 8, "#ffdc98", 22)
+        L.r(cx - 5, 9, 10, 6, "#ffdc98", 40)
+        L.r(cx - 2, 10, 5, 3, "#fff4c8", 86)
+        L.r(cx - 1, 11, 3, 2, "#fff4c8", 110)
+    # Standing lamp by the bench: three hard steps on the floor, not an oval.
+    L.r(64, 158, 40, 16, "#ffd088", 22)
+    L.r(72, 160, 24, 10, "#ffd088", 40)
+    L.r(78, 162, 12, 5, "#ffe8b0", 40)
     p = L.p
     for y in range(66, RH):
         for x in range(RW):
