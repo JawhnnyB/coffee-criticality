@@ -76,7 +76,11 @@ export function drawParlorLife(g: Pen, t: number, still: boolean, row: "top" | "
   });
 }
 
-/** The bench monitor scrolls. */
+/** The bench lamp blinks. Reduced motion holds it lit. */
+export function drawMaintenanceLife(g: Pen, t: number, still: boolean) {
+  const on = still || Math.floor(t * 3) % 4 !== 0;
+  px(g, 306, 56, on ? "#fff8e4" : "#3a2818", 12, 6);
+}
 export function drawEngineeringLife(g: Pen, t: number, still: boolean) {
   const shift = still ? 2 : Math.floor(t * 6) % 8;
   px(g, 201, 99, "#243840", 10, 10);

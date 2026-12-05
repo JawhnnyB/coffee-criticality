@@ -5,7 +5,7 @@ import { LOOKS, PAL, drawChibi, drawEmote, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
 import { A6_ROOMS } from "./roomArt";
 import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
-import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass, drawParlorLife } from "./roomLife";
+import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass, drawMaintenanceLife, drawParlorLife } from "./roomLife";
 import { daylightAt, skyMinutes, skyOverridden } from "./daylight";
 import { prefersReducedMotion } from "./reducedMotion";
 import { ROOM_ATLAS, type AtlasStamp } from "./roomAtlas";
@@ -228,6 +228,9 @@ export function drawWorld(
       const still = prefersReducedMotion();
       drawables.push({ y: 113, draw: () => drawParlorLife(g, now, still, "top") });
       drawables.push({ y: 193, draw: () => drawParlorLife(g, now, still, "bottom") });
+    }
+    if (s.room === "maintenance") {
+      drawables.push({ y: 81, draw: () => drawMaintenanceLife(g, now, prefersReducedMotion()) });
     }
   }
 

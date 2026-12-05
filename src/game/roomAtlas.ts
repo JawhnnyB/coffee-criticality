@@ -88,7 +88,7 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "cabinet", x: 32, y: 128, foot: 176, sx: 576, sy: 175, sw: 34, sh: 50 },
     { kind: "console", x: 288, y: 160, foot: 192, sx: 657, sy: 0, sw: 34, sh: 34 },
   ] },
-  maintenance: { src: "/art/rooms/maintenance/atlas.png", stamps: [
+  maintenance: { src: "/art/rooms/maintenance/atlas.png?v=m1", stamps: [
     { kind: "poster", x: 34, y: 18, foot: 48, sx: 352, sy: 0, sw: 28, sh: 28 },
     { kind: "prints", x: 128, y: 16, foot: 48, sx: 352, sy: 28, sw: 32, sh: 32 },
     { kind: "lamp", x: 300, y: 44, foot: 80, sx: 352, sy: 60, sw: 25, sh: 37 },
