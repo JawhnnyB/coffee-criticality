@@ -76,7 +76,13 @@ export function drawParlorLife(g: Pen, t: number, still: boolean, row: "top" | "
   });
 }
 
-/** The bench lamp blinks. Reduced motion holds it lit. */
+/** A work light travels the polar crane. The vessel is still drawn in code. */
+export function drawReactorLife(g: Pen, t: number, still: boolean) {
+  const x = still ? 140 : 80 + Math.floor(t * 18) % 160;
+  px(g, x, 50, "#3b2318", 14, 6);
+  px(g, x + 2, 51, "#fff8e4", 10, 3);
+  px(g, x + 5, 56, "#c9a227", 4, 4);
+}
 export function drawMaintenanceLife(g: Pen, t: number, still: boolean) {
   const on = still || Math.floor(t * 3) % 4 !== 0;
   px(g, 306, 56, on ? "#fff8e4" : "#3a2818", 12, 6);

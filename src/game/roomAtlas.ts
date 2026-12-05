@@ -73,7 +73,7 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "couch", x: 158, y: 128, foot: 160, sx: 288, sy: 43, sw: 36, sh: 34 },
     { kind: "vending", x: 48, y: 128, foot: 160, sx: 288, sy: 77, sw: 34, sh: 34 },
   ] },
-  reactor: { src: "/art/rooms/reactor/atlas.png", stamps: [
+  reactor: { src: "/art/rooms/reactor/atlas.png?v=m1", stamps: [
     { kind: "poster", x: 34, y: 18, foot: 48, sx: 352, sy: 0, sw: 28, sh: 28 },
     { kind: "crane", x: 64, y: 44, foot: 64, sx: 352, sy: 28, sw: 224, sh: 42 },
     { kind: "lamp", x: 252, y: 60, foot: 96, sx: 352, sy: 70, sw: 25, sh: 37 },
