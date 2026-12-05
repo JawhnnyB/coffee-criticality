@@ -49,9 +49,17 @@ export function drawCorridorLife(g: Pen, t: number, minutes: number, still: bool
   px(g, cx, cy, "#3b2318");
 }
 
-type Glass = { x: number; y: number; w: number; h: number };
+/** The bench monitor scrolls. The lake is drawn separately, behind anyone walking. */
+export function drawEngineeringLife(g: Pen, t: number, still: boolean) {
+  const shift = still ? 2 : Math.floor(t * 6) % 8;
+  px(g, 201, 99, "#243840", 10, 10);
+  for (let i = 0; i < 4; i++) {
+    px(g, 202, 100 + ((i * 2 + shift) % 8), i % 2 ? "#8cb094" : "#c9a227", 8, 1);
+  }
+}
 
 /** Lake in a room's own glass, on the same clock as the café window. */
+type Glass = { x: number; y: number; w: number; h: number };
 export function drawLakeGlass(g: Pen, glass: Glass, minutes: number, t: number, still: boolean) {
   const { x, y, w, h } = glass;
   if (w < 4 || h < 4) return;

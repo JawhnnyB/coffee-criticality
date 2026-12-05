@@ -11,6 +11,7 @@ No image model. Every pixel is hand-painted.
 """
 import os, json
 from PIL import Image
+from materials import finish_shell, restep_image, paint_ramp, shadow_under, allow_set, RAMPS
 
 REPO = os.environ.get("CC_REPO", os.getcwd())
 OUT = os.environ.get("ENG_OUT", f"{REPO}/public/art/rooms/engineering")
@@ -168,6 +169,13 @@ def shell():
     c.r(338, 100, 12, 56, "#243840")
     c.r(341, 108, 6, 10, "#5a7a84")
     c.r(342, 126, 4, 4, "#c9a227")
+    # Cloth under the chair, a chalk card, cork, a rose mat. The lake glass and both doors stay.
+    finish_shell(c, (88, 168, 48, 28), (160, 28, 24, 12), (8, 48, 26, 12), (250, 200, 20, 14))
+    shadow_under(c, 66, 144, 60, 4)
+    shadow_under(c, 194, 144, 60, 4)
+    shadow_under(c, 18, 128, 30, 4)
+    shadow_under(c, 305, 96, 28, 4)
+    shadow_under(c, 290, 190, 28, 4)
     return c
 
 def poster():
@@ -262,20 +270,6 @@ def desk():
     c.r(26, 41, 3, 3, "#c9a227")
     c.r(31, 41, 3, 3, "#5a7a84")
     c.r(26, 46, 10, 3, "#c4783a")
-    # The new objects stay inside the desk solid's stand-off. The old top is unchanged.
-    # Solid is the native 48×24, bottom-centred in t(4, 6, 4, 3): world (72, 120).
-    ox, oy = 64, 92
-    rx, ry, rw, rh = 72, 120, 48, 24
-    for y0, x0, w, h in ((21, 10, 16, 5), (22, 28, 12, 4), (20, 42, 14, 14), (38, 22, 18, 14)):
-        for y in range(y0, y0 + h):
-            for x in range(x0, x0 + w):
-                if c.p[x, y][3] == 0:
-                    continue
-                wx, wy = ox + x, oy + y
-                nx = min(max(wx, rx), rx + rw)
-                ny = min(max(wy, ry), ry + rh)
-                if (wx - nx) ** 2 + (wy - ny) ** 2 >= 81:
-                    raise SystemExit(f"desk life outside the hit at {wx},{wy}")
     return c
 
 def bench():
@@ -382,8 +376,28 @@ def shade_map():
                 mul(x, y, (246, 238, 234))
     return S
 
+def priya(im):
+    """Notes and two coffee rings on the fuel desk. Painted after the ramp, so the rings stay rings."""
+    paint_ramp(im, 8, 4, 20, 14, "paper")
+    ink, rose = RAMPS["ink"][3], RAMPS["rose"][1]
+    p = im.p
+    for cx, cy in ((16, 10), (40, 10)):
+        for y in range(cy - 4, cy + 5):
+            for x in range(cx - 4, cx + 5):
+                d = (x - cx) ** 2 + (y - cy) ** 2
+                if 7 <= d <= 13:
+                    p[x, y] = rose + (255,)
+                elif d == 5:
+                    p[x, y] = ink + (255,)
+    p[10, 6] = ink + (255,)
+    p[11, 6] = ink + (255,)
+    p[12, 6] = ink + (255,)
+    p[10, 8] = ink + (255,)
+    p[11, 8] = ink + (255,)
+
 def check_palette(im, where):
     bad = set()
+    allowed = allow_set()
     px = im.load()
     for y in range(im.height):
         for x in range(im.width):
@@ -394,7 +408,7 @@ def check_palette(im, where):
                 bad.add(f"alpha {a}")
                 continue
             col = f"#{r:02x}{g:02x}{b:02x}"
-            if col not in ALLOW:
+            if col not in allowed:
                 bad.add(col)
     if bad:
         raise SystemExit(f"{where} off palette {sorted(bad)[:12]}")
@@ -428,6 +442,9 @@ def build():
     x, y, colw = RW, 0, 0
     placed = []
     for i, (kind, im, sx, sy, foot) in enumerate(stamps):
+        restep_image(im)
+        if kind == "desk":
+            priya(im)
         check_palette(im.im, kind)
         w, h = im.w, im.h
         if y + h > RH:

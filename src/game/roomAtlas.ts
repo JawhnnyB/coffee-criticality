@@ -56,7 +56,7 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "cabinet", x: 288, y: 144, foot: 192, sx: 448, sy: 0, sw: 34, sh: 50 },
   ] },
   // Painted by tools/roomkit/engineering_candy.py (candy.json), not pack_atlas.py.
-  engineering: { src: "/art/rooms/engineering/candy.png?v=candy2", stamps: [
+  engineering: { src: "/art/rooms/engineering/candy.png?v=candy3", stamps: [
     { kind: "board", x: 240, y: 16, foot: 48, sx: 352, sy: 0, sw: 64, sh: 32 },
     { kind: "poster", x: 18, y: 18, foot: 48, sx: 352, sy: 32, sw: 28, sh: 28 },
     { kind: "plant", x: 303, y: 54, foot: 96, sx: 352, sy: 60, sw: 34, sh: 44 },
