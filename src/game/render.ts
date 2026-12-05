@@ -5,7 +5,7 @@ import { LOOKS, PAL, drawChibi, drawEmote, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
 import { A6_ROOMS } from "./roomArt";
 import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
-import { drawControlLife } from "./roomLife";
+import { drawControlLife, drawCorridorLife } from "./roomLife";
 import { daylightAt, skyMinutes, skyOverridden } from "./daylight";
 import { prefersReducedMotion } from "./reducedMotion";
 import { ROOM_ATLAS, type AtlasStamp } from "./roomAtlas";
@@ -208,6 +208,9 @@ export function drawWorld(
         draw: () => drawPaperLog(g, s.day, dayMark(s)),
       });
       drawables.push({ y: 129, draw: () => drawControlLife(g, now, prefersReducedMotion()) });
+    }
+    if (s.room === "corridor") {
+      drawables.push({ y: 50, draw: () => drawCorridorLife(g, now, skyMinutes(s.minutes), prefersReducedMotion()) });
     }
   }
 

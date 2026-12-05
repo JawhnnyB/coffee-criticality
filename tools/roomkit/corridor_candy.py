@@ -15,6 +15,7 @@ No image model. Every pixel is hand-painted.
 """
 import os, json
 from PIL import Image
+from materials import finish_shell, restep_image, shadow_under, paint_ramp
 
 REPO = os.environ.get("CC_REPO", os.getcwd())
 OUT = os.environ.get("CORRIDOR_OUT", f"{REPO}/public/art/rooms/corridor")
@@ -138,6 +139,14 @@ def shell():
     west_door(c)
     east_door(c)
     south_door(c)
+    # Cloth runner, a chalk card, cork, a rose mat. Doors, the control glass and the hall plan stay.
+    finish_shell(c, (180, 150, 56, 30), (78, 28, 26, 14), (248, 46, 28, 14), (250, 200, 22, 14))
+    # A lake postcard on the wainscot, under the CTRL plate and left of the glass.
+    paint_ramp(c, 130, 48, 22, 12, "lake")
+    shadow_under(c, 70, 158, 20, 4)
+    shadow_under(c, 290, 176, 30, 4)
+    shadow_under(c, 34, 222, 26, 4)
+    shadow_under(c, 100, 206, 42, 4)
     return c
 
 def north_door(c):
@@ -347,6 +356,7 @@ def build():
     x, y, colw = RW, 0, 0
     placed = []
     for i, (kind, im, sx, sy, foot) in enumerate(stamps):
+        restep_image(im)
         w, h = im.w, im.h
         if y + h > RH:
             x += colw

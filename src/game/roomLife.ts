@@ -2,11 +2,19 @@
  * Moving touches for the rooms, drawn the same way as the café's clock and steam.
  * Reduced motion holds a single frame. Nothing here is collision.
  */
+import { clockHands } from "./cafeLife";
+import { daylightAt, moonAt, sunAt } from "./daylight";
+
 type Pen = CanvasRenderingContext2D;
 
 function px(g: Pen, x: number, y: number, c: string, w = 1, h = 1) {
   g.fillStyle = c;
   g.fillRect(Math.round(x), Math.round(y), w, h);
+}
+
+function hand(g: Pen, x0: number, y0: number, x1: number, y1: number, c: string) {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+  for (let i = 0; i <= n; i++) px(g, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, c);
 }
 
 /** Board A lamps blink. A slip of paper feeds out of the console. */
@@ -25,4 +33,48 @@ export function drawControlLife(g: Pen, t: number, still: boolean) {
   px(g, 272, 108, "#3b2318", feed + 2, 10);
   px(g, 273, 109, "#f3e6d0", feed, 8);
   px(g, 274, 111, "#8a6242", Math.max(2, feed - 4), 1);
+}
+
+/** One ceiling tube flickers. The wall clock follows the shift. */
+export function drawCorridorLife(g: Pen, t: number, minutes: number, still: boolean) {
+  const on = still || Math.floor(t * 7) % 9 !== 0;
+  px(g, 111, 10, on ? "#fff8e4" : "#3a2818", 16, 4);
+  const cx = 255;
+  const cy = 30;
+  px(g, cx - 6, cy - 6, "#3b2318", 13, 13);
+  px(g, cx - 5, cy - 5, "#f3e6d0", 11, 11);
+  const [[hx, hy], [mx, my]] = clockHands(minutes, cx, cy);
+  hand(g, cx, cy, mx, my, "#6a4a32");
+  hand(g, cx, cy, hx, hy, "#3b2318");
+  px(g, cx, cy, "#3b2318");
+}
+
+type Glass = { x: number; y: number; w: number; h: number };
+
+/** Lake in a room's own glass, on the same clock as the café window. */
+export function drawLakeGlass(g: Pen, glass: Glass, minutes: number, t: number, still: boolean) {
+  const { x, y, w, h } = glass;
+  if (w < 4 || h < 4) return;
+  const day = daylightAt(minutes);
+  const skyH = Math.max(4, Math.floor(h * 0.45));
+  const bands = [day.skyTop, day.skyMid, day.horizon];
+  for (let i = 0; i < skyH; i++) px(g, x, y + i, bands[Math.min(bands.length - 1, Math.floor((i / skyH) * bands.length))], w, 1);
+  const sun = sunAt(minutes);
+  const moon = moonAt(minutes);
+  const body = sun ?? moon;
+  if (body) {
+    const cx = Math.round(x + 2 + body.x * (w - 6));
+    const cy = Math.round(y + 2 + (1 - body.h) * (skyH - 3));
+    px(g, cx, Math.min(y + skyH - 2, cy), sun ? "#fff2b0" : "#f4f0dc", 2, 2);
+  }
+  const shore = y + skyH;
+  px(g, x, shore, day.hillFar, w, 2);
+  px(g, x, shore + 2, day.lake, w, Math.max(2, h - skyH - 2));
+  const sparks = still ? 4 : 6;
+  for (let i = 0; i < sparks; i++) {
+    const on = still || Math.floor(t * 2 + i) % 3 !== 0;
+    if (!on) continue;
+    const sx = x + 2 + ((i * 11 + Math.floor(still ? 0 : t)) % Math.max(1, w - 4));
+    px(g, sx, shore + 3 + (i % 2), day.sparkle, 2, 1);
+  }
 }

@@ -69,7 +69,7 @@ def hx(s):
 
 
 def allow_set():
-    cols = {"#fff8e4", "#3b2318"}
+    cols = {"#fff8e4", "#3b2318", "#f3e6d0", "#16110d"}
     for ramp in RAMPS.values():
         for rgb in ramp:
             cols.add("#%02x%02x%02x" % rgb)
