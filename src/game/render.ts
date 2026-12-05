@@ -5,7 +5,7 @@ import { LOOKS, PAL, drawChibi, drawEmote, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
 import { A6_ROOMS } from "./roomArt";
 import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
-import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass, drawMaintenanceLife, drawParlorLife, drawReactorLife } from "./roomLife";
+import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass, drawLotLife, drawMaintenanceLife, drawParlorLife, drawReactorLife } from "./roomLife";
 import { daylightAt, skyMinutes, skyOverridden } from "./daylight";
 import { prefersReducedMotion } from "./reducedMotion";
 import { ROOM_ATLAS, type AtlasStamp } from "./roomAtlas";
@@ -234,6 +234,9 @@ export function drawWorld(
     }
     if (s.room === "reactor") {
       drawables.push({ y: 65, draw: () => drawReactorLife(g, now, prefersReducedMotion()) });
+    }
+    if (s.room === "gate") {
+      drawables.push({ y: 197, draw: () => drawLotLife(g, now, prefersReducedMotion()) });
     }
   }
 

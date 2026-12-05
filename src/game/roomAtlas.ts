@@ -105,7 +105,7 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "bench", x: 48, y: 190, foot: 224, sx: 448, sy: 171, sw: 66, sh: 36 },
     { kind: "cabinet", x: 224, y: 192, foot: 224, sx: 448, sy: 207, sw: 34, sh: 34 },
   ] },
-  gate: { src: "/art/rooms/gate/atlas.png", stamps: [
+  gate: { src: "/art/rooms/gate/atlas.png?v=m1", stamps: [
     { kind: "roof", x: 32, y: 108, foot: 240, sx: 1536, sy: 0, sw: 168, sh: 142 },
     { kind: "roof", x: 32, y: 256, foot: 384, sx: 1536, sy: 142, sw: 168, sh: 138 },
     { kind: "roof", x: 848, y: 128, foot: 288, sx: 1536, sy: 280, sw: 200, sh: 170 },

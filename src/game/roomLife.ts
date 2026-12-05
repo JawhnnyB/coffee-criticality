@@ -76,7 +76,11 @@ export function drawParlorLife(g: Pen, t: number, still: boolean, row: "top" | "
   });
 }
 
-/** A work light travels the polar crane. The vessel is still drawn in code. */
+/** One lot lamp flickers. The season tint stays in the renderer. */
+export function drawLotLife(g: Pen, t: number, still: boolean) {
+  const on = still || Math.floor(t * 5) % 7 !== 0;
+  px(g, 320, 198, on ? "#fff8e4" : "#3a2818", 10, 6);
+}
 export function drawReactorLife(g: Pen, t: number, still: boolean) {
   const x = still ? 140 : 80 + Math.floor(t * 18) % 160;
   px(g, x, 50, "#3b2318", 14, 6);
