@@ -1,0 +1,4 @@
+pixels    public/art/gen/stills/plate_culture.png  changed in (118, 106, 186, 172)
+untracked docs/audit/2026-12-07-grok-week/A3/paper-x6.png
+pixels    public/art/gen/stills/plate_culture.png  changed in (118, 106, 186, 172)
+untracked docs/audit/2026-12-07-grok-week/A3/paper-x6.png

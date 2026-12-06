@@ -1167,7 +1167,7 @@ function still(src: string, title: string, body: string, extra: { video?: string
 export const STILLS: Record<string, { src: string; title: string; body: string; teaching?: boolean; video?: string; photo?: boolean }> = {
   lake: still("/art/gen/stills/plate_lake.png?v=key", "Lake Master", "The stack is still breathing."),
   cafe: still("/art/gen/stills/look_cafe.png?v=look2", "Criticality Cafe", "Sit first. The floor will still be there."),
-  culture: still("/art/gen/stills/plate_culture.png?v=beauty", "Just Culture", "Mistakes are expected. Hiding them is the hazard."),
+  culture: still("/art/gen/stills/plate_culture.png?v=catch", "Just Culture", "Mistakes are expected. Hiding them is the hazard."),
   peer: still("/art/gen/stills/peer.png?v=key", "Peer-check", "Two sets of eyes."),
   gate: still("/art/gen/stills/look_gate.png?v=look2", "Gate / Parking", "Elena's van. Child seat. Cold coffee."),
   corridor: still("/art/gen/stills/look_corridor.png?v=look2", "Main Corridor", "The spine of Unit 1."),
@@ -1185,7 +1185,7 @@ export const STILLS: Record<string, { src: string; title: string; body: string; 
   msr: still("/art/gen/stills/plate_msr.png?v=loops", "MSR — teaching comparison", "Thermal circulating fuel. FLiBe + UF4, 7Li, freeze plug, off-gas. β_eff is smaller than β."),
   msr_fhr: still("/art/gen/stills/plate_fhr.png?v=loops", "FHR — salt cools solid fuel", "Not a liquid-fuel MSR. TRISO pebbles. Salt is only the courier. Kairos-family teaching card."),
   msr_fast: still("/art/gen/stills/plate_msfr.png?v=loops", "Fast fluoride (MSFR) — no graphite", "Fuel dissolved in fluoride salt, the CNRS MSFR teaching card. Thorium blanket. Freeze plug if circulating. Not a chloride pool."),
-  mural_catch: still("/art/gen/stills/plate_culture.png?v=beauty", "Catch > heroics", "Two sets of eyes and a clipboard. The catch is shared."),
+  mural_catch: still("/art/gen/stills/plate_culture.png?v=catch", "Catch > heroics", "Two sets of eyes and a clipboard. The catch is shared."),
   mural_criticality: still("/art/gen/stills/plate_pwr.png?v=loops", "The core holds", "A living claim. Heat is born here."),
   mural_openmc: still("/art/gen/stills/plate_assembly.png?v=metal", "Lattice (teaching)", "Pins and a couple of guide tubes."),
   alara: still("/art/gen/stills/plate_alara.png?v=beauty", "ALARA with eyes open", "Time, distance, shielding — and still seeing."),
