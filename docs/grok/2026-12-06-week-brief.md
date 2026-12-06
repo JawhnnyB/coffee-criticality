@@ -468,3 +468,23 @@ For each part, write:
 - **The plumes in `plate_lake` and `plate_alara`.** The plume comes from a tall stack beside the cooling towers, and the plant has brick buildings. That reads like a coal plant. At a nuclear plant, the visible plume is water vapour from the cooling towers; the vent stack shows nothing. The lake caption says "The stack is still breathing." The owner decides whether to keep both pictures as they are, or to move the plume to the towers (keeping the caption).
 - **Three decisions:** the talk-face default; approving the AI-drafted teaching text; and whether Imagine is approved for the crew scenes (Part B's gate).
 - **Closing the old PRs:** #1, #20–#27, #29, #30 and #31.
+
+---
+
+## Addendum, 6 December, after PR #32: how to finish A3
+
+Grok stopped at A3, as the brief said to: `CATCH NOT` is 35 pixels wide at the letter step, and the paper's lettered band is 33. C checked this and agrees.
+
+**The fix: three lines, not two.** The words stay the same; only the line breaks change. C tried this on a scratch copy, and it reads cleanly at game size.
+
+1. In `STAMP`, on the 160×90 grid:
+   - fill x 64–92, y 53–85 with the paper colour `#e8a860`. That clears the old letters and both chevrons; the sign is now plain paper with words.
+   - stamp `CATCH` at y 60, `NOT` at y 66 and `HEROICS` at y 72, each centred on x 78, in the chevron brown `#8a4820`.
+2. The fill leaves a few dark pixels at the paper's left edge (x 59–63, y 70–84). They are left over from the old lower chevron. Paint those paper colour by hand, and don't touch the hand holding the board.
+3. Then do A3's other steps as written:
+   - run `pixelize.py plate_culture.png` and `--check`;
+   - change the two `?v=` tags;
+   - save the ×6 crop beside `main`'s;
+   - run `pixdiff`.
+
+A note for Part B: in the 3×5 font, `N` and `M` differ by one pixel. Where a scene's words include either letter (place-marcus: `SINCE MAY`), check the stamp at ×1 and stamp at scale 2 if there is room.
