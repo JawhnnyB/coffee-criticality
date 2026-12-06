@@ -1,0 +1,43 @@
+passing quarter-symmetric: 240
+1.479 0.375 fresh on rim 0 twice on rim 12 octant true
+    212212
+    1FFFF1
+    2F11F2
+    2F11F2
+    1FFFF1
+    212212
+1.488 0.373 fresh on rim 0 twice on rim 12 octant false
+    112211
+    2FFFF2
+    2F11F2
+    2F11F2
+    2FFFF2
+    112211
+1.488 0.373 fresh on rim 0 twice on rim 12 octant false
+    122221
+    1FFFF1
+    2F11F2
+    2F11F2
+    1FFFF1
+    122221
+1.491 0.378 fresh on rim 0 twice on rim 12 octant true
+    221122
+    2FFFF2
+    1F11F1
+    1F11F1
+    2FFFF2
+    221122
+1.495 0.376 fresh on rim 0 twice on rim 12 octant false
+    211112
+    2FFFF2
+    2F11F2
+    2F11F2
+    2FFFF2
+    211112
+1.495 0.376 fresh on rim 0 twice on rim 12 octant false
+    212212
+    2FFFF2
+    1F11F1
+    1F11F1
+    2FFFF2
+    212212
