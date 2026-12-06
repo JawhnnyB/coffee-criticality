@@ -870,7 +870,7 @@ def locked(img):
 
 # The café evening is a painted plate (30 November 2026). The PNG is the source.
 # Running this script must not repaint it, and --check does not compare it.
-PAINTED = {'crew-together'}
+PAINTED = {'crew-together', 'flash-mabel', 'flash-jordan', 'flash-elena', 'flash-tommy', 'flash-marcus', 'flash-priya'}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Painted scenes (6 December 2026, docs/grok/2026-12-06-week-brief.md).
@@ -890,7 +890,10 @@ LEGACY = {'crew-together'}
 MAX_COLOURS = 64
 # id -> list of (x, y, text, colour, scale). x, y is the top-left of the first letter, in scene pixels.
 # A letter is 3x5 at scale 1 and steps 4 pixels. Every colour must be on the palette (on SEPIA for a memory).
-WORDS = {}
+WORDS = {
+    # Slide nine's corner. Dark sepia on the pale screen. Scale 2 so the digit reads.
+    'flash-marcus': [(232, 20, '9', '#1c120c', 2)],
+}
 
 def scene_colours():
     import glob, re

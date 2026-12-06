@@ -1,0 +1,14 @@
+painted place-mabel
+painted place-holt
+painted place-elena
+painted place-tommy
+painted place-marcus
+painted place-priya
+painted place-jordan
+painted home-mabel
+painted home-jordan
+painted home-elena
+painted home-tommy
+painted home-marcus
+painted home-priya
+ok 13
