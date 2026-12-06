@@ -252,24 +252,61 @@ def _still_crop(im, rid, tw, th):
     x0 = min(x0, max(0, W - crop_w))
     return im.crop((x0, 0, x0 + crop_w, H))
 
+# A Look is a 320×180 window of the room's own pixels. Never a resample.
+LOOK_W, LOOK_H = 320, 180
+# Elena's van, the stamp in public/art/rooms/gate/atlas.json.
+VAN = (256, 228, 97, 46)
+# Break-room plaster. The room is 288 wide, so the Look pads with this, not a scale.
+BREAK_WALL = (0xE7, 0xDC, 0xC8, 255)
+
+def _look_origin(W, H, rid):
+    if rid == 'gate':
+        vx, vy, vw, vh = VAN
+        x0 = vx + vw // 2 - LOOK_W // 2
+        y0 = vy + vh // 2 - LOOK_H // 2
+    else:
+        x0 = (W - LOOK_W) // 2
+        # Keep the north wall and its plates. The extra height is the near floor.
+        y0 = (H - LOOK_H) // 5
+    x0 = max(0, min(x0, W - min(LOOK_W, W)))
+    y0 = max(0, min(y0, H - min(LOOK_H, H)))
+    return x0, y0
+
+def _look(im, rid):
+    """320×180, one room pixel per still pixel. The break room is padded, not scaled."""
+    W, H = im.size
+    x0, y0 = _look_origin(W, H, rid)
+    cw, ch = min(LOOK_W, W), min(LOOK_H, H)
+    crop = im.crop((x0, y0, x0 + cw, y0 + ch))
+    if crop.size == (LOOK_W, LOOK_H):
+        return crop
+    canvas = Image.new('RGBA', (LOOK_W, LOOK_H), BREAK_WALL)
+    canvas.paste(crop, ((LOOK_W - cw) // 2, (LOOK_H - ch) // 2))
+    return canvas
+
 def bake_stills(dest):
-    """80×48 plates, 48×32 cards, and 320×180 Look stills. No blur, no faces."""
+    """48×32 cards, 80×48 plates for the two rooms that still use them, and 320×180 Looks.
+    A Look is a native crop. No blur, no faces, no resample."""
     os.makedirs(dest, exist_ok=True)
     rooms = ['cafe', 'parlor', 'corridor', 'control', 'engineering', 'breakroom', 'reactor', 'maintenance', 'gate']
+    # The café, corridor, control, engineering, break room and lot cards use glimpses.
+    # Only the reactor and maintenance cards still use an 80×48 plate.
+    plates = {'reactor', 'maintenance'}
     for rid in rooms:
         cv = load_room(rid)
         plate_im = _still_crop(cv.im, rid, 80, 48)
         still = _mode_down(plate_im, 80, 48)
         _mode_down(still, 48, 32).save(f'{dest}/glimpse_{rid}.png')
-        # parlor_plate.png was unused. The parlor card is the glimpse.
+        if rid in plates:
+            still.save(f'{dest}/{rid}_plate.png')
         if rid == 'parlor':
             print('still glimpse_parlor', still.size)
             continue
-        plate = 'cafe_plate.png' if rid == 'cafe' else ('gate_plate.png' if rid == 'gate' else f'{rid}_plate.png')
-        still.save(f'{dest}/{plate}')
-        look = _mode_down(_still_crop(cv.im, rid, 320, 180), 320, 180)
+        look = _look(cv.im, rid)
+        if look.size != (LOOK_W, LOOK_H):
+            raise SystemExit(f'look {rid} {look.size}')
         look.save(f'{dest}/look_{rid}.png')
-        print('still', plate, still.size, 'look', look.size)
+        print('still', rid, 'look', look.size)
     return rooms
 
 if __name__ == '__main__':

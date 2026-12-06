@@ -348,3 +348,18 @@ Some old generators still write a few of these files back into `public/` when th
 - `tools/packTalk.py` writes `priya_builder`.
 
 If they reappear, they are still unused, and they can come back here.
+
+## Room plates stored 6 December 2026 (6)
+
+The full-screen Look no longer uses an 80×48 plate. It uses `look_*.png`, a 320×180 window of the room's own pixels. These six plates were only those Looks, so they left `public/`. The reactor and maintenance room cards still use `reactor_plate.png` and `maintenance_plate.png`, and those two stay. The 48×32 glimpses stay too: the room cards and the site map use them. `tools/artkit/scenes.py` no longer writes these six.
+
+<details><summary>Files</summary>
+
+- `cafe_plate.png`
+- `control_plate.png`
+- `corridor_plate.png`
+- `engineering_plate.png`
+- `breakroom_plate.png`
+- `gate_plate.png`
+
+</details>
