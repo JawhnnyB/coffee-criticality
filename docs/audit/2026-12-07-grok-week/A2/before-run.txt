@@ -1,0 +1,108 @@
+desk-1280: 9 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+start-1280: 28 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+win-settings-1280: 84 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+win-music-1280: 14 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+win-design-1280: 52 text items, 37 under AA, 0 over a picture, 0 in an SVG drawing
+    1     need 4.5  #f3e6d0 on #f3e6d0  14px  "Creeping down. k is 0.978, so the crowd shrinks. In this mod"
+    1     need 4.5  #f3e6d0 on #f3e6d0  14px  "Download OpenMC .py"
+    1     need 4.5  #f3e6d0 on #f3e6d0  14px  "Download OpenMC .py"
+    1.97  need 4.5  #b5a48c on #f3e6d0  14px  "VERDICT"
+    1.97  need 4.5  #b5a48c on #f3e6d0  14px  "Rod: leakage vanishes. Enrichment and moderator dominate."
+    1.97  need 4.5  #b5a48c on #f3e6d0  14px  "Full depletion"
+    1.97  need 4.5  #b5a48c on #f3e6d0  14px  "Full-core lattice"
+    1.97  need 4.5  #b5a48c on #f3e6d0  14px  "Reflector"
+    1.97  need 4.5  #b5a48c on #f3e6d0  14px  "OPENMC · live with every change · teaching only"
+    2.94  need 4.5  #6b8f71 on #f3e6d0  14px  "k∞"
+    3.44  need 4.5  #8a7864 on #f3e6d0  14px  "teaching proxy"
+    3.44  need 4.5  #8a7864 on #f3e6d0  14px  "Teaching model only — not a license. k is a classroom proxy."
+win-control-1280: 40 text items, 8 under AA, 11 over a picture, 0 in an SVG drawing
+    3.69  need 4.5  #8a7864 on #2a221b  14px  "Power"
+    3.69  need 4.5  #8a7864 on #2a221b  14px  "ρ"
+    3.69  need 4.5  #8a7864 on #2a221b  14px  "T-hot"
+    3.69  need 4.5  #8a7864 on #2a221b  14px  "T-cold"
+    3.69  need 4.5  #8a7864 on #2a221b  14px  "ΔT"
+    3.69  need 4.5  #8a7864 on #2a2218  14px  "Q = ṁ × cp × ΔT ·"
+    4.32  need 4.5  #6b8f71 on #2a2218  14px  "PWR"
+    4.32  need 4.5  #6b8f71 on #2a2218  14px  "Hold the band"
+outage: not in the Start menu (locked here?)
+win-monitor-1280: 43 text items, 4 under AA, 0 over a picture, 0 in an SVG drawing
+    4.11  need 4.5  #e8c450 on #8a4820  9px  "00"
+    4.11  need 4.5  #e8c450 on #8a4820  9px  "06"
+    4.11  need 4.5  #e8c450 on #8a4820  9px  "12"
+    4.11  need 4.5  #e8c450 on #8a4820  9px  "18"
+win-nightwatch-1280: 34 text items, 0 under AA, 24 over a picture, 0 in an SVG drawing
+win-academy-1280: 88 text items, 29 under AA, 0 over a picture, 11 in an SVG drawing
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "A teaching course, not a license. Numbers are typical Westin"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "2"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "3"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "4"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "5"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "6"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "7"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "8"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "9"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "10"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "11"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "12"
+win-news-1280: 7 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+win-radiation-1280: 28 text items, 1 under AA, 0 over a picture, 0 in an SVG drawing
+    2.8   need 4.5  #c4783a on #f3e6d0  14px  "Academy: barriers, the pool and ALARA"
+win-nrc-1280: 92 text items, 1 under AA, 0 over a picture, 0 in an SVG drawing
+    2.8   need 4.5  #c4783a on #f3e6d0  14px  "Title 10 (Energy), eCFR"
+win-results-1280: 26 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+win-coremap-1280: 41 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+win-cam-1280: 7 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+home-390: 30 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+app-settings-390: 83 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+app-music-390: 13 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+app-design-390: 51 text items, 38 under AA, 0 over a picture, 0 in an SVG drawing
+    1     need 4.5  #f3e6d0 on #f3e6d0  16px  "Rebuild with the builder"
+    1     need 4.5  #f3e6d0 on #f3e6d0  14px  "Creeping down. k is 0.978, so the crowd shrinks. In this mod"
+    1     need 4.5  #f3e6d0 on #f3e6d0  14px  "Download OpenMC .py"
+    1     need 4.5  #f3e6d0 on #f3e6d0  14px  "Download OpenMC .py"
+    1.97  need 4.5  #b5a48c on #f3e6d0  14px  "VERDICT"
+    1.97  need 4.5  #b5a48c on #f3e6d0  14px  "Rod: leakage vanishes. Enrichment and moderator dominate."
+    1.97  need 4.5  #b5a48c on #f3e6d0  14px  "Full depletion"
+    1.97  need 4.5  #b5a48c on #f3e6d0  14px  "Full-core lattice"
+    1.97  need 4.5  #b5a48c on #f3e6d0  14px  "Reflector"
+    1.97  need 4.5  #b5a48c on #f3e6d0  14px  "OPENMC · live with every change · teaching only"
+    2.94  need 4.5  #6b8f71 on #f3e6d0  14px  "k∞"
+    3.44  need 4.5  #8a7864 on #f3e6d0  14px  "teaching proxy"
+app-control-390: 39 text items, 8 under AA, 11 over a picture, 0 in an SVG drawing
+    3.69  need 4.5  #8a7864 on #2a221b  14px  "Power"
+    3.69  need 4.5  #8a7864 on #2a221b  14px  "ρ"
+    3.69  need 4.5  #8a7864 on #2a221b  14px  "T-hot"
+    3.69  need 4.5  #8a7864 on #2a221b  14px  "T-cold"
+    3.69  need 4.5  #8a7864 on #2a221b  14px  "ΔT"
+    3.69  need 4.5  #8a7864 on #2a2218  14px  "Q = ṁ × cp × ΔT ·"
+    4.32  need 4.5  #6b8f71 on #2a2218  14px  "PWR"
+    4.32  need 4.5  #6b8f71 on #2a2218  14px  "Hold the band"
+outage: not on the phone home screen (locked here?)
+app-monitor-390: 42 text items, 4 under AA, 0 over a picture, 0 in an SVG drawing
+    4.11  need 4.5  #e8c450 on #8a4820  9px  "00"
+    4.11  need 4.5  #e8c450 on #8a4820  9px  "06"
+    4.11  need 4.5  #e8c450 on #8a4820  9px  "12"
+    4.11  need 4.5  #e8c450 on #8a4820  9px  "18"
+app-nightwatch-390: 33 text items, 0 under AA, 24 over a picture, 0 in an SVG drawing
+app-academy-390: 87 text items, 29 under AA, 0 over a picture, 11 in an SVG drawing
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "A teaching course, not a license. Numbers are typical Westin"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "2"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "3"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "4"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "5"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "6"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "7"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "8"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "9"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "10"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "11"
+    3.45  need 4.5  #8a7864 on #2e2821  14px  "12"
+app-news-390: 6 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+app-radiation-390: 27 text items, 1 under AA, 0 over a picture, 0 in an SVG drawing
+    2.8   need 4.5  #c4783a on #f3e6d0  14px  "Academy: barriers, the pool and ALARA"
+app-nrc-390: 91 text items, 1 under AA, 0 over a picture, 0 in an SVG drawing
+    2.8   need 4.5  #c4783a on #f3e6d0  14px  "Title 10 (Energy), eCFR"
+app-results-390: 25 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+app-coremap-390: 40 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+app-cam-390: 6 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
+page errors: 0

@@ -365,7 +365,7 @@ export function RadiationApp({ ctx }: { ctx: AppCtx }) {
         type="button"
         data-testid="radiation-alara"
         onClick={() => ctx.onAcademy(alara)}
-        style={{ fontFamily: "inherit", fontSize: "var(--text-small)", marginTop: 10, textDecoration: "underline", background: "transparent", border: 0, color: PAL.copper, padding: 0 }}
+        style={{ fontFamily: "inherit", fontSize: "var(--text-small)", marginTop: 10, textDecoration: "underline", background: "transparent", border: 0, color: PAL.copperD, padding: 0 }}
       >
         Academy: barriers, the pool and ALARA
       </button>
@@ -389,7 +389,7 @@ export function NrcApp({ s }: { s: GameState }) {
     <div className="app-pad" style={{ ...FIELD, color: PAL.ink }} data-testid="app-nrc">
       <p style={{ fontFamily: "var(--font-title)", fontSize: "var(--text-title-sm)", margin: 0 }}>NRC Regulations</p>
       <p style={{ fontSize: "var(--text-small)", marginTop: 10 }}>
-        <a href="https://www.ecfr.gov/current/title-10" target="_blank" rel="noopener noreferrer" style={{ color: PAL.copper, textDecoration: "underline" }}>
+        <a href="https://www.ecfr.gov/current/title-10" target="_blank" rel="noopener noreferrer" style={{ color: PAL.copperD, textDecoration: "underline" }}>
           Title 10 (Energy), eCFR
         </a>{" "}
         · official text, opens in a new tab
@@ -698,7 +698,7 @@ function DesignApp({ ctx }: { ctx: AppCtx }) {
     );
   }
   return (
-    <div className="relative h-full w-full overflow-auto p-2" data-testid="design-edit">
+    <div className="desk-paper relative h-full w-full overflow-auto p-2" data-testid="design-edit">
       <div className="mb-2 flex flex-wrap gap-2">
         <button type="button" className="btn-ghost" onClick={() => setRebuild(true)} data-testid="design-rebuild">
           Rebuild with the builder

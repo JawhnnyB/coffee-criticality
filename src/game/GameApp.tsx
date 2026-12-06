@@ -2833,7 +2833,7 @@ function ScoresBoard({ scores, onClose }: { scores: ParlorScores; onClose: () =>
           {row("PHYS", scores.physBest ? String(scores.physBest) : "—")}
           {row("LOAD", scores.loadBest ? String(scores.loadBest) : "—")}
         </div>
-        <p className="mt-3 font-mono text-[10px] text-[#6a4a32]">Teaching only. Holt reads the board.</p>
+        <p className="mt-3 font-mono text-[10px] text-[#b5a48c]">Teaching only. Holt reads the board.</p>
         <button type="button" className="btn-primary mt-5" onClick={onClose}>
           Back
         </button>

@@ -32,7 +32,7 @@ export function PlantMonitorApp({ s }: { s: GameState }) {
         <div style={{ position: "absolute", left: `${(22 / 24) * 100}%`, right: 0, top: 0, bottom: 0, background: PAL.outline }} />
         <div style={{ position: "absolute", left: `${(hour / 24) * 100}%`, top: -2, bottom: -2, width: 2, background: PAL.cream }} />
         {[0, 6, 12, 18].map((h) => (
-          <span key={h} style={{ position: "absolute", left: `${(h / 24) * 100}%`, top: 14, fontSize: 9 }}>
+          <span key={h} style={{ position: "absolute", left: `${(h / 24) * 100}%`, top: 1, fontSize: 9, lineHeight: "12px", color: PAL.cream }}>
             {String(h).padStart(2, "0")}
           </span>
         ))}

@@ -254,10 +254,10 @@ export function ReactorTrainer({
     <Term scroll>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-xs tracking-widest text-good">
+          <p className="font-mono text-xs tracking-widest text-[#8cb094]">
             {PLANTS.find((p) => p.id === plant)?.title} — this site · teaching only
           </p>
-          <h2 className="font-mono mt-1 text-xl text-good">Hold the band</h2>
+          <h2 className="font-mono mt-1 text-xl text-[#8cb094]">Hold the band</h2>
         </div>
         <div className="flex gap-2">
           <button type="button" className="btn-ghost" onClick={() => setCompare((v) => !v)}>
@@ -296,7 +296,7 @@ export function ReactorTrainer({
         <Stat k="T-cold" v={`${tCold.toFixed(1)} °C`} />
         <Stat k="ΔT" v={`${dT.toFixed(1)} °C`} warn={!inBand} />
       </div>
-      <p className="mt-2 font-mono text-xs text-subtle">
+      <p className="mt-2 font-mono text-xs text-muted">
         Q = ṁ × cp × ΔT · {band.lo}–{band.hi} °C · hold {Math.min(band.hold, hold).toFixed(1)} / {band.hold} s
       </p>
       <p className="mt-1 text-[11px] leading-snug text-muted" data-testid="bench-approx">
@@ -484,7 +484,7 @@ function Term({ children, scroll }: { children: ReactNode; scroll?: boolean }) {
 function Stat({ k, v, warn }: { k: string; v: string; warn?: boolean }) {
   return (
     <div className="rounded-md border border-border bg-surface px-3 py-2">
-      <div className="text-[11px] text-subtle">{k}</div>
+      <div className="text-[11px] text-muted">{k}</div>
       <div className={"font-mono text-sm tabular " + (warn ? "text-warn" : "text-fg")}>{v}</div>
     </div>
   );
