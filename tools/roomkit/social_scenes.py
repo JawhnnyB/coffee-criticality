@@ -10,6 +10,8 @@ Three sets, in the order the owner asked for them (28 Nov 2026):
     python3 tools/roomkit/social_scenes.py                 # all of them, into public/art/scenes
     python3 tools/roomkit/social_scenes.py flash-mabel     # just one
     python3 tools/roomkit/social_scenes.py --check         # repaint into a temp dir and fail if a pixel differs
+                                                           # (painted scenes: palette, size and locked mosaic instead)
+    python3 tools/roomkit/social_scenes.py --from PAINTING.png place-mabel   # snap a painting in (see PAINTED below)
     SCENES_OUT=dir SCENES_PREVIEW=4                        # write elsewhere, and/or 4x previews beside them
 """
 import os, sys, math, random, tempfile
@@ -870,6 +872,106 @@ def locked(img):
 # Running this script must not repaint it, and --check does not compare it.
 PAINTED = {'crew-together'}
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Painted scenes (6 December 2026, docs/grok/2026-12-06-week-brief.md).
+#
+#   python3 tools/roomkit/social_scenes.py --from path/to/painting.png place-mabel
+#
+# takes a painting of any size, crops it to 16:9 from the centre, box-samples it to 320x180 and snaps every pixel to
+# the scene palette (the face masters' colours, PAL, the outline #3b2318 and #fff8e4). A flash-* scene is graded to
+# the sepia ramp instead (no dither, darker at the edges). Then the words in WORDS[id] are stamped in the 3x5 pixel
+# font, so no sign carries a model's lettering. It writes the scene and its locked mosaic, and keeps a copy of the
+# painting under reference/painted/scenes/. The id must be in PAINTED first.
+#
+# --check holds every painted scene except LEGACY to: 320x180 RGB, every colour on the scene palette (on the sepia
+# ramp for a memory), at most MAX_COLOURS colours, and a locked mosaic made from the PNG on disk. LEGACY scenes were
+# painted before the palette rule, so only their mosaic is checked.
+LEGACY = {'crew-together'}
+MAX_COLOURS = 64
+# id -> list of (x, y, text, colour, scale). x, y is the top-left of the first letter, in scene pixels.
+# A letter is 3x5 at scale 1 and steps 4 pixels. Every colour must be on the palette (on SEPIA for a memory).
+WORDS = {}
+
+def scene_colours():
+    import glob, re
+    cols = set()
+    for f in sorted(glob.glob(f'{REPO}/tools/artkit/masters/*.png')):
+        a = np.asarray(Image.open(f).convert('RGBA')).reshape(-1, 4)
+        cols |= {tuple(int(v) for v in p[:3]) for p in a[a[:, 3] == 255]}
+    text = open(f'{REPO}/src/game/palette.ts').read()
+    block = text[text.index('export const PAL'): text.index('} as const')]
+    cols |= {hx('#' + h) for k, h in re.findall(r'(\w+):\s*"#([0-9a-fA-F]{6})"', block) if not k.startswith('cherenkov')}
+    cols |= {hx('#3b2318'), hx('#fff8e4')}
+    cols -= {(0, 0, 0), (255, 255, 255)}
+    return sorted(cols)
+
+def fit_169(img):
+    img = img.convert('RGB')
+    w, h = img.size
+    if w * 9 > h * 16:
+        nw = h * 16 // 9; img = img.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+    elif w * 9 < h * 16:
+        nh = w * 9 // 16; img = img.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+    return img.resize((W, H), Image.BOX)
+
+def snap_to(img, cols):
+    a = np.asarray(img.convert('RGB')).astype(np.int32)
+    p = np.array(cols, dtype=np.int32)
+    wt = np.array([2, 4, 3], dtype=np.int32)
+    d = (((a[:, :, None, :] - p[None, None, :, :]) ** 2) * wt).sum(-1)
+    return Image.fromarray(p[d.argmin(-1)].astype(np.uint8), 'RGB')
+
+def stamp_words(img, words):
+    a = np.asarray(img).copy()
+    for x, y, s, col, k in words:
+        c = np.array(hx(col), dtype=np.uint8)
+        for ch in s.upper():
+            g = GLYPH.get(ch, GLYPH[' '])
+            for i, b in enumerate(g):
+                if b == '1':
+                    px, py = x + (i % 3) * k, y + (i // 3) * k
+                    a[max(py, 0):min(py + k, H), max(px, 0):min(px + k, W)] = c
+            x += 4 * k
+    return Image.fromarray(a, 'RGB')
+
+def from_painting(src, n):
+    if n not in SCENES: sys.exit(f'unknown scene {n}')
+    if n not in PAINTED: sys.exit(f'add {n!r} to PAINTED in this file first, then run --from again')
+    if n in LEGACY: sys.exit(f'{n} is a legacy painting; it is not re-snapped')
+    small = fit_169(Image.open(src))
+    if n.startswith('flash-'):
+        img = grade_memory(small, warmth=0, dither=0)
+    else:
+        img = snap_to(small, scene_colours())
+        used = sorted(img.getcolors(1 << 16), reverse=True)
+        if len(used) > MAX_COLOURS:  # keep the most-used colours and snap again to just those
+            img = snap_to(small, sorted(c for _, c in used[:MAX_COLOURS]))
+    img = stamp_words(img, WORDS.get(n, []))
+    keep = os.environ.get('SCENES_KEEP', f'{REPO}/reference/painted/scenes')
+    os.makedirs(keep, exist_ok=True)
+    ext = os.path.splitext(src)[1].lower() or '.png'
+    with open(src, 'rb') as fi, open(f'{keep}/{n}{ext}', 'wb') as fo: fo.write(fi.read())
+    save(img, f'{OUT}/{n}.png', PREVIEW)
+    save(locked(img), f'{OUT}/locked/{n}.png')
+    print('snapped', n, 'colours', len(img.getcolors(1 << 16)), 'source kept as', os.path.relpath(f'{keep}/{n}{ext}', REPO))
+
+def check_painted(names):
+    from PIL import ImageChops
+    bad = []
+    pal = set(scene_colours()); sep = {hx(c) for c in SEPIA}
+    for n in names:
+        img = Image.open(f'{OUT}/{n}.png')
+        lk = Image.open(f'{OUT}/locked/{n}.png').convert('RGB')
+        if ImageChops.difference(locked(img), lk).getbbox(): bad.append(f'{n}: locked mosaic is not made from the painting')
+        if n in LEGACY: continue
+        if img.size != (W, H) or img.mode != 'RGB': bad.append(f'{n}: {img.size} {img.mode}, want (320, 180) RGB'); continue
+        cs = {c for _, c in img.getcolors(1 << 16) or []}
+        allowed = sep if n.startswith('flash-') else pal
+        off = cs - allowed
+        if off: bad.append(f'{n}: {len(off)} colours off the {"sepia ramp" if n.startswith("flash-") else "scene palette"}')
+        if len(cs) > MAX_COLOURS: bad.append(f'{n}: {len(cs)} colours, at most {MAX_COLOURS}')
+    return bad
+
 SCENES = {
     'flash-mabel': flash_mabel,
     'flash-jordan': flash_jordan,
@@ -905,9 +1007,14 @@ def paint(names, out):
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if '--from' in sys.argv:
+        if len(args) != 2: sys.exit('usage: social_scenes.py --from PAINTING.png SCENE-ID')
+        from_painting(args[0], args[1]); sys.exit(0)
     names = args or list(SCENES)
     if '--check' in sys.argv:
         from PIL import ImageChops
+        pbad = check_painted([n for n in names if n in PAINTED])
+        if pbad: print('painted:', '; '.join(pbad)); sys.exit(1)
         names = [n for n in names if n not in PAINTED]
         with tempfile.TemporaryDirectory() as td:
             PREVIEW = None

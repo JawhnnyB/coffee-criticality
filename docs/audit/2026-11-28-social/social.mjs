@@ -8,6 +8,7 @@
 // the held toy), not from hooks.
 //   node docs/audit/2026-11-28-social/social.mjs 1280x720        all seven people, every painting
 //   node docs/audit/2026-11-28-social/social.mjs 390x844 mabel   a phone, Mabel's three
+//   CC_URL=http://127.0.0.1:8080/ to point it at another server. Screenshots go to the current folder.
 import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
 const [w, h] = (process.argv[2] ?? "1280x720").split("x").map(Number);
 const only = process.argv[3] ? process.argv[3].split(",") : null;
@@ -24,7 +25,7 @@ p.on("pageerror", (e) => errs.push(String(e)));
 p.on("console", (m) => { if (m.type() === "error" && !/favicon/.test(m.text())) errs.push(m.text()); });
 const z = (ms) => p.waitForTimeout(ms);
 
-await p.goto("http://127.0.0.1:8093/"); await p.waitForFunction(() => window.__controlsTest);
+await p.goto(process.env.CC_URL ?? "http://127.0.0.1:8093/"); await p.waitForFunction(() => window.__controlsTest);
 await p.evaluate((toys) => { localStorage.clear(); localStorage.setItem("cc.profile", JSON.stringify({ tokens: { tokens: 0, pocket: toys } })); }, TOY);
 await p.reload(); await p.waitForFunction(() => window.__controlsTest);
 const T = (f, ...a) => p.evaluate(([fn, args]) => window.__controlsTest[fn](...args), [f, a]);

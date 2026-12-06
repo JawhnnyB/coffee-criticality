@@ -9,7 +9,11 @@ src/game/palette.ts, and the result is written at 320 x 180 with hard pixel edge
 No dither. The painted originals are kept under reference/painted/ and are not shipped.
 
 Usage: python3 tools/artkit/pixelize.py            (all plates in PLATES)
+       python3 tools/artkit/pixelize.py plate_dt.png   (just the plates named)
        python3 tools/artkit/pixelize.py --check    (exit 1 if a shipped plate is off-palette)
+
+To redraw a plate: put the new painting at reference/painted/<name> (any size; it is box-sampled),
+then run this with that name. Only the named plate is rewritten.
 """
 import re
 import sys
@@ -79,7 +83,11 @@ def main():
             bad += 1 if n else 0
         sys.exit(1 if bad else 0)
     KEEP.mkdir(parents=True, exist_ok=True)
-    for name in PLATES:
+    want = [a for a in sys.argv[1:] if not a.startswith("--")]
+    for name in want:
+        if name not in PLATES:
+            sys.exit(f"{name} is not in PLATES")
+    for name in want or PLATES:
         kept = KEEP / name
         if not kept.exists():
             kept.write_bytes((STILLS / name).read_bytes())
