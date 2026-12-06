@@ -1174,7 +1174,7 @@ export const STILLS: Record<string, { src: string; title: string; body: string; 
   control: still("/art/gen/stills/look_control.png?v=look2", "Control Room", "Board A and the paper log should agree."),
   reactor: still("/art/gen/stills/look_reactor.png?v=look2", "Reactor Hall — operating floor", "CRDMs on the head. Insulated legs. Polar crane."),
   engineering: still("/art/gen/stills/look_engineering.png?v=look2", "Engineering Offices", "Priya's bench. Drawings are honest if the people are."),
-  breakroom: still("/art/gen/stills/look_breakroom.png?v=look2", "Break Room", "A pause is not a hide."),
+  breakroom: still("/art/gen/stills/look_breakroom.png?v=look3", "Break Room", "A pause is not a hide."),
   maintenance: still("/art/gen/stills/look_maintenance.png?v=look2", "Maintenance Wing", "Insulated run. Flange. Handwheel. Finish the sentence."),
   window_lake: still("/art/gen/stills/plate_lake.png?v=key", "Master's Power Station", "North glass. The lake holds."),
   window_control: still("/art/gen/stills/look_control.png?v=look2", "Control glass", "Board A from the hall."),
