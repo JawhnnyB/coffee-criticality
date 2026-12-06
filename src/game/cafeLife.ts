@@ -54,7 +54,7 @@ export const ROOM_LIGHT: Record<string, RoomLight> = {
   // The north glass is the lake. The mask is the outdoors light, not a second picture.
   engineering: {
     shade: "/art/rooms/engineering/candy-shade.png?v=candy2",
-    lamps: "/art/rooms/engineering/candy-lamps.png?v=candy3",
+    lamps: "/art/rooms/engineering/candy-lamps.png?v=candy4",
     window: "/art/rooms/engineering/candy-window.png?v=candy3",
     glass: { x: 56, y: 12, w: 68, h: 18 },
     inside: [],

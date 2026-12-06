@@ -240,27 +240,36 @@ def _mode_down(im, tw, th):
             dst[ox, oy] = max(counts, key=counts.get)
     return out
 
+def _still_crop(im, rid, tw, th):
+    """Crop to the still's aspect. The lot keeps the van in frame."""
+    W, H = im.size
+    crop_h = int(round(W * th / tw))
+    if crop_h <= H:
+        y0 = max(0, (H - crop_h) // 5)
+        return im.crop((0, y0, W, y0 + crop_h))
+    crop_w = int(round(H * tw / th))
+    x0 = 180 if rid == 'gate' else max(0, (W - crop_w) // 2)
+    x0 = min(x0, max(0, W - crop_w))
+    return im.crop((x0, 0, x0 + crop_w, H))
+
 def bake_stills(dest):
-    """80×48 room stills, and 48×32 cards from them. Nearest scale, no faces."""
+    """80×48 plates, 48×32 cards, and 320×180 Look stills. No blur, no faces."""
     os.makedirs(dest, exist_ok=True)
     rooms = ['cafe', 'parlor', 'corridor', 'control', 'engineering', 'breakroom', 'reactor', 'maintenance', 'gate']
     for rid in rooms:
         cv = load_room(rid)
-        W, H = cv.w, cv.h
-        crop_h = int(round(W * 48 / 80))
-        if crop_h <= H:
-            y0 = max(0, (H - crop_h) // 5)
-            im = cv.im.crop((0, y0, W, y0 + crop_h))
-        else:
-            crop_w = int(round(H * 80 / 48))
-            x0 = 180 if rid == 'gate' else max(0, (W - crop_w) // 2)
-            x0 = min(x0, W - crop_w)
-            im = cv.im.crop((x0, 0, x0 + crop_w, H))
-        still = _mode_down(im, 80, 48)
+        plate_im = _still_crop(cv.im, rid, 80, 48)
+        still = _mode_down(plate_im, 80, 48)
+        _mode_down(still, 48, 32).save(f'{dest}/glimpse_{rid}.png')
+        # parlor_plate.png was unused. The parlor card is the glimpse.
+        if rid == 'parlor':
+            print('still glimpse_parlor', still.size)
+            continue
         plate = 'cafe_plate.png' if rid == 'cafe' else ('gate_plate.png' if rid == 'gate' else f'{rid}_plate.png')
         still.save(f'{dest}/{plate}')
-        _mode_down(still, 48, 32).save(f'{dest}/glimpse_{rid}.png')
-        print('still', plate, still.size)
+        look = _mode_down(_still_crop(cv.im, rid, 320, 180), 320, 180)
+        look.save(f'{dest}/look_{rid}.png')
+        print('still', plate, still.size, 'look', look.size)
     return rooms
 
 if __name__ == '__main__':

@@ -168,25 +168,21 @@ def shell():
         (222, 64, 60, "#d4c6b2"),
     ):
         c.r(x, y, w, 2, col)
-    # A flat rug under the chair. The chair itself is not a solid.
+    # A chair rug. The chair itself is not a solid.
     c.r(88, 168, 48, 28, "#6a5344")
     c.r(88, 168, 48, 1, "#3b2318")
     c.r(88, 195, 48, 1, "#3b2318")
     c.r(88, 168, 1, 28, "#3b2318")
     c.r(135, 168, 1, 28, "#3b2318")
-    # A coffee ring and an oil spot in front of the bench. Shapes, not specks.
-    for y in range(152, 172):
-        for x in range(204, 228):
-            d = (x - 216) ** 2 + (y - 161) ** 2
-            if 28 <= d <= 46:
-                c.px(x, y, "#6a4a32")
-            elif d == 20:
-                c.px(x, y, "#8a6242")
-    for y in range(166, 176):
-        for x in range(234, 250):
-            dx, dy = (x - 241) / 7, (y - 170) / 4
-            if dx * dx + dy * dy <= 1:
-                c.px(x, y, "#2a221b" if dx * dx + dy * dy < 0.35 else "#3a2818")
+    # Soft oil stain on the concrete, in front of the bench. Close to the floor, not a hole.
+    def stain(cx, cy, rx, ry, col):
+        for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
+            for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+                dx, dy = (x - cx) / rx, (y - cy) / ry
+                if dx * dx + dy * dy <= 1:
+                    c.px(x, y, col)
+    stain(242, 170, 10, 5, "#b5a48c")
+    stain(239, 171, 6, 3, "#b0a090")
     # Maintenance door, the right column only.
     c.box(336, 96, 16, 64, "#3d5c66")
     c.r(338, 100, 12, 56, "#243840")
@@ -346,17 +342,16 @@ def punch(im, x, y, w, h):
                 p[xx, yy] = (r, g, b, 0)
 
 def lamps():
-    """Flat steps. Floor pools stay at 22 and 40. The lake glass is punched."""
+    """Flat steps, shaped to each lamp. Floor pools stay at 22 and 40. The lake glass is punched."""
     L = C(RW, RH)
     for cx in (25, 237, 309):
-        L.r(cx - 7, 8, 14, 7, "#ffdc98", 22)
-        L.r(cx - 4, 9, 9, 5, "#ffdc98", 40)
-        L.r(cx - 2, 10, 4, 3, "#fff4c8", 86)
-        L.r(cx - 1, 11, 3, 2, "#fff4c8", 110)
-    # Desk lamp: three hard steps on the floor, not an oval.
-    L.r(120, 186, 48, 16, "#ffd088", 22)
-    L.r(128, 188, 32, 10, "#ffd088", 40)
-    L.r(136, 190, 16, 5, "#ffe8b0", 40)
+        L.ellipse_top(cx, 12, 10, 6, "#ffdc98", 22)
+        L.ellipse_top(cx, 12, 6, 4, "#ffdc98", 40)
+        L.ellipse_top(cx, 12, 3, 2, "#fff4c8", 86)
+        L.ellipse_top(cx, 11, 2, 1, "#fff4c8", 110)
+    # Desk lamp: a shallow pool under the shade, not a stack of floor rectangles.
+    L.ellipse_top(144, 198, 16, 6, "#ffd088", 22)
+    L.ellipse_top(144, 198, 9, 3, "#ffd088", 40)
     p = L.p
     for y in range(66, RH):
         for x in range(RW):
@@ -394,20 +389,23 @@ def shade_map():
     return S
 
 def priya(im):
-    """Notes and two coffee rings on the fuel desk. Flat paper, not a ramp."""
+    """Notes and coffee rings on the fuel desk. The ring stays on the desk, not the floor."""
     im.box(8, 4, 20, 14, "#f3e6d0")
     im.r(10, 7, 14, 1, "#8a6242")
     im.r(10, 9, 10, 1, "#8a6242")
     im.r(10, 11, 8, 1, "#6a4a32")
     p = im.p
-    for cx, cy in ((18, 10), (40, 10)):
-        for y in range(cy - 4, cy + 5):
-            for x in range(cx - 4, cx + 5):
+    # The readable ring sits on the notes. A smaller one marks the fuel grid.
+    for cx, cy, lo, hi in ((18, 11, 16, 28), (40, 10, 8, 13)):
+        for y in range(cy - 6, cy + 7):
+            for x in range(cx - 6, cx + 7):
+                if not (0 <= x < im.w and 0 <= y < im.h):
+                    continue
                 d = (x - cx) ** 2 + (y - cy) ** 2
-                if 8 <= d <= 13:
+                if lo <= d <= hi:
                     p[x, y] = (0xB8, 0x5C, 0x4A, 255)
-                elif d == 5:
-                    p[x, y] = (0x3A, 0x28, 0x18, 255)
+                elif d == lo // 2:
+                    p[x, y] = (0x8A, 0x62, 0x42, 255)
 
 def check_palette(im, where):
     bad = set()
