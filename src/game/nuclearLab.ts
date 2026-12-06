@@ -21,12 +21,12 @@ export const TERM_ART: Record<string, string> = {
   coolant: "/art/gen/stills/term_cool.png?v=hw",
   vessel: "/art/gen/stills/term_vessel.png?v=hw",
   reflector: "/art/gen/stills/term_refl.png?v=hw",
-  delayed: "/art/gen/stills/plate_period.png?v=pixel",
+  delayed: "/art/gen/stills/plate_delayed.png?v=delayed",
   six: "/art/gen/stills/plate_six.png?v=pixel",
   Doppler: "/art/gen/stills/plate_doppler.png?v=pixel",
   xenon: "/art/gen/stills/plate_xenon.png?v=pixel",
   period: "/art/gen/stills/plate_period.png?v=pixel",
-  beta: "/art/gen/stills/plate_period.png?v=pixel",
+  beta: "/art/gen/stills/plate_delayed.png?v=delayed",
   MTC: "/art/gen/stills/plate_doppler.png?v=pixel",
 };
 

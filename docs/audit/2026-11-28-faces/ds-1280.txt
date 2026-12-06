@@ -1,0 +1,12 @@
+PASS 1280 the setting starts on anime
+PASS 1280 the pause page switches talk faces to DS
+PASS 1280 DS warm: shown at 160px (2x of 80) (160)
+PASS 1280 DS soft: shown at 160px (2x of 80) (160)
+PASS 1280 DS even: shown at 160px (2x of 80) (160)
+PASS 1280 DS wry: shown at 160px (2x of 80) (160)
+PASS 1280 DS sharp: shown at 160px (2x of 80) (160)
+PASS 1280 DS tired: shown at 160px (2x of 80) (160)
+PASS 1280 DS faces seen in every mood (warm,soft,even,wry,sharp,tired)
+PASS 1280 switching back returns to anime
+PASS 1280 and the talk box shows the anime face again
+PASS 1280 no page errors

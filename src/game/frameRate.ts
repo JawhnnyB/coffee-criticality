@@ -79,7 +79,9 @@ function textOf(v: unknown): TextSize {
   return v === "small" || v === "large" || v === "normal" ? v : "normal";
 }
 
-let cached: { mix: Mix; text: TextSize; reduced: boolean; shake: boolean } | null = null;
+export type FaceStyle = "anime" | "ds";
+
+let cached: { mix: Mix; text: TextSize; reduced: boolean; shake: boolean; faces: FaceStyle } | null = null;
 
 function current() {
   if (cached) return cached;
@@ -94,6 +96,7 @@ function current() {
     text: textOf(s.text),
     reduced: s.reducedMotion === true,
     shake: s.shake !== false,
+    faces: s.faces === "ds" ? "ds" : "anime",
   };
   return cached;
 }
@@ -114,6 +117,22 @@ export function textSize(): TextSize {
 
 export function reducedMotionOn(): boolean {
   return current().reduced;
+}
+
+/** Which talk faces: the anime set (default) or the DS trainer-card set (AnimeFace.tsx). */
+export function faceStyle(): FaceStyle {
+  return current().faces;
+}
+
+export function setFaceStyle(v: FaceStyle) {
+  patch({ faces: v === "ds" ? "ds" : "anime" });
+  for (const fn of faceWatchers) fn(v);
+}
+
+const faceWatchers = new Set<(v: FaceStyle) => void>();
+export function watchFaceStyle(fn: (v: FaceStyle) => void): () => void {
+  faceWatchers.add(fn);
+  return () => faceWatchers.delete(fn);
 }
 
 /** Screen shake is on unless the player turned it off. */

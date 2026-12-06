@@ -1,0 +1,8 @@
+1100x720 and 390x844, 29 Nov 2026
+PASS Talk faces switches to DS
+PASS DS tired at 160px
+PASS DS warm at 160px
+PASS DS sharp at 160px
+PASS no page errors
+npm test: 474 pass, 0 fail
+TanStack react-start 1.168.60

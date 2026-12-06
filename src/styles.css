@@ -1022,3 +1022,63 @@ video[poster*="/art/gen/stills/"] {
 }
 
 
+
+/*
+ * Painted places behind a talk (socialPlaces.ts, 28 November 2026): a memory a gift brings back, the place a close
+ * scene happens, an evening at someone's home. The painting fades in over the room and out again; a memory takes
+ * longer. Reduced motion (the .cc-calm class or the system setting) cuts straight to it.
+ */
+@keyframes cc-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.cc-backdrop-in { animation: cc-fade-in 0.6s ease-out both; }
+.cc-backdrop-in[data-kind="memory"] { animation-duration: 1.1s; }
+.cc-backdrop-out { animation: cc-backdrop-out 0.6s ease-in both; }
+.cc-calm .cc-backdrop-in,
+.cc-calm .cc-backdrop-out {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-backdrop-in,
+  .cc-backdrop-out {
+    animation: none;
+  }
+}
+
+/*
+ * Talk faces with feeling (AnimeFace.tsx, 28 November 2026): a small pop when the mood changes, a bounce when warm, a
+ * shake when sharp, a tilt when wry, a slow sag when tired, a slow breath all the time; the anime marks twinkle,
+ * pulse, slide or float. Reduced motion drops all of it.
+ */
+@keyframes cc-face-pop { 0% { transform: scale(0.94); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes cc-face-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
+@keyframes cc-face-bounce { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-8px); } 60% { transform: translateY(0); } 80% { transform: translateY(-3px); } }
+@keyframes cc-face-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes cc-face-sag { from { transform: translateY(0); } to { transform: translateY(4px); } }
+@keyframes cc-emote-twinkle { 0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); } 50% { opacity: 0.55; transform: scale(0.8) rotate(20deg); } }
+@keyframes cc-emote-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+@keyframes cc-emote-slide { 0% { transform: translateY(-6px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(10px); opacity: 0.85; } }
+@keyframes cc-emote-float { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-6px); opacity: 0.9; } }
+.cc-face { animation: cc-face-breathe 2.6s ease-in-out infinite; }
+.cc-face-pop { animation: cc-face-pop 0.26s ease-out both; }
+.cc-face-warm .cc-face-pop { animation: cc-face-bounce 0.6s ease-out both; }
+.cc-face-sharp .cc-face-pop { animation: cc-face-shake 0.4s ease-out both; }
+.cc-face-wry { transform: rotate(-3deg); animation: none; }
+.cc-face-tired .cc-face-pop { animation: cc-face-sag 1.2s ease-out both; }
+.cc-emote-sparkle { animation: cc-emote-twinkle 1.1s ease-in-out infinite; }
+.cc-emote-vein { animation: cc-emote-pulse 0.7s ease-in-out infinite; }
+.cc-emote-sweat { animation: cc-emote-slide 1.6s ease-in infinite; }
+.cc-emote-heart { animation: cc-emote-float 1.8s ease-out infinite; }
+.cc-calm .cc-face,
+.cc-calm .cc-face-pop,
+.cc-calm .cc-emote {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-face,
+  .cc-face-pop,
+  .cc-emote {
+    animation: none !important;
+  }
+}

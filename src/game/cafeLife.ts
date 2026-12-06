@@ -43,6 +43,46 @@ export const ROOM_LIGHT: Record<string, RoomLight> = {
       return catRects(CAT_AT.x, CAT_AT.y);
     },
   },
+  // No window to the sky. The north glass looks into control, so the mask stays empty.
+  corridor: {
+    shade: "/art/rooms/corridor/candy-shade.png?v=candy1",
+    lamps: "/art/rooms/corridor/candy-lamps.png?v=candy2",
+    window: "/art/rooms/corridor/candy-window.png?v=candy1",
+    glass: { x: 0, y: 0, w: 0, h: 0 },
+    inside: [],
+  },
+  // The north glass is the lake. The mask is the outdoors light, not a second picture.
+  engineering: {
+    shade: "/art/rooms/engineering/candy-shade.png?v=candy2",
+    lamps: "/art/rooms/engineering/candy-lamps.png?v=candy4",
+    window: "/art/rooms/engineering/candy-window.png?v=candy3",
+    glass: { x: 56, y: 12, w: 68, h: 18 },
+    inside: [],
+  },
+  // The north glass is the lake, same as engineering.
+  breakroom: {
+    shade: "/art/rooms/breakroom/candy-shade.png?v=candy2",
+    lamps: "/art/rooms/breakroom/candy-lamps.png?v=candy3",
+    window: "/art/rooms/breakroom/candy-window.png?v=candy3",
+    glass: { x: 100, y: 12, w: 60, h: 16 },
+    inside: [],
+  },
+  // No window to the sky. glass is empty so the hall view dims with the room. The window mask is blank.
+  control: {
+    shade: "/art/rooms/control/candy-shade.png?v=candy3",
+    lamps: "/art/rooms/control/candy-lamps.png?v=candy3",
+    window: "/art/rooms/control/candy-window.png?v=candy3",
+    glass: { x: 0, y: 0, w: 0, h: 0 },
+    inside: [],
+  },
+  // No window to the sky. The parlor sits behind the café.
+  parlor: {
+    shade: "/art/rooms/parlor/candy-shade.png?v=candy2",
+    lamps: "/art/rooms/parlor/candy-lamps.png?v=candy2",
+    window: "/art/rooms/parlor/candy-window.png?v=candy2",
+    glass: { x: 0, y: 0, w: 0, h: 0 },
+    inside: [],
+  },
 };
 
 /** Multiply two colours, the way the room's dimming does, for the window frame drawn over the glass. */

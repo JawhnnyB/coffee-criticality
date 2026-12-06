@@ -445,3 +445,112 @@ These are the owner's calls:
   - air or water getting in;
   - helium pressure and inventory;
   - the steam side beyond a heat sink.
+
+## The crew's places: gift memories, close-scene places, homes (28 November 2026, Claude, `c/social`)
+
+The owner asked for three things, in order and for every character: (1) a memory each gift brings back, (2) the close (tier 3) scenes set somewhere that means something, (3) an evening at each person's home once you're close and they have your gift. Mabel's café was the art baseline. Done on `c/social`; evidence is in `docs/audit/2026-11-28-social/`. These are the owner's calls:
+- **Approve the new dialogue (counts toward the Steam AI disclosure).** All of it is AI-drafted and lives in `src/game/socialPlaces.ts`:
+  - six memories of three lines each (`MEMORIES`), played inside each toy's gift scene after the line that names the memory;
+  - six home visits (`HOMES`), each with one invitation line, four lines that evening, and a two-way question (twelve choice replies);
+  - the crew-page lines for each memory and each evening;
+  - one new hint in `social.ts nextHint` ("Win their toy at Mabel's parlor...").
+- **New canon in those lines.** Please confirm or change each one:
+  - Mabel's husband waited up for 40 years of night shifts and is still alive, offstage. He has no name.
+  - Mabel knocked the control room kettle off the console at 3 a.m. in her first winter.
+  - Jordan cleared out his old locker at 2 a.m. He still has an unopened box from that plant, labelled OLD JOB.
+  - Tommy's kid was seven when they gave him the keychain, wrapped in the Sunday comics. The kid said "So you come home with all your fingers." This does not claim to be where his ten-fingers rule comes from.
+  - Elena's evening is half four to five to twenty past.
+  - Marcus has slide nine framed at home, and plays chess.
+  - Priya has a plant drawing at home with a red circle for every mismatch she has walked.
+- **Places chosen for the close scenes:**
+  - Mabel: the café at closing, at the chalk wall.
+  - Holt: the board room at dusk.
+  - Elena: the pipe gallery before the lineup. This was picked over "her van after shift" because her scene happens at the lineup card.
+  - Tommy: the shop after shift.
+  - Marcus: the board room the morning after.
+  - Priya: her desk at night.
+  - Jordan: the lanes after close. This is a bowling alley in the parlor's purple and neon, not the BOWL.CAB cabinet.
+
+  Holt gets a place but no home, because he takes no gifts.
+- **One home each, once.** The visit plays on the first talk after tier 3 is heard and the gift is given. The invitation is said at work, then the evening plays at once (you can't decline). It's stored in a save flag, `home:<npc>`, alongside the other social flags.
+- **Art.** The 19 paintings are `public/art/scenes/*.png`, 320×180, shown at 4× on a 1280×720 screen. They are painted by `tools/roomkit/social_scenes.py` with `tools/roomkit/scenekit.py`, which is built out of `cafe_candy.py`: same canvas, outline, palette, light from the top-left, and lighting in flat steps. Memories are graded to sepia. Running `python3 tools/roomkit/social_scenes.py --check` repaints them and fails if a pixel differs. Two details are open:
+  - The young Mabel in her memory is her own sprite with chestnut hair.
+  - Tommy's seven-year-old is a small hand-drawn figure, not a sprite.
+
+  Say if either should change.
+- **Test hook.** `setTrust` was added to `window.__controlsTest` for labelled audit setup.
+
+### The scrapbook and the last page (28 November 2026, same branch)
+
+The owner asked for a showcase of these paintings, both before and after they're earned, and wanted it to be an end goal you can actually reach.
+- **Where it is.** On the pause page, the Scrapbook button opens it. It is also counted per person in the crew list.
+- **What's on each page.** There are 20 pages, grouped by person.
+  - A locked page shows a dark mosaic of its painting and says how to earn it.
+  - An earned page shows the painting. Opening it reads back what was said over it.
+  - A page earned this session is marked NEW, and the painting shows "NEW PAGE" the first time it plays.
+- **It's kept on this machine across weeks.** It lives in the profile section `album`, not the save, so a new week doesn't wipe it. `profile.ts` gained that section, since `save.ts` is frozen. Pages already in this week's save are added when the scrapbook opens.
+- **The last page (needs the owner).** Once the other 19 are in, the next talk with Mabel brings everyone to the café after shift. Everyone gets one line, and there's a closing choice. All of it is AI-drafted: `FINALE` in `src/game/socialPlaces.ts`. The painting is `crew-together`.
+- **To decide:** should finishing the scrapbook unlock anything else, such as a title-screen change or an ending plate? Right now the café evening and the full book are the reward.
+
+## Talk faces with feeling (28 November 2026, Claude, `c/social`)
+
+The owner likes the overhead sprites as they are, but said the talk faces showed no emotion, and asked for the anime direction so the faces would animate. Done; evidence is in `docs/audit/2026-11-28-faces/`. No dialogue changed. To decide:
+- **Each person's look:** the art is in `public/art/ui/faces/*.png`, painted by `tools/artkit/anime_faces.py`. Say which faces need work.
+- **The anime marks:** sparkle, heart, vein and sweat drop. Keep, cut, or change which moods get one?
+- **Your own face:** it stays the old style for now, because your look is customisable. Should it get the same treatment, with one sheet per hair, hoodie and glasses combination?
+- **The old 48×48 faces** (`public/art/ui/portraits/*`) are still used by the intro's briefing panel and by your face. Should they be retired once you get a mood sheet?
+
+Also: the talk box now has a `data-line-mood` attribute, for audits.
+- **Gen 4 / DS trainer-card faces (same evening):** a second set, `public/art/ui/faces-gen4/*.png`, painted by `tools/artkit/gen4_faces.py`, switched by **Talk faces** on the pause page. Anime stays the default. Pick one to keep as the default, or keep both as a player option. If the DS set wins, it could also cover your own face.
+
+## Talk faces, the Gen 4 set (29 November 2026, Grok, `g/talk-faces`)
+
+The owner approved Mabel and Holt, then asked for the other six. The eight sheets in `public/art/ui/faces-gen4/` replace the procedural placeholders. Anime stays the default until you say otherwise. The **Talk faces** button still switches.
+
+**How the pictures were made (Steam AI disclosure).** An image model drew one waist-up reference per person, in a chunky handheld portrait style, using our cast and nobody else's characters. Each reference was keyed, scaled to 80×80, and snapped to a palette of at most 15 colours. On 30 November the same model drew the six expressions from each master. Only the face box was pasted back onto the master, so hair, clothes and props are the master's pixels in every frame. Talk opens that mouth; blink shuts those eyes. The masters are `tools/artkit/masters/*.png`. The paste is `tools/artkit/paste_faces.py`.
+
+Each person has a skin ramp that is not their clothes: Mabel's face is no longer the cardigan orange, Elena's is not the mustard jacket, Jordan's is not the bowling shirt, and Priya's red patches were repainted as an even deep brown. Holt's tie is maroon `#a82a3a`. Marcus's tablet has a trend line. Jordan has a small lane pin.
+
+`tools/artkit/gen4_faces.py` is not the source anymore. The face test still checks the sheet size and the 15-colour limit. It no longer checks that the old painter can repaint these PNGs.
+
+**To decide:** should the DS set be the default talk face?
+
+**Story plates (30 November 2026, Grok).** The five ending cards and the scrapbook's last page are painted in the same outlined palette as the talk faces. They are `public/art/plates/plate-standdown.png`, `plate-regroup.png`, `plate-transfer.png`, `plate-finale.png`, `plate-finale-colt.png`, and `public/art/scenes/crew-together.png`. An image model drew each one from the face masters. They were then snapped to the cast's colours at 320×180. The overhead sprites, Mabel's café room, the Night Watch cameras, and the computed physics drawings were not touched. `plates.py` no longer overwrites the five cards. `social_scenes.py` no longer repaints the café evening.
+
+**Control room (2 December 2026, Grok, step 1 of the art revamp, third look).** Imagine was allowed for this set. Pass 1 painted the shell and stamps by hand and did not use the model. Pass 2 used the model once as a reference for a brighter room. That picture moved the furniture and added a person, so it was not shipped. Pass 3 did not use the model. `tools/roomkit/control_candy.py` paints every pixel by hand. Objects stay on `PAL`, the outline `#3b2318` and `#fff8e4`. Walls and floor use a honey ramp in the café wainscot's family. Lamp light is flat steps (`candy-lamps.png`): a stronger step replaces a weaker one, alphas 22, 40, 64, 86 and 110, the same jumps as the café, not a blended glow. Floor pools stay at 22 and 40. The mask is punched out over Board A, the 14-B plate, the paper sign and the hall glass. There is no window to the sky: `candy-window.png` is empty. The hall glass is a wood window with mullions and a vessel, and the paper sign hangs beside it, not over it. The sign ends above the walk line. The paper-log interact is the floor tiles under that sign (`t(11, 4, 2, 3)`), so the prompt fires there and not mid-floor. The painted A on Board A is gone. The procedure binders moved to the right of the 14-B plate. A cart, a step stool and floor tape are painted on the floor and are not collision. Board A, the console, the chair, the cabinet, the valve, the pipe and the doors did not move. After that look, the three sign lines were dropped 2px so the letters clear the gold frame, and the sign grew 4px so the last line still clears the bottom frame.
+
+**Main corridor (2 December 2026, Grok, step 2 of the art revamp).** Imagine was allowed. This pass did not use the model. `tools/roomkit/corridor_candy.py` paints the shell and the six stamps by hand, on the room's collision. Objects stay on `PAL`, the outline `#3b2318` and `#fff8e4`. Walls and floor use the same honey ramp as control. The hall runner is still the code drawing (`drawHallRunner`) and was not painted into the shell. A door is painted in each exit's collision strip only: lot on the west, control on the north, engineering on the south, break on the east. The north glass looks into control (a board of lamps, not a face and not the sky). `candy-window.png` is empty. Lamp light is the same flat steps as the café and control, and the floor pools stay at 22 and 40. The bench stays walkable because `content.ts` marks it `block: false`. Stamp positions and sizes did not change. The old `atlas.png` is stored with the unused pictures.
+
+**Engineering (2 December 2026, Grok, step 2 of the art revamp).** Imagine was allowed. This pass did not use the model. `tools/roomkit/engineering_candy.py` paints the shell and the nine stamps by hand, on the room's collision. Priya's bench, the fuel desk and the pin-cell sheet stay where they were. Objects stay on `PAL`, the outline `#3b2318` and `#fff8e4`. Walls and floor use the same honey ramp. The north glass is the lake (sky, one cloud, a shore, water, mullions), not a face, and the window mask is the outdoors light. The hall door and the maintenance door are painted in their collision strips only. Lamp light is the same flat steps, and the floor pools stay at 22 and 40. The chair, the lamp, the poster and the whiteboard stay walkable because `content.ts` marks them `block: false`. A rug under the chair is floor, not collision. Stamp positions and sizes did not change. The old `atlas.png` is stored with the unused pictures. A later pass, still with no model, added a drafting lamp and two rolled drawings on the fuel desk, and a parts bin between the desk's legs. Those sit inside the desk's stand-off. Collision was not changed.
+
+**Break room (2 December 2026, Grok, step 2 of the art revamp).** Imagine was allowed. This pass did not use the model. `tools/roomkit/breakroom_candy.py` paints the shell and the three stamps by hand, on the room's collision. The kettle, the couch and the vending machine stay where they were. Objects stay on `PAL`, the outline `#3b2318` and `#fff8e4`. Walls and floor use the same honey ramp. The north glass is the lake, not a face, and the window mask is the outdoors light. The hall door and the core door are painted in their collision strips only. Lamp light is the same flat steps, and the floor pools stay at 22 and 40. Stamp positions and sizes did not change. The old `atlas.png` is stored with the unused pictures. A later pass repainted the table inside the kettle's solid. That solid is the native 16×16, bottom-centred in `t(6, 6, 3, 2)`, not the whole tile rect, so the top, the legs, the kettle and the mugs cannot be stood on. The couch was repainted with a back, arms and two cushions, still on the old stamp. A fridge and a corkboard are on the left wall, a clock is right of the lake, and a bin is in the east margin. Collision was not changed.
+
+**Control room, measured pass (4 December 2026).** No image model. The shell and the stamps are textured from `tools/roomkit/materials.py` (six-step ramps, plank grain, no dither). Holt's clipboard sits on the console. The annunciator blinks and a slip feeds out of the console; reduced motion holds one frame. `hit` boxes in `content.ts` match the painted stamps. Collision rects and door rects did not move. Proof: `docs/audit/2026-12-04-rooms/control/`.
+
+**Main corridor, measured pass (4 December 2026).** No image model. The shell and the stamps are textured from the same ramps. The lamp, the cabinet and the plant `hit` boxes match their stamps. The bench stays walkable. A lake postcard hangs under the CTRL plate. A ceiling tube flickers and a wall clock follows the shift; reduced motion holds one frame. Proof: `docs/audit/2026-12-04-rooms/corridor/`.
+
+**Engineering, measured pass (4 December 2026).** No image model. Same ramps. Priya's notes and two coffee rings are on the fuel desk. The desk, the bench, the cabinet, the plant and the pin-cell sheet `hit` boxes match their stamps. The chair, the lamp, the poster and the whiteboard stay walkable. The bench monitor scrolls, and the lake glass follows the shift clock; reduced motion holds one frame. Proof: `docs/audit/2026-12-04-rooms/engineering/`.
+
+**Break room, measured pass (4 December 2026).** No image model. Same ramps. The table is painted to fill its stamp, with the kettle, two mugs and Tommy's lunchbox, and the `hit` is that stamp. The couch and the vending machine `hit` boxes match their stamps, so the couch solid no longer hangs below the cushions and the vending solid no longer sits left of the machine. Steam rises off the kettle, the fridge light blinks, and the lake glass follows the shift clock; reduced motion holds one frame. Proof: `docs/audit/2026-12-04-rooms/breakroom/`.
+
+**Mabel's parlor, measured pass (4 December 2026).** No image model. Same ramps. Every marquee, including BOWL and the door CAFE, was read back off the pixels after the ramps, letter by letter. Mabel's prize case stays, and a chalk card hangs under the café door. Each cabinet `hit` matches its stamp. The chair stays walkable. The screens cycle in attract mode; reduced motion holds one frame. Proof: `docs/audit/2026-12-04-rooms/parlor/`.
+
+**Maintenance, measured pass (4 December 2026).** No image model. The flat deck plates in `atlas.png` take the steel ramp (grain, not noise). Stamp positions did not move. `hit` boxes match the painted pipes, cabinets, valve, bench and sticker. The lamp blinks; reduced motion holds it lit. Proof: `docs/audit/2026-12-04-rooms/maintenance/`.
+
+**Reactor hall, measured pass (4 December 2026).** No image model. The flat deck plates take the lake ramp. The vessel and the hot and cold legs stay the code drawing, and the vessel `hit` is unchanged. The lamp, the valve and the cabinet `hit` boxes match their stamps. A work light travels the polar crane; reduced motion holds it still. Proof: `docs/audit/2026-12-04-rooms/reactor/`.
+
+**Lot, measured pass (4 December 2026).** No image model. The flat grass takes the leaf ramp and a 16px mow line, and the path takes the stone ramp. Daylight stays neutral; the season tint is still applied when the room is drawn. Roof `hit` boxes were left on their tile rects so the café and hall doors stay open. One lamp flickers; reduced motion holds it lit. Proof: `docs/audit/2026-12-04-rooms/gate/`.
+
+**Quiet floors (5 December 2026).** No image model. This replaces the five measured-pass pictures dated 4 December (control, corridor, engineering, break room, parlor). Those paragraphs describe that pass, not the pictures now. The plank restep and the dress colour patches — the rug swatch, the note, the cork slip, the rose, the pink box, and the lake postcard — are out of those five rooms. Each has one calm floor. Control is grey-blue vinyl with a raised seam every two tiles. The corridor is linoleum with a few scuffs, and the runner is still the code drawing. Engineering is sealed concrete with a few stains under the bench. The break room is a cream and teal checker. The parlor is dark carpet with a small arcade plus. Walls are one material per room. Metal and the cabinets are not planked. Holt's clipboard, Priya's notes and coffee rings, and Tommy's lunchbox stay. Board A's lamps hold steady, and blink only while the board is in a warning state. The printer slip still feeds. Hit boxes, the other room life, the marquees including BOWL, and the reactor, maintenance and lot looks are unchanged. Colour counts are diagnostics. The comparison is each room beside the café at the same scale. Proof: `docs/audit/2026-12-05-quiet/`.
+
+**Warm floors (5 December 2026).** No image model. The corridor and engineering were cold. The materials stay, warmed toward the café. The corridor is warm beige linoleum, a faint two-tone tile and a few scuffs. Engineering is warm sealed concrete, with soft trowel strokes, a coffee ring and an oil spot under the bench. Light on those floors, and the daylight under the break-room window, is two or three hard steps, not a soft oval. LOT, BRK and MAINT sit on dark plates so they read on a light wall. The break-room checker is an eight-pixel dusty tile, not the loud teal. Proof: `docs/audit/2026-12-05-warm/`.
+
+**Room pictures rebaked (5 December 2026).** No image model. The intro tableaux, the 80×48 room stills and the 48×32 room cards are baked again from the settled rooms. The walkers in the tableaux are the game's own sprites. Nothing here was drawn by an image model. Proof: `docs/audit/2026-12-05-rebake/`.
+
+**Engineering fixes, Look stills, quiet lot (6 December 2026).** No image model. The engineering coffee ring sits on the fuel desk, not the floor. The oil spot is a soft stain on the concrete, not a black hole. Engineering lamp light is a hard-edged pool shaped to each lamp, and the floor pool stays at 22 and 40. Full-screen Looks use new 320×180 stills. The 80×48 plates and the 48×32 cards stay. The unused parlor plate is gone. The lot's striped grass and the plank grain on the asphalt, the maintenance deck and the reactor deck are gone. Those floors are the calm paint again: grass, asphalt, the real paint lines, and the deck plates. The intro lot, the bench, the wing and the core were baked again from those rooms, and so were the gate pictures. The reactor vessel and the pipes stay the code drawing. Season tint is unchanged. Proof: `docs/audit/2026-12-06-lot/`.
+
+**Look crops (6 December 2026).** No image model. A Look is a 320×180 window of the room, one pixel for one pixel. The earlier Looks were a mode-down, and that dropped rows, so engineering's MAINT plate read MATTT. The break room is 288 wide, so its Look is padded with the plaster colour rather than scaled. The lot Look is framed on Elena's van. The six 80×48 plates nothing still shows (café, control, corridor, engineering, break room, gate) are stored under `reference/unused-public/art/gen/stills/`. The reactor and maintenance cards still use their plates.
+
+**Mabel's parlor (2 December 2026, Grok, step 2 of the art revamp).** Imagine was allowed. This pass did not use the model. `tools/roomkit/parlor_candy.py` paints the shell and the thirteen stamps by hand, on the room's collision. All twelve cabinets keep their kinds (`cab_catch` through `cab_floor`), so each arcade still opens on its own game. Objects stay on `PAL`, the outline `#3b2318` and `#fff8e4`. Walls and floor use the same honey ramp. There is no window to the sky: `candy-window.png` is empty. The café door is painted in its collision strip only. Lamp light is the same flat steps, and the floor pool stays at 22 and 40. The chair stays walkable because `content.ts` marks it `block: false`. A rug under it is floor, not collision. Stamp positions and sizes did not change. The old `atlas.png` is stored with the unused pictures. A later pass added the missing W. Every marquee, including BOWL and the door CAFE, was checked letter by letter off the pixels. The same pass added a wire of bulbs, a prize case, three posters, a ticket ledge and a patterned rug. None of them are collision.
+
+

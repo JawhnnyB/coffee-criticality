@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { PHONE_VIEW_W, integerScale } from "./artScale";
 import { DEFAULT_PLAYER_LOOK, type HairId, type HoodieId, type PlayerLook } from "./artSpec";
 import { Chatter } from "./ChatterLine";
+import { AnimeFace, FACE_SIZE, hasAnimeFace } from "./AnimeFace";
 import { isRevealing, subscribeReveal } from "./chatter";
 import type { IntroBeat, RoleId } from "./content";
 import { NPCS, ROLES } from "./content";
@@ -443,6 +444,12 @@ export function PixelBrief({
 }
 
 export function CastFace({ id, zoom = 4, live = false }: { id: string; zoom?: number; live?: boolean }) {
+  // The crew have mood faces now (AnimeFace.tsx); still at this size, the even face. You keep the A-series face.
+  if (hasAnimeFace(id)) return <AnimeFace id={id} size={zoom >= 2 ? 48 * zoom : FACE_SIZE} />;
+  return <CastFaceA id={id} zoom={zoom} live={live} />;
+}
+
+function CastFaceA({ id, zoom = 4, live = false }: { id: string; zoom?: number; live?: boolean }) {
   const talking = useTalking();
   const mouth = live && talking ? "talk" : "smile";
   const src = `/art/ui/portraits/portrait-${artId(id)}-${mouth}.png`;

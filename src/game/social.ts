@@ -17,6 +17,8 @@ import { dueMoment, knownMoments, markMoment, type MomentState } from "./crewMom
 import { dueFloorTalk, floorKey, floorLines, saysAbout, talkKey } from "./floorTalks";
 import { cultureOf, type Culture } from "./floorCulture";
 import { TOYS, giftDue, giftKey, giveToy, readJar, toyArt, writeJar } from "./parlorPrizes";
+import { CLOSE_PLACE, FINALE, FINALE_ID, finaleLines, homeDue, homeKey, homeLines, inPlace, knownPlaces, withMemory } from "./socialPlaces";
+import { addToAlbum, finaleDue } from "./album";
 
 export type Tier = 0 | 1 | 2 | 3;
 
@@ -69,8 +71,10 @@ export interface TalkState {
 
 /**
  * Called once each time a conversation opens. Counts the talk, then adds at most one thing, in this order:
- * a toy you're giving them, Elena's four-A scene, what you walk in on (floorTalks.ts, the 2nd and 3rd talk),
- * their due relationship scene, a crew moment. Not during the ending walk, and nothing on the first meeting (that's the introduction).
+ * a toy you're giving them (with the memory it brings back), Elena's four-A scene, what you walk in on (floorTalks.ts,
+ * the 2nd and 3rd talk), their due relationship scene (the close one set in its place), an evening at theirs
+ * (socialPlaces.ts), the café evening once the scrapbook is otherwise full (Mabel), a crew moment. The memories,
+ * places and evenings go in the scrapbook (album.ts) as they start. Not during the ending walk, and nothing on the first meeting (that's the introduction).
  */
 export function addScene(s: TalkState, firstMeeting: boolean): Scene | null {
   // Not on the walk to the shore. (sim's finishDay sets s.ended at the end of every day, not only the last, so it
@@ -88,8 +92,10 @@ export function addScene(s: TalkState, firstMeeting: boolean): Scene | null {
   const jar = readJar();
   const toy = giftDue(npc, s.flags, jar);
   if (toy) {
-    // The toy is held up over the talk box for the whole scene (GameApp's DialogueStage looks back for it).
-    s.dialogue.push(...copy(toy.scene).map((l) => ({ ...l, item: toyArt(toy.npc) })));
+    // The toy is held up over the talk box for the whole scene (GameApp's DialogueStage looks back for it), and the
+    // line that names a memory fades into it (socialPlaces.ts MEMORIES).
+    s.dialogue.push(...withMemory(toy.npc, copy(toy.scene)).map((l) => ({ ...l, item: toyArt(toy.npc) })));
+    addToAlbum(`flash-${toy.npc}`);
     writeJar(giveToy(toy, s.flags, jar));
     s.trust[npc] = Math.min(100, (s.trust[npc] ?? 0) + 4);
     return { tier: 1, title: toy.name, known: toy.known, lines: toy.scene };
@@ -111,9 +117,24 @@ export function addScene(s: TalkState, firstMeeting: boolean): Scene | null {
   }
   const scene = dueScene(s, s.talkNpc);
   if (scene) {
-    s.dialogue.push(...copy(scene.lines));
+    s.dialogue.push(...inPlace(npc, scene.tier, copy(scene.lines)));
     s.flags[seenKey(s.talkNpc, scene.tier)] = true;
+    if (scene.tier === 3) addToAlbum(CLOSE_PLACE[npc]);
     return scene;
+  }
+  // Close, and they have your gift: they ask you round, and the evening plays now.
+  const home = homeDue(s.flags, npc);
+  if (home && npc !== "holt") {
+    s.dialogue.push(...homeLines(npc, home));
+    s.flags[homeKey(npc)] = true;
+    addToAlbum(`home-${npc}`);
+    return { tier: 3, title: home.title, known: home.known, lines: home.visit };
+  }
+  // Every other page of the scrapbook filled: Mabel gets the whole crew to the café (album.ts).
+  if (npc === "mabel" && finaleDue()) {
+    s.dialogue.push(...finaleLines());
+    addToAlbum(FINALE_ID);
+    return { tier: 3, title: FINALE.title, known: "", lines: FINALE.lines };
   }
   // A crew moment (crewMoments.ts) only when nothing else played, so a conversation never runs long.
   if (hasRecord(s)) {
@@ -148,6 +169,8 @@ export function knownAbout(s: { flags: Record<string, boolean> }, npc: NpcId): s
   lines.push(...saysAbout(s.flags, npc));
   const toy = TOYS.find((t) => t.npc === npc);
   if (toy && s.flags[giftKey(npc)]) lines.push(toy.known);
+  // The memory the gift brought back, and the evening at theirs (socialPlaces.ts).
+  lines.push(...knownPlaces(s.flags, npc));
   return lines;
 }
 
@@ -155,7 +178,13 @@ export function knownAbout(s: { flags: Record<string, boolean> }, npc: NpcId): s
 export function nextHint(s: { trust: Record<NpcId, number>; day: number; flags: Record<string, boolean> }, npc: NpcId): string {
   const tier = tierOf(s, npc);
   const next = SCENES[npc].find((sc) => !s.flags[seenKey(npc, sc.tier)]);
-  if (!next) return "You have heard what they have to say this week.";
+  if (!next) {
+    if (npc !== "holt" && !s.flags[homeKey(npc)]) {
+      if (s.flags[giftKey(npc)]) return "They want to ask you something. Go and talk.";
+      return "Win their toy at Mabel's parlor and give it to them, and they might ask you round.";
+    }
+    return "You have heard what they have to say this week.";
+  }
   if (next.tier <= tier) {
     if (next.needs && !next.needs.every((f) => s.flags[f])) return next.needsHint ?? "Something else has to happen first.";
     return "They have something to tell you. Go and talk.";

@@ -147,5 +147,19 @@ Where a mistake is told, it is told once. The table at the end lists who tells w
 | Priya | The tidy first reload | Tier 2 |
 | Priya | The reading she waved off | Moment "Next to the wall" |
 | Jordan | The log he signed blind | Tier 2 |
+| Mabel | The dent in the kettle, her first winter | Gift memory (pending approval) |
+| Mabel | Her husband, who waited up | Home visit (pending approval) |
+| Jordan | Clearing out his old locker at 2 a.m. | Gift memory (pending approval) |
+| Jordan | The box from the old plant, still taped | Home visit (pending approval) |
+| Elena | The lot at 5:20, the night log, the empty seat | Gift memory (pending approval) |
+| Elena | The week on the kitchen board | Home visit (pending approval) |
+| Tommy | The keychain in the Sunday comics | Gift memory (pending approval) |
+| Tommy | Fixing small things in the garage | Home visit (pending approval) |
+| Marcus | Holt reading ahead to slide nine | Gift memory (pending approval) |
+| Marcus | Slide nine, framed | Home visit (pending approval) |
+| Priya | Kneeling behind the pipe: the first scuff | Gift memory (pending approval) |
+| Priya | The drawing with the red circles | Home visit (pending approval) |
+
+Where it happens: each close (tier 3) scene is set in a painted place, and memories and homes have their own paintings (`src/game/socialPlaces.ts`, art in `public/art/scenes/`).
 
 The people are fictional. No real names, sites or dose numbers. Teaching model, not a license.

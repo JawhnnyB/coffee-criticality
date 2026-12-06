@@ -9,8 +9,8 @@ Locks (edit-chain only):
   priya_chibi.png   dark braid, blue-grey shirt
   jordan_chibi.png  gold shirt
   player_chibi.png  glasses, copper hoodie, brown hair
-  cafe_counter.png
-  wood_tile.png
+  cafe_counter.png  (moved 30 Nov 2026 to reference/unused-public/art/gen/lock/; the game never loads it)
+  wood_tile.png     (moved 30 Nov 2026 to reference/unused-public/art/gen/lock/; the game never loads it)
 
 Packer law (tools/packBody.py):
   Paper is border-flood only. Peach/tan is never paper.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, lazy, Suspense, type MutableRefObject, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, lazy, Suspense, type MutableRefObject, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { UserButton } from "@/lib/auth/gates";
 import { authEnabled } from "@/lib/auth/client";
@@ -73,6 +73,7 @@ import { UI } from "./uiStrings";
 import { GAME_VERSION } from "./version";
 import { KnownIssues } from "./KnownIssues";
 import { CastFace, PixelBadge, PixelBeat, PixelBrief } from "./IntroScreens";
+import { AnimeFace, hasAnimeFace } from "./AnimeFace";
 import {
   abortOverlay,
   beginDay,
@@ -120,9 +121,14 @@ import {
   type Mode,
   type ParlorScores,
 } from "./sim";
-import type { AcademyTier, Choice, Line, NpcId, RoleId } from "./content";
+import type { AcademyTier, Choice, Line, Mood, NpcId, RoleId } from "./content";
 import { coachLine } from "./dayCoach";
 import { addScene, knownAbout, nextHint, tierOf, TIER_NAME, type Tier } from "./social";
+import { backdropAt } from "./socialPlaces";
+import { TalkBackdrop } from "./TalkBackdrop";
+import { Scrapbook } from "./Scrapbook";
+import { Paintings } from "./Paintings";
+import { albumCount, backfillAlbum, personCount, readAlbum } from "./album";
 import { cabLevel, LADDERS, recordCab } from "./cabLevels";
 import { hostDayTrust } from "./hostTrust";
 import { ShiftBar } from "./ShiftBar";
@@ -599,6 +605,12 @@ export function GameApp() {
       setFlag: (k: string, v: boolean) => {
         stateRef.current.flags[k] = v;
         bump((n) => n + 1);
+      },
+      // Labelled setup for audits: someone's trust, as if earned (the close scenes need 24 gained, day 4 on).
+      setTrust: (npc: string, n: number) => {
+        const s = stateRef.current;
+        if (npc in s.trust) s.trust[npc as NpcId] = Math.max(0, Math.min(100, n));
+        bump((v) => v + 1);
       },
       setNightSeed: (n: number) => {
         setNextNightSeed(n);
@@ -1952,16 +1964,17 @@ export function GameApp() {
           />
         )}
 
+        {mode === "dialogue" && line && <TalkBackdrop backdrop={backdropAt(s.dialogue, s.dialogueI)} />}
         {mode === "dialogue" && line && (
           <DialogueStage
             line={line}
-            item={heldItem(s.dialogue, s.dialogueI)}
+            item={backdropAt(s.dialogue, s.dialogueI)?.kind === "memory" ? undefined : heldItem(s.dialogue, s.dialogueI)}
             npc={speakerNpc(line.speaker) ?? s.talkNpc}
             role={(speakerNpc(line.speaker) ?? s.talkNpc) ? NPCS[(speakerNpc(line.speaker) ?? s.talkNpc)!].role : ""}
             beat={s.talkNpc && (speakerNpc(line.speaker) ?? s.talkNpc) === s.talkNpc ? say(NPC_INTRO[s.talkNpc].beat) : undefined}
             who={s.talkNpc && s.dialogueI === 0 && line.speaker ? say(NPC_INTRO[s.talkNpc].who) : undefined}
             time={s.timeLabel}
-            room={ROOMS[s.room].name}
+            room={backdropAt(s.dialogue, s.dialogueI)?.caption ?? ROOMS[s.room].name}
             hearts={s.talkNpc ? heartCount(s.trust[s.talkNpc]) : 0}
             pendingChoices={pendingChoices}
             onChoice={(c) => {
@@ -2619,7 +2632,9 @@ function speakerNpc(speaker: string): NpcId | null {
   return id in NPCS ? (id as NpcId) : null;
 }
 
-function PixelPortrait({ npc }: { npc: NpcId }) {
+function PixelPortrait({ npc, mood }: { npc: NpcId; mood?: Mood }) {
+  // The crew's faces move with the line: the mood picks the face, the mouth flaps as it types (AnimeFace.tsx).
+  if (hasAnimeFace(npc)) return <AnimeFace id={npc} mood={mood ?? "even"} live size={192} />;
   return <CastFace id={npc} zoom={4} live />;
 }
 
@@ -2681,6 +2696,7 @@ function DialogueStage({
       <div
         className="paper pointer-events-auto relative mx-auto flex max-w-2xl flex-col gap-3 p-3 sm:flex-row sm:gap-4 sm:p-4"
         data-testid="paper-talk"
+        data-line-mood={line.mood ?? "even"}
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("button")) return;
           if (isRevealing()) requestSkip();
@@ -2692,7 +2708,7 @@ function DialogueStage({
             <img src={item} alt="" width={72} height={72} data-testid="talk-item" className="block" style={{ imageRendering: "pixelated" }} />
           </div>
         ) : null}
-        {npc ? <PixelPortrait npc={npc} /> : null}
+        {npc ? <PixelPortrait npc={npc} mood={line.mood} /> : null}
         <div className="min-w-0 flex-1">
           <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">
             {time} · {room} · clock frozen
@@ -3044,6 +3060,13 @@ function PauseStage({
 }) {
   const [focus, setFocus] = useState<RoomId>(s.room);
   const [help, setHelp] = useState(false);
+  const [book, setBook] = useState(false);
+  const [paintings, setPaintings] = useState(false);
+  const album = useMemo(() => {
+    backfillAlbum(s.flags);
+    return readAlbum();
+  }, [s.flags, book]);
+  const pages = albumCount(album);
   const here = npcsHere(s);
   const ties = floorTies(s.residue, s.flags);
   const pv = (t: string) => plantText(t, plantOf(s.flags));
@@ -3103,6 +3126,14 @@ function PauseStage({
         <div>
           <h2 className="font-display text-2xl">Relationships</h2>
           <p className="mt-1 text-xs text-subtle">Hearts are with you. The lines under the list are between them.</p>
+          <button type="button" className="btn-primary mt-2" onClick={() => setBook(true)} data-testid="open-scrapbook">
+            Scrapbook · {pages.got}/{pages.of} pages
+          </button>
+          <button type="button" className="btn-ghost mt-2" onClick={() => setPaintings(true)} data-testid="open-paintings">
+            Paintings
+          </button>
+          {book ? <Scrapbook flags={s.flags} onClose={() => setBook(false)} /> : null}
+          {paintings ? <Paintings onClose={() => setPaintings(false)} /> : null}
           <FloorCultureCard s={s} />
           <div className="mt-3 space-y-2">
             {(Object.keys(NPCS) as NpcId[]).map((id) => {
@@ -3121,6 +3152,7 @@ function PauseStage({
                       <div className="mt-0.5 text-[11px]" data-testid={`crew-${id}`}>
                         <span className="font-mono tracking-wide text-fg">{TIER_NAME[tierOf(s, id)]}</span>
                         <span className="text-subtle"> · {nextHint(s, id)}</span>
+                        <span className="text-subtle"> · pages {personCount(id, album).got}/{personCount(id, album).of}</span>
                         <ul className="mt-0.5 space-y-0.5 text-muted">
                           {knownAbout(s, id).slice(1).map((k) => (
                             <li key={k}>· {pv(k)}</li>
@@ -3726,6 +3758,7 @@ declare global {
       getObjective: () => string;
       getCatch: () => number;
       setFlag: (k: string, v: boolean) => void;
+      setTrust: (npc: string, n: number) => void;
       setNightSeed?: (n: number) => void;
       setNightSpeed?: (n: number) => void;
       setResidue?: (key: string, how: string) => void;
