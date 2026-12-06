@@ -1,0 +1,28 @@
+PASS 1280 Live plant opens and switches to the pebble bed board
+PASS 1280 no sideways scroll (1280px)
+PASS 1280 hot zero power: 1 kW, helium at 250 °C and 30 % flow, the bank about half in, no xenon (1.00 kW, rods 112.8 cm in)
+PASS 1280 short taps on Rods OUT put the core on a steady positive period of a minute or two (2 taps, bank 112.8 → 112.25 cm, period 79 s)
+PASS 1280 power climbs on that period (2.70 → 46.5 kW in 4 minutes)
+PASS 1280 withdrawal stops at a 30 s period and the withdraw signal drops while OUT is still held (Withdraw inhibit: period under 30 s. Clear it, then press ag; rods 111.97 → 111.97 with OUT held)
+PASS 1280 Rods IN turns the period negative (bank 111.97 → 113.47 cm, period -7 s)
+PASS 1280 3 MW test: a third of the flow, outlet about 640 °C, xenon at its 3 MW level (3.00 MW, outlet 640 °C, xenon -1123 pcm)
+PASS 1280 test switch on: the bypass lamp lights
+PASS 1280 blower tripped with the switch on: no scram, the message says so
+PASS 1280 five minutes on: fission has stopped by itself, power is mostly decay heat (89 kW (decay 59), core -302 pcm)
+PASS 1280 subcritical for most of an hour, then critical again as the reflector warms and the bed cools (reactivity back above zero at 2892 s; fission power back above 1 % of the start at 3892 s (measured recriticality 4075 s))
+PASS 1280 a return peak of a fraction of the start, inside the second hour (0.50 MW at 4072 s (measured about 25 % of the start at 4325 s))
+PASS 1280 four hours on: a couple of hundred kW, carried off by the cavity panels; nothing scrammed; the fuel never near its limit (99 kW, panels 170 kW, hottest fuel 710 °C, t 4.0 h)
+PASS 1280 rod pulled 3 cm with the trips bypassed: no inhibit, power runs up, the blower tripped as the rod stops (bank 63.3 → 60.3 cm, blower tripped at 3.3 s, peak 7.38 MW)
+PASS 1280 with the rod still out, feedback has turned the power round (60 kW at 430 s)
+PASS 1280 full power: 10 MW, 250 °C in, about 690 °C out, about 200 kW to the panels (outlet 692.6 °C, hottest fuel 824 °C, panels 205 kW, bank 41.3 cm in)
+PASS 1280 Blower − held: the speed set comes down (set 50 %)
+PASS 1280 with no rod moved, power settles near half and the outlet stays near 700 °C (4.99 MW at 50 % flow, outlet 690 °C)
+PASS 1280 Blower + back to full: power comes back up with it (9.88 MW at 100 % flow)
+PASS 1280 blower tripped at power with the protection in: an immediate scram (blower tripped at power)
+PASS 1280 the bank is all the way in (rods 220.0, core -15121 pcm)
+PASS 1280 reset: the scram clears and the rods stay in
+PASS 1280 feedwater off: the lamp lights
+PASS 1280 the helium comes back hot and the core inlet trip scrams the reactor (core inlet above 350 °C at 31 s)
+PASS 1280 manual scram
+PASS 1280 back to the bench; the shift's run state is untouched
+PASS 1280 no console errors
