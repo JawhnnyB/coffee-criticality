@@ -511,3 +511,25 @@ C reviewed the six memories against the masters, the alt texts and the talk scre
 **A change to the notes, for every scene from here on:** for each person, copy their B0 row, then mark each item yes or no against the painting. Tommy's note read "Grey hair, grey beard, sage jacket". That describes the painting, and it is Colt's row, not Tommy's. Copying the row first catches that. Measure positions from the shipped PNG, not from an earlier version.
 
 When the four redos and the two re-snaps are done, run the batch checks again (tests, `--check`, the social audit, `batch1.png` with `--guides`), update the disclosure entry, push, and stop again.
+
+---
+
+## Addendum 3, 6 December, after "B1 again" (ccdc901)
+
+Good: the merge, the re-snaps and the disclosure entry. Every person's note now copies their row first, which is what caught Tommy. Tommy now matches his master, and Elena's scene is right in every part. Mabel's stays as kept.
+
+The problem: **four notes say things the pictures don't show.** C opened each one at ×4:
+
+| Scene | The note says | The picture shows | What to do |
+|---|---|---|---|
+| flash-priya | "the small arc that shows is the same colour as the pipe" | No handwheel at all. The beam lands on a plain pipe. The valve was removed, not hidden. | Put the valve back, half-hidden. Draw it by hand on the snapped PNG at ×1, on the sepia ramp: the top third of a handwheel (an arc, two spokes and a hub, about 10–14 px wide) showing above the near pipe, inside the beam, in the pipe's own colour, with two or three short paint drips over it. Keep the rest of the picture. |
+| flash-jordan | "one tube dark" | Both tubes lit. The brush-stroke texture also snaps to mottled noise, unlike Mabel's and Marcus's. | Paint it again in pixel-art style. Give the model `reference/painted/scenes/flash-mabel.jpg` and `flash-marcus.jpg` as **style references**, along with the scene text, so the style matches. Keep the composition you have (the bag and the open locker high, the bench across). Make one tube dark. |
+| flash-marcus | "the middle box has a hand-drawn chart" | A right triangle above the boxes, beside the 9, outside the middle box. | Remove the triangle. Inside the middle box, draw an L of two axes and a falling line of 4–5 points, 1 px, in `#1c120c`. |
+| flash-tommy | "the torn paper is a comic" | An unbroken comic book that Tommy is reading. The alt text says *torn comics paper*: a present wrapped in the comics pages and torn open. The bottom 45 % of the painting is also one flat colour: the scrapbook and the phone show it whole, and it looks unfinished. | Edit this painting (image to image): replace the comic book in his hands with torn comics-page wrapping paper (coloured panels, blank balloons) beside the cake, and his hands on the table. Paint the table top and the floor down to the bottom edge instead of the flat band. Keep Tommy and the child as they are. |
+
+**Two new rules for every scene from here on:**
+
+1. **Show it with a crop.** Every claim in a note about something in the picture (a valve, a tube, a word, a chart, an object from the alt text) gets a ×4 crop of the shipped PNG, saved as `B/crops/<scene>-<thing>.png` and named in the note. If you can't crop it, it isn't there: mark it "no".
+2. **Don't pad.** If a subject sits too low for the talk box, ask for a wider shot, or extend the room (table, floor, wall) to the frame's edge. Never leave a flat band of one colour.
+
+Then run the batch checks, push and stop, as before.
