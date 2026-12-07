@@ -1,43 +1,50 @@
-Batch 1 again, after Addendum 2. Mabel and Marcus were kept and re-graded with no vignette. Tommy, Priya, Elena and Jordan were painted again. Positions are from the shipped PNGs.
+Batch 1, after Addendum 3. Mabel and Elena were not repainted. Priya's handwheel and Marcus's chart were drawn on the snapped PNG. Jordan was painted again from Mabel's and Marcus's pictures. Tommy was edited again, and the flat band under the table was replaced with boards. Every claim below names a ×4 crop of the shipped PNG. Positions are from that PNG.
 
-flash-mabel. people: young Mabel.
+flash-mabel. people: young Mabel. Not repainted.
 B0 row: hair grey, curly, up; glasses. Skin fair. Clothes red cardigan, apron. Carries a copper kettle.
-- grey hair: no. She is young, so the hair is dark, and it is up.
-- glasses: yes.
-- fair skin: yes.
-- red cardigan: yes.
+- grey hair: no. She is young, so the hair is dark, and it is up. See crops/flash-mabel-person.png.
+- glasses: yes. fair skin: yes. red cardigan: yes. Same crop.
 - apron: no. Not in this memory.
-- copper kettle: yes, on the console's hot plate.
+- copper kettle: yes, on the console's hot plate. Same crop.
 The bright pixels of her and the kettle run y 16–116, and 82 of them are below y 107. Face and kettle sit above the talk box. Nothing in the badges. Not a plant space. No words. Eye level.
 
 flash-marcus. people: Holt seated, younger Marcus standing.
 Holt's row: hair sandy-grey, swept back. Skin fair. Clothes brown suit, white shirt, dark tie. Carries a clipboard.
-- sandy-grey, swept back: yes. fair: yes. brown suit: yes. white shirt: yes. dark tie: yes. clipboard: yes, and it is blank.
+- sandy-grey, swept back: yes. fair: yes. brown suit: yes. white shirt: yes. dark tie: yes. clipboard: yes, and it is blank. See crops/flash-marcus-holt.png.
 Marcus's row: ginger hair, ginger beard. Skin fair. Clothes rust sweater over a collared shirt. Carries a tablet.
-- ginger hair: yes. ginger beard: yes, and it is the shorter one. fair: yes. rust sweater: yes. collared shirt: yes, at the neck. tablet: no. He is not holding one.
-Slide nine is three boxes. The middle box has a hand-drawn chart: a vertical axis at x 220, a horizontal axis at y 49, and a falling line, in #1c120c. The stamped 9 is the scale-2 digit at (232, 20), same colour, on the sepia ramp. Both faces are above the talk box. The table runs into it. Eye level.
+- ginger hair: yes. ginger beard: yes, and it is the shorter one. fair: yes. rust sweater: yes. collared shirt: yes, at the neck. See crops/flash-marcus-marcus.png.
+- tablet: no. He is not holding one.
+The triangle above the boxes is gone: no pixel with r under 60 sits at x 218–229, y 28–50. The middle box is x 218–229, y 57–76. Inside it, in #1c120c: a vertical axis at x 219 from y 59 to y 75, a horizontal axis at y 75 from x 219 to x 227, and five single pixels at (221, 61), (223, 64), (225, 67), (227, 70), (228, 73). See crops/flash-marcus-chart.png. The stamped 9 is the scale-2 digit at x 232–237, y 20–29. See crops/flash-marcus-nine.png. Both faces are above the talk box. The table runs into it. Eye level.
 
 flash-tommy. people: Tommy, and a child from the side.
 His row, as corrected: short dark-brown hair, clean-shaven, tan skin, square jaw. Cream shirt, sleeves rolled. Navy bib overalls. Yellow hard hat at work.
-- short dark-brown hair: yes. clean-shaven: yes, no beard. tan: yes. square jaw: yes.
-- cream shirt: yes. sleeves rolled: yes.
+- short dark-brown hair: yes. clean-shaven: yes, no beard. tan: yes. square jaw: yes. cream shirt: yes. sleeves rolled: yes. See crops/flash-tommy-people.png.
 - navy overalls: no. He is at home, in the shirt.
-- yellow hard hat: no. The addendum says he wears none at the table.
-The child is beside him, from the side, face turned away. A small cake is on the table. The torn paper is a comic: coloured panels, empty speech balloons, no letters. I read the shipped crop and there are no words. Bright pixels of the table continue to about y 121, so the near edge of the table crosses into the talk box. Their faces and the cake are above it. Eye level.
+- yellow hard hat: no. He wears none at the table.
+The child is beside him, from the side, in the same crop.
+The solid light rectangle that was the comic book in his hands is gone. In the previous PNG that rectangle was a run of the lightest pixels at about y 101. That run is not in this PNG. 61% of x 80–220, y 80–115 changed. See crops/flash-tommy-hands.png.
+The torn paper is the broken patch of several sepia steps on the table, beside the cake, in crops/flash-tommy-paper.png. I cannot point at a balloon outline at ×1, so I am not claiming balloons. No letters: a text read of the painting and of the PNG found none.
+The flat band is gone. From y 131 the table's front edge is a lip, then floorboards to y 178. Board rows alternate about r 86 and r 105, and the seam rows are r 40. Two legs stand at x 28 and x 286, outside the talk box. See crops/flash-tommy-floor.png and crops/flash-tommy-leg.png. Their faces and the cake are above the talk box. Eye level.
 
 flash-priya. people: Priya.
 Her row: black hair in a bun; green earring. Skin brown. Clothes green jumper. Carries blue rolled drawings.
-- bun: yes, under the hat. green earring: no, the hat covers that side. brown skin: yes. green jumper: yes. rolled drawings: no.
-Plant space, so also: yellow hard hat yes, safety glasses yes. A floor drain is in the lower right.
-The handwheel is not in plain view. A pipe crosses in front of it, and the small arc that shows is the same colour as the pipe. The flashlight beam is on that edge. That edge is in the upper part of the picture, above the talk box. Eye level. No letters.
+- bun: yes, under the hat. green earring: no, the hat covers that side. brown skin: yes. green jumper: yes. See crops/flash-priya-person.png.
+- rolled drawings: no.
+Plant space, so also: yellow hard hat yes, safety glasses yes, in that same crop. Floor drain: the lower right, crops/flash-priya-drain.png.
+The handwheel is the top of a wheel, drawn by hand on the snapped PNG. It is 11 px wide, x 166–176. The arc is y 29–31, two spokes meet a hub at y 33, and three drips run at y 34–36, one of them onto the pipe edge at y 36. The colour is #82583a, a pipe step already in this picture, not a new colour. It sits in the beam, above the dark pipe edge at y 36. See crops/flash-priya-valve.png. That edge is above the talk box. Eye level. No letters.
 
-flash-elena. people: Elena as a dim shape, face not shown.
+flash-elena. people: Elena as a dim shape, face not shown. Not repainted.
 Her row: long dark-brown hair. Skin olive. Clothes mustard coverall with a reflective stripe. Carries a clipboard.
 - long dark hair: only as a dark shape behind the flashlight. Not a clear head of hair.
 - olive skin: no. She is not lit.
 - mustard coverall: no. Not shown.
 - clipboard: no.
-What the alt text asks for, on the shipped PNG: a camper van with a side window, curtains and a roof rack, yes. Painted bay lines, yes. One lamp post, yes. Grey-blue light low in the sky, yes. A toddler seat with a high back and a harness, empty, in the back window, yes. She is the silhouette in the cab, yes. The van's lower edge crosses y 107. The seat, the lamp and the dawn are above it. Eye level. No plate, no digits.
+What the alt text asks for, on the shipped PNG: a camper van with a side window, curtains and a roof rack, yes. Painted bay lines, yes. One lamp post, yes. Grey-blue light low in the sky, yes. A toddler seat with a high back and a harness, empty, in the back window, yes. She is the silhouette in the cab, yes. See crops/flash-elena-van.png. The van's lower edge crosses y 107. The seat, the lamp and the dawn are above it. Eye level. No plate, no digits.
 
 flash-jordan. people: none. Jordan's row does not apply.
-One locker stands open and empty, in the upper half. The grocery bag sits on the bench under that locker, also above y 107. I split the shipped PNG at y 100: the locker and the bag are in the top piece. Below y 107 the picture is the bench and the floor, not the bag. Harsh fluorescent light, one tube dark. No people. No digits. Painted shapes, not the flat render. Eye level.
+Painted again, with flash-mabel.jpg and flash-marcus.jpg as style references, and the previous locker room as the layout.
+One locker stands open and empty. Its dark interior is x 166–195, y 28–100. See crops/flash-jordan-locker.png.
+The grocery bag is the high-contrast object at about x 104, y 84, on the bench, above y 107. See crops/flash-jordan-bag.png.
+The bench crosses the frame at about y 108. See crops/flash-jordan-bench.png.
+Two tubes at y 9–12. The left one, x 40–120, has mean r 238. The right one, x 200–240, has mean r 108 on the same rows, and no pixel there has r over 180. See crops/flash-jordan-tube-lit.png and crops/flash-jordan-tube-dark.png.
+The floor under the bench is tiles, several sepia steps, not one colour. No people. No digits. Eye level.
