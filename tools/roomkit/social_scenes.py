@@ -879,7 +879,7 @@ PAINTED = {'crew-together', 'flash-mabel', 'flash-jordan', 'flash-elena', 'flash
 #
 # takes a painting of any size, crops it to 16:9 from the centre, box-samples it to 320x180 and snaps every pixel to
 # the scene palette (the face masters' colours, PAL, the outline #3b2318 and #fff8e4). A flash-* scene is graded to
-# the sepia ramp instead (no dither, darker at the edges). Then the words in WORDS[id] are stamped in the 3x5 pixel
+# the sepia ramp instead (no dither, no vignette, a worn 1px border). Then the words in WORDS[id] are stamped in the 3x5 pixel
 # font, so no sign carries a model's lettering. It writes the scene and its locked mosaic, and keeps a copy of the
 # painting under reference/painted/scenes/. The id must be in PAINTED first.
 #
@@ -943,7 +943,9 @@ def from_painting(src, n):
     if n in LEGACY: sys.exit(f'{n} is a legacy painting; it is not re-snapped')
     small = fit_169(Image.open(src))
     if n.startswith('flash-'):
-        img = grade_memory(small, warmth=0, dither=0)
+        # No vignette: without dither, the code-drawn memories' oval falloff snaps into hard rings on a painting
+        # (6 December review of batch B1). The sepia steps and the worn 1px border carry the memory.
+        img = grade_memory(small, warmth=0, vig=0, dither=0)
     else:
         img = snap_to(small, scene_colours())
         used = sorted(img.getcolors(1 << 16), reverse=True)
