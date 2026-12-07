@@ -488,3 +488,26 @@ Grok stopped at A3, as the brief said to: `CATCH NOT` is 35 pixels wide at the l
    - run `pixdiff`.
 
 A note for Part B: in the 3×5 font, `N` and `M` differ by one pixel. Where a scene's words include either letter (place-marcus: `SINCE MAY`), check the stamp at ×1 and stamp at scale 2 if there is room.
+
+---
+
+## Addendum 2, 6 December, after batch B1: what to redo
+
+C reviewed the six memories against the masters, the alt texts and the talk screen. Two are right. Four need another go.
+
+**First, merge `main` into `g/week-1207`.** It carries a fix to `social_scenes.py`: painted memories are now graded with **no vignette**. Without dither, the old oval falloff snapped into hard rings on a painting. It is plainest on Jordan's floor and around Mabel's console. That was C's tool, not your work. Then run `--from` again for **all six**, the two you keep included, so all six get the new grade.
+
+| Scene | Verdict | What to do |
+|---|---|---|
+| flash-mabel | **Keep** | Young Mabel, the analog boards and the kettle on its hot plate are all right. Re-snap only. |
+| flash-marcus | **Keep** | Holt and the younger Marcus match their masters. Re-snap only. Optional: slide nine is three empty boxes. Hand-draw a small chart in the middle box (two axes and a falling line, in a dark sepia step) so it reads as a slide. |
+| flash-tommy | **Redo** | **The man is Colt, not Tommy.** He has grey hair, a grey beard and a sage-green jacket, which is Colt's master. Tommy (see his master) has short dark-brown hair, is clean-shaven, has tan skin and a square jaw, and is in his thirties. At home he wears the cream shirt with rolled sleeves, and no hard hat. Also missing: the **torn comics paper** from the alt text. Paint a torn sheet of comic-strip paper beside the cake: coloured panels, blank speech balloons, no letters. |
+| flash-priya | **Redo** | The alt text's point is a valve **hidden behind a pipe, painted over**. Here the handwheel is in plain view and has its own colour. Put a pipe in front of the valve so only part of its handwheel shows past the pipe's edge, painted over in the same colour as the pipe. The flashlight beam is what finds it. Priya, the hard hat, the glasses and the floor drain are right; keep them. |
+| flash-elena | **Redo** | A cargo van on pure black. The alt text asks for a **camper van** in a **dark car park before dawn**. Paint it in the same pixel-painted style as Mabel's: <br>• a camper van (side windows with curtains, a roof rack or pop-top); <br>• a car park (painted bay lines on the tarmac, one lamp post); <br>• the first grey-blue light low in the sky; <br>• a toddler's car seat (high sides, harness) visibly empty in the back window; <br>• Elena as a dim shape behind the flashlight, as now. |
+| flash-jordan | **Redo** | The content is right, but the picture is a flat vector render, not the painted pixel style of the others, and nothing says two in the morning. Repaint it in the style of Mabel's and Marcus's: <br>• harsh overhead fluorescent light, one tube out; <br>• one locker open and empty; <br>• the grocery bag on the bench. <br>Keep the composition: the bag and the open locker sit above the talk box now. Your "not right" note was wrong: in the shipped picture and your own 1280 shot, the bag is at about y 40–68. |
+
+**A gap in the B0 table, C's mistake:** Tommy's row gave his hard hat but not his hair. His row should read: short dark-brown hair, clean-shaven, tan skin, square jaw; cream shirt, sleeves rolled; navy bib overalls; yellow hard hat at work.
+
+**A change to the notes, for every scene from here on:** for each person, copy their B0 row, then mark each item yes or no against the painting. Tommy's note read "Grey hair, grey beard, sage jacket". That describes the painting, and it is Colt's row, not Tommy's. Copying the row first catches that. Measure positions from the shipped PNG, not from an earlier version.
+
+When the four redos and the two re-snaps are done, run the batch checks again (tests, `--check`, the social audit, `batch1.png` with `--guides`), update the disclosure entry, push, and stop again.
