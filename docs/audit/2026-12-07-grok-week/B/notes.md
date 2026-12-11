@@ -166,3 +166,13 @@ Taken out of LEGACY. The shipped picture was snapped to the scene palette (47 co
 - home-tommy may still be wearing his work hard hat, because that is the sit sprite.
 
 
+
+### Image tool, 11 December, after the next brief
+
+One test painting was requested: a copper kettle on a wooden table, full colour, no letters. The tool returned a picture and a path. Copying that file into `work/test.png` failed at once, before anything else used it:
+
+```
+OSError: [Errno 5] Input/output error: '/workspace/artifacts/imagine_images/2db58df6-1874-4204-a4d1-41531a1fef47.jpg'
+```
+
+`exists`, `getsize`, and `open` all raise that same error. The bytes never reached the tree. B2, B3, and crew-together were not repainted. C1's needle was moved by hand instead.
