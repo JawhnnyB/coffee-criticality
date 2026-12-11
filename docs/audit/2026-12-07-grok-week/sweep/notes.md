@@ -80,3 +80,5 @@ Crawl tail:
 stills shown 40 requested 156 bad 0 errors 0
 CRAWL_EXIT:0
 ```
+
+Retry: locked mosaics and the nineteen earned pages were shot. The last page stayed locked after a real talk with Mabel (finale 0, still 19 of 20). Page errors 0.

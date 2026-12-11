@@ -1,0 +1,47 @@
+locked got 0
+locked ids page-flash-mabel page-place-mabel page-home-mabel page-place-holt page-flash-elena page-place-elena page-home-elena page-flash-tommy page-place-tommy page-home-tommy page-flash-marcus page-place-marcus page-home-marcus page-flash-priya page-place-priya page-home-priya page-flash-jordan page-place-jordan page-home-jordan page-crew-together
+shot page-flash-mabel
+shot page-place-mabel
+shot page-home-mabel
+shot page-place-holt
+shot page-flash-elena
+shot page-place-elena
+shot page-home-elena
+shot page-flash-tommy
+shot page-place-tommy
+shot page-home-tommy
+shot page-flash-marcus
+shot page-place-marcus
+shot page-home-marcus
+shot page-flash-priya
+shot page-place-priya
+shot page-home-priya
+shot page-flash-jordan
+shot page-place-jordan
+shot page-home-jordan
+shot page-crew-together
+earned 19 of 20
+buttons page-flash-mabel page-place-mabel page-home-mabel page-place-holt page-flash-elena page-place-elena page-home-elena page-flash-tommy page-place-tommy page-home-tommy page-flash-marcus page-place-marcus page-home-marcus page-flash-priya page-place-priya page-home-priya page-flash-jordan page-place-jordan page-home-jordan
+page page-flash-mabel
+page page-place-mabel
+page page-home-mabel
+page page-place-holt
+page page-flash-elena
+page page-place-elena
+page page-home-elena
+page page-flash-tommy
+page page-place-tommy
+page page-home-tommy
+page page-flash-marcus
+page page-place-marcus
+page page-home-marcus
+page page-flash-priya
+page page-place-priya
+page page-home-priya
+page page-flash-jordan
+page page-place-jordan
+page page-home-jordan
+after talk play
+after mabel 19
+finale 0
+page errors 0
