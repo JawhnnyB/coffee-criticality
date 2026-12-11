@@ -499,11 +499,11 @@ def pegboard(c, x, y, w, h, seed=4):
         else:         # tape roll
             c.ellipse(xx + 3, top + 6, 3, 3, '#3a3a3a'); c.ellipse(xx + 3, top + 6, 1, 1, '#c8a070'); xx += 8
 
-def lockboard(room, x, y, w, h, rows=3, cols=7, mine=None):
+def lockboard(room, x, y, w, h, rows=3, cols=7, mine=None, heading=True):
     """The lockout board: a lock and a tag on every peg. mine: (row, col) left empty for yours."""
     c = room.c
     c.r(x - 1, y - 1, w + 2, h + 2, '#3b2318'); c.r(x, y, w, h, '#f4ecd8'); c.r(x, y, w, 4, '#c04a38')
-    txt(c, x + 3, y - 1 + 1, 'LOCKOUT', '#f4ecd8')
+    if heading: txt(c, x + 3, y + 0, 'LOCKOUT', '#f4ecd8')
     rnd = random.Random(12)
     for r_ in range(rows):
         for k in range(cols):

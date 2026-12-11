@@ -48,3 +48,62 @@ The grocery bag is the high-contrast object at about x 104, y 84, on the bench, 
 The bench crosses the frame at about y 108. See crops/flash-jordan-bench.png.
 Two tubes at y 9–12. The left one, x 40–120, has mean r 238. The right one, x 200–240, has mean r 108 on the same rows, and no pixel there has r over 180. See crops/flash-jordan-tube-lit.png and crops/flash-jordan-tube-dark.png.
 The floor under the bench is tiles, several sepia steps, not one colour. No people. No digits. Eye level.
+
+## B2, the seven places
+
+These are the code painter in `social_scenes.py`, not model snaps. The image model did paint a bowling alley (and earlier a set of places), but the file store returned input/output errors and the bytes could not be copied into the repo. Shipping a painting I could not read would have been a guess. The pictures below are the scenes the game already drew, edited so the checklist holds, and the style gap is logged at the end.
+
+place-mabel. people: Mabel. The player sprite was removed.
+B0 row: hair grey, curly, up; glasses. Skin fair. Clothes red cardigan, apron. Carries a copper kettle.
+- grey curly up: yes. glasses: yes. fair: yes. red cardigan: yes. apron: yes. See crops/place-mabel-mabel.png.
+- copper kettle: no. She is holding chalk, which is what this scene is about.
+Chalk in her hand: yes, the white stick at her hands. See crops/place-mabel-chalk.png.
+Wall of tallies headed SAID OUT LOUD: yes. The heading is the 3×5 font. See crops/place-mabel-wall.png.
+Her face is above the talk box. Eye level. Not a plant space.
+
+place-holt. people: Holt at the window. The player sprite was removed.
+B0 row: hair sandy-grey, swept back. Skin fair. Clothes brown suit, white shirt, dark tie. Carries a clipboard.
+- sandy-grey swept back: yes. fair: yes. brown suit: yes. white shirt: yes. dark tie: yes. See crops/place-holt-holt.png.
+- clipboard: no. He is at the window, not taking notes.
+Walnut room at dusk: yes. The plant's dome is in the window. See crops/place-holt-window.png.
+Seven places: six marked nameplates and one blank plate at the right end of the table. The marks are short bars, not letters. See crops/place-holt-plates.png.
+Eye level. Not a plant space.
+
+place-elena. people: none. Both sprites were removed.
+Valve 14, red handwheel, tag 14: yes. See crops/place-elena-valve14.png.
+Valve 41, yellow handwheel, tag 41: yes. See crops/place-elena-valve41.png.
+41's drain runs to the grated sump: yes. See crops/place-elena-sump.png.
+The words DRAIN and SUMP were removed. The only digits are 14 and 41. Both wheels sit above the talk box. Eye level. A pipe gallery, and nobody is in it, so no hard hat is missing.
+
+place-tommy. people: none. Both sprites were removed.
+Lockout board full of locks, one empty peg: yes. The board's own LOCKOUT heading was removed, so the scene has no letters. See crops/place-tommy-board.png.
+New lock with a blank tag on the bench: yes. The tag is cream with a red top bar and no letters. See crops/place-tommy-lock.png.
+The board and the lock are above the talk box. Eye level. The shop is empty, so no hard hat is missing.
+
+place-marcus. people: Marcus at the board. The player sprite was removed.
+B0 row: ginger hair, ginger beard. Skin fair. Clothes rust sweater over a collared shirt. Carries a tablet.
+- ginger hair: yes. ginger beard: yes. fair: yes. rust sweater: yes. collared shirt: yes. See crops/place-marcus-marcus.png.
+- tablet: no.
+Whiteboard, two lines, scale 2, in #3b2318: `FW FLOW -1.3 PCT` at x 88, y 28, and `SINCE MAY` at x 108, y 44. An ASCII read of the dark pixels shows both lines, including the thin I in SINCE. See crops/place-marcus-board.png.
+The board is above the talk box. Eye level. Daylight. Not a plant space.
+
+place-priya. people: Priya from the side. The player sprite was removed. She is standing, not sitting on the papers.
+B0 row: black hair in a bun; green earring. Skin brown. Clothes green jumper. Carries blue rolled drawings.
+- bun: yes. green earring: yes, a small green pixel. brown: yes. green jumper: yes. See crops/place-priya-priya.png.
+- rolled drawings: no. The drawings are the two printouts on the desk.
+Two monitors with core maps: yes. See crops/place-priya-monitors.png.
+Desk lamp: yes. See crops/place-priya-lamp.png.
+Printouts 1.38 and 1.36: yes, the 3×5 digits on the two cream slips. See crops/place-priya-papers.png.
+The extra CYCLE 2 heading was removed. The papers and the screens sit above the talk box. Eye level. Not a plant space.
+
+place-jordan. people: none. Both sprites were removed.
+Only lane two is lit: the middle lane is the bright oiled wood; the lanes on either side are dark. See crops/place-jordan-lane2.png.
+Pins standing in that lane: yes. See crops/place-jordan-pins.png.
+The score monitors are blank. The LANE labels were removed. The lit lane is above the talk box. The approach continues to the bottom edge. Eye level.
+
+### Known gaps
+
+- Style. These seven are the game's code painter, not the painted pixel look of the B1 memories. The model output could not be read back from the file store (input/output error on every copy). Not redone a second time as a painting, because there were no bytes to snap.
+- place-holt has six chairs and seven nameplates. The seventh place is the blank plate, not a seventh chair.
+- place-mabel has no kettle. The alt text asks for chalk, and that is what she holds.
+

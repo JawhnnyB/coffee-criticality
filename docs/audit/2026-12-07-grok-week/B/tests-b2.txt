@@ -1,0 +1,3424 @@
+TAP version 13
+# Subtest: every key number is either cited or marked approximate with a reason
+ok 1 - every key number is either cited or marked approximate with a reason
+  ---
+  duration_ms: 1.106626
+  type: 'test'
+  ...
+# Subtest: the approximate values the owner asked about are flagged where they appear
+ok 2 - the approximate values the owner asked about are flagged where they appear
+  ---
+  duration_ms: 0.30509
+  type: 'test'
+  ...
+# Subtest: every question has exactly one right answer and a reason on every choice
+ok 3 - every question has exactly one right answer and a reason on every choice
+  ---
+  duration_ms: 0.35365
+  type: 'test'
+  ...
+# Subtest: the ΔT bench's approximate PWR coefficients sit inside the ranges it quotes
+ok 4 - the ΔT bench's approximate PWR coefficients sit inside the ranges it quotes
+  ---
+  duration_ms: 0.158341
+  type: 'test'
+  ...
+# Subtest: Fridays read peaking; the other days walk the path in order
+ok 5 - Fridays read peaking; the other days walk the path in order
+  ---
+  duration_ms: 0.235288
+  type: 'test'
+  ...
+# Subtest: Keepin six groups sum to β = 0.0065 and group 1 sets the −80 s shutdown period
+ok 6 - Keepin six groups sum to β = 0.0065 and group 1 sets the −80 s shutdown period
+  ---
+  duration_ms: 1.881812
+  type: 'test'
+  ...
+# Subtest: stable period: inhour agrees with DOE's one-group example and the prompt-critical form
+ok 7 - stable period: inhour agrees with DOE's one-group example and the prompt-critical form
+  ---
+  duration_ms: 4.742935
+  type: 'test'
+  ...
+# Subtest: prompt jump and subcritical multiplication
+ok 8 - prompt jump and subcritical multiplication
+  ---
+  duration_ms: 0.200712
+  type: 'test'
+  ...
+# Subtest: rod worth: S-curve integral, bell differential peaking mid-core, zero when fully out
+ok 9 - rod worth: S-curve integral, bell differential peaking mid-core, zero when fully out
+  ---
+  duration_ms: 1.011593
+  type: 'test'
+  ...
+# Subtest: xenon after a trip from equilibrium: peak 8–11 h later, back below equilibrium about a day later, nearly gone in 3 days
+ok 10 - xenon after a trip from equilibrium: peak 8–11 h later, back below equilibrium about a day later, nearly gone in 3 days
+  ---
+  duration_ms: 7.609206
+  type: 'test'
+  ...
+# Subtest: xenon builds to equilibrium in 40–50 h from a clean start; samarium is power-independent and rises after shutdown
+ok 11 - xenon builds to equilibrium in 40–50 h from a clean start; samarium is power-independent and rises after shutdown
+  ---
+  duration_ms: 10.218413
+  type: 'test'
+  ...
+# Subtest: decay heat (Way–Wigner): ~6% at 1 s, ~2.5% at 1 min, ~1% at 1 h, ~0.4–0.5% at 1 day, ~0.2% at 1 week
+ok 12 - decay heat (Way–Wigner): ~6% at 1 s, ~2.5% at 1 min, ~1% at 1 h, ~0.4–0.5% at 1 day, ~0.2% at 1 week
+  ---
+  duration_ms: 0.290169
+  type: 'test'
+  ...
+# Subtest: heat balance: 3411 MWt through 18,250 kg/s gives the vessel ΔT of ~34–35 °C
+ok 13 - heat balance: 3411 MWt through 18,250 kg/s gives the vessel ΔT of ~34–35 °C
+  ---
+  duration_ms: 0.125879
+  type: 'test'
+  ...
+# Subtest: Doppler: hotter fuel widens the line, keeps its area, and raises self-shielded capture
+ok 14 - Doppler: hotter fuel widens the line, keeps its area, and raises self-shielded capture
+  ---
+  duration_ms: 7.430968
+  type: 'test'
+  ...
+# Subtest: six factors: a fresh lattice runs k∞ ≈ 1.3; size: a large core leaks a few percent, a small one far more
+ok 15 - six factors: a fresh lattice runs k∞ ≈ 1.3; size: a large core leaks a few percent, a small one far more
+  ---
+  duration_ms: 0.541602
+  type: 'test'
+  ...
+# Subtest: axial shape: bare cosine without feedback (F_Z ≈ π/2), flatter with it; rods from the top push power down
+ok 16 - axial shape: bare cosine without feedback (F_Z ≈ π/2), flatter with it; rods from the top push power down
+  ---
+  duration_ms: 28.198675
+  type: 'test'
+  ...
+# Subtest: Monte Carlo: the running mean closes on k∞ and its standard error falls as 1/√N
+ok 17 - Monte Carlo: the running mean closes on k∞ and its standard error falls as 1/√N
+  ---
+  duration_ms: 8.755802
+  type: 'test'
+  ...
+# Subtest: fission energy: ~200 MeV recoverable, neutrinos lost, ~6.5% arrives later as decay
+ok 18 - fission energy: ~200 MeV recoverable, neutrinos lost, ~6.5% arrives later as decay
+  ---
+  duration_ms: 0.3842
+  type: 'test'
+  ...
+# Subtest: nineteen pages and the last one, each with its painting and a locked mosaic
+ok 19 - nineteen pages and the last one, each with its painting and a locked mosaic
+  ---
+  duration_ms: 2.786078
+  type: 'test'
+  ...
+# Subtest: a page goes in once, survives a new week (the profile, not the save), and ignores ids that aren't pages
+ok 20 - a page goes in once, survives a new week (the profile, not the save), and ignores ids that aren't pages
+  ---
+  duration_ms: 0.56584
+  type: 'test'
+  ...
+# Subtest: pages already earned in this week's save come in
+ok 21 - pages already earned in this week's save come in
+  ---
+  duration_ms: 0.352808
+  type: 'test'
+  ...
+# Subtest: playing a gift, a close scene and an evening puts each page in
+ok 22 - playing a gift, a close scene and an evening puts each page in
+  ---
+  duration_ms: 2.322829
+  type: 'test'
+  ...
+# Subtest: the café evening waits for all nineteen, plays once, and only through Mabel
+ok 23 - the café evening waits for all nineteen, plays once, and only through Mabel
+  ---
+  duration_ms: 1.193043
+  type: 'test'
+  ...
+# Subtest: a sheet per crew member: 3 frames by 6 moods of 64x64
+ok 24 - a sheet per crew member: 3 frames by 6 moods of 64x64
+  ---
+  duration_ms: 2.007212
+  type: 'test'
+  ...
+# Subtest: the sheet's rows are the moods the dialogue uses, in content.ts order
+ok 25 - the sheet's rows are the moods the dialogue uses, in content.ts order
+  ---
+  duration_ms: 2.136242
+  type: 'test'
+  ...
+# Subtest: the emotes are there
+ok 26 - the emotes are there
+  ---
+  duration_ms: 0.520947
+  type: 'test'
+  ...
+# Subtest: the faces repaint the same, pixel for pixel
+ok 27 - the faces repaint the same, pixel for pixel
+  ---
+  duration_ms: 714.956284
+  type: 'test'
+  ...
+# Subtest: the DS trainer-card set: same layout at 80px a frame, 15 colours a frame at most
+ok 28 - the DS trainer-card set: same layout at 80px a frame, 15 colours a frame at most
+  ---
+  duration_ms: 304.467756
+  type: 'test'
+  ...
+# {"check":"rest","plant":"pwr","power":80,"rhoPcm":0}
+# {"check":"rest","plant":"bwr","power":80,"rhoPcm":0}
+# {"check":"rest","plant":"pebble","power":80,"rhoPcm":0}
+# {"check":"rest","plant":"msr","power":80,"rhoPcm":0}
+# {"check":"seed-holds","power":62,"peak":62,"low":62}
+# {"check":"no-overshoot","plant":"pwr","peak":85}
+# {"check":"no-overshoot","plant":"bwr","peak":85}
+# {"check":"no-overshoot","plant":"pebble","peak":85}
+# {"check":"no-overshoot","plant":"msr","peak":85}
+# {"check":"rod-walk","rodPos":74,"power":69.053,"rhoPcm":59.4}
+# {"check":"prompt-jump","power":66.406,"expected":66.406,"rhoPcm":43.13}
+# {"check":"flow-feedback","plant":"pwr","slow":64.64,"base":70,"fast":74.82}
+# {"check":"flow-feedback","plant":"bwr","slow":61.72,"base":70,"fast":77.95}
+# {"check":"flow-feedback","plant":"pebble","slow":65.92,"base":70,"fast":73.43}
+# {"check":"flow-feedback","plant":"msr","slow":67.52,"base":70,"fast":72.11}
+# Subtest: at the reference flow, power comes to rest on the rod percent with zero reactivity
+ok 29 - at the reference flow, power comes to rest on the rod percent with zero reactivity
+  ---
+  duration_ms: 235.21025
+  type: 'test'
+  ...
+# Subtest: a design flow other than 100 does not move the seeded power
+ok 30 - a design flow other than 100 does not move the seeded power
+  ---
+  duration_ms: 16.396616
+  type: 'test'
+  ...
+# Subtest: power approaches the new rest point from below, without overshoot
+ok 31 - power approaches the new rest point from below, without overshoot
+  ---
+  duration_ms: 131.402503
+  type: 'test'
+  ...
+# Subtest: the rods walk to the slider at the stated speed, and reactivity is positive on the way up
+ok 32 - the rods walk to the slider at the stated speed, and reactivity is positive on the way up
+  ---
+  duration_ms: 0.588776
+  type: 'test'
+  ...
+# Subtest: the first instant after a rod step is the prompt jump: n = beta * c / (beta - rho)
+ok 33 - the first instant after a rod step is the prompt jump: n = beta * c / (beta - rho)
+  ---
+  duration_ms: 0.248845
+  type: 'test'
+  ...
+# Subtest: less flow at the same rods rests at lower power, more flow at higher power, on every type
+ok 34 - less flow at the same rods rests at lower power, more flow at higher power, on every type
+  ---
+  duration_ms: 747.993163
+  type: 'test'
+  ...
+# Subtest: every coolant coefficient is negative and every power defect is positive
+ok 35 - every coolant coefficient is negative and every power defect is positive
+  ---
+  duration_ms: 0.236911
+  type: 'test'
+  ...
+# Subtest: a frame that does not change the rounded power writes once, then not again
+ok 36 - a frame that does not change the rounded power writes once, then not again
+  ---
+  duration_ms: 1.474423
+  type: 'test'
+  ...
+# Subtest: moving the rods writes once for the new percent, and the next tiny frame does not
+ok 37 - moving the rods writes once for the new percent, and the next tiny frame does not
+  ---
+  duration_ms: 3.058666
+  type: 'test'
+  ...
+# Subtest: a scram is one write, and it carries the scram flag
+ok 38 - a scram is one write, and it carries the scram flag
+  ---
+  duration_ms: 0.208896
+  type: 'test'
+  ...
+# Subtest: holding the band passes once, and the next frame does not write a second pass
+ok 39 - holding the band passes once, and the next frame does not write a second pass
+  ---
+  duration_ms: 0.99361
+  type: 'test'
+  ...
+# Subtest: defaults and a saved bind
+ok 40 - defaults and a saved bind
+  ---
+  duration_ms: 1.15883
+  type: 'test'
+  ...
+# Subtest: a new load keeps the bind and a clash swaps
+ok 41 - a new load keeps the bind and a clash swaps
+  ---
+  duration_ms: 266.26956
+  type: 'test'
+  ...
+# Subtest: Down takes E and Use gets S. Reset puts them back. Nobody is None
+ok 42 - Down takes E and Use gets S. Reset puts them back. Nobody is None
+  ---
+  duration_ms: 263.352601
+  type: 'test'
+  ...
+# Subtest: days 1 to 4 tell open, caught, and hid apart, and a hide is never a catch
+ok 43 - days 1 to 4 tell open, caught, and hid apart, and a hide is never a catch
+  ---
+  duration_ms: 1.183765
+  type: 'test'
+  ...
+# Subtest: day 5 is the same picture for open, caught, and hid
+ok 44 - day 5 is the same picture for open, caught, and hid
+  ---
+  duration_ms: 0.728837
+  type: 'test'
+  ...
+# Subtest: the four residue fields are the four days, and day 5 has none
+ok 45 - the four residue fields are the four days, and day 5 has none
+  ---
+  duration_ms: 272.333501
+  type: 'test'
+  ...
+# Subtest: non-canvas app with placeholder gets a soft BRAND NOTE (utility exception)
+ok 46 - non-canvas app with placeholder gets a soft BRAND NOTE (utility exception)
+  ---
+  duration_ms: 1.777965
+  type: 'test'
+  ...
+# Subtest: non-canvas app with a compliant card is silent
+ok 47 - non-canvas app with a compliant card is silent
+  ---
+  duration_ms: 1.329496
+  type: 'test'
+  ...
+# Subtest: non-canvas app with no og:image at all is silent
+ok 48 - non-canvas app with no og:image at all is silent
+  ---
+  duration_ms: 0.456634
+  type: 'test'
+  ...
+# Subtest: oversized card warns for non-canvas apps too
+ok 49 - oversized card warns for non-canvas apps too
+  ---
+  duration_ms: 1.184902
+  type: 'test'
+  ...
+# Subtest: canvas app with no card warns 'missing' and missing og:type
+ok 50 - canvas app with no card warns 'missing' and missing og:type
+  ---
+  duration_ms: 1.152737
+  type: 'test'
+  ...
+# Subtest: card present but placeholder still wired warns 'wire og:image' and missing og:type
+ok 51 - card present but placeholder still wired warns 'wire og:image' and missing og:type
+  ---
+  duration_ms: 1.003809
+  type: 'test'
+  ...
+# Subtest: oversized card warns on the scraper budget (jpg and legacy png)
+ok 52 - oversized card warns on the scraper budget (jpg and legacy png)
+  ---
+  duration_ms: 2.943361
+  type: 'test'
+  ...
+# Subtest: compliant jpg card under budget still warns without og:type for canvas apps
+ok 53 - compliant jpg card under budget still warns without og:type for canvas apps
+  ---
+  duration_ms: 0.829544
+  type: 'test'
+  ...
+# Subtest: compliant game (custom card + og:type + x:game:image + narrow card) is silent
+ok 54 - compliant game (custom card + og:type + x:game:image + narrow card) is silent
+  ---
+  duration_ms: 1.294029
+  type: 'test'
+  ...
+# Subtest: oversized x-banner warns on the same scraper budget as og.jpg
+ok 55 - oversized x-banner warns on the same scraper budget as og.jpg
+  ---
+  duration_ms: 1.609083
+  type: 'test'
+  ...
+# Subtest: legacy png under budget with custom wiring still requires og:type for canvas
+ok 56 - legacy png under budget with custom wiring still requires og:type for canvas
+  ---
+  duration_ms: 1.601278
+  type: 'test'
+  ...
+# Subtest: legacy png + og:type game still needs the X feed card
+ok 57 - legacy png + og:type game still needs the X feed card
+  ---
+  duration_ms: 0.473838
+  type: 'test'
+  ...
+# Subtest: rootDeclaresOgTypeGame accepts property/content order variants
+ok 58 - rootDeclaresOgTypeGame accepts property/content order variants
+  ---
+  duration_ms: 0.197168
+  type: 'test'
+  ...
+# Subtest: rootDeclaresOgTypeGame ignores comment-only scaffold examples
+ok 59 - rootDeclaresOgTypeGame ignores comment-only scaffold examples
+  ---
+  duration_ms: 0.396556
+  type: 'test'
+  ...
+# Subtest: canvas app with comment-only og:type still warns
+ok 60 - canvas app with comment-only og:type still warns
+  ---
+  duration_ms: 0.50361
+  type: 'test'
+  ...
+# Subtest: rootDeclaresGameImage requires a live x:game:image property
+ok 61 - rootDeclaresGameImage requires a live x:game:image property
+  ---
+  duration_ms: 0.120324
+  type: 'test'
+  ...
+# Subtest: saturated-water table agrees with IF97 at every row (so it was copied right)
+ok 62 - saturated-water table agrees with IF97 at every row (so it was copied right)
+  ---
+  duration_ms: 1.272464
+  type: 'test'
+  ...
+# Subtest: rated heat balance: Peach Bottom's steam flow, dome pressure, feedwater and output
+ok 63 - rated heat balance: Peach Bottom's steam flow, dome pressure, feedwater and output
+  ---
+  duration_ms: 4.263648
+  type: 'test'
+  ...
+# Subtest: voids at the TT2 test point from textbook drift flux, without fitting: 0.309 against the benchmark's 0.304
+ok 64 - voids at the TT2 test point from textbook drift flux, without fitting: 0.309 against the benchmark's 0.304
+  ---
+  duration_ms: 21.111828
+  type: 'test'
+  ...
+# Subtest: hot standby holds for half an hour
+ok 65 - hot standby holds for half an hour
+  ---
+  duration_ms: 478.050032
+  type: 'test'
+  ...
+# Subtest: heating at 1 % holds for half an hour
+ok 66 - heating at 1 % holds for half an hour
+  ---
+  duration_ms: 417.471848
+  type: 'test'
+  ...
+# Subtest: rated holds for half an hour
+ok 67 - rated holds for half an hour
+  ---
+  duration_ms: 442.794675
+  type: 'test'
+  ...
+# Subtest: the BWR's kinetics: β = 0.5526 % in Keepin's shape, and the stable period from its own inhour equation
+ok 68 - the BWR's kinetics: β = 0.5526 % in Keepin's shape, and the stable period from its own inhour equation
+  ---
+  duration_ms: 29.870869
+  type: 'test'
+  ...
+# Subtest: recirculation flow moves power along the rod line: flow 100 → 60 % takes power to about 70 %
+ok 69 - recirculation flow moves power along the rod line: flow 100 → 60 % takes power to about 70 %
+  ---
+  duration_ms: 223.081112
+  type: 'test'
+  ...
+# Subtest: raising the pressure setpoint raises power: higher pressure collapses voids
+ok 70 - raising the pressure setpoint raises power: higher pressure collapses voids
+  ---
+  duration_ms: 77.951278
+  type: 'test'
+  ...
+# Subtest: turbine trip test TT2 replayed: the pressure wave arrives on time, power peaks on time, the rise is the right size
+ok 71 - turbine trip test TT2 replayed: the pressure wave arrives on time, power peaks on time, the rise is the right size
+  ---
+  duration_ms: 14.930565
+  type: 'test'
+  ...
+# Subtest: turbine trip from rated: the stop-valve scram, bypass and SRVs carry the pressure, and it settles
+ok 72 - turbine trip from rated: the stop-valve scram, bypass and SRVs carry the pressure, and it settles
+  ---
+  duration_ms: 121.916894
+  type: 'test'
+  ...
+# Subtest: scram from rated: voids collapse, level shrinks below L3 but not to L2, then feedwater brings it back
+ok 73 - scram from rated: voids collapse, level shrinks below L3 but not to L2, then feedwater brings it back
+  ---
+  duration_ms: 123.859642
+  type: 'test'
+  ...
+# Subtest: feed pumps lost at rated: L3 scrams it, L2 starts HPCI and RCIC and trips the recirculation pumps, L8 stops them
+ok 74 - feed pumps lost at rated: L3 scrams it, L2 starts HPCI and RCIC and trips the recirculation pumps, L8 stops them
+  ---
+  duration_ms: 89.866702
+  type: 'test'
+  ...
+# Subtest: recirculation pumps trip at rated: natural circulation, power near 40 %, inside the region marked for oscillations
+ok 75 - recirculation pumps trip at rated: natural circulation, power near 40 %, inside the region marked for oscillations
+  ---
+  duration_ms: 107.239503
+  type: 'test'
+  ...
+# Subtest: startup from hot standby: the counts climb notch by notch, critical in group 3, and boiling turns the period over below 1 %
+ok 76 - startup from hot standby: the counts climb notch by notch, critical in group 3, and boiling turns the period over below 1 %
+  ---
+  duration_ms: 416.168023
+  type: 'test'
+  ...
+# Subtest: mode switch: Run is refused with the APRMs downscale; Startup above 15 % scrams on the setdown
+ok 77 - mode switch: Run is refused with the APRMs downscale; Startup above 15 % scrams on the setdown
+  ---
+  duration_ms: 1.344717
+  type: 'test'
+  ...
+# Subtest: IRMs: holding OUT without ranging up, the 108/125 block stops the rods but the period it built carries on to the 120/125 scram
+ok 78 - IRMs: holding OUT without ranging up, the 108/125 block stops the rods but the period it built carries on to the 120/125 scram
+  ---
+  duration_ms: 42.863048
+  type: 'test'
+  ...
+# Subtest: pressure setpoint pushed too high: voids collapse and the flow-biased APRM scrams before pressure does
+ok 79 - pressure setpoint pushed too high: voids collapse and the flow-biased APRM scrams before pressure does
+  ---
+  duration_ms: 0.796893
+  type: 'test'
+  ...
+# Subtest: mass is conserved exactly, and energy to within 0.1 % of what flowed through (steam's compression work is not carried)
+ok 80 - mass is conserved exactly, and energy to within 0.1 % of what flowed through (steam's compression work is not carried)
+  ---
+  duration_ms: 56.786357
+  type: 'test'
+  ...
+# Subtest: winning CATCH twice in one day pays culture once and adds no catch
+ok 81 - winning CATCH twice in one day pays culture once and adds no catch
+  ---
+  duration_ms: 1.55239
+  type: 'test'
+  ...
+# Subtest: CATCH culture pays again the next day
+ok 82 - CATCH culture pays again the next day
+  ---
+  duration_ms: 0.219314
+  type: 'test'
+  ...
+# Subtest: a losing CATCH run still reads as a lie, and its consolation pays once per day
+ok 83 - a losing CATCH run still reads as a lie, and its consolation pays once per day
+  ---
+  duration_ms: 0.246121
+  type: 'test'
+  ...
+# Subtest: a delay survival pays culture once per day, not per replay
+ok 84 - a delay survival pays culture once per day, not per replay
+  ---
+  duration_ms: 0.333008
+  type: 'test'
+  ...
+# Subtest: a good bowl round pays Jordan trust and culture once
+ok 85 - a good bowl round pays Jordan trust and culture once
+  ---
+  duration_ms: 0.3294
+  type: 'test'
+  ...
+# Subtest: a good golf round pays Mabel trust; a poor one pays nothing
+ok 86 - a good golf round pays Mabel trust; a poor one pays nothing
+  ---
+  duration_ms: 0.211117
+  type: 'test'
+  ...
+# {"check":"cabinet-keydown","mode":"delay","code":"KeyD","owner":"world","took":false,"keyCount":0,"prevented":false}
+# {"check":"cabinet-escape","mode":"delay","code":"Escape","took":true,"keyCount":1,"prevented":true}
+# {"check":"walk-keydown","mode":"play","code":"KeyD","owner":"world","took":true,"keyCount":1,"prevented":true}
+# {"check":"update-cabinet","mode":"delay","x":80,"y":90}
+# Subtest: a movement key is not stored while a cabinet is open and the desk is closed
+ok 87 - a movement key is not stored while a cabinet is open and the desk is closed
+  ---
+  duration_ms: 1.500109
+  type: 'test'
+  ...
+# Subtest: the same key is stored while walking
+ok 88 - the same key is stored while walking
+  ---
+  duration_ms: 0.216513
+  type: 'test'
+  ...
+# Subtest: update does not change x while the mode is a cabinet
+ok 89 - update does not change x while the mode is a cabinet
+  ---
+  duration_ms: 0.850463
+  type: 'test'
+  ...
+# Subtest: the clock tells the shift's time
+ok 90 - the clock tells the shift's time
+  ---
+  duration_ms: 1.736773
+  type: 'test'
+  ...
+# Subtest: bulbs hang on the painted wire, inside the room
+ok 91 - bulbs hang on the painted wire, inside the room
+  ---
+  duration_ms: 0.321039
+  type: 'test'
+  ...
+# Subtest: steam rises from its cup and fades; dust stays in the window light
+ok 92 - steam rises from its cup and fades; dust stays in the window light
+  ---
+  duration_ms: 1.940605
+  type: 'test'
+  ...
+# Subtest: every live pixel lands whole, inside the room, still or moving
+ok 93 - every live pixel lands whole, inside the room, still or moving
+  ---
+  duration_ms: 100.438245
+  type: 'test'
+  ...
+# Subtest: the painted room: light and shade exist, the atlas is the painted one, and you can still get everywhere
+ok 94 - the painted room: light and shade exist, the atlas is the painted one, and you can still get everywhere
+  ---
+  duration_ms: 23.204938
+  type: 'test'
+  ...
+# Subtest: daylight: gentle by day, warm at sunrise and sunset, blue night with the lamps up
+ok 95 - daylight: gentle by day, warm at sunrise and sunset, blue night with the lamps up
+  ---
+  duration_ms: 0.390981
+  type: 'test'
+  ...
+# Subtest: the sun rises on the left as the shift starts and sets on the right as it ends; the moon at night
+ok 96 - the sun rises on the left as the shift starts and sets on the right as it ends; the moon at night
+  ---
+  duration_ms: 0.315032
+  type: 'test'
+  ...
+# Subtest: the sky preview holds the sky without touching the clock, and lets go
+ok 97 - the sky preview holds the sky without touching the clock, and lets go
+  ---
+  duration_ms: 0.200648
+  type: 'test'
+  ...
+# Subtest: one snapshot per plant type, with fixed inputs
+ok 98 - one snapshot per plant type, with fixed inputs
+  ---
+  duration_ms: 8.586086
+  type: 'test'
+  ...
+# Subtest: every drawn colour is a listed token, or a step on the glow ramp
+ok 99 - every drawn colour is a listed token, or a step on the glow ramp
+  ---
+  duration_ms: 5.037867
+  type: 'test'
+  ...
+# Subtest: hard pixel edges: every rectangle sits on whole pixels
+ok 100 - hard pixel edges: every rectangle sits on whole pixels
+  ---
+  duration_ms: 1.741988
+  type: 'test'
+  ...
+# Subtest: no text on the canvas: the pen has no text call and drawing never needs one
+ok 101 - no text on the canvas: the pen has no text call and drawing never needs one
+  ---
+  duration_ms: 2.057849
+  type: 'test'
+  ...
+# Subtest: fullCore draws more assemblies than the 3×3 window
+ok 102 - fullCore draws more assemblies than the 3×3 window
+  ---
+  duration_ms: 0.522716
+  type: 'test'
+  ...
+# Subtest: reduced motion draws zero particles and zero bubbles
+ok 103 - reduced motion draws zero particles and zero bubbles
+  ---
+  duration_ms: 0.210269
+  type: 'test'
+  ...
+# Subtest: scram stops the particles and the bubbles
+ok 104 - scram stops the particles and the bubbles
+  ---
+  duration_ms: 0.110842
+  type: 'test'
+  ...
+# Subtest: the mapping is monotone: more power, more glow and particles; more flow, faster particles
+ok 105 - the mapping is monotone: more power, more glow and particles; more flow, faster particles
+  ---
+  duration_ms: 0.282202
+  type: 'test'
+  ...
+# Subtest: the boiling proxy is monotone: more void, more bubbles and faster rise
+ok 106 - the boiling proxy is monotone: more void, more bubbles and faster rise
+  ---
+  duration_ms: 0.393896
+  type: 'test'
+  ...
+# Subtest: the drawings carry their geometry: pebbles are circles with helium, BWR has bubbles, PWR and MSR have arrows
+ok 107 - the drawings carry their geometry: pebbles are circles with helium, BWR has bubbles, PWR and MSR have arrows
+  ---
+  duration_ms: 1.255897
+  type: 'test'
+  ...
+# Subtest: camScale is an integer from 1 to 4, from the window width
+ok 108 - camScale is an integer from 1 to 4, from the window width
+  ---
+  duration_ms: 0.201719
+  type: 'test'
+  ...
+# Subtest: the glow moves only past a 5 percent change under reduced motion, and always under normal motion
+ok 109 - the glow moves only past a 5 percent change under reduced motion, and always under normal motion
+  ---
+  duration_ms: 0.109017
+  type: 'test'
+  ...
+# Subtest: photo mode turns the camera pass off and the painter asks
+ok 110 - photo mode turns the camera pass off and the painter asks
+  ---
+  duration_ms: 2.071326
+  type: 'test'
+  ...
+# Subtest: ten weeks: one cycle per three weeks, outages Friday of weeks 3, 6 and 9, week 10 the equilibrium core
+ok 111 - ten weeks: one cycle per three weeks, outages Friday of weeks 3, 6 and 9, week 10 the equilibrium core
+  ---
+  duration_ms: 2.411117
+  type: 'test'
+  ...
+# Subtest: a good run at Holt's plant walks weeks 1 to 10, then the finale starts week 1 again
+ok 112 - a good run at Holt's plant walks weeks 1 to 10, then the finale starts week 1 again
+  ---
+  duration_ms: 0.643263
+  type: 'test'
+  ...
+# Subtest: a week abandoned before its ending replays: no skipping an outage by quitting
+ok 113 - a week abandoned before its ending replays: no skipping an outage by quitting
+  ---
+  duration_ms: 0.210838
+  type: 'test'
+  ...
+# Subtest: Fear at Holt's plant: stand-down; Fear again: transfer; otherwise lifted
+ok 114 - Fear at Holt's plant: stand-down; Fear again: transfer; otherwise lifted
+  ---
+  duration_ms: 0.1985
+  type: 'test'
+  ...
+# Subtest: the verdict is decided once per week: reopening the ending can't change it
+ok 115 - the verdict is decided once per week: reopening the ending can't change it
+  ---
+  duration_ms: 0.12922
+  type: 'test'
+  ...
+# Subtest: Colt's plant never transfers you: heads down there means Colt buys the coffee and asks
+ok 116 - Colt's plant never transfers you: heads down there means Colt buys the coffee and asks
+  ---
+  duration_ms: 0.136726
+  type: 'test'
+  ...
+# Subtest: Colt's floor starts with goodwill, but your choices still matter there
+ok 117 - Colt's floor starts with goodwill, but your choices still matter there
+  ---
+  duration_ms: 0.45051
+  type: 'test'
+  ...
+# Subtest: Fridays: a shuffle in outage weeks, a flux map otherwise; week 0 (old saves) is the original week
+ok 118 - Fridays: a shuffle in outage weeks, a flux map otherwise; week 0 (old saves) is the original week
+  ---
+  duration_ms: 0.346385
+  type: 'test'
+  ...
+# Subtest: dayDef follows the week the game sets, and defaults to the original
+ok 119 - dayDef follows the week the game sets, and defaults to the original
+  ---
+  duration_ms: 0.411759
+  type: 'test'
+  ...
+# Subtest: every verdict has a card, and the transfer is written as an ending, not a reward
+ok 120 - every verdict has a card, and the transfer is written as an ending, not a reward
+  ---
+  duration_ms: 0.508601
+  type: 'test'
+  ...
+# Subtest: the stand-down, the regroup, the transfer and the finale each have a plate; the finale has Colt at Colt's plant
+ok 121 - the stand-down, the regroup, the transfer and the finale each have a plate; the finale has Colt at Colt's plant
+  ---
+  duration_ms: 0.577234
+  type: 'test'
+  ...
+# Subtest: a saved campaign survives a bad read
+ok 122 - a saved campaign survives a bad read
+  ---
+  duration_ms: 0.5915
+  type: 'test'
+  ...
+# Subtest: claims checker rejects a short number, a missing png, and an unexplained nonzero exit
+ok 123 - claims checker rejects a short number, a missing png, and an unexplained nonzero exit
+  ---
+  duration_ms: 38.449875
+  type: 'test'
+  ...
+# Subtest: the codex is thirty short drafts, and none of them is a procedure
+ok 124 - the codex is thirty short drafts, and none of them is a procedure
+  ---
+  duration_ms: 1.160876
+  type: 'test'
+  ...
+# Subtest: a steam leak opens the relief-valve note, and a fresh week does not
+ok 125 - a steam leak opens the relief-valve note, and a fresh week does not
+  ---
+  duration_ms: 1.190658
+  type: 'test'
+  ...
+# Subtest: every line Holt speaks has its own Colt line, written by hand
+ok 126 - every line Holt speaks has its own Colt line, written by hand
+  ---
+  duration_ms: 1.367551
+  type: 'test'
+  ...
+# Subtest: every line about Holt is rewritten or marked as a plain name swap
+ok 127 - every line about Holt is rewritten or marked as a plain name swap
+  ---
+  duration_ms: 0.308107
+  type: 'test'
+  ...
+# Subtest: Colt's lines never name Holt, and Holt's plant is untouched
+ok 128 - Colt's lines never name Holt, and Holt's plant is untouched
+  ---
+  duration_ms: 0.59518
+  type: 'test'
+  ...
+# Subtest: Colt is a different man, not Holt with a new name
+ok 129 - Colt is a different man, not Holt with a new name
+  ---
+  duration_ms: 0.462305
+  type: 'test'
+  ...
+# Subtest: the leftover map entries all point at a real line (nothing stale)
+ok 130 - the leftover map entries all point at a real line (nothing stale)
+  ---
+  duration_ms: 0.27416
+  type: 'test'
+  ...
+# Subtest: the control-room chair blocks the player, and a cafe chair does not
+ok 131 - the control-room chair blocks the player, and a cafe chair does not
+  ---
+  duration_ms: 1.64377
+  type: 'test'
+  ...
+# Subtest: a finished week leaves the people, not the week
+ok 132 - a finished week leaves the people, not the week
+  ---
+  duration_ms: 0.991685
+  type: 'test'
+  ...
+# Subtest: weeks count up, and no shift means nothing new to remember
+ok 133 - weeks count up, and no shift means nothing new to remember
+  ---
+  duration_ms: 0.222298
+  type: 'test'
+  ...
+# Subtest: a fresh shift gets the crew back, marked as a returning week
+ok 134 - a fresh shift gets the crew back, marked as a returning week
+  ---
+  duration_ms: 0.631896
+  type: 'test'
+  ...
+# Subtest: a returning crew is not held back by the first week's day gates
+ok 135 - a returning crew is not held back by the first week's day gates
+  ---
+  duration_ms: 0.19118
+  type: 'test'
+  ...
+# Subtest: day one of a returning week says welcome back, in each voice, and remembers the gifts
+ok 136 - day one of a returning week says welcome back, in each voice, and remembers the gifts
+  ---
+  duration_ms: 0.923441
+  type: 'test'
+  ...
+# Subtest: ten moments, unique ids and choice ids, every speaker is the person
+ok 137 - ten moments, unique ids and choice ids, every speaker is the person
+  ---
+  duration_ms: 1.166511
+  type: 'test'
+  ...
+# Subtest: each moment plays only on its own record and its day
+ok 138 - each moment plays only on its own record and its day
+  ---
+  duration_ms: 0.624457
+  type: 'test'
+  ...
+# Subtest: a moment plays once, and never in the same conversation as a tier scene
+ok 139 - a moment plays once, and never in the same conversation as a tier scene
+  ---
+  duration_ms: 0.986601
+  type: 'test'
+  ...
+# Subtest: the first meeting and the ending walk never get a moment
+ok 140 - the first meeting and the ending walk never get a moment
+  ---
+  duration_ms: 0.148724
+  type: 'test'
+  ...
+# Subtest: four A's unlock one Elena scene, once, outside the week save
+ok 141 - four A's unlock one Elena scene, once, outside the week save
+  ---
+  duration_ms: 3.348978
+  type: 'test'
+  ...
+# Subtest: the scene lines are short and have no exclamation mark
+ok 142 - the scene lines are short and have no exclamation mark
+  ---
+  duration_ms: 0.200937
+  type: 'test'
+  ...
+# Subtest: parses frontmatter keys
+ok 143 - parses frontmatter keys
+  ---
+  duration_ms: 2.188391
+  type: 'test'
+  ...
+# Subtest: passes when the other AI approved and only the record changed since
+ok 144 - passes when the other AI approved and only the record changed since
+  ---
+  duration_ms: 0.641584
+  type: 'test'
+  ...
+# Subtest: fails when one AI reviews its own work
+ok 145 - fails when one AI reviews its own work
+  ---
+  duration_ms: 0.218633
+  type: 'test'
+  ...
+# Subtest: fails on an unknown code, not G or C
+ok 146 - fails on an unknown code, not G or C
+  ---
+  duration_ms: 0.163128
+  type: 'test'
+  ...
+# Subtest: fails without an approve verdict
+ok 147 - fails without an approve verdict
+  ---
+  duration_ms: 0.285673
+  type: 'test'
+  ...
+# Subtest: fails if code changed after the reviewed commit
+ok 148 - fails if code changed after the reviewed commit
+  ---
+  duration_ms: 0.157551
+  type: 'test'
+  ...
+# Subtest: fails if the reviewed commit is not in the head's history
+ok 149 - fails if the reviewed commit is not in the head's history
+  ---
+  duration_ms: 0.191165
+  type: 'test'
+  ...
+# Subtest: fails when the record is for another PR
+ok 150 - fails when the record is for another PR
+  ---
+  duration_ms: 0.12954
+  type: 'test'
+  ...
+# {"check":"glow-vs-power","kind":"pwr","levels":[0,18,1334,1380]}
+# {"check":"glow-vs-power","kind":"bwr","levels":[0,23,1641,1697]}
+# {"check":"scram","dim":2080,"bright":0}
+# {"check":"legs","type":"pwr","tHot":324,"tCold":292,"hot":"\#c4783a","cold":"\#6a9aaa"}
+# {"check":"legs","type":"bwr","tHot":287,"tCold":275,"hot":"\#c9a227","cold":"\#6a9aaa"}
+# {"check":"legs","type":"pebble","tHot":735,"tCold":260,"hot":"\#e8a860","cold":"\#6a9aaa"}
+# {"check":"legs","type":"msr","tHot":678,"tCold":620,"hot":"\#e8a860","cold":"\#6a9aaa"}
+# Subtest: every colour painted is a palette colour
+ok 151 - every colour painted is a palette colour
+  ---
+  duration_ms: 14.592416
+  type: 'test'
+  ...
+# Subtest: Cherenkov light grows with power, and there is none at zero power
+ok 152 - Cherenkov light grows with power, and there is none at zero power
+  ---
+  duration_ms: 5.069126
+  type: 'test'
+  ...
+# Subtest: after a scram the core keeps only the dim decay glow
+ok 153 - after a scram the core keeps only the dim decay glow
+  ---
+  duration_ms: 0.816522
+  type: 'test'
+  ...
+# Subtest: gas and fuel salt never glow blue, at any power
+ok 154 - gas and fuel salt never glow blue, at any power
+  ---
+  duration_ms: 2.063508
+  type: 'test'
+  ...
+# Subtest: the hot leg and cold leg differ in colour at full power, and match at zero power
+ok 155 - the hot leg and cold leg differ in colour at full power, and match at zero power
+  ---
+  duration_ms: 0.466502
+  type: 'test'
+  ...
+# Subtest: the colour ramp only gets warmer as the temperature rises
+ok 156 - the colour ramp only gets warmer as the temperature rises
+  ---
+  duration_ms: 0.384632
+  type: 'test'
+  ...
+# Subtest: a scram trips the turbine; at power the steam side runs
+ok 157 - a scram trips the turbine; at power the steam side runs
+  ---
+  duration_ms: 0.246803
+  type: 'test'
+  ...
+# Subtest: the worked example counts the benchmark Cycle 1 map and adds no figures
+ok 158 - the worked example counts the benchmark Cycle 1 map and adds no figures
+  ---
+  duration_ms: 2.063972
+  type: 'test'
+  ...
+# Subtest: one UTC day is one seed, and the board is local
+ok 159 - one UTC day is one seed, and the board is local
+  ---
+  duration_ms: 2.723164
+  type: 'test'
+  ...
+# Subtest: days add an office hum, the coffee machine, and a distant page
+ok 160 - days add an office hum, the coffee machine, and a distant page
+  ---
+  duration_ms: 1.005614
+  type: 'test'
+  ...
+# Subtest: day 1 teaches one control at a time and stops
+ok 161 - day 1 teaches one control at a time and stops
+  ---
+  duration_ms: 0.880784
+  type: 'test'
+  ...
+# Subtest: the channel shows the bundle's own row: water rods in the middle, part-length rods at the edges
+ok 162 - the channel shows the bundle's own row: water rods in the middle, part-length rods at the edges
+  ---
+  duration_ms: 0.961369
+  type: 'test'
+  ...
+# Subtest: steam: no void, no bubbles; more void, more bubbles; bubbles only where the water has boiled
+ok 163 - steam: no void, no bubbles; more void, more bubbles; bubbles only where the water has boiled
+  ---
+  duration_ms: 12.979932
+  type: 'test'
+  ...
+# Subtest: pebbles: one in every N leaves for good, and a once-through bed sends every one
+ok 164 - pebbles: one in every N leaves for good, and a once-through bed sends every one
+  ---
+  duration_ms: 0.599017
+  type: 'test'
+  ...
+# Subtest: salt: colour is temperature on the seven bands, the spray follows the stripping slider, the week plays through
+ok 165 - salt: colour is temperature on the seven bands, the spray follows the stripping slider, the week plays through
+  ---
+  duration_ms: 0.821018
+  type: 'test'
+  ...
+# Subtest: every painter, every frame: whole pixels, inside the picture
+ok 166 - every painter, every frame: whole pixels, inside the picture
+  ---
+  duration_ms: 93.982161
+  type: 'test'
+  ...
+# Subtest: three backups and a new process reads the week
+ok 167 - three backups and a new process reads the week
+  ---
+  duration_ms: 606.822411
+  type: 'test'
+  ...
+# Subtest: a runaway core is never called holding
+ok 168 - a runaway core is never called holding
+  ---
+  duration_ms: 0.802172
+  type: 'test'
+  ...
+# Subtest: the holding band reads as holding, with the number
+ok 169 - the holding band reads as holding, with the number
+  ---
+  duration_ms: 0.149159
+  type: 'test'
+  ...
+# Subtest: below one the crowd shrinks, and far below it dies out
+ok 170 - below one the crowd shrinks, and far below it dies out
+  ---
+  duration_ms: 0.205624
+  type: 'test'
+  ...
+# Subtest: the leakage line says what the edge takes
+ok 171 - the leakage line says what the edge takes
+  ---
+  duration_ms: 0.109717
+  type: 'test'
+  ...
+# Subtest: everyday talk and the ending walk fit a phone, in the speaker's own name
+ok 172 - everyday talk and the ending walk fit a phone, in the speaker's own name
+  ---
+  duration_ms: 10.706262
+  type: 'test'
+  ...
+# Subtest: trust scenes fit a phone, in the speaker's own name
+ok 173 - trust scenes fit a phone, in the speaker's own name
+  ---
+  duration_ms: 0.249996
+  type: 'test'
+  ...
+# Subtest: the role line Mabel says on day 2 is the one sim listens for
+ok 174 - the role line Mabel says on day 2 is the one sim listens for
+  ---
+  duration_ms: 0.186303
+  type: 'test'
+  ...
+# Subtest: the real discharge is 64 of the 65 1.6% assemblies, and F14 stayed
+ok 175 - the real discharge is 64 of the 65 1.6% assemblies, and F14 stayed
+  ---
+  duration_ms: 2.499535
+  type: 'test'
+  ...
+# Subtest: endless nights get harder, and the high score stays out of the week save
+ok 176 - endless nights get harder, and the high score stays out of the week save
+  ---
+  duration_ms: 2.791779
+  type: 'test'
+  ...
+# Subtest: every spoken line is quoted speech
+ok 177 - every spoken line is quoted speech
+  ---
+  duration_ms: 0.994777
+  type: 'test'
+  ...
+# Subtest: spoken lines fit the box and are whole sentences
+ok 178 - spoken lines fit the box and are whole sentences
+  ---
+  duration_ms: 0.593036
+  type: 'test'
+  ...
+# Subtest: no stage directions inside spoken lines
+ok 179 - no stage directions inside spoken lines
+  ---
+  duration_ms: 0.566389
+  type: 'test'
+  ...
+# Subtest: no line repeats another character's line word-for-word
+ok 180 - no line repeats another character's line word-for-word
+  ---
+  duration_ms: 0.278537
+  type: 'test'
+  ...
+# Subtest: every week starts guarded, and each kind of choice pulls the floor its own way
+ok 181 - every week starts guarded, and each kind of choice pulls the floor its own way
+  ---
+  duration_ms: 1.182692
+  type: 'test'
+  ...
+# Subtest: fourteen exchanges: two per person, each with someone else, every culture written
+ok 182 - fourteen exchanges: two per person, each with someone else, every culture written
+  ---
+  duration_ms: 2.970099
+  type: 'test'
+  ...
+# Subtest: conversations: the 2nd and 3rd talk open with what you walk in on, in the floor's culture
+ok 183 - conversations: the 2nd and 3rd talk open with what you walk in on, in the floor's culture
+  ---
+  duration_ms: 0.779369
+  type: 'test'
+  ...
+# Subtest: tokens: a run pays 1, a cleared level 2, and no more than 3 a cabinet a day
+ok 184 - tokens: a run pays 1, a cleared level 2, and no more than 3 a cabinet a day
+  ---
+  duration_ms: 0.365044
+  type: 'test'
+  ...
+# Subtest: six toys, one per person but Holt; each earned through their own cabinet
+ok 185 - six toys, one per person but Holt; each earned through their own cabinet
+  ---
+  duration_ms: 0.318814
+  type: 'test'
+  ...
+# Subtest: every toy has its 24x24 pixel art, and the gift scene holds it up
+ok 186 - every toy has its 24x24 pixel art, and the gift scene holds it up
+  ---
+  duration_ms: 1.029114
+  type: 'test'
+  ...
+# Subtest: day 2 onward: the end of day 1 doesn't silence scenes, exchanges or gifts
+ok 187 - day 2 onward: the end of day 1 doesn't silence scenes, exchanges or gifts
+  ---
+  duration_ms: 0.314244
+  type: 'test'
+  ...
+# Subtest: each fuel cycle has its own fourteen exchanges, built to the same rules
+ok 188 - each fuel cycle has its own fourteen exchanges, built to the same rules
+  ---
+  duration_ms: 0.67773
+  type: 'test'
+  ...
+# Subtest: the week picks the cycle's exchanges; old saves keep the first set
+ok 189 - the week picks the cycle's exchanges; old saves keep the first set
+  ---
+  duration_ms: 0.385561
+  type: 'test'
+  ...
+# Subtest: the layout moves fuel, never makes or loses it, and keeps the 90° symmetry
+ok 190 - the layout moves fuel, never makes or loses it, and keeps the 90° symmetry
+  ---
+  duration_ms: 4.812828
+  type: 'test'
+  ...
+# Subtest: Priya's real-core rules: unpoisoned fresh fuel on the flats, the most burned in the centre
+ok 191 - Priya's real-core rules: unpoisoned fresh fuel on the flats, the most burned in the centre
+  ---
+  duration_ms: 5.966119
+  type: 'test'
+  ...
+# Subtest: the plan still decides where the poisoned fresh fuel goes
+ok 192 - the plan still decides where the poisoned fresh fuel goes
+  ---
+  duration_ms: 3.794334
+  type: 'test'
+  ...
+# Subtest: laid out by the rules and worked by Priya, a low-leakage plan holds against the plant's own pattern
+ok 193 - laid out by the rules and worked by Priya, a low-leakage plan holds against the plant's own pattern
+  ---
+  duration_ms: 19448.190648
+  type: 'test'
+  ...
+# Subtest: Friday's freshness reads by distance from the centre
+ok 194 - Friday's freshness reads by distance from the centre
+  ---
+  duration_ms: 0.25427
+  type: 'test'
+  ...
+# Subtest: the turnover replay is the gaze log at 10×, and an empty log stays empty
+ok 195 - the turnover replay is the gaze log at 10×, and an empty log stays empty
+  ---
+  duration_ms: 1.567851
+  type: 'test'
+  ...
+# Subtest: injects before </head>
+ok 196 - injects before </head>
+  ---
+  duration_ms: 2.307964
+  type: 'test'
+  ...
+# Subtest: injects the extensions script without a project id
+ok 197 - injects the extensions script without a project id
+  ---
+  duration_ms: 0.461245
+  type: 'test'
+  ...
+# Subtest: injects project id on the script and meta when provided
+ok 198 - injects project id on the script and meta when provided
+  ---
+  duration_ms: 0.3245
+  type: 'test'
+  ...
+# Subtest: does not duplicate grok:app_id
+ok 199 - does not duplicate grok:app_id
+  ---
+  duration_ms: 0.556639
+  type: 'test'
+  ...
+# Subtest: omits x:creator tags without both creator values
+ok 200 - omits x:creator tags without both creator values
+  ---
+  duration_ms: 0.789487
+  type: 'test'
+  ...
+# Subtest: injects x:creator tags when both creator values are set
+ok 201 - injects x:creator tags when both creator values are set
+  ---
+  duration_ms: 0.403159
+  type: 'test'
+  ...
+# Subtest: escapes x:creator values
+ok 202 - escapes x:creator values
+  ---
+  duration_ms: 0.199396
+  type: 'test'
+  ...
+# Subtest: does not duplicate x:creator tags
+ok 203 - does not duplicate x:creator tags
+  ---
+  duration_ms: 0.502291
+  type: 'test'
+  ...
+# Subtest: platform chrome injects twitter:card when the document has none
+ok 204 - platform chrome injects twitter:card when the document has none
+  ---
+  duration_ms: 0.425926
+  type: 'test'
+  ...
+# Subtest: does not duplicate twitter:card
+ok 205 - does not duplicate twitter:card
+  ---
+  duration_ms: 0.559864
+  type: 'test'
+  ...
+# Subtest: replaces an existing twitter:card with the platform card
+ok 206 - replaces an existing twitter:card with the platform card
+  ---
+  duration_ms: 0.281642
+  type: 'test'
+  ...
+# Subtest: does not duplicate the extensions script
+ok 207 - does not duplicate the extensions script
+  ---
+  duration_ms: 0.620054
+  type: 'test'
+  ...
+# Subtest: is idempotent
+ok 208 - is idempotent
+  ---
+  duration_ms: 0.359953
+  type: 'test'
+  ...
+# Subtest: uses the app name in the injected title tag
+ok 209 - uses the app name in the injected title tag
+  ---
+  duration_ms: 0.194499
+  type: 'test'
+  ...
+# Subtest: streaming injector handles </head> split across chunks
+ok 210 - streaming injector handles </head> split across chunks
+  ---
+  duration_ms: 0.523397
+  type: 'test'
+  ...
+# Subtest: streaming injector passes post-head chunks through untouched
+ok 211 - streaming injector passes post-head chunks through untouched
+  ---
+  duration_ms: 0.368294
+  type: 'test'
+  ...
+# Subtest: streaming injector falls back when no </head> is seen
+ok 212 - streaming injector falls back when no </head> is seen
+  ---
+  duration_ms: 0.229947
+  type: 'test'
+  ...
+# Subtest: detects install query
+ok 213 - detects install query
+  ---
+  duration_ms: 0.292907
+  type: 'test'
+  ...
+# Subtest: filters non-document paths
+ok 214 - filters non-document paths
+  ---
+  duration_ms: 0.300671
+  type: 'test'
+  ...
+# Subtest: strips install params from the app link
+ok 215 - strips install params from the app link
+  ---
+  duration_ms: 0.149228
+  type: 'test'
+  ...
+# Subtest: names the install page from host slug
+ok 216 - names the install page from host slug
+  ---
+  duration_ms: 0.126252
+  type: 'test'
+  ...
+# Subtest: rejects hosts that are not plain slugs
+ok 217 - rejects hosts that are not plain slugs
+  ---
+  duration_ms: 0.086438
+  type: 'test'
+  ...
+# Subtest: renders install page markup
+ok 218 - renders install page markup
+  ---
+  duration_ms: 0.346317
+  type: 'test'
+  ...
+# Subtest: escapes host-derived values in the install page
+ok 219 - escapes host-derived values in the install page
+  ---
+  duration_ms: 0.12652
+  type: 'test'
+  ...
+# Subtest: renders the manifest with the per-app name
+ok 220 - renders the manifest with the per-app name
+  ---
+  duration_ms: 0.143433
+  type: 'test'
+  ...
+# Subtest: vite config keeps the nitro serverDir wiring
+ok 221 - vite config keeps the nitro serverDir wiring
+  ---
+  duration_ms: 0.153599
+  type: 'test'
+  ...
+# Subtest: nitro middleware and its bundled assets exist
+ok 222 - nitro middleware and its bundled assets exist
+  ---
+  duration_ms: 0.247195
+  type: 'test'
+  ...
+# Subtest: a good bowl or golf pays its host once per day, and a replay does not
+ok 223 - a good bowl or golf pays its host once per day, and a replay does not
+  ---
+  duration_ms: 1.350393
+  type: 'test'
+  ...
+# {"check":"static-world","owner":"static","mode":"play","code":"KeyW","took":false,"keyCount":0}
+# {"check":"static-world","owner":"static","mode":"play","code":"KeyA","took":false,"keyCount":0}
+# {"check":"static-world","owner":"static","mode":"play","code":"KeyS","took":false,"keyCount":0}
+# {"check":"static-world","owner":"static","mode":"play","code":"KeyD","took":false,"keyCount":0}
+# {"check":"static-world","owner":"static","mode":"play","code":"Space","took":false,"keyCount":0}
+# {"check":"static-world","owner":"static","mode":"play","code":"Digit1","took":false,"keyCount":0}
+# {"check":"static-world","owner":"none","mode":"play","code":"KeyW","took":false,"keyCount":0}
+# {"check":"static-world","owner":"none","mode":"play","code":"KeyA","took":false,"keyCount":0}
+# {"check":"static-world","owner":"none","mode":"play","code":"KeyS","took":false,"keyCount":0}
+# {"check":"static-world","owner":"none","mode":"play","code":"KeyD","took":false,"keyCount":0}
+# {"check":"static-world","owner":"none","mode":"play","code":"Space","took":false,"keyCount":0}
+# {"check":"static-world","owner":"none","mode":"play","code":"Digit1","took":false,"keyCount":0}
+# {"check":"static-held","owner":"static","miniD":false,"worldD":false,"miniDigit":false}
+# {"check":"mini-focus","mini":true,"worldTook":false,"worldKeys":0}
+# {"check":"input","took":false,"keyCount":0}
+# Subtest: a desktop app focused does not store a world movement key
+ok 224 - a desktop app focused does not store a world movement key
+  ---
+  duration_ms: 2.232492
+  type: 'test'
+  ...
+# Subtest: a focused cabinet stores its own held key and the world listener does not
+ok 225 - a focused cabinet stores its own held key and the world listener does not
+  ---
+  duration_ms: 0.235748
+  type: 'test'
+  ...
+# Subtest: an input inside a desktop app does not store the key
+ok 226 - an input inside a desktop app does not store the key
+  ---
+  duration_ms: 0.193773
+  type: 'test'
+  ...
+# Subtest: puzzle 1: three swaps is the shortest honest answer
+ok 227 - puzzle 1: three swaps is the shortest honest answer
+  ---
+  duration_ms: 929.414472
+  type: 'test'
+  ...
+# Subtest: puzzle 2: three swaps is the shortest honest answer
+ok 228 - puzzle 2: three swaps is the shortest honest answer
+  ---
+  duration_ms: 929.610662
+  type: 'test'
+  ...
+# Subtest: puzzle 3: three swaps is the shortest honest answer
+ok 229 - puzzle 3: three swaps is the shortest honest answer
+  ---
+  duration_ms: 901.32896
+  type: 'test'
+  ...
+# Subtest: puzzle 4: three swaps is the shortest honest answer
+ok 230 - puzzle 4: three swaps is the shortest honest answer
+  ---
+  duration_ms: 870.740719
+  type: 'test'
+  ...
+# Subtest: puzzle 5: three swaps is the shortest honest answer
+ok 231 - puzzle 5: three swaps is the shortest honest answer
+  ---
+  duration_ms: 854.751814
+  type: 'test'
+  ...
+# Subtest: puzzle 6: three swaps is the shortest honest answer
+ok 232 - puzzle 6: three swaps is the shortest honest answer
+  ---
+  duration_ms: 843.24251
+  type: 'test'
+  ...
+# Subtest: puzzle 7: three swaps is the shortest honest answer
+ok 233 - puzzle 7: three swaps is the shortest honest answer
+  ---
+  duration_ms: 852.431211
+  type: 'test'
+  ...
+# Subtest: puzzle 8: three swaps is the shortest honest answer
+ok 234 - puzzle 8: three swaps is the shortest honest answer
+  ---
+  duration_ms: 856.449767
+  type: 'test'
+  ...
+# Subtest: puzzle 9: three swaps is the shortest honest answer
+ok 235 - puzzle 9: three swaps is the shortest honest answer
+  ---
+  duration_ms: 899.541663
+  type: 'test'
+  ...
+# Subtest: puzzle 10: three swaps is the shortest honest answer
+ok 236 - puzzle 10: three swaps is the shortest honest answer
+  ---
+  duration_ms: 831.817951
+  type: 'test'
+  ...
+# Subtest: each puzzle is a lower peak that takes three swaps, and search finds no one-swap or two-swap answer
+ok 237 - each puzzle is a lower peak that takes three swaps, and search finds no one-swap or two-swap answer
+  ---
+  duration_ms: 4264.135031
+  type: 'test'
+  ...
+# Subtest: day 1 steam stays until the valve is caught, and later days draw none
+ok 238 - day 1 steam stays until the valve is caught, and later days draw none
+  ---
+  duration_ms: 0.860269
+  type: 'test'
+  ...
+# Subtest: the board marks the first thing still to do, ticks the done, and puts optional things last
+ok 239 - the board marks the first thing still to do, ticks the done, and puts optional things last
+  ---
+  duration_ms: 1.609226
+  type: 'test'
+  ...
+# Subtest: tonight's board: walk to the desk, then take the watch
+ok 240 - tonight's board: walk to the desk, then take the watch
+  ---
+  duration_ms: 0.176292
+  type: 'test'
+  ...
+# Subtest: on the walk in, the day crew has gone home: Mabel closes the café, Jordan starts his rounds on the lot
+ok 241 - on the walk in, the day crew has gone home: Mabel closes the café, Jordan starts his rounds on the lot
+  ---
+  duration_ms: 0.366731
+  type: 'test'
+  ...
+# Subtest: the walk's directions lead from the café to Control, and it's night out
+ok 242 - the walk's directions lead from the café to Control, and it's night out
+  ---
+  duration_ms: 0.58347
+  type: 'test'
+  ...
+# Subtest: Priya's reading sits at the end as optional, and ticks once read
+ok 243 - Priya's reading sits at the end as optional, and ticks once read
+  ---
+  duration_ms: 0.317573
+  type: 'test'
+  ...
+# Subtest: delayed neutrons, generation time and the loops are the MSRE's
+ok 244 - delayed neutrons, generation time and the loops are the MSRE's
+  ---
+  duration_ms: 1.223654
+  type: 'test'
+  ...
+# Subtest: circulating the salt costs 0.212 % (the one fitted number), and stopping it gives it back
+ok 245 - circulating the salt costs 0.212 % (the one fitted number), and stopping it gives it back
+  ---
+  duration_ms: 1.34668
+  type: 'test'
+  ...
+# Subtest: the three starting points hold still for half an hour
+ok 246 - the three starting points hold still for half an hour
+  ---
+  duration_ms: 419.559324
+  type: 'test'
+  ...
+# Subtest: full load: the radiator takes about 7.5 MW with the outlet at 1210 °F, at the measured exchanger and radiator
+ok 247 - full load: the radiator takes about 7.5 MW with the outlet at 1210 °F, at the measured exchanger and radiator
+  ---
+  duration_ms: 1.732443
+  type: 'test'
+  ...
+# Subtest: nuclear-mean temperatures: the salt 0.7–0.8 of the way up, the graphite about 35 °F above it, and a small negative power coefficient
+ok 248 - nuclear-mean temperatures: the salt 0.7–0.8 of the way up, the graphite about 35 °F above it, and a small negative power coefficient
+  ---
+  duration_ms: 1.432611
+  type: 'test'
+  ...
+# Subtest: stationary fuel: the stable period matches the MSRE's own six-group inhour equation
+ok 249 - stationary fuel: the stable period matches the MSRE's own six-group inhour equation
+  ---
+  duration_ms: 89.397651
+  type: 'test'
+  ...
+# Subtest: stopping the fuel pump at zero power returns the 212 pcm: power climbs on the period that much reactivity gives
+ok 250 - stopping the fuel pump at zero power returns the 212 pcm: power climbs on the period that much reactivity gives
+  ---
+  duration_ms: 4.656073
+  type: 'test'
+  ...
+# Subtest: starting the pump: power falls as precursors are swept out, then the first of them come back round, about 13 s on
+ok 251 - starting the pump: power falls as precursors are swept out, then the first of them come back round, about 13 s on
+  ---
+  duration_ms: 2.118297
+  type: 'test'
+  ...
+# Subtest: the reactor follows the radiator with no rod motion: 2 MW to full load in about a minute and a half
+ok 252 - the reactor follows the radiator with no rod motion: 2 MW to full load in about a minute and a half
+  ---
+  duration_ms: 76.686277
+  type: 'test'
+  ...
+# Subtest: the temperature servo: holds the outlet while the load rises, follows a setpoint change, and rides a 25 °F error
+ok 253 - the temperature servo: holds the outlet while the load rises, follows a setpoint change, and rides a 25 °F error
+  ---
+  duration_ms: 209.2719
+  type: 'test'
+  ...
+# Subtest: stability by power: slow and lightly damped at 1 MW, quicker and well damped at full load
+ok 254 - stability by power: slow and lightly damped at 1 MW, quicker and well damped at full load
+  ---
+  duration_ms: 128.433162
+  type: 'test'
+  ...
+# Subtest: xenon: stripped down to about 0.27 % at full power, and only a small rise after a shutdown
+ok 255 - xenon: stripped down to about 0.27 % at full power, and only a small rise after a shutdown
+  ---
+  duration_ms: 1827.515791
+  type: 'test'
+  ...
+# Subtest: fuel pump trip at full load: the servo drops out, natural circulation takes over, and the outlet stays under 1300 °F
+ok 256 - fuel pump trip at full load: the servo drops out, natural circulation takes over, and the outlet stays under 1300 °F
+  ---
+  duration_ms: 64.55042
+  type: 'test'
+  ...
+# Subtest: load scram: the doors drop shut, the salt warms and power falls away with no rods moved by hand
+ok 257 - load scram: the doors drop shut, the salt warms and power falls away with no rods moved by hand
+  ---
+  duration_ms: 12.975546
+  type: 'test'
+  ...
+# Subtest: scram: three rods on the seat in 0.8 s, and the core at least 3.5 % shutdown at 1200 °F
+ok 258 - scram: three rods on the seat in 0.8 s, and the core at least 3.5 % shutdown at 1200 °F
+  ---
+  duration_ms: 1.66329
+  type: 'test'
+  ...
+# Subtest: drain: the rods drop, the freeze valve thaws for 5 minutes, then the salt leaves and takes the core far subcritical
+ok 259 - drain: the rods drop, the freeze valve thaws for 5 minutes, then the salt leaves and takes the core far subcritical
+  ---
+  duration_ms: 156.047974
+  type: 'test'
+  ...
+# Subtest: interlocks: withdrawal stops at a 10 s period by hand; Run needs 1 MW and the pump; trips at 15 MW, 1 s and 1300 °F
+ok 260 - interlocks: withdrawal stops at a 10 s period by hand; Run needs 1 MW and the pump; trips at 15 MW, 1 s and 1300 °F
+  ---
+  duration_ms: 169.202276
+  type: 'test'
+  ...
+# Subtest: the radiator's load scram catches cold salt before it freezes
+ok 261 - the radiator's load scram catches cold salt before it freezes
+  ---
+  duration_ms: 83.827146
+  type: 'test'
+  ...
+# Subtest: energy: what the salt stores changes by exactly what fission and decay put in less what the radiator took
+ok 262 - energy: what the salt stores changes by exactly what fission and decay put in less what the radiator took
+  ---
+  duration_ms: 27.167285
+  type: 'test'
+  ...
+# Subtest: the manifest lists one track per season, in calendar order
+ok 263 - the manifest lists one track per season, in calendar order
+  ---
+  duration_ms: 1.36978
+  type: 'test'
+  ...
+# Subtest: each manifest track matches the generator's track definition
+ok 264 - each manifest track matches the generator's track definition
+  ---
+  duration_ms: 0.407436
+  type: 'test'
+  ...
+# Subtest: the manifest says the music is original and generated, with no samples
+ok 265 - the manifest says the music is original and generated, with no samples
+  ---
+  duration_ms: 0.260051
+  type: 'test'
+  ...
+# Subtest: no audio file is shipped in public/music
+ok 266 - no audio file is shipped in public/music
+  ---
+  duration_ms: 0.28188
+  type: 'test'
+  ...
+# Subtest: the same track and bar give the same notes
+ok 267 - the same track and bar give the same notes
+  ---
+  duration_ms: 1.358313
+  type: 'test'
+  ...
+# Subtest: every note is inside a playable range and inside its bar
+ok 268 - every note is inside a playable range and inside its bar
+  ---
+  duration_ms: 0.304958
+  type: 'test'
+  ...
+# Subtest: timing and pitch helpers are correct
+ok 269 - timing and pitch helpers are correct
+  ---
+  duration_ms: 0.223718
+  type: 'test'
+  ...
+# Subtest: night pace changes pots, drain and escalation when the night is dealt
+ok 270 - night pace changes pots, drain and escalation when the night is dealt
+  ---
+  duration_ms: 2.814429
+  type: 'test'
+  ...
+# Subtest: the night keeps the seed that dealt it
+ok 271 - the night keeps the seed that dealt it
+  ---
+  duration_ms: 2.529336
+  type: 'test'
+  ...
+# Subtest: night 1 is a silent door, a gull, and one camera that can flash
+ok 272 - night 1 is a silent door, a gull, and one camera that can flash
+  ---
+  duration_ms: 2.891413
+  type: 'test'
+  ...
+# pwr night 1 seed 1: 92 B false 1
+# pwr night 4 seed 1: 82 C silent 1 false 0
+# pwr night 1 seed 3: 92 B false 1
+# pwr night 4 seed 3: 82 C silent 1 false 0
+# pwr night 1 seed 7: 92 B false 1
+# pwr night 4 seed 7: 82 C silent 1 false 0
+# bwr night 1 seed 1: 92 B false 1
+# bwr night 4 seed 1: 82 C silent 1 false 0
+# bwr night 1 seed 3: 92 B false 1
+# bwr night 4 seed 3: 82 C silent 1 false 0
+# bwr night 1 seed 7: 92 B false 1
+# bwr night 4 seed 7: 82 C silent 1 false 0
+# pebble night 1 seed 1: 92 B false 1
+# pebble night 4 seed 1: 82 C silent 1 false 0
+# pebble night 1 seed 3: 92 B false 1
+# pebble night 4 seed 3: 82 C silent 1 false 0
+# pebble night 1 seed 7: 92 B false 1
+# pebble night 4 seed 7: 82 C silent 1 false 0
+# msr night 1 seed 1: 92 B false 1
+# msr night 4 seed 1: 82 C silent 1 false 0
+# msr night 1 seed 3: 92 B false 1
+# msr night 4 seed 3: 82 C silent 1 false 0
+# msr night 1 seed 7: 92 B false 1
+# msr night 4 seed 7: 82 C silent 1 false 0
+# Subtest: a careful first-timer gets a B on night 1 and a C on night 4
+ok 273 - a careful first-timer gets a B on night 1 and a C on night 4
+  ---
+  duration_ms: 28.518211
+  type: 'test'
+  ...
+# Subtest: every state box is the measured change plus 8 px, clipped to the frame
+ok 274 - every state box is the measured change plus 8 px, clipped to the frame
+  ---
+  duration_ms: 1.612166
+  type: 'test'
+  ...
+# Subtest: every scene has a plate file, 960×540 and at most 180 KB, and so does every state
+ok 275 - every scene has a plate file, 960×540 and at most 180 KB, and so does every state
+  ---
+  duration_ms: 1.973141
+  type: 'test'
+  ...
+# Subtest: the rover sheet, if shipped, is eight frames, and the whole nightwatch folder fits the budget
+ok 276 - the rover sheet, if shipped, is eight frames, and the whole nightwatch folder fits the budget
+  ---
+  duration_ms: 1.181399
+  type: 'test'
+  ...
+# Subtest: every site: eight cameras, readings inside their bands at rest, events on real cameras
+ok 277 - every site: eight cameras, readings inside their bands at rest, events on real cameras
+  ---
+  duration_ms: 5.750681
+  type: 'test'
+  ...
+# Subtest: the PWR board shows the owner's list: hot and cold legs, pressure, primary and secondary flow, power, gamma
+ok 278 - the PWR board shows the owner's list: hot and cold legs, pressure, primary and secondary flow, power, gamma
+  ---
+  duration_ms: 0.436204
+  type: 'test'
+  ...
+# Subtest: every event with readings crosses an alarm when fully developed; door and left-behind events show only on camera
+ok 279 - every event with readings crosses an alarm when fully developed; door and left-behind events show only on camera
+  ---
+  duration_ms: 3.746679
+  type: 'test'
+  ...
+# Subtest: a night is the same every time it is replayed, and nights get harder
+ok 280 - a night is the same every time it is replayed, and nights get harder
+  ---
+  duration_ms: 0.70735
+  type: 'test'
+  ...
+# Subtest: the right report on the right camera catches the event, early if before the alarm, and the readings recover
+ok 281 - the right report on the right camera catches the event, early if before the alarm, and the readings recover
+  ---
+  duration_ms: 0.64087
+  type: 'test'
+  ...
+# Subtest: an unreported trip event ends the night with a reactor trip; a finding only counts against you
+ok 282 - an unreported trip event ends the night with a reactor trip; a finding only counts against you
+  ---
+  duration_ms: 0.436597
+  type: 'test'
+  ...
+# Subtest: three false reports and the supervisor relieves you; oddities are not events
+ok 283 - three false reports and the supervisor relieves you; oddities are not events
+  ---
+  duration_ms: 0.30217
+  type: 'test'
+  ...
+# Subtest: coffee: the tablet drains it, an empty cup drops the tablet, a brew refills it and costs a brew
+ok 284 - coffee: the tablet drains it, an empty cup drops the tablet, a brew refills it and costs a brew
+  ---
+  duration_ms: 0.258686
+  type: 'test'
+  ...
+# Subtest: night 1 always has a silent event at 01:10 and one nudge; later nights do not nudge
+ok 285 - night 1 always has a silent event at 01:10 and one nudge; later nights do not nudge
+  ---
+  duration_ms: 1.409186
+  type: 'test'
+  ...
+# Subtest: a grade is stored once, C or better counts as done, a replay does not move trust
+ok 286 - a grade is stored once, C or better counts as done, a replay does not move trust
+  ---
+  duration_ms: 0.717412
+  type: 'test'
+  ...
+# Subtest: carryover follows the day week and a fresh week does not
+ok 287 - carryover follows the day week and a fresh week does not
+  ---
+  duration_ms: 1.157396
+  type: 'test'
+  ...
+# Subtest: night grade: the worked check, the bands, and a trip
+ok 288 - night grade: the worked check, the bands, and a trip
+  ---
+  duration_ms: 0.737761
+  type: 'test'
+  ...
+# Subtest: being relieved is an F, an open event is a miss, and the C line is only at 06:00
+ok 289 - being relieved is an F, an open event is a miss, and the C line is only at 06:00
+  ---
+  duration_ms: 0.785233
+  type: 'test'
+  ...
+# Subtest: a pending seed is used for one night only
+ok 290 - a pending seed is used for one night only
+  ---
+  duration_ms: 0.21909
+  type: 'test'
+  ...
+# Subtest: an 8× clock covers the same coffee, brew, fatigue and escalation as 1×
+ok 291 - an 8× clock covers the same coffee, brew, fatigue and escalation as 1×
+  ---
+  duration_ms: 0.62544
+  type: 'test'
+  ...
+# Subtest: a report on a camera just logged is not a false report
+ok 292 - a report on a camera just logged is not a false report
+  ---
+  duration_ms: 0.26108
+  type: 'test'
+  ...
+# Subtest: a D or an F opens the night again
+ok 293 - a D or an F opens the night again
+  ---
+  duration_ms: 0.093314
+  type: 'test'
+  ...
+# Subtest: leaving the watch is the same as being relieved
+ok 294 - leaving the watch is the same as being relieved
+  ---
+  duration_ms: 0.153505
+  type: 'test'
+  ...
+# Subtest: surviving to 06:00 is dawn, with the score
+ok 295 - surviving to 06:00 is dawn, with the score
+  ---
+  duration_ms: 0.627527
+  type: 'test'
+  ...
+# Subtest: every event's, oddity's and visitor's visual changes its camera's picture
+ok 296 - every event's, oddity's and visitor's visual changes its camera's picture
+  ---
+  duration_ms: 428.996847
+  type: 'test'
+  ...
+# Subtest: camera feeds: Cherenkov blue only in the fuel pool, infrared in the dark spaces, static while switching, red after a trip
+ok 297 - camera feeds: Cherenkov blue only in the fuel pool, infrared in the dark spaces, static while switching, red after a trip
+  ---
+  duration_ms: 25.517735
+  type: 'test'
+  ...
+# Subtest: the rover walks two rounds a night, calls them in, and is not an anomaly; the day supervisor arrives before six
+ok 298 - the rover walks two rounds a night, calls them in, and is not an anomaly; the day supervisor arrives before six
+  ---
+  duration_ms: 0.592265
+  type: 'test'
+  ...
+# Subtest: the passive monitor alarms on a trip and on high ΔT, never on plain low power
+ok 299 - the passive monitor alarms on a trip and on high ΔT, never on plain low power
+  ---
+  duration_ms: 1.244122
+  type: 'test'
+  ...
+# Subtest: BEAVRS data: 193 assemblies, the real Cycle 2 reload reuses 129 once each and adds 64 fresh, all 1.6% out
+ok 300 - BEAVRS data: 193 assemblies, the real Cycle 2 reload reuses 129 once each and adds 64 fresh, all 1.6% out
+  ---
+  duration_ms: 1.267103
+  type: 'test'
+  ...
+# Subtest: the Cycle 1 loading is symmetric under a quarter turn, and the solver keeps that symmetry
+ok 301 - the Cycle 1 loading is symmetric under a quarter turn, and the solver keeps that symmetry
+  ---
+  duration_ms: 82.738076
+  type: 'test'
+  ...
+# Subtest: the boron search finds a known shift exactly
+ok 302 - the boron search finds a known shift exactly
+  ---
+  duration_ms: 155.942149
+  type: 'test'
+  ...
+# Subtest: calibration holds: critical at the measured 975 ppm, letdown and cycle lengths close to the plant
+ok 303 - calibration holds: critical at the measured 975 ppm, letdown and cycle lengths close to the plant
+  ---
+  duration_ms: 8011.337713
+  type: 'test'
+  ...
+# Subtest: fuel management physics: fresh fuel on the rim leaks neutrons and shortens the cycle
+ok 304 - fuel management physics: fresh fuel on the rim leaks neutrons and shortens the cycle
+  ---
+  duration_ms: 114808.228116
+  type: 'test'
+  ...
+# Subtest: reload moves keep the inventory and the symmetry; the next outage discharges the most burned fuel
+ok 305 - reload moves keep the inventory and the symmetry; the next outage discharges the most burned fuel
+  ---
+  duration_ms: 1428.241551
+  type: 'test'
+  ...
+# Subtest: a player's lattice set is validated, and 'preset' fills the shift and worth
+ok 306 - a player's lattice set is validated, and 'preset' fills the shift and worth
+  ---
+  duration_ms: 0.644184
+  type: 'test'
+  ...
+# Subtest: the paper is the week's choices, short, and not the week save
+ok 307 - the paper is the week's choices, short, and not the week save
+  ---
+  duration_ms: 2.108121
+  type: 'test'
+  ...
+# Subtest: before the design, Reactor Control, Results, Core Map and CORE CAM are hidden; the design and academy show
+ok 308 - before the design, Reactor Control, Results, Core Map and CORE CAM are hidden; the design and academy show
+  ---
+  duration_ms: 1.119243
+  type: 'test'
+  ...
+# Subtest: the mini games are hidden until a cabinet is found, then they show
+ok 309 - the mini games are hidden until a cabinet is found, then they show
+  ---
+  duration_ms: 0.196753
+  type: 'test'
+  ...
+# Subtest: a design shows Reactor Control and the three design-gated apps
+ok 310 - a design shows Reactor Control and the three design-gated apps
+  ---
+  duration_ms: 0.138731
+  type: 'test'
+  ...
+# Subtest: Show all apps (dev only) shows everything
+ok 311 - Show all apps (dev only) shows everything
+  ---
+  duration_ms: 0.147363
+  type: 'test'
+  ...
+# Subtest: pinned icons keep the player's order, skip unknown ids, and hide apps that are not visible
+ok 312 - pinned icons keep the player's order, skip unknown ids, and hide apps that are not visible
+  ---
+  duration_ms: 0.926699
+  type: 'test'
+  ...
+# Subtest: every sim mode maps back to its registry app
+ok 313 - every sim mode maps back to its registry app
+  ---
+  duration_ms: 0.174306
+  type: 'test'
+  ...
+# Subtest: the clock shows 12 or 24 hours
+ok 314 - the clock shows 12 or 24 hours
+  ---
+  duration_ms: 0.20441
+  type: 'test'
+  ...
+# Subtest: the theme follows the setup season unless a season is picked for it
+ok 315 - the theme follows the setup season unless a season is picked for it
+  ---
+  duration_ms: 0.119795
+  type: 'test'
+  ...
+# Subtest: missing or unknown setup values fall back to the defaults, Fall and Steady
+ok 316 - missing or unknown setup values fall back to the defaults, Fall and Steady
+  ---
+  duration_ms: 0.341155
+  type: 'test'
+  ...
+# Subtest: the region is never a choice in this build, and says so
+ok 317 - the region is never a choice in this build, and says so
+  ---
+  duration_ms: 0.322534
+  type: 'test'
+  ...
+# Subtest: the registry uses no real site name and no radiation number
+ok 318 - the registry uses no real site name and no radiation number
+  ---
+  duration_ms: 0.27171
+  type: 'test'
+  ...
+# Subtest: a window is clamped so it stays on the screen above the taskbar
+ok 319 - a window is clamped so it stays on the screen above the taskbar
+  ---
+  duration_ms: 1.260523
+  type: 'test'
+  ...
+# Subtest: dragging cannot take a window off any edge
+ok 320 - dragging cannot take a window off any edge
+  ---
+  duration_ms: 0.266304
+  type: 'test'
+  ...
+# Subtest: a window never goes below the minimum size, and never wider than a small screen
+ok 321 - a window never goes below the minimum size, and never wider than a small screen
+  ---
+  duration_ms: 0.181741
+  type: 'test'
+  ...
+# Subtest: focus raises a window to the top and restores it from the taskbar
+ok 322 - focus raises a window to the top and restores it from the taskbar
+  ---
+  duration_ms: 0.285428
+  type: 'test'
+  ...
+# Subtest: opening a window that is already open focuses it instead of adding a second one
+ok 323 - opening a window that is already open focuses it instead of adding a second one
+  ---
+  duration_ms: 0.248082
+  type: 'test'
+  ...
+# Subtest: close removes the window
+ok 324 - close removes the window
+  ---
+  duration_ms: 0.69281
+  type: 'test'
+  ...
+# Subtest: a focused mini game gets game keys, and Escape closes nothing (the game handles it)
+ok 325 - a focused mini game gets game keys, and Escape closes nothing (the game handles it)
+  ---
+  duration_ms: 0.205916
+  type: 'test'
+  ...
+# Subtest: a focused sim app (Reactor Control, Academy) gets game keys, and Escape goes to the desktop
+ok 326 - a focused sim app (Reactor Control, Academy) gets game keys, and Escape goes to the desktop
+  ---
+  duration_ms: 0.096104
+  type: 'test'
+  ...
+# Subtest: with the desktop focused, game keys are blocked, and Escape belongs to the desktop
+ok 327 - with the desktop focused, game keys are blocked, and Escape belongs to the desktop
+  ---
+  duration_ms: 0.274148
+  type: 'test'
+  ...
+# Subtest: keys that are not game keys always reach the desktop shell
+ok 328 - keys that are not game keys always reach the desktop shell
+  ---
+  duration_ms: 0.478689
+  type: 'test'
+  ...
+# Subtest: the focus kind follows the focused window
+ok 329 - the focus kind follows the focused window
+  ---
+  duration_ms: 0.178154
+  type: 'test'
+  ...
+# Subtest: a new window cascades and always opens on the screen
+ok 330 - a new window cascades and always opens on the screen
+  ---
+  duration_ms: 0.202792
+  type: 'test'
+  ...
+# Subtest: reduced motion gets no particles at all
+ok 331 - reduced motion gets no particles at all
+  ---
+  duration_ms: 0.882578
+  type: 'test'
+  ...
+# Subtest: the pool never holds more than 160 particles, however big the view
+ok 332 - the pool never holds more than 160 particles, however big the view
+  ---
+  duration_ms: 0.509554
+  type: 'test'
+  ...
+# Subtest: an empty view has no particles
+ok 333 - an empty view has no particles
+  ---
+  duration_ms: 0.120446
+  type: 'test'
+  ...
+# Subtest: the same seed makes the same pool, so the layer is testable
+ok 334 - the same seed makes the same pool, so the layer is testable
+  ---
+  duration_ms: 0.867599
+  type: 'test'
+  ...
+# Subtest: stepping keeps the pool size and keeps particles near the view
+ok 335 - stepping keeps the pool size and keeps particles near the view
+  ---
+  duration_ms: 8.887082
+  type: 'test'
+  ...
+# Subtest: particles are palette colours and pixel squares
+ok 336 - particles are palette colours and pixel squares
+  ---
+  duration_ms: 0.383043
+  type: 'test'
+  ...
+# Subtest: delayed neutrons, generation time, coefficients and rods are the benchmark's
+ok 337 - delayed neutrons, generation time, coefficients and rods are the benchmark's
+  ---
+  duration_ms: 1.688782
+  type: 'test'
+  ...
+# Subtest: full power: 10 MW into the helium, 250 °C in and about 700 °C out, about 200 kW to the cavity panels
+ok 338 - full power: 10 MW into the helium, 250 °C in and about 700 °C out, about 200 kW to the cavity panels
+  ---
+  duration_ms: 2.651606
+  type: 'test'
+  ...
+# Subtest: the three starting points hold still for half an hour
+ok 339 - the three starting points hold still for half an hour
+  ---
+  duration_ms: 87.9451
+  type: 'test'
+  ...
+# Subtest: hot zero power: a step of reactivity gives the period of the benchmark's own six-group inhour equation
+ok 340 - hot zero power: a step of reactivity gives the period of the benchmark's own six-group inhour equation
+  ---
+  duration_ms: 5.545098
+  type: 'test'
+  ...
+# Subtest: with no feedback at all, point kinetics caps the rod tests' first peaks: 152 % for 1 mk in 20 s, 173 % for 5 mk in 128 s
+ok 341 - with no feedback at all, point kinetics caps the rod tests' first peaks: 152 % for 1 mk in 20 s, 173 % for 5 mk in 128 s
+  ---
+  duration_ms: 1.065162
+  type: 'test'
+  ...
+# Subtest: blower trip at 3 MW with the scram bypassed: shut down by itself, critical again in about an hour, then settling
+ok 342 - blower trip at 3 MW with the scram bypassed: shut down by itself, critical again in about an hour, then settling
+  ---
+  duration_ms: 182.636606
+  type: 'test'
+  ...
+# Subtest: rod withdrawal without scram, 1 mk in 20 s: power up a third, the blower trips, feedback shuts it down
+ok 343 - rod withdrawal without scram, 1 mk in 20 s: power up a third, the blower trips, feedback shuts it down
+  ---
+  duration_ms: 115.680916
+  type: 'test'
+  ...
+# Subtest: rod withdrawal without scram, 5 mk over 128 s: higher, still turned round by feedback inside a minute
+ok 344 - rod withdrawal without scram, 5 mk over 128 s: higher, still turned round by feedback inside a minute
+  ---
+  duration_ms: 16.187465
+  type: 'test'
+  ...
+# Subtest: power follows the helium: blower to half with the rods still, and the core settles near half power at the same outlet
+ok 345 - power follows the helium: blower to half with the rods still, and the core settles near half power at the same outlet
+  ---
+  duration_ms: 14.855733
+  type: 'test'
+  ...
+# Subtest: scram: the bank falls in 8 s, power drops to decay heat, and the core stays shut down cold and clean
+ok 346 - scram: the bank falls in 8 s, power drops to decay heat, and the core stays shut down cold and clean
+  ---
+  duration_ms: 2.41152
+  type: 'test'
+  ...
+# Subtest: xenon: about 1.9 % at full power, peaking near 2.9 % some seven hours after a shutdown
+ok 347 - xenon: about 1.9 % at full power, peaking near 2.9 % some seven hours after a shutdown
+  ---
+  duration_ms: 496.269846
+  type: 'test'
+  ...
+# Subtest: trips: 120 % power, the blower lost at power, the inlet over 350 °C with the feedwater off
+ok 348 - trips: 120 % power, the blower lost at power, the inlet over 350 °C with the feedwater off
+  ---
+  duration_ms: 3.838962
+  type: 'test'
+  ...
+# Subtest: the inhibit stops withdrawal at a period under 30 s; the test switch lifts it and every automatic trip, but not the manual scram
+ok 349 - the inhibit stops withdrawal at a period under 30 s; the test switch lifts it and every automatic trip, but not the manual scram
+  ---
+  duration_ms: 1.433786
+  type: 'test'
+  ...
+# Subtest: the blower: ramps 2 % a second on the lever, coasts down on a trip, restarts
+ok 350 - the blower: ramps 2 % a second on the lever, coasts down on a trip, restarts
+  ---
+  duration_ms: 1.752794
+  type: 'test'
+  ...
+# Subtest: energy: what the graphite stores changes by exactly what fission and decay put in less what the helium and cavity took
+ok 351 - energy: what the graphite stores changes by exactly what fission and decay put in less what the helium and cavity took
+  ---
+  duration_ms: 43.585052
+  type: 'test'
+  ...
+# Subtest: the board: three scenarios, the annunciators, the status line and the core map
+ok 352 - the board: three scenarios, the annunciators, the status line and the core map
+  ---
+  duration_ms: 1.294852
+  type: 'test'
+  ...
+# Subtest: no two events on the same site and camera share a picture unless their tiles differ
+ok 353 - no two events on the same site and camera share a picture unless their tiles differ
+  ---
+  duration_ms: 2.070564
+  type: 'test'
+  ...
+# Subtest: night 2 says the board tells you what kind, and the turnover names that tile
+ok 354 - night 2 says the board tells you what kind, and the turnover names that tile
+  ---
+  duration_ms: 1.901501
+  type: 'test'
+  ...
+# Subtest: pwr labels at 324/292 sit inside the drawing and clear of every object
+ok 355 - pwr labels at 324/292 sit inside the drawing and clear of every object
+  ---
+  duration_ms: 1.991654
+  type: 'test'
+  ...
+# Subtest: pwr labels at 350/285 sit inside the drawing and clear of every object
+ok 356 - pwr labels at 350/285 sit inside the drawing and clear of every object
+  ---
+  duration_ms: 0.450887
+  type: 'test'
+  ...
+# Subtest: pwr labels at 285/285 sit inside the drawing and clear of every object
+ok 357 - pwr labels at 285/285 sit inside the drawing and clear of every object
+  ---
+  duration_ms: 1.107105
+  type: 'test'
+  ...
+# Subtest: pwr labels do not overlap each other
+ok 358 - pwr labels do not overlap each other
+  ---
+  duration_ms: 0.24995
+  type: 'test'
+  ...
+# Subtest: pwr drawn objects stay inside the native grid
+ok 359 - pwr drawn objects stay inside the native grid
+  ---
+  duration_ms: 0.247161
+  type: 'test'
+  ...
+# Subtest: pwr carries the required facts: pressure, hot and cold, scale ends, and the footer
+ok 360 - pwr carries the required facts: pressure, hot and cold, scale ends, and the footer
+  ---
+  duration_ms: 0.19434
+  type: 'test'
+  ...
+# Subtest: pwr scale bar colours the operating points inside the seven bands
+ok 361 - pwr scale bar colours the operating points inside the seven bands
+  ---
+  duration_ms: 0.264056
+  type: 'test'
+  ...
+# Subtest: bwr labels at 287/275 sit inside the drawing and clear of every object
+ok 362 - bwr labels at 287/275 sit inside the drawing and clear of every object
+  ---
+  duration_ms: 0.600945
+  type: 'test'
+  ...
+# Subtest: bwr labels at 330/275 sit inside the drawing and clear of every object
+ok 363 - bwr labels at 330/275 sit inside the drawing and clear of every object
+  ---
+  duration_ms: 0.378952
+  type: 'test'
+  ...
+# Subtest: bwr labels at 200/200 sit inside the drawing and clear of every object
+ok 364 - bwr labels at 200/200 sit inside the drawing and clear of every object
+  ---
+  duration_ms: 0.444085
+  type: 'test'
+  ...
+# Subtest: bwr labels do not overlap each other
+ok 365 - bwr labels do not overlap each other
+  ---
+  duration_ms: 0.155981
+  type: 'test'
+  ...
+# Subtest: bwr drawn objects stay inside the native grid
+ok 366 - bwr drawn objects stay inside the native grid
+  ---
+  duration_ms: 0.083213
+  type: 'test'
+  ...
+# Subtest: bwr carries the required facts: pressure, hot and cold, scale ends, and the footer
+ok 367 - bwr carries the required facts: pressure, hot and cold, scale ends, and the footer
+  ---
+  duration_ms: 0.07676
+  type: 'test'
+  ...
+# Subtest: bwr scale bar colours the operating points inside the seven bands
+ok 368 - bwr scale bar colours the operating points inside the seven bands
+  ---
+  duration_ms: 0.169389
+  type: 'test'
+  ...
+# Subtest: pebble labels at 735/260 sit inside the drawing and clear of every object
+ok 369 - pebble labels at 735/260 sit inside the drawing and clear of every object
+  ---
+  duration_ms: 0.180508
+  type: 'test'
+  ...
+# Subtest: pebble labels at 750/250 sit inside the drawing and clear of every object
+ok 370 - pebble labels at 750/250 sit inside the drawing and clear of every object
+  ---
+  duration_ms: 0.102399
+  type: 'test'
+  ...
+# Subtest: pebble labels at 250/250 sit inside the drawing and clear of every object
+ok 371 - pebble labels at 250/250 sit inside the drawing and clear of every object
+  ---
+  duration_ms: 0.101314
+  type: 'test'
+  ...
+# Subtest: pebble labels do not overlap each other
+ok 372 - pebble labels do not overlap each other
+  ---
+  duration_ms: 0.075685
+  type: 'test'
+  ...
+# Subtest: pebble drawn objects stay inside the native grid
+ok 373 - pebble drawn objects stay inside the native grid
+  ---
+  duration_ms: 0.047185
+  type: 'test'
+  ...
+# Subtest: pebble carries the required facts: pressure, hot and cold, scale ends, and the footer
+ok 374 - pebble carries the required facts: pressure, hot and cold, scale ends, and the footer
+  ---
+  duration_ms: 0.061154
+  type: 'test'
+  ...
+# Subtest: pebble scale bar colours the operating points inside the seven bands
+ok 375 - pebble scale bar colours the operating points inside the seven bands
+  ---
+  duration_ms: 0.066667
+  type: 'test'
+  ...
+# Subtest: msr labels at 678/620 sit inside the drawing and clear of every object
+ok 376 - msr labels at 678/620 sit inside the drawing and clear of every object
+  ---
+  duration_ms: 0.770176
+  type: 'test'
+  ...
+# Subtest: msr labels at 680/620 sit inside the drawing and clear of every object
+ok 377 - msr labels at 680/620 sit inside the drawing and clear of every object
+  ---
+  duration_ms: 0.171369
+  type: 'test'
+  ...
+# Subtest: msr labels at 620/620 sit inside the drawing and clear of every object
+ok 378 - msr labels at 620/620 sit inside the drawing and clear of every object
+  ---
+  duration_ms: 0.191164
+  type: 'test'
+  ...
+# Subtest: msr labels do not overlap each other
+ok 379 - msr labels do not overlap each other
+  ---
+  duration_ms: 0.085331
+  type: 'test'
+  ...
+# Subtest: msr drawn objects stay inside the native grid
+ok 380 - msr drawn objects stay inside the native grid
+  ---
+  duration_ms: 0.05035
+  type: 'test'
+  ...
+# Subtest: msr carries the required facts: pressure, hot and cold, scale ends, and the footer
+ok 381 - msr carries the required facts: pressure, hot and cold, scale ends, and the footer
+  ---
+  duration_ms: 0.16054
+  type: 'test'
+  ...
+# Subtest: msr scale bar colours the operating points inside the seven bands
+ok 382 - msr scale bar colours the operating points inside the seven bands
+  ---
+  duration_ms: 0.079791
+  type: 'test'
+  ...
+# Subtest: PWR: control rods enter the core from the top
+ok 383 - PWR: control rods enter the core from the top
+  ---
+  duration_ms: 0.106626
+  type: 'test'
+  ...
+# Subtest: PWR: steam is drawn as dots on the secondary side, clear of the core and steam generator
+ok 384 - PWR: steam is drawn as dots on the secondary side, clear of the core and steam generator
+  ---
+  duration_ms: 0.075323
+  type: 'test'
+  ...
+# Subtest: MSR scale covers the model's full-power hot leg (620 + 58 = 678 °C)
+ok 385 - MSR scale covers the model's full-power hot leg (620 + 58 = 678 °C)
+  ---
+  duration_ms: 0.070165
+  type: 'test'
+  ...
+# Subtest: seven bands, coldest first, hottest last
+ok 386 - seven bands, coldest first, hottest last
+  ---
+  duration_ms: 0.879963
+  type: 'test'
+  ...
+# Subtest: values outside the scale are clamped to the end bands
+ok 387 - values outside the scale are clamped to the end bands
+  ---
+  duration_ms: 0.170021
+  type: 'test'
+  ...
+# Subtest: the designed plant's operating points land where the eye expects
+ok 388 - the designed plant's operating points land where the eye expects
+  ---
+  duration_ms: 0.175623
+  type: 'test'
+  ...
+# Subtest: the drawing carries the required labels: pressure, hot and cold, scale, and the footer
+ok 389 - the drawing carries the required labels: pressure, hot and cold, scale, and the footer
+  ---
+  duration_ms: 0.287257
+  type: 'test'
+  ...
+# Subtest: every label fits on the 160 × 80 native grid
+ok 390 - every label fits on the 160 × 80 native grid
+  ---
+  duration_ms: 0.261107
+  type: 'test'
+  ...
+# Subtest: all six plants are drawn
+ok 391 - all six plants are drawn
+  ---
+  duration_ms: 1.57617
+  type: 'test'
+  ...
+# Subtest: every loop closes, and every step of every loop is one drawn pipe in the flow direction
+ok 392 - every loop closes, and every step of every loop is one drawn pipe in the flow direction
+  ---
+  duration_ms: 0.752177
+  type: 'test'
+  ...
+# Subtest: pipes run only across and down, and start and end on the parts they join
+ok 393 - pipes run only across and down, and start and end on the parts they join
+  ---
+  duration_ms: 0.605483
+  type: 'test'
+  ...
+# Subtest: every part and every pipe fits inside the picture
+ok 394 - every part and every pipe fits inside the picture
+  ---
+  duration_ms: 1.293463
+  type: 'test'
+  ...
+# Subtest: every plant makes steam for one turbine, and only steam pipes feed the turbine
+ok 395 - every plant makes steam for one turbine, and only steam pipes feed the turbine
+  ---
+  duration_ms: 0.251317
+  type: 'test'
+  ...
+# Subtest: PWR: closed primary loop. Core, steam generator, pump and pressurizer. The turbine is on the secondary side.
+ok 396 - PWR: closed primary loop. Core, steam generator, pump and pressurizer. The turbine is on the secondary side.
+  ---
+  duration_ms: 0.180087
+  type: 'test'
+  ...
+# Subtest: BWR: one open loop from the vessel to the turbine, no steam generator, recirculation through the vessel
+ok 397 - BWR: one open loop from the vessel to the turbine, no steam generator, recirculation through the vessel
+  ---
+  duration_ms: 0.248847
+  type: 'test'
+  ...
+# Subtest: only the BWR sends core coolant to the turbine
+ok 398 - only the BWR sends core coolant to the turbine
+  ---
+  duration_ms: 0.155442
+  type: 'test'
+  ...
+# Subtest: radioactive salt never reaches the steam generator: salt plants have an intermediate loop
+ok 399 - radioactive salt never reaches the steam generator: salt plants have an intermediate loop
+  ---
+  duration_ms: 0.35443
+  type: 'test'
+  ...
+# Subtest: pebble bed: helium goes down through the bed, through a separate steam generator, back by the blower
+ok 400 - pebble bed: helium goes down through the bed, through a separate steam generator, back by the blower
+  ---
+  duration_ms: 0.690104
+  type: 'test'
+  ...
+# Subtest: MSR and MSFR carry fuel in the salt and can drain it: the MSR through a freeze valve
+ok 401 - MSR and MSFR carry fuel in the salt and can drain it: the MSR through a freeze valve
+  ---
+  duration_ms: 0.221723
+  type: 'test'
+  ...
+# Subtest: Cherenkov blue only in a hot core cooled by a clear liquid
+ok 402 - Cherenkov blue only in a hot core cooled by a clear liquid
+  ---
+  duration_ms: 0.126687
+  type: 'test'
+  ...
+# Subtest: the containment holds the PWR primary, and the turbine is outside it
+ok 403 - the containment holds the PWR primary, and the turbine is outside it
+  ---
+  duration_ms: 0.133758
+  type: 'test'
+  ...
+# Subtest: IF97 saturation: verification point, and the plant's three pressures
+ok 404 - IF97 saturation: verification point, and the plant's three pressures
+  ---
+  duration_ms: 1.258201
+  type: 'test'
+  ...
+# Subtest: decay groups reproduce Way–Wigner after a year at power, 10 s to 30 days
+ok 405 - decay groups reproduce Way–Wigner after a year at power, 10 s to 30 days
+  ---
+  duration_ms: 1.090257
+  type: 'test'
+  ...
+# Subtest: full power holds for half an hour: power, Tavg, pressure, level, xenon
+ok 406 - full power holds for half an hour: power, Tavg, pressure, level, xenon
+  ---
+  duration_ms: 91.486188
+  type: 'test'
+  ...
+# Subtest: hot standby sits at source level; critical at HZP rises only as fast as the source pushes it
+ok 407 - hot standby sits at source level; critical at HZP rises only as fast as the source pushes it
+  ---
+  duration_ms: 109.673441
+  type: 'test'
+  ...
+# Subtest: one core with the Academy: HZP critical bank position and the boron that full power needs
+ok 408 - one core with the Academy: HZP critical bank position and the boron that full power needs
+  ---
+  duration_ms: 0.716314
+  type: 'test'
+  ...
+# Subtest: kinetics solver agrees with a fine RK4 reference integration
+ok 409 - kinetics solver agrees with a fine RK4 reference integration
+  ---
+  duration_ms: 5276.538719
+  type: 'test'
+  ...
+# Subtest: prompt jump: +100 pcm lifts power by β/(β − ρ) within a few prompt times
+ok 410 - prompt jump: +100 pcm lifts power by β/(β − ρ) within a few prompt times
+  ---
+  duration_ms: 0.660323
+  type: 'test'
+  ...
+# Subtest: stable period at +20 pcm matches the six-group inhour equation
+ok 411 - stable period at +20 pcm matches the six-group inhour equation
+  ---
+  duration_ms: 8.037577
+  type: 'test'
+  ...
+# Subtest: stable period at +50 pcm matches the six-group inhour equation
+ok 412 - stable period at +50 pcm matches the six-group inhour equation
+  ---
+  duration_ms: 5.624987
+  type: 'test'
+  ...
+# Subtest: stable period at +100 pcm matches the six-group inhour equation
+ok 413 - stable period at +100 pcm matches the six-group inhour equation
+  ---
+  duration_ms: 15.185027
+  type: 'test'
+  ...
+# Subtest: stable period at +200 pcm matches the six-group inhour equation
+ok 414 - stable period at +200 pcm matches the six-group inhour equation
+  ---
+  duration_ms: 6.115453
+  type: 'test'
+  ...
+# Subtest: stable period at -100 pcm matches the six-group inhour equation
+ok 415 - stable period at -100 pcm matches the six-group inhour equation
+  ---
+  duration_ms: 5.51793
+  type: 'test'
+  ...
+# Subtest: stable period at -1000 pcm matches the six-group inhour equation
+ok 416 - stable period at -1000 pcm matches the six-group inhour equation
+  ---
+  duration_ms: 6.15462
+  type: 'test'
+  ...
+# Subtest: the board's startup-rate meter reads the stable period at HZP
+ok 417 - the board's startup-rate meter reads the stable period at HZP
+  ---
+  duration_ms: 13.368246
+  type: 'test'
+  ...
+# Subtest: after a trip from full power: a prompt drop, then the −80 s period of the longest-lived group
+ok 418 - after a trip from full power: a prompt drop, then the −80 s period of the longest-lived group
+  ---
+  duration_ms: 29.13529
+  type: 'test'
+  ...
+# Subtest: decay heat after a trip follows Way–Wigner from 10 s to a day
+ok 419 - decay heat after a trip follows Way–Wigner from 10 s to a day
+  ---
+  duration_ms: 870.702506
+  type: 'test'
+  ...
+# Subtest: xenon after a trip peaks where the Academy's integration says, 8–11 h later
+ok 420 - xenon after a trip peaks where the Academy's integration says, 8–11 h later
+  ---
+  duration_ms: 97.988318
+  type: 'test'
+  ...
+# Subtest: at low power, extra reactivity stops where Doppler and moderator feedback cancel it
+ok 421 - at low power, extra reactivity stops where Doppler and moderator feedback cancel it
+  ---
+  duration_ms: 83.984606
+  type: 'test'
+  ...
+# Subtest: rods fixed, turbine 100 → 90 %: the reactor follows the turbine and Tavg rises by the worked amount
+ok 422 - rods fixed, turbine 100 → 90 %: the reactor follows the turbine and Tavg rises by the worked amount
+  ---
+  duration_ms: 59.537859
+  type: 'test'
+  ...
+# Subtest: rods in automatic hold Tavg on the program through a 20 % load cut
+ok 423 - rods in automatic hold Tavg on the program through a 20 % load cut
+  ---
+  duration_ms: 37.246348
+  type: 'test'
+  ...
+# Subtest: energy is conserved through a load change and a trip
+ok 424 - energy is conserved through a load change and a trip
+  ---
+  duration_ms: 13.9779
+  type: 'test'
+  ...
+# Subtest: source range trips at 10⁵ cps unless blocked above P-6
+ok 425 - source range trips at 10⁵ cps unless blocked above P-6
+  ---
+  duration_ms: 30.371563
+  type: 'test'
+  ...
+# Subtest: P-6 and P-10 blocks: refused below the permissive, taken above it
+ok 426 - P-6 and P-10 blocks: refused below the permissive, taken above it
+  ---
+  duration_ms: 0.376271
+  type: 'test'
+  ...
+# Subtest: power range low setpoint trips at 25 % until blocked
+ok 427 - power range low setpoint trips at 25 % until blocked
+  ---
+  duration_ms: 47.619028
+  type: 'test'
+  ...
+# Subtest: power range high setpoint trips at 109 %; a fast step trips on positive rate first
+ok 428 - power range high setpoint trips at 109 %; a fast step trips on positive rate first
+  ---
+  duration_ms: 21.767925
+  type: 'test'
+  ...
+# Subtest: pressurizer trips: pressure low (above P-7) at 1865 psig, high at 2385, level high at 92 %
+ok 429 - pressurizer trips: pressure low (above P-7) at 1865 psig, high at 2385, level high at 92 %
+  ---
+  duration_ms: 0.346418
+  type: 'test'
+  ...
+# Subtest: startup rate over 1 DPM is an alarm, not a trip
+ok 430 - startup rate over 1 DPM is an alarm, not a trip
+  ---
+  duration_ms: 4.138548
+  type: 'test'
+  ...
+# Subtest: rod interlocks: shutdown banks first, C-1, C-5, and reset only once the signal clears
+ok 431 - rod interlocks: shutdown banks first, C-1, C-5, and reset only once the signal clears
+  ---
+  duration_ms: 48.865418
+  type: 'test'
+  ...
+# Subtest: boron: dilution and boration run at the stated rates and the core sees them through the mixing lag
+ok 432 - boron: dilution and boration run at the stated rates and the core sees them through the mixing lag
+  ---
+  duration_ms: 4.051166
+  type: 'test'
+  ...
+# Subtest: board readouts: log-meter notation, the clock, and reactivity bookkeeping that starts at zero
+ok 433 - board readouts: log-meter notation, the clock, and reactivity bookkeeping that starts at zero
+  ---
+  duration_ms: 0.770025
+  type: 'test'
+  ...
+# Subtest: sheet is the 4×3 chibi walker
+ok 434 - sheet is the 4×3 chibi walker
+  ---
+  duration_ms: 0.786399
+  type: 'test'
+  ...
+# Subtest: glasses are real frames with lenses, front and side, and none from behind
+ok 435 - glasses are real frames with lenses, front and side, and none from behind
+  ---
+  duration_ms: 7.412236
+  type: 'test'
+  ...
+# Subtest: glasses off: frame and lens go to skin; eyes and the ink line are untouched
+ok 436 - glasses off: frame and lens go to skin; eyes and the ink line are untouched
+  ---
+  duration_ms: 16.52978
+  type: 'test'
+  ...
+# Subtest: hair takes the portrait's ramp and never sinks into the ink line
+ok 437 - hair takes the portrait's ramp and never sinks into the ink line
+  ---
+  duration_ms: 7.468468
+  type: 'test'
+  ...
+# Subtest: the satchel shows from every side and no tint touches it
+ok 438 - the satchel shows from every side and no tint touches it
+  ---
+  duration_ms: 32.17244
+  type: 'test'
+  ...
+# Subtest: a reload of the profile keeps crew, paper, endless, and the daily board
+ok 439 - a reload of the profile keeps crew, paper, endless, and the daily board
+  ---
+  duration_ms: 2.312301
+  type: 'test'
+  ...
+# Subtest: an old key moves into the profile on the next read
+ok 440 - an old key moves into the profile on the next read
+  ---
+  duration_ms: 0.213176
+  type: 'test'
+  ...
+# Subtest: core health is 100 when every part is full, and drops by the weight when one part is zero
+ok 441 - core health is 100 when every part is full, and drops by the weight when one part is zero
+  ---
+  duration_ms: 1.180383
+  type: 'test'
+  ...
+# Subtest: a part just under full prints 99.7, not 100, and the walk inputs still score 60
+ok 442 - a part just under full prints 99.7, not 100, and the walk inputs still score 60
+  ---
+  duration_ms: 0.218968
+  type: 'test'
+  ...
+# Subtest: a hide lowers the residue part, and a catch does not
+ok 443 - a hide lowers the residue part, and a catch does not
+  ---
+  duration_ms: 0.19053
+  type: 'test'
+  ...
+# Subtest: more power means more glow and more particles, and more flow means faster particles
+ok 444 - more power means more glow and more particles, and more flow means faster particles
+  ---
+  duration_ms: 0.362729
+  type: 'test'
+  ...
+# Subtest: reduced motion asks for zero particles, and a full core draws more cells than the window
+ok 445 - reduced motion asks for zero particles, and a full core draws more cells than the window
+  ---
+  duration_ms: 0.150568
+  type: 'test'
+  ...
+# Subtest: burnup stays pending, and the daily row does not invent a mass
+ok 446 - burnup stays pending, and the daily row does not invent a mass
+  ---
+  duration_ms: 0.220077
+  type: 'test'
+  ...
+# Subtest: colour-safe marks use the listed palette, one per band, and no grey ramp
+ok 447 - colour-safe marks use the listed palette, one per band, and no grey ramp
+  ---
+  duration_ms: 0.364423
+  type: 'test'
+  ...
+# Subtest: band time is the last day, after the clock resets
+ok 448 - band time is the last day, after the clock resets
+  ---
+  duration_ms: 0.193593
+  type: 'test'
+  ...
+# Subtest: higher burnup dims the glow, and scram eases to 0.15 over three seconds
+ok 449 - higher burnup dims the glow, and scram eases to 0.15 over three seconds
+  ---
+  duration_ms: 0.38102
+  type: 'test'
+  ...
+# Subtest: scram clears the flow, vapor rises, and the downcomer falls
+ok 450 - scram clears the flow, vapor rises, and the downcomer falls
+  ---
+  duration_ms: 0.471425
+  type: 'test'
+  ...
+# Subtest: core map uses passes and does not set shuffleDone
+ok 451 - core map uses passes and does not set shuffleDone
+  ---
+  duration_ms: 0.291208
+  type: 'test'
+  ...
+# Subtest: server render has no window, so reduced motion is false and does not throw
+ok 452 - server render has no window, so reduced motion is false and does not throw
+  ---
+  duration_ms: 0.843605
+  type: 'test'
+  ...
+# Subtest: juice is a class, and reduced motion turns it off
+ok 453 - juice is a class, and reduced motion turns it off
+  ---
+  duration_ms: 0.183178
+  type: 'test'
+  ...
+# Subtest: each type's Friday, week by week; week 0 stays the original shuffle
+ok 454 - each type's Friday, week by week; week 0 stays the original shuffle
+  ---
+  duration_ms: 1.058617
+  type: 'test'
+  ...
+# Subtest: the brief and the sim's own lines read as each type's Friday
+ok 455 - the brief and the sim's own lines read as each type's Friday
+  ---
+  duration_ms: 0.74281
+  type: 'test'
+  ...
+# Subtest: the weeks read for each type: no boron in a BWR, no outages for a pebble bed or salt
+ok 456 - the weeks read for each type: no boron in a BWR, no outages for a pebble bed or salt
+  ---
+  duration_ms: 0.739572
+  type: 'test'
+  ...
+# Subtest: BWR bench: each design lesson is a check that fails until it's learned
+ok 457 - BWR bench: each design lesson is a check that fails until it's learned
+  ---
+  duration_ms: 91.497366
+  type: 'test'
+  ...
+# Subtest: BWR physics: void climbs the channel, power leans down, part-length rods help the top
+ok 458 - BWR physics: void climbs the channel, power leans down, part-length rods help the top
+  ---
+  duration_ms: 27.481236
+  type: 'test'
+  ...
+# Subtest: TIP traces: the axial peak climbs through the cycle
+ok 459 - TIP traces: the axial peak climbs through the cycle
+  ---
+  duration_ms: 43.846037
+  type: 'test'
+  ...
+# Subtest: pebble bed: HTR-PM's own settings pass, and each wrong choice fails its own check
+ok 460 - pebble bed: HTR-PM's own settings pass, and each wrong choice fails its own check
+  ---
+  duration_ms: 17.454667
+  type: 'test'
+  ...
+# Subtest: salt loop: last month's settings drift cold; the week has an answer; old salt needs cleanup
+ok 461 - salt loop: last month's settings drift cold; the week has an answer; old salt needs cleanup
+  ---
+  duration_ms: 14.081279
+  type: 'test'
+  ...
+# Subtest: each residue key has one more night consequence, and open adds none
+ok 462 - each residue key has one more night consequence, and open adds none
+  ---
+  duration_ms: 4.000206
+  type: 'test'
+  ...
+# Subtest: every scene fits a phone and has someone in it
+ok 463 - every scene fits a phone and has someone in it
+  ---
+  duration_ms: 0.97691
+  type: 'test'
+  ...
+# Subtest: each night opens with a different person
+ok 464 - each night opens with a different person
+  ---
+  duration_ms: 0.787428
+  type: 'test'
+  ...
+# Subtest: the week colours the van, the days off and Jordan's radio
+ok 465 - the week colours the van, the days off and Jordan's radio
+  ---
+  duration_ms: 0.253907
+  type: 'test'
+  ...
+# Subtest: a new state starts outside the desktop, and the desktop has its defaults
+ok 466 - a new state starts outside the desktop, and the desktop has its defaults
+  ---
+  duration_ms: 1.813237
+  type: 'test'
+  ...
+# Subtest: opening the desktop freezes the clock, and leaving it returns to the world
+ok 467 - opening the desktop freezes the clock, and leaving it returns to the world
+  ---
+  duration_ms: 1.129929
+  type: 'test'
+  ...
+# Subtest: an overlay launched from the desktop returns to the desktop when it is closed
+ok 468 - an overlay launched from the desktop returns to the desktop when it is closed
+  ---
+  duration_ms: 0.336301
+  type: 'test'
+  ...
+# Subtest: Academy launched from the desktop sets its flag and goal, and returns to the desktop
+ok 469 - Academy launched from the desktop sets its flag and goal, and returns to the desktop
+  ---
+  duration_ms: 0.259142
+  type: 'test'
+  ...
+# Subtest: the setup is saved as the season and stance, with the region left unset
+ok 470 - the setup is saved as the season and stance, with the region left unset
+  ---
+  duration_ms: 0.15605
+  type: 'test'
+  ...
+# Subtest: a new shift keeps the setup and the desktop settings, and starts everything else over
+ok 471 - a new shift keeps the setup and the desktop settings, and starts everything else over
+  ---
+  duration_ms: 0.217066
+  type: 'test'
+  ...
+# Subtest: settings made in a shift survive a reload, with the setup and the desktop
+ok 472 - settings made in a shift survive a reload, with the setup and the desktop
+  ---
+  duration_ms: 1.053604
+  type: 'test'
+  ...
+# Subtest: with no shift started, settings are not written, so no save appears before a shift
+ok 473 - with no shift started, settings are not written, so no save appears before a shift
+  ---
+  duration_ms: 0.165638
+  type: 'test'
+  ...
+# Subtest: the version 2 save carries the fields the spec names
+ok 474 - the version 2 save carries the fields the spec names
+  ---
+  duration_ms: 0.509522
+  type: 'test'
+  ...
+# Subtest: a real version 1 fixture migrates without changing residue, flags, plant, academy, trust, or culture
+ok 475 - a real version 1 fixture migrates without changing residue, flags, plant, academy, trust, or culture
+  ---
+  duration_ms: 1.497878
+  type: 'test'
+  ...
+# Subtest: a version 2 save round-trips, and writing it does not change the version 1 key
+ok 476 - a version 2 save round-trips, and writing it does not change the version 1 key
+  ---
+  duration_ms: 2.128945
+  type: 'test'
+  ...
+# Subtest: a corrupt version 2 save is kept, and the version 1 save is not loaded
+ok 477 - a corrupt version 2 save is kept, and the version 1 save is not loaded
+  ---
+  duration_ms: 0.230276
+  type: 'test'
+  ...
+# Subtest: a held face button edges once
+ok 478 - a held face button edges once
+  ---
+  duration_ms: 1.445128
+  type: 'test'
+  ...
+# Subtest: the stick and the hat both count as a direction edge
+ok 479 - the stick and the hat both count as a direction edge
+  ---
+  duration_ms: 0.188906
+  type: 'test'
+  ...
+# Subtest: menus take arrows, a cabinet does not, night does
+ok 480 - menus take arrows, a cabinet does not, night does
+  ---
+  duration_ms: 0.233716
+  type: 'test'
+  ...
+# Subtest: defaults are full volume, normal text, motion on, shake on
+ok 481 - defaults are full volume, normal text, motion on, shake on
+  ---
+  duration_ms: 1.482589
+  type: 'test'
+  ...
+# Subtest: sliders and switches write cc.settings and paint the page
+ok 482 - sliders and switches write cc.settings and paint the page
+  ---
+  duration_ms: 0.46481
+  type: 'test'
+  ...
+# Subtest: a new load keeps the settings and can turn shake back on
+ok 483 - a new load keeps the settings and can turn shake back on
+  ---
+  duration_ms: 257.938679
+  type: 'test'
+  ...
+# Subtest: the bar sits under the plant, its talks and its decisions, and nowhere else
+ok 484 - the bar sits under the plant, its talks and its decisions, and nowhere else
+  ---
+  duration_ms: 0.879771
+  type: 'test'
+  ...
+# Subtest: Settings can hide it, and the night rotation keeps its own screen
+ok 485 - Settings can hide it, and the night rotation keeps its own screen
+  ---
+  duration_ms: 0.143244
+  type: 'test'
+  ...
+# Subtest: stepping out waits for a conversation or a decision to finish
+ok 486 - stepping out waits for a conversation or a decision to finish
+  ---
+  duration_ms: 0.155115
+  type: 'test'
+  ...
+# Subtest: cameras, data, Academy and music, in that order, once the plant is designed
+ok 487 - cameras, data, Academy and music, in that order, once the plant is designed
+  ---
+  duration_ms: 0.941024
+  type: 'test'
+  ...
+# Subtest: the data tab reads power, and flashes on the Plant Monitor's alarm
+ok 488 - the data tab reads power, and flashes on the Plant Monitor's alarm
+  ---
+  duration_ms: 0.192563
+  type: 'test'
+  ...
+# Subtest: the plant's tab names the day; your clock reads the room outside the game
+ok 489 - the plant's tab names the day; your clock reads the room outside the game
+  ---
+  duration_ms: 0.280683
+  type: 'test'
+  ...
+# Subtest: start map is not a plateau: a single swap can lower Fq
+ok 490 - start map is not a plateau: a single swap can lower Fq
+  ---
+  duration_ms: 11.822607
+  type: 'test'
+  ...
+# Subtest: start map does not already pass
+ok 491 - start map does not already pass
+  ---
+  duration_ms: 0.1845
+  type: 'test'
+  ...
+# Subtest: greedy play from the start map reaches the pass band at every enrichment
+ok 492 - greedy play from the start map reaches the pass band at every enrichment
+  ---
+  duration_ms: 43.051466
+  type: 'test'
+  ...
+# Subtest: pass band has real margin: guided play lands well under the limit
+ok 493 - pass band has real margin: guided play lands well under the limit
+  ---
+  duration_ms: 432.794968
+  type: 'test'
+  ...
+# Subtest: the trade-off is real: out-in is flat but leaks, in-out is quiet on the rim but peaks
+ok 494 - the trade-off is real: out-in is flat but leaks, in-out is quiet on the rim but peaks
+  ---
+  duration_ms: 0.708353
+  type: 'test'
+  ...
+# Subtest: hall tone follows power, goes quiet on a scram, and dies when sound is off
+ok 495 - hall tone follows power, goes quiet on a scram, and dies when sound is off
+  ---
+  duration_ms: 0.968171
+  type: 'test'
+  ...
+# Subtest: BWR power rises when recirc flow rises at the same rods (bench kinetics, not a formula)
+ok 496 - BWR power rises when recirc flow rises at the same rods (bench kinetics, not a formula)
+  ---
+  duration_ms: 34.759345
+  type: 'test'
+  ...
+# Subtest: BWR panel shows the bench power, the same number the band hold uses
+ok 497 - BWR panel shows the bench power, the same number the band hold uses
+  ---
+  duration_ms: 0.397216
+  type: 'test'
+  ...
+# Subtest: draining a salt core ends fission heat
+ok 498 - draining a salt core ends fission heat
+  ---
+  duration_ms: 0.144484
+  type: 'test'
+  ...
+# Subtest: pebble burnup rises on each pass
+ok 499 - pebble burnup rises on each pass
+  ---
+  duration_ms: 0.175753
+  type: 'test'
+  ...
+# Subtest: pebble outlet is near 750 °C at full power and follows power and blower flow
+ok 500 - pebble outlet is near 750 °C at full power and follows power and blower flow
+  ---
+  duration_ms: 0.168709
+  type: 'test'
+  ...
+# Subtest: opening the freeze valve can never pass the band, and ends as a scram with fission at zero
+ok 501 - opening the freeze valve can never pass the band, and ends as a scram with fission at zero
+  ---
+  duration_ms: 20.271754
+  type: 'test'
+  ...
+# Subtest: while the salt drains, power falls with the level and the hold stays at zero
+ok 502 - while the salt drains, power falls with the level and the hold stays at zero
+  ---
+  duration_ms: 0.876695
+  type: 'test'
+  ...
+# Subtest: salt panel shows βeff smaller than β and helium does not glow
+ok 503 - salt panel shows βeff smaller than β and helium does not glow
+  ---
+  duration_ms: 0.360473
+  type: 'test'
+  ...
+# Subtest: every event has its own outcome row, and every row is an event
+ok 504 - every event has its own outcome row, and every row is an event
+  ---
+  duration_ms: 1.562904
+  type: 'test'
+  ...
+# Subtest: every event, both answers: the right one holds, the wrong one is worse, the panel says which
+ok 505 - every event, both answers: the right one holds, the wrong one is worse, the panel says which
+  ---
+  duration_ms: 1.032798
+  type: 'test'
+  ...
+# Subtest: one pump tripping halves the flow, it does not stop the loop
+ok 506 - one pump tripping halves the flow, it does not stop the loop
+  ---
+  duration_ms: 0.177176
+  type: 'test'
+  ...
+# Subtest: BWR recirc trip, rods left alone: power falls with the voids and the plant does not scram
+ok 507 - BWR recirc trip, rods left alone: power falls with the voids and the plant does not scram
+  ---
+  duration_ms: 21.185991
+  type: 'test'
+  ...
+# Subtest: trips at power scram: RCP held at full power, MSIV, blower, frozen salt line, lost freeze-valve cooling
+ok 508 - trips at power scram: RCP held at full power, MSIV, blower, frozen salt line, lost freeze-valve cooling
+  ---
+  duration_ms: 0.238287
+  type: 'test'
+  ...
+# Subtest: leaks mark the steam generator: PWR tube leak and pebble-bed moisture
+ok 509 - leaks mark the steam generator: PWR tube leak and pebble-bed moisture
+  ---
+  duration_ms: 0.214554
+  type: 'test'
+  ...
+# Subtest: the freeze valve is held frozen by cooling air: losing it warms the plug
+ok 510 - the freeze valve is held frozen by cooling air: losing it warms the plug
+  ---
+  duration_ms: 0.316917
+  type: 'test'
+  ...
+# Subtest: picks only from the plant's own list
+ok 511 - picks only from the plant's own list
+  ---
+  duration_ms: 0.338118
+  type: 'test'
+  ...
+# Subtest: PWR lines stay the original sentences
+ok 512 - PWR lines stay the original sentences
+  ---
+  duration_ms: 1.222507
+  type: 'test'
+  ...
+# Subtest: no lesson tells a BWR, pebble or salt site that it is a PWR
+ok 513 - no lesson tells a BWR, pebble or salt site that it is a PWR
+  ---
+  duration_ms: 2.277633
+  type: 'test'
+  ...
+# Subtest: on a PWR site the lessons read exactly as written
+ok 514 - on a PWR site the lessons read exactly as written
+  ---
+  duration_ms: 0.30846
+  type: 'test'
+  ...
+# Subtest: every PWR line that speak() swaps is a real sentence in the lessons or the stills
+ok 515 - every PWR line that speak() swaps is a real sentence in the lessons or the stills
+  ---
+  duration_ms: 0.181617
+  type: 'test'
+  ...
+# Subtest: 20 paintings (19 moments and the café finale), each a 320x180 PNG on disk, one memory and one home per toy and a place for everyone
+ok 516 - 20 paintings (19 moments and the café finale), each a 320x180 PNG on disk, one memory and one home per toy and a place for everyone
+  ---
+  duration_ms: 2.647097
+  type: 'test'
+  ...
+# Subtest: the backdrop at a line is the last one set at or before it, and an empty id takes it away
+ok 517 - the backdrop at a line is the last one set at or before it, and an empty id takes it away
+  ---
+  duration_ms: 0.18439
+  type: 'test'
+  ...
+# Subtest: each gift fades into its memory right after the line that brings it back, and out on the next
+ok 518 - each gift fades into its memory right after the line that brings it back, and out on the next
+  ---
+  duration_ms: 0.35946
+  type: 'test'
+  ...
+# Subtest: giving a toy plays the memory inside the gift, with the toy held up throughout
+ok 519 - giving a toy plays the memory inside the gift, with the toy held up throughout
+  ---
+  duration_ms: 1.224376
+  type: 'test'
+  ...
+# Subtest: every close (tier 3) scene is set in its place from its first line; tiers 1 and 2 aren't
+ok 520 - every close (tier 3) scene is set in its place from its first line; tiers 1 and 2 aren't
+  ---
+  duration_ms: 2.18716
+  type: 'test'
+  ...
+# Subtest: a home visit waits for the close scene and the gift, plays once, and never for Holt
+ok 521 - a home visit waits for the close scene and the gift, plays once, and never for Holt
+  ---
+  duration_ms: 2.151291
+  type: 'test'
+  ...
+# Subtest: the hint points at the evening once the scenes are heard
+ok 522 - the hint points at the evening once the scenes are heard
+  ---
+  duration_ms: 0.342526
+  type: 'test'
+  ...
+# Subtest: the paintings repaint the same, pixel for pixel
+ok 523 - the paintings repaint the same, pixel for pixel
+  ---
+  duration_ms: 3275.792223
+  type: 'test'
+  ...
+# Subtest: tiers follow trust gained since the first morning, with day gates
+ok 524 - tiers follow trust gained since the first morning, with day gates
+  ---
+  duration_ms: 1.136922
+  type: 'test'
+  ...
+# Subtest: every person has one scene per tier, each ending in a choice with unique ids
+ok 525 - every person has one scene per tier, each ending in a choice with unique ids
+  ---
+  duration_ms: 1.035813
+  type: 'test'
+  ...
+# Subtest: the real conversation path: a scene plays once, after the normal lines, and its choice moves trust
+ok 526 - the real conversation path: a scene plays once, after the normal lines, and its choice moves trust
+  ---
+  duration_ms: 2.049289
+  type: 'test'
+  ...
+# Subtest: a scene with a precondition waits for it and says what is missing
+ok 527 - a scene with a precondition waits for it and says what is missing
+  ---
+  duration_ms: 0.414884
+  type: 'test'
+  ...
+# Subtest: cabinet ladder: clearing unlocks the next level once; level 3 at a hosted cabinet waits on the host
+ok 528 - cabinet ladder: clearing unlocks the next level once; level 3 at a hosted cabinet waits on the host
+  ---
+  duration_ms: 0.365732
+  type: 'test'
+  ...
+# Subtest: every ladder's tuning has three levels and gets harder in the expected direction
+ok 529 - every ladder's tuning has three levels and gets harder in the expected direction
+  ---
+  duration_ms: 1.017423
+  type: 'test'
+  ...
+# Subtest: full-core and depletion change k and the OpenMC letter
+ok 530 - full-core and depletion change k and the OpenMC letter
+  ---
+  duration_ms: 299.284363
+  type: 'test'
+  ...
+# Subtest: PWR bench values match the trainer's own readout
+ok 531 - PWR bench values match the trainer's own readout
+  ---
+  duration_ms: 1.177586
+  type: 'test'
+  ...
+# Subtest: ΔT is in band at 100% power and 100% flow for PWR
+ok 532 - ΔT is in band at 100% power and 100% flow for PWR
+  ---
+  duration_ms: 0.140912
+  type: 'test'
+  ...
+# Subtest: ΔT rises with power and falls with flow, for every plant type
+ok 533 - ΔT rises with power and falls with flow, for every plant type
+  ---
+  duration_ms: 0.214969
+  type: 'test'
+  ...
+# Subtest: fuel is hotter than the hot leg, which is hotter than the cold leg, whenever power is above zero
+ok 534 - fuel is hotter than the hot leg, which is hotter than the cold leg, whenever power is above zero
+  ---
+  duration_ms: 0.318963
+  type: 'test'
+  ...
+# Subtest: zero power gives no ΔT and no fuel rise
+ok 535 - zero power gives no ΔT and no fuel rise
+  ---
+  duration_ms: 0.113732
+  type: 'test'
+  ...
+# Subtest: a PlantDesign and its type give the same answer
+ok 536 - a PlantDesign and its type give the same answer
+  ---
+  duration_ms: 0.69173
+  type: 'test'
+  ...
+# Subtest: the flow floor keeps ΔT finite at very low flow
+ok 537 - the flow floor keeps ΔT finite at very low flow
+  ---
+  duration_ms: 0.188929
+  type: 'test'
+  ...
+# Subtest: the shared run seeds at the 62% drill, and flow still comes from the design
+ok 538 - the shared run seeds at the 62% drill, and flow still comes from the design
+  ---
+  duration_ms: 0.147208
+  type: 'test'
+  ...
+# Subtest: history is per minute while open and per hour while closed, and it caps
+ok 539 - history is per minute while open and per hour while closed, and it caps
+  ---
+  duration_ms: 0.590165
+  type: 'test'
+  ...
+# Subtest: fuel mass stays pending until someone cites an inventory
+ok 540 - fuel mass stays pending until someone cites an inventory
+  ---
+  duration_ms: 0.345037
+  type: 'test'
+  ...
+# Subtest: every chrome line fits two phone rows and is not a known misspelling
+ok 541 - every chrome line fits two phone rows and is not a known misspelling
+  ---
+  duration_ms: 0.99936
+  type: 'test'
+  ...
+# Subtest: the Core Map keeps its grid and swap count, and never sets shuffleDone
+ok 542 - the Core Map keeps its grid and swap count, and never sets shuffleDone
+  ---
+  duration_ms: 1.940047
+  type: 'test'
+  ...
+# Subtest: a corrupt saved Core Map is ignored, not loaded
+ok 543 - a corrupt saved Core Map is ignored, not loaded
+  ---
+  duration_ms: 0.250179
+  type: 'test'
+  ...
+# Subtest: the shipped pool is empty, so the Local tab has nothing to show
+ok 544 - the shipped pool is empty, so the Local tab has nothing to show
+  ---
+  duration_ms: 0.187649
+  type: 'test'
+  ...
+# Subtest: same seed, same items; a different seed can change the order
+ok 545 - same seed, same items; a different seed can change the order
+  ---
+  duration_ms: 0.319876
+  type: 'test'
+  ...
+# Subtest: a pick is 3 to 5 items when the pool has enough eligible items
+ok 546 - a pick is 3 to 5 items when the pool has enough eligible items
+  ---
+  duration_ms: 1.257663
+  type: 'test'
+  ...
+# Subtest: conditions on season, stance, day and residue are respected
+ok 547 - conditions on season, stance, day and residue are respected
+  ---
+  duration_ms: 0.650224
+  type: 'test'
+  ...
+# Subtest: a residue hide is never labelled as a catch
+ok 548 - a residue hide is never labelled as a catch
+  ---
+  duration_ms: 0.380149
+  type: 'test'
+  ...
+# Subtest: the NRC search finds only what is on screen
+ok 549 - the NRC search finds only what is on screen
+  ---
+  duration_ms: 0.237625
+  type: 'test'
+  ...
+# Subtest: the background data has nine pending slots and no value or number
+ok 550 - the background data has nine pending slots and no value or number
+  ---
+  duration_ms: 0.578327
+  type: 'test'
+  ...
+# Subtest: the committed news list is empty
+ok 551 - the committed news list is empty
+  ---
+  duration_ms: 0.716105
+  type: 'test'
+  ...
+# Subtest: a windowed size is kept and fullscreen does not replace it
+ok 552 - a windowed size is kept and fullscreen does not replace it
+  ---
+  duration_ms: 1.759868
+  type: 'test'
+  ...
+# Subtest: a wide cafe uses the smallest whole zoom that covers the view
+ok 553 - a wide cafe uses the smallest whole zoom that covers the view
+  ---
+  duration_ms: 1.086121
+  type: 'test'
+  ...
+# Subtest: rooms of different widths get the same zoom at one view size, so people do not change size between rooms
+ok 554 - rooms of different widths get the same zoom at one view size, so people do not change size between rooms
+  ---
+  duration_ms: 0.163165
+  type: 'test'
+  ...
+# Subtest: the cover zoom stops at 5
+ok 555 - the cover zoom stops at 5
+  ---
+  duration_ms: 0.09906
+  type: 'test'
+  ...
+# Subtest: a phone-width view is zoom 2, and the camera pans because the room is bigger than the view
+ok 556 - a phone-width view is zoom 2, and the camera pans because the room is bigger than the view
+  ---
+  duration_ms: 0.096695
+  type: 'test'
+  ...
+# Subtest: a phone at the PHONE_VIEW_W threshold is still zoom 2
+ok 557 - a phone at the PHONE_VIEW_W threshold is still zoom 2
+  ---
+  duration_ms: 0.221868
+  type: 'test'
+  ...
+# Subtest: the lot is walked at a zoom from the view height, not shown whole at zoom 1
+ok 558 - the lot is walked at a zoom from the view height, not shown whole at zoom 1
+  ---
+  duration_ms: 0.171779
+  type: 'test'
+  ...
+1..558
+# tests 558
+# suites 0
+# pass 558
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 210129.459353
+EXIT:0

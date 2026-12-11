@@ -31,6 +31,15 @@ def stack(*parts, w=None):
 def drawn(w, h, fn):
     c = C(w, h); fn(c); c.outline(); return c
 
+def stamp(c, x, y, s, col, k=1):
+    """The 3x5 font at scale k. A letter is 3k by 5k and steps 4k."""
+    for ch in s.upper():
+        g = GLYPH.get(ch, GLYPH[' '])
+        for i, b in enumerate(g):
+            if b == '1':
+                c.r(x + (i % 3) * k, y + (i // 3) * k, k, k, col)
+        x += 4 * k
+
 # =====================================================================================================================
 # 1. Gift flashbacks
 # =====================================================================================================================
@@ -303,7 +312,6 @@ def place_mabel():
     R.add(back, 30, 120, 132); R.add(seat, 30, 144, 156)
     bt = bistro_table(); R.add(bt, 250, 118, 140)
     R.person('mabel', 'rightstill', 150, 98)
-    R.person('player', 'leftstill', 180, 100)
     chalk = drawn(5, 3, lambda h: h.r(0, 0, 4, 2, '#fffaf0'))
     R.add(chalk, 158, 80, 101)
     R.ambient('#8a7a98', .82)
@@ -348,7 +356,6 @@ def place_holt():
     for k in range(6):
         R.add(chair_back('#3a2418'), 50 + k * 38, 118, 146)
     R.person('holt', 'rightstill', 26, 108)
-    R.person('player', 'leftstill', 294, 110)
     R.ambient('#7a6a90', .78)
     R.shaft([(92, 48), (228, 48), (262, 126), (66, 126)], '#ffb070', .28)
     R.light(160, 30, 120, '#ff9a60', .3, 1.2)
@@ -356,24 +363,22 @@ def place_holt():
     return R.render()
 
 def place_marcus():
-    """The board room the morning after: he said the whole number, how long it had been wrong. Holt said thank you."""
+    """The board room the morning after. The board carries the two stamped lines and nothing else."""
     R = board_room('day')
     c = R.c
-    whiteboard(c, 236, 10, 44, 34, [('text', 3, 3, 'FW FLOW', '#3e6a9a'), ('line', [(3, 10), (36, 10)], '#3e6a9a'),
-                                     ('text', 3, 13, '-1.3 PCT', '#c84040'), ('text', 3, 21, 'SINCE', '#3b2318'), ('text', 3, 27, 'MAY', '#3b2318')])
-    tbl = long_table(236, 26, '#5a321e')
-    for k, x in enumerate((12, 60, 104, 150, 196)):
-        tbl.r(x, 5 + k % 3, 14, 9, '#3b2318'); tbl.r(x + 1, 6 + k % 3, 12, 7, '#f6f2e4')
-        mug(tbl, x + 20, 8, '#f4ecd8')
-    tbl.r(90, 14, 30, 8, '#3b2318'); tbl.r(91, 15, 28, 6, '#f6f2e4'); txt(tbl, 93, 16, 'ITEM 4', '#3e6a9a')
-    R.add(tbl, 42, 90, 128)
-    for k in range(6):
+    whiteboard(c, 78, 12, 160, 50, [])
+    # Scale 2: N and M differ by one pixel, so the second line has to be big enough to show it.
+    stamp(c, 88, 28, 'FW FLOW -1.3 PCT', '#3b2318', 2)
+    stamp(c, 108, 44, 'SINCE MAY', '#3b2318', 2)
+    tbl = long_table(200, 22, '#5a321e')
+    for k, x in enumerate((12, 52, 92, 132)):
+        tbl.r(x, 4, 12, 8, '#3b2318'); tbl.r(x + 1, 5, 10, 6, '#f6f2e4')
+        mug(tbl, x + 16, 6, '#f4ecd8')
+    R.add(tbl, 60, 108, 140)
+    for k in range(4):
         back, seat = dchair('#3a2418', '#7a2e3a')
-        R.add(back, 50 + k * 38 + (k * 7) % 9 - 4, 70 + (k % 2) * 3, 88)
-    for k in (0, 2, 3, 5):
-        R.add(chair_back('#3a2418'), 50 + k * 38 + (k * 5) % 7, 120 + (k % 2) * 4, 148)
-    R.person('marcus', 'leftstill', 300, 140)
-    R.person('player', 'rightstill', 270, 142)
+        R.add(back, 70 + k * 40, 88, 100)
+    R.person('marcus', 'leftstill', 270, 108)
     R.ambient('#c8c4c0', .95)
     R.shaft([(92, 48), (228, 48), (250, 130), (78, 130)], '#fff4d8', .28)
     return R.render()
@@ -390,9 +395,8 @@ def place_elena():
         pipe_v(c, x, 30, 52, '#9aa4ac', 6)
         c.r(x - 4, 44, 14, 8, '#3b2318'); c.r(x - 3, 45, 12, 6, '#7a8288')
         handwheel(c, x + 3, 40, 7, col, tag=tag)
-    pipe_h(c, 202, 66, 50, '#9aa4ac', 4, 60)                                               # 41's drain line...
+    pipe_h(c, 202, 66, 50, '#9aa4ac', 4, 60)                                               # 41's drain line to the sump
     pipe_v(c, 250, 66, 16, '#9aa4ac', 4)
-    c.r(230, 62, 30, 8, '#3b2318'); c.r(231, 63, 28, 6, '#f4ecd8'); txt(c, 233, 64, 'DRAIN', '#c04a38')
     fluoro(R, 30, 46, 40); fluoro(R, 130, 46, 40)
     floor_concrete(c, 82, '#9a9e98', stains=4, seed=14)
     for y in (96, 97, 98, 150, 151, 152): c.r(0, y, W, 1, '#d8b030')
@@ -400,14 +404,7 @@ def place_elena():
     c.r(gx, gy, 30, 14, '#3b2318')
     for yy in range(gy + 1, gy + 13):
         for xx in range(gx + 1, gx + 29): c.px(xx, yy, '#2a2a2a' if (xx + yy) % 3 else '#6a6a6a')
-    txt(c, gx + 4, gy + 15, 'SUMP', '#3b2318')
-    card = drawn(13, 16, lambda h: (h.r(0, 0, 13, 16, '#c8a070'), h.r(1, 2, 11, 13, '#f6f2e4'), h.r(4, 0, 5, 2, '#9aa4ac'),
-                                    h.r(2, 4, 3, 1, '#3e6a9a'), h.r(6, 4, 5, 1, '#c84040'), h.r(2, 7, 3, 1, '#3e6a9a'), h.r(6, 7, 5, 1, '#c84040'),
-                                    h.r(2, 10, 8, 1, '#8a8478'), h.r(2, 12, 6, 1, '#8a8478')))
-    R.person('elena', 'rightstill', 130, 118)
-    R.person('player', 'leftstill', 162, 120)
-    R.add(card, 140, 90, 121)
-    R.add(drawn(16, 14, lambda h: (h.r(0, 0, 16, 3, '#e0b030'), h.r(1, 3, 14, 11, '#c89a20'), h.r(3, 5, 10, 1, '#3b2318'))), 60, 102, 116)   # a tool bag
+    R.add(drawn(16, 14, lambda h: (h.r(0, 0, 16, 3, '#e0b030'), h.r(1, 3, 14, 11, '#c89a20'), h.r(3, 5, 10, 1, '#3b2318'))), 40, 100, 114)
     R.ambient('#b8bcc0', .9)
     R.light(50, 52, 70, '#f0f8f8', .32); R.light(150, 52, 70, '#f0f8f8', .32)
     return R.render()
@@ -417,7 +414,7 @@ def place_tommy():
     R = Room(wall=72, seed=14)
     c = R.c
     wall_block(c, 72, '#b8b0a0')
-    lockboard(R, 16, 10, 112, 50, rows=3, cols=8, mine=(2, 7))
+    lockboard(R, 16, 10, 112, 50, rows=3, cols=8, mine=(2, 7), heading=False)
     window(R, 142, 10, 40, 24, 'dusk', frame='#8a9098', panes=2, sill=True, horizon='street')
     pegboard(c, 196, 8, 112, 42)
     fluoro(R, 150, 50, 40)
@@ -434,8 +431,6 @@ def place_tommy():
                                       h.r(2, 38, 4, 2, '#2a2a2a'), h.r(28, 38, 4, 2, '#2a2a2a')))
     R.add(chest, 268, 66, 106)
     R.add(stool('#3e6a9a'), 84, 96, 114)
-    R.person('tommy', 'rightstill', 140, 118)
-    R.person('player', 'leftstill', 172, 120)
     R.ambient('#8a8494', .78)
     R.light(170, 64, 80, '#f4f8f0', .45, 1.3)
     R.light(162, 26, 40, '#ffb070', .25)
@@ -446,7 +441,7 @@ def place_priya():
     R = Room(wall=68, seed=15)
     c = R.c
     wall_paint(c, 68, '#b8c4c8', rail=48, lower='#98a4a8')
-    whiteboard(c, 14, 8, 78, 38, [('text', 3, 3, 'CYCLE 2', '#3e6a9a'), ('line', [(3, 10), (30, 10)], '#3e6a9a')])
+    whiteboard(c, 14, 8, 78, 38, [])
     for j in range(5):
         for i in range(5):
             if i + j < 1 or (4 - i) + j < 1: continue
@@ -464,8 +459,7 @@ def place_priya():
     monitor(R, 150, 34, 26, 16, screen); monitor(R, 182, 34, 26, 16, screen)
     lamp_desk(R, 226, 36)
     R.add(office_chair('#3a4a5a'), 182, 70, 94)
-    R.person('priya', 'sit', 190, 100)
-    R.person('player', 'leftstill', 236, 106)
+    R.person('priya', 'rightstill', 250, 96)
     R.add(plant_small('#c4643a', 3), 290, 56, 76)
     R.ambient('#5a6280', .78)
     R.light(234, 60, 50, '#ffe0a0', .7)
@@ -507,10 +501,7 @@ def place_jordan():
         for st in range(5): c.px(lx + 2 + st * 10, 18 + (st % 2) * 4, '#f4d080' if on else '#6a5a8a')
         sx, sy = lx + 8, 2
         c.r(sx - 1, sy - 1, 30, 9, '#3b2318')
-        if on:
-            R.glow(sx, sy, 28, 7, '#1a2a3a'); txt(R.e, sx + 2, sy + 1, f'LANE {k + 1}', '#f4d080'); txt(c, sx + 2, sy + 1, f'LANE {k + 1}', '#f4d080')
-        else:
-            c.r(sx, sy, 28, 7, '#1a2a3a'); txt(c, sx + 2, sy + 1, f'LANE {k + 1}', '#4a5a6a')
+        c.r(sx, sy, 28, 7, '#1a2a3a')
     R.glow(0, 38, W, 1, '#e86aa0')                                                           # a neon strip, like the parlor
     c.r(0, 40, W, 70, '#5a3a2a')                                                             # cappings between the lanes
     for x in range(0, W, 4): c.r(x, 40, 1, 70, '#4e3224')
@@ -533,8 +524,6 @@ def place_jordan():
         R.add(ret, x, 104, 124)
     R.add(settee_back(90, '#c84070'), 40, 156, 176)
     R.add(settee_back(90, '#3a9aa0'), 196, 156, 176)
-    R.person('jordan', 'rightstill', 150, 128)
-    R.person('player', 'leftstill', 176, 130)
     rnd = random.Random(21)
     for y in range(58, 104, 3):
         for x in range(142, 180, 6):
