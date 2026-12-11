@@ -11,7 +11,7 @@ p.on("response", (r) => { const u = new URL(r.url()); if (r.status() >= 400) bad
 p.on("requestfailed", (r) => bad.push(`failed ${new URL(r.url()).pathname}`));
 p.on("pageerror", (e) => errs.push(String(e).slice(0, 200)));
 const z = (ms) => p.waitForTimeout(ms);
-await p.goto("http://127.0.0.1:8093/"); await p.waitForFunction(() => window.__controlsTest);
+await p.goto(process.env.CC_URL ?? "http://127.0.0.1:8093/"); await p.waitForFunction(() => window.__controlsTest);
 await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForFunction(() => window.__controlsTest);
 const T = (f, ...a) => p.evaluate(([fn, args]) => { try { return window.__controlsTest[fn](...args); } catch (e) { return "ERR " + e; } }, [f, a]);
 const step = async (label, fn, wait = 500) => { try { await fn(); await z(wait); } catch (e) { errs.push(`${label}: ${String(e).slice(0, 120)}`); } };

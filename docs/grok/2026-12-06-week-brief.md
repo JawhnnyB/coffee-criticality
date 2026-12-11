@@ -571,6 +571,6 @@ Do this with any usage left, and push it as its own commit:
 1. **Phone check.** Run the social audit at `390x844` for all seven people, not only Mabel: `CC_URL=$GAME node ../../2026-11-28-social/social.mjs 390x844 <person>`. List any scene whose main subject is too small to make out on the phone.
 2. **Scrapbook check.** Open the scrapbook with real clicks after a labelled save-flag setup that earns every page. Screenshot each page and each locked mosaic.
 3. **Window check.** Run `desk_shots.mjs` once more. Every window line must still say `0 under AA`, with `page errors: 0`.
-4. **Broken pictures.** Run `node docs/audit/2026-11-30-art-tidy/crawl.mjs` against the game and confirm no picture fails to load.
+4. **Broken pictures.** Run `CC_URL=$GAME node docs/audit/2026-11-30-art-tidy/crawl.mjs crawl.json` from your evidence folder and confirm no picture fails to load.
 
 Then post the "When you stop" summary once, for all parts, with a "Known gaps" list.
