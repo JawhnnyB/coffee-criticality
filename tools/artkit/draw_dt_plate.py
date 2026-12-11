@@ -53,8 +53,10 @@ def main():
     d.ellipse((66, 32, 94, 60), fill=CREAMD)
     d.pieslice((66, 32, 94, 60), start=200, end=340, fill=LEAFLD)
     d.pieslice((70, 36, 90, 56), start=210, end=330, fill=LEAFL)
-    # Needle sitting in the green band, from the hub toward about 270 degrees (down-left of centre, still in the arc).
-    d.line((80, 46, 74, 54), fill=INK, width=2)
+    # Needle inside the green arc. Pillow measures clockwise from 3 o'clock,
+    # so 200°–340° is the upper arc. The hub is (80, 46). (78, 34) is up, in that arc,
+    # not down-left into the cream.
+    d.line((80, 46, 78, 34), fill=INK, width=2)
     d.ellipse((77, 43, 83, 49), fill=COPPER, outline=INK)
     # Two hands on the lower board, palms down, no face.
     d.polygon([(18, 78), (34, 66), (52, 66), (58, 78)], fill=SKIN, outline=INK)

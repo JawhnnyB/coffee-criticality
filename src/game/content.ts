@@ -1192,7 +1192,7 @@ export const STILLS: Record<string, { src: string; title: string; body: string; 
   scales: still("/art/gen/stills/plate_assembly.png?v=metal", "Rod, assembly, core", "A pin is not a plant. Leakage is how k comes down."),
   shuffle: still("/art/gen/stills/plate_shuffle.png?v=map", "Fuel as a map", "Burned toward the rim, fresh scattered inside. Flat power leaks; peaked power burns. Fq is a personality."),
   export: still("/art/gen/stills/plate_export.png?v=beauty", "Export is a letter", "A teaching letter to a code. Not a design basis."),
-  dt: still("/art/gen/stills/plate_dt.png?v=dt2", "ΔT with your hands", "Hot leg out. Cold leg home. Hold twenty-eight to thirty-six."),
+  dt: still("/art/gen/stills/plate_dt.png?v=dt3", "ΔT with your hands", "Hot leg out. Cold leg home. Hold twenty-eight to thirty-six."),
   barriers: still("/art/gen/stills/plate_barriers.png?v=beauty", "Four walls before the weather", "Fuel ceramic. Clad. RCPB. Containment."),
   star: still("/art/gen/stills/plate_star.png?v=beauty", "STAR — two sets of eyes", "Stop. Think. Act. Review."),
   comms: still("/art/gen/stills/plate_comms.png?v=beauty", "Three-way communication", "Sender. Receiver. Sender. A nod is how blanks get initials."),
