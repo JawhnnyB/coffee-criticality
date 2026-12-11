@@ -1190,7 +1190,7 @@ export const STILLS: Record<string, { src: string; title: string; body: string; 
   mural_openmc: still("/art/gen/stills/plate_assembly.png?v=metal", "Lattice (teaching)", "Pins and a couple of guide tubes."),
   alara: still("/art/gen/stills/plate_alara.png?v=beauty", "ALARA with eyes open", "Time, distance, shielding — and still seeing."),
   scales: still("/art/gen/stills/plate_assembly.png?v=metal", "Rod, assembly, core", "A pin is not a plant. Leakage is how k comes down."),
-  shuffle: still("/art/gen/stills/plate_shuffle.png?v=beauty", "Fuel as a map", "Burned toward the rim, fresh scattered inside. Flat power leaks; peaked power burns. Fq is a personality."),
+  shuffle: still("/art/gen/stills/plate_shuffle.png?v=map", "Fuel as a map", "Burned toward the rim, fresh scattered inside. Flat power leaks; peaked power burns. Fq is a personality."),
   export: still("/art/gen/stills/plate_export.png?v=beauty", "Export is a letter", "A teaching letter to a code. Not a design basis."),
   dt: still("/art/gen/stills/plate_dt.png?v=dt2", "ΔT with your hands", "Hot leg out. Cold leg home. Hold twenty-eight to thirty-six."),
   barriers: still("/art/gen/stills/plate_barriers.png?v=beauty", "Four walls before the weather", "Fuel ceramic. Clad. RCPB. Containment."),

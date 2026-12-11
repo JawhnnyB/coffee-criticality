@@ -47,7 +47,6 @@ PLATES = [
     "plate_alara.png",
     "plate_dt.png",
     "plate_export.png",
-    "plate_shuffle.png",
     "term_clad.png",
     "term_mod.png",
     "term_cool.png",
