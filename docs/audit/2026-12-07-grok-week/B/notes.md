@@ -107,3 +107,62 @@ The score monitors are blank. The LANE labels were removed. The lit lane is abov
 - place-holt has six chairs and seven nameplates. The seventh place is the blank plate, not a seventh chair.
 - place-mabel has no kettle. The alt text asks for chalk, and that is what she holds.
 
+## B3, the six homes and the café evening
+
+Same constraint as B2. No model bytes could be saved, so these are the code painter, and `crew-together` is the picture that was already shipped, snapped onto the scene palette. It is no longer in `LEGACY`.
+
+home-mabel. people: Mabel and you, both seated.
+Mabel's row: grey curly hair up, glasses, fair, red cardigan, apron. The kettle is not in her hands. A teapot is on the table. See crops/home-mabel-teapot.png and crops/home-mabel-people.png.
+The empty armchair by the window has a folded paper on the seat. See crops/home-mabel-chair.png.
+The pantry slate's MILK / BREAD / SEEDS words were removed. Eye level.
+
+home-jordan. people: Jordan. You were removed.
+His row: dark curly hair, tan, mustard polo with a teal stripe. See crops/home-jordan-jordan.png.
+- coffee cup: no. It is not in this room.
+Brick wall and fairy lights: yes, in the full scene.
+Crew photo: yes, the framed row of heads. See crops/home-jordan-photo.png.
+Taped box marked OLD JOB: yes. The 3×5 letters read OLD JOB at about x 272, y 88. See crops/home-jordan-box.png.
+Eye level.
+
+home-elena. people: Elena. You were removed.
+Her row: long dark-brown hair, olive skin, mustard coverall with a reflective stripe. She is off duty, so the coverall is what the sprite wears. See crops/home-elena-elena.png.
+- clipboard: no.
+A week's schedule: five columns of coloured blocks, no letters. See crops/home-elena-schedule.png.
+Half-packed lunchbox on the counter: yes. See crops/home-elena-lunch.png.
+Toy camper van on the table: yes. See crops/home-elena-van.png.
+The words THIS WEEK and the day initials were removed. Eye level.
+
+home-tommy. people: Tommy. You were removed.
+His row: short dark-brown hair, clean-shaven, tan, square jaw, cream shirt, sleeves rolled, navy bib overalls. Yellow hard hat at work.
+He is at home. If the sit sprite still has the hard hat, that is a gap: the sprite was not redrawn. See crops/home-tommy-tommy.png.
+Child's bike upside down on the bench: yes. See crops/home-tommy-bike.png.
+Keys on a hook by the door: yes. See crops/home-tommy-keys.png.
+Eye level. One bare bulb over the bench.
+
+home-marcus. people: Marcus. You were removed.
+His row: ginger hair and beard, fair, rust sweater, collared shirt. See crops/home-marcus-marcus.png.
+- tablet: no.
+Heat balance: four boxes and arrows (core, steam generator, turbine, condenser). No words. See crops/home-marcus-balance.png.
+Slide nine, framed, with a 9 in the corner: yes. See crops/home-marcus-nine.png.
+Chess mid-way: yes, pieces on both colours. See crops/home-marcus-chess.png.
+The sentences that used to be on his board were removed. Eye level.
+
+home-priya. people: Priya. You were removed.
+Her row: black bun, green earring, brown skin, green jumper. See crops/home-priya-priya.png.
+- rolled drawings: the plant drawing is on the wall instead.
+Books: two bookcases. See crops/home-priya-books.png.
+Plant drawing with red circles: yes, three red rings on the blue sheet. See crops/home-priya-drawing.png.
+Big muddy boots by the door: yes. See crops/home-priya-boots.png.
+Eye level.
+
+crew-together. people: Mabel, Holt, Elena, Tommy, Marcus, Priya, Jordan, and you.
+Taken out of LEGACY. The shipped picture was snapped to the scene palette (47 colours, none off it). The chalk wall is in shot, headed SAID OUT LOUD. See crops/crew-together-wall.png. The two tables are pushed together under the lights. See crops/crew-together-table.png.
+
+### Known gaps
+
+- Style, still. B2 and B3 are not the painted look of the B1 memories. The file store would not return the model paintings.
+- place-holt has six chairs and seven nameplates.
+- place-mabel has no kettle.
+- home-tommy may still be wearing his work hard hat, because that is the sit sprite.
+
+

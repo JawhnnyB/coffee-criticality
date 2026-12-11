@@ -1,0 +1,37 @@
+pixels    public/art/scenes/crew-together.png  changed in (0, 0, 320, 180)
+pixels    public/art/scenes/home-elena.png  changed in (111, 10, 204, 94)
+pixels    public/art/scenes/home-jordan.png  changed in (166, 62, 186, 102)
+pixels    public/art/scenes/home-mabel.png  changed in (277, 15, 296, 34)
+pixels    public/art/scenes/home-marcus.png  changed in (15, 7, 194, 96)
+pixels    public/art/scenes/home-priya.png  changed in (179, 68, 199, 98)
+pixels    public/art/scenes/home-tommy.png  changed in (180, 76, 200, 116)
+pixels    public/art/scenes/locked/crew-together.png  changed in (0, 0, 32, 18)
+pixels    public/art/scenes/locked/home-elena.png  changed in (11, 1, 21, 10)
+pixels    public/art/scenes/locked/home-jordan.png  changed in (16, 6, 19, 10)
+pixels    public/art/scenes/locked/home-mabel.png  changed in (27, 1, 30, 4)
+pixels    public/art/scenes/locked/home-marcus.png  changed in (2, 0, 19, 10)
+pixels    public/art/scenes/locked/home-priya.png  changed in (18, 7, 20, 10)
+pixels    public/art/scenes/locked/home-tommy.png  changed in (18, 7, 20, 12)
+untracked docs/audit/2026-12-07-grok-week/B/crops/crew-together-table.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/crew-together-wall.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-elena-elena.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-elena-lunch.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-elena-schedule.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-elena-van.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-jordan-box.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-jordan-jordan.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-jordan-photo.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-mabel-chair.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-mabel-people.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-mabel-teapot.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-marcus-balance.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-marcus-chess.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-marcus-marcus.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-marcus-nine.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-priya-books.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-priya-boots.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-priya-drawing.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-priya-priya.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-tommy-bike.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-tommy-keys.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/home-tommy-tommy.png

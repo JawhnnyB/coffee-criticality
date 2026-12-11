@@ -582,8 +582,7 @@ def home_mabel():
                                                                                      [cv.r(x + 2 + k * 5, y + 3, 3, 2, '#f4ecd8') for k in range(6)],
                                                                                      photo_people(cv, x + 1, y + 6, w - 2, h - 6, 6, '#8aa898', '#c8c0a8', 3)))
     frame_pic(c, 146, 14, 18, 14, '#7e4628', '#f4ecd8', lambda cv, x, y, w, h: photo_people(cv, x, y, w, h, 2, '#a8c8d8', '#7a9a6a', 8))
-    c.r(272, 10, 26, 30, '#3b2318'); c.r(273, 11, 24, 28, '#8a5a38'); c.r(275, 13, 20, 24, '#2e3a34')    # a slate by the pantry door
-    txt(c, 277, 15, 'MILK', '#f4ecd8'); txt(c, 277, 22, 'BREAD', '#f4ecd8'); txt(c, 277, 29, 'SEEDS', '#a8e0c8')
+    c.r(272, 10, 26, 30, '#3b2318'); c.r(273, 11, 24, 28, '#8a5a38'); c.r(275, 13, 20, 24, '#2e3a34')    # the pantry slate, blank
     clock(R, 176, 18, 5, 8, 20)
     floor_planks(c, 64, '#b07a48', seed=21)
     rug(c, 70, 112, 170, 60, '#3e6a7a', '#f0e0c0', '#e8a060')
@@ -628,7 +627,6 @@ def home_jordan():
     back, seat = sofa(96, '#c86a3a', 3)
     R.add(back, 112, 64, 88)
     R.person('jordan', 'sit', 140, 100)
-    R.person('player', 'sit', 176, 100)
     R.add(seat, 112, 88, 101)
     ct = table(70, 14, '#6a3c24', 6)
     ct.r(6, 2, 24, 10, '#3b2318'); ct.r(7, 3, 22, 8, '#e8c898'); ct.r(9, 4, 6, 3, '#c84040'); ct.r(17, 6, 5, 3, '#e0b030')   # pizza box, open
@@ -654,10 +652,9 @@ def home_elena():
     wall_paint(c, 64, '#ece2c8', rail=44, lower='#d8c8a0')
     tiles(c, 8, 22, 96, 22, '#f4f0e4', '#dce8ec', 6)
     window(R, 32, 6, 48, 16, 'evening', frame='#f6f0e0', panes=2, sill=False)
-    whiteboard(c, 108, 8, 70, 32, [('text', 3, 2, 'THIS WEEK', '#3b2318')])
+    whiteboard(c, 108, 8, 70, 32, [])
     for d in range(5):
         x0 = 108 + 4 + d * 13
-        txt(c, x0 + 3, 8 + 9, 'MTWTF'[d], '#3e6a9a')
         for k in range(3):
             col = ['#c84040', '#5a9a5a', '#e0b030', '#3e6a9a'][(d + k) % 4]
             c.r(x0, 8 + 16 + k * 5, 11, 3, col)
@@ -673,7 +670,6 @@ def home_elena():
     R.add(boots(False, '#3e6a5a', mud=True), 280, 62, 71)
     back, seat = dchair('#c8a070', '#5a9ac8')
     R.add(back, 150, 74, 92); R.add(back, 186, 74, 92)
-    R.person('player', 'sit', 194, 106)
     tb = table(84, 16, '#c8a070', 10)
     vn = Image.open(f'{REPO}/public/art/ui/toys/toy-elena.png').convert('RGBA').resize((16, 16), Image.NEAREST)
     tb.im.alpha_composite(vn, (6, 0)); tb.p = tb.im.load()
@@ -721,7 +717,6 @@ def home_tommy():
                                                 h.line([(2, 13), (13, 23)], '#9aa4ac'), h.line([(13, 13), (2, 23)], '#9aa4ac')))
     R.add(fold('#3e6a5a'), 182, 82, 108)
     R.person('tommy', 'sit', 158, 112)
-    R.person('player', 'sit', 190, 114)
     R.add(stool('#c84040'), 152, 102, 113)
     for x, col in ((172, '#c88a30'), (176, '#6a3a20')):
         b = drawn(4, 9, lambda h, col=col: (h.r(1, 0, 2, 3, col), h.r(0, 3, 4, 6, col), h.px(0, 4, lit(col, .4))))
@@ -738,9 +733,12 @@ def home_marcus():
     R = Room(wall=66, seed=25)
     c = R.c
     wall_paint(c, 66, '#e4e8e6', rail=None, texture=20)
-    whiteboard(c, 16, 8, 96, 44, [('text', 3, 3, 'Q = M CP DT', '#3e6a9a'), ('line', [(3, 10), (50, 10)], '#3e6a9a'),
-                                    ('text', 3, 14, 'M FW: -1.3 PCT', '#c84040'), ('text', 3, 22, 'SAY IT FIRST', '#3b2318'),
-                                    ('line', [(3, 28), (48, 28)], '#3b2318'), ('scrawl', 3, 33, 40, '#8a8478'), ('scrawl', 3, 37, 30, '#8a8478')])
+    whiteboard(c, 16, 8, 110, 48, [])
+    # Heat balance: core, steam generator, turbine, and the condenser under them. Boxes and arrows, no words.
+    for x, y, w, h, col in ((22, 16, 22, 12, '#c84040'), (52, 16, 22, 12, '#e0b030'), (82, 16, 22, 12, '#5a9a5a'), (52, 36, 22, 12, '#3e6a9a')):
+        c.r(x, y, w, h, '#3b2318'); c.r(x + 1, y + 1, w - 2, h - 2, col)
+    c.line([(44, 22), (52, 22)], '#3b2318'); c.line([(74, 22), (82, 22)], '#3b2318')
+    c.line([(63, 28), (63, 36)], '#3b2318'); c.line([(93, 28), (93, 32), (74, 32), (74, 36)], '#3b2318')
     def nine(cv, x, y, w, h):
         cv.r(x, y, w, h, '#f6f8f8'); cv.r(x, y, w, 4, '#2e4a7a')
         for k, bh in enumerate((4, 6, 8, 10)): cv.r(x + 3 + k * 5, y + h - 4 - bh, 3, bh, '#5a9a5a')
@@ -754,8 +752,7 @@ def home_marcus():
     R.add(plant_small('#e8e4dc', 4), 290, 38, 58)
     back, seat = dchair('#3a3a3a', '#5a6a7a')
     R.add(back, 126, 76, 94); R.add(back, 176, 76, 94)
-    R.person('marcus', 'sit', 134, 108)
-    R.person('player', 'sit', 184, 108)
+    R.person('marcus', 'sit', 150, 108)
     rt = table(72, 16, '#e8e4dc', 10)
     for j in range(4):                                                                       # a chess game, mid-way
         for i in range(6): rt.r(22 + i * 4, 1 + j * 3, 4, 3, '#3b2318' if (i + j) % 2 else '#f4ecd8')
@@ -796,7 +793,6 @@ def home_priya():
     R.add(seat, 132, 96, 108)
     pouf = drawn(26, 14, lambda h: (h.ellipse(13, 6, 13, 6, '#5a9a90'), h.ellipse(11, 4, 8, 3, '#7ab8a8'), h.r(1, 7, 24, 5, '#3e7a70')))
     R.add(pouf, 176, 98, 114)
-    R.person('player', 'sit', 189, 106)
     st = table(20, 10, '#6a4a32', 10)
     mug(st, 3, 2, '#f4ecd8', steam=True); st.r(11, 3, 7, 5, '#c84040'); st.r(11, 3, 7, 1, '#e87070')
     R.add(st, 106, 96, 118)
@@ -875,7 +871,7 @@ PAINTED = {'crew-together', 'flash-mabel', 'flash-jordan', 'flash-elena', 'flash
 # --check holds every painted scene except LEGACY to: 320x180 RGB, every colour on the scene palette (on the sepia
 # ramp for a memory), at most MAX_COLOURS colours, and a locked mosaic made from the PNG on disk. LEGACY scenes were
 # painted before the palette rule, so only their mosaic is checked.
-LEGACY = {'crew-together'}
+LEGACY = set()
 MAX_COLOURS = 64
 # id -> list of (x, y, text, colour, scale). x, y is the top-left of the first letter, in scene pixels.
 # A letter is 3x5 at scale 1 and steps 4 pixels. Every colour must be on the palette (on SEPIA for a memory).
