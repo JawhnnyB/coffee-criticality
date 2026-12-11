@@ -301,3 +301,14 @@ app-coremap-390: 40 text items, 0 under AA, 0 over a picture, 0 in an SVG drawin
 app-cam-390: 6 text items, 0 under AA, 0 over a picture, 0 in an SVG drawing
 page errors: 0
 ```
+
+### Redraw, after the next brief
+
+Four icons changed. Crops of all twenty-six are `crops/<id>.png`, each the 16×16 glyph at ×4 on the ink tile. The sheet `icons.png` was drawn again.
+
+- radiation: the stem is gone. Three blades and a centre disc, wine on goldL, no other colour. See `crops/radiation.png`.
+- catch: a copper basket and one falling block, not a bar chart. Results stays the three bars. See `crops/catch.png` and `crops/results.png`.
+- load: one gold bundle in a dark core, and a hand at the corner, not a rod grid. Design stays the grid. See `crops/load.png` and `crops/design.png`.
+- cam: a round gold lens and a red tally, not a second screen. Monitor stays the rectangular trend. See `crops/cam.png` and `crops/monitor.png`.
+
+No model.

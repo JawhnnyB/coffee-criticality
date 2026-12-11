@@ -1,0 +1,7 @@
+pixels    docs/audit/2026-12-07-grok-week/D/after/app-cam-390.png  changed in (91, 196, 303, 296)
+pixels    docs/audit/2026-12-07-grok-week/D/after/app-control-390.png  changed in (84, 313, 381, 462)
+pixels    docs/audit/2026-12-07-grok-week/D/after/home-390.png  changed in (42, 228, 343, 463)
+pixels    docs/audit/2026-12-07-grok-week/D/after/start-1280.png  changed in (47, 234, 325, 457)
+pixels    docs/audit/2026-12-07-grok-week/D/after/win-academy-1280.png  changed in (339, 292, 668, 327)
+pixels    docs/audit/2026-12-07-grok-week/D/after/win-cam-1280.png  changed in (385, 210, 837, 454)
+pixels    docs/audit/2026-12-07-grok-week/D/icons.png  changed in (24, 16, 1608, 248)
