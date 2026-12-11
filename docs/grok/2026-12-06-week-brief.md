@@ -533,3 +533,44 @@ The problem: **four notes say things the pictures don't show.** C opened each on
 2. **Don't pad.** If a subject sits too low for the talk box, ask for a wider shot, or extend the room (table, floor, wall) to the frame's edge. Never leave a flat band of one colour.
 
 Then run the batch checks, push and stop, as before.
+
+---
+
+## Addendum 4, 11 December: batch B1 accepted; run the rest to the finish
+
+**B1 is accepted.** Mabel, Jordan, Elena and Priya are done. The crop rule worked: Jordan's dark tube and Priya's half-hidden valve both show in your crops. Two small fixes, both by hand on the shipped PNGs:
+
+- **flash-tommy: the cake is gone.** The torn comic paper now sits on the plate where the cake was (your own `crops/flash-tommy-paper.png` shows it). Put a small cake back on the plate, and move the torn paper beside the plate.
+- **flash-marcus: the chart is still outside the middle box.** It sits in the gap between the middle box and the right one, at about x 219–229. The middle box's inside is about x 186–215, y 58–77. Move the chart inside it with 2 px to spare. If it doesn't fit, delete it; slide nine reads without it.
+
+### The new way of working: no stops between parts
+
+Grok has pushed nothing since 7 December. Each "stop and wait" cost days, so that ends here. Work through every remaining part in this order, **without stopping**:
+
+**B1 fixes → B2 (7 places) → B3 (6 homes + crew-together) → C1 → C2 → D.**
+
+- **Push after each part.** C reviews each push while you carry on. If C finds a problem, it will be added as a new addendum. Read the brief's end on `origin/main` before each part starts.
+- **Review your own work, in place of C's round trip.** After snapping each scene, open it at ×4 and crop every must-show item from its alt text and every person's B0 row. If a must-show item is missing or wrong, redo the scene. Do this at most **twice**. After that, log it under "Known gaps" in `B/notes.md` and move on. Don't stop.
+- **Stop only for these:**
+  1. the end of Part D;
+  2. a test you can't make pass within 30 minutes (push the work, say which test);
+  3. anything that would need a frozen file or a change to words.
+- **Use the waits.** C2 and D need no image model. While an image is generating, or between scenes, work on C2's map script and D's icons. Keep each part in its own commit.
+- **Ask the model for two or three paintings per scene,** with the kept memories as style references: `reference/painted/scenes/flash-mabel.jpg`, `flash-marcus.jpg` and `flash-jordan.jpg`. Pick the best against the scene's checklist. Several candidates cost less than a redo.
+- **If you can run tasks in parallel,** split by files, not by steps:
+  - one task on the crew scenes (`public/art/scenes/`, `social_scenes.py`);
+  - one on the plates (`pixelize.py`, `public/art/gen/stills/`, `tools/artkit/shuffle_plate.mjs`);
+  - one on the icons (`src/game/icons/glyphs.tsx`).
+
+  Only the main task edits `content.ts` (`?v=` tags) and `docs/decisions-pending.md`, so nothing conflicts.
+
+### When D is done: a finishing sweep
+
+Do this with any usage left, and push it as its own commit:
+
+1. **Phone check.** Run the social audit at `390x844` for all seven people, not only Mabel: `CC_URL=$GAME node ../../2026-11-28-social/social.mjs 390x844 <person>`. List any scene whose main subject is too small to make out on the phone.
+2. **Scrapbook check.** Open the scrapbook with real clicks after a labelled save-flag setup that earns every page. Screenshot each page and each locked mosaic.
+3. **Window check.** Run `desk_shots.mjs` once more. Every window line must still say `0 under AA`, with `page errors: 0`.
+4. **Broken pictures.** Run `CC_URL=$GAME node docs/audit/2026-11-30-art-tidy/crawl.mjs crawl.json` from your evidence folder and confirm no picture fails to load.
+
+Then post the "When you stop" summary once, for all parts, with a "Known gaps" list.
