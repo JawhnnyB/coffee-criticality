@@ -1,0 +1,2 @@
+pixels    public/art/gen/stills/plate_dt.png  changed in (0, 0, 320, 180)
+pixels    reference/painted/plate_dt.png  size (320, 180) -> (160, 90)
