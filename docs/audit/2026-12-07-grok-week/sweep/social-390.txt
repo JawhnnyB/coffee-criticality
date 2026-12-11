@@ -1,0 +1,91 @@
+PASS 390 flash-mabel: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 mabel: the gift fades into the memory
+PASS 390 mabel: three lines over the memory, captioned (3 · Memory · the old control room, 3 a.m.)
+PASS 390 mabel: the toy is put down during the memory
+PASS 390 mabel: the toy is held up before it
+PASS 390 mabel: back to the room after it, toy up again
+PASS 390 place-mabel: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 mabel: the close scene happens in its place
+PASS 390 mabel: the hello is in the room, the scene in the place (The café at closing)
+PASS 390 mabel: the place stays up to the end of the scene
+PASS 390 home-mabel: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 mabel: asks you round, and the evening plays
+PASS 390 mabel: invited at work first, then that evening (That evening · Mabel's kitchen)
+PASS 390 mabel: remembered as visited
+PASS 390 flash-jordan: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 jordan: the gift fades into the memory
+PASS 390 jordan: three lines over the memory, captioned (3 · Memory · his last night at the old plant)
+PASS 390 jordan: the toy is put down during the memory
+PASS 390 jordan: the toy is held up before it
+PASS 390 jordan: back to the room after it, toy up again
+PASS 390 place-jordan: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 jordan: the close scene happens in its place
+PASS 390 jordan: the hello is in the room, the scene in the place (The lanes, after close)
+PASS 390 jordan: the place stays up to the end of the scene
+PASS 390 home-jordan: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 jordan: asks you round, and the evening plays
+PASS 390 jordan: invited at work first, then that evening (That evening · Jordan's flat)
+PASS 390 jordan: remembered as visited
+PASS 390 flash-elena: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 elena: the gift fades into the memory
+PASS 390 elena: three lines over the memory, captioned (3 · Memory · the plant lot, 5:20 a.m.)
+PASS 390 elena: the toy is put down during the memory
+PASS 390 elena: the toy is held up before it
+PASS 390 elena: back to the room after it, toy up again
+PASS 390 place-elena: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 elena: the close scene happens in its place
+PASS 390 elena: the hello is in the room, the scene in the place (The pipe gallery, before the lineup)
+PASS 390 elena: the place stays up to the end of the scene
+PASS 390 home-elena: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 elena: asks you round, and the evening plays
+PASS 390 elena: invited at work first, then that evening (That evening · Elena's kitchen)
+PASS 390 elena: remembered as visited
+PASS 390 flash-tommy: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 tommy: the gift fades into the memory
+PASS 390 tommy: three lines over the memory, captioned (3 · Memory · the kitchen table, years ago)
+PASS 390 tommy: the toy is put down during the memory
+PASS 390 tommy: the toy is held up before it
+PASS 390 tommy: back to the room after it, toy up again
+PASS 390 place-tommy: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 tommy: the close scene happens in its place
+PASS 390 tommy: the hello is in the room, the scene in the place (The shop, after shift)
+PASS 390 tommy: the place stays up to the end of the scene
+PASS 390 home-tommy: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 tommy: asks you round, and the evening plays
+PASS 390 tommy: invited at work first, then that evening (That evening · Tommy's garage)
+PASS 390 tommy: remembered as visited
+PASS 390 flash-marcus: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 marcus: the gift fades into the memory
+PASS 390 marcus: three lines over the memory, captioned (3 · Memory · his first year as senior)
+PASS 390 marcus: the toy is put down during the memory
+PASS 390 marcus: the toy is held up before it
+PASS 390 marcus: back to the room after it, toy up again
+PASS 390 place-marcus: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 marcus: the close scene happens in its place
+PASS 390 marcus: the hello is in the room, the scene in the place (The board room, the morning after)
+PASS 390 marcus: the place stays up to the end of the scene
+PASS 390 home-marcus: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 marcus: asks you round, and the evening plays
+PASS 390 marcus: invited at work first, then that evening (That evening · Marcus's flat)
+PASS 390 marcus: remembered as visited
+PASS 390 flash-priya: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 priya: the gift fades into the memory
+PASS 390 priya: three lines over the memory, captioned (3 · Memory · her first walkdown)
+PASS 390 priya: the toy is put down during the memory
+PASS 390 priya: the toy is held up before it
+PASS 390 priya: back to the room after it, toy up again
+PASS 390 place-priya: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 priya: the close scene happens in its place
+PASS 390 priya: the hello is in the room, the scene in the place (Engineering, late)
+PASS 390 priya: the place stays up to the end of the scene
+PASS 390 home-priya: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 priya: asks you round, and the evening plays
+PASS 390 priya: invited at work first, then that evening (That evening · Priya's flat)
+PASS 390 priya: remembered as visited
+PASS 390 place-holt: painting loaded 320x180 and on screen ({"nw":320,"nh":180,"w":390,"top":0})
+PASS 390 holt: the close scene happens in its place
+PASS 390 holt: the hello is in the room, the scene in the place (The board room, dusk)
+PASS 390 holt: the place stays up to the end of the scene
+PASS 390 no page errors
+PASS 390 paintings seen (flash-mabel,place-mabel,home-mabel,flash-jordan,place-jordan,home-jordan,flash-elena,place-elena,home-elena,flash-tommy,place-tommy,home-tommy,flash-marcus,place-marcus,home-marcus,flash-priya,place-priya,home-priya,place-holt)
+SOCIAL_EXIT:0
