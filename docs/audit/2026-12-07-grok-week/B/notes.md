@@ -14,7 +14,7 @@ Holt's row: hair sandy-grey, swept back. Skin fair. Clothes brown suit, white sh
 Marcus's row: ginger hair, ginger beard. Skin fair. Clothes rust sweater over a collared shirt. Carries a tablet.
 - ginger hair: yes. ginger beard: yes, and it is the shorter one. fair: yes. rust sweater: yes. collared shirt: yes, at the neck. See crops/flash-marcus-marcus.png.
 - tablet: no. He is not holding one.
-The triangle above the boxes is gone: no pixel with r under 60 sits at x 218–229, y 28–50. The middle box is x 218–229, y 57–76. Inside it, in #1c120c: a vertical axis at x 219 from y 59 to y 75, a horizontal axis at y 75 from x 219 to x 227, and five single pixels at (221, 61), (223, 64), (225, 67), (227, 70), (228, 73). See crops/flash-marcus-chart.png. The stamped 9 is the scale-2 digit at x 232–237, y 20–29. See crops/flash-marcus-nine.png. Both faces are above the talk box. The table runs into it. Eye level.
+The triangle above the boxes is gone. The chart that was in the gap at x 218–229 was removed. The middle box's inside is x 186–215, y 58–76. The chart is inside it, with 2 px to spare, in #1c120c: a vertical axis at x 188 from y 61 to y 74, a horizontal axis at y 74 from x 188 to x 205, and five single pixels at (192, 63), (196, 66), (200, 69), (204, 71), (208, 73). See crops/flash-marcus-chart.png. The stamped 9 is still the scale-2 digit at x 232–237, y 20–29. See crops/flash-marcus-nine.png. Both faces are above the talk box. The table runs into it. Eye level.
 
 flash-tommy. people: Tommy, and a child from the side.
 His row, as corrected: short dark-brown hair, clean-shaven, tan skin, square jaw. Cream shirt, sleeves rolled. Navy bib overalls. Yellow hard hat at work.
@@ -23,7 +23,7 @@ His row, as corrected: short dark-brown hair, clean-shaven, tan skin, square jaw
 - yellow hard hat: no. He wears none at the table.
 The child is beside him, from the side, in the same crop.
 The solid light rectangle that was the comic book in his hands is gone. In the previous PNG that rectangle was a run of the lightest pixels at about y 101. That run is not in this PNG. 61% of x 80–220, y 80–115 changed. See crops/flash-tommy-hands.png.
-The torn paper is the broken patch of several sepia steps on the table, beside the cake, in crops/flash-tommy-paper.png. I cannot point at a balloon outline at ×1, so I am not claiming balloons. No letters: a text read of the painting and of the PNG found none.
+A small cake is back on the plate: a round body, a lighter top, and one candle, at about x 146–158, y 91–102. See crops/flash-tommy-cake.png. The torn paper is beside the plate, to its right, x 170–197, y 94–108, with two blank balloons and no letters. See crops/flash-tommy-paper.png.
 The flat band is gone. From y 131 the table's front edge is a lip, then floorboards to y 178. Board rows alternate about r 86 and r 105, and the seam rows are r 40. Two legs stand at x 28 and x 286, outside the talk box. See crops/flash-tommy-floor.png and crops/flash-tommy-leg.png. Their faces and the cake are above the talk box. Eye level.
 
 flash-priya. people: Priya.
