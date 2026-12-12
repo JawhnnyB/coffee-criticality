@@ -60,7 +60,7 @@ export function readHeld(host: KeyHost, keys: { has(code: string): boolean }, co
 
 /**
  * Cabinets that run with the desk closed. The cabinet hears the keys.
- * The walking listener does not, except Escape, which leaves the cabinet.
+ * The walking listener does not, except Escape, which opens the pause card. The card has Leave.
  */
 export const CABINET_MODES: ReadonlySet<string> = new Set([
   "arcade",
@@ -80,7 +80,7 @@ export const CABINET_MODES: ReadonlySet<string> = new Set([
   "shuffle",
 ]);
 
-/** Movement stays off while a cabinet is the screen. Escape still leaves it. */
+/** Movement stays off while a cabinet is the screen. Escape still reaches the pause card, which can leave. */
 export function takeWorldKey(mode: string, code: string): boolean {
   if (CABINET_MODES.has(mode) && code !== "Escape") return false;
   return hostOwnsKey("world", code);
