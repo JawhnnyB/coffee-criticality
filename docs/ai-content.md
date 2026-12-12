@@ -1,0 +1,100 @@
+# AI content inventory
+
+Groundwork for a Steam disclosure. Steam stays paused. This file is not the disclosure.
+
+Source: `docs/decisions-pending.md` on this branch, plus the git history of the files named there. Newest first. A row is here only when that file names the asset or the line set. The 11 December paragraphs (places, homes, the café evening, the ΔT plate) are on `g/week-1207` and are not in this branch's decisions file, so they are not rows.
+
+**Tool** is who produced the shipped pixels or the lines. `Grok Imagine` means an image model drew pixels that shipped. `Grok` means Grok painted or wrote them without an image model. `Claude` means Claude drafted the lines or the code that paints the picture. `none` means the entry is a decision, not an asset.
+
+**Owner** is what `docs/decisions-pending.md` actually says. `pending` means the file still asks for a yes. `approved` means the file records a yes. `requested` means the owner asked for the work and no later yes/no is written down.
+
+## Every disclosure entry
+
+| Entry in `docs/decisions-pending.md` | Rows |
+|---|---|
+| Look crops (6 Dec) | look stills |
+| Engineering fixes, Look stills, quiet lot (6 Dec) | engineering desk, lot, intro rebake |
+| Room pictures rebaked (5 Dec) | intro tableaux, room stills, room cards |
+| Warm floors (5 Dec) | corridor and engineering floors |
+| Quiet floors (5 Dec) | five rooms, replaces the 4 Dec measured pass |
+| Lot, reactor hall, maintenance, parlor, break, engineering, corridor, control measured passes (4 Dec) | one row each; five of them superseded |
+| Mabel's parlor, break room, engineering, corridor, control room (2 Dec) | one row each; Imagine was allowed and did not ship |
+| Story plates (30 Nov) | six paintings |
+| Talk faces, Gen 4 (29–30 Nov) | eight sheets and eight masters |
+| Live pebble (30 Nov) | pebble teaching lines |
+| Live MSR (29 Nov) | MSR teaching lines |
+| Live BWR (29 Nov) | BWR teaching lines |
+| Live plant (28 Nov) | PWR plant lines |
+| Academy, rebuilt (28 Nov) | `curriculum.ts`, `nuclearLab.ts` |
+| Scrapbook finale (28 Nov) | `FINALE` in `socialPlaces.ts` |
+| Crew's places (28 Nov) | `socialPlaces.ts`, 19 code-painted scenes |
+| Talk faces with feeling (28 Nov) | anime sheets, Gen 4 placeholders (later replaced) |
+| Look pass, café and cast (26 Nov) | café, chibi, one night-walk line |
+| Approved 26 Nov | storylines and `docs/reactor-refuelling-by-type.md` |
+| Cycle exchanges (25 Nov) | `floor-talk-draft.md`, `coltVoiceCycles.ts` |
+| Floor between them (25 Nov) | `docs/floor-talk-draft.md` |
+| Tying the game together (25 Nov) | `docs/cohesion-draft.md` |
+| Crew dialogue rewrite (24 Nov) | `docs/crew-dialogue-draft.md`, `docs/characters.md` |
+| Night grade (23 Nov) | no asset |
+| Crew moments (23 Nov) | `docs/crew-moments-draft.md` |
+| Night Watch plates fix (21 Nov) | entry says the branch was not merged; the webp set on main is the next row |
+| Night Watch cameras (20 Nov) | code cameras, and the webp plates that later landed |
+| Night Watch and the Plant Monitor (20 Nov) | night-watch lines |
+| Crew scenes, cabinets, outage (18 Nov) | social scenes, outage, cabinet lines |
+| Text for owner review (top of the file) | early desk lines, covered by the 20 Nov standing approval |
+
+## The table
+
+| Asset | What it is | Tool | Date | Owner |
+|---|---|---|---|---|
+| `public/art/gen/stills/` Look stills, 320×180, and `reference/unused-public/art/gen/stills/` (café, control, corridor, engineering, break room, gate, the six unused 80×48 plates) | A Look is a 1:1 crop, not a scaled thumbnail. Break room padded with plaster. Lot framed on the van. | Grok | 6 Dec 2026 | pending |
+| `public/art/rooms/engineering/` | Coffee ring on the fuel desk, soft oil stain, lamp pool shaped to the lamp. | Grok | 6 Dec 2026 | pending |
+| Lot, maintenance deck, reactor deck, intro lot, bench, wing, core, gate pictures | Striped grass and plank grain removed. Vessel and pipes stay the code drawing. | Grok | 6 Dec 2026 | pending |
+| Intro tableaux, 80×48 room stills, 48×32 room cards | Rebaked from the settled rooms. Walkers are the game's sprites. | Grok | 5 Dec 2026 | pending |
+| `public/art/rooms/corridor/`, `public/art/rooms/engineering/` floors | Warmed toward the café. Hard light steps, not a soft oval. | Grok | 5 Dec 2026 | pending |
+| `public/art/rooms/control/`, `corridor/`, `engineering/`, `breakroom/`, `parlor/` | Quiet floors. One calm material per room. Replaces the 4 Dec measured-pass pictures. | Grok | 5 Dec 2026 | pending |
+| `public/art/rooms/gate/` | Lot measured pass, then the 6 Dec quiet lot. Leaf and stone ramps. | Grok | 4 Dec 2026 | pending |
+| `public/art/rooms/reactor/` | Reactor hall measured pass. Deck takes the lake ramp. Vessel stays code. | Grok | 4 Dec 2026 | pending |
+| `public/art/rooms/maintenance/` | Maintenance measured pass. Steel ramp on the deck plates. | Grok | 4 Dec 2026 | pending |
+| `public/art/rooms/parlor/` | Parlor measured pass. Superseded as a picture by the 5 Dec quiet floor. Marquees kept. | Grok | 4 Dec 2026 | pending |
+| `public/art/rooms/breakroom/` | Break room measured pass. Superseded as a picture by the 5 Dec quiet floor. | Grok | 4 Dec 2026 | pending |
+| `public/art/rooms/engineering/` | Engineering measured pass. Superseded as a picture by the 5 Dec quiet floor, then the 6 Dec desk fixes. | Grok | 4 Dec 2026 | pending |
+| `public/art/rooms/corridor/` | Corridor measured pass. Superseded as a picture by the 5 Dec quiet floor. | Grok | 4 Dec 2026 | pending |
+| `public/art/rooms/control/` | Control measured pass. Superseded as a picture by the 5 Dec quiet floor. | Grok | 4 Dec 2026 | pending |
+| `public/art/rooms/parlor/` from `tools/roomkit/parlor_candy.py` | Hand-painted shell and stamps. Imagine was allowed. This pass did not use it. | Grok | 2 Dec 2026 | pending |
+| `public/art/rooms/breakroom/` from `tools/roomkit/breakroom_candy.py` | Hand-painted. Imagine allowed, not used. | Grok | 2 Dec 2026 | pending |
+| `public/art/rooms/engineering/` from `tools/roomkit/engineering_candy.py` | Hand-painted. Imagine allowed, not used. | Grok | 2 Dec 2026 | pending |
+| `public/art/rooms/corridor/` from `tools/roomkit/corridor_candy.py` | Hand-painted. Imagine allowed, not used. | Grok | 2 Dec 2026 | pending |
+| `public/art/rooms/control/` from `tools/roomkit/control_candy.py` | Pass 2 used Imagine once as a reference. That picture was not shipped. Pass 3 is hand-painted. | Grok | 2 Dec 2026 | pending |
+| `public/art/plates/plate-standdown.png`, `plate-regroup.png`, `plate-transfer.png`, `plate-finale.png`, `plate-finale-colt.png`, `public/art/scenes/crew-together.png` | Ending cards and the scrapbook's last page, snapped to the cast palette at 320×180. | Grok Imagine | 30 Nov 2026 | pending |
+| `HTR_SCENARIOS` in `src/game/plantModel/pebbleBoard.ts`, hints and the model note in `src/game/LivePebble.tsx`, `htrAct` messages | Pebble teaching lines. | Claude | 30 Nov 2026 | pending |
+| `public/art/ui/faces-gen4/{mabel,holt,elena,tommy,marcus,priya,jordan,colt}.png` | Eight talk sheets. Face boxes pasted onto the masters. | Grok Imagine | 29–30 Nov 2026 | Mabel and Holt approved; the other six were requested, not separately signed off |
+| `tools/artkit/masters/{mabel,holt,elena,tommy,marcus,priya,jordan,colt}.png` | Waist-up references the sheets were pasted onto. | Grok Imagine | 29 Nov 2026 | same as the sheets |
+| `MSR_SCENARIOS` in `src/game/plantModel/msrBoard.ts`, hints and the model note in `src/game/LiveMsr.tsx`, `msrAct` messages | MSR teaching lines. | Claude | 29 Nov 2026 | pending |
+| `BWR_SCENARIOS` in `src/game/plantModel/bwrBoard.ts`, hints and the model note in `src/game/LiveBwr.tsx`, refused-action lines in `bwrAct` | BWR teaching lines. | Claude | 29 Nov 2026 | pending |
+| `SCENARIOS` in `src/game/plantModel/board.ts`, the panel hints, the "What this model is" note, and the bench note in the live-plant UI | PWR teaching lines. | Claude | 28 Nov 2026 | pending |
+| `src/game/academy/curriculum.ts` | 15 topics, 20 predict questions, 5 floor scenarios, 15 Priya lines. | Claude | 28 Nov 2026 | pending (approximations were accepted the same day; the text itself is still marked for approval) |
+| `src/game/nuclearLab.ts` term lessons | Prompt period, peaking names, xenon half-lives, β wording, mirrored pin. | Claude | 28 Nov 2026 | pending |
+| `FINALE` in `src/game/socialPlaces.ts` | Scrapbook last-page lines. | Claude | 28 Nov 2026 | pending |
+| `MEMORIES`, `HOMES`, crew-page lines, and `nextHint` in `src/game/socialPlaces.ts` and `src/game/social.ts` | Gift memories, home visits, invitations. | Claude | 28 Nov 2026 | pending |
+| `public/art/scenes/` except `crew-together.png` | 19 paintings from `tools/roomkit/social_scenes.py`. Code, not an image model, on this branch. | Claude | 28 Nov 2026 | pending (two details still open: young Mabel's hair, Tommy's child) |
+| `public/art/ui/faces/*.png` from `tools/artkit/anime_faces.py` | Anime talk faces. | Claude | 28 Nov 2026 | pending |
+| `public/art/ui/faces-gen4/*.png` as first painted by `tools/artkit/gen4_faces.py` | Placeholder set. Replaced the next day by the Imagine sheets above. | Claude | 28 Nov 2026 | superseded |
+| `public/art/rooms/cafe/` from `tools/roomkit/cafe_candy.py`, and `tools/artkit/chibi.py` | Café candy room and the chibi cast. | Claude | 26 Nov 2026 | requested |
+| `GameApp.tsx` `startNightWalk` café toast | "Go on, love. The light will be on when you're done." | Claude | 26 Nov 2026 | pending |
+| Cycle 2 and 3 storylines, and `docs/reactor-refuelling-by-type.md` | Storyline approval and the refuelling note. | Claude | 26 Nov 2026 | approved |
+| `docs/floor-talk-draft.md` (28 new exchanges) and `src/game/coltVoiceCycles.ts` | Cycle exchanges and Colt's versions. | Claude | 25 Nov 2026 | storylines approved 26 Nov; line-by-line approval is not written down |
+| `docs/floor-talk-draft.md` | Floor talk between the crew. | Claude | 25 Nov 2026 | pending |
+| `docs/cohesion-draft.md` | Five cohesion fixes, the new lines. | Claude | 25 Nov 2026 | pending |
+| `docs/crew-dialogue-draft.md`, `docs/characters.md` | Cast rewrite outside frozen `sim.ts`. | Claude | 24 Nov 2026 | pending |
+| Night-grade options | A scoring question. No lines and no pictures. | none | 23 Nov 2026 | pending |
+| `docs/crew-moments-draft.md` | Ten short scenes plus Jordan's introduction. | Claude | 23 Nov 2026 | pending |
+| `public/nightwatch/plates/*.webp` (25 files) | Camera plates on main. `docs/grok/night-watch-plates/log.md` says each plate was image-to-image. The 21 Nov entry in `decisions-pending.md` still says that branch was not merged and that the feeds were code-only. The webp files are on this branch anyway. | Grok Imagine | 22–23 Nov 2026 | requested 20 Nov; the written entry was not updated when the files landed |
+| `src/game/nightwatch/cameras.ts` | Code-drawn camera base, before the plates. The disclosure says no generated art in this pass. | Claude | 20 Nov 2026 | requested |
+| `src/game/nightwatch/model.ts`, `src/game/NightWatch.tsx` | Event titles, shift log, desk lines, Elena's log line. | Claude | 20 Nov 2026 | approved (standing approval of 20 Nov) |
+| `src/game/socialScenes.ts` | 21 crew scenes. | Claude | 18 Nov 2026 | approved 20 Nov |
+| `src/game/OutageApp.tsx` | Outage explanation and the three verdicts. | Claude | 18 Nov 2026 | approved 20 Nov |
+| `src/game/GameApp.tsx` `noteCab`, `src/game/cabLevels.ts` `LADDERS`, tier names in `src/game/social.ts` | Cabinet unlock lines and tier names. | Claude | 18 Nov 2026 | approved 20 Nov |
+| Early desk lines at the top of `docs/decisions-pending.md` (`whyThermal`, `voidStep`, and the lists above the 18 Nov section) | Teaching and control copy. | Claude | 18 Nov 2026 | approved 20 Nov (the standing approval covers the earlier lists in this file) |
+
+Physics drawings, overhead sprites, and the computed Academy diagrams are named in the story-plate entry as not touched by the image model. They are not rows.
