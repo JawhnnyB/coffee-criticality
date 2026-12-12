@@ -13,6 +13,20 @@ Draft for the owner. Nothing here is an approved line, and nothing here is a pro
 - HTR-PM public design tables (OSTI 2248076 and the open equilibrium-core papers): helium pressure 7.0 MPa, inlet/outlet about 250 °C / 750 °C. This is a Chinese demonstration plant, not an NRC-licensed U.S. design. <https://www.osti.gov/servlets/purl/2248076>
 - MSRE freeze valves: ORNL descriptions (ORNL-TM-732 and the freeze-valve development notes) say a plug of frozen salt is held by cooling air and opens when that air stops and the pipe is heated. A development note uses 5 psig of helium to move salt during a drain test. The game's 380 °C plug temperature was not found on those pages.
 
+## Sources opened 12 December 2026
+
+Checked against the inventory in `docs/audit/2026-12-12-facts/`. The verdicts are in `fact-check.md`. Game text was not changed. These pages were opened for this pass; older citations above were not re-read.
+
+- DOE-HDBK-1019/1-93, Vol. 1, https://www.osti.gov/servlets/purl/10144941 — PDF pp. 81–83: 200 MeV average; Table 6, fission-product kinetic energy 167 MeV; about 7% (13 MeV) after the instant of fission.
+- DOE-HDBK-1019/2-93, Vol. 2, https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1019-93_VOL2.pdf — fast fission factor about 1.03 (PDF p. 27); resonance escape normally 0.95 to 0.99 (PDF p. 28); ν = 2.42 for thermal U-235 (PDF p. 30); 1 pcm = 0.00001 Δk/k (PDF p. 43); I-135 6.57 h, Xe-135 9.10 h, Xe absorption 2.6×10⁶ b (PDF p. 59); equilibrium in about 40 to 50 hours (PDF p. 64); peak about 10 hours after shutdown (PDF p. 63); U-235 delayed fraction 0.00650, Pu-239 0.00200, LWR average 0.0070 to 0.0055 (PDF p. 104); period example λ_eff = 0.10 s⁻¹ (PDF p. 110); SUR = 26.06/τ (PDF p. 111); decay heat about 5–6% at shutdown and less than 1% at one hour (PDF p. 125).
+- INL/EXT-19-53301, https://www.osti.gov/servlets/purl/1615634 — I-135 6.57 h and Xe-135 9.1 h (PDF p. 24); PWR Mode 1 at 300°C and 155 bar (PDF p. 39); BWR Mode 1 at 70–75 bar, inlet about 215°C, outlet steam about 290°C (PDF p. 46).
+- NRC Westinghouse Technology Systems Manual §2.1, ML11223A366 — ν = 2.43 (PDF pp. 6 and 9); fragment kinetic energy 165 MeV (PDF p. 10); delayed neutrons ~0.65% (PDF p. 12); equilibrium xenon ~−2800 pcm and 2.6 million barns (PDF p. 40).
+- NRC Westinghouse Technology Systems Manual §3.2, ML11223A213 — design pressure 2,485 psig / 2,500 psig (PDF pp. 33 and 11); full-load steam 895 psig and 533.3°F (Table 3.2-7, PDF p. 35). 2250 psia was not on the pages read.
+- NRC US-EPR RCS slides, ML11220A221, PDF p. 8 — pressurizer operating pressure 2250 psia (15.4 MPa); design 2550 psia (17.6 MPa).
+- 10 CFR 20.1201, 10 CFR 50.46(b), and 10 CFR 50 Appendix A GDC 10, 26, 27, 34 and 35 (eCFR). No inventory row states the 5/15/50 rem limits, the 2200 °F cladding limit, or the 0.17 oxidation fraction.
+
+Two claims do not match the page they point at. Resonance escape ≈ 0.75–0.85 does not overlap DOE2's 0.95 to 0.99. Decay heat one hour after shutdown is cited to DOE2 as ≈ 1–1.5%; that page says less than 1%.
+
 ## What the game says
 
 | Line in the game | Where | Check |
