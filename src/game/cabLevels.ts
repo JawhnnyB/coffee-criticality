@@ -25,7 +25,7 @@ export const LADDERS: Record<string, LevelLadder> = {
   pebble: { clear: [5, 6], what: ["wide gate", "narrower, quicker gate", "narrow, quick gate"] },
   fish: { clear: [4, 5], what: ["calm water", "quicker fish", "quickest fish"] },
   golf: { clear: [8, 8], host: "mabel", what: ["slow greens", "quicker greens", "fast greens"] },
-  bowl: { clear: [5, 6], host: "jordan", what: ["dry lane", "the lane drifts", "the lane drifts hard"] },
+  bowl: { clear: [7, 7], host: "jordan", what: ["dry lane", "the lane drifts", "the lane drifts hard"] },
   horde: { clear: [20, 30], what: ["from round 1", "from round 3", "from round 5"] },
   plot: { clear: [6, 8], what: ["45 s, pests slow", "40 s, more pests", "35 s, pests everywhere"] },
 };
@@ -78,7 +78,9 @@ export const TUNE = {
   pebbleGateSpeed: [1, 1.2, 1.4],
   fishSpeed: [1, 1.25, 1.5],
   golfDamp: [2.4, 1.9, 1.5],
-  bowlDrift: [0, 8, 14],
+  // Drift in px/s² across the lane. 8 and 14 moved a ball one or two pixels: nobody could feel it. At 80 a
+  // straight roll ends about two aim steps right; at 120 it needs reading every ball.
+  bowlDrift: [0, 80, 120],
   hordeStartRound: [1, 3, 5],
   plotClock: [45, 40, 35],
   plotPest: [1, 1.4, 1.8],

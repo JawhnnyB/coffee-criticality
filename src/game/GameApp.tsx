@@ -25,7 +25,7 @@ import {
   type Period,
   type RoomId,
 } from "./content";
-import { Arcade, ArcadeHall, CabLevelFrame } from "./Arcade";
+import { Arcade, ArcadeHall, CabLevelFrame, type CabId } from "./Arcade";
 import { ReactorTrainer } from "./ReactorTrainer";
 import { ReactorBuilder } from "./ReactorBuilder";
 import { FuelShuffle } from "./FuelShuffle";
@@ -71,6 +71,7 @@ import { SettingsFields } from "./SettingsFields";
 import { ControlsCard } from "./ControlsCard";
 import { UI } from "./uiStrings";
 import { HoldSheet } from "./HoldSheet";
+import { makeStableHandlers } from "./stableHandlers";
 import { GAME_VERSION } from "./version";
 import { KnownIssues } from "./KnownIssues";
 import { CastFace, PixelBadge, PixelBeat, PixelBrief } from "./IntroScreens";
@@ -321,6 +322,7 @@ const LoadGame = later(() => import("./LoadGame").then((m) => ({ default: m.Load
 const NightRotation = later(() => import("./NightWatch").then((m) => ({ default: m.NightRotation })));
 
 export function GameApp() {
+  const [stableHandler] = useState(makeStableHandlers);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const veilRef = useRef<HTMLDivElement>(null);
@@ -1274,16 +1276,16 @@ export function GameApp() {
         {mode === "cabs" && (
           <ArcadeHall
             fromEod={s.returnMode === "eod"}
-            onPick={(id) => {
+            onPick={stableHandler("ov1:onPick", (id: CabId) => {
               openCab(s, id, s.returnMode === "eod" ? "eod" : "play");
               applyMode(s.mode);
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov2:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           >
             <PrizeShelf flags={s.flags} onBought={() => playBlip("ok")} />
           </ArcadeHall>
@@ -1293,18 +1295,18 @@ export function GameApp() {
           <CabLevelFrame level={cabLevel(s.flags, "fish")}>
           <FishGame
             level={cabLevel(s.flags, "fish")}
-            onDone={(score) => {
+            onDone={stableHandler("ov3:onDone", (score: number) => {
               noteCab(s, "fish", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov4:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
           </CabLevelFrame>
         )}
@@ -1312,18 +1314,18 @@ export function GameApp() {
           <CabLevelFrame level={cabLevel(s.flags, "plot")}>
           <PlotGame
             level={cabLevel(s.flags, "plot")}
-            onDone={(score) => {
+            onDone={stableHandler("ov5:onDone", (score: number) => {
               noteCab(s, "plot", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov6:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
           </CabLevelFrame>
         )}
@@ -1332,52 +1334,52 @@ export function GameApp() {
           <CabLevelFrame level={cabLevel(s.flags, "horde")}>
           <HordeGame
             level={cabLevel(s.flags, "horde")}
-            onDone={(score) => {
+            onDone={stableHandler("ov7:onDone", (score: number) => {
               noteCab(s, "horde", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov8:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
           </CabLevelFrame>
         )}
         {mode === "delay" && (
           <DelayGame
-            onDone={(score) => {
+            onDone={stableHandler("ov9:onDone", (score: number) => {
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov10:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
         )}
         {mode === "golf" && (
           <CabLevelFrame level={cabLevel(s.flags, "golf")}>
           <GolfGame
             level={cabLevel(s.flags, "golf")}
-            onDone={(score) => {
+            onDone={stableHandler("ov11:onDone", (score: number) => {
               noteCab(s, "golf", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov12:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
           </CabLevelFrame>
         )}
@@ -1385,18 +1387,18 @@ export function GameApp() {
           <CabLevelFrame level={cabLevel(s.flags, "rods")}>
           <RodsGame
             level={cabLevel(s.flags, "rods")}
-            onDone={(score) => {
+            onDone={stableHandler("ov13:onDone", (score: number) => {
               noteCab(s, "rods", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov14:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
           </CabLevelFrame>
         )}
@@ -1404,18 +1406,18 @@ export function GameApp() {
           <CabLevelFrame level={cabLevel(s.flags, "pebble")}>
           <PebbleGame
             level={cabLevel(s.flags, "pebble")}
-            onDone={(score) => {
+            onDone={stableHandler("ov15:onDone", (score: number) => {
               noteCab(s, "pebble", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov16:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
           </CabLevelFrame>
         )}
@@ -1423,18 +1425,18 @@ export function GameApp() {
           <CabLevelFrame level={cabLevel(s.flags, "bowl")}>
           <BowlGame
             level={cabLevel(s.flags, "bowl")}
-            onDone={(score) => {
+            onDone={stableHandler("ov17:onDone", (score: number) => {
               noteCab(s, "bowl", score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov18:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
           </CabLevelFrame>
         )}
@@ -1442,34 +1444,34 @@ export function GameApp() {
           <PhysicsGame
             plantType={s.plant?.type ?? "pwr"}
             startLab={s.flags.physMc ? "mc" : "pin"}
-            onDone={(score) => {
+            onDone={stableHandler("ov19:onDone", (score: number) => {
               s.flags.physMc = false;
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov20:onAbort", () => {
               s.flags.physMc = false;
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
         )}
         {mode === "load" && (
           <LoadGame
-            onDone={(score) => {
+            onDone={stableHandler("ov21:onDone", (score: number) => {
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov22:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
         )}
 
@@ -1479,18 +1481,18 @@ export function GameApp() {
             day={s.day}
             fromEod={s.returnMode === "eod"}
             level={cabLevel(s.flags, "catch")}
-            onDone={(score, leftover = 0) => {
+            onDone={stableHandler("ov23:onDone", (score: number, leftover = 0) => {
               noteCab(s, "catch", score);
               finishArcade(s, score, leftover);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov24:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
           </CabLevelFrame>
         )}
@@ -1508,17 +1510,17 @@ export function GameApp() {
             }}
             onMinute={(openMinutes) => noteControlMinute(stateRef.current, openMinutes)}
             colorSafe={s.desktop.colorSafe}
-            onPass={() => {
+            onPass={stableHandler("ov25:onPass", () => {
               finishTrainer(s);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov26:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
         )}
 
@@ -1526,17 +1528,17 @@ export function GameApp() {
 
         {mode === "maint" && (
           <MaintGame
-            onDone={(score) => {
+            onDone={stableHandler("ov27:onDone", (score: number) => {
               finishMaint(s, score);
               applyMode(s.mode);
               playBlip("ok");
               refresh();
-            }}
-            onAbort={() => {
+            })}
+            onAbort={stableHandler("ov28:onAbort", () => {
               abortOverlay(s);
               applyMode(s.mode);
               refresh();
-            }}
+            })}
           />
         )}
 

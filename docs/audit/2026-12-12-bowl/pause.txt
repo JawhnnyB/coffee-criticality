@@ -1,0 +1,5 @@
+first roll at 300 ms after opening, canvas after the roll: 3c002a96dd4d
+pause card open: yes
+canvas after resume: 3c002a96dd4d — PASS, same frame and pins
+paused mid-roll: pin pixels before the roll 484, pause card open, after resume and settle 100 — PASS, the roll finished
+page errors: 0
