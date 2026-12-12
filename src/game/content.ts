@@ -1379,10 +1379,12 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { to: "breakroom", rect: t(23, 6, 1, 4), label: "Break" },
     ],
     props: [
-      { rect: t(4, 8, 2, 2), kind: "lamp", hit: [{ x: 68, y: 124, w: 25, h: 37 }] },
+      // Off the runner (see roomAtlas.ts). Hit boxes are the feet, not the whole picture: the lamp's two legs and
+      // the machine's bottom edge, so the player can pass behind them as in any top-down room.
+      { rect: { x: 64, y: 156, w: 32, h: 32 }, kind: "lamp", hit: [{ x: 73, y: 178, w: 15, h: 11 }] },
       { rect: t(4, 1, 2, 2), kind: "poster", block: false },
       { rect: t(18, 1, 2, 2), kind: "poster", block: false },
-      { rect: t(18, 8, 2, 3), kind: "cabinet", hit: [{ x: 288, y: 128, w: 34, h: 50 }] },
+      { rect: { x: 288, y: 150, w: 32, h: 48 }, kind: "cabinet", hit: [{ x: 288, y: 182, w: 34, h: 18 }] },
       { rect: t(2, 12, 2, 2), kind: "plant", hit: [{ x: 31, y: 182, w: 34, h: 44 }] },
       { rect: t(6, 11, 3, 2), kind: "bench", block: false },
     ],

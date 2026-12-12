@@ -1,0 +1,18 @@
+PASS title: Continue with no save is disabled and dimmed (opacity 0.4)
+PASS desktop: Start shift is on the taskbar, on screen, without opening Start
+PASS builder: Continue on screen at 5 steps, clicked where it was drawn
+PASS builder: Sign the unit on screen
+PASS intro: the player's first line opens "YOU: " (was the NPC's name): "YOU: I signed Unit 1's core on paper. I'"
+PASS intro: Priya's name is whole as her line starts: "DR. PRIYA SHARMA: “Hon"
+PASS intro: the player's reply says YOU: "YOU: Then show me. I want to feel it, no"
+PASS intro: Space alone carries the player through to the cafe
+PASS cafe: prompt reads "E - Meet Mabel | Priya · Colleague." (was "Meet Quinn")
+PASS talk: 24 Space presses at 120 ms stop at the answers, none picked (none)
+PASS talk: S then Enter picked one answer (choice:mabel-catch)
+PASS talk: the save holds the talk as soon as it ends (it used to wait up to a minute)
+PASS corridor: the task card fades while the player stands under it (opacity 0.28, player at 38,128)
+PASS corridor: walking east along the runner from the lot door reaches x 143 (the lamp stopped it at 59)
+PASS corridor: the card comes back once the player walks out (opacity 1)
+PASS control: facing the board "E - Board A", facing Holt "E - Meet Holt"
+PASS control: E facing Holt opens Holt's talk (dialogue)
+PASS page errors: 0

@@ -219,6 +219,17 @@
 .btn-ghost:hover {
   background: var(--color-surface);
 }
+/* A button that can't be pressed looks it: the title's Continue with no save used to look like every other
+   button and simply did nothing. */
+.btn-primary:disabled,
+.btn-ghost:disabled,
+.paper-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn-ghost:disabled:hover {
+  background: transparent;
+}
 
 /* Live plant: a pressed toggle or a held lever reads as lit, like a backlit switch. Scoped to the board. */
 .live-plant .btn-ghost[aria-pressed="true"] {
@@ -632,7 +643,8 @@
   text-align: left;
   transition: background-color 150ms ease, color 150ms ease;
 }
-.paper-btn:hover {
+.paper-btn:hover,
+.paper-btn:focus-visible {
   background: #c4783a;
   color: #16110d;
 }

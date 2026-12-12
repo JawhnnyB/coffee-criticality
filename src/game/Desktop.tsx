@@ -418,6 +418,10 @@ export function Desktop(props: DesktopProps) {
           alarmApps={alarmApps}
           plantTask={hasShift && !simMode ? plantTask ?? null : null}
           onPlant={onLeave}
+          onStartShift={!hasShift && !simMode ? () => {
+            setStartOpen(false);
+            onStartShift();
+          } : undefined}
         />
       ) : null}
     </div>
@@ -641,6 +645,7 @@ function Taskbar({
   alarmApps,
   plantTask,
   onPlant,
+  onStartShift,
 }: {
   season: string;
   taskbar: string;
@@ -658,6 +663,9 @@ function Taskbar({
   /** The shift, minimized: its tab sits first, and clicking it goes back into the plant. */
   plantTask?: string | null;
   onPlant?: () => void;
+  /** Before the shift starts, the way into it sits on the taskbar too, not only inside the Start menu. A new
+   *  player landing on the desktop otherwise has no visible next step. */
+  onStartShift?: () => void;
 }) {
   void muteTick;
   return (
@@ -678,6 +686,16 @@ function Taskbar({
         {alarmApps?.size ? "▲ " : ""}Start
       </button>
       <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
+        {onStartShift ? (
+          <button
+            type="button"
+            onClick={onStartShift}
+            data-testid="task-start-shift"
+            style={{ height: 26, padding: "0 10px", background: PAL.goldL, color: PAL.ink, border: `2px solid ${PAL.outline}`, fontFamily: "var(--font-body)", fontSize: "var(--text-small)", lineHeight: "1.2", cursor: "pointer" }}
+          >
+            Start shift ▸
+          </button>
+        ) : null}
         {plantTask ? (
           <button
             type="button"

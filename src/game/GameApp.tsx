@@ -48,7 +48,7 @@ import { isMuted, playBed, playBlip, setMuted, unlockAudio, syncWorld, getAudioP
 import { isRevealing, requestSkip } from "./chatter";
 import { Chatter } from "./ChatterLine";
 import { heartCount } from "./pixel";
-import { drawWorld, glyphWidth, paintGlyphs, preloadRoomArt } from "./render";
+import { drawWorld, glyphWidth, paintGlyphs, playerOnScreen, preloadRoomArt } from "./render";
 import { DEFAULT_PLANT, plantTitle, thermalState, type PlantDesign, type PlantType, type ShuffleCell } from "./plant";
 import { prefersReducedMotion, usePrefersReducedMotion } from "./reducedMotion";
 import { bootSettings, frameChoice, setFrameChoice, type FrameChoice } from "./frameRate";
@@ -72,6 +72,8 @@ import { ControlsCard } from "./ControlsCard";
 import { UI } from "./uiStrings";
 import { HoldSheet } from "./HoldSheet";
 import { makeStableHandlers } from "./stableHandlers";
+import { ChoiceList } from "./ChoiceList";
+import { nearPrompt, npcOverObject } from "./nearLabel";
 import { GAME_VERSION } from "./version";
 import { KnownIssues } from "./KnownIssues";
 import { CastFace, PixelBadge, PixelBeat, PixelBrief } from "./IntroScreens";
@@ -116,6 +118,7 @@ import {
   unstick,
   openTalk,
   openStill,
+  overlap,
   bumpTrust,
   update,
   type Actions,
@@ -324,6 +327,8 @@ const NightRotation = later(() => import("./NightWatch").then((m) => ({ default:
 export function GameApp() {
   const [stableHandler] = useState(makeStableHandlers);
   const wrapRef = useRef<HTMLDivElement>(null);
+  /** The person who took E from an object last frame (personFacing), so this frame's E goes to them. */
+  const facedRef = useRef<NpcId | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const veilRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef<GameState>(createState());
@@ -819,6 +824,7 @@ export function GameApp() {
     let lastPaint = performance.now();
     let raf = 0;
     let saveAcc = 0;
+    let savedRoom = stateRef.current.room;
     let simAcc = 0;
     let pace: "full" | "half" = "full";
     let lastWork = 0;
@@ -967,6 +973,13 @@ export function GameApp() {
         a.hide = false;
       }
       if (!s.flags["rot:nights"] && edges.has("KeyK")) tryCloseShift(s);
+      // A person in reach beats an object in reach when the player faces them (nearLabel.ts). sim.ts would hand E to
+      // the object, so the press goes to the talk here and the sim does not see it.
+      const talkTo = s.mode === "play" && a.interact && !s.sitting ? facedRef.current : null;
+      if (talkTo && s.nearNpc === talkTo) {
+        a.interact = false;
+        openTalk(s, talkTo);
+      }
       // Fixed 1/60 step. A 30 Hz picture runs two of them, so walking speed does not change.
       let edge = true;
       let steps = 0;
@@ -975,6 +988,15 @@ export function GameApp() {
         edge = false;
         simAcc -= STEP;
         steps += 1;
+      }
+      // The prompt says the same thing E will do.
+      // Only after a step: the step's resolveNear is what personFacing reads (and what this overrides).
+      const shown = steps === 0 ? null : s.mode === "play" ? personFacing(s) : null;
+      if (steps > 0) facedRef.current = shown;
+      if (shown) {
+        s.nearNpc = shown;
+        s.nearId = `npc-${shown}`;
+        s.nearLabel = `${s.flags[`${shown}Talked`] ? "Greet" : "Meet"} ${NPCS[shown].name.split(" ").slice(-1)[0]}`;
       }
       const dt = steps * STEP;
       if (walking && s.room === "control" && !s.pendingRoom && s.fade === 0) {
@@ -1025,9 +1047,14 @@ export function GameApp() {
       });
       if (s.mode === "play" && !nightWalkRef.current) {
         saveAcc += dt;
-        if (saveAcc >= 60) {
+        // Also save the moment a talk ends or the player changes room: a talk's choice used to be lost if the
+        // tab closed in the minute before the next autosave.
+        const talkEnded = modeRef.current === "dialogue";
+        const moved = savedRoom !== s.room && !s.pendingRoom && s.fade === 0;
+        if (saveAcc >= 60 || talkEnded || moved) {
           writeSave(s);
           saveAcc = 0;
+          savedRoom = s.room;
         }
       }
       if (s.mode !== modeRef.current) {
@@ -1715,7 +1742,7 @@ export function GameApp() {
               holt: !!s.flags.holtTalked,
               resolved: s.incidentResolved,
             })}
-            nearLabel={hallLabel(s.nearLabel, siteKind(s.plant), s.room)}
+            nearLabel={hallLabel(nearPrompt(s.nearLabel, s.nearNpc, s.nearNpc ? NPCS[s.nearNpc]?.name : undefined), siteKind(s.plant), s.room)}
           />
         )}
 
@@ -2739,13 +2766,7 @@ function DialogueStage({
             className="dialogue-line mt-2 font-display text-base leading-relaxed"
           />
           {pendingChoices.length > 0 ? (
-            <div className="mt-3 flex flex-col gap-2">
-              {pendingChoices.slice(0, 3).map((c) => (
-                <button key={c.id} type="button" className="paper-btn" onClick={() => onChoice(c)}>
-                  {c.label}
-                </button>
-              ))}
-            </div>
+            <ChoiceList choices={pendingChoices} onChoice={onChoice} />
           ) : (
             <p className="mt-2 text-[11px] text-[#6a4a32]">Click or Space skips the line. Again to continue. Esc leaves.</p>
           )}
@@ -3702,6 +3723,34 @@ function collectActions(
   return a;
 }
 
+/** The person to talk to instead of the object sim.ts picked for E, or null. */
+function personFacing(s: GameState): NpcId | null {
+  if (s.sitting || s.nearNpc || !s.nearId || s.nearId === "stand") return null;
+  const it = ROOMS[s.room].interacts.find((r) => r.id === s.nearId && overlap(s.x, s.y, 14, r.rect));
+  if (!it || it.npc) return null;
+  const id = npcOverObject({ x: s.x, y: s.y, facing: s.facing }, it.rect, npcsHere(s));
+  return (id as NpcId | null) ?? null;
+}
+
+/**
+ * The task card sits over the left of the room. When the player walks under it (coming in through a west door,
+ * say), it fades so the player stays in view, and comes back when they walk out. Style only; no re-render.
+ */
+function fadeHudOverPlayer(wrap: HTMLDivElement, wrapRect: DOMRect) {
+  const card = wrap.parentElement?.querySelector<HTMLElement>("[data-testid=instrument]");
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  const p = playerOnScreen();
+  const px = wrapRect.left + p.x;
+  const py = wrapRect.top + p.y;
+  const under = p.w > 0 && px < r.right && px + p.w > r.left && py < r.bottom && py + p.h > r.top;
+  const want = under ? "0.28" : "";
+  if (card.style.opacity !== want) {
+    card.style.transition = "opacity 180ms ease";
+    card.style.opacity = want;
+  }
+}
+
 function paint(
   canvas: HTMLCanvasElement | null,
   wrap: HTMLDivElement | null,
@@ -3722,6 +3771,7 @@ function paint(
   if (!ctx) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawWorld(ctx, s, w, h, now, dt);
+  fadeHudOverPlayer(wrap, rect);
 }
 
 declare global {

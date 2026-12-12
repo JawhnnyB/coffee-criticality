@@ -22,6 +22,12 @@ let camX = 0;
 let camY = 0;
 let lastRoom: RoomId | null = null;
 let buf: HTMLCanvasElement | null = null;
+let playerBox = { x: 0, y: 0, w: 0, h: 0 };
+
+/** Where the player was drawn last frame, in the world canvas's CSS pixels. The HUD fades when it covers them. */
+export function playerOnScreen() {
+  return playerBox;
+}
 
 function warm(src: string) {
   let im = artCache.get(src);
@@ -345,6 +351,7 @@ export function drawWorld(
     const vy = valve ? valve.rect.y : 120;
     steam(g, vx, vy, now, true);
   }
+  drawUseKey(g, s, room, now);
   if (usingA6) {
     g.fillStyle = "#3b2318";
     g.fillRect(0, 0, 1, room.h);
@@ -363,6 +370,11 @@ export function drawWorld(
   const ox = Math.floor((viewW - dw) / 2);
   const oy = Math.floor((viewH - dh) / 2);
   ctx.drawImage(off, 0, 0, bw, bh, ox, oy, dw, dh);
+  {
+    const tx = Math.round(bw / 2 - camX);
+    const ty = Math.round(bh / 2 - camY);
+    playerBox = { x: ox + (s.x - 11 + tx) * zoom, y: oy + (s.y - 44 + ty) * zoom, w: 22 * zoom, h: 46 * zoom };
+  }
 
   if (postFxOn()) {
     const tx = Math.round(bw / 2 - camX);
@@ -410,6 +422,35 @@ export function drawWorld(
     ctx.fillStyle = `rgba(22,17,13,${Math.min(1, s.fade)})`;
     ctx.fillRect(0, 0, viewW, viewH);
   }
+}
+
+/**
+ * A small E key over whatever E would use: the person's head, or the top of the thing. The words stay in the
+ * chip at the bottom of the screen; this says where, so the player does not have to look away from the room.
+ */
+function drawUseKey(g: CanvasRenderingContext2D, s: GameState, room: (typeof ROOMS)[RoomId], now: number) {
+  if (s.mode !== "play" || s.sitting || !s.nearId || s.nearId === "stand") return;
+  let x: number;
+  let y: number;
+  const npc = s.nearNpc ? npcsHere(s).find((n) => n.id === s.nearNpc) : undefined;
+  const it = npc ? undefined : room.interacts.find((r) => r.id === s.nearId);
+  if (npc) {
+    x = npc.x;
+    y = npc.y - 50;
+  } else if (it) {
+    x = it.rect.x + it.rect.w / 2;
+    y = it.rect.y - 13;
+  } else return;
+  const bob = prefersReducedMotion() ? 0 : Math.round(Math.sin(now * 5));
+  const left = Math.round(Math.max(1, Math.min(room.w - 10, x - 4.5)));
+  const top = Math.round(Math.max(1, Math.min(room.h - 11, y))) + bob;
+  g.fillStyle = "#3b2318";
+  g.fillRect(left, top, 9, 10);
+  g.fillStyle = "#f3e6d0";
+  g.fillRect(left + 1, top + 1, 7, 7);
+  g.fillStyle = "#c9a882";
+  g.fillRect(left + 1, top + 8, 7, 1);
+  paintGlyphs(g, "E", left + 3, top + 2, "#3b2318", 1);
 }
 
 /** A pixel laptop, open, on the cafe counter. Palette only. Its position is the laptop prop's corner. */

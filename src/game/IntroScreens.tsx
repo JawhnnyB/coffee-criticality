@@ -268,7 +268,10 @@ export function PixelBeat({
   const you = !!(beat.you || ex?.you);
   const who = BEAT_WHO[index] ?? "priya";
   const scene = BEAT_SCENE[index] ?? "core";
-  const speaker = who === "player" ? "YOU" : (NPCS[who as keyof typeof NPCS]?.name ?? who).toUpperCase();
+  // The player's own lines carry the player's portrait, so they carry the player's name too. (They used to be
+  // labelled with the scene's NPC: "DR. PRIYA SHARMA: Then show me." over the player's face.) The door beat is
+  // second-person narration ("Your coat is still on you."), so it has no name in front.
+  const speaker = you || who === "player" ? "YOU" : (NPCS[who as keyof typeof NPCS]?.name ?? who).toUpperCase();
   const line = ex?.line ?? "";
 
   useEffect(() => {
@@ -380,7 +383,7 @@ export function PixelBeat({
           />
           <div className="intro-line" style={lineBox(scale.zoom, 174)}>
             {/* The speaker's name leads the speech line: same element, same size (12 px minimum), same colour and background. */}
-            <Chatter key={index + ":" + exchange + ":" + line} text={`${speaker}: ${line}`} voice={you ? "player" : who} className="intro-line" />
+            <Chatter key={index + ":" + exchange + ":" + line} lead={who === "player" ? "" : `${speaker}: `} text={line} voice={you ? "player" : who} className="intro-line" />
           </div>
           <button type="button" aria-label="Continue" data-testid="intro-continue" style={hit(scale.zoom, 0, 0, NW, NH)} onClick={onContinue} />
         </>
