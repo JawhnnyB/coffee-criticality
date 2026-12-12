@@ -39,8 +39,10 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
   corridor: { src: "/art/rooms/corridor/candy.png?v=candy4", stamps: [
     { kind: "poster", x: 66, y: 18, foot: 48, sx: 384, sy: 0, sw: 28, sh: 28 },
     { kind: "poster", x: 290, y: 18, foot: 48, sx: 384, sy: 28, sw: 28, sh: 28 },
-    { kind: "lamp", x: 68, y: 124, foot: 160, sx: 384, sy: 56, sw: 25, sh: 37 },
-    { kind: "cabinet", x: 288, y: 128, foot: 176, sx: 384, sy: 93, sw: 34, sh: 50 },
+    // The lamp and the vending machine stood on the runner, so walking in from the lot ran straight into the
+    // lamp. Both now stand just south of it, the lamp by the bench (12 December).
+    { kind: "lamp", x: 68, y: 152, foot: 188, sx: 384, sy: 56, sw: 25, sh: 37 },
+    { kind: "cabinet", x: 288, y: 150, foot: 198, sx: 384, sy: 93, sw: 34, sh: 50 },
     { kind: "bench", x: 96, y: 174, foot: 208, sx: 384, sy: 143, sw: 50, sh: 36 },
     { kind: "plant", x: 31, y: 182, foot: 224, sx: 384, sy: 179, sw: 34, sh: 44 },
   ] },

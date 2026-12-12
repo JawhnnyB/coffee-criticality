@@ -332,8 +332,9 @@ def build():
     stamps = [
         ("poster", poster_hat(), 66, 18, 48),
         ("poster", poster_mark(), 290, 18, 48),
-        ("lamp", lamp(), 68, 124, 160),
-        ("cabinet", cabinet(), 288, 128, 176),
+        # Off the hall runner since 12 December: on it, the lamp blocked the walk in from the lot.
+        ("lamp", lamp(), 68, 152, 188),
+        ("cabinet", cabinet(), 288, 150, 198),
         ("bench", bench(), 96, 174, 208),
         ("plant", plant(), 31, 182, 224),
     ]

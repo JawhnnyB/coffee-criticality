@@ -21,8 +21,11 @@ function holdCount() {
   return typeof n === "number" ? n : null;
 }
 
-/** One element, one size, one baseline. Characters appear by slicing the string — never by transforming glyphs. */
-export function Chatter({ text, voice, className }: { text: string; voice: string; className?: string }) {
+/**
+ * One element, one size, one baseline. Characters appear by slicing the string — never by transforming glyphs.
+ * `lead` (a speaker's name, "PRIYA: ") is on screen at once and silent: only the speech types out and blips.
+ */
+export function Chatter({ text, voice, className, lead = "" }: { text: string; voice: string; className?: string; lead?: string }) {
   const [count, setCount] = useState(0);
   const gen = useRef(0);
 
@@ -98,8 +101,8 @@ export function Chatter({ text, voice, className }: { text: string; voice: strin
 
   return (
     <p className={className}>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{text.slice(0, count)}</span>
+      <span className="sr-only">{lead + text}</span>
+      <span aria-hidden="true">{lead + text.slice(0, count)}</span>
     </p>
   );
 }
