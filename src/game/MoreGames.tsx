@@ -1,6 +1,6 @@
 "use client";
 
-import { TUNE, type CabLevel } from "./cabLevels";
+import { LADDERS, TUNE, type CabLevel } from "./cabLevels";
 import { cabContext, cabFont } from "./cabCanvas";
 import { useEffect, useRef, useState } from "react";
 import { STARTUP_BANKS, STARTUP_RHO_ALL_IN, STEPS_OUT, differentialWorth, integralWorthInserted, kOfRho, multiplication, rhoForBanks, sequenceOk, stablePeriod, startupRate } from "./academy/physics";
@@ -801,9 +801,11 @@ export function BowlGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
     type Pin = { x: number; y: number; up: boolean; vx: number; vy: number };
     const layout = (): Pin[] => {
       const p: Pin[] = [];
+      // The head pin faces the bowler, as on a real deck. (It used to stand at the back, so the four-pin row
+      // faced the ball and a straight roll slid between its two middle pins: no strike was possible.)
       for (let r = 0; r < 4; r++) {
         for (let c = 0; c <= r; c++) {
-          p.push({ x: 160 + (c - r / 2) * 18, y: 36 + r * 16, up: true, vx: 0, vy: 0 });
+          p.push({ x: 160 + (c - r / 2) * 18, y: 84 - r * 16, up: true, vx: 0, vy: 0 });
         }
       }
       return p;
@@ -866,6 +868,7 @@ export function BowlGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
       score += knocked;
       frame += 1;
       balls = 0;
+      power = 0.5; // every ball starts from the same charge, the first ball of a frame too
       pins = layout();
       bx = 160;
       by = 160;
@@ -907,7 +910,9 @@ export function BowlGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
             continue;
           }
           const d2 = (p.x - bx) ** 2 + (p.y - by) ** 2;
-          if (d2 < 80) {
+          // Contact at 9.3 px. Pins in a row stand 18 apart, so at the old 8.9 px a ball exactly between two pins
+          // touched neither, and a head-on roll took two pins. Now a ball between pins clips both, as on a real lane.
+          if (d2 < 86) {
             p.up = false;
             p.vx = (p.x - bx) * 8;
             p.vy = (p.y - by) * 8;
@@ -997,6 +1002,13 @@ export function BowlGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
       <Bezel>
         <p className="font-mono text-xs tracking-widest text-good">BOWL.CAB  ·  Jordan's frames</p>
         <h2 className="font-display mt-2 text-2xl text-good">{end} pins</h2>
+        {level < 3 ? (
+          <p className="mt-2 font-mono text-xs text-good/90" data-testid="bowl-next">
+            {end >= LADDERS.bowl.clear[level - 1] * 4
+              ? `Level ${level + 1} cleared at ${LADDERS.bowl.clear[level - 1] * 4} pins.`
+              : `Level ${level + 1} opens at ${LADDERS.bowl.clear[level - 1] * 4} pins.`}
+          </p>
+        ) : null}
         <p className="mt-3 font-mono text-sm text-good/80">The parlor does what a speech cannot. Three frames. Go back to the floor.</p>
         <button type="button" className="btn-primary mt-5" onClick={() => onDone(Math.min(8, Math.floor(end / 4)))}>
           Leave lane

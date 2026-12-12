@@ -1,0 +1,7 @@
+game 1 (straight, Level 1): 24 pins. Level 2 opens at 28 pins.
+game 2 (reader, Level 1): 30 pins. Level 2 cleared at 28 pins.
+game 3 (straight, Level 2): 24 pins. Level 3 opens at 28 pins.
+game 4 (reader, Level 2): 27 pins. Level 3 opens at 28 pins.
+game 5 (straight, Level 2): 24 pins. Level 3 opens at 28 pins.
+game 6 (reader, Level 2): 27 pins. Level 3 opens at 28 pins.
+page errors: 0
