@@ -70,6 +70,7 @@ import { PixelMenu, PixelRead } from "./PixelMenu";
 import { SettingsFields } from "./SettingsFields";
 import { ControlsCard } from "./ControlsCard";
 import { UI } from "./uiStrings";
+import { HoldSheet } from "./HoldSheet";
 import { GAME_VERSION } from "./version";
 import { KnownIssues } from "./KnownIssues";
 import { CastFace, PixelBadge, PixelBeat, PixelBrief } from "./IntroScreens";
@@ -1657,15 +1658,20 @@ export function GameApp() {
 
       <div ref={wrapRef} className={"relative min-h-0 flex-1" + (plantAnim === "out" ? " cc-plant-out" : plantAnim === "in" ? " cc-plant-in" : "")}>
         {hold ? (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-bg/80" data-testid="hold-pause">
-            <div className="cc-sheet">
-              <h2 className="cc-title">{UI.paused}</h2>
-              <p className="mt-2 text-sm text-fg">{UI.clockStopped}</p>
-              <button type="button" className="btn-primary mt-3" data-testid="hold-resume" onClick={() => { setShiftHeld(false); setHold(false); }}>
-                {UI.resume}
-              </button>
-            </div>
-          </div>
+          <HoldSheet
+            onResume={() => { setShiftHeld(false); setHold(false); }}
+            onLeave={
+              CABINET_MODES.has(mode)
+                ? () => {
+                    setShiftHeld(false);
+                    setHold(false);
+                    abortOverlay(s);
+                    applyMode(s.mode);
+                    refresh();
+                  }
+                : undefined
+            }
+          />
         ) : null}
         {!playing && !deskShown && !(ART.menu && (mode === "role" || mode === "intro" || mode === "brief")) && (
           <MenuBackdrop season={seasonOrDefault(s.setup.season)} site={siteKind(s.plant)} power={sitePower(s.run)} />

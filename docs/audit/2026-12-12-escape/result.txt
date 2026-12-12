@@ -1,0 +1,26 @@
+PASS 1280 fish: Escape opens the card with Leave — mode fish, focus hold-resume
+PASS 1280 fish: Space on the card resumes, cabinet stays
+PASS 1280 fish: Escape reopens, Escape again resumes
+PASS 1280 fish: arrow then Enter leaves — focus hold-leave, now play
+PASS 1280 rods: Escape opens the card with Leave — mode rods, focus hold-resume
+PASS 1280 rods: Space on the card resumes, cabinet stays
+PASS 1280 rods: Escape reopens, Escape again resumes
+PASS 1280 rods: arrow then Enter leaves — focus hold-leave, now play
+PASS 1280 catch: Escape opens the card with Leave — mode arcade, focus hold-resume
+PASS 1280 catch: Space on the card resumes, cabinet stays
+PASS 1280 catch: Escape reopens, Escape again resumes
+PASS 1280 catch: arrow then Enter leaves — focus hold-leave, now play
+PASS 1280 bowl: Escape opens the card with Leave — mode bowl, focus hold-resume
+PASS 1280 bowl: Space on the card resumes, cabinet stays
+PASS 1280 bowl: Escape reopens, Escape again resumes
+PASS 1280 bowl: arrow then Enter leaves — focus hold-leave, now play
+PASS 1280 delay: Escape opens the card with Leave — mode delay, focus hold-resume
+PASS 1280 delay: Space on the card resumes, cabinet stays
+PASS 1280 delay: Escape reopens, Escape again resumes
+PASS 1280 delay: arrow then Enter leaves — focus hold-leave, now play
+PASS 1280: no page errors
+PASS 390 fish: Escape opens the card with Leave — mode fish, focus hold-resume
+PASS 390 fish: Space on the card resumes, cabinet stays
+PASS 390 fish: Escape reopens, Escape again resumes
+PASS 390 fish: arrow then Enter leaves — focus hold-leave, now play
+PASS 390: no page errors
