@@ -1,20 +1,16 @@
-locked got 0
+before 0 of 20
 node:internal/modules/run_main:123
     triggerUncaughtException(
     ^
 
-locator.scrollIntoViewIfNeeded: Element is not attached to the DOM
-Call log:
-  - attempting scroll into view action
-    - waiting for element to be stable
-
-    at /tmp/scrapbook.mjs:37:13 {
-  log: [
-    '  - attempting scroll into view action',
-    '    - waiting for element to be stable'
-  ],
-  name: 'Error'
+page.evaluate: TypeError: Cannot read properties of null (reading 'clientHeight')
+    at eval (eval at evaluate (:311:30), <anonymous>:3:33)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at scrolls (/tmp/scrapbook.mjs:43:13)
+    at async file:///tmp/scrapbook.mjs:55:1 {
+  log: []
 }
 
 Node.js v22.23.3
-SCRAP_EXIT:0
+SCRAP_EXIT:1

@@ -88,4 +88,4 @@ PASS 390 holt: the hello is in the room, the scene in the place (The board room,
 PASS 390 holt: the place stays up to the end of the scene
 PASS 390 no page errors
 PASS 390 paintings seen (flash-mabel,place-mabel,home-mabel,flash-jordan,place-jordan,home-jordan,flash-elena,place-elena,home-elena,flash-tommy,place-tommy,home-tommy,flash-marcus,place-marcus,home-marcus,flash-priya,place-priya,home-priya,place-holt)
-SOCIAL_EXIT:0
+EXIT:0

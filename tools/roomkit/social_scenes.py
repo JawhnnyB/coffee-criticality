@@ -855,7 +855,9 @@ def locked(img):
 
 # The café evening is a painted plate (30 November 2026). The PNG is the source.
 # Running this script must not repaint it, and --check does not compare it.
-PAINTED = {'crew-together', 'flash-mabel', 'flash-jordan', 'flash-elena', 'flash-tommy', 'flash-marcus', 'flash-priya'}
+PAINTED = {'crew-together', 'flash-mabel', 'flash-jordan', 'flash-elena', 'flash-tommy', 'flash-marcus', 'flash-priya',
+           'place-mabel', 'place-holt', 'place-elena', 'place-tommy', 'place-marcus', 'place-priya', 'place-jordan',
+           'home-mabel', 'home-jordan', 'home-elena', 'home-tommy', 'home-marcus', 'home-priya'}
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Painted scenes (6 December 2026, docs/grok/2026-12-06-week-brief.md).
@@ -878,6 +880,15 @@ MAX_COLOURS = 64
 WORDS = {
     # Slide nine's corner. Dark sepia on the pale screen. Scale 2 so the digit reads.
     'flash-marcus': [(232, 20, '9', '#1c120c', 2)],
+    # Chalk heading, cream on the dark board. Scale 2. x is left of the first letter.
+    'place-mabel': [(96, 34, 'SAID OUT LOUD', '#efe2c4', 2)],
+    'crew-together': [(108, 22, 'SAID OUT LOUD', '#16110d', 1)],
+    # Two lines on the daylight whiteboard. Dark wood already in the picture.
+    'place-marcus': [(108, 36, 'FW FLOW -1.3 PCT', '#16110d', 2), (128, 56, 'SINCE MAY', '#16110d', 2)],
+    'place-priya': [(28, 52, '1.38', '#16110d', 1), (204, 52, '1.36', '#16110d', 1)],
+    'place-elena': [(96, 42, '14', '#16110d', 2), (184, 38, '41', '#16110d', 2)],
+    'home-jordan': [(232, 140, 'OLD JOB', '#16110d', 1)],
+    'home-marcus': [(248, 20, '9', '#2a221b', 2)],
 }
 
 def scene_colours():

@@ -1,9 +1,9 @@
-C1. ΔT with your hands. No model. Drawn by code at 160×90 on PAL, then `pixelize.py plate_dt.png`.
+C1. ΔT with your hands.
 
-The still shows an operator's hands on a board. The left column has a red band with the level inside it. The right column has a blue band. The round meter between them has a green band and a needle inside that band. No sky, no plume, no digits.
+An image model painted the board on 11 December, after the image-tool test in `work/test.png` succeeded. The painting is `reference/painted/plate_dt.png`. `pixelize.py plate_dt.png` box-sampled it to 160×90, snapped it to `PAL`, and wrote `public/art/gen/stills/plate_dt.png` at 320×180. `pixelize.py --check` reported `plate_dt.png off-palette pixels 0`. `content.ts` loads `plate_dt.png?v=dt4`.
 
-`C1/dt.png` is the old plate on the left and the new one on the right, each at ×3. `pixelize.py --check` reported `plate_dt.png off-palette pixels 0`. `content.ts` now loads `plate_dt.png?v=dt2`.
+The still shows two hands on a board. The left indicator has a red band at the top. The right indicator has a blue band at the top. The round meter between them has a green band across the top and a dark needle from the hub up into that band. The face below the hub is cream. No sky, no plume, no digits. Tesseract found no letters on the source painting.
 
-### Needle, after the next brief
+`C1/dt.png` is the shipped plate at ×3. `crops/needle.png` is the dial at ×4. The dark stroke sits in the green. The cream below the hub has no downward stroke.
 
-The first needle ran down-left, from the hub (80, 46) to (74, 54), into the cream face. Pillow's arc of 200° to 340°, clockwise from 3 o'clock, is the upper half. The needle now runs from (80, 46) to (78, 34), up into that green arc. `crops/needle.png` is the dial at ×4. The dark stroke is in the green, and the cream below the hub has no stroke. `?v=dt3`. No model.
+The earlier code plate (needle moved by hand, `?v=dt3`) is in git history. This one replaces it.
