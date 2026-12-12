@@ -881,11 +881,11 @@ WORDS = {
     # Slide nine's corner. Dark sepia on the pale screen. Scale 2 so the digit reads.
     'flash-marcus': [(232, 20, '9', '#1c120c', 2)],
     # Chalk heading, cream on the dark board. Scale 2. x is left of the first letter.
-    'place-mabel': [(96, 34, 'SAID OUT LOUD', '#efe2c4', 2)],
+    'place-mabel': [(108, 10, 'SAID OUT LOUD', '#2a201c', 2)],
     'crew-together': [(108, 22, 'SAID OUT LOUD', '#16110d', 1)],
     # Two lines on the daylight whiteboard. Dark wood already in the picture.
     'place-marcus': [(108, 36, 'FW FLOW -1.3 PCT', '#16110d', 2), (128, 56, 'SINCE MAY', '#16110d', 2)],
-    'place-priya': [(28, 52, '1.38', '#16110d', 1), (204, 52, '1.36', '#16110d', 1)],
+    'place-priya': [(88, 100, '1.38', '#16110d', 1), (110, 100, '1.36', '#16110d', 1)],
     'place-elena': [(96, 42, '14', '#16110d', 2), (184, 38, '41', '#16110d', 2)],
     'home-jordan': [(232, 140, 'OLD JOB', '#16110d', 1)],
     'home-marcus': [(248, 20, '9', '#2a221b', 2)],
