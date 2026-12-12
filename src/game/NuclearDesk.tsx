@@ -177,7 +177,7 @@ export function NuclearDesk({
               key={sc.id}
               type="button"
               onClick={() => onChange({ ...plant, scale: sc.id })}
-              className={"border p-2 text-left " + (on ? "border-accent bg-accent/10" : "border-border bg-surface")}
+              className={"border p-2 text-left " + (on ? "border-accent bg-accent/10" : "desk-ink border-border bg-surface")}
             >
               <div className="teach-kicker">{sc.title}</div>
               {sc.id === "core" ? (
@@ -218,7 +218,7 @@ export function NuclearDesk({
         </>
       )}
 
-      <details className="mt-3 border border-border bg-bg px-3 py-2">
+      <details className="desk-ink mt-3 border border-border bg-bg px-3 py-2">
         <summary className="cursor-pointer teach-kicker">Optional deep-dive · terms, parts, physics</summary>
         <p className="mt-3 teach-kicker">DIFFUSION TERMS  ·  click for the lesson</p>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -227,7 +227,7 @@ export function NuclearDesk({
               key={t}
               type="button"
               onClick={() => setTerm(t)}
-              className="border border-[#c4783a] bg-[#16110d] px-3 py-2 font-mono text-[12px] text-[#8a7864] hover:border-good hover:text-[#f3e6d0]"
+              className="border border-[#c4783a] bg-[#16110d] px-3 py-2 font-mono text-[12px] text-[#b5a48c] hover:border-good hover:text-[#f3e6d0]"
               data-testid={"term-" + t}
             >
               {t}
@@ -241,7 +241,7 @@ export function NuclearDesk({
               key={t}
               type="button"
               onClick={() => setTerm(t)}
-              className="border border-[#6b8f71] bg-[#16110d] px-3 py-2 font-mono text-[12px] text-[#8a7864] hover:border-good hover:text-[#f3e6d0]"
+              className="border border-[#6b8f71] bg-[#16110d] px-3 py-2 font-mono text-[12px] text-[#b5a48c] hover:border-good hover:text-[#f3e6d0]"
               data-testid={"term-" + t}
             >
               {t}
@@ -255,7 +255,7 @@ export function NuclearDesk({
               key={t}
               type="button"
               onClick={() => setTerm(t)}
-              className="border border-[#c9a227] bg-[#16110d] px-3 py-2 font-mono text-[12px] text-[#8a7864] hover:border-good hover:text-[#f3e6d0]"
+              className="border border-[#c9a227] bg-[#16110d] px-3 py-2 font-mono text-[12px] text-[#b5a48c] hover:border-good hover:text-[#f3e6d0]"
               data-testid={"term-" + t}
             >
               {t}

@@ -800,6 +800,30 @@
   border: 1px solid #6a4a32;
   padding: 12px;
 }
+
+/* Reactor Design sits on cream. Dark-panel tokens fail there, so this subtree
+   remaps them to colours that pass AA on #f3e6d0. Dark cards opt back in. */
+.desk-paper {
+  --color-fg: #16110d;
+  --color-muted: #6a4a32;
+  --color-subtle: #6a4a32;
+  --color-good: #3d5c44;
+  --color-accent: #8a4820;
+}
+.desk-paper .desk-ink {
+  --color-fg: #f3e6d0;
+  --color-muted: #b5a48c;
+  --color-subtle: #b5a48c;
+  --color-good: #8cb094;
+  --color-accent: #c4783a;
+}
+.desk-paper .btn-ghost:hover {
+  background: color-mix(in oklab, #16110d 10%, #f3e6d0);
+  color: #16110d;
+}
+[data-testid="academy-stage"] .teach-meta {
+  color: #8cb094;
+}
 .teach-ink {
   background: #0b0a09;
   border: 1px solid #3a2818;

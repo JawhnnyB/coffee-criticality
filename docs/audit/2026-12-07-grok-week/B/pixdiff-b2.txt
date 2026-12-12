@@ -1,0 +1,33 @@
+pixels    public/art/scenes/locked/place-elena.png  changed in (4, 6, 26, 12)
+pixels    public/art/scenes/locked/place-holt.png  changed in (29, 8, 30, 9)
+pixels    public/art/scenes/locked/place-jordan.png  changed in (14, 0, 18, 13)
+pixels    public/art/scenes/locked/place-mabel.png  changed in (17, 6, 19, 10)
+pixels    public/art/scenes/locked/place-marcus.png  changed in (4, 0, 31, 14)
+pixels    public/art/scenes/locked/place-priya.png  changed in (2, 1, 26, 11)
+pixels    public/art/scenes/locked/place-tommy.png  changed in (3, 1, 19, 13)
+pixels    public/art/scenes/place-elena.png  changed in (40, 62, 260, 122)
+pixels    public/art/scenes/place-holt.png  changed in (285, 70, 304, 112)
+pixels    public/art/scenes/place-jordan.png  changed in (60, 2, 259, 132)
+pixels    public/art/scenes/place-mabel.png  changed in (171, 60, 190, 102)
+pixels    public/art/scenes/place-marcus.png  changed in (42, 9, 310, 144)
+pixels    public/art/scenes/place-priya.png  changed in (17, 11, 260, 108)
+pixels    public/art/scenes/place-tommy.png  changed in (19, 10, 182, 122)
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-elena-sump.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-elena-valve14.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-elena-valve41.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-holt-holt.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-holt-plates.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-holt-window.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-jordan-lane2.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-jordan-pins.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-mabel-chalk.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-mabel-mabel.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-mabel-wall.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-marcus-board.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-marcus-marcus.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-priya-lamp.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-priya-monitors.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-priya-papers.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-priya-priya.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-tommy-board.png
+untracked docs/audit/2026-12-07-grok-week/B/crops/place-tommy-lock.png

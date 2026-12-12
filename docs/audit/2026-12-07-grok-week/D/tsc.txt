@@ -1,0 +1,10 @@
+src/game/GameApp.tsx(1295,22): error TS7006: Parameter 'score' implicitly has an 'any' type.
+src/game/GameApp.tsx(1314,22): error TS7006: Parameter 'score' implicitly has an 'any' type.
+src/game/GameApp.tsx(1334,22): error TS7006: Parameter 'score' implicitly has an 'any' type.
+src/game/GameApp.tsx(1351,22): error TS7006: Parameter 'score' implicitly has an 'any' type.
+src/game/GameApp.tsx(1368,22): error TS7006: Parameter 'score' implicitly has an 'any' type.
+src/game/GameApp.tsx(1387,22): error TS7006: Parameter 'score' implicitly has an 'any' type.
+src/game/GameApp.tsx(1406,22): error TS7006: Parameter 'score' implicitly has an 'any' type.
+src/game/GameApp.tsx(1425,22): error TS7006: Parameter 'score' implicitly has an 'any' type.
+src/game/GameApp.tsx(1444,22): error TS7006: Parameter 'score' implicitly has an 'any' type.
+src/game/GameApp.tsx(1461,22): error TS7006: Parameter 'score' implicitly has an 'any' type.

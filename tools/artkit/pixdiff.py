@@ -42,7 +42,18 @@ def main():
         if old.size != cur.size:
             print(f'pixels    {f}  size {old.size} -> {cur.size}')
             continue
-        box = ImageChops.difference(old.convert('RGBA'), cur.convert('RGBA')).getbbox()
+        diff = ImageChops.difference(old.convert('RGBA'), cur.convert('RGBA'))
+        # getbbox() on an RGBA image uses the alpha band. Two opaque pictures
+        # differ in colour with alpha still 0, so the box comes back empty.
+        box = None
+        for band in diff.split():
+            bb = band.getbbox()
+            if not bb:
+                continue
+            box = bb if box is None else (
+                min(box[0], bb[0]), min(box[1], bb[1]),
+                max(box[2], bb[2]), max(box[3], bb[3]),
+            )
         if box:
             print(f'pixels    {f}  changed in {box}')
         else:

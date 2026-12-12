@@ -29,7 +29,7 @@ export function PredictQuestion({ q, onRight, done }: { q: Question; onRight: (i
   return (
     <div className="mt-3 border border-border p-3" data-testid={`q-${q.id}`}>
       <p className="text-sm text-fg">
-        {done && <span className="mr-1 text-good" aria-label="answered right before">★</span>}
+        {done && <span className="mr-1 text-[#8cb094]" aria-label="answered right before">★</span>}
         {q.ask}
       </p>
       <div className="mt-2 grid gap-1">
@@ -55,7 +55,7 @@ export function PredictQuestion({ q, onRight, done }: { q: Question; onRight: (i
         })}
       </div>
       {answered && (
-        <p className={"mt-2 text-[12px] " + (q.choices[pick].ok ? "text-good" : "text-bad")} data-testid={`q-${q.id}-verdict`}>
+        <p className={"mt-2 text-[12px] " + (q.choices[pick].ok ? "text-[#8cb094]" : "text-bad")} data-testid={`q-${q.id}-verdict`}>
           {q.choices[pick].ok ? "Right." : "Not quite. The right answer is marked, with why."}
         </p>
       )}
@@ -79,7 +79,7 @@ function DeskLesson({ k }: { k: string }) {
           ))}
         </ol>
       )}
-      <pre className="mt-1 whitespace-pre-wrap font-mono text-[11px] text-good">{l.equation}</pre>
+      <pre className="mt-1 whitespace-pre-wrap font-mono text-[11px] text-[#8cb094]">{l.equation}</pre>
     </details>
   );
 }
@@ -138,7 +138,7 @@ export function AcademyStage({
           <TeachMeta>
             ACADEMY · PRIYA · {index + 1}/{CURRICULUM.length} · {readCount} read · {doneCount} mastered
           </TeachMeta>
-          <p className="mt-1 text-[11px] text-subtle" data-testid="academy-disclaimer">
+          <p className="mt-1 text-[11px] text-muted" data-testid="academy-disclaimer">
             A teaching course, not a license. Numbers are typical Westinghouse 4-loop values. Anything marked ≈ approx. is close to the expected value but not exact, and says how close. A real plant runs on its own COLR and procedures.
           </p>
           <ol className="mt-2 flex flex-wrap gap-1" data-testid="academy-path" aria-label="The path">
@@ -153,7 +153,7 @@ export function AcademyStage({
                     aria-current={on ? "step" : undefined}
                     title={x.title}
                     onClick={() => onJump(i)}
-                    className={"min-w-[2rem] px-2 py-1 font-mono text-[11px] " + (on ? "instrument text-fg" : mx.done ? "border border-good text-good" : mx.read ? "border border-border text-fg" : "border border-border text-subtle")}
+                    className={"min-w-[2rem] px-2 py-1 font-mono text-[11px] " + (on ? "instrument text-fg" : mx.done ? "border border-good text-[#8cb094]" : mx.read ? "border border-border text-fg" : "border border-border text-muted")}
                   >
                     {i + 1}
                     {mx.done ? "★" : ""}
@@ -166,7 +166,7 @@ export function AcademyStage({
             <h2 className="teach-title" data-testid="academy-title">
               {t.title}
             </h2>
-            <span className="font-mono text-[11px] text-subtle" data-testid="academy-tier">
+            <span className="font-mono text-[11px] text-muted" data-testid="academy-tier">
               Level {t.tier} · {m.right}/{m.of} answered
             </span>
           </div>
@@ -186,20 +186,20 @@ export function AcademyStage({
             ))}
           </div>
           {ex.left}
-          <h3 className="mt-4 font-mono text-[11px] tracking-widest text-subtle">PREDICT</h3>
+          <h3 className="mt-4 font-mono text-[11px] tracking-widest text-muted">PREDICT</h3>
           {t.questions.map((q) => (
             <PredictQuestion key={q.id} q={q} onRight={right} done={!!flags[rightFlag(q.id)]} />
           ))}
           {t.floor && (
             <div className="mt-4 border-l-2 border-accent pl-3" data-testid="academy-floor">
-              <h3 className="font-mono text-[11px] tracking-widest text-subtle">ON THE FLOOR · {t.floor.skill.toUpperCase()}</h3>
+              <h3 className="font-mono text-[11px] tracking-widest text-muted">ON THE FLOOR · {t.floor.skill.toUpperCase()}</h3>
               <p className="mt-1 text-[13px] leading-relaxed text-fg">{t.floor.text}</p>
               <PredictQuestion q={t.floor.question} onRight={right} done={!!flags[rightFlag(t.floor.question.id)]} />
             </div>
           )}
           {t.desk.length > 0 && (
             <div className="mt-4" data-testid="academy-desk">
-              <h3 className="font-mono text-[11px] tracking-widest text-subtle">DESK · THE EQUATIONS</h3>
+              <h3 className="font-mono text-[11px] tracking-widest text-muted">DESK · THE EQUATIONS</h3>
               {t.desk.map((k) => (
                 <DeskLesson key={k} k={k} />
               ))}
@@ -220,7 +220,7 @@ export function AcademyStage({
             </div>
           )}
           <p className="mt-4 text-[12px] text-muted" data-testid="academy-seen">
-            <span className="font-mono text-[11px] tracking-widest text-subtle">IN THE GAME · </span>
+            <span className="font-mono text-[11px] tracking-widest text-muted">IN THE GAME · </span>
             {t.seen}
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
@@ -254,7 +254,7 @@ export function AcademyStage({
             )}
           </div>
           <div className="mt-3 border border-border p-3" data-testid="academy-numbers">
-            <h3 className="font-mono text-[11px] tracking-widest text-subtle">KEY NUMBERS</h3>
+            <h3 className="font-mono text-[11px] tracking-widest text-muted">KEY NUMBERS</h3>
             <table className="mt-1 w-full text-[12px]">
               <tbody>
                 {t.numbers.map((n) => (
@@ -271,7 +271,7 @@ export function AcademyStage({
                         </span>
                       )}
                       {n.ref && (
-                        <a href={REFS[n.ref].url} target="_blank" rel="noreferrer" className="font-mono text-[10px] text-subtle underline" title={REFS[n.ref].title}>
+                        <a href={REFS[n.ref].url} target="_blank" rel="noreferrer" className="font-mono text-[10px] text-muted underline" title={REFS[n.ref].title}>
                           {n.ref}
                         </a>
                       )}
@@ -281,7 +281,7 @@ export function AcademyStage({
               </tbody>
             </table>
             <details className="mt-2" data-testid="academy-sources">
-              <summary className="cursor-pointer font-mono text-[11px] tracking-widest text-subtle">SOURCES</summary>
+              <summary className="cursor-pointer font-mono text-[11px] tracking-widest text-muted">SOURCES</summary>
               <ul className="mt-1 space-y-1 text-[12px]">
                 {t.refs.map((r) => (
                   <li key={r}>

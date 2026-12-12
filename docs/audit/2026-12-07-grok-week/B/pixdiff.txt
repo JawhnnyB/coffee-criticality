@@ -1,0 +1,7 @@
+pixels    docs/audit/2026-12-07-grok-week/B/crops/flash-marcus-chart.png  size (144, 128) -> (200, 104)
+pixels    docs/audit/2026-12-07-grok-week/B/crops/flash-tommy-paper.png  size (520, 172) -> (144, 88)
+pixels    public/art/scenes/flash-marcus.png  changed in (188, 59, 229, 76)
+pixels    public/art/scenes/flash-tommy.png  changed in (137, 91, 198, 109)
+pixels    public/art/scenes/locked/flash-marcus.png  changed in (18, 6, 23, 8)
+pixels    public/art/scenes/locked/flash-tommy.png  changed in (14, 9, 20, 11)
+untracked docs/audit/2026-12-07-grok-week/B/crops/flash-tommy-cake.png

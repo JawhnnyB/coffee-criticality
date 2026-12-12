@@ -266,8 +266,8 @@ def _look_origin(W, H, rid):
         y0 = vy + vh // 2 - LOOK_H // 2
     else:
         x0 = (W - LOOK_W) // 2
-        # Keep the north wall and its plates. The extra height is the near floor.
-        y0 = (H - LOOK_H) // 5
+        # The break room's CORE plate is the door strip at y 0. A //5 crop cuts its frame.
+        y0 = 0 if rid == 'breakroom' else (H - LOOK_H) // 5
     x0 = max(0, min(x0, W - min(LOOK_W, W)))
     y0 = max(0, min(y0, H - min(LOOK_H, H)))
     return x0, y0

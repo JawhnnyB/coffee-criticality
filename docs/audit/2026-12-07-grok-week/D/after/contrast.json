@@ -1,0 +1,9475 @@
+{
+ "desk-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Reactor Design",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Academy",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Music",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Settings",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Start",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Unit 1 · Day 1 · First floor",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#3a2818",
+    "ratio": 8.31,
+    "need": 4.5
+   },
+   {
+    "text": "Fall",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "SOUND ON",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "6:52 AM",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   }
+  ]
+ },
+ "start-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Settings",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Music",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Reactor Design",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Reactor Control",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Plant Monitor",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Night Watch",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Academy",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "News",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Radiation",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "NRC Regulations",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Results",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Core Map",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "CORE CAM",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "CATCH.CAB",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "FISH.CAB",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "PLOT.CAB",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "HORDE.CAB",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "DELAY.CAB",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "GOLF.CAB",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "ROD.BANK",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "PEBBLE.CAB",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "BOWL.CAB",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "PHYS.CAB",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "LOAD.CAB",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "LOTOTO",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Start shift",
+    "size": 16,
+    "color": "#1a1410",
+    "bg": "#f3e6d0",
+    "ratio": 14.8,
+    "need": 4.5
+   },
+   {
+    "text": "Save shift",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Back to shift",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-settings-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Settings",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Wallpaper",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Season",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Spring",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Summer",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Fall",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Winter",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The season's set by default. Or any season's set.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Theme",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Follow season",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Spring",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Summer",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Fall",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Winter",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Follow the season, or pick one.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Accent",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Copper",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Leaf",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Gold",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Copper, leaf, or gold only.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Pinned apps",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pinned",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "↑",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "↓",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pinned",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "↑",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "↓",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pinned",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "↑",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "↓",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pinned",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "↑",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "↓",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pinned icons sit on the desktop. Move them with the arrows.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Text size",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Small",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Medium",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Large",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Motion",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Reduced motion",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Reactor colours",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Colour-safe bands",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Lightness and symbols, not hue alone.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Sound",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Music volume",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Effects volume",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Music",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Clock",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "12 hour",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "24 hour",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Now",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Taskbar in the plant",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Show",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Hide",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Cameras, plant data, the Academy and music under the plant, ",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Season",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Set at setup: Fall. Region: Pending verification.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Show all apps",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Show all apps",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Dev build only. Off by default.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Settings are saved with the shift. A new shift keeps them.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-music-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Music",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Music",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Stopped. Pick a play button to start.",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Play",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Skip",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Volume",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Season playlist",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Spring",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Summer",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Fall",
+    "size": 16,
+    "color": "#8a4820",
+    "bg": "#f3e6d0",
+    "ratio": 5.63,
+    "need": 4.5
+   },
+   {
+    "text": "Winter",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Procedural, written in code. The existing bed ducks while a ",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-design-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Reactor Design",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Rebuild with the builder",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#daceba",
+    "ratio": 12.07,
+    "need": 4.5
+   },
+   {
+    "text": "Fuel rod",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#163114d8",
+    "ratio": 10.67,
+    "need": 4.5
+   },
+   {
+    "text": "k ≈",
+    "size": 14,
+    "color": "#3d5c44",
+    "bg": "#163114d8",
+    "ratio": 10.01,
+    "need": 4.5
+   },
+   {
+    "text": "Infinite pin · reflective",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#163114d8",
+    "ratio": 10.67,
+    "need": 4.5
+   },
+   {
+    "text": "Assembly",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "k ≈",
+    "size": 14,
+    "color": "#8cb094",
+    "bg": "#2a221b",
+    "ratio": 6.52,
+    "need": 4.5
+   },
+   {
+    "text": "Lattice · axial leak",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "Full core",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "k ≈",
+    "size": 14,
+    "color": "#8cb094",
+    "bg": "#2a221b",
+    "ratio": 6.52,
+    "need": 4.5
+   },
+   {
+    "text": "Buckling + shuffle",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "k∞",
+    "size": 14,
+    "color": "#3d5c44",
+    "bg": "#f3e6d0",
+    "ratio": 6.06,
+    "need": 4.5
+   },
+   {
+    "text": "teaching proxy",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "VERDICT",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Creeping down. k is 0.978, so the crowd shrinks. In this mod",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "INFINITE PIN (reflective) −D∇²φ → 0 k∞ = νΣ_f / Σ_a Two-grou",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#16110d",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Rod: leakage vanishes. Enrichment and moderator dominate.",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Optional deep-dive · terms, parts, physics",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "DIFFUSION TERMS · click for the lesson",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "D",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "∇²φ",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "Σ_a",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "Σ_s1→2",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "νΣ_f",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "k∞",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "CORE PARTS · same window, more pictures",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "pellet",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "clad",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "moderator",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "coolant",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "vessel",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "reflector",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "delayed",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "CORE PHYSICS · delayed · six-factor · Doppler · xenon · peri",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "delayed",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "six",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "Doppler",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "xenon",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "period",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "beta",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "MTC",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "Full depletion",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Full-core lattice",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Reflector",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Download OpenMC .py",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Teaching model only — not a license. k is a classroom proxy.",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "OPENMC · live with every change · teaching only",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Download OpenMC .py",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "#!/usr/bin/env python3 \"\"\" Coffee & Criticality — OpenMC tea",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2a2218",
+    "ratio": 12.71,
+    "need": 4.5
+   },
+   {
+    "text": "Teaching model only — not a license. First run fetches a min",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-control-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Reactor Control",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "PWR",
+    "size": 14,
+    "color": "#8cb094",
+    "bg": "#2a2218",
+    "ratio": 6.53,
+    "need": 4.5
+   },
+   {
+    "text": "Hold the band",
+    "size": 14,
+    "color": "#8cb094",
+    "bg": "#2a2218",
+    "ratio": 6.53,
+    "need": 4.5
+   },
+   {
+    "text": "Compare",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#2a2218",
+    "ratio": 12.71,
+    "need": 4.5
+   },
+   {
+    "text": "Live plant",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#2a2218",
+    "ratio": 12.71,
+    "need": 4.5
+   },
+   {
+    "text": "Leave",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#2a2218",
+    "ratio": 12.71,
+    "need": 4.5
+   },
+   {
+    "text": "CORE",
+    "size": 20,
+    "color": "#3b2318",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "SG",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "HOT 312C",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "COLD 292C",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "15.5 MPA",
+    "size": 20,
+    "color": "#c9a227",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "HEAT",
+    "size": 20,
+    "color": "#e8963a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "RODS",
+    "size": 20,
+    "color": "#b5a48c",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "350",
+    "size": 20,
+    "color": "#b5a48c",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "285",
+    "size": 20,
+    "color": "#b5a48c",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "SIMPLIFIED TEACHING DRAWING.",
+    "size": 20,
+    "color": "#b5a48c",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "NOT A LICENSE.",
+    "size": 20,
+    "color": "#b5a48c",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "This is the plant you designed. Match flow to power. Hold th",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a2218",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Power",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "62 %",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2a221b",
+    "ratio": 12.69,
+    "need": 4.5
+   },
+   {
+    "text": "ρ",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "0 pcm",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2a221b",
+    "ratio": 12.69,
+    "need": 4.5
+   },
+   {
+    "text": "T-hot",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "311.8 °C",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2a221b",
+    "ratio": 12.69,
+    "need": 4.5
+   },
+   {
+    "text": "T-cold",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "292.0 °C",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2a221b",
+    "ratio": 12.69,
+    "need": 4.5
+   },
+   {
+    "text": "ΔT",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "19.8 °C",
+    "size": 14,
+    "color": "#c9a227",
+    "bg": "#2a221b",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Q = ṁ × cp × ΔT ·",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a2218",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "≈ approx.",
+    "size": 14,
+    "color": "#c9a227",
+    "bg": "#2a2218",
+    "ratio": 6.48,
+    "need": 4.5
+   },
+   {
+    "text": "One delayed group (β 0.0065, λ 0.08 /s) run at 3× speed. Pow",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a2218",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "PWR",
+    "size": 14,
+    "color": "#709273",
+    "bg": "#2a2218",
+    "ratio": 4.53,
+    "need": 4.5
+   },
+   {
+    "text": "Rods 62% out",
+    "size": 14,
+    "color": "#739575",
+    "bg": "#2a2218",
+    "ratio": 4.68,
+    "need": 4.5
+   },
+   {
+    "text": "Flow 100%",
+    "size": 14,
+    "color": "#739575",
+    "bg": "#2a2218",
+    "ratio": 4.68,
+    "need": 4.5
+   },
+   {
+    "text": "Power 62%",
+    "size": 14,
+    "color": "#739575",
+    "bg": "#2a2218",
+    "ratio": 4.68,
+    "need": 4.5
+   },
+   {
+    "text": "Rods withdrawn",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a2218",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Primary flow",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a2218",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "A call from the plant",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#2a2218",
+    "ratio": 12.71,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-monitor-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Plant Monitor",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "PLANT MONITOR · UNIT 1",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#16110d",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "DAY",
+    "size": 16,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "ALL NORMAL",
+    "size": 16,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "00",
+    "size": 9,
+    "color": "#f3e6d0",
+    "bg": "#8a4820",
+    "ratio": 5.63,
+    "need": 4.5
+   },
+   {
+    "text": "06",
+    "size": 9,
+    "color": "#f3e6d0",
+    "bg": "#8a4820",
+    "ratio": 5.63,
+    "need": 4.5
+   },
+   {
+    "text": "12",
+    "size": 9,
+    "color": "#f3e6d0",
+    "bg": "#8a4820",
+    "ratio": 5.63,
+    "need": 4.5
+   },
+   {
+    "text": "18",
+    "size": 9,
+    "color": "#f3e6d0",
+    "bg": "#8a4820",
+    "ratio": 5.63,
+    "need": 4.5
+   },
+   {
+    "text": "REACTOR TRIP",
+    "size": 10,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "NORMAL",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "REACTOR POWER",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "62 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "HOT LEG TEMPERATURE",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "312 °C",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "COLD LEG TEMPERATURE",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "292 °C",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "PRIMARY PRESSURE",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "15.50 MPa",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "PRESSURIZER LEVEL",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "55 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "PRIMARY COOLANT FLOW",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "100 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "STEAM GENERATOR PRESSURE",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "6.90 MPa",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "CONTAINMENT SUMP LEVEL",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "10 cm",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "GAMMA, MAIN STEAM LINE",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "×0.9 normal",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "FEEDWATER FLOW",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "62 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "STEAM FLOW",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "62 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "CONDENSER VACUUM",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "100 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "GRID VOLTAGE",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "100.6 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "POOL WATER OVER FUEL",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "7.60 m",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "GAMMA, AUX BUILDING",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "×0.9 normal",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "Alarms here: a reactor trip, core ΔT above its band, power a",
+    "size": 11,
+    "color": "#bea043",
+    "bg": "#16110d",
+    "ratio": 7.42,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-nightwatch-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Night Watch",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Live feeds ·",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "·",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "Night Watch · PWR Unit 1",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Your night rotation starts after this week.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Daily night",
+    "size": 12,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "Seed",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "No score yet today.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-academy-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Academy",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "ACADEMY · PRIYA ·",
+    "size": 14,
+    "color": "#8cb094",
+    "bg": "#2e2821",
+    "ratio": 6.1,
+    "need": 4.5
+   },
+   {
+    "text": "A teaching course, not a license. Numbers are typical Westin",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#261f19",
+    "ratio": 13.19,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "3",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "4",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "5",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "6",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "7",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "8",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "9",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "10",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "11",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "12",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "13",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "14",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "15",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Where the heat comes from",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Level",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Everything on this floor starts with one split. Learn where ",
+    "size": 16,
+    "color": "#3a2818",
+    "bg": "#f3e6d0",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "Everything on this floor starts with one spli",
+    "size": 16,
+    "color": "#3a2818",
+    "bg": "#f3e6d0",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "A slow neutron hits a uranium-235 nucleus. The nucleus wobbl",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "One split releases about 200 MeV. More than 80% of it is the",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Not all of it arrives at once. About 6.5% comes later, as th",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "The neutrinos (about 10 MeV) pass straight through the Earth",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "PREDICT",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Where does most of a fission's energy end up?",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "As heat in the fuel pellet, from the fragments slowing down",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "As gamma rays leaving the core",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "In the new neutrons",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "ON THE FLOOR ·",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "This floor learns by saying what happened. Report the near-m",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "You find a valve you hung a tag on yesterday is in the wrong",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Report it now, with what you did and when",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Fix it quietly; it's back where it should be",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Wait to see whether anyone noticed",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "DESK · THE EQUATIONS",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Fuel pellet — where the split happens",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "·",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "The pellet is a ceramic cylinder of UO₂, stacked inside the ",
+    "size": 13,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "U-235 in the ceramic absorbs a thermal neutron and splits.",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Fragments stop in the pellet. That stop is heat.",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Heat walks: pellet → gap gas → clad → water.",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Fission gas builds with burnup. The pellet swells. The gap i",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "OpenMC models the pellet as a cylinder of UO₂. The download ",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "q' (kW/m) born in the pellet Q = ṁ cp ΔT still has to carry ",
+    "size": 14,
+    "color": "#8cb094",
+    "bg": "#2e2821",
+    "ratio": 6.1,
+    "need": 4.5
+   },
+   {
+    "text": "IN THE GAME ·",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "The pellet in Priya's designer, and every heat number on the",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Previous",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Next",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Close",
+    "size": 16,
+    "color": "#1a1410",
+    "bg": "#f3e6d0",
+    "ratio": 14.8,
+    "need": 4.5
+   },
+   {
+    "text": "Where the heat comes from",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#0b0a09",
+    "ratio": 8.15,
+    "need": 4.5
+   },
+   {
+    "text": "The bar is one fission's energy to scale. The line splits wh",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#0b0a09",
+    "ratio": 8.15,
+    "need": 4.5
+   },
+   {
+    "text": "One U-235 fission ≈ 200 MeV of heat",
+    "size": 7,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "at the split (187 MeV)",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "later, by decay",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Fragments' motion 167",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Prompt neutrons 5",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Prompt gammas 5",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Capture gammas 10",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Decay betas 7",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Decay gammas 6",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Neutrinos 10 · escapes",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "13 MeV (6.5%) comes later: that is decay heat.",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "≈ APPROXIMATIONS IN THIS PICTURE",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#0b0a09",
+    "ratio": 11.72,
+    "need": 4.5
+   },
+   {
+    "text": "The split is DOE's rounded set; evaluated data differ by a f",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#0b0a09",
+    "ratio": 8.15,
+    "need": 4.5
+   },
+   {
+    "text": "KEY NUMBERS",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Energy per fission (recoverable)",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "≈ 200 MeV",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "DOE1",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Fragments' kinetic energy",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "167 MeV",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "DOE1",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Arrives later, by decay",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "13 MeV (≈ 6.5%)",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "DOE1",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Neutrons per fission ν, U-235 thermal",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "2.42–2.44",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "DOE2",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Mean energy of a prompt neutron",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "≈ 2 MeV",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "DOE2",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "SOURCES",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "DOE-HDBK-1019/1-93, Nuclear Physics and Reactor Theory, Vol.",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "DOE-HDBK-1019/2-93, Nuclear Physics and Reactor Theory, Vol.",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-news-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "News",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "News",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "World",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Local",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The wire is quiet. Nothing has come in for this shift.",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-radiation-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Radiation",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Radiation",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Units: becquerel (Bq), gray (Gy), sievert (Sv)",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Half-life",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Shielding, by material and thickness",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Time, distance, shielding",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Dose",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Contamination",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Your region",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 1",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 2",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 3",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 4",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 5",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 6",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 7",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 8",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 9",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Academy: barriers, the pool and ALARA",
+    "size": 14,
+    "color": "#8a4820",
+    "bg": "#f3e6d0",
+    "ratio": 5.63,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-nrc-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "NRC Regulations",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "NRC Regulations",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Title 10 (Energy), eCFR",
+    "size": 14,
+    "color": "#8a4820",
+    "bg": "#f3e6d0",
+    "ratio": 5.63,
+    "need": 4.5
+   },
+   {
+    "text": "· official text, opens in a new tab",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Search",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 19",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 20",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 21",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 26",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 50",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 50 Appendix B",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Section 50.59",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 52",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 55",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 100",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 73",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "exists, and is not described here.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "How real is this?",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Draft notes for the owner. Teaching model only. Not regulati",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Watchstander notes",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Teaching model",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The plant is a classroom. Numbers are rounded so a shift can",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Cherenkov light",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Look at the fuel pool camera.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Freeze valves",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Look at the freeze-valve camera, or catch that",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "BEAVRS",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Open the refuelling outage.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Rounds",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Take a night watch.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Turnover",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Finish a night and read the sheet.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Relief valve",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Catch the steam leak, on the day or on the nig",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Primary pressure",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The PWR board sits near 15.5 MPa, about 2250 psia, so the wa",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Steam pressure",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The steam-generator gauge sits near 6.9 MPa, about 1000 psi.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "A boiling core",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Design a BWR, or stand that night.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Helium and pebbles",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Design a pebble plant, or stand that night.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Cover gas",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Design a salt plant, or stand that night.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pool depth",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Look at the fuel pool camera.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pressurizer",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Catch the day leak, or look at the pressurizer",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Sump",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. File a leak on a night.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "A wrong report",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Take a night watch.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Coffee",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Take a night watch.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The peak",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Finish a fuel shuffle.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Rim share",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Finish a fuel shuffle.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Boron letdown",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Run a cycle in the outage.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "What leaves the core",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Choose a discharge in the outage.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Control rods",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Play a rod cabinet.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Delayed neutrons",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Play the delay cabinet.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Xenon",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Play the load cabinet.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Time, distance, shielding",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Those three words are the public idea of keeping dose low. T",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "A tag on a pump",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Catch the tag on day 2.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Catch it cheap",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Report something, or hide something.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Days off",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Reach the night rotation.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The letter",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Finish a night.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Four plants",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "PWR, BWR, pebble, and salt are four pictures of heat leaving",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-results-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Results",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Results",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Core health",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "60",
+    "size": 30,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 3
+   },
+   {
+    "text": "Time in band",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "40",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "0.0",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "No open incident",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "20",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "100",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Residue clean",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "20",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "100",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Classroom k",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "20",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "99.7",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "What to look at",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Time in band is low. Watch the hold band in Reactor Control.",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification. The fuel mass is not cited, so no MWd/",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1 in-game day = 1 real day. Time-compressed burnup stays off",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Day",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Health",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Incidents",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "No day closed yet.",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-coremap-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Core Map",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Core Map",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Enrichment",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ },
+ "win-cam-1280": {
+  "missing": false,
+  "items": [
+   {
+    "text": "CORE CAM",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "_",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "×",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "PWR · 1100 MWe · ΔT 32 °C · 15.5 MPa · liquid water",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Teaching view. Glow shows fuel activity and core temperature",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Classroom proxy k",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Below band. The hold is short.",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ },
+ "home-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Parlor OS",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Settings",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Music",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Reactor Design",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Reactor Control",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Plant Monitor",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Night Watch",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Academy",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "News",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Radiation",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "NRC Regulations",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Results",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Core Map",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "CORE CAM",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "CATCH.CAB",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "FISH.CAB",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "PLOT.CAB",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "HORDE.CAB",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "DELAY.CAB",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "GOLF.CAB",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "ROD.BANK",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "PEBBLE.CAB",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "BOWL.CAB",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "PHYS.CAB",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "LOAD.CAB",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "LOTOTO",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Start shift",
+    "size": 16,
+    "color": "#1a1410",
+    "bg": "#f3e6d0",
+    "ratio": 14.8,
+    "need": 4.5
+   },
+   {
+    "text": "Back to shift",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Fall",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "6:52 AM",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-settings-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Settings",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "Wallpaper",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Season",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Spring",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Summer",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Fall",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Winter",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The season's set by default. Or any season's set.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Theme",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Follow season",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Spring",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Summer",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Fall",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Winter",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Follow the season, or pick one.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Accent",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Copper",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Leaf",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Gold",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Copper, leaf, or gold only.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Pinned apps",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pinned",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "↑",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "↓",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pinned",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "↑",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "↓",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pinned",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "↑",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "↓",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pinned",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "↑",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "↓",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pin",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pinned icons sit on the desktop. Move them with the arrows.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Text size",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Small",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Medium",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Large",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Motion",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Reduced motion",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Reactor colours",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Colour-safe bands",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Lightness and symbols, not hue alone.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Sound",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Music volume",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Effects volume",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Music",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Clock",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "12 hour",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "24 hour",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Now",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Taskbar in the plant",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Show",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#c4783a",
+    "ratio": 5.44,
+    "need": 4.5
+   },
+   {
+    "text": "Hide",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Cameras, plant data, the Academy and music under the plant, ",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Season",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Set at setup: Fall. Region: Pending verification.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Show all apps",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Show all apps",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Dev build only. Off by default.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Settings are saved with the shift. A new shift keeps them.",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-music-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Music",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "Music",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Stopped. Pick a play button to start.",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Play",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Skip",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Volume",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Season playlist",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Spring",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Summer",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Fall",
+    "size": 16,
+    "color": "#8a4820",
+    "bg": "#f3e6d0",
+    "ratio": 5.63,
+    "need": 4.5
+   },
+   {
+    "text": "Winter",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Procedural, written in code. The existing bed ducks while a ",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-design-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Reactor Design",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "Rebuild with the builder",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Fuel rod",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#163114d8",
+    "ratio": 10.67,
+    "need": 4.5
+   },
+   {
+    "text": "k ≈",
+    "size": 14,
+    "color": "#3d5c44",
+    "bg": "#163114d8",
+    "ratio": 10.01,
+    "need": 4.5
+   },
+   {
+    "text": "Infinite pin · reflective",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#163114d8",
+    "ratio": 10.67,
+    "need": 4.5
+   },
+   {
+    "text": "Assembly",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "k ≈",
+    "size": 14,
+    "color": "#8cb094",
+    "bg": "#2a221b",
+    "ratio": 6.52,
+    "need": 4.5
+   },
+   {
+    "text": "Lattice · axial leak",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "Full core",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "k ≈",
+    "size": 14,
+    "color": "#8cb094",
+    "bg": "#2a221b",
+    "ratio": 6.52,
+    "need": 4.5
+   },
+   {
+    "text": "Buckling + shuffle",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "k∞",
+    "size": 14,
+    "color": "#3d5c44",
+    "bg": "#f3e6d0",
+    "ratio": 6.06,
+    "need": 4.5
+   },
+   {
+    "text": "teaching proxy",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "VERDICT",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Creeping down. k is 0.978, so the crowd shrinks. In this mod",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "INFINITE PIN (reflective) −D∇²φ → 0 k∞ = νΣ_f / Σ_a Two-grou",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#16110d",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Rod: leakage vanishes. Enrichment and moderator dominate.",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Optional deep-dive · terms, parts, physics",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "DIFFUSION TERMS · click for the lesson",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "D",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "∇²φ",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "Σ_a",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "Σ_s1→2",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "νΣ_f",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "k∞",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "CORE PARTS · same window, more pictures",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "pellet",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "clad",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "moderator",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "coolant",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "vessel",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "reflector",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "delayed",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "CORE PHYSICS · delayed · six-factor · Doppler · xenon · peri",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "delayed",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "six",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "Doppler",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "xenon",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "period",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "beta",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "MTC",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#16110d",
+    "ratio": 7.73,
+    "need": 4.5
+   },
+   {
+    "text": "Full depletion",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Full-core lattice",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Reflector",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Download OpenMC .py",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Teaching model only — not a license. k is a classroom proxy.",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "OPENMC · live with every change · teaching only",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Download OpenMC .py",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "#!/usr/bin/env python3 \"\"\" Coffee & Criticality — OpenMC tea",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2a2218",
+    "ratio": 12.71,
+    "need": 4.5
+   },
+   {
+    "text": "Teaching model only — not a license. First run fetches a min",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-control-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Reactor Control",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "PWR",
+    "size": 14,
+    "color": "#8cb094",
+    "bg": "#2a2218",
+    "ratio": 6.53,
+    "need": 4.5
+   },
+   {
+    "text": "Hold the band",
+    "size": 14,
+    "color": "#8cb094",
+    "bg": "#2a2218",
+    "ratio": 6.53,
+    "need": 4.5
+   },
+   {
+    "text": "Compare",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#2a2218",
+    "ratio": 12.71,
+    "need": 4.5
+   },
+   {
+    "text": "Live plant",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#2a2218",
+    "ratio": 12.71,
+    "need": 4.5
+   },
+   {
+    "text": "Leave",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#2a2218",
+    "ratio": 12.71,
+    "need": 4.5
+   },
+   {
+    "text": "CORE",
+    "size": 20,
+    "color": "#3b2318",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "SG",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "HOT 312C",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "COLD 292C",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "15.5 MPA",
+    "size": 20,
+    "color": "#c9a227",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "HEAT",
+    "size": 20,
+    "color": "#e8963a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "RODS",
+    "size": 20,
+    "color": "#b5a48c",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "350",
+    "size": 20,
+    "color": "#b5a48c",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "285",
+    "size": 20,
+    "color": "#b5a48c",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "SIMPLIFIED TEACHING DRAWING.",
+    "size": 20,
+    "color": "#b5a48c",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "NOT A LICENSE.",
+    "size": 20,
+    "color": "#b5a48c",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "This is the plant you designed. Match flow to power. Hold th",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a2218",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Power",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "62 %",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2a221b",
+    "ratio": 12.69,
+    "need": 4.5
+   },
+   {
+    "text": "ρ",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "0 pcm",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2a221b",
+    "ratio": 12.69,
+    "need": 4.5
+   },
+   {
+    "text": "T-hot",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "311.8 °C",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2a221b",
+    "ratio": 12.69,
+    "need": 4.5
+   },
+   {
+    "text": "T-cold",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "292.0 °C",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2a221b",
+    "ratio": 12.69,
+    "need": 4.5
+   },
+   {
+    "text": "ΔT",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a221b",
+    "ratio": 6.44,
+    "need": 4.5
+   },
+   {
+    "text": "19.8 °C",
+    "size": 14,
+    "color": "#c9a227",
+    "bg": "#2a221b",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Q = ṁ × cp × ΔT ·",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a2218",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "≈ approx.",
+    "size": 14,
+    "color": "#c9a227",
+    "bg": "#2a2218",
+    "ratio": 6.48,
+    "need": 4.5
+   },
+   {
+    "text": "One delayed group (β 0.0065, λ 0.08 /s) run at 3× speed. Pow",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a2218",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "PWR",
+    "size": 14,
+    "color": "#709273",
+    "bg": "#2a2218",
+    "ratio": 4.53,
+    "need": 4.5
+   },
+   {
+    "text": "Rods 62% out",
+    "size": 14,
+    "color": "#739575",
+    "bg": "#2a2218",
+    "ratio": 4.68,
+    "need": 4.5
+   },
+   {
+    "text": "Flow 100%",
+    "size": 14,
+    "color": "#739575",
+    "bg": "#2a2218",
+    "ratio": 4.68,
+    "need": 4.5
+   },
+   {
+    "text": "Power 62%",
+    "size": 14,
+    "color": "#739575",
+    "bg": "#2a2218",
+    "ratio": 4.68,
+    "need": 4.5
+   },
+   {
+    "text": "Rods withdrawn",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a2218",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Primary flow",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2a2218",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "A call from the plant",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#2a2218",
+    "ratio": 12.71,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-monitor-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Plant Monitor",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "PLANT MONITOR · UNIT 1",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#16110d",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "DAY",
+    "size": 16,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "ALL NORMAL",
+    "size": 16,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "00",
+    "size": 9,
+    "color": "#f3e6d0",
+    "bg": "#8a4820",
+    "ratio": 5.63,
+    "need": 4.5
+   },
+   {
+    "text": "06",
+    "size": 9,
+    "color": "#f3e6d0",
+    "bg": "#8a4820",
+    "ratio": 5.63,
+    "need": 4.5
+   },
+   {
+    "text": "12",
+    "size": 9,
+    "color": "#f3e6d0",
+    "bg": "#8a4820",
+    "ratio": 5.63,
+    "need": 4.5
+   },
+   {
+    "text": "18",
+    "size": 9,
+    "color": "#f3e6d0",
+    "bg": "#8a4820",
+    "ratio": 5.63,
+    "need": 4.5
+   },
+   {
+    "text": "REACTOR TRIP",
+    "size": 10,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "NORMAL",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "REACTOR POWER",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "62 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "HOT LEG TEMPERATURE",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "312 °C",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "COLD LEG TEMPERATURE",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "292 °C",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "PRIMARY PRESSURE",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "15.50 MPa",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "PRESSURIZER LEVEL",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "55 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "PRIMARY COOLANT FLOW",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "100 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "STEAM GENERATOR PRESSURE",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "6.90 MPa",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "CONTAINMENT SUMP LEVEL",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "10 cm",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "GAMMA, MAIN STEAM LINE",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "×0.9 normal",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "FEEDWATER FLOW",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "62 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "STEAM FLOW",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "62 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "CONDENSER VACUUM",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "100 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "GRID VOLTAGE",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "100.6 %",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "POOL WATER OVER FUEL",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "7.60 m",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "GAMMA, AUX BUILDING",
+    "size": 10,
+    "color": "#c9a946",
+    "bg": "#16110d",
+    "ratio": 8.25,
+    "need": 4.5
+   },
+   {
+    "text": "×0.9 normal",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "Alarms here: a reactor trip, core ΔT above its band, power a",
+    "size": 11,
+    "color": "#bea043",
+    "bg": "#16110d",
+    "ratio": 7.42,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-nightwatch-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Night Watch",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "Live feeds ·",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "·",
+    "size": 14,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "CAM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "● REC",
+    "size": 10,
+    "color": "#b85c4a",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "6:53 AM",
+    "size": 10,
+    "color": "#f3e6d0",
+    "bg": "over a picture",
+    "ratio": null,
+    "need": 4.5
+   },
+   {
+    "text": "Night Watch · PWR Unit 1",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Your night rotation starts after this week.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Daily night",
+    "size": 12,
+    "color": "#e8c450",
+    "bg": "#16110d",
+    "ratio": 11.11,
+    "need": 4.5
+   },
+   {
+    "text": "Seed",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "No score yet today.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-academy-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Academy",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "ACADEMY · PRIYA ·",
+    "size": 14,
+    "color": "#8cb094",
+    "bg": "#2e2821",
+    "ratio": 6.1,
+    "need": 4.5
+   },
+   {
+    "text": "A teaching course, not a license. Numbers are typical Westin",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#261f19",
+    "ratio": 13.19,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "3",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "4",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "5",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "6",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "7",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "8",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "9",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "10",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "11",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "12",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "13",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "14",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "15",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Where the heat comes from",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Level",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Everything on this floor starts with one split. Learn where ",
+    "size": 16,
+    "color": "#3a2818",
+    "bg": "#f3e6d0",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "Everything on this floor starts with one spl",
+    "size": 16,
+    "color": "#3a2818",
+    "bg": "#f3e6d0",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "A slow neutron hits a uranium-235 nucleus. The nucleus wobbl",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "One split releases about 200 MeV. More than 80% of it is the",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Not all of it arrives at once. About 6.5% comes later, as th",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "The neutrinos (about 10 MeV) pass straight through the Earth",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "PREDICT",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Where does most of a fission's energy end up?",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "As heat in the fuel pellet, from the fragments slowing down",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "As gamma rays leaving the core",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "In the new neutrons",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "ON THE FLOOR ·",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "This floor learns by saying what happened. Report the near-m",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "You find a valve you hung a tag on yesterday is in the wrong",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Report it now, with what you did and when",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Fix it quietly; it's back where it should be",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Wait to see whether anyone noticed",
+    "size": 13,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "DESK · THE EQUATIONS",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Fuel pellet — where the split happens",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "·",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "The pellet is a ceramic cylinder of UO₂, stacked inside the ",
+    "size": 13,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "U-235 in the ceramic absorbs a thermal neutron and splits.",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Fragments stop in the pellet. That stop is heat.",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Heat walks: pellet → gap gas → clad → water.",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Fission gas builds with burnup. The pellet swells. The gap i",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "OpenMC models the pellet as a cylinder of UO₂. The download ",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "q' (kW/m) born in the pellet Q = ṁ cp ΔT still has to carry ",
+    "size": 14,
+    "color": "#8cb094",
+    "bg": "#2e2821",
+    "ratio": 6.1,
+    "need": 4.5
+   },
+   {
+    "text": "IN THE GAME ·",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "The pellet in Priya's designer, and every heat number on the",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Previous",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Next",
+    "size": 16,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "Close",
+    "size": 16,
+    "color": "#1a1410",
+    "bg": "#f3e6d0",
+    "ratio": 14.8,
+    "need": 4.5
+   },
+   {
+    "text": "Where the heat comes from",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#0b0a09",
+    "ratio": 8.15,
+    "need": 4.5
+   },
+   {
+    "text": "The bar is one fission's energy to scale. The line splits wh",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#0b0a09",
+    "ratio": 8.15,
+    "need": 4.5
+   },
+   {
+    "text": "One U-235 fission ≈ 200 MeV of heat",
+    "size": 7,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "at the split (187 MeV)",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "later, by decay",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Fragments' motion 167",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Prompt neutrons 5",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Prompt gammas 5",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Capture gammas 10",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Decay betas 7",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Decay gammas 6",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "Neutrinos 10 · escapes",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "13 MeV (6.5%) comes later: that is decay heat.",
+    "size": 6,
+    "color": "svg fill",
+    "bg": "in a drawing",
+    "ratio": null,
+    "need": null
+   },
+   {
+    "text": "≈ APPROXIMATIONS IN THIS PICTURE",
+    "size": 14,
+    "color": "#e8c450",
+    "bg": "#0b0a09",
+    "ratio": 11.72,
+    "need": 4.5
+   },
+   {
+    "text": "The split is DOE's rounded set; evaluated data differ by a f",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#0b0a09",
+    "ratio": 8.15,
+    "need": 4.5
+   },
+   {
+    "text": "KEY NUMBERS",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Energy per fission (recoverable)",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "≈ 200 MeV",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "DOE1",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Fragments' kinetic energy",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "167 MeV",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "DOE1",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Arrives later, by decay",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "13 MeV (≈ 6.5%)",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "DOE1",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Neutrons per fission ν, U-235 thermal",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "2.42–2.44",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "DOE2",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "Mean energy of a prompt neutron",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "≈ 2 MeV",
+    "size": 14,
+    "color": "#f3e6d0",
+    "bg": "#2e2821",
+    "ratio": 11.87,
+    "need": 4.5
+   },
+   {
+    "text": "DOE2",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "SOURCES",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "DOE-HDBK-1019/1-93, Nuclear Physics and Reactor Theory, Vol.",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   },
+   {
+    "text": "DOE-HDBK-1019/2-93, Nuclear Physics and Reactor Theory, Vol.",
+    "size": 14,
+    "color": "#b5a48c",
+    "bg": "#2e2821",
+    "ratio": 6.03,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-news-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "News",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "News",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "World",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Local",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The wire is quiet. Nothing has come in for this shift.",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-radiation-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Radiation",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "Radiation",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Units: becquerel (Bq), gray (Gy), sievert (Sv)",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Half-life",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Shielding, by material and thickness",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Time, distance, shielding",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Dose",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Contamination",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Your region",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 1",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 2",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 3",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 4",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 5",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 6",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 7",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 8",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Region slot 9",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Academy: barriers, the pool and ALARA",
+    "size": 14,
+    "color": "#8a4820",
+    "bg": "#f3e6d0",
+    "ratio": 5.63,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-nrc-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "NRC Regulations",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "NRC Regulations",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Title 10 (Energy), eCFR",
+    "size": 14,
+    "color": "#8a4820",
+    "bg": "#f3e6d0",
+    "ratio": 5.63,
+    "need": 4.5
+   },
+   {
+    "text": "· official text, opens in a new tab",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Search",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 19",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 20",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 21",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 26",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 50",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 50 Appendix B",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Section 50.59",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 52",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 55",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 100",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "verify before publish",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Part 73",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "exists, and is not described here.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "How real is this?",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Draft notes for the owner. Teaching model only. Not regulati",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Watchstander notes",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Teaching model",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The plant is a classroom. Numbers are rounded so a shift can",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Cherenkov light",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Look at the fuel pool camera.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Freeze valves",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Look at the freeze-valve camera, or catch that",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "BEAVRS",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Open the refuelling outage.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Rounds",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Take a night watch.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Turnover",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Finish a night and read the sheet.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Relief valve",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Catch the steam leak, on the day or on the nig",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Primary pressure",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The PWR board sits near 15.5 MPa, about 2250 psia, so the wa",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Steam pressure",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The steam-generator gauge sits near 6.9 MPa, about 1000 psi.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "A boiling core",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Design a BWR, or stand that night.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Helium and pebbles",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Design a pebble plant, or stand that night.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Cover gas",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Design a salt plant, or stand that night.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pool depth",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Look at the fuel pool camera.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pressurizer",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Catch the day leak, or look at the pressurizer",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Sump",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. File a leak on a night.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "A wrong report",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Take a night watch.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Coffee",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Take a night watch.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The peak",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Finish a fuel shuffle.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Rim share",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Finish a fuel shuffle.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Boron letdown",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Run a cycle in the outage.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "What leaves the core",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Choose a discharge in the outage.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Control rods",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Play a rod cabinet.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Delayed neutrons",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Play the delay cabinet.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Xenon",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Play the load cabinet.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Time, distance, shielding",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Those three words are the public idea of keeping dose low. T",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "A tag on a pump",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Catch the tag on day 2.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Catch it cheap",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Report something, or hide something.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Days off",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Reach the night rotation.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "The letter",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Still locked. Finish a night.",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Four plants",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "PWR, BWR, pebble, and salt are four pictures of heat leaving",
+    "size": 14,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-results-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Results",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "Results",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Core health",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "60",
+    "size": 30,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 3
+   },
+   {
+    "text": "Time in band",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "40",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "0.0",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "No open incident",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "20",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "100",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Residue clean",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "20",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "100",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Classroom k",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "20",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "99.7",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "What to look at",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Time in band is low. Watch the hold band in Reactor Control.",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Pending verification. The fuel mass is not cited, so no MWd/",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1 in-game day = 1 real day. Time-compressed burnup stays off",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Day",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Health",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Incidents",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "No day closed yet.",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-coremap-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Core Map",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "Core Map",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Enrichment",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#6a4a32",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#c9a227",
+    "ratio": 7.75,
+    "need": 4.5
+   },
+   {
+    "text": "0",
+    "size": 20,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ },
+ "app-cam-390": {
+  "missing": false,
+  "items": [
+   {
+    "text": "Back",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "CORE CAM",
+    "size": 20,
+    "color": "#f3e6d0",
+    "bg": "#3a2818",
+    "ratio": 11.39,
+    "need": 4.5
+   },
+   {
+    "text": "PWR · 1100 MWe · ΔT 32 °C · 15.5 MPa · liquid water",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Teaching view. Glow shows fuel activity and core temperature",
+    "size": 16,
+    "color": "#6a4a32",
+    "bg": "#f3e6d0",
+    "ratio": 6.46,
+    "need": 4.5
+   },
+   {
+    "text": "Classroom proxy k",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   },
+   {
+    "text": "Below band. The hold is short.",
+    "size": 16,
+    "color": "#16110d",
+    "bg": "#f3e6d0",
+    "ratio": 15.21,
+    "need": 4.5
+   }
+  ]
+ }
+}

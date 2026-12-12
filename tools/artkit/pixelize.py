@@ -22,10 +22,24 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "roomkit"))
+from scenekit import GLYPH  # noqa: E402  the game's 3x5 font; not copied
 STILLS = ROOT / "public/art/gen/stills"
 KEEP = ROOT / "reference/painted"
 NATIVE = (160, 90)
 OUT = (320, 180)
+
+# Words stamped after the 160x90 snap, before the x2 write. Letters are 3x5, step 4.
+# plate_culture: three lines, each centred on x 78. Two lines do not fit the paper.
+STAMP = {
+    "plate_culture.png": {
+        "paper": (0xE8, 0xA8, 0x60),
+        "ink": (0x8A, 0x48, 0x20),
+        "fill": (64, 92, 53, 85),  # inclusive
+        "lines": (("CATCH", 60), ("NOT", 66), ("HEROICS", 72)),
+        "center": 78,
+    },
+}
 
 PLATES = [
     "plate_lake.png",
@@ -33,7 +47,6 @@ PLATES = [
     "plate_alara.png",
     "plate_dt.png",
     "plate_export.png",
-    "plate_shuffle.png",
     "term_clad.png",
     "term_mod.png",
     "term_cool.png",
@@ -59,10 +72,42 @@ def palette_image(cols):
     return img
 
 
+def _stamp(im: Image.Image, name: str) -> Image.Image:
+    spec = STAMP.get(name)
+    if not spec:
+        return im
+    px = im.load()
+    paper, ink = spec["paper"], spec["ink"]
+    x0, x1, y0, y1 = spec["fill"]
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            px[x, y] = paper
+    cx = spec["center"]
+    for text, y in spec["lines"]:
+        w = len(text) * 4 - 1
+        x = cx - w // 2
+        for ch in text:
+            g = GLYPH[ch]
+            for i, bit in enumerate(g):
+                if bit == "1":
+                    px[x + (i % 3), y + (i // 3)] = ink
+            x += 4
+    # Leftover lower-chevron crumbs just outside the fill (x 59–63, y 70–84).
+    # Only the dark ones. The warmer pixels there are the hand and the board edge.
+    crumb = {(0x22, 0x1C, 0x16), (0x2A, 0x22, 0x1B), (0x3A, 0x28, 0x18), (0x6A, 0x4A, 0x32)}
+    if name == "plate_culture.png":
+        for y in range(70, 85):
+            for x in range(59, 64):
+                if px[x, y] in crumb:
+                    px[x, y] = paper
+    return im
+
+
 def convert(src: Path, pal) -> Image.Image:
     im = Image.open(src).convert("RGB")
     small = im.resize(NATIVE, Image.Resampling.BOX)
     snapped = small.quantize(palette=pal, dither=Image.Dither.NONE).convert("RGB")
+    snapped = _stamp(snapped, src.name)
     return snapped.resize(OUT, Image.Resampling.NEAREST)
 
 

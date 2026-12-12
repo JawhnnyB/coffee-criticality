@@ -1,0 +1,2 @@
+pixels    public/art/gen/stills/plate_dt.png  changed in (148, 68, 160, 110)
+pixels    reference/painted/plate_dt.png  changed in (74, 34, 80, 55)
