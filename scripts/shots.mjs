@@ -49,6 +49,10 @@ for (const [w, h] of sizes) {
   await shot(`menu-${tag}`);
   await page.evaluate(() => window.__controlsTest.setIntro(0));
   await shot(`intro-${tag}`);
+  for (const id of ["mabel", "elena", "door", "holt", "marcus", "jordan", "priya", "tommy"]) {
+    await page.evaluate((id) => window.__controlsTest.setRoomIntro(id, 0), id);
+    await shot(`intro-${id}-${tag}`);
+  }
   await page.evaluate(() => window.__controlsTest.setBuild());
   await shot(`builder-${tag}`);
   await page.evaluate(() => window.__controlsTest.bootPlay());

@@ -32,6 +32,35 @@ function log(lines, s) {
   console.log(s);
 }
 
+async function passRoomIntro(page) {
+  const on = await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null);
+  if (!on) return false;
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 24; i++) {
+    const still = await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null);
+    if (still) {
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(250);
+      continue;
+    }
+    if (await page.getByTestId("talk-choices").count()) {
+      await page.waitForTimeout(600);
+      await page.keyboard.press("Digit1");
+      await page.waitForTimeout(350);
+      continue;
+    }
+    const talking = await page.evaluate(() => {
+      const mode = window.__controlsTest?.getMode?.() ?? "";
+      return mode === "dialogue" || !!document.querySelector("[data-testid=paper-talk]");
+    });
+    if (!talking) return true;
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(220);
+  }
+  return true;
+}
+
 async function shot(page, name) {
   await page.screenshot({ path: `${out}/${tag}-${name}.png` }).catch(() => {});
 }
@@ -114,6 +143,10 @@ async function reachFloor(page, lines) {
   await page.waitForTimeout(300);
 
   for (let i = 0; i < 90; i++) {
+    if (await passRoomIntro(page)) {
+      log(lines, `${tag} room beat cleared`);
+      continue;
+    }
     if (await page.getByTestId("instrument").count()) {
       log(lines, `${tag} walked in`);
       return true;
@@ -196,7 +229,7 @@ async function main() {
   const lines = [];
   const pageErrors = [];
   const missing = [];
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
   page.on("pageerror", (e) => pageErrors.push(String(e)));

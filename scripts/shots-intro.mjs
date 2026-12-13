@@ -53,41 +53,23 @@ for (const [w, h] of sizes) {
 
   await page.evaluate(() => window.__controlsTest.setLook("copper", "brown", true));
 
-  const beats = [
-    ["cafe", 1, 0],
-    ["lot", 2, 0],
-    ["wing", 3, 0],
-    ["door", 7, 0],
-  ];
-  for (const [name, i] of beats) {
-    await page.evaluate(
-      ({ i }) => {
-        const line = window.__ccLineLen || 24;
-        window.__controlsTest.setHold(line);
-        window.__controlsTest.setOy(null);
-        window.__controlsTest.setIntro(i, 0);
-      },
-      { i },
-    );
+  const beats = ["mabel", "elena", "door", "holt", "marcus", "jordan", "priya", "tommy"];
+  await page.evaluate(() => {
+    window.__controlsTest.setHold(80);
+    window.__controlsTest.setOy(null);
+    window.__controlsTest.setIntro(0);
+  });
+  await page.waitForTimeout(500);
+  await shot(`intro-cold-${tag}`);
+  for (const id of beats) {
+    await page.evaluate((id) => {
+      window.__controlsTest.setHold(80);
+      window.__controlsTest.setOy(null);
+      window.__controlsTest.setRoomIntro(id, 0);
+    }, id);
     await page.waitForTimeout(500);
-    await shot(`intro-${name}-${tag}`);
+    await shot(`intro-${id}-${tag}`);
   }
-
-  await page.evaluate(() => {
-    window.__controlsTest.setHold(24);
-    window.__controlsTest.setOy(null);
-    window.__controlsTest.setIntro(1, 0);
-  });
-  await page.waitForTimeout(400);
-  await page.evaluate(() => window.__controlsTest.setOy(31));
-  await page.waitForTimeout(80);
-  await shot(`intro-cafe-pan-${tag}`);
-  await page.evaluate(() => {
-    window.__controlsTest.setOy(null);
-    window.__controlsTest.setIntro(1, 1);
-  });
-  await page.waitForTimeout(700);
-  await shot(`intro-cafe-pan-settled-${tag}`);
 
   await page.evaluate(() => {
     window.__controlsTest.setHold(40);

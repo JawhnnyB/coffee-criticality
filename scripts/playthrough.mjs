@@ -22,7 +22,7 @@ const WIDTHS = (ONLY ? [[ONLY, ONLY < 720 ? 844 : 720]] : [
   [390, 844],
 ]);
 
-const b = await chromium.launch();
+const b = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 const ledger = [];
 
 async function scene(page, name, tag, width, fn) {
@@ -51,9 +51,46 @@ async function scene(page, name, tag, width, fn) {
   console.log(JSON.stringify({ scene: name, width, ok, note: note.slice(0, 240), pageErrors: pageErrors.length, consoleErrors: consoleErrors.length }));
 }
 
+async function passRoomIntro(page) {
+  const on = await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null);
+  if (!on) return false;
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 24; i++) {
+    const still = await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null);
+    if (still) {
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(250);
+      continue;
+    }
+    if (await page.locator("[data-testid=talk-choices]").count()) {
+      await page.waitForTimeout(600);
+      await page.keyboard.press("Digit1");
+      await page.waitForTimeout(350);
+      continue;
+    }
+    const talking = await page.evaluate(() => {
+      const mode = window.__controlsTest?.getMode?.() ?? "";
+      return mode === "dialogue" || !!document.querySelector("[data-testid=paper-talk]");
+    });
+    if (!talking) return true;
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(220);
+  }
+  return true;
+}
+
 async function hold(page, code, ms) {
   await page.keyboard.down(code);
-  await page.waitForTimeout(ms);
+  const steps = Math.max(1, Math.ceil(ms / 400));
+  for (let i = 0; i < steps; i++) {
+    await page.waitForTimeout(Math.min(400, ms));
+    if (await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null)) {
+      await page.keyboard.up(code);
+      await passRoomIntro(page);
+      await page.keyboard.down(code);
+    }
+  }
   await page.keyboard.up(code);
 }
 
@@ -269,6 +306,7 @@ for (const [w, h] of WIDTHS) {
       await role.click();
     }
     for (let i = 0; i < 70; i++) {
+      if (await passRoomIntro(page)) continue;
       if (await page.locator("[data-testid=instrument]").count()) return await hud(page);
       const sign = page.getByRole("button", { name: "Sign the unit" });
       if (await sign.count()) {
@@ -315,6 +353,7 @@ for (const [w, h] of WIDTHS) {
   }
 
   async function finishTalk() {
+    if (await passRoomIntro(page)) return;
     for (let i = 0; i < 16; i++) {
       if (!(await page.locator("[data-testid=paper-talk]").count())) return;
       const choice = page.locator("[data-testid=paper-talk] button").first();
