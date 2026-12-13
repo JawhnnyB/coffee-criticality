@@ -1,0 +1,617 @@
+[
+  {
+    "room": "cafe",
+    "door": "gate",
+    "label": "Lot",
+    "start": "arrive via Parlor",
+    "from": {
+      "x": 160,
+      "y": 218
+    },
+    "keys": "up, then right",
+    "reached": "yes",
+    "time": "3.7s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "cafe",
+    "door": "gate",
+    "label": "Lot",
+    "start": "middle",
+    "from": {
+      "x": 160,
+      "y": 128
+    },
+    "keys": "right",
+    "reached": "yes",
+    "time": "2.4s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "cafe",
+    "door": "parlor",
+    "label": "Parlor",
+    "start": "arrive via Lot",
+    "from": {
+      "x": 282,
+      "y": 128
+    },
+    "keys": "left",
+    "reached": "no",
+    "time": "2.4s",
+    "stuck": "146,126 on nothing named",
+    "shot": "cafe-to-parlor-arrive via Lot.png"
+  },
+  {
+    "room": "cafe",
+    "door": "parlor",
+    "label": "Parlor",
+    "start": "middle",
+    "from": {
+      "x": 160,
+      "y": 128
+    },
+    "keys": "down",
+    "reached": "yes",
+    "time": "1.8s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "parlor",
+    "door": "cafe",
+    "label": "Cafe",
+    "start": "just inside the door",
+    "from": {
+      "x": 192,
+      "y": 38
+    },
+    "keys": "up",
+    "reached": "yes",
+    "time": "0.6s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "parlor",
+    "door": "cafe",
+    "label": "Cafe",
+    "start": "middle",
+    "from": {
+      "x": 192,
+      "y": 128
+    },
+    "keys": "up",
+    "reached": "yes",
+    "time": "1.8s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "gate",
+    "door": "cafe",
+    "label": "Cafe",
+    "start": "arrive via Hall",
+    "from": {
+      "x": 810,
+      "y": 176
+    },
+    "keys": "left",
+    "reached": "short",
+    "time": "6.1s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "gate",
+    "door": "cafe",
+    "label": "Cafe",
+    "start": "middle",
+    "from": {
+      "x": 768,
+      "y": 320
+    },
+    "keys": "up, then left",
+    "reached": "short",
+    "time": "8.1s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "gate",
+    "door": "corridor",
+    "label": "Hall",
+    "start": "arrive via Cafe",
+    "from": {
+      "x": 230,
+      "y": 176
+    },
+    "keys": "right",
+    "reached": "short",
+    "time": "6.1s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "gate",
+    "door": "corridor",
+    "label": "Hall",
+    "start": "middle",
+    "from": {
+      "x": 768,
+      "y": 320
+    },
+    "keys": "up, then right",
+    "reached": "yes",
+    "time": "3.2s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "corridor",
+    "door": "gate",
+    "label": "Lot",
+    "start": "arrive via Control",
+    "from": {
+      "x": 192,
+      "y": 38
+    },
+    "keys": "down, then left",
+    "reached": "yes",
+    "time": "4.1s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "corridor",
+    "door": "gate",
+    "label": "Lot",
+    "start": "middle",
+    "from": {
+      "x": 192,
+      "y": 128
+    },
+    "keys": "left",
+    "reached": "yes",
+    "time": "2.9s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "corridor",
+    "door": "control",
+    "label": "Control",
+    "start": "arrive via Lot",
+    "from": {
+      "x": 38,
+      "y": 128
+    },
+    "keys": "right",
+    "reached": "yes",
+    "time": "5.1s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "corridor",
+    "door": "control",
+    "label": "Control",
+    "start": "middle",
+    "from": {
+      "x": 192,
+      "y": 128
+    },
+    "keys": "up",
+    "reached": "yes",
+    "time": "1.8s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "corridor",
+    "door": "engineering",
+    "label": "Eng",
+    "start": "arrive via Lot",
+    "from": {
+      "x": 38,
+      "y": 128
+    },
+    "keys": "right",
+    "reached": "yes",
+    "time": "5.1s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "corridor",
+    "door": "engineering",
+    "label": "Eng",
+    "start": "middle",
+    "from": {
+      "x": 192,
+      "y": 128
+    },
+    "keys": "down",
+    "reached": "yes",
+    "time": "1.8s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "corridor",
+    "door": "breakroom",
+    "label": "Break",
+    "start": "arrive via Lot",
+    "from": {
+      "x": 38,
+      "y": 128
+    },
+    "keys": "right",
+    "reached": "yes",
+    "time": "5.1s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "corridor",
+    "door": "breakroom",
+    "label": "Break",
+    "start": "middle",
+    "from": {
+      "x": 192,
+      "y": 128
+    },
+    "keys": "right",
+    "reached": "yes",
+    "time": "2.8s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "control",
+    "door": "corridor",
+    "label": "Hall",
+    "start": "arrive via Core",
+    "from": {
+      "x": 314,
+      "y": 128
+    },
+    "keys": "left",
+    "reached": "no",
+    "time": "0.8s",
+    "stuck": "284,128 on nothing named",
+    "shot": "control-to-corridor-arrive via Core.png"
+  },
+  {
+    "room": "control",
+    "door": "corridor",
+    "label": "Hall",
+    "start": "middle",
+    "from": {
+      "x": 176,
+      "y": 128
+    },
+    "keys": "down",
+    "reached": "yes",
+    "time": "1.8s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "control",
+    "door": "reactor",
+    "label": "Core",
+    "start": "arrive via Hall",
+    "from": {
+      "x": 176,
+      "y": 218
+    },
+    "keys": "up, then right",
+    "reached": "yes",
+    "time": "3.9s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "control",
+    "door": "reactor",
+    "label": "Core",
+    "start": "middle",
+    "from": {
+      "x": 176,
+      "y": 128
+    },
+    "keys": "right",
+    "reached": "no",
+    "time": "1.2s",
+    "stuck": "214,128 on nothing named",
+    "shot": "control-to-reactor-middle.png"
+  },
+  {
+    "room": "engineering",
+    "door": "corridor",
+    "label": "Hall",
+    "start": "arrive via Maint",
+    "from": {
+      "x": 314,
+      "y": 128
+    },
+    "keys": "left",
+    "reached": "no",
+    "time": "1.2s",
+    "stuck": "267,128 on nothing named",
+    "shot": "engineering-to-corridor-arrive via Maint.png"
+  },
+  {
+    "room": "engineering",
+    "door": "corridor",
+    "label": "Hall",
+    "start": "middle",
+    "from": {
+      "x": 176,
+      "y": 128
+    },
+    "keys": "up",
+    "reached": "yes",
+    "time": "1.8s",
+    "stuck": "",
+    "shot": ""
+  },
+  {
+    "room": "engineering",
+    "door": "maintenance",
+    "label": "Maint",
+    "start": "arrive via Hall",
+    "from": {
+      "x": 176,
+      "y": 38
+    },
+    "keys": "down, then right",
+    "reached": "no",
+    "time": "1.8s",
+    "stuck": "183,120 on nothing named",
+    "shot": "engineering-to-maintenance-arrive via Hall.png"
+  },
+  {
+    "room": "engineering",
+    "door": "maintenance",
+    "label": "Maint",
+    "start": "middle",
+    "from": {
+      "x": 176,
+      "y": 128
+    },
+    "keys": "right",
+    "reached": "no",
+    "time": "0.6s",
+    "stuck": "183,128 on nothing named",
+    "shot": "engineering-to-maintenance-middle.png"
+  },
+  {
+    "room": "breakroom",
+    "door": "corridor",
+    "label": "Hall",
+    "start": "arrive via Core",
+    "from": {
+      "x": 240,
+      "y": 38
+    },
+    "keys": "down, then left",
+    "reached": "no",
+    "time": "3.1s",
+    "stuck": "156,109 on nothing named",
+    "shot": "breakroom-to-corridor-arrive via Core.png"
+  },
+  {
+    "room": "breakroom",
+    "door": "corridor",
+    "label": "Hall",
+    "start": "middle",
+    "from": {
+      "x": 144,
+      "y": 112
+    },
+    "keys": "left",
+    "reached": "no",
+    "time": "0.4s",
+    "stuck": "144,112 on kettle {x:96, y:87, w:50, h:43}",
+    "shot": "breakroom-to-corridor-middle.png"
+  },
+  {
+    "room": "breakroom",
+    "door": "reactor",
+    "label": "Core",
+    "start": "arrive via Hall",
+    "from": {
+      "x": 38,
+      "y": 112
+    },
+    "keys": "right",
+    "reached": "no",
+    "time": "1.2s",
+    "stuck": "86,112 on nothing named",
+    "shot": "breakroom-to-reactor-arrive via Hall.png"
+  },
+  {
+    "room": "breakroom",
+    "door": "reactor",
+    "label": "Core",
+    "start": "middle",
+    "from": {
+      "x": 144,
+      "y": 112
+    },
+    "keys": "right",
+    "reached": "no",
+    "time": "0.4s",
+    "stuck": "144,112 on kettle {x:96, y:87, w:50, h:43}",
+    "shot": "breakroom-to-reactor-middle.png"
+  },
+  {
+    "room": "reactor",
+    "door": "control",
+    "label": "Control",
+    "start": "arrive via Break",
+    "from": {
+      "x": 40,
+      "y": 218
+    },
+    "keys": "up",
+    "reached": "no",
+    "time": "1.0s",
+    "stuck": "40,188 on nothing named",
+    "shot": "reactor-to-control-arrive via Break.png"
+  },
+  {
+    "room": "reactor",
+    "door": "control",
+    "label": "Control",
+    "start": "middle",
+    "from": {
+      "x": 176,
+      "y": 128
+    },
+    "keys": "left",
+    "reached": "no",
+    "time": "0.4s",
+    "stuck": "176,128 on vessel {x:146, y:92, w:74, h:46}",
+    "shot": "reactor-to-control-middle.png"
+  },
+  {
+    "room": "reactor",
+    "door": "breakroom",
+    "label": "Break",
+    "start": "arrive via Control",
+    "from": {
+      "x": 38,
+      "y": 128
+    },
+    "keys": "down",
+    "reached": "no",
+    "time": "0.4s",
+    "stuck": "38,128 on cabinet {x:32, y:128, w:34, h:50}",
+    "shot": "reactor-to-breakroom-arrive via Control.png"
+  },
+  {
+    "room": "reactor",
+    "door": "breakroom",
+    "label": "Break",
+    "start": "middle",
+    "from": {
+      "x": 176,
+      "y": 128
+    },
+    "keys": "left",
+    "reached": "no",
+    "time": "0.4s",
+    "stuck": "176,128 on vessel {x:146, y:92, w:74, h:46}",
+    "shot": "reactor-to-breakroom-middle.png"
+  },
+  {
+    "room": "reactor",
+    "door": "maintenance",
+    "label": "Maint",
+    "start": "arrive via Control",
+    "from": {
+      "x": 38,
+      "y": 128
+    },
+    "keys": "right",
+    "reached": "no",
+    "time": "0.4s",
+    "stuck": "38,128 on cabinet {x:32, y:128, w:34, h:50}",
+    "shot": "reactor-to-maintenance-arrive via Control.png"
+  },
+  {
+    "room": "reactor",
+    "door": "maintenance",
+    "label": "Maint",
+    "start": "middle",
+    "from": {
+      "x": 176,
+      "y": 128
+    },
+    "keys": "down",
+    "reached": "no",
+    "time": "0.4s",
+    "stuck": "176,128 on vessel {x:146, y:92, w:74, h:46}",
+    "shot": "reactor-to-maintenance-middle.png"
+  },
+  {
+    "room": "maintenance",
+    "door": "reactor",
+    "label": "Core",
+    "start": "arrive via Eng",
+    "from": {
+      "x": 38,
+      "y": 128
+    },
+    "keys": "right",
+    "reached": "no",
+    "time": "2.4s",
+    "stuck": "169,121 on nothing named",
+    "shot": "maintenance-to-reactor-arrive via Eng.png"
+  },
+  {
+    "room": "maintenance",
+    "door": "reactor",
+    "label": "Core",
+    "start": "middle",
+    "from": {
+      "x": 176,
+      "y": 128
+    },
+    "keys": "up",
+    "reached": "no",
+    "time": "0.4s",
+    "stuck": "176,128 on pipe_v {x:178, y:96, w:12, h:64}",
+    "shot": "maintenance-to-reactor-middle.png"
+  },
+  {
+    "room": "maintenance",
+    "door": "engineering",
+    "label": "Eng",
+    "start": "arrive via Core",
+    "from": {
+      "x": 176,
+      "y": 38
+    },
+    "keys": "down",
+    "reached": "no",
+    "time": "1.0s",
+    "stuck": "176,73 on nothing named",
+    "shot": "maintenance-to-engineering-arrive via Core.png"
+  },
+  {
+    "room": "maintenance",
+    "door": "engineering",
+    "label": "Eng",
+    "start": "middle",
+    "from": {
+      "x": 176,
+      "y": 128
+    },
+    "keys": "left",
+    "reached": "no",
+    "time": "0.4s",
+    "stuck": "176,128 on pipe_v {x:178, y:96, w:12, h:64}",
+    "shot": "maintenance-to-engineering-middle.png"
+  },
+  {
+    "room": "maintenance",
+    "door": "dose sticker (not a door)",
+    "label": "dose",
+    "start": "west door, one key right",
+    "from": {
+      "x": 38,
+      "y": 128
+    },
+    "keys": "right",
+    "reached": "no",
+    "time": "2.4s",
+    "stuck": "169,121 on nothing named",
+    "shot": "maintenance-dose-from-west.png"
+  }
+]
