@@ -24,13 +24,13 @@ test("day 1 teaches one control at a time and stops", () => {
   assert.equal(coach.coachLine(base), "Walk. WASD or the arrows.");
   assert.equal(coach.coachLine({ ...base, moved: true }), "E sits with Mabel.");
   assert.equal(coach.coachLine({ ...base, moved: true, mabel: true }), "Walk east to the gate.");
-  assert.equal(coach.coachLine({ ...base, moved: true, mabel: true, entered: true }), "E talks to Holt.");
-  assert.equal(coach.coachLine({ ...base, moved: true, mabel: true, entered: true, holt: true }), "P looks closer at what is wrong.");
-  assert.equal(coach.coachLine({ ...base, mode: "incident", holt: true }), "R reports. H hides. P looks with you.");
+  assert.equal(coach.coachLine({ ...base, moved: true, mabel: true, entered: true }), "Walk north into Control.");
+  assert.equal(coach.coachLine({ ...base, moved: true, mabel: true, entered: true, holt: true }), "E on Board A. Read it against the paper log.");
+  assert.equal(coach.coachLine({ ...base, mode: "incident", holt: true }), "P fetches Elena. R writes it up for Holt. H leaves it.");
   assert.equal(coach.coachLine({ ...base, moved: true, mabel: true, entered: true, holt: true, resolved: true }), null);
   assert.equal(coach.coachLine({ ...base, day: 2, moved: false }), null);
   assert.equal(coach.coachLine({ ...base, mode: "dialogue", moved: true }), null);
-  for (const line of ["Walk. WASD or the arrows.", "E sits with Mabel.", "Walk east to the gate.", "E talks to Holt.", "P looks closer at what is wrong.", "R reports. H hides. P looks with you."]) {
+  for (const line of ["Walk. WASD or the arrows.", "E sits with Mabel.", "Walk east to the gate.", "Walk north into Control.", "E on Board A. Read it against the paper log.", "P fetches Elena. R writes it up for Holt. H leaves it."]) {
     assert.ok(line.length <= 78, line);
     assert.equal(line.includes("!"), false);
   }

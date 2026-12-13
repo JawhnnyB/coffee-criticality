@@ -42,6 +42,6 @@ const lines = [
 writeFileSync(new URL("result.txt", outDir), lines.join("\n") + "\n");
 if (first !== "Walk. WASD or the arrows.") process.exit(2);
 if (walked !== "Walk east to the gate.") process.exit(3);
-if (peer !== "P looks closer at what is wrong.") process.exit(4);
+if (peer !== "E on Board A. Read it against the paper log.") process.exit(4);
 if (errors.length) process.exit(5);
 console.log(lines.join("\n"));

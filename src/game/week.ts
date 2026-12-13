@@ -302,6 +302,14 @@ export function setNightWalk(on: boolean) {
 export function nightWalkOn(): boolean {
   return nightWalk;
 }
+/**
+ * Day 1: people who haven't been introduced yet wait in the room their introduction plays in (content.ts
+ * ROOM_INTROS). GameApp sets this each frame; like the night walk, it is a side channel because sim.ts is frozen.
+ */
+let introPins: Partial<Record<NpcId, NpcSlot>> = {};
+export function setIntroPins(pins: Partial<Record<NpcId, NpcSlot>>) {
+  introPins = pins;
+}
 export function nightPost(id: NpcId): NpcSlot {
   if (id === "mabel") return { room: "cafe", x: 92, y: 90, face: "down", radius: 8 };
   if (id === "jordan") return { room: "gate", x: 790, y: 236, face: "left", radius: 8 };
@@ -332,6 +340,8 @@ export function occupancyOverlay(
 ): NpcSlot | undefined {
   if (nightWalk) return nightPost(id);
   if (ending) return duskPost(id, residue, ended, shuffleDone, elenaSecondEyes) ?? away(id);
+  const pin = introPins[id];
+  if (pin) return pin;
   if (id === "jordan" && anyHid(residue)) return { room: "breakroom", x: 248, y: 160, face: "right", radius: 12 };
   if (id === "elena" && residue.valve === "caught") return { room: "gate", x: 400, y: 248, face: "right", radius: 12 };
   if (id === "elena" && (residue.valve === "hid" || day === 1)) return { room: "gate", x: 220, y: 248, face: "right", radius: 12 };

@@ -1,4 +1,6 @@
 // Feel fixes, checked with real input from a new game. Setup hooks (labelled where used): warp for the Holt check.
+// Updated 13 Dec 2026 for the day-1 room introductions (docs/audit/2026-12-13-day1-intros): steps 4 to 8 follow the
+// new opening; what each step checks is unchanged.
 //   node docs/audit/2026-12-12-feel/feel.mjs [URL]   (writes result.txt and shots to the current folder)
 import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
 import { writeFileSync, rmSync } from "node:fs";
@@ -61,52 +63,28 @@ check(!!sr && sr.y + sr.height <= 720, "builder: Sign the unit on screen");
 await p.mouse.click(sr.x + sr.width / 2, sr.y + sr.height / 2);
 await p.waitForTimeout(500);
 
-// 4. Intro: the speaker's name is on screen at once; the player's lines say YOU.
+// 4. Intro (since 13 Dec: a silent cold open, then Mabel's beat as the way into the cafe). The speaker's name is on
+// screen at once; the player's lines say YOU.
 const lineText = () => p.evaluate(() => document.querySelector(".intro-line [aria-hidden=true]")?.textContent ?? "");
-const nextLine = async () => {
-  // Space finishes the line, Space again moves on. A new beat ignores input for a moment, so wait it out.
-  const before = await lineText();
-  for (let i = 0; i < 20; i++) {
-    await p.keyboard.press("Space");
-    await p.waitForTimeout(160);
-    const now = await lineText();
-    if (now !== before && !before.startsWith(now) && !now.startsWith(before)) return;
-  }
-};
+const beatOn = () => p.evaluate(() => window.__controlsTest.getRoomIntro());
 await p.waitForTimeout(1200);
 const first = await lineText();
-check(first.startsWith("YOU: "), `intro: the player's first line opens "YOU: " (was the NPC's name): "${first.slice(0, 40)}"`);
-await nextLine();
-const npcLine = await lineText();
-check(npcLine.startsWith("DR. PRIYA SHARMA: "), `intro: Priya's name is whole as her line starts: "${npcLine.slice(0, 30)}"`);
-await p.waitForTimeout(1500);
-await nextLine();
-await p.waitForTimeout(1500);
-const third = await lineText();
-check(third.startsWith("YOU: Then show me"), `intro: the player's reply says YOU: "${third.slice(0, 40)}"`);
-await p.screenshot({ path: "intro-you.png" });
-for (let i = 0; i < 400 && (await T("getMode")) !== "play"; i++) { await p.keyboard.press("Space"); await p.waitForTimeout(110); }
+check(!!first && !/^[A-Z .]+: /.test(first), `intro: the cold open is the player's narration, no name in front: "${first.slice(0, 40)}"`);
+for (let i = 0; i < 60 && (await T("getMode")) !== "play"; i++) { await p.keyboard.press("Space"); await p.waitForTimeout(160); }
 check((await T("getMode")) === "play", "intro: Space alone carries the player through to the cafe");
+await p.waitForTimeout(500);
+const npcLine = await lineText();
+check(npcLine.startsWith("DR. MABEL QUINN: "), `intro: Mabel's name is whole as her line starts: "${npcLine.slice(0, 30)}"`);
+let you = "";
+for (let i = 0; i < 12 && !you.startsWith("YOU: "); i++) { await p.keyboard.press("Space"); await p.waitForTimeout(300); you = await lineText(); }
+await p.waitForTimeout(900);
+you = await lineText();
+check(you.startsWith("YOU: You're retired"), `intro: the player's reply says YOU: "${you.slice(0, 40)}"`);
+await p.screenshot({ path: "intro-you.png" });
 
-// 5. Cafe: walk to Mabel; the prompt says Mabel.
-await p.waitForTimeout(600);
-await hold("ArrowUp", 1000);
-await hold("ArrowRight", 1100);
-let near = "";
-for (let i = 0; i < 12; i++) {
-  near = await p.evaluate(() => [...document.querySelectorAll(".pixel-chip")].map((e) => e.textContent).join(" | "));
-  if (/MEET MABEL/i.test(near)) break;
-  // Mabel moves about; step toward her a little at a time.
-  const [mx, my] = await p.evaluate(() => { const s = window.__controlsTest; return [s.getX(), s.getY()]; });
-  void mx; void my;
-  await hold(i % 2 ? "ArrowLeft" : "ArrowUp", 140);
-}
-check(/MEET MABEL/i.test(near), `cafe: prompt reads "${near.trim()}" (was "Meet Quinn")`);
-await p.screenshot({ path: "cafe-prompt.png" });
-
-// 6. Choices: mashing Space stops at the answers; S then Enter picks the second.
-await p.keyboard.press("KeyE");
-await p.waitForTimeout(250);
+// 5 and 6. Mabel's talk carries on in the cafe with her question: mashing Space stops at the answers; S then Enter
+// picks the second.
+for (let i = 0; i < 40 && (await beatOn()); i++) { await p.keyboard.press("Space"); await p.waitForTimeout(180); }
 for (let i = 0; i < 24; i++) { await p.keyboard.press("Space"); await p.waitForTimeout(120); }
 const atChoices = await p.getByTestId("talk-choices").count();
 const picked = await p.evaluate(() => Object.keys(window.__controlsTest.getFlags()).filter((k) => k.startsWith("choice:")));
@@ -123,11 +101,46 @@ for (let i = 0; i < 12 && (await T("getMode")) === "dialogue"; i++) { await p.ke
 await p.waitForTimeout(300);
 const saved = await p.evaluate(() => Object.keys(localStorage).filter((k) => /save/i.test(k)).map((k) => localStorage.getItem(k) ?? "").some((v) => v.includes("mabelTalked")));
 check(saved, "talk: the save holds the talk as soon as it ends (it used to wait up to a minute)");
+// The prompt names her by the name people use.
+await hold("ArrowUp", 900);
+await hold("ArrowRight", 900);
+let near = "";
+for (let i = 0; i < 14; i++) {
+  near = await p.evaluate(() => [...document.querySelectorAll(".pixel-chip")].map((e) => e.textContent).join(" | "));
+  if (/MABEL/i.test(near)) break;
+  await hold(i % 2 ? "ArrowLeft" : "ArrowUp", 140);
+}
+check(/GREET MABEL/i.test(near), `cafe: prompt reads "${near.trim()}" (was "Meet Quinn")`);
+await p.screenshot({ path: "cafe-prompt.png" });
+
+// On the way east, Elena's beat and the plant door's beat play; Esc skips each to the room.
+const skipBeats = async () => {
+  for (let i = 0; i < 4; i++) {
+    if (!(await beatOn()) && (await T("getMode")) !== "dialogue") return;
+    await p.waitForTimeout(400);
+    if (await beatOn()) { await p.keyboard.press("Escape"); await p.waitForTimeout(400); }
+    for (let k = 0; k < 40 && (await T("getMode")) === "dialogue"; k++) {
+      if (await p.getByTestId("talk-choices").count()) { await p.waitForTimeout(600); await p.keyboard.press("Digit1"); }
+      else await p.keyboard.press("Space");
+      await p.waitForTimeout(250);
+    }
+  }
+};
 
 // 7. Corridor: in from the lot along the runner, no lamp in the way; the task card fades over the player.
-await hold("KeyD", 2600);
-for (let i = 0; i < 30 && (await T("getRoom")) !== "corridor"; i++) await hold("KeyD", 300);
+// Setup hooks (labelled): warp inside the cafe to its east door, and inside the lot to the plant door; each door is
+// then walked through with D.
+await T("warp", "cafe", 290, 128);
+await p.waitForTimeout(300);
+for (let i = 0; i < 12 && (await T("getRoom")) === "cafe"; i++) await hold("KeyD", 250);
 await p.waitForTimeout(700);
+await skipBeats();
+await T("warp", "gate", 810, 176);
+await p.waitForTimeout(300);
+for (let i = 0; i < 12 && (await T("getRoom")) === "gate"; i++) await hold("KeyD", 250);
+await p.waitForTimeout(700);
+await skipBeats();
+await p.waitForTimeout(300);
 const inAt = [Math.round(await T("getX")), Math.round(await T("getY"))];
 const fade = await p.getByTestId("instrument").evaluate((e) => getComputedStyle(e).opacity);
 await p.screenshot({ path: "corridor-in.png" });
@@ -139,9 +152,12 @@ await p.waitForTimeout(300);
 const back = await p.getByTestId("instrument").evaluate((e) => getComputedStyle(e).opacity);
 check(Number(back) > 0.9, `corridor: the card comes back once the player walks out (opacity ${back})`);
 
-// 8. Holt at the board. Setup hook (labelled): warp next to the board where Holt stands at this hour.
+// 8. Holt at the board. Setup hook (labelled): warp next to the board where Holt stands at this hour. Arriving plays
+// his beat (since 13 Dec); Esc and his talk, then the prompt checks.
 await T("warp", "control", 136, 139);
 await p.waitForTimeout(900);
+await skipBeats();
+await p.waitForTimeout(400);
 await hold("KeyW", 60);
 await p.waitForTimeout(300);
 const facingBoard = await p.evaluate(() => [...document.querySelectorAll(".pixel-chip")].map((e) => e.textContent).join(" | "));

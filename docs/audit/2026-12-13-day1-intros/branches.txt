@@ -1,0 +1,36 @@
+PASS [report] Esc skips Mabel's beat to her talk (dialogue)
+PASS [report] the skipped beat's talk still asks her question
+PASS [report] a skipped beat is still marked seen
+     [report] setup: warp within cafe to (290, 128): inside the cafe's east door
+PASS [report] lot: Elena's beat
+     [report] setup: warp within gate to (810, 176): inside the lot's door to the plant
+PASS [report] corridor: the door beat
+PASS [report] Esc on the door beat goes straight back to walking
+     [report] setup: warp within corridor to (192, 72): under Control's door
+PASS [report] control: Holt's beat
+     [report] setup: warp within control to (80, 140): in front of Board A, left of Holt and the chair
+PASS [report] board: E opens the call card
+PASS [report] the call ends in a scene (mode dialogue)
+PASS [report] Holt reads it, thanks you for the time and place, sends Elena
+PASS [report] Valve 14 residue: caught
+PASS [report] counted as a report, not a peer-check
+PASS [report] no page errors (0)
+PASS [phone] the beat fits 390 wide (beat 390, page 390)
+PASS [hide] Esc skips Mabel's beat to her talk (dialogue)
+PASS [hide] the skipped beat's talk still asks her question
+PASS [hide] a skipped beat is still marked seen
+     [hide] setup: warp within cafe to (290, 128): inside the cafe's east door
+PASS [hide] lot: Elena's beat
+     [hide] setup: warp within gate to (810, 176): inside the lot's door to the plant
+PASS [hide] corridor: the door beat
+PASS [hide] Esc on the door beat goes straight back to walking
+     [hide] setup: warp within corridor to (192, 72): under Control's door
+PASS [hide] control: Holt's beat
+     [hide] setup: warp within control to (80, 140): in front of Board A, left of Holt and the chair
+PASS [hide] board: E opens the call card
+PASS [phone] the call card and Leave it fit on screen (button bottom 701)
+PASS [hide] the call ends in a scene (mode dialogue)
+PASS [hide] the paper looks tidy, and Jordan notices you went quiet
+PASS [hide] Valve 14 residue: hid
+PASS [hide] counted as a hide
+PASS [hide] no page errors (0)

@@ -17,6 +17,7 @@ import {
   THESIS,
   TITLE,
   NPC_INTRO,
+  VALVE_CALL,
   cultureStage,
   periodLabel,
   relationLine,
@@ -118,6 +119,7 @@ import {
   unstick,
   openTalk,
   openStill,
+  noticeGlitch,
   overlap,
   bumpTrust,
   update,
@@ -126,7 +128,8 @@ import {
   type Mode,
   type ParlorScores,
 } from "./sim";
-import type { AcademyTier, Choice, Line, Mood, NpcId, RoleId } from "./content";
+import type { AcademyTier, Choice, Line, Mood, NpcId, RoleId, RoomIntro } from "./content";
+import { copyLines, introFlag, introPinsFor, markIntrosSeen, roomIntroDue, VALVE_JOB_IDS, valveCall, valveWait } from "./roomIntro";
 import { coachLine } from "./dayCoach";
 import { addScene, knownAbout, nextHint, tierOf, TIER_NAME, type Tier } from "./social";
 import { backdropAt } from "./socialPlaces";
@@ -166,7 +169,7 @@ import {
 import { setBossArt } from "./bossArt";
 import { NIGHT_WALK_MINUTES, setSkyOverride } from "./daylight";
 import { type Mission, missionBoard, nightMissions, withReading } from "./missionBoard";
-import { nightWalkDirection, setNightWalk } from "./week";
+import { nightWalkDirection, setIntroPins, setNightWalk } from "./week";
 import { fridayLog } from "./refuel/byType";
 import { validBundle, referenceBundle } from "./refuel/bwrBundle";
 import { BundleBench, PassDesk, SaltDesk, TipTrace } from "./refuel/RefuelDesks";
@@ -339,6 +342,18 @@ export function GameApp() {
   const modeRef = useRef<Mode>("splash");
   const sigRef = useRef("");
   const talkRef = useRef<{ dialogue: Line[] | null; acc: number }>({ dialogue: null, acc: 0 });
+  /**
+   * Day 1: an introduction playing as the way into a room (content.ts ROOM_INTROS). The world waits under it; Space,
+   * Enter, E or a click reads on, Esc skips to the talk. `j` is the exchange on screen.
+   */
+  const roomBeatRef = useRef<{ intro: RoomIntro; j: number; lock: number } | null>(null);
+  const [roomBeat, setRoomBeat] = useState<{ intro: RoomIntro; j: number } | null>(null);
+  /** The room the introduction check last ran in: a beat plays on the way in, not when someone walks up to you. */
+  const introRoomRef = useRef<string | null>(null);
+  /** The person just introduced stays where you met them until you leave the room (week.ts setIntroPins). */
+  const stayRef = useRef<{ id: NpcId; room: string; post: NonNullable<RoomIntro["post"]> } | null>(null);
+  /** The talk on screen carries on an introduction or the valve call: its first line doesn't repeat the who-card. */
+  const introTalkRef = useRef({ pending: false, on: false });
   const [mode, setMode] = useState<Mode>("splash");
   const [ready, setReady] = useState(false);
   const [touch, setTouch] = useState(false);
@@ -534,6 +549,8 @@ export function GameApp() {
         s.flags.mabelTalked = true;
         s.flags.mabelSat = true;
         s.flags["seen:cafe"] = true;
+        // Starts mid-morning, so nobody is met by walking into their room (roomIntro.ts).
+        markIntrosSeen(s.flags);
         unstick(s);
         modeRef.current = "play";
         setMode("play");
@@ -614,6 +631,8 @@ export function GameApp() {
         stateRef.current.flags[k] = v;
         bump((n) => n + 1);
       },
+      // Read-only: the day-1 introduction on screen, if one is playing.
+      getRoomIntro: () => (roomBeatRef.current ? { id: roomBeatRef.current.intro.id, j: roomBeatRef.current.j } : null),
       // Labelled setup for audits: someone's trust, as if earned (the close scenes need 24 gained, day 4 on).
       setTrust: (npc: string, n: number) => {
         const s = stateRef.current;
@@ -898,6 +917,52 @@ export function GameApp() {
       writeSave(stateRef.current, false);
     };
     window.addEventListener("cc-plant-download", onPlantDl);
+    // At Colt's plant, Holt's lines are Colt's (coltVoice.ts); on a Friday with no outage, "outage" talk reads as the
+    // end of the week (refuel/byType.ts). Copies: the content arrays are shared.
+    const voiceFor = (s: GameState, lines: Line[]): Line[] => {
+      const ctx = contextOf(s.flags, s.plant?.type ?? "pwr");
+      if (ctx.plant !== "colt" && ctx.week < 1) return lines;
+      const voiced = ctx.plant === "colt" ? coltDialogue(lines) : lines.map((l) => ({ ...l }));
+      return voiced.map((l) => ({ ...l, text: weekText(l.text, ctx) }));
+    };
+    const startRoomBeat = (s: GameState, intro: RoomIntro) => {
+      roomBeatRef.current = { intro, j: 0, lock: 0.5 };
+      setRoomBeat({ intro, j: 0 });
+      // The beat is the hello; a toast from the day card ("Mabel is already looking at you") would repeat it after.
+      s.toastT = 0;
+    };
+    // The beat ends in the room: the person carries on the same conversation, question and all (content.ts `talk`).
+    const endRoomBeat = (s: GameState) => {
+      const beat = roomBeatRef.current;
+      if (!beat) return;
+      roomBeatRef.current = null;
+      setRoomBeat(null);
+      const it = beat.intro;
+      s.flags[introFlag(it.id)] = true;
+      if (it.id === "door") return;
+      const npc = it.id as NpcId;
+      if (it.post) stayRef.current = { id: npc, room: it.room, post: it.post };
+      openTalk(s, npc);
+      if (it.talk) {
+        s.dialogue = copyLines(it.talk);
+        s.dialogueI = 0;
+      }
+      introTalkRef.current.pending = true;
+    };
+    // Valve 14 on day 1: the call ends in a short scene with the person it went to, not a toast.
+    const openValveScene = (s: GameState, call: "report" | "peer" | "hide") => {
+      const pack = dayIncident(s);
+      const toast = pack[call];
+      if (s.toast === toast) s.toastT = 0;
+      s.messages = s.messages.filter((m) => m.text !== toast);
+      // A scene, not a talk: set as already seen, so no social scene is added after it.
+      s.dialogue = voiceFor(s, copyLines(VALVE_CALL.after[call]));
+      talkRef.current.dialogue = s.dialogue;
+      introTalkRef.current.on = true;
+      s.dialogueI = 0;
+      s.talkNpc = call === "report" ? "holt" : call === "peer" ? "elena" : "jordan";
+      s.mode = "dialogue";
+    };
     const loop = (now: number) => {
       if (shiftHeld()) {
         lastPaint = now;
@@ -972,6 +1037,37 @@ export function GameApp() {
         a.report = false;
         a.hide = false;
       }
+      // Day 1: people not yet introduced wait in the room their introduction plays in.
+      const pins = introPinsFor(s.day, s.flags);
+      const stay = stayRef.current;
+      if (stay && s.room === stay.room) pins[stay.id] = stay.post;
+      else if (stay && !s.pendingRoom) stayRef.current = null;
+      setIntroPins(pins);
+      const beat = roomBeatRef.current;
+      if (beat) {
+        // An introduction is playing: it owns the keys, and the world waits under it.
+        beat.lock = Math.max(0, beat.lock - frameSec);
+        if ((a.confirm || a.interact || a.heldConfirm) && isRevealing()) requestSkip();
+        else if (a.back || a.pause) endRoomBeat(s);
+        else if (beat.lock <= 0 && (a.confirm || a.interact)) {
+          if (beat.j < beat.intro.beat.exchanges.length - 1) {
+            beat.j += 1;
+            beat.lock = 0.3;
+            setRoomBeat({ intro: beat.intro, j: beat.j });
+          } else endRoomBeat(s);
+        }
+        a.confirm = false;
+        a.interact = false;
+        a.heldConfirm = false;
+        a.back = false;
+        a.pause = false;
+        a.peer = false;
+        a.report = false;
+        a.hide = false;
+        a.moveX = 0;
+        a.moveY = 0;
+        simAcc = 0;
+      }
       if (!s.flags["rot:nights"] && edges.has("KeyK")) tryCloseShift(s);
       // A person in reach beats an object in reach when the player faces them (nearLabel.ts). sim.ts would hand E to
       // the object, so the press goes to the talk here and the sim does not see it.
@@ -980,6 +1076,25 @@ export function GameApp() {
         a.interact = false;
         openTalk(s, talkTo);
       }
+      // Valve 14 on day 1 is set up by the introductions. Until Holt has handed over Board A and Elena has been met, the
+      // board waits. After that, P at the board opens the call (with the people named) instead of making it at once.
+      if (s.mode === "play" && s.day === 1 && dayDef(s.day).incident === "valve" && !s.incidentResolved && !walking &&
+        VALVE_JOB_IDS.includes(s.nearId) && (a.peer || a.report || (a.interact && !s.nearNpc && !s.sitting))) {
+        const wait = valveWait(s.flags);
+        if (wait) {
+          a.peer = false;
+          a.report = false;
+          a.interact = false;
+          pushMsg(s, wait === "holt" ? VALVE_CALL.waitHolt : VALVE_CALL.waitElena);
+        } else if (a.peer) {
+          a.peer = false;
+          noticeGlitch(s);
+          s.incidentOpen = true;
+          s.mode = "incident";
+        }
+      }
+      const tally = { reports: s.reports, catches: s.catches, hides: s.hides };
+      const wasResolved = s.incidentResolved;
       // Fixed 1/60 step. A 30 Hz picture runs two of them, so walking speed does not change.
       let edge = true;
       let steps = 0;
@@ -1003,21 +1118,32 @@ export function GameApp() {
         walking.arrived += dt;
         if (walking.arrived > 0.9) endNightWalk();
       }
+      if (!wasResolved && s.incidentResolved && s.day === 1 && dayDef(s.day).incident === "valve") {
+        const call = valveCall(tally, s);
+        if (call) openValveScene(s, call);
+      }
+      // Day 1 introductions play on the way into a room (content.ts ROOM_INTROS), once each.
+      if (s.mode === "brief" || s.mode === "intro" || s.mode === "build" || s.mode === "menu") introRoomRef.current = null;
+      if (!roomBeatRef.current && s.mode === "play" && !s.pendingRoom && !walking && !s.flags["rot:nights"] && !s.flags.endingWalk &&
+        introRoomRef.current !== s.room) {
+        introRoomRef.current = s.room;
+        const due = roomIntroDue({ day: s.day, room: s.room, flags: s.flags, here: npcsHere(s).map((n) => n.id) });
+        if (due) startRoomBeat(s, due);
+      }
       // A conversation just opened: add the person's due scene after what they would have said anyway.
       if (s.mode === "dialogue" && s.dialogue !== talkRef.current.dialogue) {
         talkRef.current.dialogue = s.dialogue;
+        introTalkRef.current.on = introTalkRef.current.pending;
+        introTalkRef.current.pending = false;
         const npc = s.talkNpc;
         if (npc) {
           const first = !s.flags[`social:met:${npc}`];
           s.flags[`social:met:${npc}`] = true;
           addScene(s, first);
         }
-        // At Colt's plant, Holt's lines are Colt's (coltVoice.ts); on a Friday with no outage, "outage" talk reads
-        // as the end of the week (refuel/byType.ts). Copies: the content arrays are shared.
-        const ctx = contextOf(s.flags, s.plant?.type ?? "pwr");
-        if (ctx.plant === "colt" || ctx.week >= 1) {
-          const voiced = ctx.plant === "colt" ? coltDialogue(s.dialogue) : s.dialogue.map((l) => ({ ...l }));
-          s.dialogue = voiced.map((l) => ({ ...l, text: weekText(l.text, ctx) }));
+        const voiced = voiceFor(s, s.dialogue);
+        if (voiced !== s.dialogue) {
+          s.dialogue = voiced;
           talkRef.current.dialogue = s.dialogue;
         }
       }
@@ -1157,6 +1283,7 @@ export function GameApp() {
   const plantNow: PlantId = s.role ? plantOf(s.flags) : camp.plant;
   /** A line as it reads at this plant, this week. */
   const say = (t: string) => weekText(plantText(t, plantNow), ctxNow);
+  const sayCoach = (t: string | null) => (t ? say(t) : null);
   const stage = cultureStage(s.culture);
   const playing = PLAY_MODES.includes(mode);
   const line = s.dialogue[s.dialogueI] as Line | undefined;
@@ -1579,7 +1706,12 @@ export function GameApp() {
             hide={dayIncident(s).hide}
             time={s.timeLabel}
             room={ROOMS[s.room].name}
-            coach={nightWalkNo ? null : coachLine({
+            calls={s.day === 1 && dayDef(s.day).incident === "valve" ? {
+              report: { label: say(VALVE_CALL.report.label), note: say(VALVE_CALL.report.note) },
+              peer: { label: say(VALVE_CALL.peer.label), note: say(VALVE_CALL.peer.note) },
+              hide: { label: say(VALVE_CALL.hide.label), note: say(VALVE_CALL.hide.note) },
+            } : undefined}
+            coach={nightWalkNo ? null : sayCoach(coachLine({
               day: s.day,
               mode,
               moved: true,
@@ -1587,7 +1719,7 @@ export function GameApp() {
               entered: !!s.flags.plantEntered,
               holt: !!s.flags.holtTalked,
               resolved: s.incidentResolved,
-            })}
+            }))}
             onReport={() => {
               playBlip("ok");
               keysRef.current.clear();
@@ -1733,7 +1865,7 @@ export function GameApp() {
             night={nightWalkNo}
             time={nightWalkNo ? "18:00" : s.timeLabel}
             day={s.day}
-            coach={nightWalkNo ? null : coachLine({
+            coach={nightWalkNo ? null : sayCoach(coachLine({
               day: s.day,
               mode,
               moved: s.room !== "cafe" || Math.hypot(s.x - 152, s.y - 220) > 8,
@@ -1741,7 +1873,7 @@ export function GameApp() {
               entered: !!s.flags.plantEntered,
               holt: !!s.flags.holtTalked,
               resolved: s.incidentResolved,
-            })}
+            }))}
             nearLabel={hallLabel(nearPrompt(s.nearLabel, s.nearNpc, s.nearNpc ? NPCS[s.nearNpc]?.name : undefined), siteKind(s.plant), s.room)}
           />
         )}
@@ -1983,6 +2115,29 @@ export function GameApp() {
           />
         )}
 
+        {roomBeat && (
+          <div key={roomBeat.intro.id} className="absolute inset-0 z-40" data-testid="room-intro" data-intro={roomBeat.intro.id}>
+            <PixelBeat
+              index={100}
+              exchange={Math.min(roomBeat.j, roomBeat.intro.beat.exchanges.length - 1)}
+              beat={{
+                ...roomBeat.intro.beat,
+                kicker: say(roomBeat.intro.beat.kicker),
+                title: say(roomBeat.intro.beat.title),
+                exchanges: roomBeat.intro.beat.exchanges.map((e) => ({ ...e, line: say(e.line) })),
+              }}
+              who={roomBeat.intro.who}
+              scene={roomBeat.intro.scene}
+              name={roomBeat.intro.who === "player" ? undefined : say(NPCS[roomBeat.intro.who].name)}
+              look={look}
+              onContinue={() => {
+                if (isRevealing()) requestSkip();
+                else pulse("Enter");
+              }}
+            />
+          </div>
+        )}
+
         {mode === "brief" && <WeekStrip s={s} />}
         {mode === "brief" && (
           <PixelBrief
@@ -2007,7 +2162,7 @@ export function GameApp() {
             npc={speakerNpc(line.speaker) ?? s.talkNpc}
             role={(speakerNpc(line.speaker) ?? s.talkNpc) ? NPCS[(speakerNpc(line.speaker) ?? s.talkNpc)!].role : ""}
             beat={s.talkNpc && (speakerNpc(line.speaker) ?? s.talkNpc) === s.talkNpc ? say(NPC_INTRO[s.talkNpc].beat) : undefined}
-            who={s.talkNpc && s.dialogueI === 0 && line.speaker ? say(NPC_INTRO[s.talkNpc].who) : undefined}
+            who={s.talkNpc && s.dialogueI === 0 && line.speaker && !introTalkRef.current.on ? say(NPC_INTRO[s.talkNpc].who) : undefined}
             time={s.timeLabel}
             room={backdropAt(s.dialogue, s.dialogueI)?.caption ?? ROOMS[s.room].name}
             hearts={s.talkNpc ? heartCount(s.trust[s.talkNpc]) : 0}
@@ -2299,7 +2454,8 @@ export function GameApp() {
         )}
       </div>
 
-      {!deskShown && s.role && barShown(mode, s.flags) ? (
+      {/* A day-1 introduction is part of walking into the room: no bar under it, so nothing launches mid-beat. */}
+      {!deskShown && s.role && barShown(mode, s.flags) && !roomBeat ? (
         <ShiftBar
           s={s}
           mode={mode}
@@ -2786,6 +2942,7 @@ function IncidentStage({
   time,
   room,
   coach,
+  calls,
   onReport,
   onPeer,
   onHide,
@@ -2799,6 +2956,8 @@ function IncidentStage({
   time: string;
   room: string;
   coach: string | null;
+  /** Valve 14 on day 1 names the people the call goes to (content.ts VALVE_CALL). */
+  calls?: Record<"report" | "peer" | "hide", { label: string; note: string }>;
   onReport: () => void;
   onPeer: () => void;
   onHide: () => void;
@@ -2826,14 +2985,38 @@ function IncidentStage({
             </p>
           ) : null}
           <div className="mt-4 flex flex-col gap-2">
-            <button type="button" className="paper-btn" onPointerDown={onReport}>
-              <span className="font-mono text-[11px] text-[#6a4a32]">R · Report.</span> Your name goes on it. The board changes.
+            <button type="button" className="paper-btn" onPointerDown={onReport} data-testid="call-report">
+              {calls ? (
+                <>
+                  <span className="font-mono text-[11px] text-[#6a4a32]">R ·</span> <span className="font-semibold">{calls.report.label}</span> {calls.report.note}
+                </>
+              ) : (
+                <>
+                  <span className="font-mono text-[11px] text-[#6a4a32]">R · Report.</span> Your name goes on it. The board changes.
+                </>
+              )}
             </button>
-            <button type="button" className="paper-btn" onPointerDown={onPeer}>
-              <span className="font-mono text-[11px] text-[#6a4a32]">P · Peer-check.</span> Someone looks with you. The board changes.
+            <button type="button" className="paper-btn" onPointerDown={onPeer} data-testid="call-peer">
+              {calls ? (
+                <>
+                  <span className="font-mono text-[11px] text-[#6a4a32]">P ·</span> <span className="font-semibold">{calls.peer.label}</span> {calls.peer.note}
+                </>
+              ) : (
+                <>
+                  <span className="font-mono text-[11px] text-[#6a4a32]">P · Peer-check.</span> Someone looks with you. The board changes.
+                </>
+              )}
             </button>
-            <button type="button" className="paper-btn" onPointerDown={onHide}>
-              <span className="font-mono text-[11px] text-[#6a4a32]">H · Hide.</span> The board stays wrong.
+            <button type="button" className="paper-btn" onPointerDown={onHide} data-testid="call-hide">
+              {calls ? (
+                <>
+                  <span className="font-mono text-[11px] text-[#6a4a32]">H ·</span> <span className="font-semibold">{calls.hide.label}</span> {calls.hide.note}
+                </>
+              ) : (
+                <>
+                  <span className="font-mono text-[11px] text-[#6a4a32]">H · Hide.</span> The board stays wrong.
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -3816,6 +3999,7 @@ declare global {
       getObjective: () => string;
       getCatch: () => number;
       setFlag: (k: string, v: boolean) => void;
+      getRoomIntro: () => { id: string; j: number } | null;
       setTrust: (npc: string, n: number) => void;
       setNightSeed?: (n: number) => void;
       setNightSpeed?: (n: number) => void;

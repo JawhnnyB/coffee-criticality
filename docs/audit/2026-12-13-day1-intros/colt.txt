@@ -1,0 +1,6 @@
+PASS Control: Holt's beat is due again and plays ({"id":"holt","j":0})
+PASS beat: Colt's name and Colt's line: "MR. RUSSELL COLT: “You must be the core designer. Unit 1 is holding, a"
+PASS talk: Colt's question and Colt's Board A line, no Holt
+PASS card: Write it up for Colt, and the coach line says Colt
+PASS report scene in Colt's voice
+PASS no page errors (0)
