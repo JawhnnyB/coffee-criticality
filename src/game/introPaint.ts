@@ -47,7 +47,7 @@ const HAIR = Object.fromEntries(Object.entries(HAIR_RAMP).map(([id, r]) => [id, 
 const COPPER = HOOD.copper;
 
 /** The week's cold open (content.ts INTRO). The people are met in their rooms: content.ts ROOM_INTROS names theirs. */
-export const BEAT_SCENE = ["core"] as const;
+export const BEAT_SCENE = ["core-alone"] as const;
 export const BEAT_WHO = ["player"] as const;
 
 const images = new Map<string, HTMLImageElement>();
