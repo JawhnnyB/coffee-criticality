@@ -560,3 +560,12 @@ Each person has a skin ramp that is not their clothes: Mabel's face is no longer
 **Mabel's parlor (2 December 2026, Grok, step 2 of the art revamp).** Imagine was allowed. This pass did not use the model. `tools/roomkit/parlor_candy.py` paints the shell and the thirteen stamps by hand, on the room's collision. All twelve cabinets keep their kinds (`cab_catch` through `cab_floor`), so each arcade still opens on its own game. Objects stay on `PAL`, the outline `#3b2318` and `#fff8e4`. Walls and floor use the same honey ramp. There is no window to the sky: `candy-window.png` is empty. The café door is painted in its collision strip only. Lamp light is the same flat steps, and the floor pool stays at 22 and 40. The chair stays walkable because `content.ts` marks it `block: false`. A rug under it is floor, not collision. Stamp positions and sizes did not change. The old `atlas.png` is stored with the unused pictures. A later pass added the missing W. Every marquee, including BOWL and the door CAFE, was checked letter by letter off the pixels. The same pass added a wire of bulbs, a prize case, three posters, a ticket ledge and a patterned rug. None of them are collision.
 
 
+
+**Fact-check proposals (12 December 2026, C).** No game text was changed. Five teaching lines disagree with an opened source, and each needs your yes before it changes:
+- The fission quiz's gamma share: 5%, or 10% counting capture gammas.
+- "Silver-indium-cadmium" rods: the 3411 MWt cores opened use B4C with Ag-In-Cd only in the bottom section.
+- The MSR card's "FLiBe + UF4": the MSRE salt also carried ZrF4.
+- The model's 33 °C full-power ΔT: Catawba gives 34.7 °C. The Academy's matching "near 292 °C" inlet is 290.4 °C at Catawba.
+- Decay heat after a day: the game says 0.5%; the opened page says 0.4%.
+
+Two citations could move: the EOC MTC from SALEM to CATAWBA, and the WTSM21 link. The full list and every verdict are in `docs/audit/2026-12-12-facts/fact-check.md`.
