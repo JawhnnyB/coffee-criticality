@@ -15,9 +15,9 @@ const DAY = [
   ["day-walk", "Walk. WASD or the arrows."],
   ["day-mabel", "E sits with Mabel."],
   ["day-gate", "Walk east to the gate."],
-  ["day-holt", "E talks to Holt."],
-  ["day-peer", "P looks closer at what is wrong."],
-  ["day-incident", "R reports. H hides. P looks with you."],
+  ["day-holt", "Walk north into Control."],
+  ["day-peer", "E on Board A. Read it against the paper log."],
+  ["day-incident", "P fetches Elena. R writes it up for Holt. H leaves it."],
 ];
 const NIGHT = [
   ["night-tablet", "Space opens the tablet."],

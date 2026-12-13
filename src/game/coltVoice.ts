@@ -324,6 +324,27 @@ export const COLT_LINES: Record<string, string> = {
   "Control Room — Holt wants volume, not a speech.": "Control Room — Colt's door is open. Go and say hello.",
   "Find Holt. Afternoon check-in.": "Find Colt. Afternoon check-in.",
   "Afternoon. The stack's shadow is long. Holt will want a real answer.": "Afternoon. The stack's shadow is long. Colt will want to know how the day went.",
+
+  // Day 1, met in the control room (content.ts ROOM_INTROS) and Valve 14 (VALVE_CALL). AI-drafted, 13 December
+  // 2026: owner approval pending. The player's replies in the beat stay the same, so Colt answers the same lines.
+  "Unit 1 is holding. You are not a hero today.": "Unit 1 is holding. He came down to meet you.",
+  "“You're the core designer. Unit 1 is holding. I won't make a speech about it, and please don't.”":
+    "“You must be the core designer. Unit 1 is holding, and your sheet is part of why. Welcome.”",
+  "“Good. I can't fund a hero. I can fund a catch. Bring me the time, the place, and what you saw.”":
+    "“Good. Heroes burn out. Catches don't. If something looks wrong, come and tell me, even half sure.”",
+  "“Then I'll read it twice. Thank you. Most people bring me the version they think I want.”":
+    "“Then I'll come down and stand next to it with you. Thank you. That's how we work here.”",
+  "One favour on day one. Not how you feel about it, only what you saw. Can you do that?":
+    "One favour on day one: if something looks off, come and find me. A funny feeling counts. Deal?",
+  "Board A is yours this morning. Read it against the night shift's paper log, line by line.":
+    "First job, if you'll take it: read Board A against the night shift's paper log. Shout if they argue.",
+  "Board and paper disagree on Valve 14. That is a time, a place, and what you saw. Thank you.":
+    "Valve 14 and the paper disagree? Thank you for bringing it straight to me. That's a real catch.",
+  "Elena will walk it down with you. I would rather lose twenty minutes now than a valve this afternoon.":
+    "Let's get Elena and walk it down together. I'll hold the flashlight.",
+  "You write it out: the time, Board A, 14-B open, and the paper saying 14-R closed. Holt reads it twice.":
+    "You write it out: the time, Board A, 14-B open, and the paper saying 14-R closed. Colt reads it, then thanks you.",
+  "Holt hasn't handed you Board A yet. He's in Control.": "Colt wants to show you Board A himself. He's in Control.",
 };
 
 Object.assign(COLT_LINES, COLT_LINES_CYCLES);
@@ -344,6 +365,8 @@ export const NAME_SWAP_OK: string[] = [
   "Afternoon check-in with Holt.",
   "Afternoon check-in with Holt",
   "Close the week with Holt",
+  "The board  ·  Holt",
+  "Write it up for Holt.",
 ];
 
 /** Keys for lines the content scan can't reach (sim.ts strings, variant asks). */

@@ -46,8 +46,9 @@ const HAIR = Object.fromEntries(Object.entries(HAIR_RAMP).map(([id, r]) => [id, 
 
 const COPPER = HOOD.copper;
 
-export const BEAT_SCENE = ["core", "cafe", "lot", "wing", "bench", "break", "control", "threshold"] as const;
-export const BEAT_WHO = ["priya", "mabel", "elena", "tommy", "marcus", "jordan", "holt", "player"] as const;
+/** The week's cold open (content.ts INTRO). The people are met in their rooms: content.ts ROOM_INTROS names theirs. */
+export const BEAT_SCENE = ["core"] as const;
+export const BEAT_WHO = ["player"] as const;
 
 const images = new Map<string, HTMLImageElement>();
 const swaps = new Map<string, HTMLCanvasElement>();
@@ -248,7 +249,8 @@ export function paintBeat(
     mouth: "smile" | "talk";
     kicker: string;
     title: string;
-    pip: number;
+    /** Lit pips in the top bar, out of eight. None for a beat that is not part of a sequence. */
+    pip?: number;
     /** The SPACE hint. Off on phones, where a tap continues. */
     hint?: boolean;
   },

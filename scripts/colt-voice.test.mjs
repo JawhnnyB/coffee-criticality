@@ -93,6 +93,21 @@ export function collect() {
   said.add(C.NPCS.holt.meet);
   about.add(C.NPC_INTRO.holt.who);
   said.add(C.NPC_INTRO.holt.beat);
+  // Day 1, met room by room (content.ts ROOM_INTROS), and the call on Valve 14 (VALVE_CALL).
+  for (const it of C.ROOM_INTROS) {
+    if (HOLT.test(it.beat.kicker)) about.add(it.beat.kicker);
+    if (HOLT.test(it.beat.title) || it.who === "holt") about.add(it.beat.title);
+    for (const ex of it.beat.exchanges) {
+      if (it.who === "holt" && !it.beat.you && !ex.you) said.add(ex.line);
+      else if (HOLT.test(ex.line)) about.add(ex.line);
+    }
+    (it.talk ?? []).forEach(line);
+  }
+  for (const k of ["report", "peer", "hide"]) {
+    C.VALVE_CALL.after[k].forEach(line);
+    for (const t of [C.VALVE_CALL[k].label, C.VALVE_CALL[k].note]) if (HOLT.test(t)) about.add(t);
+  }
+  for (const t of [C.VALVE_CALL.waitHolt, C.VALVE_CALL.waitElena]) if (HOLT.test(t)) about.add(t);
   said.delete(undefined);
   return { said: [...said].filter(Boolean), about: [...about].filter(Boolean) };
 }

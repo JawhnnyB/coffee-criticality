@@ -1,6 +1,6 @@
 # First-meeting dialogue: how the people on Unit 1 should talk
 
-Scope: the first-meeting scenes in `src/game/content.ts` (`INTRO`), one per character: Mabel, Elena, Tommy, Marcus, Jordan, Holt, Priya. The `NPCS.*.meet` one-liners follow the same rules.
+Scope: the first-meeting scenes in `src/game/content.ts`, one per character: Mabel, Elena, Tommy, Marcus, Jordan, Holt, Priya. Since 13 December 2026 they are `ROOM_INTROS`, each played as the way into that person's room on day 1; `INTRO` is only the silent cold open. The `NPCS.*.meet` one-liners follow the same rules.
 
 ## What was wrong
 

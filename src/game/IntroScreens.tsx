@@ -250,12 +250,23 @@ export function PixelBeat({
   beat,
   look,
   onContinue,
+  who: whoIn,
+  scene: sceneIn,
+  name,
+  pip,
 }: {
   index: number;
   exchange: number;
   beat: IntroBeat;
   look: PlayerLook;
   onContinue: () => void;
+  /** A room introduction (content.ts ROOM_INTROS) names its own portrait and scene; the cold open uses the tables. */
+  who?: string;
+  scene?: string;
+  /** The speaker's name as this plant says it (Colt's plant renames Holt). */
+  name?: string;
+  /** Lit pips in the top bar. None by default: the cold open and the room beats are not a numbered sequence. */
+  pip?: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const talking = useTalking();
@@ -266,12 +277,12 @@ export function PixelBeat({
   const ex = beat.exchanges[Math.min(exchange, beat.exchanges.length - 1)];
   const target = focusOy(ex?.focus ?? "0% 0%");
   const you = !!(beat.you || ex?.you);
-  const who = BEAT_WHO[index] ?? "priya";
-  const scene = BEAT_SCENE[index] ?? "core";
+  const who: string = whoIn ?? BEAT_WHO[index] ?? "player";
+  const scene: string = sceneIn ?? BEAT_SCENE[index] ?? "core";
   // The player's own lines carry the player's portrait, so they carry the player's name too. (They used to be
   // labelled with the scene's NPC: "DR. PRIYA SHARMA: Then show me." over the player's face.) The door beat is
   // second-person narration ("Your coat is still on you."), so it has no name in front.
-  const speaker = you || who === "player" ? "YOU" : (NPCS[who as keyof typeof NPCS]?.name ?? who).toUpperCase();
+  const speaker = you || who === "player" ? "YOU" : (name ?? NPCS[who as keyof typeof NPCS]?.name ?? who).toUpperCase();
   const line = ex?.line ?? "";
 
   useEffect(() => {
@@ -364,12 +375,12 @@ export function PixelBeat({
       mouth: talking ? "talk" : "smile",
       kicker: beat.kicker,
       title: beat.title,
-      pip: index + 1,
+      pip,
       // Phones tap to continue, so the SPACE hint is dropped there; it would sit under the longer speech lines.
       hint: window.innerWidth >= PHONE_VIEW_W,
     });
     paintWipe(ctx, wipe);
-  }, [scene, oy, who, you, look, talking, beat.kicker, beat.title, index, wipe, tick]);
+  }, [scene, oy, who, you, look, talking, beat.kicker, beat.title, index, wipe, tick, pip]);
 
   return (
     <Stage testId="pixel-beat">

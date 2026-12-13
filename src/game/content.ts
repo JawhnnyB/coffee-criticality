@@ -322,118 +322,342 @@ export type IntroBeat = {
   exchanges: IntroExchange[];
 };
 
+/**
+ * The week's cold open: one silent card between the reactor builder and the cafe. Nobody speaks; the core is still
+ * paper. Everyone else is met where they work, the first time you walk into their room (ROOM_INTROS below).
+ */
 export const INTRO: IntroBeat[] = [
   {
     scene: "/art/intro/scene-core.png?v=lot",
-    portrait: "/art/ui/portraits/portrait-priya-talk.png",
-    kicker: "The core  ·  Priya",
+    portrait: "/art/ui/portraits/portrait-player-talk.png",
+    kicker: "The core  ·  You",
     title: "You signed a core. Now meet it.",
     body: "Teaching model, not a license. Heat still has to leave.",
-    exchanges: [
-      { you: true, line: "I signed Unit 1's core on paper. I've never stood next to it.", focus: "42% 78%", zoom: 1.14, lean: -2 },
-      { line: "“Honestly, most designers haven't. That isn't a criticism. It's why I asked you down here.”", focus: "22% 68%", zoom: 1.22, lean: 0 },
-      { you: true, line: "Then show me. I want to feel it, not just read it.", focus: "74% 28%", zoom: 1.08, lean: 3 },
-      { line: "“It looks still from here. It's making heat for a whole city, and every bit of it has to leave.”", focus: "50% 62%", zoom: 1.16, lean: 1 },
-    ],
-  },
-  {
-    scene: "/art/intro/scene-cafe.png?v=rooms",
-    portrait: "/art/ui/portraits/portrait-mabel-talk.png",
-    kicker: "The cafe  ·  Mabel",
-    title: "The kettle is still on from the night shift.",
-    body: "Retired floor manager. She couldn't stay home, so she makes the coffee.",
-    exchanges: [
-      { line: "“Sit down, love. The night shift left that chair warm. I'm Mabel. I ran this floor for twenty years.”", focus: "36% 48%", zoom: 1.06, lean: 0 },
-      { you: true, line: "You're retired. Why are you still making the coffee?", focus: "58% 72%", zoom: 1.1, lean: 1 },
-      { line: "“Somebody should pour before anyone asks for anything. It gives people a minute to work up to the truth.”", focus: "48% 40%", zoom: 1.2, lean: 2, prop: "cup" },
-      { you: true, line: "Then I'll sit. Who doesn't?", focus: "22% 55%", zoom: 1.08, lean: -1 },
-      { line: "“The ones carrying something. They hover by the door and wait for someone else to say it first.”", focus: "18% 32%", zoom: 1.12, lean: -2 },
-    ],
-  },
-  {
-    scene: "/art/intro/scene-lot.png?v=lot",
-    portrait: "/art/ui/portraits/portrait-elena-talk.png",
-    kicker: "The lot  ·  Elena",
-    title: "Child seat first.",
-    body: "Shift supervisor. First in every morning. The seat in the van is her daughter's.",
-    exchanges: [
-      { line: "“Morning. You're early. Good. I like two sets of eyes on the floor before the sun's up.”", focus: "32% 64%", zoom: 1.1, lean: 2 },
-      { you: true, line: "There's a child seat in the back of your van.", focus: "70% 58%", zoom: 1.16, lean: -1 },
-      { line: "“My daughter's. I drop her at my sister's at five. I leave the seat in. It reminds me who I work for.”", focus: "46% 46%", zoom: 1.24, lean: -3 },
-      { you: true, line: "So that's why you're here before everyone else.", focus: "78% 34%", zoom: 1.06, lean: 0 },
-      { line: "“Partly. Mostly it's because handovers are where things slip. If you see anything, come and get me.”", focus: "28% 70%", zoom: 1.12, lean: 1 },
-    ],
-  },
-  {
-    scene: "/art/intro/scene-wing.png?v=lot",
-    portrait: "/art/ui/portraits/portrait-tommy-talk.png",
-    kicker: "The wing  ·  Tommy",
-    title: "The four words.",
-    body: "Maintenance, twenty-eight years. Pump two is dead on purpose this week.",
-    exchanges: [
-      { line: "“Hold up, that's pump two. Before you touch anything in my shop, say the four words out loud.”", focus: "72% 42%", zoom: 1.16, lean: 1, prop: "lock" },
-      { you: true, line: "Isolate. Lock. Tag. Try. And there's an IN SERVICE card on the flange.", focus: "28% 50%", zoom: 1.08, lean: -1 },
-      { line: "“Yeah. On a pump that's supposed to be dead. Somebody believes that card, it's their hands in there.”", focus: "64% 58%", zoom: 1.22, lean: -1 },
-      { you: true, line: "Then I won't touch it until it's right.", focus: "18% 48%", zoom: 1.05, lean: 0 },
-      { line: "“Thank you. Boring is how I've kept all ten fingers. People hate boring until the day it saves them.”", focus: "80% 36%", zoom: 1.1, lean: 2 },
-    ],
-  },
-  {
-    scene: "/art/intro/scene-bench.png?v=lot",
-    portrait: "/art/ui/portraits/portrait-marcus-talk.png",
-    kicker: "The bench  ·  Marcus",
-    title: "Two instruments.",
-    body: "Senior engineer, the youngest the site has had. Harder on himself than anyone.",
-    exchanges: [
-      { line: "“Two gauges, and they disagree. I trust the one under my hand more than the one on the wall.”", focus: "36% 38%", zoom: 1.14, lean: 0 },
-      { you: true, line: "The wall gauge reads lower.", focus: "62% 42%", zoom: 1.08, lean: -1 },
-      { line: "“It does. Once, I defended a number before I'd said it out loud. It went badly. Very publicly.”", focus: "72% 68%", zoom: 1.18, lean: 2, prop: "pencil" },
-      { you: true, line: "So say the number first, then defend it.", focus: "40% 30%", zoom: 1.08, lean: -2 },
-      { line: "“Exactly that. Sorry, I'm lecturing. When two gauges argue, don't pick the polite one.”", focus: "24% 55%", zoom: 1.12, lean: 1 },
-    ],
-  },
-  {
-    scene: "/art/intro/scene-break.png?v=rooms",
-    portrait: "/art/ui/portraits/portrait-jordan-talk.png",
-    kicker: "The break  ·  Jordan",
-    title: "Where the door can hear.",
-    body: "Floor tech and bowling captain. He remembers who says it out loud.",
-    exchanges: [
-      { line: "“Hey, new face! Quick thing. When you catch something, say it out here. In your pocket, it helps nobody.”", focus: "58% 42%", zoom: 1.1, lean: 3 },
-      { you: true, line: "Here? In the break room?", focus: "16% 40%", zoom: 1.12, lean: -2 },
-      { line: "“Break room, board, anywhere people can hear. I remember who says it out loud. Not who's loudest.”", focus: "40% 62%", zoom: 1.14, lean: 1 },
-      { you: true, line: "And if I keep one quiet?", focus: "84% 38%", zoom: 1.06, lean: 1 },
-      { line: "“Then I'll still like you. I just won't sit next to it. Bowling after shift, though. Everyone's invited.”", focus: "22% 48%", zoom: 1.08, lean: -1 },
-    ],
-  },
-  {
-    scene: "/art/intro/scene-control.png?v=rooms",
-    portrait: "/art/ui/portraits/portrait-holt-talk.png",
-    kicker: "The board  ·  Holt",
-    title: "Unit 1 is holding. You are not a hero today.",
-    body: "Director. He wants a time, a place and what you saw.",
-    exchanges: [
-      { line: "“You're the core designer. Unit 1 is holding. I won't make a speech about it, and please don't.”", focus: "34% 72%", zoom: 1.1, lean: 0 },
-      { you: true, line: "I'm not here to be the hero of the board.", focus: "64% 70%", zoom: 1.16, lean: -2 },
-      { line: "“Good. I can't fund a hero. I can fund a catch. Bring me the time, the place, and what you saw.”", focus: "48% 40%", zoom: 1.2, lean: 1 },
-      { you: true, line: "I'll stand next to the line before I bring it to you.", focus: "82% 28%", zoom: 1.06, lean: 1 },
-      { line: "“Then I'll read it twice. Thank you. Most people bring me the version they think I want.”", focus: "30% 55%", zoom: 1.1, lean: -1 },
-    ],
-  },
-  {
-    scene: "/art/intro/scene-threshold.png?v=rooms",
-    portrait: "/art/ui/portraits/portrait-player-talk.png",
-    kicker: "The door  ·  You",
-    title: "The hook is empty.",
-    body: "Flavor. The floor does not care what the hoodie is called.",
     you: true,
     exchanges: [
-      { line: "Your coat is still on you. The hook by the door is empty.", focus: "28% 42%", zoom: 1.08, lean: -1 },
-      { line: "Yellow hard hat on the other peg. Not yours. The floor started without your name.", focus: "62% 30%", zoom: 1.16, lean: 1 },
-      { line: "The door was open before you. The board is already lit.", focus: "72% 48%", zoom: 1.14, lean: 2 },
+      { line: "Your loading sheet is signed. Unit 1's core, on paper, with your name at the bottom.", focus: "42% 78%", zoom: 1.14, lean: 0 },
+      { line: "The real one is a short walk east of the café. It has been making heat all night.", focus: "50% 62%", zoom: 1.16, lean: 1 },
     ],
   },
 ];
+
+export type RoomIntroId = NpcId | "door";
+
+/**
+ * Day 1 introductions. Each plays once, as the transition into a room: the first time you walk into that person's
+ * work room, the painted beat plays, then the same conversation carries on in the room (`talk`), with the person's
+ * question. There is no second meeting. The beats also set up Valve 14 (VALVE_CALL): Mabel notices the night
+ * operator skipped his coffee, Elena says handovers are where things slip, Marcus says not to pick the polite gauge,
+ * Holt asks for a time, a place and what you saw, then hands you Board A.
+ *
+ * Owner direction, 13 December 2026. The lines kept from the old INTRO and first talks are the owner's; the new
+ * ones are AI-drafted and wait for approval (docs/decisions-pending.md, docs/ai-content.md).
+ */
+export interface RoomIntro {
+  id: RoomIntroId;
+  /** Walking into this room plays the beat. */
+  room: RoomId;
+  /** Portrait and painted scene (introPaint.ts names). */
+  who: NpcId | "player";
+  scene: string;
+  /** Days of a first week it can play on. After that, the person's own first talk (talkLines) introduces them. */
+  days: number[];
+  /** Where they wait on day 1 until their beat has played (week.ts occupancyOverlay). */
+  post?: NpcSlot;
+  beat: IntroBeat;
+  /** The rest of the first meeting, in the room. Without it, the person's ordinary talk follows. */
+  talk?: Line[];
+}
+
+export const ROOM_INTROS: RoomIntro[] = [
+  {
+    id: "mabel",
+    room: "cafe",
+    who: "mabel",
+    scene: "cafe",
+    days: [1],
+    post: { room: "cafe", x: 210, y: 150, face: "down", radius: 12 },
+    beat: {
+      scene: "/art/intro/scene-cafe.png?v=rooms",
+      portrait: "/art/ui/portraits/portrait-mabel-talk.png",
+      kicker: "The cafe  ·  Mabel",
+      title: "The kettle is still on from the night shift.",
+      body: "Retired floor manager. She couldn't stay home, so she makes the coffee.",
+      exchanges: [
+        { line: "“Sit down, love. The night shift left that chair warm. I'm Mabel. I ran this floor for twenty years.”", focus: "36% 48%", zoom: 1.06, lean: 0 },
+        { you: true, line: "You're retired. Why are you still making the coffee?", focus: "58% 72%", zoom: 1.1, lean: 1 },
+        { line: "“Somebody should pour before anyone asks for anything. It gives people a minute to work up to the truth.”", focus: "48% 40%", zoom: 1.2, lean: 2, prop: "cup" },
+        { you: true, line: "Then I'll sit. Who doesn't?", focus: "22% 55%", zoom: 1.08, lean: -1 },
+        { line: "“The ones carrying something. They hover by the door and wait for someone else to say it first.”", focus: "18% 32%", zoom: 1.12, lean: -2 },
+      ],
+    },
+    talk: [
+      { speaker: "Mabel", text: "See the chalk on the north wall? Every mark is a time someone caught a problem and said it out loud.", mood: "even" },
+      { speaker: "Mabel", text: "Funny thing. The night operator went straight past my kettle at six. He always stops for a cup.", mood: "soft" },
+      {
+        speaker: "Mabel",
+        text: "Now. What can I get you?",
+        mood: "warm",
+        choices: [
+          { id: "mabel-sit", label: "Just the coffee, thanks.", reply: "On the house. The night shift paid for it with their sleep.", trust: 2, culture: 1 },
+          { id: "mabel-catch", label: "Why didn't he stop?", reply: "I don't know yet, love. When they walk past the kettle, they're usually carrying something.", trust: 1, flag: "arcade" },
+          { id: "mabel-load", label: "I'd like to earn a mark on that wall.", reply: "Don't try to earn it. Just say what you see, even if it's small. The marks take care of themselves.", trust: 2, flag: "arcade" },
+        ],
+      },
+      { speaker: "Mabel", text: "And come back tomorrow. I like to see who comes back.", mood: "warm" },
+    ],
+  },
+  {
+    id: "elena",
+    room: "gate",
+    who: "elena",
+    scene: "lot",
+    days: [1],
+    beat: {
+      scene: "/art/intro/scene-lot.png?v=lot",
+      portrait: "/art/ui/portraits/portrait-elena-talk.png",
+      kicker: "The lot  ·  Elena",
+      title: "Child seat first.",
+      body: "Shift supervisor. First in every morning. The seat in the van is her daughter's.",
+      exchanges: [
+        { line: "“Morning. You're early. Good. I like two sets of eyes on the floor before the sun's up.”", focus: "32% 64%", zoom: 1.1, lean: 2 },
+        { you: true, line: "There's a child seat in the back of your van.", focus: "70% 58%", zoom: 1.16, lean: -1 },
+        { line: "“My daughter's. I drop her at my sister's at five. I leave the seat in. It reminds me who I work for.”", focus: "46% 46%", zoom: 1.24, lean: -3 },
+        { you: true, line: "So that's why you're here before everyone else.", focus: "78% 34%", zoom: 1.06, lean: 0 },
+        { line: "“Partly. Mostly it's because handovers are where things slip. If you see anything, come and get me.”", focus: "28% 70%", zoom: 1.12, lean: 1 },
+      ],
+    },
+    talk: [
+      { speaker: "Elena", text: "My job is mostly putting people where someone else can see them. Nobody should be alone with a problem here.", mood: "even" },
+      {
+        speaker: "Elena",
+        text: "You're the first new person who's said anything about the seat. Go on, then. Ask.",
+        mood: "soft",
+        choices: [
+          { id: "elena-seat", label: "Everyone here has someone waiting at home.", reply: "Yes. That's the whole reason for two sets of eyes. Everybody here is somebody's ride home.", trust: 2 },
+          { id: "elena-whose", label: "How old is she?", reply: "Six. She thinks I drive the reactor. I've stopped correcting her.", trust: 1 },
+          { id: "elena-reactor", label: "I should get to the reactor.", reply: "Go on. But the reactor's the easy part. It's the people around it who need watching.", flag: "elenaReactor" },
+        ],
+      },
+      { speaker: "Elena", text: "I'm out here with the night log until the forklifts start. Thirty seconds from the door, if you need me.", mood: "even" },
+    ],
+  },
+  {
+    id: "door",
+    room: "corridor",
+    who: "player",
+    scene: "threshold",
+    days: [1],
+    beat: {
+      scene: "/art/intro/scene-threshold.png?v=rooms",
+      portrait: "/art/ui/portraits/portrait-player-talk.png",
+      kicker: "The door  ·  You",
+      title: "The hook is empty.",
+      body: "Flavor. The floor does not care what the hoodie is called.",
+      you: true,
+      exchanges: [
+        { line: "Your coat is still on you. The hook by the door is empty.", focus: "28% 42%", zoom: 1.08, lean: -1 },
+        { line: "Yellow hard hat on the other peg. Not yours. The floor started without your name.", focus: "62% 30%", zoom: 1.16, lean: 1 },
+        { line: "The door was open before you. The board is already lit.", focus: "72% 48%", zoom: 1.14, lean: 2 },
+      ],
+    },
+  },
+  {
+    id: "holt",
+    room: "control",
+    who: "holt",
+    scene: "control",
+    days: [1],
+    post: { room: "control", x: 120, y: 140, face: "up", radius: 12 },
+    beat: {
+      scene: "/art/intro/scene-control.png?v=rooms",
+      portrait: "/art/ui/portraits/portrait-holt-talk.png",
+      kicker: "The board  ·  Holt",
+      title: "Unit 1 is holding. You are not a hero today.",
+      body: "Director. He wants a time, a place and what you saw.",
+      exchanges: [
+        { line: "“You're the core designer. Unit 1 is holding. I won't make a speech about it, and please don't.”", focus: "34% 72%", zoom: 1.1, lean: 0 },
+        { you: true, line: "I'm not here to be the hero of the board.", focus: "64% 70%", zoom: 1.16, lean: -2 },
+        { line: "“Good. I can't fund a hero. I can fund a catch. Bring me the time, the place, and what you saw.”", focus: "48% 40%", zoom: 1.2, lean: 1 },
+        { you: true, line: "I'll stand next to the line before I bring it to you.", focus: "82% 28%", zoom: 1.06, lean: 1 },
+        { line: "“Then I'll read it twice. Thank you. Most people bring me the version they think I want.”", focus: "30% 55%", zoom: 1.1, lean: -1 },
+      ],
+    },
+    talk: [
+      {
+        speaker: "Holt",
+        text: "One favour on day one. Not how you feel about it, only what you saw. Can you do that?",
+        mood: "sharp",
+        choices: [
+          { id: "holt-line", label: "Yes. Times and places.", reply: "Thank you. You'd be surprised how rare that is.", trust: 2 },
+          { id: "holt-review", label: "What if I'm not sure yet?", reply: "Then tell me you're not sure. That's information too, and I'd rather have it early.", trust: 1 },
+          { id: "holt-later", label: "I'd like to settle in first.", reply: "Fair. But the plant won't wait for you to settle in. Neither will the first thing you find.", flag: "holtDeferred" },
+        ],
+      },
+      { speaker: "Holt", text: "Mabel will tell you I'm a cold man. She's known me since I was twenty-four. She's half right.", mood: "wry" },
+      { speaker: "Holt", text: "Board A is yours this morning. Read it against the night shift's paper log, line by line.", mood: "even" },
+    ],
+  },
+  {
+    id: "marcus",
+    room: "engineering",
+    who: "marcus",
+    scene: "bench",
+    days: [1, 2],
+    post: { room: "engineering", x: 160, y: 150, face: "down", radius: 12 },
+    beat: {
+      scene: "/art/intro/scene-bench.png?v=lot",
+      portrait: "/art/ui/portraits/portrait-marcus-talk.png",
+      kicker: "The bench  ·  Marcus",
+      title: "Two instruments.",
+      body: "Senior engineer, the youngest the site has had. Harder on himself than anyone.",
+      exchanges: [
+        { line: "“Two gauges, and they disagree. I trust the one under my hand more than the one on the wall.”", focus: "36% 38%", zoom: 1.14, lean: 0 },
+        { you: true, line: "The wall gauge reads lower.", focus: "62% 42%", zoom: 1.08, lean: -1 },
+        { line: "“It does. Once, I defended a number before I'd said it out loud. It went badly. Very publicly.”", focus: "72% 68%", zoom: 1.18, lean: 2, prop: "pencil" },
+        { you: true, line: "So say the number first, then defend it.", focus: "40% 30%", zoom: 1.08, lean: -2 },
+        { line: "“Exactly that. Sorry, I'm lecturing. When two gauges argue, don't pick the polite one.”", focus: "24% 55%", zoom: 1.12, lean: 1 },
+      ],
+    },
+    talk: [
+      { speaker: "Marcus", text: "Marcus Hale, senior engineer. Yes, I'm young for it. Everyone mentions it, so I mention it first.", mood: "wry" },
+      {
+        speaker: "Marcus",
+        text: "Quick test. Mine says forty, the wall says thirty-eight. Which number do you tell the board?",
+        mood: "even",
+        choices: [
+          { id: "marcus-forty", label: "Forty. Then we find out why they disagree.", reply: "Good. Say the number out loud before you defend it. It took me years to learn that order.", trust: 2 },
+          { id: "marcus-which", label: "Which one was calibrated last?", reply: "The one under my hand. Good question. Most people pick the one that makes them look right.", trust: 1 },
+          { id: "marcus-sheet", label: "I'd check the data sheet first.", reply: "The sheet tells you what it should say. The gauge tells you what it does say. Think about that one.", flag: "marcusSheet" },
+        ],
+      },
+      { speaker: "Marcus", text: "Sorry. I test people. It's a bad habit from being tested a lot.", mood: "soft" },
+    ],
+  },
+  {
+    id: "jordan",
+    room: "breakroom",
+    who: "jordan",
+    scene: "break",
+    days: [1, 2],
+    post: { room: "breakroom", x: 140, y: 150, face: "left", radius: 12 },
+    beat: {
+      scene: "/art/intro/scene-break.png?v=rooms",
+      portrait: "/art/ui/portraits/portrait-jordan-talk.png",
+      kicker: "The break  ·  Jordan",
+      title: "Where the door can hear.",
+      body: "Floor tech and bowling captain. He remembers who says it out loud.",
+      exchanges: [
+        { line: "“Hey, new face! Quick thing. When you catch something, say it out here. In your pocket, it helps nobody.”", focus: "58% 42%", zoom: 1.1, lean: 3 },
+        { you: true, line: "Here? In the break room?", focus: "16% 40%", zoom: 1.12, lean: -2 },
+        { line: "“Break room, board, anywhere people can hear. I remember who says it out loud. Not who's loudest.”", focus: "40% 62%", zoom: 1.14, lean: 1 },
+        { you: true, line: "And if I keep one quiet?", focus: "84% 38%", zoom: 1.06, lean: 1 },
+        { line: "“Then I'll still like you. I just won't sit next to it. Bowling after shift, though. Everyone's invited.”", focus: "22% 48%", zoom: 1.08, lean: -1 },
+      ],
+    },
+  },
+  {
+    id: "priya",
+    room: "reactor",
+    who: "priya",
+    scene: "core",
+    days: [1, 2],
+    post: { room: "reactor", x: 64, y: 180, face: "right", radius: 12 },
+    beat: {
+      scene: "/art/intro/scene-core.png?v=lot",
+      portrait: "/art/ui/portraits/portrait-priya-talk.png",
+      kicker: "The core  ·  Priya",
+      title: "Heat still has to leave.",
+      body: "Reactor engineering. Walks everything she signs.",
+      exchanges: [
+        { you: true, line: "I signed Unit 1's core on paper. I've never stood next to it.", focus: "42% 78%", zoom: 1.14, lean: -2 },
+        { line: "“Most designers haven't. That isn't a criticism. I'm glad you came down to see it.”", focus: "22% 68%", zoom: 1.22, lean: 0 },
+        { you: true, line: "Then show me. I want to feel it, not just read it.", focus: "74% 28%", zoom: 1.08, lean: 3 },
+        { line: "“It looks still from here. It's making heat for a whole city, and every bit of it has to leave.”", focus: "50% 62%", zoom: 1.16, lean: 1 },
+      ],
+    },
+    talk: [
+      { speaker: "Priya", text: "I don't sign anything I haven't walked. My shoes have more miles on them than my car.", mood: "wry" },
+      { speaker: "Priya", text: "Your sheet was signed at a desk. That's normal. But heat doesn't read sheets. It leaves through real metal.", mood: "even" },
+      {
+        speaker: "Priya",
+        text: "So, will you walk it with me?",
+        mood: "soft",
+        choices: [
+          { id: "priya-walk", label: "Yes. Show me the real thing.", reply: "Wonderful. Meet me at the rail. Proper boots, the floor's warm.", trust: 2, flag: "priyaWalk" },
+          { id: "priya-sheet", label: "The sheet should be enough.", reply: "It usually is. 'Usually' is the word that worries me. I won't sign until we've walked it.", flag: "priyaSheet" },
+          { id: "priya-peak", label: "Show me the power peak first.", reply: "After we walk. I promise the peak makes more sense once you've stood next to it.", trust: 1 },
+        ],
+      },
+      { speaker: "Priya", text: "And so it's said: this is a teaching model, not a license. We learn from it. We don't trust it blindly.", mood: "even" },
+    ],
+  },
+  {
+    id: "tommy",
+    room: "maintenance",
+    who: "tommy",
+    scene: "wing",
+    days: [1, 2],
+    post: { room: "maintenance", x: 180, y: 160, face: "up", radius: 12 },
+    beat: {
+      scene: "/art/intro/scene-wing.png?v=lot",
+      portrait: "/art/ui/portraits/portrait-tommy-talk.png",
+      kicker: "The wing  ·  Tommy",
+      title: "The four words.",
+      body: "Maintenance, twenty-eight years. Pump two is dead on purpose this week.",
+      exchanges: [
+        { line: "“Hold up, that's pump two. Before you touch anything in my shop, say the four words out loud.”", focus: "72% 42%", zoom: 1.16, lean: 1, prop: "lock" },
+        { you: true, line: "Isolate. Lock. Tag. Try. And there's an IN SERVICE card on the flange.", focus: "28% 50%", zoom: 1.08, lean: -1 },
+        { line: "“Yeah. On a pump that's supposed to be dead. Somebody believes that card, it's their hands in there.”", focus: "64% 58%", zoom: 1.22, lean: -1 },
+        { you: true, line: "Then I won't touch it until it's right.", focus: "18% 48%", zoom: 1.05, lean: 0 },
+        { line: "“Thank you. Boring is how I've kept all ten fingers. People hate boring until the day it saves them.”", focus: "80% 36%", zoom: 1.1, lean: 2 },
+      ],
+    },
+    talk: [
+      { speaker: "Tommy", text: "Tommy Reyes, maintenance. Twenty-eight years of turning wrenches and filling in the forms nobody reads.", mood: "wry" },
+      {
+        speaker: "Tommy",
+        text: "Most engineers say the four words and keep walking. You staying a minute, boss?",
+        mood: "even",
+        choices: [
+          { id: "tommy-four", label: "Show me how that card should hang.", reply: "Lock first, tag second, then you try it with a witness. You'd be amazed how many stop at tag.", trust: 2 },
+          { id: "tommy-where", label: "Where's the wrong card?", reply: "On the board, by 2A. Go and see it yourself. You'll remember it better than if I tell you.", trust: 1 },
+          { id: "tommy-leave", label: "I'll stay out of your way.", reply: "Appreciate it. But out of the way isn't the same as safe. Come back when you want to learn it.", flag: "tommyLeft" },
+        ],
+      },
+      { speaker: "Tommy", text: "Sorry if I'm short. I'm not mad at you. I'm mad at the card.", mood: "soft" },
+    ],
+  },
+];
+
+/**
+ * Valve 14 on day 1, set up by the introductions: the choice card names the people, and each answer ends in a short
+ * scene instead of a toast. Owner direction, 12 and 13 December 2026. AI-drafted, approval pending.
+ */
+export const VALVE_CALL = {
+  report: { label: "Write it up for Holt.", note: "The time, the place, what you saw. Your name goes on it." },
+  peer: { label: "Fetch Elena.", note: "She's thirty seconds away in the lot. Two sets of eyes." },
+  hide: { label: "Leave it.", note: "It's probably the paper. The board stays wrong." },
+  /** E, P or R at the board before the people who set it up have been met. */
+  waitHolt: "Holt hasn't handed you Board A yet. He's in Control.",
+  waitElena: "Elena runs days. Find her in the lot before you start on the board.",
+  after: {
+    peer: [
+      { speaker: "", text: "Elena comes in from the lot with the night log still in her hand. She reads the board, then the paper.", mood: "even" },
+      { speaker: "Elena", text: "Fourteen-B open on the board. Fourteen-R closed on the paper. Two different valves, and one of them is wrong.", mood: "even" },
+      { speaker: "Elena", text: "We'll walk it down together, now. Thank you for coming to get me. That's the whole job.", mood: "soft" },
+    ],
+    report: [
+      { speaker: "", text: "You write it out: the time, Board A, 14-B open, and the paper saying 14-R closed. Holt reads it twice.", mood: "even" },
+      { speaker: "Holt", text: "Board and paper disagree on Valve 14. That is a time, a place, and what you saw. Thank you.", mood: "even" },
+      { speaker: "Holt", text: "Elena will walk it down with you. I would rather lose twenty minutes now than a valve this afternoon.", mood: "soft" },
+    ],
+    hide: [
+      { speaker: "", text: "You initial under the night shift's line. The paper looks tidy. In Maintenance, Valve 14 keeps hissing.", mood: "soft" },
+      { speaker: "Jordan", text: "Hey. All good on Board A? Honestly, you went quiet there. Door's open if it isn't.", mood: "soft" },
+    ],
+  } as Record<"report" | "peer" | "hide", Line[]>,
+};
 
 export const INCIDENT = {
   title: "Valve 14 is talking",
@@ -644,7 +868,7 @@ export function talkLines(
       return lines;
     }
     return [
-      { speaker: "Mabel", text: "There you are. We only had a minute before. Sit, sit. I always pour one extra.", mood: "warm" },
+      { speaker: "Mabel", text: "There you are. Sit, sit. I always pour one extra.", mood: "warm" },
       { speaker: "Mabel", text: "Mabel Quinn. I ran this floor for twenty years, retired, and couldn't stay home. So now I make the coffee.", mood: "soft" },
       { speaker: "Mabel", text: "See the chalk on the north wall? Every mark is a time someone caught a problem and said it out loud.", mood: "even" },
       { speaker: "Mabel", text: "I started that wall because of one I kept quiet about. I'll tell you sometime, if you keep coming back.", mood: "soft" },
@@ -759,7 +983,7 @@ export function talkLines(
       ];
     }
     return [
-      { speaker: "Elena", text: "Mind the paint line, the forklift doesn't. We only said hello in the lot. I'm Elena, I run days.", mood: "even" },
+      { speaker: "Elena", text: "Mind the paint line, the forklift doesn't. I'm Elena, I run days.", mood: "even" },
       { speaker: "Elena", text: "My job is mostly putting people where someone else can see them. Nobody should be alone with a problem here.", mood: "even" },
       { speaker: "Elena", text: "You noticed the seat in my van. You're the first new person who's said anything.", mood: "soft" },
       {
