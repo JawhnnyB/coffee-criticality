@@ -1,0 +1,83 @@
+     run holt-pwr call P viewport 390x844
+     builder heading: PLANT TYPE
+     signed type pwr
+PASS builder: the signed unit is a pwr (got pwr)
+PASS cold open: the builder leads into the intro card
+PASS cold open: narration with no speaker in front: "Your loading sheet is signed. Unit 1's core, on paper, with "
+     fit cold-open: 2 lines
+PASS cold open: first line fits in two lines (2)
+     fit null: 2 lines, whole true
+PASS null: first line fits in two lines (2)
+     cold open lines: Your loading sheet is signed. Unit 1's core, on paper, with your name at the bottom. | The r | The re | The real one is a short walk east of the café. It has been making heat all night. | Holt:
+PASS cold open: then the day card
+PASS cafe: Mabel's beat is on screen as play starts ({"id":"mabel","j":0})
+PASS cafe: her name leads her line: "DR. MABEL QUINN: “Sit down, love. The night shift "
+PASS cafe: the world waits under the beat (x 152->152, clock 06:52->06:52)
+PASS cafe: no shift bar under the beat
+     fit mabel-beat: 3 lines, whole true
+FAIL mabel-beat: first line fits in two lines (3)
+     Mabel's beat: DR. MABEL QUINN: “Sit down, love. The night shift left that chair warm. I'm Mabel. I ran this floor for twenty years.” | YOU: You'r | YOU: You're retired. Why are you still making the coffee? | DR. MABEL QUINN: “Some | DR. MABEL QUINN: “Somebody should pour before anyone asks for anything. It gives people a minute to work up to the truth.” | YOU: Then  | YOU: Then I'll sit. Who doesn't? | DR. MABEL QUINN: “The  | DR. MABEL QUINN: “The ones carrying something. They hover by the door and wait for someone else to say it first.”
+PASS cafe: the beat hands over to the talk (mode dialogue)
+PASS cafe: Mabel carries on with the chalk wall and the night operator
+PASS cafe: no who-card on the carried-on talk
+PASS cafe: the shift bar is back for the talk
+PASS cafe: picked 2; Mabel met
+PASS cafe: back to walking, beat does not replay
+PASS lot: Elena's beat (gate, {"id":"elena","j":0})
+     fit elena-beat: 3 lines, whole true
+FAIL elena-beat: first line fits in two lines (3)
+PASS lot: Elena says handovers are where things slip
+PASS lot: Elena says where she'll be
+PASS corridor: the door beat ({"id":"door","j":0})
+     fit door-beat: 2 lines, whole true
+PASS door-beat: first line fits in two lines (2)
+     door beat: Your coat is still on you. The hook by the door is empty. | Yello | Yellow hard hat on the other peg. Not yours. The floor started without your name. | The d | The door was open before you. The board is already lit.
+PASS corridor: the door beat ends with no talk
+PASS engineering: Marcus's beat ({"id":"marcus","j":0})
+     fit marcus-beat: 3 lines, whole true
+FAIL marcus-beat: first line fits in two lines (3)
+PASS engineering: Marcus: don't pick the polite one
+PASS engineering: his question is the two numbers
+PASS maintenance: Tommy's beat ({"id":"tommy","j":0})
+     fit tommy-beat: 3 lines, whole true
+FAIL tommy-beat: first line fits in two lines (3)
+     Tommy: TOMMY REYES: “Hold up, that's pump two. Before you touch anything in my shop, say the four words out loud.” | YOU: Isola | YOU: Isolate. Lock. Tag. Try. And there's an IN SERVICE card on the flange. | TOMMY REYES: “Yeah | TOMMY REYES: “Yeah. On a pump that's supposed to be dead. Somebody believes that card, it's their hands in there.” | YOU: Then  | YOU: Then I won't touch it until it's right. | TOMMY REYES: “Than | TOMMY REYES: “Thank you. Boring is how I've kept all ten fingers. People hate boring until the day it saves them.”
+PASS maintenance: Tommy's talk carries on
+     setup: warp within maintenance to (212, 150): below the dose sticker, out of Tommy's reach
+PASS maintenance: E at the sticker before Holt says so and opens nothing
+     setup: warp within maintenance to (205, 110): under the north door, right of the pipe run
+PASS reactor: Priya's beat ({"id":"priya","j":0})
+     fit priya-beat: 2 lines, whole true
+PASS priya-beat: first line fits in two lines (2)
+PASS reactor: Priya: every bit of it has to leave
+PASS reactor: picked Yes. Show me the real thing.
+PASS reactor: Priya is still in the hall after the talk
+     setup: warp within reactor to (40, 104): inside the west door, between the cabinet and the valve
+PASS control: the director's beat ({"id":"holt","j":0})
+     fit holt-beat: 3 lines, whole true
+FAIL holt-beat: first line fits in two lines (3)
+     director beat: MR. REGINALD HOLT: “You're the core designer. Unit 1 is holding. I won't make a speech about it, and please don't.” | YOU: I'm n | YOU: I'm not here to be the hero of the board. | MR. REGINALD HOLT: “Good | MR. REGINALD HOLT: “Good. I can't fund a hero. I can fund a catch. Bring me the time, the place, and what you saw.” | YOU: I'll  | YOU: I'll stand next to the line before I bring it to you. | MR. REGINALD HOLT: “Then | MR. REGINALD HOLT: “Then I'll read it twice. Thank you. Most people bring me the version they think I want.”
+PASS control: he ends on Board A
+PASS control: the task is the board
+     setup: warp within control to (80, 140): in front of Board A
+PASS board: P opens the call card (mode incident)
+     card: 07:21 · Control room · Just Culture VALVE 14 DOES NOT MATCH THE PAPER Board A shows 14-B OPEN. The paper log initials 14-R CLOSED. Steam is talking in Maintenance. The easy path is to initial the paper and keep walking. That is how quiet plants fail. A catch changes the board. A hide leaves it wrong. Three hides end the week unfinished. The cheaper truth. Teaching model — not a license. P fetches 
+PASS board: Fetch Elena
+PASS board: Write it up for Holt
+PASS board: Leave it
+PASS call P: ends in a scene (mode dialogue)
+     ending: Elena comes in from the lot with the night log still in her hand. She reads the board, then the paper. | Fourteen-B open on the board. Fourteen-R closed on the paper. Two different valves, and one of them is wrong. | We'll walk it down together, now. Thank you for coming to get me. That's the whole job.
+PASS peer: Elena comes in and reads it
+PASS call P: valve caught (want caught), back to walking
+PASS peer: Elena's second-eyes flag is set
+     setup: warp within control to (176, 215): above the south door
+PASS corridor again: no beat the second time (null)
+     setup: warp within corridor to (340, 128): inside the east door
+PASS break room: Jordan's beat ({"id":"jordan","j":0})
+     fit jordan-beat: 3 lines, whole true
+FAIL jordan-beat: first line fits in two lines (3)
+     Jordan: JORDAN PECK: “Hey, new face! Quick thing. When you catch something, say it out here. In your pocket, it helps nobody.” | YOU: Here? | YOU: Here? In the break room? | JORDAN PECK: “Brea | JORDAN PECK: “Break room, board, anywhere people can hear. I remember who says it out loud. Not who's loudest.” | YOU: And i | YOU: And if I keep one quiet? | JORDAN PECK: “Then | JORDAN PECK: “Then I'll still like you. I just won't sit next to it. Bowling after shift, though. Everyone's invited.”
+     Jordan talk: Hey! You're the new one. Jordan. Floor tech, bowling captain, finder of the good coffee. | Honest question, I ask everyone. When you find something wrong, do you say it out loud? | I came here from another plant. Somebody there kept quiet about a reading, and it landed on me. Long story. | So. Are you a say-it-out-loud person? | Anyway. Welcome. It's a good crew. Mostly. | Hey! | Honest | I came | So. | Then we'll ge | Then we'll get along. | Then we'll get along. Bowling | Then we'll get along. Bowling's Thursdays. You're probably terrible. That's fine. | Anyway
+PASS day 1: everyone met once, every beat marked seen
+     plant type on screen tail: pwr
+PASS no page errors (0)
