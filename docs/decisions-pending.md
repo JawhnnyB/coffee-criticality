@@ -578,7 +578,9 @@ Owner direction, 12 and 13 December: break the day-1 introductions up so each pe
 
 **What changed.** The opening is one silent card after the builder (the core, on paper), then the day card, then the café. Every other introduction plays once, the first time you walk into that person's room: the painted beat, then the same conversation carries on in the room with their question. There is no second meeting. The beats are `ROOM_INTROS` in `content.ts`; the rules are `src/game/roomIntro.ts`. The world waits while a beat plays. Esc skips a beat to its talk. Returning weeks meet nobody again.
 
-**Lines.** Kept word for word from the old intro and first talks: every painted beat except Priya's second line, Mabel's chalk wall and closing, Elena's choices, Holt's choices and "Mabel will tell you…", Marcus's introduction and apology, Priya's sheet line, choices and teaching-model line, Tommy's introduction, two choices and apology. New, AI-drafted, each needs your yes (they count toward the Steam AI disclosure):
+**Approved by the owner, 13 December 2026 (in chat):** all the new lines below, and Colt's versions. The three choices at the end of this entry were not asked about; they stand as made until the owner says otherwise.
+
+**Lines.** Kept word for word from the old intro and first talks: every painted beat except Priya's second line, Mabel's chalk wall and closing, Elena's choices, Holt's choices and "Mabel will tell you…", Marcus's introduction and apology, Priya's sheet line, choices and teaching-model line, Tommy's introduction, two choices and apology. New, AI-drafted (they count toward the Steam AI disclosure):
 
 - Cold open (the player's narration): "Your loading sheet is signed. Unit 1's core, on paper, with your name at the bottom." / "The real one is a short walk east of the café. It has been making heat all night."
 - Mabel: "Funny thing. The night operator went straight past my kettle at six. He always stops for a cup." Choice "Why didn't he stop?" → "I don't know yet, love. When they walk past the kettle, they're usually carrying something." (replaces "Who doesn't sit down here?", which her beat already asks).

@@ -17,6 +17,7 @@ import {
   THESIS,
   TITLE,
   NPC_INTRO,
+  ROOM_INTROS,
   VALVE_CALL,
   cultureStage,
   periodLabel,
@@ -633,6 +634,20 @@ export function GameApp() {
       },
       // Read-only: the day-1 introduction on screen, if one is playing.
       getRoomIntro: () => (roomBeatRef.current ? { id: roomBeatRef.current.intro.id, j: roomBeatRef.current.j } : null),
+      // Labelled setup for screenshots: play a room's introduction now, at exchange j (content.ts ROOM_INTROS). It
+      // runs as a real one does: the world waits, and the talk follows when it ends. False for an unknown id.
+      setRoomIntro: (id: string, j = 0) => {
+        const intro = ROOM_INTROS.find((it) => it.id === id);
+        if (!intro) return false;
+        const s = stateRef.current;
+        s.mode = "play";
+        modeRef.current = "play";
+        setMode("play");
+        const at = Math.max(0, Math.min(intro.beat.exchanges.length - 1, j));
+        roomBeatRef.current = { intro, j: at, lock: 0.5 };
+        setRoomBeat({ intro, j: at });
+        return true;
+      },
       // Labelled setup for audits: someone's trust, as if earned (the close scenes need 24 gained, day 4 on).
       setTrust: (npc: string, n: number) => {
         const s = stateRef.current;
@@ -4000,6 +4015,7 @@ declare global {
       getCatch: () => number;
       setFlag: (k: string, v: boolean) => void;
       getRoomIntro: () => { id: string; j: number } | null;
+      setRoomIntro: (id: string, j?: number) => boolean;
       setTrust: (npc: string, n: number) => void;
       setNightSeed?: (n: number) => void;
       setNightSpeed?: (n: number) => void;

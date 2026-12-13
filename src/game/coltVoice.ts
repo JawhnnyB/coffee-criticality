@@ -326,7 +326,7 @@ export const COLT_LINES: Record<string, string> = {
   "Afternoon. The stack's shadow is long. Holt will want a real answer.": "Afternoon. The stack's shadow is long. Colt will want to know how the day went.",
 
   // Day 1, met in the control room (content.ts ROOM_INTROS) and Valve 14 (VALVE_CALL). AI-drafted, 13 December
-  // 2026: owner approval pending. The player's replies in the beat stay the same, so Colt answers the same lines.
+  // 2026, approved by the owner the same day. The player's replies in the beat stay the same, so Colt answers them.
   "Unit 1 is holding. You are not a hero today.": "Unit 1 is holding. He came down to meet you.",
   "“You're the core designer. Unit 1 is holding. I won't make a speech about it, and please don't.”":
     "“You must be the core designer. Unit 1 is holding, and your sheet is part of why. Welcome.”",
