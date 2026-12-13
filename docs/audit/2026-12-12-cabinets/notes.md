@@ -40,3 +40,7 @@ Holding Shift to withdraw a rod bank does not freeze ROD.BANK. Shift+1–4 is ho
 ## Not done
 
 Pebble, fish, golf and horde were not carried to a clearing score. Bowl was, and the best card was 15 pins. Teaching text was not changed.
+
+**Later the same day (C, `c/bowl-fair`, merged to main):** two of the notes above are out of date.
+- Bowling was not a target problem. The rack was drawn upside down, so no strike was possible, and level 1 was the hardest level. The rack, the drift and the targets are fixed: 28 pins on each lane. See `docs/audit/2026-12-12-bowl/`.
+- `cabLevels.ts` is not frozen. `DelayGame.tsx` is. DELAY has no ladder by design.
