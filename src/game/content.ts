@@ -351,7 +351,7 @@ export type RoomIntroId = NpcId | "door";
  * Holt asks for a time, a place and what you saw, then hands you Board A.
  *
  * Owner direction, 13 December 2026. The lines kept from the old INTRO and first talks are the owner's; the new
- * ones are AI-drafted and wait for approval (docs/decisions-pending.md, docs/ai-content.md).
+ * ones are AI-drafted, approved by the owner on 13 December (docs/decisions-pending.md, docs/ai-content.md).
  */
 export interface RoomIntro {
   id: RoomIntroId;
@@ -632,7 +632,7 @@ export const ROOM_INTROS: RoomIntro[] = [
 
 /**
  * Valve 14 on day 1, set up by the introductions: the choice card names the people, and each answer ends in a short
- * scene instead of a toast. Owner direction, 12 and 13 December 2026. AI-drafted, approval pending.
+ * scene instead of a toast. Owner direction, 12 and 13 December 2026. AI-drafted, approved by the owner 13 December.
  */
 export const VALVE_CALL = {
   report: { label: "Write it up for Holt.", note: "The time, the place, what you saw. Your name goes on it." },
