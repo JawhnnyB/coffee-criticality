@@ -32,7 +32,8 @@ const throwBall = async (holdMs) => {
 };
 for (let g = 0; g < GAMES; g++) {
   const who = g % 2 === 0 ? "straight" : "reader";
-  await T("openCab", "bowl"); await p.waitForTimeout(400); aimNow = 0;
+  // The cabinet's code loads on first use; on a cold page wait for the lane before rolling.
+  await T("openCab", "bowl"); await p.waitForSelector("canvas.cursor-pointer", { timeout: 8000 }); await p.waitForTimeout(400); aimNow = 0;
   const level = await p.getByTestId("cab-level").textContent().catch(() => "?");
   for (let f = 0; f < 3; f++) {
     if (await p.getByText(/\d+ pins/).count()) break;
