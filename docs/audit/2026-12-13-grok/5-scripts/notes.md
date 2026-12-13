@@ -37,3 +37,6 @@ The reactor-hall key path in `site-shift` is still false on some runs (`hall: fa
 
 No game file was edited. Tests after this change: 589 pass, 0 fail.
 
+Part 6 (Elena's counter) was not started. This is the last finished part.
+
+
