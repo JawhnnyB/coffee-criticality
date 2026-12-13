@@ -569,3 +569,5 @@ Each person has a skin ramp that is not their clothes: Mabel's face is no longer
 - Decay heat after a day: the game says 0.5%; the opened page says 0.4%.
 
 Two citations could move: the EOC MTC from SALEM to CATAWBA, and the WTSM21 link. The full list and every verdict are in `docs/audit/2026-12-12-facts/fact-check.md`.
+
+**Corridor lamp and vending machine moved (12 December 2026, C).** No image model and no repaint. The two stamps stood on the red runner, so walking in from the lot ran straight into the lamp. The lamp now stands by the bench (y 124 → 152) and the vending machine just south of the runner (y 128 → 150). Their `hit` boxes are now their feet, not the whole picture. `corridor_candy.py` and `candy.json` carry the new positions. Proof: `docs/audit/2026-12-12-feel/`.
