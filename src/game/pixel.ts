@@ -267,19 +267,56 @@ function max3(r: number, g: number, b: number) {
   return Math.max(r, g, b);
 }
 
+// Empty rows above the head in a walker frame. The frame is 64 tall but the chibi is about 40, so a mark placed from
+// the frame top floats a head and a half above the person (Mabel's dots were drawn off the top of the café).
+const headTops = new Map<string, number>();
+const HEAD_TOP_GUESS = 24;
+function headTop(who: string): number {
+  const id = artId(who);
+  const known = headTops.get(id);
+  if (known !== undefined) return known;
+  const walk = loadArt(`/art/gen/sprites/${id}_walk4.png`);
+  if (!walk || !walk.naturalWidth) return HEAD_TOP_GUESS;
+  let top = HEAD_TOP_GUESS;
+  try {
+    const c = document.createElement("canvas");
+    c.width = WALK_W;
+    c.height = WALK_H;
+    const g = c.getContext("2d");
+    if (g) {
+      g.drawImage(walk, 0, 0, WALK_W, WALK_H, 0, 0, WALK_W, WALK_H);
+      const a = g.getImageData(0, 0, WALK_W, WALK_H).data;
+      const first = a.findIndex((v, i) => i % 4 === 3 && v > 0);
+      if (first >= 0) top = Math.floor(first / 4 / WALK_W);
+    }
+  } catch {
+    // A sheet the canvas can't read keeps the guess.
+  }
+  headTops.set(id, top);
+  return top;
+}
+
 export function drawEmote(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   kind: "bang" | "dots" | "mug",
   now = 0,
+  who = "player",
 ) {
   const im = loadArt(`/art/gen/ui/emote_${kind}.png?v=eval1`);
   pix(ctx);
   const size = 10;
   const px = Math.round(x + 8);
-  const py = Math.round(y - WALK_H - size - 6 + Math.sin(now * 4));
-  if (im) ctx.drawImage(im, 0, 0, 8, 8, px, py, size, size);
+  // Just above the head: y is the feet, the head starts headTop rows into the 64-row frame.
+  const py = Math.round(y - (WALK_H - headTop(who)) - size - 2 + Math.sin(now * 4));
+  if (!im) return;
+  // A small dark tag behind the mark, corners cut, so it reads on any floor: the orange dots vanished on the café's
+  // orange planks.
+  ctx.fillStyle = "rgba(43,29,24,0.88)";
+  ctx.fillRect(px - 1, py, size + 2, size);
+  ctx.fillRect(px, py - 1, size, size + 2);
+  ctx.drawImage(im, 0, 0, 8, 8, px, py, size, size);
 }
 
 function blitTile(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, seed = 0) {

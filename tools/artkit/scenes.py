@@ -89,6 +89,12 @@ def scene_core():
     put(cv, 'priya', 'right', 148, 178); sheet(cv, 158, 150)
     put(cv, 'player', 'left', 230, 180)
     return crop(cv, 16, 44)
+def scene_core_alone():
+    """The cold open (introPaint.ts BEAT_SCENE): nobody speaks yet. The player alone at the rail, back to us, looking
+    up at the vessel. Priya meets you here later, in scene_core."""
+    cv = load_room('reactor')
+    put(cv, 'player', 'up', 184, 180)
+    return crop(cv, 16, 44)
 def candy_cafe(people):
     """The painted cafe (tools/roomkit/cafe_candy.py) as the game draws it: shell, stamps and people by their feet,
     the pendants last, then the room's shade and light. people: (who, facing, cx, feet)."""
@@ -217,7 +223,7 @@ def scene_threshold():
     hooks(cv, 98, 22)
     put(cv, 'player', 'up', 186, 78)
     return crop(cv, 32, 0)
-SCENES = [('core', scene_core), ('cafe', scene_cafe), ('lot', scene_lot), ('wing', scene_wing), ('bench', scene_bench), ('break', scene_break), ('control', scene_control), ('control-colt', lambda: scene_control('colt')), ('threshold', scene_threshold)]
+SCENES = [('core', scene_core), ('core-alone', scene_core_alone), ('cafe', scene_cafe), ('lot', scene_lot), ('wing', scene_wing), ('bench', scene_bench), ('break', scene_break), ('control', scene_control), ('control-colt', lambda: scene_control('colt')), ('threshold', scene_threshold)]
 
 def _mode_down(im, tw, th):
     """One output pixel is the colour that fills most of its source cell. Not a blur."""

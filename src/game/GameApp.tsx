@@ -1133,6 +1133,9 @@ export function GameApp() {
         walking.arrived += dt;
         if (walking.arrived > 0.9) endNightWalk();
       }
+      // sim.ts refreshObjective falls back to the day's first brief item when the jobs are done before the afternoon.
+      // The task list shows that item ticked, so as a next step it reads as undone work. Say what is next instead.
+      if (s.period !== "afternoon" && s.objective === dayDef(s.day).items[0]) s.objective = UI.jobsDoneEarly;
       if (!wasResolved && s.incidentResolved && s.day === 1 && dayDef(s.day).incident === "valve") {
         const call = valveCall(tally, s);
         if (call) openValveScene(s, call);

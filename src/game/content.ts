@@ -950,7 +950,9 @@ export function talkLines(
           { speaker: "Elena", text: "If something didn't get written down, I'd rather hear it from you than find it. I've been there.", mood: "soft" },
         ];
       }
-      if (residue.valve === "caught" || flags.elenaSecondEyes) {
+      // Only a peer-check calls her over. A report goes to Holt, who sends her (content.ts VALVE_CALL.after.report),
+      // so after a report she talks about her day instead.
+      if (flags.elenaSecondEyes) {
         const lines: Line[] = [
           { speaker: "Elena", text: "Thank you for calling me over on that valve. You asked before you were sure. That's exactly the right time.", mood: "soft" },
         ];
@@ -1736,11 +1738,13 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { rect: t(17, 6, 1, 1), kind: "pipe_corner" },
       { rect: t(17, 7, 1, 4), kind: "pipe_v" },
       { rect: t(6, 7, 3, 1), kind: "pipe_run", label: "Cold leg" },
-      { rect: t(5, 6, 1, 2), kind: "valve", label: "14", hit: [{ x: 81, y: 98, w: 14, h: 31 }] },
+      // Valve and cabinet flank the west door to Control. Full-sprite boxes closed it except along the top wall, so both
+      // stop at their feet, as the corridor lamp and vending machine do (door audit, 13 Dec).
+      { rect: t(5, 6, 1, 2), kind: "valve", label: "14", hit: [{ x: 84, y: 120, w: 10, h: 9 }] },
       { rect: t(9, 9, 3, 1), kind: "railing" },
       { rect: t(12, 9, 3, 1), kind: "railing" },
       { rect: t(16, 4, 1, 2), kind: "lamp", hit: [{ x: 252, y: 60, w: 25, h: 37 }] },
-      { rect: t(2, 8, 2, 3), kind: "cabinet", hit: [{ x: 32, y: 128, w: 34, h: 50 }] },
+      { rect: t(2, 8, 2, 3), kind: "cabinet", hit: [{ x: 32, y: 160, w: 34, h: 18 }] },
       { rect: t(2, 1, 2, 2), kind: "poster", block: false },
       { rect: t(18, 10, 2, 2), kind: "console", block: false },
     ],
@@ -1770,8 +1774,10 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     ],
     props: [
       { rect: t(3, 5, 6, 1), kind: "pipe_run", label: "Primary run", hit: [{ x: 48, y: 82, w: 96, h: 12 }] },
-      { rect: t(9, 5, 2, 1), kind: "pipe_h", hit: [{ x: 144, y: 82, w: 32, h: 12 }] },
-      { rect: t(11, 5, 1, 1), kind: "pipe_corner", hit: [{ x: 172, y: 82, w: 16, h: 14 }] },
+      // The run crosses under the north door (x 144-208). Solid, it left an 8 px gap to the reactor hall, so this part
+      // is a low pipe you step over. The run west of the door and the drop below stay solid. (Door audit, 13 Dec.)
+      { rect: t(9, 5, 2, 1), kind: "pipe_h", block: false },
+      { rect: t(11, 5, 1, 1), kind: "pipe_corner", block: false },
       { rect: t(11, 6, 1, 4), kind: "pipe_v", hit: [{ x: 178, y: 96, w: 12, h: 64 }] },
       { rect: t(16, 5, 2, 3), kind: "cab_lototo", label: "LOTOTO", hit: [{ x: 256, y: 80, w: 34, h: 50 }] },
       { rect: t(14, 8, 1, 1), kind: "dose", label: "Sticker", hit: [{ x: 225, y: 129, w: 14, h: 14 }] },

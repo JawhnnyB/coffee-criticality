@@ -225,15 +225,17 @@ function useTalking() {
   return talking;
 }
 
-function lineBox(zoom: number, y: number): CSSProperties {
+function lineBox(zoom: number, y: number, phoneY = y - 12): CSSProperties {
   const phone = 10 * zoom < 12;
   const fs = Math.max(12, 10 * zoom);
-  const lh = Math.max(14, 11 * zoom);
+  // A phone keeps the 12 px floor; 13 px rows let three of them sit inside the panel.
+  const lh = phone ? 13 : Math.max(14, 11 * zoom);
   return {
     position: "absolute",
     left: 78 * zoom,
-    // On a phone the name leads the speech, so the box starts higher: three lines fit above the panel's bottom edge.
-    top: (phone ? y - 12 : y) * zoom,
+    // On a phone the name leads the speech, so the box starts higher. A line that still needs more rows runs on below
+    // the panel on its own paper, never under the panel's edge.
+    top: (phone ? phoneY : y) * zoom,
     width: 282 * zoom,
     margin: 0,
     pointerEvents: "none",
@@ -392,7 +394,8 @@ export function PixelBeat({
             height={NH}
             style={{ width: scale.dw, height: scale.dh, imageRendering: "pixelated", display: "block" }}
           />
-          <div className="intro-line" style={lineBox(scale.zoom, 174)}>
+          {/* Starts five rows under the title so a three-row line (name first) ends inside the panel (bottom 208). */}
+          <div className="intro-line" style={lineBox(scale.zoom, 169, 161)}>
             {/* The speaker's name leads the speech line: same element, same size (12 px minimum), same colour and background. */}
             <Chatter key={index + ":" + exchange + ":" + line} lead={who === "player" ? "" : `${speaker}: `} text={line} voice={you ? "player" : who} className="intro-line" />
           </div>

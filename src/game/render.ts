@@ -255,7 +255,7 @@ export function drawWorld(
       draw: () => {
         const facing = n.facing;
         drawChibi(g, n.x, n.y, LOOKS[n.id], facing, n.phase, n.moving, false, n.id);
-        if (n.emote) drawEmote(g, n.x, n.y, n.emote, now);
+        if (n.emote) drawEmote(g, n.x, n.y, n.emote, now, n.id);
       },
     });
   }

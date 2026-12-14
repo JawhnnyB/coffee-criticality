@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = mkdtempSync(join(tmpdir(), "cc-room-intro-"));
 const entry = join(dir, "entry.ts");
 const out = join(dir, "room-intro.mjs");
-const mods = ["roomIntro", "content", "week", "crewCarry", "coltVoice"];
+const mods = ["roomIntro", "content", "week", "crewCarry", "coltVoice", "sim"];
 writeFileSync(entry, mods.map((f, i) => `export * as m${i} from ${JSON.stringify(join(root, `src/game/${f}.ts`))};`).join("\n"));
 const b = spawnSync(
   process.env.ESBUILD ?? "npx",
@@ -22,7 +22,7 @@ const b = spawnSync(
 );
 if (b.status !== 0) throw new Error(b.stderr || b.stdout);
 const M = await import(out);
-const [R, C, W, K, V] = mods.map((_, i) => M[`m${i}`]);
+const [R, C, W, K, V, S] = mods.map((_, i) => M[`m${i}`]);
 
 // A fresh week after the builder: sim.ts finishBuilder has already set priyaTalked.
 const fresh = () => ({ priyaTalked: true });
@@ -154,4 +154,33 @@ test("every beat title fits the title row, at either plant (44 characters is the
       assert.ok(t.length <= 44, `${plant}: ${t} (${t.length})`);
     }
   }
+});
+
+// Fixes from the review of Grok's sweep (14 December 2026).
+
+test("after a report Holt sends Elena, so she doesn't thank you for calling her over; after a peer-check she does", () => {
+  const residue = { valve: "caught", tag: "open", dose: "open", log: "open" };
+  const say = (flags) => C.talkLines("elena", { elenaTalked: true, ...flags }, 0, "morning", 1, null, residue, false, null).map((l) => l.text).join(" ");
+  assert.doesNotMatch(say({}), /calling me over/);
+  assert.match(say({ elenaSecondEyes: true }), /calling me over/);
+});
+
+test("day 2 asks for an Academy module without saying you skipped one", () => {
+  const item = W.dayDef(2).items.find((t) => /Academy/.test(t));
+  assert.ok(item);
+  assert.doesNotMatch(item, /skipped/);
+});
+
+test("maintenance: the low pipe under the north door can be stepped over; the run west of the door stays solid", () => {
+  const s = { room: "cafe" };
+  for (let y = 20; y <= 100; y += 4) assert.equal(S.solidAt(160, y, s, "maintenance", false), false, `blocked at (160, ${y})`);
+  assert.equal(S.solidAt(100, 88, s, "maintenance", false), true, "the pipe run west of the door");
+  assert.equal(S.solidAt(184, 120, s, "maintenance", false), true, "the drop below the corner");
+});
+
+test("reactor hall: the west door to Control has a lane above and below the valve post", () => {
+  const s = { room: "cafe" };
+  for (const y of [100, 145]) for (let x = 20; x <= 130; x += 4) assert.equal(S.solidAt(x, y, s, "reactor", false), false, `blocked at (${x}, ${y})`);
+  assert.equal(S.solidAt(88, 124, s, "reactor", false), true, "the valve post");
+  assert.equal(S.solidAt(48, 170, s, "reactor", false), true, "the cabinet's feet");
 });

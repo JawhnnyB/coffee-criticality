@@ -601,3 +601,13 @@ Owner direction, 12 and 13 December: break the day-1 introductions up so each pe
 - On day 1, people not yet met wait in the room their beat plays in (Priya in the reactor hall, Jordan in the break room, and so on), so nobody walks off before you've met them. The person you have just met stays in that room until you leave it.
 - Valve 14 waits until Holt has handed over Board A and Elena has been met. P at the board on day 1 now opens the card (it used to settle the call at once with no card). Other days are unchanged.
 - The cold-open card uses the core painting, which shows Priya at the rail. A player-only bake would make the card truly silent; that is art, so it would be Grok's.
+
+## Fixes from the review of Grok's day-1 sweep (14 December 2026, Claude, `c/day1-fixes`)
+
+Owner direction, 14 December: fix what the sweep found and what Grok missed, then Grok reviews and pushes. Proof and the full list: `docs/audit/2026-12-14-fixes/README.md`.
+
+- **One new line of interface text, AI-drafted:** the next step once the morning's jobs are done, "Walk the floor. Look. Afternoon check-in with Holt at 14:00." It reuses "Walk the floor. Look." and "Afternoon check-in with Holt" from the game. Say if you want other words.
+- **Words removed, none added:** day 2's list now says "Finish at least one Academy module." (was "…module you skipped.").
+- **Elena after a report** now uses her ordinary lines instead of thanking you for calling her over, since Holt sent her. If you'd rather she says something about Holt sending her, that would be one new line for you to approve.
+- **Collision:** the pipe under the maintenance north door can now be stepped over; the reactor hall's valve and cabinet block only at their feet. Grok proposed shrinking the break room table, the engineering bench and the Control console too; C kept those as they are, because a player walks round them.
+- **Still open for you:** the cold open's "Your loading sheet is signed" on pebble and salt reactors (wording from water reactors, not false), and Tommy's "after yesterday" on day 1.
