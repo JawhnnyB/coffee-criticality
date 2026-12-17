@@ -1,0 +1,23 @@
+setup: bootPlay()
+setup: setFlag("holtTalked", true)
+setup: setFlag("elenaTalked", true)
+setup: warp("control", 172, 127)
+setup: setFlag("academy", true)
+setup: setFlag("plantEntered", true)
+setup: setFlag("priyaTalked", true)
+setup: warp("gate", 600, 248)
+elena {"id":"elena","room":"gate","x":400,"y":248,"face":"right","emote":null}
+setup: warp("gate", 424, 248)
+morning objective: Walk the floor. Look. Afternoon check-in with Holt at 14:00.
+setup: setMinutes(840)
+after 840 objective: Find Holt. Afternoon check-in.
+after 840 card: 14:00 D1 AFTERNOON LESS LOT / CAMPUS TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Find Holt. Afternoon check-in.
+PASS afternoon next step
+setup: bootPlay()
+setup: warp("reactor", 176, 220)
+down from hall {"room":"reactor","x":176,"y":220} -> {"room":"maintenance","x":176,"y":38}
+back up {"room":"reactor","x":176,"y":218}
+setup: warp("reactor", 176, 220)
+straight down from y 47 in maintenance stops at {"room":"maintenance","x":176,"y":87}
+setup: warp("maintenance", 150, 40)
+west of the door: x 150 -> 135 (a block means it barely moves)

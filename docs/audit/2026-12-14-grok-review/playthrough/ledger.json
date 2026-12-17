@@ -1,0 +1,299 @@
+[
+  {
+    "scene": "title",
+    "width": 1280,
+    "ok": true,
+    "note": "Begin fully on screen y=338 h=45 bottom=383",
+    "file": "01-title-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "new-shift",
+    "width": 1280,
+    "ok": true,
+    "note": "Continue on screen y=510 bottom=557. Desktop open.",
+    "file": "02-setup-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "reactor-design",
+    "width": 1280,
+    "ok": false,
+    "note": "page.waitForSelector: Timeout 8000ms exceeded.",
+    "file": "03-design-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "reactor-control",
+    "width": 1280,
+    "ok": false,
+    "note": "page.click: Timeout 30000ms exceeded.",
+    "file": "04-control-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "core-cam",
+    "width": 1280,
+    "ok": false,
+    "note": "page.click: Timeout 30000ms exceeded.",
+    "file": "05-cam-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "results",
+    "width": 1280,
+    "ok": false,
+    "note": "page.click: Timeout 30000ms exceeded.",
+    "file": "06-results-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "core-map",
+    "width": 1280,
+    "ok": false,
+    "note": "page.click: Timeout 30000ms exceeded.",
+    "file": "07-coremap-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "news",
+    "width": 1280,
+    "ok": false,
+    "note": "page.click: Timeout 30000ms exceeded.",
+    "file": "08-news-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "cafe",
+    "width": 1280,
+    "ok": false,
+    "note": "page.click: Timeout 30000ms exceeded.",
+    "file": "09-cafe-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "mabel",
+    "width": 1280,
+    "ok": false,
+    "note": "Mabel was not met on the way in: {\"talked\":false,\"intro\":false}",
+    "file": "10-mabel-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "lot",
+    "width": 1280,
+    "ok": false,
+    "note": "page.evaluate: Execution context was destroyed, most likely because of a navigation",
+    "file": "11-lot-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "control-room",
+    "width": 1280,
+    "ok": false,
+    "note": "page.evaluate: Execution context was destroyed, most likely because of a navigation",
+    "file": "12-control-room-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "second-person",
+    "width": 1280,
+    "ok": false,
+    "note": "page.evaluate: TypeError: Cannot read properties of undefined (reading 'getFlags')",
+    "file": "13-holt-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "paper-log",
+    "width": 1280,
+    "ok": false,
+    "note": "page.evaluate: TypeError: Cannot read properties of undefined (reading 'getX')",
+    "file": "14-paper-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "catch",
+    "width": 1280,
+    "ok": false,
+    "note": "incident paper did not open",
+    "file": "15-catch-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "load-cab",
+    "width": 1280,
+    "ok": false,
+    "note": "page.evaluate: TypeError: Cannot read properties of undefined (reading 'getX')",
+    "file": "16-load-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "hide",
+    "width": 1280,
+    "ok": false,
+    "note": "page.click: Timeout 30000ms exceeded.",
+    "file": "17-hide-1280x720.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "title",
+    "width": 390,
+    "ok": true,
+    "note": "Begin fully on screen y=498 h=45 bottom=543",
+    "file": "01-title-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "new-shift",
+    "width": 390,
+    "ok": true,
+    "note": "Continue on screen y=600 bottom=647. Desktop open.",
+    "file": "02-setup-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "reactor-design",
+    "width": 390,
+    "ok": false,
+    "note": "page.click: Timeout 30000ms exceeded.",
+    "file": "03-design-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "reactor-control",
+    "width": 390,
+    "ok": false,
+    "note": "page.click: Timeout 30000ms exceeded.",
+    "file": "04-control-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "core-cam",
+    "width": 390,
+    "ok": false,
+    "note": "page.click: Timeout 30000ms exceeded.",
+    "file": "05-cam-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "results",
+    "width": 390,
+    "ok": false,
+    "note": "page.click: Target page, context or browser has been closed",
+    "file": "06-results-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "core-map",
+    "width": 390,
+    "ok": false,
+    "note": "locator.count: Target page, context or browser has been closed",
+    "file": "07-coremap-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "news",
+    "width": 390,
+    "ok": false,
+    "note": "locator.count: Target page, context or browser has been closed",
+    "file": "08-news-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "cafe",
+    "width": 390,
+    "ok": false,
+    "note": "locator.count: Target page, context or browser has been closed",
+    "file": "09-cafe-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "mabel",
+    "width": 390,
+    "ok": false,
+    "note": "page.evaluate: Target page, context or browser has been closed",
+    "file": "10-mabel-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "lot",
+    "width": 390,
+    "ok": false,
+    "note": "page.evaluate: Target page, context or browser has been closed",
+    "file": "11-lot-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "control-room",
+    "width": 390,
+    "ok": false,
+    "note": "page.evaluate: Target page, context or browser has been closed",
+    "file": "12-control-room-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "second-person",
+    "width": 390,
+    "ok": false,
+    "note": "page.evaluate: Target page, context or browser has been closed",
+    "file": "13-holt-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "paper-log",
+    "width": 390,
+    "ok": false,
+    "note": "page.evaluate: Target page, context or browser has been closed",
+    "file": "14-paper-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "catch",
+    "width": 390,
+    "ok": false,
+    "note": "keyboard.press: Target page, context or browser has been closed",
+    "file": "15-catch-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  {
+    "scene": "load-cab",
+    "width": 390,
+    "ok": false,
+    "note": "locator.count: Target page, context or browser has been closed",
+    "file": "16-load-390x844.png",
+    "pageErrors": [],
+    "consoleErrors": []
+  }
+]

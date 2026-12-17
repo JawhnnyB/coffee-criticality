@@ -1,0 +1,14 @@
+PASS cold open: the builder leads into the intro card
+PASS cold open: narration with no speaker in front: "Your loading sheet is signed. Unit 1's core,"
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Execution context was destroyed, most likely because of a navigation
+    at T (/workspace/coffee/docs/audit/2026-12-14-grok-review/scripts/day1.mjs:26:26)
+    at /workspace/coffee/docs/audit/2026-12-14-grok-review/scripts/day1.mjs:164:36 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.24.0
