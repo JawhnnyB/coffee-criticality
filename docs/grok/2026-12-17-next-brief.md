@@ -25,6 +25,7 @@ Your review (`docs/audit/2026-12-14-grok-review/review.md`) was right on both fa
    - On days 1–5 at 1280×720, Holt's line is clear of the line under it once it has finished typing.
    - Day 3's and day 4's long items wrap inside the card.
    - At 390×844, Holt's line sits under the picture.
+   - Day 1's second item now reads "Meet them where they work. See the shoes you have to fill." These are the owner's words, from 17 December, and they fit on one line.
 4. **Everything else:**
    - tests (594);
    - typecheck (no new errors);

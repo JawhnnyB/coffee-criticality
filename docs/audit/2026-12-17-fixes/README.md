@@ -25,3 +25,5 @@ Grok's review (`docs/audit/2026-12-14-grok-review/review.md`) passed eight of th
 ## For the owner
 
 Day 1's card still says "You have seen their faces. Stand where they work." That was written for the old opening, where you met everyone before walking. Now you meet them as you walk into their rooms. The words are yours to change; a suggestion is in `docs/decisions-pending.md`.
+
+**Update, 17 December:** the owner chose new words, and they are in: "Meet them where they work. See the shoes you have to fill." Screenshots: `brief-day1-line-1280.png`, `brief-day1-line-390.png`.
