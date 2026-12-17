@@ -1,0 +1,301 @@
+{
+  "errors": [],
+  "log": [
+    {
+      "id": "mabel",
+      "j": 0,
+      "ok": true,
+      "intro": "mabel",
+      "line": "DR. MABEL QUINN: “Sit down, love. The night shift left that chair warm. I'm Mabel. I ran this floor for twenty years.”DR. MABEL QUINN: “Sit down, love. The night shift left that chair warm. I'm Mabel. I ran this floor for twenty years.”",
+      "file": "shots/mabel-0.png"
+    },
+    {
+      "id": "mabel",
+      "j": 1,
+      "ok": true,
+      "intro": "mabel",
+      "line": "YOU: You're retired. Why are you still making the coffee?YOU: You're retired. Why are you still making the coffee?",
+      "file": "shots/mabel-1.png"
+    },
+    {
+      "id": "mabel",
+      "j": 2,
+      "ok": true,
+      "intro": "mabel",
+      "line": "DR. MABEL QUINN: “Somebody should pour before anyone asks for anything. It gives people a minute to work up to the truth.”DR. MABEL QUINN: “Somebody should pour before anyone asks for anything. It gives people a minute to work up to the truth.”",
+      "file": "shots/mabel-2.png"
+    },
+    {
+      "id": "mabel",
+      "j": 3,
+      "ok": true,
+      "intro": "mabel",
+      "line": "YOU: Then I'll sit. Who doesn't?YOU: Then I'll sit. Who doesn't?",
+      "file": "shots/mabel-3.png"
+    },
+    {
+      "id": "mabel",
+      "j": 4,
+      "ok": true,
+      "intro": "mabel",
+      "line": "DR. MABEL QUINN: “The ones carrying something. They hover by the door and wait for someone else to say it first.”DR. MABEL QUINN: “The ones carrying something. They hover by the door and wait for someone else to say it first.”",
+      "file": "shots/mabel-4.png"
+    },
+    {
+      "id": "elena",
+      "j": 0,
+      "ok": true,
+      "intro": "elena",
+      "line": "ELENA VOSS: “Morning. You're early. Good. I like two sets of eyes on the floor before the sun's up.”ELENA VOSS: “Morning. You're early. Good. I like two sets of eyes on the floor before the sun's up.”",
+      "file": "shots/elena-0.png"
+    },
+    {
+      "id": "elena",
+      "j": 1,
+      "ok": true,
+      "intro": "elena",
+      "line": "YOU: There's a child seat in the back of your van.YOU: There's a child seat in the back of your van.",
+      "file": "shots/elena-1.png"
+    },
+    {
+      "id": "elena",
+      "j": 2,
+      "ok": true,
+      "intro": "elena",
+      "line": "ELENA VOSS: “My daughter's. I drop her at my sister's at five. I leave the seat in. It reminds me who I work for.”ELENA VOSS: “My daughter's. I drop her at my sister's at five. I leave the seat in. It reminds me who I work for.”",
+      "file": "shots/elena-2.png"
+    },
+    {
+      "id": "elena",
+      "j": 3,
+      "ok": true,
+      "intro": "elena",
+      "line": "YOU: So that's why you're here before everyone else.YOU: So that's why you're here before everyone else.",
+      "file": "shots/elena-3.png"
+    },
+    {
+      "id": "elena",
+      "j": 4,
+      "ok": true,
+      "intro": "elena",
+      "line": "ELENA VOSS: “Partly. Mostly it's because handovers are where things slip. If you see anything, come and get me.”ELENA VOSS: “Partly. Mostly it's because handovers are where things slip. If you see anything, come and get me.”",
+      "file": "shots/elena-4.png"
+    },
+    {
+      "id": "door",
+      "j": 0,
+      "ok": true,
+      "intro": "door",
+      "line": "Your coat is still on you. The hook by the door is empty.Your coat is still on you. The hook by the door is empty.",
+      "file": "shots/door-0.png"
+    },
+    {
+      "id": "door",
+      "j": 1,
+      "ok": true,
+      "intro": "door",
+      "line": "Yellow hard hat on the other peg. Not yours. The floor started without your name.Yellow hard hat on the other peg. Not yours. The floor started without your name.",
+      "file": "shots/door-1.png"
+    },
+    {
+      "id": "door",
+      "j": 2,
+      "ok": true,
+      "intro": "door",
+      "line": "The door was open before you. The board is already lit.The door was open before you. The board is already lit.",
+      "file": "shots/door-2.png"
+    },
+    {
+      "id": "holt",
+      "j": 0,
+      "ok": true,
+      "intro": "holt",
+      "line": "MR. REGINALD HOLT: “You're the core designer. Unit 1 is holding. I won't make a speech about it, and please don't.”MR. REGINALD HOLT: “You're the core designer. Unit 1 is holding. I won't make a speech about it, and please don't.”",
+      "file": "shots/holt-0.png"
+    },
+    {
+      "id": "holt",
+      "j": 1,
+      "ok": true,
+      "intro": "holt",
+      "line": "YOU: I'm not here to be the hero of the board.YOU: I'm not here to be the hero of the board.",
+      "file": "shots/holt-1.png"
+    },
+    {
+      "id": "holt",
+      "j": 2,
+      "ok": true,
+      "intro": "holt",
+      "line": "MR. REGINALD HOLT: “Good. I can't fund a hero. I can fund a catch. Bring me the time, the place, and what you saw.”MR. REGINALD HOLT: “Good. I can't fund a hero. I can fund a catch. Bring me the time, the place, and what you saw.”",
+      "file": "shots/holt-2.png"
+    },
+    {
+      "id": "holt",
+      "j": 3,
+      "ok": true,
+      "intro": "holt",
+      "line": "YOU: I'll stand next to the line before I bring it to you.YOU: I'll stand next to the line before I bring it to you.",
+      "file": "shots/holt-3.png"
+    },
+    {
+      "id": "holt",
+      "j": 4,
+      "ok": true,
+      "intro": "holt",
+      "line": "MR. REGINALD HOLT: “Then I'll read it twice. Thank you. Most people bring me the version they think I want.”MR. REGINALD HOLT: “Then I'll read it twice. Thank you. Most people bring me the version they think I want.”",
+      "file": "shots/holt-4.png"
+    },
+    {
+      "id": "marcus",
+      "j": 0,
+      "ok": true,
+      "intro": "marcus",
+      "line": "MARCUS HALE: “Two gauges, and they disagree. I trust the one under my hand more than the one on the wall.”MARCUS HALE: “Two gauges, and they disagree. I trust the one under my hand more than the one on the wall.”",
+      "file": "shots/marcus-0.png"
+    },
+    {
+      "id": "marcus",
+      "j": 1,
+      "ok": true,
+      "intro": "marcus",
+      "line": "YOU: The wall gauge reads lower.YOU: The wall gauge reads lower.",
+      "file": "shots/marcus-1.png"
+    },
+    {
+      "id": "marcus",
+      "j": 2,
+      "ok": true,
+      "intro": "marcus",
+      "line": "MARCUS HALE: “It does. Once, I defended a number before I'd said it out loud. It went badly. Very publicly.”MARCUS HALE: “It does. Once, I defended a number before I'd said it out loud. It went badly. Very publicly.”",
+      "file": "shots/marcus-2.png"
+    },
+    {
+      "id": "marcus",
+      "j": 3,
+      "ok": true,
+      "intro": "marcus",
+      "line": "YOU: So say the number first, then defend it.YOU: So say the number first, then defend it.",
+      "file": "shots/marcus-3.png"
+    },
+    {
+      "id": "marcus",
+      "j": 4,
+      "ok": true,
+      "intro": "marcus",
+      "line": "MARCUS HALE: “Exactly that. Sorry, I'm lecturing. When two gauges argue, don't pick the polite one.”MARCUS HALE: “Exactly that. Sorry, I'm lecturing. When two gauges argue, don't pick the polite one.”",
+      "file": "shots/marcus-4.png"
+    },
+    {
+      "id": "jordan",
+      "j": 0,
+      "ok": true,
+      "intro": "jordan",
+      "line": "JORDAN PECK: “Hey, new face! Quick thing. When you catch something, say it out here. In your pocket, it helps nobody.”JORDAN PECK: “Hey, new face! Quick thing. When you catch something, say it out here. In your pocket, it helps nobody.”",
+      "file": "shots/jordan-0.png"
+    },
+    {
+      "id": "jordan",
+      "j": 1,
+      "ok": true,
+      "intro": "jordan",
+      "line": "YOU: Here? In the break room?YOU: Here? In the break room?",
+      "file": "shots/jordan-1.png"
+    },
+    {
+      "id": "jordan",
+      "j": 2,
+      "ok": true,
+      "intro": "jordan",
+      "line": "JORDAN PECK: “Break room, board, anywhere people can hear. I remember who says it out loud. Not who's loudest.”JORDAN PECK: “Break room, board, anywhere people can hear. I remember who says it out loud. Not who's loudest.”",
+      "file": "shots/jordan-2.png"
+    },
+    {
+      "id": "jordan",
+      "j": 3,
+      "ok": true,
+      "intro": "jordan",
+      "line": "YOU: And if I keep one quiet?YOU: And if I keep one quiet?",
+      "file": "shots/jordan-3.png"
+    },
+    {
+      "id": "jordan",
+      "j": 4,
+      "ok": true,
+      "intro": "jordan",
+      "line": "JORDAN PECK: “Then I'll still like you. I just won't sit next to it. Bowling after shift, though. Everyone's invited.”JORDAN PECK: “Then I'll still like you. I just won't sit next to it. Bowling after shift, though. Everyone's invited.”",
+      "file": "shots/jordan-4.png"
+    },
+    {
+      "id": "priya",
+      "j": 0,
+      "ok": true,
+      "intro": "priya",
+      "line": "YOU: I signed Unit 1's core on paper. I've never stood next to it.YOU: I signed Unit 1's core on paper. I've never stood next to it.",
+      "file": "shots/priya-0.png"
+    },
+    {
+      "id": "priya",
+      "j": 1,
+      "ok": true,
+      "intro": "priya",
+      "line": "DR. PRIYA SHARMA: “Most designers haven't. That isn't a criticism. I'm glad you came down to see it.”DR. PRIYA SHARMA: “Most designers haven't. That isn't a criticism. I'm glad you came down to see it.”",
+      "file": "shots/priya-1.png"
+    },
+    {
+      "id": "priya",
+      "j": 2,
+      "ok": true,
+      "intro": "priya",
+      "line": "YOU: Then show me. I want to feel it, not just read it.YOU: Then show me. I want to feel it, not just read it.",
+      "file": "shots/priya-2.png"
+    },
+    {
+      "id": "priya",
+      "j": 3,
+      "ok": true,
+      "intro": "priya",
+      "line": "DR. PRIYA SHARMA: “It looks still from here. It's making heat for a whole city, and every bit of it has to leave.”DR. PRIYA SHARMA: “It looks still from here. It's making heat for a whole city, and every bit of it has to leave.”",
+      "file": "shots/priya-3.png"
+    },
+    {
+      "id": "tommy",
+      "j": 0,
+      "ok": true,
+      "intro": "tommy",
+      "line": "TOMMY REYES: “Hold up, that's pump two. Before you touch anything in my shop, say the four words out loud.”TOMMY REYES: “Hold up, that's pump two. Before you touch anything in my shop, say the four words out loud.”",
+      "file": "shots/tommy-0.png"
+    },
+    {
+      "id": "tommy",
+      "j": 1,
+      "ok": true,
+      "intro": "tommy",
+      "line": "YOU: Isolate. Lock. Tag. Try. And there's an IN SERVICE card on the flange.YOU: Isolate. Lock. Tag. Try. And there's an IN SERVICE card on the flange.",
+      "file": "shots/tommy-1.png"
+    },
+    {
+      "id": "tommy",
+      "j": 2,
+      "ok": true,
+      "intro": "tommy",
+      "line": "TOMMY REYES: “Yeah. On a pump that's supposed to be dead. Somebody believes that card, it's their hands in there.”TOMMY REYES: “Yeah. On a pump that's supposed to be dead. Somebody believes that card, it's their hands in there.”",
+      "file": "shots/tommy-2.png"
+    },
+    {
+      "id": "tommy",
+      "j": 3,
+      "ok": true,
+      "intro": "tommy",
+      "line": "YOU: Then I won't touch it until it's right.YOU: Then I won't touch it until it's right.",
+      "file": "shots/tommy-3.png"
+    },
+    {
+      "id": "tommy",
+      "j": 4,
+      "ok": true,
+      "intro": "tommy",
+      "line": "TOMMY REYES: “Thank you. Boring is how I've kept all ten fingers. People hate boring until the day it saves them.”TOMMY REYES: “Thank you. Boring is how I've kept all ten fingers. People hate boring until the day it saves them.”",
+      "file": "shots/tommy-4.png"
+    }
+  ]
+}
