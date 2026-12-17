@@ -616,4 +616,6 @@ Owner direction, 14 December: fix what the sweep found and what Grok missed, the
 
 Proof: `docs/audit/2026-12-17-fixes/README.md`. No words changed in this round. One item for the owner:
 
-- **Day 1's card** still says "You have seen their faces. Stand where they work." That fit the old opening, when you met everyone before you walked anywhere. Now you meet them as you walk into their rooms. A suggestion (AI-drafted, not applied): "Meet them where they work." Or keep it as it is.
+- **Day 1's card** said "You have seen their faces. Stand where they work." That fit the old opening, when you met everyone before you walked anywhere. Now you meet them as you walk into their rooms.
+  - **Decided by the owner, 17 December 2026 (in chat):** "I approve of that change. Meet them where they work, see the shoes you have to fill or something along that line."
+  - **Applied:** "Meet them where they work. See the shoes you have to fill." The words are the owner's. C only split them into two sentences, so this is not AI-drafted text.

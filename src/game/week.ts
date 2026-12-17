@@ -36,7 +36,7 @@ export const WEEK: DayDef[] = [
     holt: "Holt: You signed the core on paper. Today, go and meet it. If something's wrong, bring me the time and place.",
     items: [
       "Sit with Mabel. The cup is already poured.",
-      "You have seen their faces. Stand where they work.",
+      "Meet them where they work. See the shoes you have to fill.",
       "Academy in Control. Priya's ΔT bench in Engineering.",
       "Board A and the paper log should agree. They might not.",
     ],
