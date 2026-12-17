@@ -1,0 +1,11 @@
+main after merging 3b1219a and g/week-1217 (5d2a9ed)
+# tests 594
+# pass 594
+# fail 0
+typecheck (same as the baseline):
+      6 error TS2307
+      1 error TS2339
+      1 error TS2614
+     32 error TS7006
+      1 error TS7031
+src/game/week.ts:39 "Meet them where they work. See the shoes you have to fill.",
