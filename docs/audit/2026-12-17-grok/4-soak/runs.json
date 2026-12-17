@@ -1,0 +1,1428 @@
+[
+  {
+    "run": 1,
+    "call": "report",
+    "reloadMid": false,
+    "finished": true,
+    "lines": [
+      "signed",
+      "walked in",
+      "room intro mabel exchange 0: Escape, then the talk",
+      "after Escape, mode dialogue",
+      "question: wait 600 ms, Digit1",
+      "heap day 1 start 20.7 MB, renderer 210.5 MB",
+      "labelled setup: openIncident, then call-report",
+      "frames day 1: 0 over 50 ms in 7.4s (0.0/min)",
+      "labelled setup: forceEod day 1 (the hook sets the clock to 16:30)",
+      "heap day 1 end 20.8 MB, renderer 215.4 MB",
+      "eod-next day 1: eod → brief",
+      "heap day 2 start 20.9 MB, renderer 220.3 MB",
+      "frames day 2: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 2 (the hook sets the clock to 16:30)",
+      "heap day 2 end 20.9 MB, renderer 223.3 MB",
+      "eod-next day 2: eod → brief",
+      "heap day 3 start 21.0 MB, renderer 221.9 MB",
+      "frames day 3: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 3 (the hook sets the clock to 16:30)",
+      "heap day 3 end 21.0 MB, renderer 224.6 MB",
+      "eod-next day 3: eod → brief",
+      "heap day 4 start 21.1 MB, renderer 222.7 MB",
+      "frames day 4: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 4 (the hook sets the clock to 16:30)",
+      "heap day 4 end 21.0 MB, renderer 225.3 MB",
+      "eod-next day 4: eod → brief",
+      "heap day 5 start 21.1 MB, renderer 220.9 MB",
+      "frames day 5: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 5 (the hook sets the clock to 16:30)",
+      "heap day 5 end 21.1 MB, renderer 227.0 MB",
+      "eod-next day 5: eod → play",
+      "finished (ending)"
+    ],
+    "samples": [
+      {
+        "label": "day 1 start",
+        "mb": 20.728809356689453,
+        "rss": 210.4765625
+      },
+      {
+        "label": "day 1 end",
+        "mb": 20.762332916259766,
+        "rss": 215.375
+      },
+      {
+        "label": "day 2 start",
+        "mb": 20.90575408935547,
+        "rss": 220.33203125
+      },
+      {
+        "label": "day 2 end",
+        "mb": 20.87454605102539,
+        "rss": 223.26953125
+      },
+      {
+        "label": "day 3 start",
+        "mb": 20.982006072998047,
+        "rss": 221.859375
+      },
+      {
+        "label": "day 3 end",
+        "mb": 21.003894805908203,
+        "rss": 224.59375
+      },
+      {
+        "label": "day 4 start",
+        "mb": 21.12215805053711,
+        "rss": 222.68359375
+      },
+      {
+        "label": "day 4 end",
+        "mb": 21.04055404663086,
+        "rss": 225.3046875
+      },
+      {
+        "label": "day 5 start",
+        "mb": 21.096126556396484,
+        "rss": 220.91015625
+      },
+      {
+        "label": "day 5 end",
+        "mb": 21.07726287841797,
+        "rss": 227.04296875
+      }
+    ],
+    "frames": [
+      {
+        "day": 1,
+        "over": 0,
+        "ms": 7410,
+        "perMin": 0
+      },
+      {
+        "day": 2,
+        "over": 0,
+        "ms": 813,
+        "perMin": 0
+      },
+      {
+        "day": 3,
+        "over": 0,
+        "ms": 809,
+        "perMin": 0
+      },
+      {
+        "day": 4,
+        "over": 0,
+        "ms": 816,
+        "perMin": 0
+      },
+      {
+        "day": 5,
+        "over": 0,
+        "ms": 813,
+        "perMin": 0
+      }
+    ],
+    "save": null,
+    "reason": "",
+    "pageErrors": []
+  },
+  {
+    "run": 2,
+    "call": "peer",
+    "reloadMid": false,
+    "finished": true,
+    "lines": [
+      "signed",
+      "walked in",
+      "room intro mabel exchange 0: Escape, then the talk",
+      "after Escape, mode dialogue",
+      "question: wait 600 ms, Digit1",
+      "heap day 1 start 20.8 MB, renderer 226.0 MB",
+      "labelled setup: openIncident, then call-peer",
+      "frames day 1: 0 over 50 ms in 7.3s (0.0/min)",
+      "labelled setup: forceEod day 1 (the hook sets the clock to 16:30)",
+      "heap day 1 end 20.7 MB, renderer 226.4 MB",
+      "eod-next day 1: eod → brief",
+      "heap day 2 start 20.9 MB, renderer 224.3 MB",
+      "frames day 2: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 2 (the hook sets the clock to 16:30)",
+      "heap day 2 end 20.9 MB, renderer 227.8 MB",
+      "eod-next day 2: eod → brief",
+      "heap day 3 start 20.9 MB, renderer 224.1 MB",
+      "frames day 3: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 3 (the hook sets the clock to 16:30)",
+      "heap day 3 end 20.9 MB, renderer 228.4 MB",
+      "eod-next day 3: eod → brief",
+      "heap day 4 start 21.1 MB, renderer 223.4 MB",
+      "frames day 4: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 4 (the hook sets the clock to 16:30)",
+      "heap day 4 end 21.0 MB, renderer 228.4 MB",
+      "eod-next day 4: eod → brief",
+      "heap day 5 start 21.2 MB, renderer 227.3 MB",
+      "frames day 5: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 5 (the hook sets the clock to 16:30)",
+      "heap day 5 end 21.0 MB, renderer 229.5 MB",
+      "eod-next day 5: eod → play",
+      "finished (ending)"
+    ],
+    "samples": [
+      {
+        "label": "day 1 start",
+        "mb": 20.807941436767578,
+        "rss": 225.9609375
+      },
+      {
+        "label": "day 1 end",
+        "mb": 20.717514038085938,
+        "rss": 226.3828125
+      },
+      {
+        "label": "day 2 start",
+        "mb": 20.884414672851562,
+        "rss": 224.28125
+      },
+      {
+        "label": "day 2 end",
+        "mb": 20.85840606689453,
+        "rss": 227.76953125
+      },
+      {
+        "label": "day 3 start",
+        "mb": 20.92788314819336,
+        "rss": 224.14453125
+      },
+      {
+        "label": "day 3 end",
+        "mb": 20.932899475097656,
+        "rss": 228.3515625
+      },
+      {
+        "label": "day 4 start",
+        "mb": 21.068195343017578,
+        "rss": 223.359375
+      },
+      {
+        "label": "day 4 end",
+        "mb": 21.046470642089844,
+        "rss": 228.3671875
+      },
+      {
+        "label": "day 5 start",
+        "mb": 21.15289306640625,
+        "rss": 227.26171875
+      },
+      {
+        "label": "day 5 end",
+        "mb": 21.04537582397461,
+        "rss": 229.46875
+      }
+    ],
+    "frames": [
+      {
+        "day": 1,
+        "over": 0,
+        "ms": 7333,
+        "perMin": 0
+      },
+      {
+        "day": 2,
+        "over": 0,
+        "ms": 815,
+        "perMin": 0
+      },
+      {
+        "day": 3,
+        "over": 0,
+        "ms": 812,
+        "perMin": 0
+      },
+      {
+        "day": 4,
+        "over": 0,
+        "ms": 819,
+        "perMin": 0
+      },
+      {
+        "day": 5,
+        "over": 0,
+        "ms": 809,
+        "perMin": 0
+      }
+    ],
+    "save": null,
+    "reason": "",
+    "pageErrors": []
+  },
+  {
+    "run": 3,
+    "call": "hide",
+    "reloadMid": true,
+    "finished": true,
+    "lines": [
+      "signed",
+      "walked in",
+      "room intro mabel exchange 0: Escape, then the talk",
+      "after Escape, mode dialogue",
+      "question: wait 600 ms, Digit1",
+      "heap day 1 start 20.8 MB, renderer 225.4 MB",
+      "labelled setup: openIncident, then call-hide",
+      "frames day 1: 0 over 50 ms in 6.4s (0.0/min)",
+      "labelled setup: forceEod day 1 (the hook sets the clock to 16:30)",
+      "heap day 1 end 20.7 MB, renderer 228.9 MB",
+      "eod-next day 1: eod → brief",
+      "heap day 2 start 20.9 MB, renderer 229.5 MB",
+      "frames day 2: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 2 (the hook sets the clock to 16:30)",
+      "heap day 2 end 20.9 MB, renderer 229.5 MB",
+      "eod-next day 2: eod → brief",
+      "labelled setup: save(), then reload mid-week and Continue",
+      "save() wrote",
+      "continue day 3/brief → 3/play same day, same flags",
+      "heap day 3 start 18.5 MB, renderer 227.5 MB",
+      "frames day 3: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 3 (the hook sets the clock to 16:30)",
+      "heap day 3 end 18.5 MB, renderer 227.4 MB",
+      "eod-next day 3: eod → brief",
+      "heap day 4 start 18.8 MB, renderer 222.1 MB",
+      "frames day 4: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 4 (the hook sets the clock to 16:30)",
+      "heap day 4 end 18.9 MB, renderer 224.7 MB",
+      "eod-next day 4: eod → brief",
+      "heap day 5 start 19.1 MB, renderer 220.9 MB",
+      "frames day 5: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 5 (the hook sets the clock to 16:30)",
+      "heap day 5 end 19.2 MB, renderer 222.8 MB",
+      "eod-next day 5: eod → play",
+      "finished (ending)"
+    ],
+    "samples": [
+      {
+        "label": "day 1 start",
+        "mb": 20.832122802734375,
+        "rss": 225.3515625
+      },
+      {
+        "label": "day 1 end",
+        "mb": 20.736297607421875,
+        "rss": 228.85546875
+      },
+      {
+        "label": "day 2 start",
+        "mb": 20.89771270751953,
+        "rss": 229.515625
+      },
+      {
+        "label": "day 2 end",
+        "mb": 20.866283416748047,
+        "rss": 229.53515625
+      },
+      {
+        "label": "day 3 start",
+        "mb": 18.529067993164062,
+        "rss": 227.53515625
+      },
+      {
+        "label": "day 3 end",
+        "mb": 18.489971160888672,
+        "rss": 227.44140625
+      },
+      {
+        "label": "day 4 start",
+        "mb": 18.82723617553711,
+        "rss": 222.13671875
+      },
+      {
+        "label": "day 4 end",
+        "mb": 18.887939453125,
+        "rss": 224.671875
+      },
+      {
+        "label": "day 5 start",
+        "mb": 19.098846435546875,
+        "rss": 220.88671875
+      },
+      {
+        "label": "day 5 end",
+        "mb": 19.184799194335938,
+        "rss": 222.80859375
+      }
+    ],
+    "frames": [
+      {
+        "day": 1,
+        "over": 0,
+        "ms": 6441,
+        "perMin": 0
+      },
+      {
+        "day": 2,
+        "over": 0,
+        "ms": 810,
+        "perMin": 0
+      },
+      {
+        "day": 3,
+        "over": 0,
+        "ms": 816,
+        "perMin": 0
+      },
+      {
+        "day": 4,
+        "over": 0,
+        "ms": 812,
+        "perMin": 0
+      },
+      {
+        "day": 5,
+        "over": 0,
+        "ms": 813,
+        "perMin": 0
+      }
+    ],
+    "save": {
+      "before": {
+        "day": 3,
+        "mode": "brief",
+        "flags": [
+          "academy",
+          "built",
+          "choice:mabel-sit",
+          "cw:1",
+          "hid",
+          "intro:mabel",
+          "mabelTalked",
+          "priyaTalked",
+          "ruleSeen",
+          "seen:cafe",
+          "seen:gate",
+          "social:met:mabel",
+          "social:tier:mabel:1",
+          "social:tier:priya:1",
+          "talks:mabel:1",
+          "trainer"
+        ]
+      },
+      "after": {
+        "day": 3,
+        "mode": "play",
+        "flags": [
+          "academy",
+          "built",
+          "choice:mabel-sit",
+          "cw:1",
+          "hid",
+          "intro:mabel",
+          "mabelTalked",
+          "priyaTalked",
+          "ruleSeen",
+          "seen:cafe",
+          "seen:gate",
+          "social:met:mabel",
+          "social:tier:mabel:1",
+          "social:tier:priya:1",
+          "talks:mabel:1",
+          "trainer"
+        ]
+      },
+      "sameDay": true,
+      "sameFlags": true,
+      "lost": [],
+      "gained": []
+    },
+    "reason": "",
+    "pageErrors": []
+  },
+  {
+    "run": 4,
+    "call": "report",
+    "reloadMid": false,
+    "finished": true,
+    "lines": [
+      "signed",
+      "walked in",
+      "room intro mabel exchange 0: Escape, then the talk",
+      "after Escape, mode dialogue",
+      "question: wait 600 ms, Digit1",
+      "heap day 1 start 20.7 MB, renderer 225.8 MB",
+      "labelled setup: openIncident, then call-report",
+      "frames day 1: 0 over 50 ms in 7.3s (0.0/min)",
+      "labelled setup: forceEod day 1 (the hook sets the clock to 16:30)",
+      "heap day 1 end 20.8 MB, renderer 228.8 MB",
+      "eod-next day 1: eod → brief",
+      "heap day 2 start 20.9 MB, renderer 229.4 MB",
+      "frames day 2: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 2 (the hook sets the clock to 16:30)",
+      "heap day 2 end 20.9 MB, renderer 228.6 MB",
+      "eod-next day 2: eod → brief",
+      "heap day 3 start 20.9 MB, renderer 226.2 MB",
+      "frames day 3: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 3 (the hook sets the clock to 16:30)",
+      "heap day 3 end 20.9 MB, renderer 230.2 MB",
+      "eod-next day 3: eod → brief",
+      "heap day 4 start 21.1 MB, renderer 225.8 MB",
+      "frames day 4: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 4 (the hook sets the clock to 16:30)",
+      "heap day 4 end 21.0 MB, renderer 229.7 MB",
+      "eod-next day 4: eod → brief",
+      "heap day 5 start 21.1 MB, renderer 229.0 MB",
+      "frames day 5: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 5 (the hook sets the clock to 16:30)",
+      "heap day 5 end 21.1 MB, renderer 230.8 MB",
+      "eod-next day 5: eod → play",
+      "finished (ending)"
+    ],
+    "samples": [
+      {
+        "label": "day 1 start",
+        "mb": 20.703296661376953,
+        "rss": 225.80859375
+      },
+      {
+        "label": "day 1 end",
+        "mb": 20.761295318603516,
+        "rss": 228.7578125
+      },
+      {
+        "label": "day 2 start",
+        "mb": 20.91208267211914,
+        "rss": 229.38671875
+      },
+      {
+        "label": "day 2 end",
+        "mb": 20.909927368164062,
+        "rss": 228.63671875
+      },
+      {
+        "label": "day 3 start",
+        "mb": 20.938434600830078,
+        "rss": 226.1875
+      },
+      {
+        "label": "day 3 end",
+        "mb": 20.93472671508789,
+        "rss": 230.1875
+      },
+      {
+        "label": "day 4 start",
+        "mb": 21.112754821777344,
+        "rss": 225.80859375
+      },
+      {
+        "label": "day 4 end",
+        "mb": 21.040184020996094,
+        "rss": 229.671875
+      },
+      {
+        "label": "day 5 start",
+        "mb": 21.104969024658203,
+        "rss": 229.02734375
+      },
+      {
+        "label": "day 5 end",
+        "mb": 21.12411880493164,
+        "rss": 230.81640625
+      }
+    ],
+    "frames": [
+      {
+        "day": 1,
+        "over": 0,
+        "ms": 7349,
+        "perMin": 0
+      },
+      {
+        "day": 2,
+        "over": 0,
+        "ms": 812,
+        "perMin": 0
+      },
+      {
+        "day": 3,
+        "over": 0,
+        "ms": 819,
+        "perMin": 0
+      },
+      {
+        "day": 4,
+        "over": 0,
+        "ms": 815,
+        "perMin": 0
+      },
+      {
+        "day": 5,
+        "over": 0,
+        "ms": 817,
+        "perMin": 0
+      }
+    ],
+    "save": null,
+    "reason": "",
+    "pageErrors": []
+  },
+  {
+    "run": 5,
+    "call": "peer",
+    "reloadMid": false,
+    "finished": true,
+    "lines": [
+      "signed",
+      "walked in",
+      "room intro mabel exchange 0: Escape, then the talk",
+      "after Escape, mode dialogue",
+      "question: wait 600 ms, Digit1",
+      "heap day 1 start 20.8 MB, renderer 227.1 MB",
+      "labelled setup: openIncident, then call-peer",
+      "frames day 1: 0 over 50 ms in 7.4s (0.0/min)",
+      "labelled setup: forceEod day 1 (the hook sets the clock to 16:30)",
+      "heap day 1 end 20.7 MB, renderer 229.2 MB",
+      "eod-next day 1: eod → brief",
+      "heap day 2 start 20.9 MB, renderer 229.9 MB",
+      "frames day 2: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 2 (the hook sets the clock to 16:30)",
+      "heap day 2 end 20.9 MB, renderer 230.4 MB",
+      "eod-next day 2: eod → brief",
+      "heap day 3 start 21.0 MB, renderer 226.0 MB",
+      "frames day 3: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 3 (the hook sets the clock to 16:30)",
+      "heap day 3 end 21.0 MB, renderer 229.6 MB",
+      "eod-next day 3: eod → brief",
+      "heap day 4 start 21.1 MB, renderer 226.1 MB",
+      "frames day 4: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 4 (the hook sets the clock to 16:30)",
+      "heap day 4 end 21.1 MB, renderer 230.6 MB",
+      "eod-next day 4: eod → brief",
+      "heap day 5 start 21.1 MB, renderer 230.7 MB",
+      "frames day 5: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 5 (the hook sets the clock to 16:30)",
+      "heap day 5 end 21.1 MB, renderer 231.2 MB",
+      "eod-next day 5: eod → play",
+      "finished (ending)"
+    ],
+    "samples": [
+      {
+        "label": "day 1 start",
+        "mb": 20.83527374267578,
+        "rss": 227.05078125
+      },
+      {
+        "label": "day 1 end",
+        "mb": 20.73999786376953,
+        "rss": 229.2109375
+      },
+      {
+        "label": "day 2 start",
+        "mb": 20.914905548095703,
+        "rss": 229.890625
+      },
+      {
+        "label": "day 2 end",
+        "mb": 20.887287139892578,
+        "rss": 230.4296875
+      },
+      {
+        "label": "day 3 start",
+        "mb": 20.95293426513672,
+        "rss": 226.0390625
+      },
+      {
+        "label": "day 3 end",
+        "mb": 20.961318969726562,
+        "rss": 229.6484375
+      },
+      {
+        "label": "day 4 start",
+        "mb": 21.136280059814453,
+        "rss": 226.1484375
+      },
+      {
+        "label": "day 4 end",
+        "mb": 21.101402282714844,
+        "rss": 230.57421875
+      },
+      {
+        "label": "day 5 start",
+        "mb": 21.112197875976562,
+        "rss": 230.7265625
+      },
+      {
+        "label": "day 5 end",
+        "mb": 21.137378692626953,
+        "rss": 231.23046875
+      }
+    ],
+    "frames": [
+      {
+        "day": 1,
+        "over": 0,
+        "ms": 7352,
+        "perMin": 0
+      },
+      {
+        "day": 2,
+        "over": 0,
+        "ms": 815,
+        "perMin": 0
+      },
+      {
+        "day": 3,
+        "over": 0,
+        "ms": 813,
+        "perMin": 0
+      },
+      {
+        "day": 4,
+        "over": 0,
+        "ms": 815,
+        "perMin": 0
+      },
+      {
+        "day": 5,
+        "over": 0,
+        "ms": 807,
+        "perMin": 0
+      }
+    ],
+    "save": null,
+    "reason": "",
+    "pageErrors": []
+  },
+  {
+    "run": 6,
+    "call": "hide",
+    "reloadMid": true,
+    "finished": true,
+    "lines": [
+      "signed",
+      "walked in",
+      "room intro mabel exchange 0: Escape, then the talk",
+      "after Escape, mode dialogue",
+      "question: wait 600 ms, Digit1",
+      "heap day 1 start 20.8 MB, renderer 229.3 MB",
+      "labelled setup: openIncident, then call-hide",
+      "frames day 1: 0 over 50 ms in 6.4s (0.0/min)",
+      "labelled setup: forceEod day 1 (the hook sets the clock to 16:30)",
+      "heap day 1 end 20.8 MB, renderer 232.0 MB",
+      "eod-next day 1: eod → brief",
+      "heap day 2 start 20.9 MB, renderer 232.6 MB",
+      "frames day 2: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 2 (the hook sets the clock to 16:30)",
+      "heap day 2 end 20.9 MB, renderer 232.7 MB",
+      "eod-next day 2: eod → brief",
+      "labelled setup: save(), then reload mid-week and Continue",
+      "save() wrote",
+      "continue day 3/brief → 3/play same day, same flags",
+      "heap day 3 start 18.5 MB, renderer 226.8 MB",
+      "frames day 3: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 3 (the hook sets the clock to 16:30)",
+      "heap day 3 end 18.5 MB, renderer 225.6 MB",
+      "eod-next day 3: eod → brief",
+      "heap day 4 start 18.8 MB, renderer 227.1 MB",
+      "frames day 4: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 4 (the hook sets the clock to 16:30)",
+      "heap day 4 end 18.9 MB, renderer 226.4 MB",
+      "eod-next day 4: eod → brief",
+      "heap day 5 start 19.1 MB, renderer 225.8 MB",
+      "frames day 5: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 5 (the hook sets the clock to 16:30)",
+      "heap day 5 end 19.2 MB, renderer 227.4 MB",
+      "eod-next day 5: eod → play",
+      "finished (ending)"
+    ],
+    "samples": [
+      {
+        "label": "day 1 start",
+        "mb": 20.843551635742188,
+        "rss": 229.3359375
+      },
+      {
+        "label": "day 1 end",
+        "mb": 20.7806396484375,
+        "rss": 232
+      },
+      {
+        "label": "day 2 start",
+        "mb": 20.893810272216797,
+        "rss": 232.60546875
+      },
+      {
+        "label": "day 2 end",
+        "mb": 20.877117156982422,
+        "rss": 232.734375
+      },
+      {
+        "label": "day 3 start",
+        "mb": 18.52509307861328,
+        "rss": 226.75
+      },
+      {
+        "label": "day 3 end",
+        "mb": 18.49172592163086,
+        "rss": 225.58203125
+      },
+      {
+        "label": "day 4 start",
+        "mb": 18.82229232788086,
+        "rss": 227.0546875
+      },
+      {
+        "label": "day 4 end",
+        "mb": 18.871631622314453,
+        "rss": 226.3671875
+      },
+      {
+        "label": "day 5 start",
+        "mb": 19.09194564819336,
+        "rss": 225.828125
+      },
+      {
+        "label": "day 5 end",
+        "mb": 19.18372344970703,
+        "rss": 227.390625
+      }
+    ],
+    "frames": [
+      {
+        "day": 1,
+        "over": 0,
+        "ms": 6417,
+        "perMin": 0
+      },
+      {
+        "day": 2,
+        "over": 0,
+        "ms": 811,
+        "perMin": 0
+      },
+      {
+        "day": 3,
+        "over": 0,
+        "ms": 812,
+        "perMin": 0
+      },
+      {
+        "day": 4,
+        "over": 0,
+        "ms": 811,
+        "perMin": 0
+      },
+      {
+        "day": 5,
+        "over": 0,
+        "ms": 810,
+        "perMin": 0
+      }
+    ],
+    "save": {
+      "before": {
+        "day": 3,
+        "mode": "brief",
+        "flags": [
+          "academy",
+          "built",
+          "choice:mabel-sit",
+          "cw:1",
+          "hid",
+          "intro:mabel",
+          "mabelTalked",
+          "priyaTalked",
+          "ruleSeen",
+          "seen:cafe",
+          "seen:gate",
+          "social:met:mabel",
+          "social:tier:mabel:1",
+          "social:tier:priya:1",
+          "talks:mabel:1",
+          "trainer"
+        ]
+      },
+      "after": {
+        "day": 3,
+        "mode": "play",
+        "flags": [
+          "academy",
+          "built",
+          "choice:mabel-sit",
+          "cw:1",
+          "hid",
+          "intro:mabel",
+          "mabelTalked",
+          "priyaTalked",
+          "ruleSeen",
+          "seen:cafe",
+          "seen:gate",
+          "social:met:mabel",
+          "social:tier:mabel:1",
+          "social:tier:priya:1",
+          "talks:mabel:1",
+          "trainer"
+        ]
+      },
+      "sameDay": true,
+      "sameFlags": true,
+      "lost": [],
+      "gained": []
+    },
+    "reason": "",
+    "pageErrors": []
+  },
+  {
+    "run": 7,
+    "call": "report",
+    "reloadMid": false,
+    "finished": true,
+    "lines": [
+      "signed",
+      "walked in",
+      "room intro mabel exchange 0: Escape, then the talk",
+      "after Escape, mode dialogue",
+      "question: wait 600 ms, Digit1",
+      "heap day 1 start 20.7 MB, renderer 211.0 MB",
+      "labelled setup: openIncident, then call-report",
+      "frames day 1: 0 over 50 ms in 7.3s (0.0/min)",
+      "labelled setup: forceEod day 1 (the hook sets the clock to 16:30)",
+      "heap day 1 end 20.8 MB, renderer 216.5 MB",
+      "eod-next day 1: eod → brief",
+      "heap day 2 start 20.9 MB, renderer 217.6 MB",
+      "frames day 2: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 2 (the hook sets the clock to 16:30)",
+      "heap day 2 end 20.9 MB, renderer 220.6 MB",
+      "eod-next day 2: eod → brief",
+      "heap day 3 start 20.9 MB, renderer 215.6 MB",
+      "frames day 3: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 3 (the hook sets the clock to 16:30)",
+      "heap day 3 end 21.0 MB, renderer 221.5 MB",
+      "eod-next day 3: eod → brief",
+      "heap day 4 start 21.1 MB, renderer 216.3 MB",
+      "frames day 4: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 4 (the hook sets the clock to 16:30)",
+      "heap day 4 end 21.0 MB, renderer 222.8 MB",
+      "eod-next day 4: eod → brief",
+      "heap day 5 start 21.1 MB, renderer 217.6 MB",
+      "frames day 5: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 5 (the hook sets the clock to 16:30)",
+      "heap day 5 end 21.1 MB, renderer 224.0 MB",
+      "eod-next day 5: eod → play",
+      "finished (ending)"
+    ],
+    "samples": [
+      {
+        "label": "day 1 start",
+        "mb": 20.711204528808594,
+        "rss": 211
+      },
+      {
+        "label": "day 1 end",
+        "mb": 20.77115249633789,
+        "rss": 216.5
+      },
+      {
+        "label": "day 2 start",
+        "mb": 20.894851684570312,
+        "rss": 217.62109375
+      },
+      {
+        "label": "day 2 end",
+        "mb": 20.870288848876953,
+        "rss": 220.6328125
+      },
+      {
+        "label": "day 3 start",
+        "mb": 20.944881439208984,
+        "rss": 215.609375
+      },
+      {
+        "label": "day 3 end",
+        "mb": 20.969402313232422,
+        "rss": 221.48046875
+      },
+      {
+        "label": "day 4 start",
+        "mb": 21.09674072265625,
+        "rss": 216.30078125
+      },
+      {
+        "label": "day 4 end",
+        "mb": 21.028072357177734,
+        "rss": 222.8046875
+      },
+      {
+        "label": "day 5 start",
+        "mb": 21.094158172607422,
+        "rss": 217.59375
+      },
+      {
+        "label": "day 5 end",
+        "mb": 21.11728286743164,
+        "rss": 223.96875
+      }
+    ],
+    "frames": [
+      {
+        "day": 1,
+        "over": 0,
+        "ms": 7337,
+        "perMin": 0
+      },
+      {
+        "day": 2,
+        "over": 0,
+        "ms": 812,
+        "perMin": 0
+      },
+      {
+        "day": 3,
+        "over": 0,
+        "ms": 812,
+        "perMin": 0
+      },
+      {
+        "day": 4,
+        "over": 0,
+        "ms": 816,
+        "perMin": 0
+      },
+      {
+        "day": 5,
+        "over": 0,
+        "ms": 814,
+        "perMin": 0
+      }
+    ],
+    "save": null,
+    "reason": "",
+    "pageErrors": []
+  },
+  {
+    "run": 8,
+    "call": "peer",
+    "reloadMid": false,
+    "finished": true,
+    "lines": [
+      "signed",
+      "walked in",
+      "room intro mabel exchange 0: Escape, then the talk",
+      "after Escape, mode dialogue",
+      "question: wait 600 ms, Digit1",
+      "heap day 1 start 20.7 MB, renderer 223.0 MB",
+      "labelled setup: openIncident, then call-peer",
+      "frames day 1: 0 over 50 ms in 7.3s (0.0/min)",
+      "labelled setup: forceEod day 1 (the hook sets the clock to 16:30)",
+      "heap day 1 end 20.7 MB, renderer 227.0 MB",
+      "eod-next day 1: eod → brief",
+      "heap day 2 start 20.9 MB, renderer 222.7 MB",
+      "frames day 2: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 2 (the hook sets the clock to 16:30)",
+      "heap day 2 end 20.9 MB, renderer 225.6 MB",
+      "eod-next day 2: eod → brief",
+      "heap day 3 start 21.0 MB, renderer 225.2 MB",
+      "frames day 3: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 3 (the hook sets the clock to 16:30)",
+      "heap day 3 end 20.9 MB, renderer 226.3 MB",
+      "eod-next day 3: eod → brief",
+      "heap day 4 start 21.0 MB, renderer 222.2 MB",
+      "frames day 4: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 4 (the hook sets the clock to 16:30)",
+      "heap day 4 end 21.0 MB, renderer 225.7 MB",
+      "eod-next day 4: eod → brief",
+      "heap day 5 start 21.1 MB, renderer 222.9 MB",
+      "frames day 5: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 5 (the hook sets the clock to 16:30)",
+      "heap day 5 end 21.1 MB, renderer 227.4 MB",
+      "eod-next day 5: eod → play",
+      "finished (ending)"
+    ],
+    "samples": [
+      {
+        "label": "day 1 start",
+        "mb": 20.738449096679688,
+        "rss": 222.984375
+      },
+      {
+        "label": "day 1 end",
+        "mb": 20.72740936279297,
+        "rss": 226.97265625
+      },
+      {
+        "label": "day 2 start",
+        "mb": 20.886306762695312,
+        "rss": 222.65234375
+      },
+      {
+        "label": "day 2 end",
+        "mb": 20.853172302246094,
+        "rss": 225.55859375
+      },
+      {
+        "label": "day 3 start",
+        "mb": 20.969642639160156,
+        "rss": 225.15625
+      },
+      {
+        "label": "day 3 end",
+        "mb": 20.94786834716797,
+        "rss": 226.32421875
+      },
+      {
+        "label": "day 4 start",
+        "mb": 21.04663848876953,
+        "rss": 222.21484375
+      },
+      {
+        "label": "day 4 end",
+        "mb": 20.96103286743164,
+        "rss": 225.69921875
+      },
+      {
+        "label": "day 5 start",
+        "mb": 21.079051971435547,
+        "rss": 222.9375
+      },
+      {
+        "label": "day 5 end",
+        "mb": 21.104938507080078,
+        "rss": 227.4296875
+      }
+    ],
+    "frames": [
+      {
+        "day": 1,
+        "over": 0,
+        "ms": 7340,
+        "perMin": 0
+      },
+      {
+        "day": 2,
+        "over": 0,
+        "ms": 819,
+        "perMin": 0
+      },
+      {
+        "day": 3,
+        "over": 0,
+        "ms": 813,
+        "perMin": 0
+      },
+      {
+        "day": 4,
+        "over": 0,
+        "ms": 817,
+        "perMin": 0
+      },
+      {
+        "day": 5,
+        "over": 0,
+        "ms": 815,
+        "perMin": 0
+      }
+    ],
+    "save": null,
+    "reason": "",
+    "pageErrors": []
+  },
+  {
+    "run": 9,
+    "call": "hide",
+    "reloadMid": true,
+    "finished": true,
+    "lines": [
+      "signed",
+      "walked in",
+      "room intro mabel exchange 0: Escape, then the talk",
+      "after Escape, mode dialogue",
+      "question: wait 600 ms, Digit1",
+      "heap day 1 start 20.7 MB, renderer 224.7 MB",
+      "labelled setup: openIncident, then call-hide",
+      "frames day 1: 0 over 50 ms in 6.4s (0.0/min)",
+      "labelled setup: forceEod day 1 (the hook sets the clock to 16:30)",
+      "heap day 1 end 20.7 MB, renderer 228.6 MB",
+      "eod-next day 1: eod → brief",
+      "heap day 2 start 20.9 MB, renderer 226.0 MB",
+      "frames day 2: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 2 (the hook sets the clock to 16:30)",
+      "heap day 2 end 20.9 MB, renderer 229.5 MB",
+      "eod-next day 2: eod → brief",
+      "labelled setup: save(), then reload mid-week and Continue",
+      "save() wrote",
+      "continue day 3/brief → 3/play same day, same flags",
+      "heap day 3 start 18.5 MB, renderer 223.0 MB",
+      "frames day 3: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 3 (the hook sets the clock to 16:30)",
+      "heap day 3 end 18.5 MB, renderer 224.2 MB",
+      "eod-next day 3: eod → brief",
+      "heap day 4 start 18.8 MB, renderer 224.3 MB",
+      "frames day 4: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 4 (the hook sets the clock to 16:30)",
+      "heap day 4 end 18.9 MB, renderer 223.3 MB",
+      "eod-next day 4: eod → brief",
+      "heap day 5 start 19.1 MB, renderer 219.4 MB",
+      "frames day 5: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 5 (the hook sets the clock to 16:30)",
+      "heap day 5 end 19.2 MB, renderer 223.4 MB",
+      "eod-next day 5: eod → play",
+      "finished (ending)"
+    ],
+    "samples": [
+      {
+        "label": "day 1 start",
+        "mb": 20.745712280273438,
+        "rss": 224.67578125
+      },
+      {
+        "label": "day 1 end",
+        "mb": 20.747833251953125,
+        "rss": 228.55859375
+      },
+      {
+        "label": "day 2 start",
+        "mb": 20.885486602783203,
+        "rss": 225.97265625
+      },
+      {
+        "label": "day 2 end",
+        "mb": 20.89303207397461,
+        "rss": 229.51171875
+      },
+      {
+        "label": "day 3 start",
+        "mb": 18.520336151123047,
+        "rss": 222.99609375
+      },
+      {
+        "label": "day 3 end",
+        "mb": 18.48770523071289,
+        "rss": 224.19140625
+      },
+      {
+        "label": "day 4 start",
+        "mb": 18.822433471679688,
+        "rss": 224.34765625
+      },
+      {
+        "label": "day 4 end",
+        "mb": 18.917739868164062,
+        "rss": 223.296875
+      },
+      {
+        "label": "day 5 start",
+        "mb": 19.08972930908203,
+        "rss": 219.3828125
+      },
+      {
+        "label": "day 5 end",
+        "mb": 19.197978973388672,
+        "rss": 223.3515625
+      }
+    ],
+    "frames": [
+      {
+        "day": 1,
+        "over": 0,
+        "ms": 6431,
+        "perMin": 0
+      },
+      {
+        "day": 2,
+        "over": 0,
+        "ms": 817,
+        "perMin": 0
+      },
+      {
+        "day": 3,
+        "over": 0,
+        "ms": 813,
+        "perMin": 0
+      },
+      {
+        "day": 4,
+        "over": 0,
+        "ms": 812,
+        "perMin": 0
+      },
+      {
+        "day": 5,
+        "over": 0,
+        "ms": 816,
+        "perMin": 0
+      }
+    ],
+    "save": {
+      "before": {
+        "day": 3,
+        "mode": "brief",
+        "flags": [
+          "academy",
+          "built",
+          "choice:mabel-sit",
+          "cw:1",
+          "hid",
+          "intro:mabel",
+          "mabelTalked",
+          "priyaTalked",
+          "ruleSeen",
+          "seen:cafe",
+          "seen:gate",
+          "social:met:mabel",
+          "social:tier:mabel:1",
+          "social:tier:priya:1",
+          "talks:mabel:1",
+          "trainer"
+        ]
+      },
+      "after": {
+        "day": 3,
+        "mode": "play",
+        "flags": [
+          "academy",
+          "built",
+          "choice:mabel-sit",
+          "cw:1",
+          "hid",
+          "intro:mabel",
+          "mabelTalked",
+          "priyaTalked",
+          "ruleSeen",
+          "seen:cafe",
+          "seen:gate",
+          "social:met:mabel",
+          "social:tier:mabel:1",
+          "social:tier:priya:1",
+          "talks:mabel:1",
+          "trainer"
+        ]
+      },
+      "sameDay": true,
+      "sameFlags": true,
+      "lost": [],
+      "gained": []
+    },
+    "reason": "",
+    "pageErrors": []
+  },
+  {
+    "run": 10,
+    "call": "report",
+    "reloadMid": false,
+    "finished": true,
+    "lines": [
+      "signed",
+      "walked in",
+      "room intro mabel exchange 0: Escape, then the talk",
+      "after Escape, mode dialogue",
+      "question: wait 600 ms, Digit1",
+      "heap day 1 start 20.7 MB, renderer 225.6 MB",
+      "labelled setup: openIncident, then call-report",
+      "frames day 1: 0 over 50 ms in 7.3s (0.0/min)",
+      "labelled setup: forceEod day 1 (the hook sets the clock to 16:30)",
+      "heap day 1 end 20.7 MB, renderer 228.6 MB",
+      "eod-next day 1: eod → brief",
+      "heap day 2 start 20.9 MB, renderer 229.3 MB",
+      "frames day 2: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 2 (the hook sets the clock to 16:30)",
+      "heap day 2 end 20.9 MB, renderer 229.7 MB",
+      "eod-next day 2: eod → brief",
+      "heap day 3 start 20.9 MB, renderer 225.6 MB",
+      "frames day 3: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 3 (the hook sets the clock to 16:30)",
+      "heap day 3 end 21.0 MB, renderer 229.1 MB",
+      "eod-next day 3: eod → brief",
+      "heap day 4 start 21.1 MB, renderer 228.5 MB",
+      "frames day 4: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 4 (the hook sets the clock to 16:30)",
+      "heap day 4 end 21.0 MB, renderer 229.3 MB",
+      "eod-next day 4: eod → brief",
+      "heap day 5 start 21.1 MB, renderer 229.7 MB",
+      "frames day 5: 0 over 50 ms in 0.8s (0.0/min)",
+      "labelled setup: forceEod day 5 (the hook sets the clock to 16:30)",
+      "heap day 5 end 21.1 MB, renderer 229.4 MB",
+      "eod-next day 5: eod → play",
+      "finished (ending)"
+    ],
+    "samples": [
+      {
+        "label": "day 1 start",
+        "mb": 20.744224548339844,
+        "rss": 225.59765625
+      },
+      {
+        "label": "day 1 end",
+        "mb": 20.73562240600586,
+        "rss": 228.63671875
+      },
+      {
+        "label": "day 2 start",
+        "mb": 20.898696899414062,
+        "rss": 229.265625
+      },
+      {
+        "label": "day 2 end",
+        "mb": 20.87282943725586,
+        "rss": 229.73828125
+      },
+      {
+        "label": "day 3 start",
+        "mb": 20.931232452392578,
+        "rss": 225.61328125
+      },
+      {
+        "label": "day 3 end",
+        "mb": 20.96135711669922,
+        "rss": 229.140625
+      },
+      {
+        "label": "day 4 start",
+        "mb": 21.114471435546875,
+        "rss": 228.52734375
+      },
+      {
+        "label": "day 4 end",
+        "mb": 21.03665542602539,
+        "rss": 229.25
+      },
+      {
+        "label": "day 5 start",
+        "mb": 21.056228637695312,
+        "rss": 229.65625
+      },
+      {
+        "label": "day 5 end",
+        "mb": 21.075210571289062,
+        "rss": 229.44140625
+      }
+    ],
+    "frames": [
+      {
+        "day": 1,
+        "over": 0,
+        "ms": 7337,
+        "perMin": 0
+      },
+      {
+        "day": 2,
+        "over": 0,
+        "ms": 814,
+        "perMin": 0
+      },
+      {
+        "day": 3,
+        "over": 0,
+        "ms": 818,
+        "perMin": 0
+      },
+      {
+        "day": 4,
+        "over": 0,
+        "ms": 812,
+        "perMin": 0
+      },
+      {
+        "day": 5,
+        "over": 0,
+        "ms": 812,
+        "perMin": 0
+      }
+    ],
+    "save": null,
+    "reason": "",
+    "pageErrors": []
+  }
+]
