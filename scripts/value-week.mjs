@@ -1,17 +1,23 @@
 /**
- * One week and four nights, desk and phone.
- * Mornings, the dusk walk, end-of-day buttons, and nights are real clicks.
- * The day clock only moves while you walk, so each afternoon is the labelled
- * end-of-day hook. Nights use the R10 sweeper at 8× (thumbnail diff, 40-minute
- * logged window). Set VALUE_STEP so a re-run does not overwrite an older proof.
- *   VALUE_STEP=08b node scripts/value-week.mjs http://127.0.0.1:8098/
+ * One week, ten times, at 1280×720 (docs/grok/2026-12-17-next-brief.md, Part 4).
+ * Room introductions: when getRoomIntro() is set, Escape, then read the talk.
+ * A question waits 600 ms and takes Digit1.
+ * The day-1 valve card is the call-report / call-peer / call-hide buttons.
+ * Writes to docs/audit/2026-12-17-grok/4-soak/.
+ * VALUE_LEGACY=1 keeps the 22 November desk-and-phone run, nights included.
+ *   node scripts/value-week.mjs http://127.0.0.1:8080/
+ *   VALUE_LEGACY=1 VALUE_STEP=08b node scripts/value-week.mjs http://127.0.0.1:8098/
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium, devices } from "../node_modules/playwright/index.mjs";
 
 const base = process.argv[2] ?? "http://127.0.0.1:8096/";
 const step = process.env.VALUE_STEP ?? "08";
-const outDir = new URL(`../docs/audit/2026-11-22-value/step-${step}/`, import.meta.url);
+const legacy = process.env.VALUE_LEGACY === "1";
+const outDir = new URL(
+  legacy ? `../docs/audit/2026-11-22-value/step-${step}/` : `../docs/audit/2026-12-17-grok/4-soak/`,
+  import.meta.url,
+);
 mkdirSync(outDir, { recursive: true });
 const out = outDir.pathname;
 
@@ -487,6 +493,289 @@ async function runSize(name, contextOptions) {
   return { lines, bugs, errors: [...new Set(errors)], missing: [...new Set(missing)].slice(0, 40), heap: heapSamples };
 }
 
+const CALLS = ["report", "peer", "hide"];
+
+async function modeOf(page) {
+  return page.evaluate(() => window.__controlsTest?.getMode?.() ?? "").catch(() => "");
+}
+
+async function readTalk(page, lines) {
+  let asked = false;
+  for (let i = 0; i < 16; i++) {
+    const mode = await modeOf(page);
+    if (mode !== "dialogue") return;
+    const choices = await page.locator("[data-testid='talk-choices'] button").count().catch(() => 0);
+    if (choices) {
+      asked = true;
+      if (lines) lines.push("question: wait 600 ms, Digit1");
+      await page.waitForTimeout(600);
+      await page.keyboard.press("Digit1");
+      await page.waitForTimeout(450);
+      continue;
+    }
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(450);
+  }
+  if (lines && !asked && (await modeOf(page)) === "dialogue") lines.push("talk still open, no question on screen");
+}
+
+async function clearIntros(page, lines) {
+  for (let n = 0; n < 8; n++) {
+    const intro = await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null).catch(() => null);
+    if (!intro) return;
+    lines.push(`room intro ${intro.id} exchange ${intro.j}: Escape, then the talk`);
+    await page.keyboard.press("Escape");
+    await page
+      .waitForFunction(() => {
+        const t = window.__controlsTest;
+        return t && !t.getRoomIntro() && t.getMode() === "dialogue";
+      }, { timeout: 2500 })
+      .catch(() => {});
+    const mode = await modeOf(page);
+    lines.push(`after Escape, mode ${mode}`);
+    await readTalk(page, lines);
+  }
+}
+
+async function awaitIntro(page, lines) {
+  const stop = Date.now() + 3000;
+  while (Date.now() < stop) {
+    const intro = await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null).catch(() => null);
+    if (intro) {
+      await clearIntros(page, lines);
+      return;
+    }
+    await page.waitForTimeout(200);
+  }
+}
+
+async function dismissCard(page) {
+  for (let i = 0; i < 8; i++) {
+    const mode = await modeOf(page);
+    if (mode !== "brief" && mode !== "intro") return;
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(700);
+  }
+}
+
+function trueFlags(flags) {
+  return Object.keys(flags || {}).filter((k) => flags[k]).sort();
+}
+
+async function heapMB(cdp) {
+  await cdp.send("HeapProfiler.collectGarbage");
+  const metrics = await cdp.send("Performance.getMetrics");
+  const bytes = metrics.metrics.find((m) => m.name === "JSHeapUsedSize")?.value ?? 0;
+  return bytes / (1024 * 1024);
+}
+
+async function attachCdp(context, page) {
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("HeapProfiler.enable");
+  await cdp.send("Performance.enable");
+  return cdp;
+}
+
+async function soakOnce(page, context, run) {
+  const lines = [];
+  const call = CALLS[(run - 1) % 3];
+  const reloadMid = run % 3 === 0;
+  const samples = [];
+  let cdp = await attachCdp(context, page);
+  const sample = async (label) => {
+    let mb = 0;
+    try {
+      mb = await heapMB(cdp);
+    } catch {
+      cdp = await attachCdp(context, page);
+      mb = await heapMB(cdp);
+    }
+    const rss = rendererRssMb();
+    const row = { label, mb, rss: rss.mb };
+    samples.push(row);
+    lines.push(`heap ${label} ${mb.toFixed(1)} MB, renderer ${rss.mb.toFixed(1)} MB`);
+    console.log(`run ${run}`, lines[lines.length - 1]);
+    return row;
+  };
+  const framesOf = async (day, started) => {
+    const gaps = await page.evaluate(() => window.__framePace?.stop?.() ?? []).catch(() => []);
+    const ms = Date.now() - started;
+    const over = (gaps || []).filter((g) => g > 50).length;
+    const perMin = ms > 0 ? over / (ms / 60000) : 0;
+    const row = { day, over, ms, perMin };
+    lines.push(`frames day ${day}: ${over} over 50 ms in ${(ms / 1000).toFixed(1)}s (${perMin.toFixed(1)}/min)`);
+    return row;
+  };
+
+  // A finished week leaves a save. Clear it so the next run is a new week, not a return.
+  await page.goto(base, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.evaluate(() => localStorage.clear());
+  const inPlay = await throughMenus(page, lines);
+  await page.waitForTimeout(400);
+  await awaitIntro(page, lines);
+  if (!inPlay) {
+    await shot(page, `run-${run}-fail`);
+    return { run, call, reloadMid, finished: false, lines, samples, frames: [], save: null, reason: "did not walk in" };
+  }
+
+  const frames = [];
+  let save = null;
+  for (let day = 1; day <= 5; day++) {
+    if (reloadMid && day === 3) {
+      const before = await page.evaluate(() => ({
+        day: window.__controlsTest.getDay(),
+        mode: window.__controlsTest.getMode(),
+        flags: window.__controlsTest.getFlags(),
+      }));
+      lines.push("labelled setup: save(), then reload mid-week and Continue");
+      const wrote = await page.evaluate(() => window.__controlsTest.save());
+      lines.push(wrote ? "save() wrote" : "save() refused");
+      await page.reload({ waitUntil: "domcontentloaded" });
+      cdp = await attachCdp(context, page);
+      const boot = page.locator("[data-testid='boot-log']");
+      if (await boot.count()) await boot.click({ timeout: 2000 }).catch(() => {});
+      const cont = page.getByTestId("continue-shift");
+      await cont.waitFor({ timeout: 15000 });
+      await cont.click();
+      await page.waitForTimeout(800);
+      const after = await page.evaluate(() => ({
+        day: window.__controlsTest.getDay(),
+        mode: window.__controlsTest.getMode(),
+        flags: window.__controlsTest.getFlags(),
+      }));
+      await clearIntros(page, lines);
+      const lost = trueFlags(before.flags).filter((k) => !after.flags[k]);
+      const gained = trueFlags(after.flags).filter((k) => !before.flags[k]);
+      save = {
+        before: { day: before.day, mode: before.mode, flags: trueFlags(before.flags) },
+        after: { day: after.day, mode: after.mode, flags: trueFlags(after.flags) },
+        sameDay: before.day === after.day,
+        sameFlags: lost.length === 0 && gained.length === 0,
+        lost,
+        gained,
+      };
+      lines.push(
+        `continue day ${before.day}/${before.mode} → ${after.day}/${after.mode}` +
+          (save.sameDay && save.sameFlags ? " same day, same flags" : ` LOST ${lost.join(",") || "—"} GAINED ${gained.join(",") || "—"}`),
+      );
+      console.log(`run ${run}`, lines[lines.length - 1]);
+    }
+
+    await dismissCard(page);
+    await clearIntros(page, lines);
+    await sample(`day ${day} start`);
+    const started = Date.now();
+    await page.evaluate(() => window.__framePace?.start()).catch(() => {});
+
+    if (day === 1) {
+      await awaitIntro(page, lines);
+      lines.push(`labelled setup: openIncident, then call-${call}`);
+      await page.evaluate(() => window.__controlsTest.openIncident());
+      await page.waitForTimeout(300);
+      const btn = page.getByTestId(`call-${call}`);
+      if (await btn.count()) await btn.click({ timeout: 4000 });
+      else lines.push(`call-${call} was not on screen`);
+      await page.waitForTimeout(400);
+      await readTalk(page, lines);
+    }
+
+    await page.keyboard.down("ArrowRight");
+    await page.waitForTimeout(800);
+    await page.keyboard.up("ArrowRight");
+    await clearIntros(page, lines);
+    frames.push(await framesOf(day, started));
+
+    lines.push(`labelled setup: forceEod day ${day} (the hook sets the clock to 16:30)`);
+    await page.evaluate(() => window.__controlsTest.forceEod());
+    await page.waitForTimeout(400);
+    await sample(`day ${day} end`);
+
+    const next = page.getByTestId("eod-next");
+    if (await next.count()) {
+      const before = await modeOf(page);
+      await next.click({ timeout: 4000 });
+      await page.waitForTimeout(500);
+      let after = await modeOf(page);
+      if (after === before && before === "eod") {
+        await page.getByRole("button", { name: /Walk the lot|Clock out/ }).click({ timeout: 4000 }).catch(() => {});
+        await page.waitForTimeout(400);
+        after = await modeOf(page);
+      }
+      lines.push(`eod-next day ${day}: ${before} → ${after}`);
+    } else lines.push(`day ${day} eod-next missing`);
+    await page.waitForTimeout(200);
+    await clearIntros(page, lines);
+  }
+
+  let mode = await modeOf(page);
+  if (mode !== "play") {
+    lines.push(`dusk button left mode ${mode}; labelled setup: beginEnding()`);
+    await page.evaluate(() => window.__controlsTest.beginEnding());
+    await page.waitForTimeout(400);
+    mode = await modeOf(page);
+  }
+  const walkUntil = Date.now() + 7000;
+  await page.keyboard.down("ArrowUp");
+  while (Date.now() < walkUntil) {
+    if (await page.getByTestId("close-shift").count()) break;
+    await page.waitForTimeout(200);
+  }
+  await page.keyboard.up("ArrowUp");
+  const close = page.getByTestId("close-shift");
+  if (await close.count()) await close.click({ timeout: 4000 }).catch(() => {});
+  else lines.push("close-shift was not up after the dusk walk");
+  await page.waitForTimeout(500);
+  const ending = await page.locator("[data-testid='paper-ending']").count().catch(() => 0);
+  mode = await modeOf(page);
+  const finished = ending > 0 || mode === "ending";
+  if (!finished) await shot(page, `run-${run}-fail`);
+  else await shot(page, `run-${run}-ending`);
+  lines.push(finished ? `finished (${mode})` : `not finished (${mode})`);
+  console.log(`run ${run}`, lines[lines.length - 1]);
+  return { run, call, reloadMid, finished, lines, samples, frames, save, reason: finished ? "" : `mode ${mode}` };
+}
+
+async function soakTen() {
+  const runs = [];
+  const runsWanted = Math.max(1, Number(process.env.SOAK_RUNS || 10));
+  let start = 1;
+  if (process.env.SOAK_APPEND === "1") {
+    try {
+      const prev = JSON.parse(readFileSync(`${out}runs.json`, "utf8"));
+      if (Array.isArray(prev) && prev.length) {
+        runs.push(...prev);
+        start = prev.length + 1;
+      }
+    } catch {
+      /* a fresh file */
+    }
+  }
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e).split("\n")[0].slice(0, 300)));
+  for (let run = start; run <= runsWanted; run++) {
+    const errAt = errors.length;
+    console.log(`\n=== run ${run} valve ${CALLS[(run - 1) % 3]} ===`);
+    let result;
+    try {
+      result = await soakOnce(page, context, run);
+    } catch (e) {
+      const message = String(e).split("\n")[0].slice(0, 300);
+      console.log(`run ${run} threw`, message);
+      await shot(page, `run-${run}-fail`).catch(() => {});
+      result = { run, call: CALLS[(run - 1) % 3], reloadMid: run % 3 === 0, finished: false, lines: [`threw: ${message}`], samples: [], frames: [], save: null, reason: message };
+    }
+    result.pageErrors = errors.slice(errAt);
+    runs.push(result);
+    writeFileSync(`${out}runs.json`, JSON.stringify(runs, null, 2) + "\n");
+  }
+  await context.close();
+  return runs;
+}
+
+if (legacy) {
 const only = process.argv[3] ?? "both";
 let desk;
 let phone;
@@ -541,6 +830,12 @@ if (process.env.HEAP) {
     process.exit(1);
   }
 }
-await browser.close();
 console.log("PASS");
 console.log(bugLines.join("\n"));
+} else {
+  const runs = await soakTen();
+  writeFileSync(`${out}runs.json`, JSON.stringify(runs, null, 2) + "\n");
+  const done = runs.filter((r) => r.finished).length;
+  console.log(`SOAK ${done}/10 finished`);
+}
+await browser.close();

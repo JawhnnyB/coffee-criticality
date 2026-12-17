@@ -384,7 +384,7 @@ export const ROOM_INTROS: RoomIntro[] = [
       title: "The kettle is still on from the night shift.",
       body: "Retired floor manager. She couldn't stay home, so she makes the coffee.",
       exchanges: [
-        { line: "“Sit down, love. The night shift left that chair warm. I'm Mabel. I ran this floor for twenty years.”", focus: "36% 48%", zoom: 1.06, lean: 0 },
+        { line: "“Sit down, love. The night shift left that chair warm. I'm Mabel. I ran this floor for twenty years.”", focus: "50% 78%", zoom: 1.06, lean: 0 },
         { you: true, line: "You're retired. Why are you still making the coffee?", focus: "58% 72%", zoom: 1.1, lean: 1 },
         { line: "“Somebody should pour before anyone asks for anything. It gives people a minute to work up to the truth.”", focus: "48% 40%", zoom: 1.2, lean: 2, prop: "cup" },
         { you: true, line: "Then I'll sit. Who doesn't?", focus: "22% 55%", zoom: 1.08, lean: -1 },
@@ -420,7 +420,7 @@ export const ROOM_INTROS: RoomIntro[] = [
       title: "Child seat first.",
       body: "Shift supervisor. First in every morning. The seat in the van is her daughter's.",
       exchanges: [
-        { line: "“Morning. You're early. Good. I like two sets of eyes on the floor before the sun's up.”", focus: "32% 64%", zoom: 1.1, lean: 2 },
+        { line: "“Morning. You're early. Good. I like two sets of eyes on the floor before the sun's up.”", focus: "36% 22%", zoom: 1.1, lean: 2 },
         { you: true, line: "There's a child seat in the back of your van.", focus: "70% 58%", zoom: 1.16, lean: -1 },
         { line: "“My daughter's. I drop her at my sister's at five. I leave the seat in. It reminds me who I work for.”", focus: "46% 46%", zoom: 1.24, lean: -3 },
         { you: true, line: "So that's why you're here before everyone else.", focus: "78% 34%", zoom: 1.06, lean: 0 },
@@ -456,9 +456,9 @@ export const ROOM_INTROS: RoomIntro[] = [
       body: "Flavor. The floor does not care what the hoodie is called.",
       you: true,
       exchanges: [
-        { line: "Your coat is still on you. The hook by the door is empty.", focus: "28% 42%", zoom: 1.08, lean: -1 },
-        { line: "Yellow hard hat on the other peg. Not yours. The floor started without your name.", focus: "62% 30%", zoom: 1.16, lean: 1 },
-        { line: "The door was open before you. The board is already lit.", focus: "72% 48%", zoom: 1.14, lean: 2 },
+        { line: "Your coat is still on you. The hook by the door is empty.", focus: "24% 32%", zoom: 1.08, lean: -1 },
+        { line: "Yellow hard hat on the other peg. Not yours. The floor started without your name.", focus: "58% 28%", zoom: 1.16, lean: 1 },
+        { line: "The door was open before you. The board is already lit.", focus: "48% 10%", zoom: 1.14, lean: 2 },
       ],
     },
   },
@@ -477,7 +477,7 @@ export const ROOM_INTROS: RoomIntro[] = [
       body: "Director. He wants a time, a place and what you saw.",
       exchanges: [
         { line: "“You're the core designer. Unit 1 is holding. I won't make a speech about it, and please don't.”", focus: "34% 72%", zoom: 1.1, lean: 0 },
-        { you: true, line: "I'm not here to be the hero of the board.", focus: "64% 70%", zoom: 1.16, lean: -2 },
+        { you: true, line: "I'm not here to be the hero of the board.", focus: "40% 38%", zoom: 1.16, lean: -2 },
         { line: "“Good. I can't fund a hero. I can fund a catch. Bring me the time, the place, and what you saw.”", focus: "48% 40%", zoom: 1.2, lean: 1 },
         { you: true, line: "I'll stand next to the line before I bring it to you.", focus: "82% 28%", zoom: 1.06, lean: 1 },
         { line: "“Then I'll read it twice. Thank you. Most people bring me the version they think I want.”", focus: "30% 55%", zoom: 1.1, lean: -1 },
@@ -512,11 +512,11 @@ export const ROOM_INTROS: RoomIntro[] = [
       title: "Two instruments.",
       body: "Senior engineer, the youngest the site has had. Harder on himself than anyone.",
       exchanges: [
-        { line: "“Two gauges, and they disagree. I trust the one under my hand more than the one on the wall.”", focus: "36% 38%", zoom: 1.14, lean: 0 },
-        { you: true, line: "The wall gauge reads lower.", focus: "62% 42%", zoom: 1.08, lean: -1 },
+        { line: "“Two gauges, and they disagree. I trust the one under my hand more than the one on the wall.”", focus: "40% 16%", zoom: 1.14, lean: 0 },
+        { you: true, line: "The wall gauge reads lower.", focus: "70% 18%", zoom: 1.08, lean: -1 },
         { line: "“It does. Once, I defended a number before I'd said it out loud. It went badly. Very publicly.”", focus: "72% 68%", zoom: 1.18, lean: 2, prop: "pencil" },
         { you: true, line: "So say the number first, then defend it.", focus: "40% 30%", zoom: 1.08, lean: -2 },
-        { line: "“Exactly that. Sorry, I'm lecturing. When two gauges argue, don't pick the polite one.”", focus: "24% 55%", zoom: 1.12, lean: 1 },
+        { line: "“Exactly that. Sorry, I'm lecturing. When two gauges argue, don't pick the polite one.”", focus: "28% 14%", zoom: 1.12, lean: 1 },
       ],
     },
     talk: [
@@ -1778,6 +1778,8 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       // is a low pipe you step over. The run west of the door and the drop below stay solid. (Door audit, 13 Dec.)
       { rect: t(9, 5, 2, 1), kind: "pipe_h", block: false },
       { rect: t(11, 5, 1, 1), kind: "pipe_corner", block: false },
+      // Steel tread across the doorway pipe (x 144–208, y 80–96). Not a hit. The run west of the door stays solid.
+      { rect: t(9, 5, 4, 1), kind: "step", block: false },
       { rect: t(11, 6, 1, 4), kind: "pipe_v", hit: [{ x: 178, y: 96, w: 12, h: 64 }] },
       { rect: t(16, 5, 2, 3), kind: "cab_lototo", label: "LOTOTO", hit: [{ x: 256, y: 80, w: 34, h: 50 }] },
       { rect: t(14, 8, 1, 1), kind: "dose", label: "Sticker", hit: [{ x: 225, y: 129, w: 14, h: 14 }] },

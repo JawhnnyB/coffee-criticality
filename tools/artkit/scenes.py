@@ -57,6 +57,58 @@ def tag(cv, x, y):
     cv.r(x+2, y-6, 1, 6, OL)                                                              # string
     cv.r(x-1, y, 9, 12, OL); cv.r(x, y+1, 7, 10, hx('#f4ecd8')); cv.r(x, y+1, 7, 3, hx('#c04a38'))
     cv.r(x+1, y+6, 5, 1, hx('#8a7a6a')); cv.r(x+1, y+8, 4, 1, hx('#8a7a6a'))
+# 3x5 caps, the same font as tools/roomkit/scenekit.py. Signs are stamped, never painted by a model.
+_GLYPH = {
+    'A': "010101111101101", 'C': "011100100100011", 'E': "111100110100111", 'I': "111010010010111",
+    'N': "101111111111101", 'R': "110101110101101", 'S': "011100010001110", 'V': "101101101101010",
+    ' ': "000000000000000",
+}
+def letters(cv, x, y, s, col):
+    c = hx(col) if isinstance(col, str) else col
+    for ch in s.upper():
+        g = _GLYPH.get(ch, _GLYPH[' '])
+        for i, bit in enumerate(g):
+            if bit == '1': cv.px(x + (i % 3), y + (i // 3), c)
+        x += 4
+def service_card(cv, x, y):
+    """The IN SERVICE card on a flange. Words are the 3x5 font, not a painted sign."""
+    cv.r(x, y, 44, 14, OL); cv.r(x+1, y+1, 42, 12, hx('#f4ecd8')); cv.r(x+1, y+1, 42, 3, hx('#c04a38'))
+    letters(cv, x+3, y+6, 'IN SERVICE', '#3b2318')
+def hard_hat(cv, x, y):
+    """A yellow hard hat hanging from a peg."""
+    cv.r(x, y+5, 12, 3, OL); cv.r(x+1, y+6, 10, 1, hx('#f4d060'))
+    cv.r(x+2, y+1, 8, 6, OL); cv.r(x+3, y+2, 6, 4, hx('#e0b030')); cv.r(x+3, y+2, 6, 1, hx('#f4d060'))
+    cv.r(x+5, y, 2, 2, hx('#e0b030'))
+def pencil(cv, x, y):
+    cv.r(x, y, 12, 2, OL); cv.r(x, y, 2, 2, hx('#c4783a')); cv.r(x+2, y, 7, 2, hx('#e0b030'))
+    cv.r(x+9, y, 2, 2, hx('#f4ecd8')); cv.px(x+11, y, OL)
+def pin(cv, x, y):
+    """A bowling pin. No letters."""
+    cv.r(x+2, y, 2, 2, OL); cv.r(x+1, y+2, 4, 3, hx('#f4ecd8')); cv.r(x+2, y+2, 2, 1, hx('#c04a38'))
+    cv.r(x, y+5, 6, 6, OL); cv.r(x+1, y+6, 4, 4, hx('#f4ecd8')); cv.r(x+1, y+6, 4, 1, hx('#fff8ec'))
+def ball(cv, x, y):
+    cv.d.ellipse([x, y, x+7, y+7], fill=OL); cv.d.ellipse([x+1, y+1, x+6, y+6], fill=hx('#3a6a8a'))
+    cv.px(x+3, y+2, hx('#f4ecd8'))
+def predawn(cv):
+    """The lot before sunrise: the sky goes blue, the ground keeps a little of the day, a thin dawn band."""
+    im = cv.im; px = im.load(); sky = (36, 52, 84); warm = hx('#e0a850')
+    for y in range(im.height):
+        k = 0.62 if y < 30 else (0.34 if y < 120 else 0.2)
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            px[x, y] = (int(r * (1 - k) + sky[0] * k), int(g * (1 - k) + sky[1] * k), int(b * (1 - k) + sky[2] * k), a)
+    cv.d = __import__('PIL.ImageDraw', fromlist=['ImageDraw']).Draw(cv.im)
+    cv.r(0, 28, cv.w, 1, warm); cv.r(0, 29, cv.w, 1, hx('#c4783a'))
+def ajar(cv):
+    """The control door, open, with the lit board in the gap. Room coordinates, before the crop."""
+    x, y = 160, 0
+    cv.r(x, y, 64, 18, OL); cv.r(x+1, y+1, 62, 15, hx('#6a4a32'))
+    cv.r(x+2, y+2, 10, 13, hx('#3a2818')); cv.r(x+4, y+6, 3, 3, hx('#c9a227'))
+    cv.r(x+14, y+2, 38, 13, hx('#1c2830'))
+    for i in range(5):
+        col = '#e8c450' if i == 0 else ('#8cb094' if i % 2 == 0 else '#3d5c44')
+        cv.r(x+18+i*7, y+6, 4, 4, hx(col))
+    cv.r(x+54, y+2, 8, 13, hx('#3a2818'))
 def gauge(cv, x, y, ang):
     import math
     cv.d.ellipse([x-6, y-6, x+6, y+6], fill=OL); cv.d.ellipse([x-5, y-5, x+5, y+5], fill=hx('#f4ecd8'))
@@ -75,14 +127,12 @@ def cup(cv, x, y):
 def sheet(cv, x, y):   # clipboard / sheet in hand
     cv.r(x, y, 7, 9, OL); cv.r(x+1, y+1, 5, 7, hx('#f4ecd8')); cv.r(x+2, y+3, 3, 1, hx('#8a7a6a')); cv.r(x+2, y+5, 3, 1, hx('#8a7a6a')); cv.r(x+2, y-1, 3, 2, OL)
 def hooks(cv, x, y):
-    cv.r(x, y, 56, 16, OL); cv.r(x+1, y+1, 54, 14, hx('#8a5a38')); cv.r(x+1, y+1, 54, 2, hx('#a8703a'))
-    for i, c in enumerate(('#7a828e', '#a8764a', None)):
-        hx_ = x+8+i*18
+    """Two pegs: the empty coat hook, and a yellow hard hat on the other one."""
+    cv.r(x, y, 40, 16, OL); cv.r(x+1, y+1, 38, 14, hx('#8a5a38')); cv.r(x+1, y+1, 38, 2, hx('#a8703a'))
+    for i in range(2):
+        hx_ = x + 10 + i * 18
         cv.r(hx_, y+3, 2, 3, OL); cv.px(hx_, y+3, hx('#d8c8a0'))
-        if c:
-            cv.r(hx_-4, y+6, 10, 14, OL); cv.r(hx_-3, y+7, 8, 12, hx(c)); cv.r(hx_-3, y+7, 8, 2, lit(hx(c), .18) if False else mix(c, '#ffffff', .25))
-        else:
-            cv.r(hx_-4, y+17, 10, 5, OL); cv.r(hx_-3, y+18, 8, 3, hx('#f4ecd8'))     # name tag under the empty hook
+    hard_hat(cv, x + 24, y + 6)
 
 def scene_core():
     cv = load_room('reactor')
@@ -192,35 +242,45 @@ def scene_cafe():
     return crop(cv, 0, 28)
 def scene_lot():
     cv = load_room('gate')
-    seat(cv, 356, 262)
+    # In the van's rear, not on the asphalt beside it.
+    seat(cv, 286, 238)
     put(cv, 'elena', 'left', 392, 286)
     put(cv, 'player', 'right', 330, 296)
-    return crop(cv, 214, 196)
+    out = crop(cv, 214, 196)
+    predawn(out)
+    return out
 def scene_wing():
     cv = load_room('maintenance')
-    padlock(cv, 128, 140); tag(cv, 120, 150)
+    padlock(cv, 128, 140); service_card(cv, 96, 112)
     put(cv, 'tommy', 'left', 168, 174)
     put(cv, 'player', 'right', 88, 156)
     return crop(cv, 16, 64)
 def scene_bench():
     cv = load_room('engineering')
-    gauge(cv, 216, 92, -1.2); gauge(cv, 246, 92, -0.4)
+    # The wall gauge reads lower (needle down). The one under his hand reads higher.
+    gauge(cv, 250, 72, 1.15)
     put(cv, 'marcus', 'down', 232, 166)
     put(cv, 'player', 'right', 180, 170)
+    gauge(cv, 218, 148, -1.05)
+    pencil(cv, 206, 154)
     return crop(cv, 30, 56)
 def scene_break():
     cv = load_room('breakroom')
+    pin(cv, 46, 150); ball(cv, 36, 158)
     put(cv, 'jordan', 'left', 98, 170)
     put(cv, 'player', 'left', 140, 178)
     return crop(cv, -16, 52)
 def scene_control(boss='holt'):
     cv = load_room('control')
+    # Board A's name plate. One stamped letter, on the board he means.
+    cv.r(68, 82, 11, 9, OL); cv.r(69, 83, 9, 7, hx('#1a2428')); letters(cv, 71, 84, 'A', '#e8c450')
     put(cv, boss, 'down', 182, 176)
     put(cv, 'player', 'up', 150, 196)
     return crop(cv, 16, 56)
 def scene_threshold():
     cv = load_room('corridor')
     hooks(cv, 98, 22)
+    ajar(cv)
     put(cv, 'player', 'up', 186, 78)
     return crop(cv, 32, 0)
 SCENES = [('core', scene_core), ('core-alone', scene_core_alone), ('cafe', scene_cafe), ('lot', scene_lot), ('wing', scene_wing), ('bench', scene_bench), ('break', scene_break), ('control', scene_control), ('control-colt', lambda: scene_control('colt')), ('threshold', scene_threshold)]

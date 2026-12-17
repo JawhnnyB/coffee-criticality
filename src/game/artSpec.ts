@@ -65,6 +65,7 @@ export const PROP_NATIVE: Record<string, { w: number; h: number }> = {
   pipe_h: { w: 32, h: 16 },
   pipe_v: { w: 16, h: 32 },
   pipe_corner: { w: 16, h: 16 },
+  step: { w: 64, h: 16 },
   pipe_run: { w: 48, h: 16 },
   railing: { w: 48, h: 16 },
   crane: { w: 96, h: 16 },

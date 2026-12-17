@@ -1,0 +1,8533 @@
+{
+  "errors": [],
+  "report": [
+    {
+      "size": "390x844",
+      "name": "title",
+      "file": "390x844/title.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "desktop",
+      "file": "390x844/desktop.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "builder-0",
+      "file": "390x844/builder-0.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "UNIT 1 · PRIYA · 1/7 · teaching only",
+          "x": 16,
+          "y": 48,
+          "w": 358,
+          "h": 37,
+          "id": "teach-span-12"
+        },
+        {
+          "t": "UNIT 1 · PRIYA · 1/7 · teaching only",
+          "x": 16,
+          "y": 48,
+          "w": 358,
+          "h": 21,
+          "id": "teach-meta"
+        }
+      ],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "builder-1",
+      "file": "390x844/builder-1.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "UNIT 1 · PRIYA · 2/7 · teaching only",
+          "x": 16,
+          "y": 48,
+          "w": 358,
+          "h": 37,
+          "id": "teach-span-12"
+        },
+        {
+          "t": "UNIT 1 · PRIYA · 2/7 · teaching only",
+          "x": 16,
+          "y": 48,
+          "w": 358,
+          "h": 21,
+          "id": "teach-meta"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "Back",
+          "x": 16,
+          "y": 881,
+          "w": 76,
+          "h": 47,
+          "id": "btn-ghost"
+        },
+        {
+          "t": "Continue",
+          "x": 100,
+          "y": 881,
+          "w": 105,
+          "h": 47,
+          "id": "builder-continue"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "builder-2",
+      "file": "390x844/builder-2.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 472,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 472,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 472,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 472,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 472,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 519,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 599,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 599,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        },
+        {
+          "t": "moderator",
+          "x": 163,
+          "y": 599,
+          "w": 101,
+          "h": 39,
+          "id": "term-moderator"
+        },
+        {
+          "t": "coolant",
+          "x": 272,
+          "y": 599,
+          "w": 78,
+          "h": 39,
+          "id": "term-coolant"
+        },
+        {
+          "t": "vessel",
+          "x": 29,
+          "y": 646,
+          "w": 68,
+          "h": 39,
+          "id": "term-vessel"
+        },
+        {
+          "t": "reflector",
+          "x": 105,
+          "y": 646,
+          "w": 90,
+          "h": 39,
+          "id": "term-reflector"
+        },
+        {
+          "t": "delayed",
+          "x": 203,
+          "y": 646,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        },
+        {
+          "t": "delayed",
+          "x": 29,
+          "y": 747,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "1,300 MWe\nMore heat. Same law.",
+          "x": 16,
+          "y": -15,
+          "w": 358,
+          "h": 62,
+          "id": "flex flex-col items-stretch border px-2 "
+        },
+        {
+          "t": "More heat. Same law.",
+          "x": 25,
+          "y": 17,
+          "w": 340,
+          "h": 21,
+          "id": "mt-0.5 text-xs text-muted"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 472,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 472,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 472,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 472,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 472,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 519,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 599,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 599,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "builder-3",
+      "file": "390x844/builder-3.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 472,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 472,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 472,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 472,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 472,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 519,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 599,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 599,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        },
+        {
+          "t": "moderator",
+          "x": 163,
+          "y": 599,
+          "w": 101,
+          "h": 39,
+          "id": "term-moderator"
+        },
+        {
+          "t": "coolant",
+          "x": 272,
+          "y": 599,
+          "w": 78,
+          "h": 39,
+          "id": "term-coolant"
+        },
+        {
+          "t": "vessel",
+          "x": 29,
+          "y": 646,
+          "w": 68,
+          "h": 39,
+          "id": "term-vessel"
+        },
+        {
+          "t": "reflector",
+          "x": 105,
+          "y": 646,
+          "w": 90,
+          "h": 39,
+          "id": "term-reflector"
+        },
+        {
+          "t": "delayed",
+          "x": 203,
+          "y": 646,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        },
+        {
+          "t": "delayed",
+          "x": 29,
+          "y": 747,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "Core ΔT 32 °C\nPrimary flow 100%",
+          "x": 16,
+          "y": -63,
+          "w": 358,
+          "h": 110,
+          "id": "mt-4 space-y-4"
+        },
+        {
+          "t": "Primary flow 100%",
+          "x": 16,
+          "y": 0,
+          "w": 358,
+          "h": 47,
+          "id": "block text-xs text-muted"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 472,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 472,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 472,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 472,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 472,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 519,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 599,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 599,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "builder-4",
+      "file": "390x844/builder-4.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 472,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 472,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 472,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 472,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 472,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 519,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 599,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 599,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        },
+        {
+          "t": "moderator",
+          "x": 163,
+          "y": 599,
+          "w": 101,
+          "h": 39,
+          "id": "term-moderator"
+        },
+        {
+          "t": "coolant",
+          "x": 272,
+          "y": 599,
+          "w": 78,
+          "h": 39,
+          "id": "term-coolant"
+        },
+        {
+          "t": "vessel",
+          "x": 29,
+          "y": 646,
+          "w": 68,
+          "h": 39,
+          "id": "term-vessel"
+        },
+        {
+          "t": "reflector",
+          "x": 105,
+          "y": 646,
+          "w": 90,
+          "h": 39,
+          "id": "term-reflector"
+        },
+        {
+          "t": "delayed",
+          "x": 203,
+          "y": 646,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        },
+        {
+          "t": "delayed",
+          "x": 29,
+          "y": 747,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "8.5% — pebble typical\nTRISO teaching default.",
+          "x": 16,
+          "y": -15,
+          "w": 358,
+          "h": 62,
+          "id": "flex flex-col items-stretch border px-2 "
+        },
+        {
+          "t": "TRISO teaching default.",
+          "x": 25,
+          "y": 17,
+          "w": 340,
+          "h": 21,
+          "id": "mt-0.5 text-xs text-muted"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 472,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 472,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 472,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 472,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 472,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 519,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 599,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 599,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "builder-5",
+      "file": "390x844/builder-5.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 529,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 529,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 529,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 529,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 529,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 576,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 656,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 656,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        },
+        {
+          "t": "moderator",
+          "x": 163,
+          "y": 656,
+          "w": 101,
+          "h": 39,
+          "id": "term-moderator"
+        },
+        {
+          "t": "coolant",
+          "x": 272,
+          "y": 656,
+          "w": 78,
+          "h": 39,
+          "id": "term-coolant"
+        },
+        {
+          "t": "vessel",
+          "x": 29,
+          "y": 703,
+          "w": 68,
+          "h": 39,
+          "id": "term-vessel"
+        },
+        {
+          "t": "reflector",
+          "x": 105,
+          "y": 703,
+          "w": 90,
+          "h": 39,
+          "id": "term-reflector"
+        },
+        {
+          "t": "delayed",
+          "x": 203,
+          "y": 703,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        },
+        {
+          "t": "delayed",
+          "x": 29,
+          "y": 804,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "Buckling + shuffle",
+          "x": 269,
+          "y": -3,
+          "w": 96,
+          "h": 42,
+          "id": "text-[10px] text-subtle"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 529,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 529,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 529,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 529,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 529,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 576,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 656,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 656,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "builder-6",
+      "file": "390x844/builder-6.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 529,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 529,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 529,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 529,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 529,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 576,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 656,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 656,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        },
+        {
+          "t": "moderator",
+          "x": 163,
+          "y": 656,
+          "w": 101,
+          "h": 39,
+          "id": "term-moderator"
+        },
+        {
+          "t": "coolant",
+          "x": 272,
+          "y": 656,
+          "w": 78,
+          "h": 39,
+          "id": "term-coolant"
+        },
+        {
+          "t": "vessel",
+          "x": 29,
+          "y": 703,
+          "w": 68,
+          "h": 39,
+          "id": "term-vessel"
+        },
+        {
+          "t": "reflector",
+          "x": 105,
+          "y": 703,
+          "w": 90,
+          "h": 39,
+          "id": "term-reflector"
+        },
+        {
+          "t": "delayed",
+          "x": 203,
+          "y": 703,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        },
+        {
+          "t": "delayed",
+          "x": 29,
+          "y": 804,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "Buckling + shuffle",
+          "x": 269,
+          "y": -3,
+          "w": 96,
+          "h": 42,
+          "id": "text-[10px] text-subtle"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 529,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 529,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 529,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 529,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 529,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 576,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 656,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 656,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "badge",
+      "file": "390x844/badge.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "",
+          "x": 87,
+          "y": 385,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 103,
+          "y": 385,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 119,
+          "y": 385,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 135,
+          "y": 385,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 87,
+          "y": 415,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 103,
+          "y": 415,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 119,
+          "y": 415,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 135,
+          "y": 415,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 87,
+          "y": 436,
+          "w": 70,
+          "h": 12,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 19,
+          "y": 498,
+          "w": 54,
+          "h": 14,
+          "id": "BUTTON"
+        }
+      ],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "",
+          "x": 87,
+          "y": 385,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 103,
+          "y": 385,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 119,
+          "y": 385,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 135,
+          "y": 385,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 87,
+          "y": 415,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 103,
+          "y": 415,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 119,
+          "y": 415,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 135,
+          "y": 415,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "cold-open",
+      "file": "390x844/cold-open.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "day-card",
+      "file": "390x844/day-card.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "",
+          "x": 273,
+          "y": 500,
+          "w": 90,
+          "h": 22,
+          "id": "brief-walk"
+        }
+      ],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "",
+          "x": 273,
+          "y": 500,
+          "w": 90,
+          "h": 22,
+          "id": "brief-walk"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "beat-mabel",
+      "file": "390x844/beat-mabel.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 680,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 636,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "beat-elena",
+      "file": "390x844/beat-elena.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 680,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 636,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "beat-door",
+      "file": "390x844/beat-door.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 680,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 636,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "beat-holt",
+      "file": "390x844/beat-holt.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 680,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 636,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "beat-marcus",
+      "file": "390x844/beat-marcus.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 680,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 636,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "beat-jordan",
+      "file": "390x844/beat-jordan.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 680,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 636,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "beat-priya",
+      "file": "390x844/beat-priya.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 680,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 636,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "beat-tommy",
+      "file": "390x844/beat-tommy.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 680,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 636,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "walk-open",
+      "file": "390x844/walk-open.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 646,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 815,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 815,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 815,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 815,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 310,
+          "y": 815,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 602,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 815,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 815,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 815,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 815,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 310,
+          "y": 815,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "walk-closed",
+      "file": "390x844/walk-closed.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "LESS",
+          "x": 186,
+          "y": 381,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        },
+        {
+          "t": "TODAY",
+          "x": 33,
+          "y": 445,
+          "w": 20,
+          "h": 10,
+          "id": "cc-label-sm",
+          "fs": 10
+        },
+        {
+          "t": "0/4",
+          "x": 195,
+          "y": 445,
+          "w": 12,
+          "h": 10,
+          "id": "mission-count",
+          "fs": 10
+        },
+        {
+          "t": "HONEST",
+          "x": 24,
+          "y": 631,
+          "w": 24,
+          "h": 10,
+          "id": "cc-label-sm",
+          "fs": 10
+        },
+        {
+          "t": "NEXT STEP",
+          "x": 24,
+          "y": 665,
+          "w": 36,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 815,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 815,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 815,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 815,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 310,
+          "y": 815,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 602,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 815,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 815,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 815,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 815,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 310,
+          "y": 815,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "talk",
+      "file": "390x844/talk.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 815,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 815,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 815,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 815,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 310,
+          "y": 815,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 602,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 815,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 815,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 815,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 815,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 310,
+          "y": 815,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "valve",
+      "file": "390x844/valve.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 815,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 815,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 815,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 815,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 310,
+          "y": 815,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 602,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 815,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 815,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 815,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 815,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 310,
+          "y": 815,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "valve-end",
+      "file": "390x844/valve-end.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 815,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 815,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 815,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 815,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 310,
+          "y": 815,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 602,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 815,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 815,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 815,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 815,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 310,
+          "y": 815,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "academy",
+      "file": "390x844/academy.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "1",
+          "x": 16,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-fission"
+        },
+        {
+          "t": "2",
+          "x": 52,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-lifecycle"
+        },
+        {
+          "t": "3",
+          "x": 88,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-leakage"
+        },
+        {
+          "t": "4",
+          "x": 124,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-criticality"
+        },
+        {
+          "t": "5",
+          "x": 160,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-delayed"
+        },
+        {
+          "t": "6",
+          "x": 196,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-rods"
+        },
+        {
+          "t": "7",
+          "x": 232,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-boron"
+        },
+        {
+          "t": "8",
+          "x": 268,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-feedback"
+        },
+        {
+          "t": "9",
+          "x": 304,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-poisons"
+        },
+        {
+          "t": "10",
+          "x": 340,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-heat"
+        },
+        {
+          "t": "11",
+          "x": 16,
+          "y": 237,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-types"
+        },
+        {
+          "t": "12",
+          "x": 52,
+          "y": 237,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-decay"
+        },
+        {
+          "t": "13",
+          "x": 88,
+          "y": 237,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-limits"
+        },
+        {
+          "t": "14",
+          "x": 124,
+          "y": 237,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-barriers"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "1",
+          "x": 16,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-fission"
+        },
+        {
+          "t": "2",
+          "x": 52,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-lifecycle"
+        },
+        {
+          "t": "3",
+          "x": 88,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-leakage"
+        },
+        {
+          "t": "4",
+          "x": 124,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-criticality"
+        },
+        {
+          "t": "5",
+          "x": 160,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-delayed"
+        },
+        {
+          "t": "6",
+          "x": 196,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-rods"
+        },
+        {
+          "t": "7",
+          "x": 232,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-boron"
+        },
+        {
+          "t": "8",
+          "x": 268,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-feedback"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "cab-catch",
+      "file": "390x844/cab-catch.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 252,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 309,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "cab-golf",
+      "file": "390x844/cab-golf.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 252,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 309,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "cab-bowl",
+      "file": "390x844/cab-bowl.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 252,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 309,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "cab-fish",
+      "file": "390x844/cab-fish.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 252,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 309,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "cab-rods",
+      "file": "390x844/cab-rods.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 252,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 309,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "cab-pebble",
+      "file": "390x844/cab-pebble.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 252,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 309,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "cab-phys",
+      "file": "390x844/cab-phys.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 252,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "cab-load",
+      "file": "390x844/cab-load.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 252,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "cab-delay",
+      "file": "390x844/cab-delay.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 252,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "cab-horde",
+      "file": "390x844/cab-horde.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [
+        {
+          "t": "",
+          "x": 32,
+          "y": 267,
+          "w": 384,
+          "h": 224,
+          "id": "cab-play mt-2 cursor-crosshair"
+        }
+      ],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 252,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 309,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "cab-floor",
+      "file": "390x844/cab-floor.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 252,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "Hunt the lie. Clock's running.",
+          "x": 41,
+          "y": 19,
+          "w": 41,
+          "h": 50,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "The slope punches back.",
+          "x": 108,
+          "y": 19,
+          "w": 41,
+          "h": 37,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "Chase the demand. Overlap the banks.",
+          "x": 175,
+          "y": 19,
+          "w": 41,
+          "h": 74,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "The load is the opponent.",
+          "x": 240,
+          "y": 19,
+          "w": 43,
+          "h": 37,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "Fission, analog MC, leak at the edge.",
+          "x": 308,
+          "y": 19,
+          "w": 41,
+          "h": 62,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "Drop TRISO. Core is the middle bin.",
+          "x": 41,
+          "y": 219,
+          "w": 141,
+          "h": 12,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "Lake Master. Wait for the bite.",
+          "x": 41,
+          "y": 357,
+          "w": 41,
+          "h": 50,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "Five holes on Mabel's lot.",
+          "x": 108,
+          "y": 357,
+          "w": 41,
+          "h": 50,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "Three frames. Jordan's after-shift.",
+          "x": 175,
+          "y": 357,
+          "w": 41,
+          "h": 62,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "Rounds. Six guns. Pixel night-shift.",
+          "x": 241,
+          "y": 357,
+          "w": 41,
+          "h": 62,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "Back",
+          "x": 157,
+          "y": 990,
+          "w": 76,
+          "h": 44,
+          "id": "btn-ghost mt-4"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "esc-map",
+      "file": "390x844/esc-map.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "Cafe",
+          "x": 27,
+          "y": 181,
+          "w": 31,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Arcade",
+          "x": 19,
+          "y": 226,
+          "w": 48,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Lot",
+          "x": 75,
+          "y": 203,
+          "w": 25,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Hall",
+          "x": 224,
+          "y": 191,
+          "w": 23,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Control",
+          "x": 221,
+          "y": 156,
+          "w": 51,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Eng",
+          "x": 224,
+          "y": 246,
+          "w": 24,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Break",
+          "x": 268,
+          "y": 206,
+          "w": 40,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Core",
+          "x": 313,
+          "y": 171,
+          "w": 32,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Maint",
+          "x": 287,
+          "y": 256,
+          "w": 39,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "Cafe",
+          "x": 27,
+          "y": 181,
+          "w": 31,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Arcade",
+          "x": 19,
+          "y": 226,
+          "w": 48,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Lot",
+          "x": 75,
+          "y": 203,
+          "w": 25,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Hall",
+          "x": 224,
+          "y": 191,
+          "w": 23,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Control",
+          "x": 221,
+          "y": 156,
+          "w": 51,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Eng",
+          "x": 224,
+          "y": 246,
+          "w": 24,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Break",
+          "x": 268,
+          "y": 206,
+          "w": 40,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Core",
+          "x": 313,
+          "y": 171,
+          "w": 32,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        }
+      ]
+    },
+    {
+      "size": "390x844",
+      "name": "end-of-day",
+      "file": "390x844/end-of-day.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "week-review",
+      "file": "390x844/week-review.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "390x844",
+      "name": "ending",
+      "file": "390x844/ending.png",
+      "vw": 390,
+      "vh": 844,
+      "scrollW": 390,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · SWING",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 670,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 815,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D5",
+          "x": 64,
+          "y": 815,
+          "w": 28,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 96,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 139,
+          "y": 815,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 189,
+          "y": 815,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 229,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 312,
+          "y": 815,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 296,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 296,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "DUSK · LOT",
+          "x": 0,
+          "y": 8,
+          "w": 390,
+          "h": 28,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 602,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 815,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D5",
+          "x": 64,
+          "y": 815,
+          "w": 28,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 96,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 139,
+          "y": 815,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 189,
+          "y": 815,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 229,
+          "y": 815,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 312,
+          "y": 815,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "title",
+      "file": "375x667/title.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "desktop",
+      "file": "375x667/desktop.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "builder-0",
+      "file": "375x667/builder-0.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "UNIT 1 · PRIYA · 1/7 · teaching only",
+          "x": 16,
+          "y": 48,
+          "w": 343,
+          "h": 37,
+          "id": "teach-span-12"
+        },
+        {
+          "t": "UNIT 1 · PRIYA · 1/7 · teaching only",
+          "x": 16,
+          "y": 48,
+          "w": 343,
+          "h": 21,
+          "id": "teach-meta"
+        }
+      ],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "builder-1",
+      "file": "375x667/builder-1.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "UNIT 1 · PRIYA · 2/7 · teaching only",
+          "x": 16,
+          "y": 48,
+          "w": 343,
+          "h": 37,
+          "id": "teach-span-12"
+        },
+        {
+          "t": "UNIT 1 · PRIYA · 2/7 · teaching only",
+          "x": 16,
+          "y": 48,
+          "w": 343,
+          "h": 21,
+          "id": "teach-meta"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "Pebble / TRISO\nHelium courier ~6 MPa. Packed pebbles, graphi",
+          "x": 16,
+          "y": 593,
+          "w": 168,
+          "h": 197,
+          "id": "flex flex-col items-stretch border px-2 "
+        },
+        {
+          "t": "MSR / salt\nFuel dissolved in salt. Graphite channels. Freeze",
+          "x": 192,
+          "y": 593,
+          "w": 168,
+          "h": 197,
+          "id": "flex flex-col items-stretch border px-2 "
+        },
+        {
+          "t": "Back",
+          "x": 16,
+          "y": 881,
+          "w": 76,
+          "h": 47,
+          "id": "btn-ghost"
+        },
+        {
+          "t": "Continue",
+          "x": 100,
+          "y": 881,
+          "w": 105,
+          "h": 47,
+          "id": "builder-continue"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "builder-2",
+      "file": "375x667/builder-2.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 383,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 383,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 383,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 383,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 383,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 430,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 510,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 510,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        },
+        {
+          "t": "moderator",
+          "x": 163,
+          "y": 510,
+          "w": 101,
+          "h": 39,
+          "id": "term-moderator"
+        },
+        {
+          "t": "coolant",
+          "x": 29,
+          "y": 557,
+          "w": 78,
+          "h": 39,
+          "id": "term-coolant"
+        },
+        {
+          "t": "vessel",
+          "x": 115,
+          "y": 557,
+          "w": 68,
+          "h": 39,
+          "id": "term-vessel"
+        },
+        {
+          "t": "reflector",
+          "x": 191,
+          "y": 557,
+          "w": 90,
+          "h": 39,
+          "id": "term-reflector"
+        },
+        {
+          "t": "delayed",
+          "x": 29,
+          "y": 604,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        },
+        {
+          "t": "Full depletion off",
+          "x": 16,
+          "y": 363,
+          "w": 129,
+          "h": 31,
+          "id": "depletion-toggle"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "Fuel rod\nk ≈ 1.040\nAssembly\nk ≈ 1.024\nFull core\nk ≈ 0.978",
+          "x": 16,
+          "y": -30,
+          "w": 343,
+          "h": 188,
+          "id": "grid grid-cols-3 gap-2"
+        },
+        {
+          "t": "Full core\nk ≈ 0.978",
+          "x": 250,
+          "y": -30,
+          "w": 109,
+          "h": 188,
+          "id": "border p-2 text-left desk-ink border-bor"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 383,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 383,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 383,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 383,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 383,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 430,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 510,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 510,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "builder-3",
+      "file": "375x667/builder-3.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 383,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 383,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 383,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 383,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 383,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 430,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 510,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 510,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        },
+        {
+          "t": "moderator",
+          "x": 163,
+          "y": 510,
+          "w": 101,
+          "h": 39,
+          "id": "term-moderator"
+        },
+        {
+          "t": "coolant",
+          "x": 29,
+          "y": 557,
+          "w": 78,
+          "h": 39,
+          "id": "term-coolant"
+        },
+        {
+          "t": "vessel",
+          "x": 115,
+          "y": 557,
+          "w": 68,
+          "h": 39,
+          "id": "term-vessel"
+        },
+        {
+          "t": "reflector",
+          "x": 191,
+          "y": 557,
+          "w": 90,
+          "h": 39,
+          "id": "term-reflector"
+        },
+        {
+          "t": "delayed",
+          "x": 29,
+          "y": 604,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        },
+        {
+          "t": "Full depletion off",
+          "x": 16,
+          "y": 363,
+          "w": 129,
+          "h": 31,
+          "id": "depletion-toggle"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "Fuel rod\nk ≈ 1.040\nAssembly\nk ≈ 1.024\nFull core\nk ≈ 0.978",
+          "x": 16,
+          "y": -30,
+          "w": 343,
+          "h": 188,
+          "id": "grid grid-cols-3 gap-2"
+        },
+        {
+          "t": "Full core\nk ≈ 0.978",
+          "x": 250,
+          "y": -30,
+          "w": 109,
+          "h": 188,
+          "id": "border p-2 text-left desk-ink border-bor"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 383,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 383,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 383,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 383,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 383,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 430,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 510,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 510,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "builder-4",
+      "file": "375x667/builder-4.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 383,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 383,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 383,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 383,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 383,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 430,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 510,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 510,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        },
+        {
+          "t": "moderator",
+          "x": 163,
+          "y": 510,
+          "w": 101,
+          "h": 39,
+          "id": "term-moderator"
+        },
+        {
+          "t": "coolant",
+          "x": 29,
+          "y": 557,
+          "w": 78,
+          "h": 39,
+          "id": "term-coolant"
+        },
+        {
+          "t": "vessel",
+          "x": 115,
+          "y": 557,
+          "w": 68,
+          "h": 39,
+          "id": "term-vessel"
+        },
+        {
+          "t": "reflector",
+          "x": 191,
+          "y": 557,
+          "w": 90,
+          "h": 39,
+          "id": "term-reflector"
+        },
+        {
+          "t": "delayed",
+          "x": 29,
+          "y": 604,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        },
+        {
+          "t": "Full depletion off",
+          "x": 16,
+          "y": 363,
+          "w": 129,
+          "h": 31,
+          "id": "depletion-toggle"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "Fuel rod\nk ≈ 1.040\nAssembly\nk ≈ 1.024\nFull core\nk ≈ 0.978",
+          "x": 16,
+          "y": -30,
+          "w": 343,
+          "h": 188,
+          "id": "grid grid-cols-3 gap-2"
+        },
+        {
+          "t": "Full core\nk ≈ 0.978",
+          "x": 250,
+          "y": -30,
+          "w": 109,
+          "h": 188,
+          "id": "border p-2 text-left desk-ink border-bor"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 383,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 383,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 383,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 383,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 383,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 430,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 510,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 510,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "builder-5",
+      "file": "375x667/builder-5.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 440,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 440,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 440,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 440,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 440,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 487,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 567,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 567,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        },
+        {
+          "t": "moderator",
+          "x": 163,
+          "y": 567,
+          "w": 101,
+          "h": 39,
+          "id": "term-moderator"
+        },
+        {
+          "t": "coolant",
+          "x": 29,
+          "y": 614,
+          "w": 78,
+          "h": 39,
+          "id": "term-coolant"
+        },
+        {
+          "t": "vessel",
+          "x": 115,
+          "y": 614,
+          "w": 68,
+          "h": 39,
+          "id": "term-vessel"
+        },
+        {
+          "t": "reflector",
+          "x": 191,
+          "y": 614,
+          "w": 90,
+          "h": 39,
+          "id": "term-reflector"
+        },
+        {
+          "t": "delayed",
+          "x": 29,
+          "y": 661,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        },
+        {
+          "t": "Full depletion off",
+          "x": 16,
+          "y": 420,
+          "w": 129,
+          "h": 31,
+          "id": "depletion-toggle"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 440,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 440,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 440,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 440,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 440,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 487,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 567,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 567,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "builder-6",
+      "file": "375x667/builder-6.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 440,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 440,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 440,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 440,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 440,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 487,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 567,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 567,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        },
+        {
+          "t": "moderator",
+          "x": 163,
+          "y": 567,
+          "w": 101,
+          "h": 39,
+          "id": "term-moderator"
+        },
+        {
+          "t": "coolant",
+          "x": 29,
+          "y": 614,
+          "w": 78,
+          "h": 39,
+          "id": "term-coolant"
+        },
+        {
+          "t": "vessel",
+          "x": 115,
+          "y": 614,
+          "w": 68,
+          "h": 39,
+          "id": "term-vessel"
+        },
+        {
+          "t": "reflector",
+          "x": 191,
+          "y": 614,
+          "w": 90,
+          "h": 39,
+          "id": "term-reflector"
+        },
+        {
+          "t": "delayed",
+          "x": 29,
+          "y": 661,
+          "w": 77,
+          "h": 39,
+          "id": "term-delayed"
+        },
+        {
+          "t": "Full depletion off",
+          "x": 16,
+          "y": 420,
+          "w": 129,
+          "h": 31,
+          "id": "depletion-toggle"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "D",
+          "x": 29,
+          "y": 440,
+          "w": 34,
+          "h": 39,
+          "id": "term-D"
+        },
+        {
+          "t": "∇²φ",
+          "x": 71,
+          "y": 440,
+          "w": 49,
+          "h": 39,
+          "id": "term-∇²φ"
+        },
+        {
+          "t": "Σ_a",
+          "x": 128,
+          "y": 440,
+          "w": 50,
+          "h": 39,
+          "id": "term-Σ_a"
+        },
+        {
+          "t": "Σ_s1→2",
+          "x": 186,
+          "y": 440,
+          "w": 75,
+          "h": 39,
+          "id": "term-Σ_s1→2"
+        },
+        {
+          "t": "νΣ_f",
+          "x": 268,
+          "y": 440,
+          "w": 56,
+          "h": 39,
+          "id": "term-νΣ_f"
+        },
+        {
+          "t": "k∞",
+          "x": 29,
+          "y": 487,
+          "w": 44,
+          "h": 39,
+          "id": "term-k∞"
+        },
+        {
+          "t": "pellet",
+          "x": 29,
+          "y": 567,
+          "w": 65,
+          "h": 39,
+          "id": "term-pellet"
+        },
+        {
+          "t": "clad",
+          "x": 102,
+          "y": 567,
+          "w": 53,
+          "h": 39,
+          "id": "term-clad"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "badge",
+      "file": "375x667/badge.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "",
+          "x": 79,
+          "y": 296,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 95,
+          "y": 296,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 111,
+          "y": 296,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 127,
+          "y": 296,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 79,
+          "y": 326,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 95,
+          "y": 326,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 111,
+          "y": 326,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 127,
+          "y": 326,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 79,
+          "y": 347,
+          "w": 70,
+          "h": 12,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 11,
+          "y": 409,
+          "w": 54,
+          "h": 14,
+          "id": "BUTTON"
+        }
+      ],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "",
+          "x": 79,
+          "y": 296,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 95,
+          "y": 296,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 111,
+          "y": 296,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 127,
+          "y": 296,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 79,
+          "y": 326,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 95,
+          "y": 326,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 111,
+          "y": 326,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        },
+        {
+          "t": "",
+          "x": 127,
+          "y": 326,
+          "w": 13,
+          "h": 13,
+          "id": "BUTTON"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "cold-open",
+      "file": "375x667/cold-open.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "day-card",
+      "file": "375x667/day-card.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "",
+          "x": 265,
+          "y": 411,
+          "w": 90,
+          "h": 22,
+          "id": "brief-walk"
+        }
+      ],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "",
+          "x": 265,
+          "y": 411,
+          "w": 90,
+          "h": 22,
+          "id": "brief-walk"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "beat-mabel",
+      "file": "375x667/beat-mabel.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 503,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 459,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "beat-elena",
+      "file": "375x667/beat-elena.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 503,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 459,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "beat-door",
+      "file": "375x667/beat-door.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 503,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 459,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "beat-holt",
+      "file": "375x667/beat-holt.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 503,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 459,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "beat-marcus",
+      "file": "375x667/beat-marcus.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 503,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 459,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "beat-jordan",
+      "file": "375x667/beat-jordan.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 503,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 459,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "beat-priya",
+      "file": "375x667/beat-priya.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 503,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 459,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "beat-tommy",
+      "file": "375x667/beat-tommy.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 503,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 459,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "walk-open",
+      "file": "375x667/walk-open.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 469,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 638,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 638,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 638,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 638,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 295,
+          "y": 638,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 425,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 638,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 638,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 638,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 638,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 295,
+          "y": 638,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "walk-closed",
+      "file": "375x667/walk-closed.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · DAY",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "LESS",
+          "x": 186,
+          "y": 204,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        },
+        {
+          "t": "TODAY",
+          "x": 33,
+          "y": 268,
+          "w": 20,
+          "h": 10,
+          "id": "cc-label-sm",
+          "fs": 10
+        },
+        {
+          "t": "0/4",
+          "x": 195,
+          "y": 268,
+          "w": 12,
+          "h": 10,
+          "id": "mission-count",
+          "fs": 10
+        },
+        {
+          "t": "HONEST",
+          "x": 24,
+          "y": 454,
+          "w": 24,
+          "h": 10,
+          "id": "cc-label-sm",
+          "fs": 10
+        },
+        {
+          "t": "NEXT STEP",
+          "x": 24,
+          "y": 488,
+          "w": 36,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 638,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 638,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 638,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 638,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 295,
+          "y": 638,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 425,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 638,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 638,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 638,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 638,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 295,
+          "y": 638,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "talk",
+      "file": "375x667/talk.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 638,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 638,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 638,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 638,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 295,
+          "y": 638,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 425,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 638,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 638,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 638,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 638,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 295,
+          "y": 638,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "valve",
+      "file": "375x667/valve.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 638,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 638,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 638,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 638,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 295,
+          "y": 638,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "06:52 · Criticality Cafe · Just Culture\n\nVALVE 14 DOES NOT M",
+          "x": 21,
+          "y": 33,
+          "w": 333,
+          "h": 65,
+          "id": "flex items-start gap-3"
+        },
+        {
+          "t": "06:52 · Criticality Cafe · Just Culture\n\nVALVE 14 DOES NOT M",
+          "x": 97,
+          "y": 33,
+          "w": 257,
+          "h": 65,
+          "id": "min-w-0"
+        },
+        {
+          "t": "06:52 · Criticality Cafe · Just Culture",
+          "x": 97,
+          "y": 33,
+          "w": 257,
+          "h": 21,
+          "id": "font-mono text-[10px] tracking-widest te"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 425,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 638,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 638,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 638,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 638,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 295,
+          "y": 638,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "valve-end",
+      "file": "375x667/valve-end.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 638,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 638,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 638,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 638,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 295,
+          "y": 638,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 425,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 638,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D1",
+          "x": 64,
+          "y": 638,
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 93,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 136,
+          "y": 638,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 186,
+          "y": 638,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 226,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 295,
+          "y": 638,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "academy",
+      "file": "375x667/academy.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "1",
+          "x": 16,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-fission"
+        },
+        {
+          "t": "2",
+          "x": 52,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-lifecycle"
+        },
+        {
+          "t": "3",
+          "x": 88,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-leakage"
+        },
+        {
+          "t": "4",
+          "x": 124,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-criticality"
+        },
+        {
+          "t": "5",
+          "x": 160,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-delayed"
+        },
+        {
+          "t": "6",
+          "x": 196,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-rods"
+        },
+        {
+          "t": "7",
+          "x": 232,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-boron"
+        },
+        {
+          "t": "8",
+          "x": 268,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-feedback"
+        },
+        {
+          "t": "9",
+          "x": 304,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-poisons"
+        },
+        {
+          "t": "10",
+          "x": 16,
+          "y": 237,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-heat"
+        },
+        {
+          "t": "11",
+          "x": 52,
+          "y": 237,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-types"
+        },
+        {
+          "t": "12",
+          "x": 88,
+          "y": 237,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-decay"
+        },
+        {
+          "t": "13",
+          "x": 124,
+          "y": 237,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-limits"
+        },
+        {
+          "t": "14",
+          "x": 160,
+          "y": 237,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-barriers"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "1",
+          "x": 16,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-fission"
+        },
+        {
+          "t": "2",
+          "x": 52,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-lifecycle"
+        },
+        {
+          "t": "3",
+          "x": 88,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-leakage"
+        },
+        {
+          "t": "4",
+          "x": 124,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-criticality"
+        },
+        {
+          "t": "5",
+          "x": 160,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-delayed"
+        },
+        {
+          "t": "6",
+          "x": 196,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-rods"
+        },
+        {
+          "t": "7",
+          "x": 232,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-boron"
+        },
+        {
+          "t": "8",
+          "x": 268,
+          "y": 202,
+          "w": 32,
+          "h": 31,
+          "id": "academy-topic-feedback"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "cab-catch",
+      "file": "375x667/cab-catch.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 237,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 294,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "cab-golf",
+      "file": "375x667/cab-golf.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 237,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 294,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "cab-bowl",
+      "file": "375x667/cab-bowl.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 237,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 294,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "cab-fish",
+      "file": "375x667/cab-fish.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 237,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 294,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "cab-rods",
+      "file": "375x667/cab-rods.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 237,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 294,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "cab-pebble",
+      "file": "375x667/cab-pebble.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 237,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 294,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "cab-phys",
+      "file": "375x667/cab-phys.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 237,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "cab-load",
+      "file": "375x667/cab-load.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 237,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "cab-delay",
+      "file": "375x667/cab-delay.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 237,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "cab-horde",
+      "file": "375x667/cab-horde.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [
+        {
+          "t": "",
+          "x": 32,
+          "y": 178,
+          "w": 384,
+          "h": 224,
+          "id": "cab-play mt-2 cursor-crosshair"
+        }
+      ],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 237,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "LEVEL 1",
+          "x": 294,
+          "y": 51,
+          "w": 55,
+          "h": 18,
+          "id": "cab-level",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": []
+    },
+    {
+      "size": "375x667",
+      "name": "cab-floor",
+      "file": "375x667/cab-floor.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MABEL’S PARLOR",
+          "x": 26,
+          "y": 22,
+          "w": 83,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "CRT · TEACHING ONLY",
+          "x": 237,
+          "y": 22,
+          "w": 112,
+          "h": 15,
+          "id": "SPAN",
+          "fs": 10
+        },
+        {
+          "t": "Drop TRISO. Core is the middle bin.",
+          "x": 41,
+          "y": 112,
+          "w": 134,
+          "h": 25,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "Lake Master. Wait for the bite.",
+          "x": 41,
+          "y": 263,
+          "w": 38,
+          "h": 62,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "Five holes on Mabel's lot.",
+          "x": 105,
+          "y": 263,
+          "w": 38,
+          "h": 50,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "Three frames. Jordan's after-shift.",
+          "x": 169,
+          "y": 263,
+          "w": 38,
+          "h": 62,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "Rounds. Six guns. Pixel night-shift.",
+          "x": 232,
+          "y": 263,
+          "w": 38,
+          "h": 62,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        },
+        {
+          "t": "Pests. Drought. Cut what you can.",
+          "x": 296,
+          "y": 263,
+          "w": 38,
+          "h": 62,
+          "id": "mt-0.5 text-[9px] leading-snug text-[#6a",
+          "fs": 9
+        }
+      ],
+      "smallBtns": [],
+      "muteBox": null,
+      "covered": [],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "Back",
+          "x": 150,
+          "y": 962,
+          "w": 76,
+          "h": 44,
+          "id": "btn-ghost mt-4"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "esc-map",
+      "file": "375x667/esc-map.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [
+        {
+          "t": "Cafe",
+          "x": 26,
+          "y": 178,
+          "w": 31,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Arcade",
+          "x": 18,
+          "y": 221,
+          "w": 48,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Lot",
+          "x": 72,
+          "y": 200,
+          "w": 25,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Hall",
+          "x": 215,
+          "y": 188,
+          "w": 23,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Control",
+          "x": 212,
+          "y": 154,
+          "w": 51,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Eng",
+          "x": 215,
+          "y": 241,
+          "w": 24,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Break",
+          "x": 256,
+          "y": 202,
+          "w": 40,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Core",
+          "x": 299,
+          "y": 169,
+          "w": 32,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Maint",
+          "x": 275,
+          "y": 250,
+          "w": 39,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "Cafe",
+          "x": 26,
+          "y": 178,
+          "w": 31,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Arcade",
+          "x": 18,
+          "y": 221,
+          "w": 48,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Lot",
+          "x": 72,
+          "y": 200,
+          "w": 25,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Hall",
+          "x": 215,
+          "y": 188,
+          "w": 23,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Control",
+          "x": 212,
+          "y": 154,
+          "w": 51,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Eng",
+          "x": 215,
+          "y": 241,
+          "w": 24,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Break",
+          "x": 256,
+          "y": 202,
+          "w": 40,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        },
+        {
+          "t": "Core",
+          "x": 299,
+          "y": 169,
+          "w": 32,
+          "h": 21,
+          "id": "absolute -translate-x-1/2 -translate-y-1"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "end-of-day",
+      "file": "375x667/end-of-day.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "Academy",
+          "x": 29,
+          "y": 674,
+          "w": 317,
+          "h": 44,
+          "id": "paper-btn"
+        },
+        {
+          "t": "Clock out · next morning",
+          "x": 29,
+          "y": 726,
+          "w": 317,
+          "h": 44,
+          "id": "eod-next"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "week-review",
+      "file": "375x667/week-review.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [],
+      "smallBtns": [],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        }
+      ],
+      "stickBox": null,
+      "primaries": [
+        {
+          "t": "Academy",
+          "x": 29,
+          "y": 674,
+          "w": 317,
+          "h": 44,
+          "id": "paper-btn"
+        },
+        {
+          "t": "Walk the lot at dusk",
+          "x": 29,
+          "y": 726,
+          "w": 317,
+          "h": 44,
+          "id": "eod-next"
+        }
+      ]
+    },
+    {
+      "size": "375x667",
+      "name": "ending",
+      "file": "375x667/ending.png",
+      "vw": 375,
+      "vh": 667,
+      "scrollW": 375,
+      "hOverflow": false,
+      "overflow": [],
+      "smallText": [
+        {
+          "t": "MONITOR · SWING",
+          "x": 16,
+          "y": 14,
+          "w": 132,
+          "h": 14,
+          "id": "DIV",
+          "fs": 10
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "x": 16,
+          "y": 28,
+          "w": 132,
+          "h": 14,
+          "id": "corner-monitor-state",
+          "fs": 10
+        },
+        {
+          "t": "MORE",
+          "x": 186,
+          "y": 493,
+          "w": 16,
+          "h": 8,
+          "id": "cc-label-sm",
+          "fs": 10
+        }
+      ],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 638,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D5",
+          "x": 64,
+          "y": 638,
+          "w": 28,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 96,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 139,
+          "y": 638,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 189,
+          "y": 638,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 229,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 297,
+          "y": 638,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ],
+      "muteBox": {
+        "t": "SOUND ON",
+        "x": 281,
+        "y": 12,
+        "w": 82,
+        "h": 46,
+        "id": "mute"
+      },
+      "covered": [
+        {
+          "t": "SOUND ON",
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 70,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        },
+        {
+          "t": "SOUND ON",
+          "x": 281,
+          "y": 12,
+          "w": 82,
+          "h": 46,
+          "id": "pointer-events-auto flex items-center ga"
+        },
+        {
+          "t": "DUSK · LOT",
+          "x": 0,
+          "y": 8,
+          "w": 375,
+          "h": 28,
+          "id": "pointer-events-none absolute inset-x-0 t"
+        }
+      ],
+      "stickBox": {
+        "t": "",
+        "x": 12,
+        "y": 425,
+        "w": 128,
+        "h": 128,
+        "id": "pointer-events-auto h-32 w-32 rounded-fu"
+      },
+      "primaries": [
+        {
+          "t": "Start",
+          "x": 4,
+          "y": 638,
+          "w": 56,
+          "h": 26,
+          "id": "shift-start"
+        },
+        {
+          "t": "D5",
+          "x": 64,
+          "y": 638,
+          "w": 28,
+          "h": 26,
+          "id": "shift-task-plant"
+        },
+        {
+          "t": "CAM",
+          "x": 96,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch"
+        },
+        {
+          "t": "100%",
+          "x": 139,
+          "y": 638,
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor"
+        },
+        {
+          "t": "EDU",
+          "x": 189,
+          "y": 638,
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy"
+        },
+        {
+          "t": "MUS",
+          "x": 229,
+          "y": 638,
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music"
+        },
+        {
+          "t": "▶",
+          "x": 297,
+          "y": 638,
+          "w": 23,
+          "h": 26,
+          "id": "shift-music"
+        }
+      ]
+    }
+  ]
+}
