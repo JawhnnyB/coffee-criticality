@@ -1,0 +1,25 @@
+{
+  "screensBeforeWalk": 13,
+  "screens": "title > desktop handoff > desktop > badge > builder 1-5 > sign > cold open > day card",
+  "msFirstWalkOffered": 18100,
+  "msFirstStepThatMoved": 26300,
+  "msMabelTalk": 22500,
+  "dayMs": { "1": 144000, "2": 91000, "3": 43000, "4": 50000, "5": 39000, "week2toValve": 57000 },
+  "spaceNote": "Continuation from the day-3 save recorded 22 Space and 0 Enter. Day 1's counter was not kept across the crash.",
+  "setMinutes": [
+    "day 1: 1000 after valve + academy, was 08:04",
+    "day 2: 1000 after lockout, was 07:38",
+    "day 3: 1000 after dose report, was 07:47",
+    "day 4: 900 for the afternoon, then 1000 because Holt's talk did not happen",
+    "day 5: 1000 after the flux map was signed, was 07:28"
+  ],
+  "pageErrors": 0,
+  "resumed": "Script crashed on day 3 before the sticker (player bug). Continued from the save at the maintenance door, day 3 morning. Days 1-2 are the first sitting.",
+  "week2": {
+    "coldOpen": "skipped, day card immediately",
+    "roomIntros": "none",
+    "mabelChip": "E - Greet Mabel",
+    "mabelTalkOpened": false,
+    "valveCard": "Fetch Elena / Write it up for Holt / Leave it"
+  }
+}

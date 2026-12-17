@@ -1,0 +1,11 @@
+{
+  "mode": "play",
+  "lines": [],
+  "final": {
+    "x": 150,
+    "y": 38,
+    "room": "corridor",
+    "mode": "play",
+    "day": 1
+  }
+}
