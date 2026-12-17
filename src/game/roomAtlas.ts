@@ -90,7 +90,7 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "cabinet", x: 32, y: 128, foot: 176, sx: 576, sy: 175, sw: 34, sh: 50 },
     { kind: "console", x: 288, y: 160, foot: 192, sx: 657, sy: 0, sw: 34, sh: 34 },
   ] },
-  maintenance: { src: "/art/rooms/maintenance/atlas.png?v=m2", stamps: [
+  maintenance: { src: "/art/rooms/maintenance/atlas.png?v=m3", stamps: [
     { kind: "poster", x: 34, y: 18, foot: 48, sx: 352, sy: 0, sw: 28, sh: 28 },
     { kind: "prints", x: 128, y: 16, foot: 48, sx: 352, sy: 28, sw: 32, sh: 32 },
     { kind: "lamp", x: 300, y: 44, foot: 80, sx: 352, sy: 60, sw: 25, sh: 37 },
@@ -106,6 +106,7 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "cabinet", x: 288, y: 144, foot: 192, sx: 448, sy: 121, sw: 34, sh: 50 },
     { kind: "bench", x: 48, y: 190, foot: 224, sx: 448, sy: 171, sw: 66, sh: 36 },
     { kind: "cabinet", x: 224, y: 192, foot: 224, sx: 448, sy: 207, sw: 34, sh: 34 },
+    { kind: "step", x: 144, y: 83, foot: 96, sx: 448, sy: 241, sw: 64, sh: 10 },
   ] },
   gate: { src: "/art/rooms/gate/atlas.png?v=m2", stamps: [
     { kind: "roof", x: 32, y: 108, foot: 240, sx: 1536, sy: 0, sw: 168, sh: 142 },

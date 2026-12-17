@@ -1778,6 +1778,8 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       // is a low pipe you step over. The run west of the door and the drop below stay solid. (Door audit, 13 Dec.)
       { rect: t(9, 5, 2, 1), kind: "pipe_h", block: false },
       { rect: t(11, 5, 1, 1), kind: "pipe_corner", block: false },
+      // Steel tread across the doorway pipe (x 144–208, y 80–96). Not a hit. The run west of the door stays solid.
+      { rect: t(9, 5, 4, 1), kind: "step", block: false },
       { rect: t(11, 6, 1, 4), kind: "pipe_v", hit: [{ x: 178, y: 96, w: 12, h: 64 }] },
       { rect: t(16, 5, 2, 3), kind: "cab_lototo", label: "LOTOTO", hit: [{ x: 256, y: 80, w: 34, h: 50 }] },
       { rect: t(14, 8, 1, 1), kind: "dose", label: "Sticker", hit: [{ x: 225, y: 129, w: 14, h: 14 }] },

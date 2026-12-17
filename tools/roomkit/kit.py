@@ -300,6 +300,19 @@ def d_pipe_corner(cv, x, y, w, h, c=None):
     cv.r(x+4, y+4, 8, 12, OL); cv.r(x+5, y+5, 6, 11, PIPE); cv.r(x+5, y+5, 2, 11, lit(PIPE, .3))
     cv.r(x-4, y+4, 16, 8, OL); cv.r(x-4, y+5, 15, 6, PIPE); cv.r(x-4, y+5, 15, 2, lit(PIPE, .3)); cv.r(x+5, y+5, 6, 6, PIPE)
     cv.r(x+4, y+2, 8, 3, OL); cv.r(x+5, y+3, 6, 1, hx('#8a8a8a'))
+def d_step(cv, x, y, w, h, c=None):
+    # Steel tread across a pipe you step over. No lettering.
+    steel = hx('#8a9094')
+    yy = y + max(0, (h - 10) // 2)
+    cv.r(x, yy, w, 10, OL)
+    cv.r(x + 1, yy + 1, w - 2, 8, steel)
+    cv.r(x + 1, yy + 1, w - 2, 2, hx('#d0d4d0'))
+    cv.r(x + 1, yy + 7, w - 2, 2, hx('#3a4044'))
+    for i in range(x + 4, x + w - 4, 6):
+        cv.r(i, yy + 3, 2, 4, hx('#3a4044'))
+        cv.px(i, yy + 3, hx('#d0d4d0'))
+    cv.px(x + 3, yy + 5, OL)
+    cv.px(x + w - 4, yy + 5, OL)
 def d_railing(cv, x, y, w, h, c=None):
     cv.shadow_rect(x, y+h-3, w, 3, .25)
     cv.r(x, y+4, w, 3, OL); cv.r(x, y+5, w, 1, hx('#e0c860')); cv.r(x, y+8, w, 2, OL); cv.r(x, y+8, w, 1, hx('#e0c860'))
@@ -416,7 +429,7 @@ PROP = dict(counter=d_counter, chair=d_chair, poster=d_poster, plant=d_plant, la
             board=d_board, console=d_console, cabinet=d_cabinet, prints=d_prints, valve=d_valve, pipe_h=d_pipe_h,
             pipe_v=d_pipe_v, pipe_corner=d_pipe_corner, pipe_run=d_pipe_h, railing=d_railing, dose=d_dose, couch=d_couch,
             vending=d_vending, kettle=d_kettle, microwave=d_microwave, crane=d_crane, core=d_core, van=d_van, boom=d_boom,
-            fence=d_fence, stack=d_stack, cab_lototo=d_lototo)
+            fence=d_fence, stack=d_stack, cab_lototo=d_lototo, step=d_step)
 
 # ---------------------------------------------------------------- parse ROOMS from content.ts
 def parse_rooms(path):

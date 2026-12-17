@@ -105,6 +105,7 @@ export const ROOM_STAMPS: Record<string, RoomStamp[]> = {
     { src: "/art/rooms/maintenance/p13.png?v=a6", x: 288, y: 144, foot: 192, kind: "cabinet" },
     { src: "/art/rooms/maintenance/p14.png?v=a6", x: 48, y: 190, foot: 224, kind: "bench" },
     { src: "/art/rooms/maintenance/p15.png?v=a6", x: 224, y: 192, foot: 224, kind: "cabinet" },
+    { src: "/art/rooms/maintenance/p17.png?v=a6", x: 144, y: 83, foot: 96, kind: "step" },
   ],
   gate: [
     { src: "/art/rooms/gate/p0.png?v=a6", x: 32, y: 108, foot: 240, kind: "roof" },
