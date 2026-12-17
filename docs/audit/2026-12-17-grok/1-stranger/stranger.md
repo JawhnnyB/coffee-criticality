@@ -2,7 +2,7 @@
 
 New shift, Holt's plant, PWR, 1280×720. Real keys and clicks. No warp. The day clock was only moved with `setMinutes`, and only after that day's gating job was done. Each use is in [log.csv](log.csv) as a `setup` row and below. No game file was changed. No image model.
 
-The script died once on day 3 (a bug in the player, not the game) and was continued from the save at the maintenance door, still day 3 morning. Days 1 and 2 are the first sitting. Days 3–5 and week 2 day 1 are the continuation. The raw trace is [run.log](run.log). Rows in the log that say "week 2 never started" are that crash falling through; they are not a second week. Page errors: 0.
+The script died once on day 3 (a bug in the player, not the game) and was continued from the save at the maintenance door, still day 3 morning. Days 1 and 2 are the first sitting. Days 3–5 and week 2 day 1 are the continuation. The row-by-row trace is [log.csv](log.csv). Rows that would have said "week 2 never started" were the crash falling through; they are not in the csv. Page errors: 0.
 
 ## Timings
 
