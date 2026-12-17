@@ -450,7 +450,9 @@ export function PixelBrief({
             height={NH}
             style={{ width: scale.dw, height: scale.dh, imageRendering: "pixelated", display: "block" }}
           />
-          <div className="intro-line" style={lineBox(scale.zoom, 133)}>
+          {/* Two rows fit between the title and the list. On a phone the 12 px floor needs three, so the line sits on
+              its own paper under the picture. */}
+          <div className="intro-line" style={lineBox(scale.zoom, 131, NH + 4)}>
             <Chatter key={day + holt} text={holt} voice="holt" className="intro-line" />
           </div>
           <button type="button" data-testid="brief-walk" aria-label="Walk in" style={hit(scale.zoom, 270, 186, 90, 22)} onClick={onWalk} />

@@ -1,0 +1,44 @@
+PASS cold open: the builder leads into the intro card
+PASS cold open: narration with no speaker in front: "Your loading sheet is signed. Unit 1's core,"
+PASS cold open: done in 7 Space presses (two lines), then the day card
+PASS cafe: Mabel's beat is on screen as play starts ({"id":"mabel","j":0})
+PASS cafe: her name leads her line: "DR. MABEL QUINN: “Sit down, love."
+PASS cafe: the world waits under the beat (x 152->152, clock 06:52->06:52)
+PASS cafe: no shift bar under the beat, so nothing can be launched mid-beat
+PASS cafe: the beat hands over to the talk in the room (mode dialogue)
+PASS cafe: Mabel carries on with the chalk wall and the night operator
+PASS cafe: no who-card on the carried-on talk (she was just introduced)
+PASS cafe: the shift bar is back for the talk in the room
+PASS cafe: picked 2 (Why didn't he stop?); Mabel met, beat marked seen
+PASS cafe: back to walking
+PASS cafe: the beat does not play again after the talk
+PASS lot: Elena's beat plays on the way in (gate, {"id":"elena","j":0})
+PASS lot: Elena says handovers are where things slip
+PASS lot: Elena says where she'll be (the lot, thirty seconds from the door)
+PASS corridor: the door beat plays on the way into the plant ({"id":"door","j":0})
+PASS corridor: the door beat ends in the corridor, no talk
+PASS engineering: Marcus's beat ({"id":"marcus","j":0})
+PASS engineering: Marcus: when two gauges argue, don't pick the polite one
+PASS engineering: his question is the two numbers
+PASS maintenance: Tommy's beat ({"id":"tommy","j":0})
+PASS maintenance: Tommy's talk carries on; picked Where's the wrong card?
+PASS maintenance: E at the sticker before Holt says so and opens nothing (toast true, mode play)
+PASS reactor: Priya's beat ({"id":"priya","j":0})
+PASS reactor: Priya: every bit of it has to leave
+PASS reactor: picked Yes. Show me the real thing.
+PASS reactor: Priya is still in the hall after the talk (she doesn't vanish to her desk)
+PASS control: Holt's beat ({"id":"holt","j":0})
+PASS control: Holt ends on Board A: read it against the paper log
+PASS control: the task is the board now: "Board A vs the paper log. Valve 14. A catch changes the board. A hide leaves it wrong."
+PASS board: P opens the call card instead of settling it (mode incident)
+PASS board: the card names the people: Fetch Elena, Write it up for Holt, Leave it
+PASS board: the coach line says the same
+PASS peer: the call ends in a scene, not a toast (mode dialogue)
+PASS peer: Elena comes in and reads it with you
+PASS peer: the old toast does not repeat the scene
+PASS peer: Valve 14 caught, back to walking (caught)
+PASS peer: Elena's second-eyes flag is set, as before
+PASS corridor again: no beat the second time (null)
+PASS break room: Jordan's beat ({"id":"jordan","j":0})
+PASS day 1: everyone met once, every beat marked seen in the save flags
+PASS no page errors (0)

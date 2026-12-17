@@ -611,3 +611,9 @@ Owner direction, 14 December: fix what the sweep found and what Grok missed, the
 - **Elena after a report** now uses her ordinary lines instead of thanking you for calling her over, since Holt sent her. If you'd rather she says something about Holt sending her, that would be one new line for you to approve.
 - **Collision:** the pipe under the maintenance north door can now be stepped over; the reactor hall's valve and cabinet block only at their feet. Grok proposed shrinking the break room table, the engineering bench and the Control console too; C kept those as they are, because a player walks round them.
 - **Still open for you:** the cold open's "Your loading sheet is signed" on pebble and salt reactors (wording from water reactors, not false), and Tommy's "after yesterday" on day 1.
+
+## After Grok's review of the fixes (17 December 2026, Claude, `c/day1-fixes`)
+
+Proof: `docs/audit/2026-12-17-fixes/README.md`. No words changed in this round. One item for the owner:
+
+- **Day 1's card** still says "You have seen their faces. Stand where they work." That fit the old opening, when you met everyone before you walked anywhere. Now you meet them as you walk into their rooms. A suggestion (AI-drafted, not applied): "Meet them where they work." Or keep it as it is.

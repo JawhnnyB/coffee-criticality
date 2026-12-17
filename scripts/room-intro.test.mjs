@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = mkdtempSync(join(tmpdir(), "cc-room-intro-"));
 const entry = join(dir, "entry.ts");
 const out = join(dir, "room-intro.mjs");
-const mods = ["roomIntro", "content", "week", "crewCarry", "coltVoice", "sim"];
+const mods = ["roomIntro", "content", "week", "crewCarry", "coltVoice", "sim", "pxFont", "introPaint"];
 writeFileSync(entry, mods.map((f, i) => `export * as m${i} from ${JSON.stringify(join(root, `src/game/${f}.ts`))};`).join("\n"));
 const b = spawnSync(
   process.env.ESBUILD ?? "npx",
@@ -22,7 +22,7 @@ const b = spawnSync(
 );
 if (b.status !== 0) throw new Error(b.stderr || b.stdout);
 const M = await import(out);
-const [R, C, W, K, V, S] = mods.map((_, i) => M[`m${i}`]);
+const [R, C, W, K, V, S, F, P] = mods.map((_, i) => M[`m${i}`]);
 
 // A fresh week after the builder: sim.ts finishBuilder has already set priyaTalked.
 const fresh = () => ({ priyaTalked: true });
@@ -183,4 +183,21 @@ test("reactor hall: the west door to Control has a lane above and below the valv
   for (const y of [100, 145]) for (let x = 20; x <= 130; x += 4) assert.equal(S.solidAt(x, y, s, "reactor", false), false, `blocked at (${x}, ${y})`);
   assert.equal(S.solidAt(88, 124, s, "reactor", false), true, "the valve post");
   assert.equal(S.solidAt(48, 170, s, "reactor", false), true, "the cabinet's feet");
+});
+
+// Fixes from Grok's review (17 December 2026).
+
+test("the pixel fonts draw every character of the day cards and the beat cards (no '?' for a dash)", () => {
+  assert.equal(F.fontSafe("Maintenance wing — hang it"), "Maintenance wing - hang it");
+  const has3 = (t) => [...F.fontSafe(P.bitmapPhrase(t)).toUpperCase()].filter((ch) => !(ch in F.G3));
+  const has5 = (t) => [...F.fontSafe(t).toUpperCase()].filter((ch) => ch !== " " && !(ch in F.G5));
+  for (let d = 1; d <= 5; d++) {
+    const day = W.dayDef(d);
+    for (const t of [...day.items, day.title]) assert.deepEqual(has3(t), [], `day ${d}: ${t}`);
+  }
+  for (const beat of [...C.INTRO, ...C.ROOM_INTROS.map((it) => it.beat)]) {
+    assert.deepEqual(has3(P.dashKicker(beat.kicker)), [], beat.kicker);
+    // The 5x7 title font has no apostrophe; a missing glyph there is drawn as a space, never as "?".
+    assert.deepEqual(has5(beat.title).filter((ch) => ch !== "'"), [], beat.title);
+  }
 });

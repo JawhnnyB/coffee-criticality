@@ -2981,19 +2981,31 @@ function IncidentStage({
   onHide: () => void;
 }) {
   return (
-    <div className="absolute inset-0 z-30 flex items-end justify-center bg-bg/55 p-3 pb-24 sm:items-center sm:p-6">
+    // On a phone the three calls have to be on screen without scrolling: the face goes small beside the title, the
+    // card may use most of the height, and the text steps down a size. (Grok's review, 17 Dec: at 390x844 the
+    // big face pushed Fetch Elena and Leave it below the screen.)
+    <div className="absolute inset-0 z-30 flex items-end justify-center bg-bg/55 p-2 pb-12 sm:items-center sm:p-6">
       <div
-        className="paper flex w-full max-w-2xl flex-col gap-3 p-3 sm:flex-row sm:gap-4 sm:p-5 max-h-[min(74vh,36rem)] overflow-y-auto"
+        className="paper flex w-full max-w-2xl flex-col gap-2 p-3 sm:flex-row sm:gap-4 sm:p-5 max-h-[calc(100dvh-4rem)] sm:max-h-[min(74vh,36rem)] overflow-y-auto"
         data-testid="paper-incident"
       >
-        <CastFace id={npc} zoom={4} />
+        <div className="hidden sm:block">
+          <CastFace id={npc} zoom={4} />
+        </div>
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">
-            {time} · {room} · Just Culture
-          </p>
-          <h2 className="font-display mt-1 text-2xl">{title}</h2>
-          <p className="mt-2 text-sm leading-relaxed">{body}</p>
-          <p className="mt-2 text-sm leading-relaxed text-[#3a2818]">
+          <div className="flex items-start gap-3">
+            <div className="shrink-0 sm:hidden">
+              <CastFace id={npc} zoom={1} />
+            </div>
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">
+                {time} · {room} · Just Culture
+              </p>
+              <h2 className="font-display mt-1 text-xl sm:text-2xl">{title}</h2>
+            </div>
+          </div>
+          <p className="mt-2 text-[13px] leading-snug sm:text-sm sm:leading-relaxed">{body}</p>
+          <p className="mt-2 text-[13px] leading-snug text-[#3a2818] sm:text-sm sm:leading-relaxed">
             A catch changes the board. A hide leaves it wrong. Three hides end the week unfinished.
           </p>
           <p className="mt-1 text-[11px] text-[#6a4a32]">The cheaper truth. Teaching model — not a license.</p>
@@ -3002,7 +3014,7 @@ function IncidentStage({
               {coach}
             </p>
           ) : null}
-          <div className="mt-4 flex flex-col gap-2">
+          <div className="mt-3 flex flex-col gap-2 sm:mt-4">
             <button type="button" className="paper-btn" onPointerDown={onReport} data-testid="call-report">
               {calls ? (
                 <>

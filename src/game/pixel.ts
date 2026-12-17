@@ -307,9 +307,10 @@ export function drawEmote(
   const im = loadArt(`/art/gen/ui/emote_${kind}.png?v=eval1`);
   pix(ctx);
   const size = 10;
-  const px = Math.round(x + 8);
-  // Just above the head: y is the feet, the head starts headTop rows into the 64-row frame.
-  const py = Math.round(y - (WALK_H - headTop(who)) - size - 2 + Math.sin(now * 4));
+  // Centred over the head and just above it: y is the feet, the head starts headTop rows into the 64-row frame.
+  // (Off to the right at x + 8, it hung beside the head, over the wall; Grok's review, 17 Dec.)
+  const px = Math.round(x - size / 2);
+  const py = Math.round(y - (WALK_H - headTop(who)) - size - 1 + Math.sin(now * 4));
   if (!im) return;
   // A small dark tag behind the mark, corners cut, so it reads on any floor: the orange dots vanished on the café's
   // orange planks.
