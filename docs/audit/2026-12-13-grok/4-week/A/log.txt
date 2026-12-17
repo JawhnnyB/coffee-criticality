@@ -1,0 +1,316 @@
+     game A call P
+     builder: PLANT TYPE
+PASS signed a PWR at Holt's plant
+PASS day 1 brief
+     day 1 holt line: Holt
+PASS cafe opens on Mabel ({"id":"mabel","j":0})
+     mabel: beat mabel at 06:52
+     mabel beat lines: DR. MABEL QUINN: “Sit down, love. | DR. MABEL QUINN: “Sit down, love. The night shift left that chair warm. I'm Mabel. I ran this floor for twenty years.” | YOU: You' | YOU: You're retired. Why are you still making the coffee? | DR. MABEL QUINN: “Som | DR. MABEL QUINN: “Somebody should pour before anyone asks for anything. It gives people a minute to work up to the truth.” | YOU: Then | YOU: Then I'll sit. Who doesn't? | DR. MABEL QUINN: “The | DR. MABEL QUINN: “The ones carrying something. They hover by the door and wait for someone else to say it first.”
+     mabel talk open. who-card: no :: 06:52 · Criticality Cafe · clock frozen Mabel Cafe / retired floor Pours before you ask. See the chalk on the north wall? Every mark is a time someone caught a problem and said it 
+     mabel lines: See the chalk on the north wall? Every mark is a time someone caught a problem and said it out loud. || Funny thing. The night operator went straight past my kettle at six. He always stops for a cup. || Now. What can I get you? || And come back tomorrow. I like to see who comes back.
+     setup: warp within cafe to (270, 128): inside the door to gate
+     cafe-to-gate: beat elena at 06:55
+     cafe-to-gate beat lines: ELENA VOSS: “Morning.  | ELENA VOSS: “Morning. You're early. Good. I like two sets of eyes on the floor before the sun's up.” | YOU: Ther | YOU: There's a child seat in the back of your van. | ELENA VOSS: “My  | ELENA VOSS: “My daughter's. I drop her at my sister's at five. I leave the seat in. It reminds me who I work for.” | YOU: So t | YOU: So that's why you're here before everyone else. | ELENA VOSS: “Par | ELENA VOSS: “Partly. Mostly it's because handovers are where things slip. If you see anything, come and get me.”
+     cafe-to-gate talk open. who-card: no :: 06:55 · Lot / Campus · clock frozen Elena Shift supervisor Two sets of eyes. My job is mostly putting people where someone else can see them. Nobody should be alone with a problem 
+     cafe-to-gate lines: My job is mostly putting people where someone else can see them. Nobody should be alone with a problem here. || You're the first new person who's said anything about the seat. Go on, then. Ask. || I'm out here with the night log until the forklifts start. Thirty seconds from the door, if you need me.
+     cafe-to-gate: now gate play (230,176) beat elena
+PASS lot: Elena's beat (elena)
+     setup: warp within gate to (790, 176): inside the door to corridor
+     gate-to-corridor: beat door at 06:59
+     gate-to-corridor beat lines: Your coat is  | Your coat is still on you. The hook by the door is empty. | Yello | Yellow hard hat on the other peg. Not yours. The floor started without your name. | The  | The door was open before you. The board is already lit.
+     gate-to-corridor: now corridor play (38,128) beat door
+PASS plant door beat (door)
+     setup: warp within corridor to (176, 200): inside the door to engineering
+     corridor-to-engineering: beat marcus at 07:01
+     corridor-to-engineering beat lines: MARCUS HALE: “Two gauges, | MARCUS HALE: “Two gauges, and they disagree. I trust the one under my hand more than the one on the wall.” | YOU: The  | YOU: The wall gauge reads lower. | MARCUS HALE: “It  | MARCUS HALE: “It does. Once, I defended a number before I'd said it out loud. It went badly. Very publicly.” | YOU: So s | YOU: So say the number first, then defend it. | MARCUS HALE: “Exa | MARCUS HALE: “Exactly that. Sorry, I'm lecturing. When two gauges argue, don't pick the polite one.”
+     corridor-to-engineering talk open. who-card: no :: 07:01 · Engineering · clock frozen Marcus Senior engineer The ugly number first. Marcus Hale, senior engineer. Yes, I'm young for it. Everyone mentions it, so I mention it first. M
+     corridor-to-engineering lines: Marcus Hale, senior engineer. Yes, I'm young for it. Everyone mentions it, so I mention it first. || Quick test. Mine says forty, the wall says thirty-eight. Which number do you tell the board? || Sorry. I test people. It's a bad habit from being tested a lot.
+     corridor-to-engineering: now engineering play (176,38) beat marcus
+PASS engineering: Marcus's beat (marcus)
+     setup: warp within engineering to (300, 128): inside the door to maintenance
+     engineering-to-maintenance: beat tommy at 07:05
+     engineering-to-maintenance beat lines: TOMMY REYES: “Hold up, that | TOMMY REYES: “Hold up, that's pump two. Before you touch anything in my shop, say the four words out loud.” | YOU: Isol | YOU: Isolate. Lock. Tag. Try. And there's an IN SERVICE card on the flange. | TOMMY REYES: “Yea | TOMMY REYES: “Yeah. On a pump that's supposed to be dead. Somebody believes that card, it's their hands in there.” | YOU: Then | YOU: Then I won't touch it until it's right. | TOMMY REYES: “Tha | TOMMY REYES: “Thank you. Boring is how I've kept all ten fingers. People hate boring until the day it saves them.”
+     engineering-to-maintenance talk open. who-card: no :: 07:05 · Maintenance wing · clock frozen Tommy Maintenance The four words. Tommy Reyes, maintenance. Twenty-eight years of turning wrenches and filling in the forms nobody reads. To
+     engineering-to-maintenance lines: Tommy Reyes, maintenance. Twenty-eight years of turning wrenches and filling in the forms nobody reads. || Most engineers say the four words and keep walking. You staying a minute, boss? || Sorry if I'm short. I'm not mad at you. I'm mad at the card.
+     engineering-to-maintenance: now maintenance play (38,128) beat tommy
+PASS maintenance: Tommy's beat (tommy)
+     setup: warp within maintenance to (205, 110): inside the door to reactor
+     maintenance-to-reactor: beat priya at 07:09
+     maintenance-to-reactor beat lines: YOU: I signed Unit  | YOU: I signed Unit 1's core on paper. I've never stood next to it. | DR. PRIYA SHARMA: “Mos | DR. PRIYA SHARMA: “Most designers haven't. That isn't a criticism. I'm glad you came down to see it.” | YOU: Then | YOU: Then show me. I want to feel it, not just read it. | DR. PRIYA SHARMA: “It  | DR. PRIYA SHARMA: “It looks still from here. It's making heat for a whole city, and every bit of it has to leave.”
+     maintenance-to-reactor talk open. who-card: no :: 07:09 · Reactor hall · clock frozen Priya Reactor engineering Walks what she signs. I don't sign anything I haven't walked. My shoes have more miles on them than my car. I do Click
+     maintenance-to-reactor lines: I don't sign anything I haven't walked. My shoes have more miles on them than my car. || Your sheet was signed at a desk. That's normal. But heat doesn't read sheets. It leaves through real metal. || So, will you walk it with me? || And so it's said: this is a teaching model, not a license. We learn from it. We don't trust it blindly.
+     maintenance-to-reactor: now reactor play (176,218) beat priya
+PASS reactor: Priya's beat (priya)
+     setup: warp within reactor to (48, 104): inside the door to control
+     reactor-to-control: beat holt at 07:13
+     reactor-to-control beat lines: MR. REGINALD HOLT: “You're the co | MR. REGINALD HOLT: “You're the core designer. Unit 1 is holding. I won't make a speech about it, and please don't.” | YOU: I'm  | YOU: I'm not here to be the hero of the board. | MR. REGINALD HOLT: “Goo | MR. REGINALD HOLT: “Good. I can't fund a hero. I can fund a catch. Bring me the time, the place, and what you saw.” | YOU: I'll | YOU: I'll stand next to the line before I bring it to you. | MR. REGINALD HOLT: “The | MR. REGINALD HOLT: “Then I'll read it twice. Thank you. Most people bring me the version they think I want.”
+     reactor-to-control talk open. who-card: no :: 07:13 · Control room · clock frozen Holt Director Times and places, please. One favour on day one. Not how you feel about it, only what you saw. Can you do that? One 1Yes. Times an
+     reactor-to-control lines: One favour on day one. Not how you feel about it, only what you saw. Can you do that? || Mabel will tell you I'm a cold man. She's known me since I was twenty-four. She's half right. || Board A is yours this morning. Read it against the night shift's paper log, line by line.
+     reactor-to-control: now control play (314,128) beat holt
+PASS control: Holt's beat (holt)
+     setup: warp within control to (248, 150): in front of the Academy terminal
+     academy press -> play
+     setup: warp within control to (240, 140): retry academy, one tile closer
+     academy retry -> academy
+     academy open: WHERE THE HEAT COMES FROM
+PASS academy flag or back in play (mode play)
+     setup: warp within control to (96, 150): in front of Board A
+     setup: warp within control to (80, 140): board with E
+     board -> incident
+     valve card: 07:26 · Control room · Just Culture VALVE 14 DOES NOT MATCH THE PAPER Board A shows 14-B OPEN. The paper log initials 14-R CLOSED. Steam is talking in Maintenance. The easy path is to initial the paper and keep walking. That is how quiet plants fail. A catch changes the board. A hide leaves it wrong. Three hides end the week unfinished. The cheaper truth. Teaching model — not a license. P fetches 
+PASS valve card names Valve 14
+     call P lines: Elena comes in from the lot with the night log still in her hand. She reads the board, then the paper. || Fourteen-B open on the board. Fourteen-R closed on the paper. Two different valves, and one of them is wrong. || We'll walk it down together, now. Thank you for coming to get me. That's the whole job.
+     valve-scene talk open. who-card: no :: 07:34 · Control room · clock frozen Shift supervisor Two sets of eyes. Elena comes in from the lot with the night log still in her hand. She reads the board, then the paper. Elena 
+     valve-scene lines: Elena comes in from the lot with the night log still in her hand. She reads the board, then the paper. || Fourteen-B open on the board. Fourteen-R closed on the paper. Two different valves, and one of them is wrong. || We'll walk it down together, now. Thank you for coming to get me. That's the whole job.
+     valve line fits catch
+     residue after call: {"valve":"caught","tag":"open","dose":"open","log":"open"}
+PASS valve residue is caught (got caught)
+     setup: warp within control to (200, 100): where Board A and the paper log are on screen
+     setup: warp within control to (176, 215): inside the door to corridor
+     control-to-corridor: now corridor play (192,38) beat none
+     setup: warp within corridor to (330, 128): inside the door to breakroom
+     corridor-to-breakroom: beat jordan at 07:40
+     corridor-to-breakroom beat lines: JORDAN PECK: “Hey, new fac | JORDAN PECK: “Hey, new face! Quick thing. When you catch something, say it out here. In your pocket, it helps nobody.” | YOU: Here | YOU: Here? In the break room? | JORDAN PECK: “Bre | JORDAN PECK: “Break room, board, anywhere people can hear. I remember who says it out loud. Not who's loudest.” | YOU: And  | YOU: And if I keep one quiet? | JORDAN PECK: “The | JORDAN PECK: “Then I'll still like you. I just won't sit next to it. Bowling after shift, though. Everyone's invited.”
+     corridor-to-breakroom talk open. who-card: no :: 07:40 · Break room · clock frozen Jordan Floor tech Where the door can hear. Hey! You're the new one. Jordan. Floor tech, bowling captain, finder of the good coffee. Hey! Click or 
+     corridor-to-breakroom lines: Hey! You're the new one. Jordan. Floor tech, bowling captain, finder of the good coffee. || Honest question, I ask everyone. When you find something wrong, do you say it out loud? || I came here from another plant. Somebody there kept quiet about a reading, and it landed on me. Long story. || So. Are you a say-it-out-loud person? || Anyway. Welcome. It's a good crew. Mostly.
+     corridor-to-breakroom: now breakroom play (38,112) beat jordan
+PASS break room: Jordan's beat (jordan)
+     --- lines on day 1 ---
+     mabel is in cafe at 242,167 emote null
+     setup: warp within breakroom to (40, 112): inside the door to corridor
+     breakroom-to-corridor: now corridor play (346,128) beat none
+     setup: warp within corridor to (40, 128): inside the door to gate
+     corridor-to-gate: now gate play (810,176) beat none
+     setup: warp within gate to (230, 176): inside the door to cafe
+     gate-to-cafe: now cafe play (282,128) beat none
+     setup: warp within cafe to (236, 169): beside mabel
+     mabel: E did not open a talk (mode play)
+     elena is in gate at 400,248 emote null
+     setup: warp within cafe to (270, 128): inside the door to gate
+     cafe-to-gate: now gate play (230,176) beat none
+     setup: warp within gate to (394, 250): beside elena
+     elena talk open. who-card: no :: 07:50 · Lot / Campus · clock frozen Shift supervisor Two sets of eyes. Jordan is pulling his boots on in the locker room. Elena stops beside him. Jordan is pul Click or Space skips
+     elena lines: Jordan is pulling his boots on in the locker room. Elena stops beside him. || Your log has a gap at 02:10. Tell me about it. || I stopped for a drip that turned out to be condensation. I should've written that. I'll add it. || Thank you. A gap with a reason is fine. A gap without one is how people get hurt. || I gave him this job. Am I watching out for him, or watching him? || Thank you for calling me over on that valve. You asked before you were sure. That's exactly the right time.
+     holt is in control at 120,140 emote null
+     setup: warp within gate to (790, 176): inside the door to corridor
+     gate-to-corridor: now corridor play (38,128) beat none
+     setup: warp within corridor to (192, 48): inside the door to control
+     corridor-to-control: now control play (176,218) beat none
+     setup: warp within control to (114, 142): beside holt
+     holt talk open. who-card: no :: 07:56 · Control room · clock frozen Director Times and places, please. Elena is in Holt's doorway with the morning sheet. He waves her in ahead of you. Elena is in H Click or Space
+     holt lines: Elena is in Holt's doorway with the morning sheet. He waves her in ahead of you. || My read: the new engineer called me over twice before they were sure. That's a good sign. || Agreed. And your second look caught my mistake on the night schedule. Thank you. || You had nights covered by one person. I'm not letting that through, even from you. || You've walked the floor. Is Elena's read the whole read? || How is the floor treating you? Specifics, please. 'Fine' doesn't tell me anything. || I mean that kindly, by the way. I'm told it doesn't always sound kind.
+     jordan is in breakroom at 126,184 emote null
+     setup: warp within control to (176, 215): inside the door to corridor
+     control-to-corridor: now corridor play (192,38) beat none
+     setup: warp within corridor to (330, 128): inside the door to breakroom
+     corridor-to-breakroom: now breakroom play (38,112) beat none
+     setup: warp within breakroom to (120, 186): beside jordan
+     jordan talk open. who-card: no :: 08:02 · Break room · clock frozen Floor tech Where the door can hear. Jordan is pinning the bowling sign-up sheet to the shop door. Tommy is watching him do it. Jordan is pin Click
+     jordan lines: Jordan is pinning the bowling sign-up sheet to the shop door. Tommy is watching him do it. || Put me down. Put my apprentice down too. He needs a night out after yesterday. || Done. Hey, I heard you told him the pump story. That was a good thing to do. || Somebody told me I yell when I'm scared. They were right. Don't tell Mabel. || Tommy says he's not coming. He always comes. Help me out? || You said it out loud and put my name next to yours. You didn't have to. Thank you.
+     tommy is in maintenance at 180,160 emote null
+     setup: warp within breakroom to (230, 40): inside the door to reactor
+     breakroom-to-reactor: now reactor play (40,218) beat none
+     setup: warp within reactor to (176, 210): inside the door to maintenance
+     reactor-to-maintenance: now maintenance play (176,38) beat none
+     setup: warp within maintenance to (174, 162): beside tommy
+     tommy talk open. who-card: no :: 08:08 · Maintenance wing · clock frozen Maintenance The four words. Marcus is in the shop doorway with a work package. Tommy doesn't look up from the bench. Marcus is in Click or S
+     tommy lines: Marcus is in the shop doorway with a work package. Tommy doesn't look up from the bench. || Your new package. Step six is backwards. Isolate before you vent, not after. || ...You're right. I wrote it from the drawing, not the pump. Thank you. I'll fix it now. || Come down and look at the pump before you write the next one. Coffee's on me. || He came down here himself this time. That count for something, boss? || Morning, boss. Keep coming down here and people'll think you like it. || Don't worry. I won't tell anyone you're an engineer.
+     marcus is in engineering at 170,187 emote null
+     setup: warp within maintenance to (40, 140): inside the door to engineering
+     maintenance-to-engineering: now engineering play (314,128) beat none
+     setup: warp within engineering to (164, 189): beside marcus
+     marcus: E did not open a talk (mode play)
+     priya is in engineering at 240,150 emote null
+     setup: warp within engineering to (234, 152): beside priya
+     priya: E did not open a talk (mode reactor)
+     floor: [{"id":"mabel","room":"cafe","x":243,"y":140,"face":"right","emote":null},{"id":"holt","room":"control","x":120,"y":140,"face":"up","emote":null},{"id":"elena","room":"gate","x":400,"y":248,"face":"right","emote":null},{"id":"tommy","room":"maintenance","x":180,"y":160,"face":"up","emote":null},{"id":"marcus","room":"engineering","x":147,"y":126,"face":"up","emote":null},{"id":"priya","room":"engineering","x":240,"y":150,"face":"down","emote":null},{"id":"jordan","room":"breakroom","x":122,"y":175,"face":"right","emote":null}]
+PASS no hide, so Mabel's cup is not the dots (null)
+     setup: warp within engineering to (168, 48): inside the door to corridor
+     engineering-to-corridor: now corridor play (192,218) beat none
+     setup: warp within corridor to (40, 128): inside the door to gate
+     corridor-to-gate: now gate play (810,176) beat none
+     setup: warp within gate to (230, 176): inside the door to cafe
+     gate-to-cafe: now cafe play (282,128) beat none
+     day 1 canClose before the clock: false objective Sit with Mabel. The cup is already poured.
+     setup: setMinutes(840) — the day's jobs are done, K needs the afternoon
+     day 1 canClose at 14:00: true clock 14:00
+PASS day 1: K is allowed at 14:00
+     day 1 after K: eod
+     week log at close of day 1: [{"day":1,"kind":"peer","text":"Day 1 · Shared catch. Valve 14 does not match the paper"}]
+     eod card: Shift log · Day 1 · First floor THE FLOOR WRITES BACK Culture held (44). Reports 0. Catches 2. Hides 0. PWR · 1100 MWe · ΔT 32 °C · 15.5 MPa · liquid water Elena: You called me over before you were sure. Thank you. That's how we got here. The floor today: Respect. People call each other out because they trust each other. It lands, and nobody holds a grudge. Catch · Day 1 · Shared catch. Valve 14 does not match the paper More got said out loud than kept quiet. That's something Holt can take to a 
+     after clock-out: brief day 2
+     morning brief day 2: Holt: Tommy has a lockou
+     yesterday expected from residue caught: Yesterday the board and the paper agreed.
+     day 2 start room gate mode play clock 06:52
+     setup: warp within gate to (790, 176): inside the door to corridor
+     gate-to-corridor: now corridor play (38,128) beat none
+     setup: warp within corridor to (176, 200): inside the door to engineering
+     corridor-to-engineering: now engineering play (176,38) beat none
+     setup: warp within engineering to (300, 128): inside the door to maintenance
+     engineering-to-maintenance: now maintenance play (38,128) beat none
+     setup: warp within maintenance to (272, 136): on the LOTOTO board's feet
+     maint board -> maint
+     after hunt residue {"valve":"caught","tag":"caught","dose":"open","log":"open"} mode play
+     setup: warp within maintenance to (205, 110): inside the door to reactor
+     maintenance-to-reactor: now reactor play (176,218) beat none
+     setup: warp within reactor to (48, 104): inside the door to control
+     reactor-to-control: now control play (314,128) beat none
+     setup: warp within control to (248, 150): in front of the Academy terminal
+     academy press -> play
+     setup: warp within control to (240, 140): retry academy, one tile closer
+     academy retry -> academy
+     academy open: WHERE THE HEAT COMES FROM
+PASS academy flag or back in play (mode play)
+     --- lines on day 2 ---
+     mabel is in cafe at 179,136 emote null
+     setup: warp within control to (176, 215): inside the door to corridor
+     control-to-corridor: now corridor play (192,38) beat none
+     setup: warp within corridor to (40, 128): inside the door to gate
+     corridor-to-gate: now gate play (810,176) beat none
+     setup: warp within gate to (230, 176): inside the door to cafe
+     gate-to-cafe: now cafe play (282,128) beat none
+     setup: warp within cafe to (173, 138): beside mabel
+     mabel: E did not open a talk (mode play)
+     elena is in gate at 400,248 emote null
+     setup: warp within cafe to (270, 128): inside the door to gate
+     cafe-to-gate: now gate play (230,176) beat none
+     setup: warp within gate to (394, 250): beside elena
+     elena talk open. who-card: no :: 07:29 · Lot / Campus · clock frozen Shift supervisor Two sets of eyes. Tommy's crew is waiting on a turnover. Elena has the clearance sheet in her hand. Tommy's crew Click or Space
+     elena lines: Tommy's crew is waiting on a turnover. Elena has the clearance sheet in her hand. || The tag on breaker six is hung on the wrong side of the panel. || ...It is. Good catch. My apprentice hung it, and I signed without looking. That's on me. || We fix it, he learns, nobody gets hurt. That's the whole point. || Tommy's crew is good. Do I still walk every tag? || Thank you for calling me over on that valve. You asked before you were sure. That's exactly the right time. || I told my sister about it last night. I never talk about work at home. So you know.
+     holt is in control at 120,140 emote null
+     setup: warp within gate to (790, 176): inside the door to corridor
+     gate-to-corridor: now corridor play (38,128) beat none
+     setup: warp within corridor to (192, 48): inside the door to control
+     corridor-to-control: now control play (176,218) beat none
+     setup: warp within control to (114, 142): beside holt
+     holt talk open. who-card: no :: 07:35 · Control room · clock frozen Director Times and places, please. Priya's walkdown request is on Holt's desk. It's her third this month. She's standing beside it. Priya's walk
+     holt lines: Priya's walkdown request is on Holt's desk. It's her third this month. She's standing beside it. || I read your request twice. You're right about the bottom nozzles. Approved. || Thank you. I cut two hours from my own list to pay for it. I didn't need them. || That's why I approve yours. You never ask for padding. || Priya always walks it. Is she right to push me this hard? || Tommy has a lockout on 2A today. He'll teach you more about this site in ten minutes than I can in a week. || Listen to him. I do, though he'd never believe it.
+     jordan is in breakroom at 116,159 emote null
+     setup: warp within control to (176, 215): inside the door to corridor
+     control-to-corridor: now corridor play (192,38) beat none
+     setup: warp within corridor to (330, 128): inside the door to breakroom
+     corridor-to-breakroom: now breakroom play (38,112) beat none
+     setup: warp within breakroom to (110, 161): beside jordan
+     jordan: E did not open a talk (mode play)
+     tommy is in maintenance at 208,220 emote null
+     setup: warp within breakroom to (230, 40): inside the door to reactor
+     breakroom-to-reactor: now reactor play (40,218) beat none
+     setup: warp within reactor to (176, 210): inside the door to maintenance
+     reactor-to-maintenance: now maintenance play (176,38) beat none
+     setup: warp within maintenance to (202, 222): beside tommy
+     tommy talk open. who-card: no :: 07:45 · Maintenance wing · clock frozen Maintenance The four words. Mabel walks into the shop with a cup before ten. Tommy doesn't smile. Not yet. Mabel walks Click or Space skips 
+     tommy lines: Mabel walks into the shop with a cup before ten. Tommy doesn't smile. Not yet. || You snapped at your apprentice this morning. The whole café heard. || ...I did. He was rushing the try. Scared me. I'll go and tell him why I yelled. || Tell him about the pump that turned over. He needs the story more than the yelling. || Mabel thinks I'm softer than I look. Don't you start. || That IN SERVICE card's in my drawer now. Thank you. If someone had believed it, it'd be my guy's hands in there.
+     marcus is in engineering at 173,148 emote null
+     setup: warp within maintenance to (40, 140): inside the door to engineering
+     maintenance-to-engineering: now engineering play (314,128) beat none
+     setup: warp within engineering to (167, 150): beside marcus
+     marcus talk open. who-card: no :: 07:49 · Engineering · clock frozen Senior engineer The ugly number first. Priya is leaning on Marcus's bench, reading his screen over his shoulder. Priya is lean Click or Space ski
+     marcus lines: Priya is leaning on Marcus's bench, reading his screen over his shoulder. || Feedwater flow's still off by a hair. You know that, right? || I do. It's going in the morning note with my name on it. You can check my wording. || Look at you. Years ago you'd have put it on slide nine. || Priya and I started the same year. She's the only one who reads my screen. Should I let her? || Tommy's got a bad tag on 2A, on a job I signed off. I'm going down to look at it myself. || Not because I have to. Because I should have the first time.
+     priya is in engineering at 240,150 emote null
+     setup: warp within engineering to (234, 152): beside priya
+     priya: E did not open a talk (mode reactor)
+     floor: [{"id":"mabel","room":"cafe","x":196,"y":137,"face":"down","emote":null},{"id":"holt","room":"control","x":120,"y":140,"face":"down","emote":null},{"id":"elena","room":"gate","x":400,"y":248,"face":"right","emote":null},{"id":"tommy","room":"maintenance","x":208,"y":220,"face":"down","emote":null},{"id":"marcus","room":"engineering","x":165,"y":144,"face":"up","emote":null},{"id":"priya","room":"engineering","x":240,"y":150,"face":"down","emote":null},{"id":"jordan","room":"breakroom","x":149,"y":173,"face":"right","emote":null}]
+PASS no hide, so Mabel's cup is not the dots (null)
+     setup: warp within engineering to (168, 48): inside the door to corridor
+     engineering-to-corridor: now corridor play (192,218) beat none
+     setup: warp within corridor to (40, 128): inside the door to gate
+     corridor-to-gate: now gate play (810,176) beat none
+     setup: warp within gate to (230, 176): inside the door to cafe
+     gate-to-cafe: now cafe play (282,128) beat none
+     day 2 canClose before the clock: false objective Maintenance wing — hang the lockout right. Teaching model only.
+     setup: setMinutes(840) — the day's jobs are done, K needs the afternoon
+     day 2 canClose at 14:00: true clock 14:00
+PASS day 2: K is allowed at 14:00
+     day 2 after K: eod
+     week log at close of day 2: [{"day":1,"kind":"peer","text":"Day 1 · Shared catch. Valve 14 does not match the paper"},{"day":2,"kind":"report","text":"Day 2 · LOTOTO hunt. The orange tag did not belong."}]
+     eod card: Shift log · Day 2 · Tags THE FLOOR WRITES BACK Culture held (50). Reports 0. Catches 3. Hides 0. PWR · 1100 MWe · ΔT 32 °C · 15.5 MPa · liquid water Elena: You called me over before you were sure. Thank you. That's how we got here. The floor today: Respect. People call each other out because they trust each other. It lands, and nobody holds a grudge. Catch · Day 1 · Shared catch. Valve 14 does not match the paper Report · Day 2 · LOTOTO hunt. The orange tag did not belong. More got said out loud
+     after clock-out: brief day 3
+     morning brief day 3: Holt: A dose sticker in 
+     yesterday expected from residue caught: Yesterday the tag came down.
+     setup: warp within gate to (790, 176): inside the door to corridor
+     gate-to-corridor: now corridor play (38,128) beat none
+     setup: warp within corridor to (176, 200): inside the door to engineering
+     corridor-to-engineering: now engineering play (176,38) beat none
+     setup: warp within engineering to (300, 128): inside the door to maintenance
+     engineering-to-maintenance: now maintenance play (38,128) beat none
+     setup: warp within maintenance to (232, 136): on the dose sticker
+     dose press -> incident at 232,136
+     dose card: 06:58 · Maintenance wing · Just Culture AREA STICKER SAYS 40 MSV/H The other stickers say 0.04. A decimal walked. Marcus will want it to be print. Print still shines. A catch changes the board. A hide leaves it wrong. Three hides end the week unfinished. The cheaper truth. Teachi
+     setup: warp within maintenance to (40, 140): inside the door to engineering
+     maintenance-to-engineering: now engineering play (314,128) beat none
+     marcus is in maintenance at 140,200 emote null
+     setup: warp within engineering to (300, 128): inside the door to maintenance
+     engineering-to-maintenance: now maintenance play (38,128) beat none
+     setup: warp within maintenance to (134, 202): beside marcus
+     marcus talk open. who-card: no :: 07:10 · Maintenance wing · clock frozen Senior engineer The ugly number first. Jordan's at the coffee machine. Marcus hovers for a second before he says anything. Jordan's at t Cli
+     marcus lines: Jordan's at the coffee machine. Marcus hovers for a second before he says anything. || I snapped at you over the sticker because the number was mine. That wasn't fair. I'm sorry. || Thanks, man. Honestly? First time anyone's said sorry to me on a floor. || Then I'll make a habit of it. Bowling Thursday? || I owe Jordan more than that, don't I? || You said forty out loud on that sticker. In front of people. Before anyone could call it a typo. || I was annoyed with you for about an hour. Then I wasn't. Thank you.
+     --- lines on day 3 ---
+     mabel is in cafe at 206,132 emote null
+     setup: warp within maintenance to (40, 140): inside the door to engineering
+     maintenance-to-engineering: now engineering play (314,128) beat none
+     setup: warp within engineering to (168, 48): inside the door to corridor
+     engineering-to-corridor: now corridor play (192,218) beat none
+     setup: warp within corridor to (40, 128): inside the door to gate
+     corridor-to-gate: now gate play (810,176) beat none
+     setup: warp within gate to (230, 176): inside the door to cafe
+     gate-to-cafe: now cafe play (282,128) beat none
+     setup: warp within cafe to (200, 134): beside mabel
+     mabel talk open. who-card: no :: 07:21 · Criticality Cafe · clock frozen Cafe / retired floor Pours before you ask. Holt is at the café counter, waiting for a cup. Mabel takes her time with it. Holt is at th Click
+     mabel lines: Holt is at the café counter, waiting for a cup. Mabel takes her time with it. || You cut Marcus off in the review yesterday, Reggie. Before he'd finished. || I did. You're right. I'll tell him so this morning. || Good. Best junior I ever trained. Worst at apologising. You're getting better. || You heard that. What would you tell Reggie, if he'd listen? || You said one out loud this week. I put a mark up for it. North wall, third row. Go and look. || Now. What can I get you?
+     elena is in gate at 400,248 emote null
+     setup: warp within cafe to (270, 128): inside the door to gate
+     cafe-to-gate: now gate play (230,176) beat none
+     setup: warp within gate to (394, 250): beside elena
+     elena talk open. who-card: YES :: 07:24 · Lot / Campus · clock frozen Elena Shift supervisor Two sets of eyes. She's been here since five. The child seat is still in her van. Thank you for calling me over on that v
+     elena lines: Thank you for calling me over on that valve. You asked before you were sure. That's exactly the right time. || I told my sister about it last night. I never talk about work at home. So you know. || Can I tell you something about peer checks? People hear 'check' and think I don't trust them. || It isn't me checking you. It's two people checking the plant. I want someone checking mine, too. || Nine years a supervisor, and I still get things wrong. That's the point of a second pair. || Some people take it as an insult.
+     holt is in control at 120,140 emote null
+     setup: warp within gate to (790, 176): inside the door to corridor
+     gate-to-corridor: now corridor play (38,128) beat none
+     setup: warp within corridor to (192, 48): inside the door to control
+     corridor-to-control: now control play (176,218) beat none
+     setup: warp within control to (114, 142): beside holt
+     holt talk open. who-card: YES :: 07:30 · Control room · clock frozen Holt Director Times and places, please. He stands up when you come in. Someone once told him he didn't. Corporate wants a slide about our 'safet
+     holt lines: Corporate wants a slide about our 'safety culture'. I'd rather have one honest page than twenty slides. || If you see something today, that page is where it goes. || People bring me adjectives. 'Concerning.' 'Robust.' 'A bit off.' I can't do anything with an adjective. || Give me a time, a place, and what you saw. That I can act on. That I can fund. || I know I'm hard to bring bad news to. I've been told. I'm trying to be easier. || Will you help me with that?
+     jordan is in breakroom at 117,180 emote null
+     setup: warp within control to (176, 215): inside the door to corridor
+     control-to-corridor: now corridor play (192,38) beat none
+     setup: warp within corridor to (330, 128): inside the door to breakroom
+     corridor-to-breakroom: now breakroom play (38,112) beat none
+     setup: warp within breakroom to (111, 182): beside jordan
+     jordan talk open. who-card: no :: 07:36 · Break room · clock frozen Floor tech Where the door can hear. Holt stops at the break room door. Jordan straightens up before he can help it. Holt stops at Click or Space s
+     jordan lines: Holt stops at the break room door. Jordan straightens up before he can help it. || Jordan. Your margin note on Tuesday's log caught a drip before it was a leak. Thank you. || Oh. I, uh. Thanks. I almost didn't write it. || Write the next one too. Notes like that are why I read the margins. || Holt makes my stomach drop. Every time. Even when he's being nice. || You said it out loud and put my name next to yours. You didn't have to. Thank you. || Saved you a seat at lunch. And a lane on Thursday. Don't make me regret the lane.
+     tommy is in maintenance at 208,220 emote null
+     setup: warp within breakroom to (230, 40): inside the door to reactor
+     breakroom-to-reactor: now reactor play (40,218) beat none
+     setup: warp within reactor to (176, 210): inside the door to maintenance
+     reactor-to-maintenance: now maintenance play (176,38) beat none
+     setup: warp within maintenance to (202, 222): beside tommy
+     tommy talk open. who-card: YES :: 07:42 · Maintenance wing · clock frozen Tommy Maintenance The four words. He's talking to the pump when you walk in, and finishes the sentence first. That IN SERVICE card's in my d
+     tommy lines: That IN SERVICE card's in my drawer now. Thank you. If someone had believed it, it'd be my guy's hands in there. || Anything you want to learn in this shop, ask. My tools are your tools. I mean that. || See this lock? Only my key fits it. Nobody cuts it, nobody borrows it, nobody 'just moves it a second'. || My lock, my key, my body. If it's on, my hands could be inside that machine. That's what it means. || My kid gave me this keychain. Little plastic wrench. I look at it every time I hang a lock. || Go on, then. The four words.
+     marcus is in maintenance at 140,200 emote null
+     setup: warp within maintenance to (134, 202): beside marcus
+     marcus talk open. who-card: YES :: 07:44 · Maintenance wing · clock frozen Marcus Senior engineer The ugly number first. He's halfway through a calculation and holds up one hand. You said forty out loud on that stic
+     marcus lines: You said forty out loud on that sticker. In front of people. Before anyone could call it a typo. || I was annoyed with you for about an hour. Then I wasn't. Thank you. || Can I give you advice nobody gave me? Bring me the ugly number first. The pretty ones will keep. || My first year as senior, I led a meeting with all the good news. The bad number was on slide nine. Holt found it. || He didn't shout. He just asked why it was on slide nine. I still don't have a good answer. || Most people lead with the pretty one.
+     priya is in engineering at 240,150 emote null
+     setup: warp within maintenance to (40, 140): inside the door to engineering
+     maintenance-to-engineering: now engineering play (314,128) beat none
+     setup: warp within engineering to (234, 152): beside priya
+     priya: E did not open a talk (mode reactor)
+     floor: [{"id":"mabel","room":"cafe","x":210,"y":135,"face":"down","emote":null},{"id":"holt","room":"control","x":120,"y":140,"face":"down","emote":null},{"id":"elena","room":"gate","x":400,"y":248,"face":"right","emote":null},{"id":"tommy","room":"maintenance","x":208,"y":220,"face":"down","emote":null},{"id":"marcus","room":"maintenance","x":140,"y":200,"face":"left","emote":null},{"id":"priya","room":"engineering","x":240,"y":150,"face":"down","emote":null},{"id":"jordan","room":"breakroom","x":143,"y":180,"face":"down","emote":null}]
+PASS no hide, so Mabel's cup is not the dots (null)
+     setup: warp within engineering to (168, 48): inside the door to corridor
+     engineering-to-corridor: now corridor play (192,218) beat none
+     setup: warp within corridor to (40, 128): inside the door to gate
+     corridor-to-gate: now gate play (810,176) beat none
+     setup: warp within gate to (230, 176): inside the door to cafe
+     gate-to-cafe: now cafe play (282,128) beat none
+     setup: warp within cafe to (270, 128): inside the door to gate
+     cafe-to-gate: now gate play (230,176) beat none
+     setup: warp within gate to (790, 176): inside the door to corridor
+     gate-to-corridor: now corridor play (38,128) beat none
+     setup: warp within corridor to (192, 48): inside the door to control
+     corridor-to-control: now control play (176,218) beat none
+     setup: warp within control to (200, 100): where Board A and the paper log are on screen
+     final week log: [{"day":1,"kind":"peer","text":"Day 1 · Shared catch. Valve 14 does not match the paper"},{"day":2,"kind":"report","text":"Day 2 · LOTOTO hunt. The orange tag did not belong."},{"day":3,"kind":"report","text":"Day 3 · Reported. Area sticker says 40 mSv/h"}]
+     final residue: {"valve":"caught","tag":"caught","dose":"caught","log":"open"}
+PASS no page errors (0)

@@ -3,7 +3,7 @@ import { writeFileSync } from "fs";
 import { spawnSync } from "child_process";
 
 const url = "http://127.0.0.1:8080/";
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 const errors = [];
 const page = await browser.newPage();
 page.on("pageerror", (e) => errors.push("page " + e.message));
@@ -86,13 +86,14 @@ await page.evaluate(() => window.__controlsTest?.setAcademy(14));
 await page.waitForTimeout(400);
 await shot("eval-academy-six");
 
-await page.evaluate(() => window.__controlsTest?.setIntro(1));
+await page.evaluate(() => window.__controlsTest?.setIntro(0));
 await page.waitForTimeout(400);
-await shot("eval-intro-cafe");
-
-await page.evaluate(() => window.__controlsTest?.setIntro(2));
-await page.waitForTimeout(400);
-await shot("eval-intro-gate");
+await shot("eval-intro-cold");
+for (const id of ["mabel", "elena", "door", "holt", "marcus", "jordan", "priya", "tommy"]) {
+  await page.evaluate((id) => window.__controlsTest?.setRoomIntro(id, 0), id);
+  await page.waitForTimeout(400);
+  await shot(`eval-intro-${id}`);
+}
 
 await page.evaluate(() => window.__controlsTest?.setBuild());
 await page.waitForTimeout(600);
@@ -138,9 +139,9 @@ await page.evaluate(() => window.__controlsTest?.openStillId("gate"));
 await page.waitForTimeout(400);
 await shot("eval-gate-still-2");
 
-await page.evaluate(() => window.__controlsTest?.setIntro(1));
+await page.evaluate(() => window.__controlsTest?.setRoomIntro("mabel", 0));
 await page.waitForTimeout(400);
-await shot("eval-intro-cafe-2");
+await shot("eval-intro-mabel-2");
 
 console.log("errors", errors.slice(0, 12));
 await browser.close();

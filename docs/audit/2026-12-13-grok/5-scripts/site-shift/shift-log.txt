@@ -1,0 +1,175 @@
+pwr type clicked
+pwr signed
+pwr room beat cleared
+pwr walked in
+pwr-1280x720 cafe hud: 06:53 D1 MORNING LESS CRITICALITY CAFE TODAY 1/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP East to the lot, th inPlay true
+pwr-1280x720 after mabel: 07:03 D1 MORNING LESS CRITICALITY CAFE TODAY 1/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP East to the lot, th met false
+pwr-1280x720 mabel already met on her room beat
+pwr-1280x720 looking for "Lot / Campus" room: CRITICALITY CAFE hud: 07:06 D1 MORNING LESS CRITICALITY CAFE TODAY 1/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP East to the lot, th
+pwr-1280x720 lot: true
+pwr-1280x720 corridor: true
+pwr-1280x720 control: true
+pwr-1280x720 looking for "Reactor hall" room: CONTROL ROOM hud: 07:26 D1 MORNING LESS CONTROL ROOM TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Board A vs the paper lo
+pwr-1280x720 hall: false
+pwr-1280x720 reactor control ranges 2
+pwr-1280x720 site panel: PWR Rods 62% out Flow 100% Power 62%
+pwr-1280x720 event: Pressurizer spray stuck open Pressure falling. Spray light stays on. Pressurizer spray line stays lit. Teaching model only. Not a step for a real plant. In this model, the spray is
+pwr-1280x720 event-right: Held. In this model, the spray is already closed, and saturation is what the board is watching.
+pwr-1280x720 scram text: true
+pwr-1280x720 clock before pace: 07:27 D1 MORNING LESS CONTROL ROOM TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Board A vs the paper lo
+pwr-1280x720 clock after 8s pace: 07:33 D1 MORNING LESS REACTOR HALL TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Board A vs the paper lo
+pwr-1280x720 pageErrors 0
+pwr-1280x720 404 0
+
+bwr type clicked
+bwr signed
+bwr room beat cleared
+bwr walked in
+bwr-1280x720 cafe hud: 06:53 D1 MORNING LESS CRITICALITY CAFE TODAY 1/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP East to the lot, th inPlay true
+bwr-1280x720 after mabel: 07:03 D1 MORNING LESS CRITICALITY CAFE TODAY 1/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP East to the lot, th met false
+bwr-1280x720 mabel already met on her room beat
+bwr-1280x720 looking for "Lot / Campus" room: CRITICALITY CAFE hud: 07:06 D1 MORNING LESS CRITICALITY CAFE TODAY 1/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP East to the lot, th
+bwr-1280x720 lot: true
+bwr-1280x720 corridor: true
+bwr-1280x720 control: true
+bwr-1280x720 looking for "Reactor hall" room: CONTROL ROOM hud: 07:26 D1 MORNING LESS CONTROL ROOM TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Board A vs the paper lo
+bwr-1280x720 hall: false
+bwr-1280x720 reactor control ranges 2
+bwr-1280x720 site panel: Recirc Recirc 100% Rods from below 62% out Power 62%
+bwr-1280x720 event: Feedwater heater out Feedwater colder. Power wants to rise. Feedwater line still moves. No new leak mark. Teaching model only. Not a step for a real plant. In this model, flow or r
+bwr-1280x720 event-right: Held. In this model, flow or rods bring power back into the band. A classroom picture, not a step.
+bwr-1280x720 scram text: false
+bwr-1280x720 clock before pace: 07:27 D1 MORNING LESS CONTROL ROOM TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Board A vs the paper lo
+bwr-1280x720 clock after 8s pace: 07:33 D1 MORNING LESS REACTOR HALL TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Board A vs the paper lo
+bwr-1280x720 pageErrors 0
+bwr-1280x720 404 0
+
+pebble type clicked
+pebble signed
+pebble room beat cleared
+pebble walked in
+pebble-1280x720 cafe hud: 06:53 D1 MORNING LESS CRITICALITY CAFE TODAY 1/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP East to the lot, th inPlay true
+pebble-1280x720 after mabel: 07:03 D1 MORNING LESS CRITICALITY CAFE TODAY 1/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP East to the lot, th met false
+pebble-1280x720 mabel already met on her room beat
+pebble-1280x720 looking for "Lot / Campus" room: CRITICALITY CAFE hud: 07:06 D1 MORNING LESS CRITICALITY CAFE TODAY 1/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP East to the lot, th
+pebble-1280x720 lot: true
+pebble-1280x720 corridor: true
+pebble-1280x720 control: true
+pebble-1280x720 hall: true
+pebble-1280x720 reactor control ranges 2
+pebble-1280x720 site panel: Helium Blower 100% Outlet 555 °C Passes 0 Burnup 0 MWd/kg
+pebble-1280x720 event: Helium blower trip Blower speed zero. Outlet starts to climb. Helium arrows stop. Teaching model only. Not a step for a real plant. In this model, the trip ends in a scram, and the
+pebble-1280x720 event-right: Held. In this model, the trip ends in a scram, and the shutdown path stays open.
+pebble-1280x720 scram text: true
+pebble-1280x720 clock before pace: 07:29 D1 MORNING LESS REACTOR HALL TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Board A vs the paper lo
+pebble-1280x720 clock after 8s pace: 07:35 D1 MORNING LESS REACTOR HALL TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Board A vs the paper lo
+pebble-1280x720 pageErrors 0
+pebble-1280x720 404 0
+
+msr type clicked
+msr signed
+msr room beat cleared
+msr walked in
+msr-1280x720 cafe hud: 06:53 D1 MORNING LESS CRITICALITY CAFE TODAY 1/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP East to the lot, th inPlay true
+msr-1280x720 after mabel: 07:03 D1 MORNING LESS CRITICALITY CAFE TODAY 1/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP East to the lot, th met false
+msr-1280x720 mabel already met on her room beat
+msr-1280x720 looking for "Lot / Campus" room: CRITICALITY CAFE hud: 07:06 D1 MORNING LESS CRITICALITY CAFE TODAY 1/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP East to the lot, th
+msr-1280x720 lot: true
+msr-1280x720 corridor: true
+msr-1280x720 control: true
+msr-1280x720 looking for "Reactor hall" room: CONTROL ROOM hud: 07:26 D1 MORNING LESS CONTROL ROOM TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Board A vs the paper lo
+msr-1280x720 hall: false
+msr-1280x720 reactor control ranges 2
+msr-1280x720 site panel: Salt Pump 100% Plug frozen Salt level 100% β 0.0065 βeff 0.0036 Fission heat 100%
+msr-1280x720 event: Salt line cooling Line temperature falling toward the freeze point. That pipe's arrows slow. Heater tape should be on. Teaching model only. Not a step for a real plant. In this mod
+msr-1280x720 event-right: Held. In this model, the heat trace is back and the pump keeps running.
+msr-1280x720 scram text: false
+msr-1280x720 clock before pace: 07:27 D1 MORNING LESS CONTROL ROOM TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Board A vs the paper lo
+msr-1280x720 clock after 8s pace: 07:33 D1 MORNING LESS REACTOR HALL TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Board A vs the paper lo
+msr-1280x720 pageErrors 0
+msr-1280x720 404 0
+
+pwr type clicked
+pwr signed
+pwr room beat cleared
+pwr walked in
+pwr-390x844 cafe hud: 06:53 D1 MORNING MORE CRITICALITY CAFE Meet the floor Walk. WASD or the arrows. inPlay true
+pwr-390x844 after mabel: 07:03 D1 MORNING MORE CRITICALITY CAFE Meet the floor Walk east to the gate. met false
+pwr-390x844 mabel already met on her room beat
+pwr-390x844 looking for "Lot / Campus" room: CRITICALITY CAFE hud: 07:06 D1 MORNING MORE CRITICALITY CAFE Meet the floor Walk east to the gate.
+pwr-390x844 lot: true
+pwr-390x844 corridor: true
+pwr-390x844 control: true
+pwr-390x844 hall: true
+pwr-390x844 reactor control ranges 2
+pwr-390x844 site panel: PWR Rods 62% out Flow 100% Power 62%
+pwr-390x844 event: Reactor coolant pump trip Loop flow at zero. Temperature split widens. That loop's arrows stop. Teaching model only. Not a step for a real plant. In this model, power comes down on
+pwr-390x844 event-wrong: Worse. In this model, full power stays on one pump. The core outlet climbs.
+pwr-390x844 scram text: true
+pwr-390x844 clock before pace: 07:29 D1 MORNING MORE REACTOR HALL Academy or ΔT bench E on Board A. Read it against the paper log.
+pwr-390x844 clock after 8s pace: 07:35 D1 MORNING MORE REACTOR HALL Academy or ΔT bench E on Board A. Read it against the paper log.
+pwr-390x844 pageErrors 0
+pwr-390x844 404 0
+
+bwr type clicked
+bwr signed
+bwr room beat cleared
+bwr walked in
+bwr-390x844 cafe hud: 06:53 D1 MORNING MORE CRITICALITY CAFE Meet the floor Walk. WASD or the arrows. inPlay true
+bwr-390x844 after mabel: 07:03 D1 MORNING MORE CRITICALITY CAFE Meet the floor Walk east to the gate. met false
+bwr-390x844 mabel already met on her room beat
+bwr-390x844 looking for "Lot / Campus" room: CRITICALITY CAFE hud: 07:06 D1 MORNING MORE CRITICALITY CAFE Meet the floor Walk east to the gate.
+bwr-390x844 lot: true
+bwr-390x844 corridor: true
+bwr-390x844 control: true
+bwr-390x844 looking for "Reactor hall" room: CONTROL ROOM hud: 07:26 D1 MORNING MORE CONTROL ROOM Academy or ΔT bench E on Board A. Read it against the paper log.
+bwr-390x844 hall: false
+bwr-390x844 reactor control ranges 2
+bwr-390x844 site panel: Recirc Recirc 100% Rods from below 62% out Power 62%
+bwr-390x844 event: Main steam isolation Pressure up. Scram. Main steam arrows stop. Rods in from below. Teaching model only. Not a step for a real plant. In this model, the scram and the isolation st
+bwr-390x844 event-wrong: Worse. In this model, power is held with the steam bottled up. Pressure already made the trip.
+bwr-390x844 scram text: false
+bwr-390x844 clock before pace: 07:27 D1 MORNING MORE CONTROL ROOM Academy or ΔT bench E on Board A. Read it against the paper log.
+bwr-390x844 clock after 8s pace: 07:33 D1 MORNING MORE REACTOR HALL Academy or ΔT bench E on Board A. Read it against the paper log.
+bwr-390x844 pageErrors 0
+bwr-390x844 404 0
+
+pebble type clicked
+pebble signed
+pebble room beat cleared
+pebble walked in
+pebble-390x844 cafe hud: 06:53 D1 MORNING MORE CRITICALITY CAFE Meet the floor Walk. WASD or the arrows. inPlay true
+pebble-390x844 after mabel: 07:03 D1 MORNING MORE CRITICALITY CAFE Meet the floor Walk east to the gate. met false
+pebble-390x844 mabel already met on her room beat
+pebble-390x844 looking for "Lot / Campus" room: CRITICALITY CAFE hud: 07:06 D1 MORNING MORE CRITICALITY CAFE Meet the floor Walk east to the gate.
+pebble-390x844 lot: true
+pebble-390x844 corridor: true
+pebble-390x844 control: true
+pebble-390x844 hall: true
+pebble-390x844 pause desktop missing hud 07:28 D1 MORNING MORE REACTOR HALL Academy or ΔT bench E on Board A. Read it against the paper log.
+pebble-390x844 clock before pace: 07:28 D1 MORNING MORE REACTOR HALL Academy or ΔT bench E on Board A. Read it against the paper log.
+pebble-390x844 clock after 8s pace: 
+pebble-390x844 pageErrors 0
+pebble-390x844 404 0
+
+msr type clicked
+msr signed
+msr room beat cleared
+msr walked in
+msr-390x844 cafe hud: 06:53 D1 MORNING MORE CRITICALITY CAFE Meet the floor Walk. WASD or the arrows. inPlay true
+msr-390x844 after mabel: 07:03 D1 MORNING MORE CRITICALITY CAFE Meet the floor Walk east to the gate. met false
+msr-390x844 mabel already met on her room beat
+msr-390x844 looking for "Lot / Campus" room: CRITICALITY CAFE hud: 07:06 D1 MORNING MORE CRITICALITY CAFE Meet the floor Walk east to the gate.
+msr-390x844 lot: true
+msr-390x844 corridor: true
+msr-390x844 control: true
+msr-390x844 hall: true
+msr-390x844 reactor control ranges 2
+msr-390x844 site panel: Salt Pump 100% Plug frozen Salt level 100% β 0.0065 βeff 0.0036 Fission heat 100%
+msr-390x844 event: Freeze-valve cooling air lost Cooling air low. Plug temperature rising. The cooling air line on the freeze valve is still. Teaching model only. Not a step for a real plant. In this
+msr-390x844 event-wrong: Worse. In this model, rods come out while the plug thaws. The salt leaves anyway.
+msr-390x844 scram text: false
+msr-390x844 clock before pace: 07:29 D1 MORNING MORE REACTOR HALL Academy or ΔT bench E on Board A. Read it against the paper log.
+msr-390x844 clock after 8s pace: 07:35 D1 MORNING MORE REACTOR HALL Academy or ΔT bench E on Board A. Read it against the paper log.
+msr-390x844 pageErrors 0
+msr-390x844 404 0

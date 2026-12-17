@@ -1,0 +1,65 @@
+setup: bootPlay()
+setup: setRoomIntro("jordan", 0)
+jordan desk: line rows 169–202 (panel inner bottom 206) "JORDAN PECK: “Hey, new face! Quick thing. When you catch something, say it out here. In your pocket, it helps nobody.” JORDAN PECK: “Hey, ne"
+PASS jordan desk: line inside the panel, title band left clear
+PASS jordan desk: page errors 0
+setup: bootPlay()
+setup: setRoomIntro("jordan", 0)
+jordan phone: line rows 161–204 (panel inner bottom 206) "JORDAN PECK: “Hey, new face! Quick thing. When you catch something, say it out here. In your pocket, it helps nobody.” JORDAN PECK: “Hey, ne"
+PASS jordan phone: line inside the panel, title band left clear
+PASS jordan phone: page errors 0
+setup: bootPlay()
+setup: setFlag("holtTalked", true)
+setup: setFlag("elenaTalked", true)
+setup: warp("control", 172, 127)
+valve card mode incident
+setup: setFlag("academy", true)
+setup: setFlag("plantEntered", true)
+setup: setFlag("priyaTalked", true)
+setup: setFlag("tommyTalked", true)
+setup: setFlag("marcusTalked", true)
+setup: setFlag("jordanTalked", true)
+setup: warp("gate", 600, 248)
+setup: warp("gate", 424, 248)
+after E on Elena, mode dialogue
+next step before 11:00: "Walk the floor. Look. Afternoon check-in with Holt at 14:00."
+task card: "07:03 D1 MORNING LESS LOT / CAMPUS TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Walk the floor. Look. Afternoon check-in wi"
+FAIL next step before afternoon is the walk-the-floor line, not Sit with Mabel
+setup: setMinutes(840)
+next step at 14:00: "Find Holt. Afternoon check-in."
+task card at 14:00: "14:00 D1 AFTERNOON LESS LOT / CAMPUS TODAY 2/4 Sit with Mabel Meet the floor Academy or ΔT bench Handle valve 14 (R / P / H) Priya's reading: Where the heat comes from · if you like HONEST NEXT STEP Find Holt. Afternoon check-in."
+PASS after setMinutes(840) the next step is Find Holt
+setup: bootPlay()
+setup: setResidue("valve", "hid")
+setup: warp("cafe", 180, 200)
+setup: warp("cafe", 208, 207)
+mabel at 203,112 emote dots (hook is not the verdict)
+setup: setFlag("jordanTalked", false)
+setup: warp("breakroom", 140, 200)
+setup: warp("breakroom", 248, 200)
+jordan at 248,160 emote bang (hook is not the verdict)
+setup: bootPlay()
+setup: setDay(2)
+day 2 brief holt line: "Holt: Tommy has a lockout on pump 2A today. Watch how he does it. And please, one Academy module. Holt: Tommy has a lockout on pum" mode brief
+setup: bootPlay()
+setup: warp("reactor", 176, 200)
+maint door down: maintenance 176,87
+PASS one key down from the reactor hall enters maintenance
+maint door up: reactor 176,169
+PASS one key up from maintenance returns to the reactor hall
+setup: warp("maintenance", 176, 28)
+straight down from the door: maintenance 166,173 depth 157
+FAIL stops at the vertical pipe about 70 px in
+setup: warp("maintenance", 96, 50)
+west pipe: stopped at 96,50
+PASS the pipe west of the door still blocks
+setup: warp("reactor", 160, 100)
+left above the valve post: reactor x 160
+FAIL walk left above the valve post reaches Control
+setup: warp("reactor", 160, 150)
+left below the valve post: reactor x 160
+FAIL walk left below the valve post reaches Control
+setup: warp("reactor", 160, 124)
+left on the post: reactor 160,124
+PASS the valve post itself still blocks
+PASS doors page errors 0

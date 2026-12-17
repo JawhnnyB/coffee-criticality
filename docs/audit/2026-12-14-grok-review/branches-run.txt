@@ -1,0 +1,18 @@
+PASS [report] Esc skips Mabel's beat to her talk (dialogue)
+PASS [report] the skipped beat's talk still asks her question
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Cannot read properties of undefined (reading 'getMode')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:34)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at T (/workspace/coffee/docs/audit/2026-12-14-grok-review/scripts/branches.mjs:26:28)
+    at talkThrough (/workspace/coffee/docs/audit/2026-12-14-grok-review/scripts/branches.mjs:73:18)
+    at async game (/workspace/coffee/docs/audit/2026-12-14-grok-review/scripts/branches.mjs:127:3)
+    at async file:///workspace/coffee/docs/audit/2026-12-14-grok-review/scripts/branches.mjs:200:1 {
+  log: []
+}
+
+Node.js v22.24.0

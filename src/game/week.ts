@@ -57,7 +57,7 @@ export const WEEK: DayDef[] = [
     holt: "Holt: Tommy has a lockout on pump 2A today. Watch how he does it. And please, one Academy module.",
     items: [
       "Maintenance wing — hang the lockout right. Teaching model only.",
-      "Finish at least one Academy module you skipped.",
+      "Finish at least one Academy module.",
       "Greet people. Trust is a daily, not a trophy.",
     ],
     incident: "lockout",

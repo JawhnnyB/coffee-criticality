@@ -1,0 +1,17 @@
+     setup: bootPlay()
+     setup: setFlag("holtTalked", true)
+     setup: setFlag("elenaTalked", true)
+     setup: warp("control", 172, 127)
+FAIL [report] P at Board A opens the call card
+     setup: setFlag("academy", true)
+     setup: setFlag("plantEntered", true)
+     setup: setFlag("priyaTalked", true)
+     setup: warp("gate", 600, 248)
+file:///workspace/coffee/docs/audit/2026-12-14-grok-review/scripts/fixes.mjs:78
+  await g.setup("warp", "gate", Math.round(el.x + 24), Math.round(el.y));
+                                              ^
+
+TypeError: Cannot read properties of undefined (reading 'x')
+    at file:///workspace/coffee/docs/audit/2026-12-14-grok-review/scripts/fixes.mjs:78:47
+
+Node.js v22.24.0

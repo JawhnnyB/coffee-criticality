@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * One in-game day, mouse and keyboard only. No window.__controlsTest.
+ * One in-game day, mouse and keyboard only. window.__controlsTest is read, never set: the room, the position, the mode,
+ * the flags and the room introduction on screen. Walking steers with the arrow keys toward points read that way.
  * Production URL: PLAY_URL or http://127.0.0.1:8094/
  *
  * CCPixel3x5 draws at half the CSS font-size (500 units in a 1000 em).
@@ -22,7 +23,7 @@ const WIDTHS = (ONLY ? [[ONLY, ONLY < 720 ? 844 : 720]] : [
   [390, 844],
 ]);
 
-const b = await chromium.launch();
+const b = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 const ledger = [];
 
 async function scene(page, name, tag, width, fn) {
@@ -51,10 +52,129 @@ async function scene(page, name, tag, width, fn) {
   console.log(JSON.stringify({ scene: name, width, ok, note: note.slice(0, 240), pageErrors: pageErrors.length, consoleErrors: consoleErrors.length }));
 }
 
+async function passRoomIntro(page) {
+  const on = await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null);
+  if (!on) return false;
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 24; i++) {
+    const still = await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null);
+    if (still) {
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(250);
+      continue;
+    }
+    if (await page.locator("[data-testid=talk-choices]").count()) {
+      await page.waitForTimeout(600);
+      await page.keyboard.press("Digit1");
+      await page.waitForTimeout(350);
+      continue;
+    }
+    const talking = await page.evaluate(() => {
+      const mode = window.__controlsTest?.getMode?.() ?? "";
+      return mode === "dialogue" || !!document.querySelector("[data-testid=paper-talk]");
+    });
+    if (!talking) return true;
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(220);
+  }
+  return true;
+}
+
 async function hold(page, code, ms) {
   await page.keyboard.down(code);
-  await page.waitForTimeout(ms);
+  const steps = Math.max(1, Math.ceil(ms / 400));
+  for (let i = 0; i < steps; i++) {
+    await page.waitForTimeout(Math.min(400, ms));
+    if (await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null)) {
+      await page.keyboard.up(code);
+      await passRoomIntro(page);
+      await page.keyboard.down(code);
+    }
+  }
   await page.keyboard.up(code);
+}
+
+async function pos(page) {
+  return page.evaluate(() => {
+    const t = window.__controlsTest;
+    return { x: t.getX(), y: t.getY(), room: t.getRoom(), mode: t.getMode() };
+  });
+}
+
+async function flags(page) {
+  return page.evaluate(() => window.__controlsTest.getFlags());
+}
+
+/** Arrow keys toward (tx, ty) in this room, one axis at a time. A room introduction on the way is read through. */
+async function steerTo(page, tx, ty, tol = 6) {
+  const start = (await pos(page)).room;
+  let stuck = 0;
+  for (let i = 0; i < 140; i++) {
+    if (await passRoomIntro(page)) continue;
+    const s = await pos(page);
+    if (s.room !== start || s.mode !== "play") return s;
+    const dx = tx - s.x;
+    const dy = ty - s.y;
+    if (Math.abs(dx) < tol && Math.abs(dy) < tol) return s;
+    let horiz = Math.abs(dx) > Math.abs(dy);
+    if (stuck >= 2) horiz = !horiz;
+    const d = horiz ? dx : dy;
+    const key = horiz ? (d > 0 ? "ArrowRight" : "ArrowLeft") : d > 0 ? "ArrowDown" : "ArrowUp";
+    if (stuck >= 4) {
+      // Round a corner: a short sidestep, then try again.
+      const side = horiz ? (i % 2 ? "ArrowUp" : "ArrowDown") : i % 2 ? "ArrowLeft" : "ArrowRight";
+      await page.keyboard.down(side);
+      await page.waitForTimeout(260);
+      await page.keyboard.up(side);
+      stuck = 0;
+    }
+    await page.keyboard.down(key);
+    await page.waitForTimeout(Math.min(260, 50 + Math.abs(d) * 10));
+    await page.keyboard.up(key);
+    const n = await pos(page);
+    stuck = Math.hypot(n.x - s.x, n.y - s.y) < 1.5 ? stuck + 1 : 0;
+  }
+  return pos(page);
+}
+
+/** Through a door with one arrow key, then read the next room's introduction and talk if one plays. */
+async function through(page, key) {
+  const from = (await pos(page)).room;
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.down(key);
+    await page.waitForTimeout(200);
+    await page.keyboard.up(key);
+    if ((await pos(page)).room !== from) break;
+  }
+  await page.waitForTimeout(600);
+  await passRoomIntro(page);
+  await page.waitForTimeout(200);
+  return pos(page);
+}
+
+/** Cafe to Board A in Control, on foot: the lot (Elena), the plant door, the corridor, Control (Holt). */
+async function walkToBoard(page) {
+  let s = await pos(page);
+  if (s.room === "cafe") {
+    // Up past the counter's end first, then along the east wall's door line, clear of the rug and Mabel.
+    await steerTo(page, 152, 128);
+    await steerTo(page, 290, 128);
+    s = await through(page, "ArrowRight");
+  }
+  if (s.room === "gate") {
+    await steerTo(page, 810, 176);
+    s = await through(page, "ArrowRight");
+  }
+  if (s.room === "corridor") {
+    await steerTo(page, 192, 70);
+    s = await through(page, "ArrowUp");
+  }
+  if (s.room !== "control") throw new Error(`Control not reached: ${JSON.stringify(s)}`);
+  // Right of Board A: Holt stands under its middle, so this is the edge you can reach without walking into him.
+  await steerTo(page, 192, 134);
+  await steerTo(page, 172, 127, 3);
+  return pos(page);
 }
 
 async function hud(page) {
@@ -269,6 +389,7 @@ for (const [w, h] of WIDTHS) {
       await role.click();
     }
     for (let i = 0; i < 70; i++) {
+      if (await passRoomIntro(page)) continue;
       if (await page.locator("[data-testid=instrument]").count()) return await hud(page);
       const sign = page.getByRole("button", { name: "Sign the unit" });
       if (await sign.count()) {
@@ -315,6 +436,7 @@ for (const [w, h] of WIDTHS) {
   }
 
   async function finishTalk() {
+    if (await passRoomIntro(page)) return;
     for (let i = 0; i < 16; i++) {
       if (!(await page.locator("[data-testid=paper-talk]").count())) return;
       const choice = page.locator("[data-testid=paper-talk] button").first();
@@ -332,85 +454,86 @@ for (const [w, h] of WIDTHS) {
   });
 
   await scene(page, "mabel", `10-mabel-${tag}`, w, async () => {
-    await arm();
-    await hold(page, "KeyD", 1200);
-    await hold(page, "KeyW", 900);
-    for (const [k, ms] of [["KeyA", 200], ["KeyW", 180], ["KeyA", 180], ["KeyS", 160], ["KeyD", 160]]) {
-      if (await near(/quinn/)) break;
-      await hold(page, k, ms);
-    }
-    if (!(await near(/quinn/))) throw new Error(`Mabel not in range. hud ${await hud(page)}`);
-    await page.keyboard.press("KeyE");
-    await page.waitForTimeout(400);
-    if (!(await page.locator("[data-testid=paper-talk]").count())) throw new Error("dialogue did not open");
-    const line = (await page.locator("[data-testid=paper-talk]").innerText()).replace(/\s+/g, " ").slice(0, 160);
-    return `Dialogue open: ${line}`;
+    // Since 13 December Mabel is met as the cafe opens: her introduction, then her talk, before the first step.
+    const f = await flags(page);
+    if (!f.mabelTalked || !f["intro:mabel"]) throw new Error(`Mabel was not met on the way in: ${JSON.stringify({ talked: !!f.mabelTalked, intro: !!f["intro:mabel"] })}`);
+    return "Met in the cafe: her introduction, then her talk";
   });
 
   await scene(page, "lot", `11-lot-${tag}`, w, async () => {
     await finishTalk();
     await arm();
-    await hold(page, "KeyD", 1800);
-    if (!(await near(/lot|campus/))) {
-      await hold(page, "KeyS", 250);
-      await hold(page, "KeyD", 1600);
-    }
-    if (!(await near(/lot|campus/))) throw new Error(`lot not reached. hud ${await hud(page)}`);
+    await steerTo(page, 152, 128);
+    await steerTo(page, 290, 128);
+    const at = await through(page, "ArrowRight");
+    if (at.room !== "gate") throw new Error(`lot not reached: ${JSON.stringify(at)}`);
+    const f = await flags(page);
+    if (!f.elenaTalked) throw new Error("Elena was not met in the lot");
     const text = await hud(page);
-    if (!/DUSK|Afternoon/i.test(text)) return `Lot on foot. Not dusk. ${text}`;
+    if (!/DUSK|Afternoon/i.test(text)) return `Lot on foot, Elena met. Not dusk. ${text}`;
     return text;
   });
 
   await scene(page, "control-room", `12-control-room-${tag}`, w, async () => {
-    await hold(page, "KeyD", 9500);
-    if (!(await near(/corridor|hall/))) throw new Error(`hall not reached. hud ${await hud(page)}`);
-    await hold(page, "KeyW", 450);
-    await hold(page, "KeyD", 2200);
-    await hold(page, "KeyW", 1600);
-    if (!(await near(/control/))) throw new Error(`control not reached. hud ${await hud(page)}`);
+    await steerTo(page, 810, 176);
+    let at = await through(page, "ArrowRight");
+    if (at.room !== "corridor") throw new Error(`corridor not reached: ${JSON.stringify(at)}`);
+    await steerTo(page, 192, 70);
+    at = await through(page, "ArrowUp");
+    if (at.room !== "control") throw new Error(`control not reached: ${JSON.stringify(at)}`);
     return await hud(page);
   });
 
   await scene(page, "second-person", `13-holt-${tag}`, w, async () => {
-    await hold(page, "KeyA", 500);
-    await hold(page, "KeyW", 1000);
-    for (const [k, ms] of [["KeyA", 180], ["KeyW", 160], ["KeyS", 160], ["KeyD", 160]]) {
-      if (await near(/holt/)) break;
-      await hold(page, k, ms);
-    }
-    if (!(await near(/holt/))) throw new Error(`Holt not in range. hud ${await hud(page)}`);
-    await page.keyboard.press("KeyE");
-    await page.waitForTimeout(400);
-    if (!(await page.locator("[data-testid=paper-talk]").count())) throw new Error("Holt dialogue did not open");
-    return (await page.locator("[data-testid=paper-talk]").innerText()).replace(/\s+/g, " ").slice(0, 140);
+    // Holt is met on the way into Control: his introduction, then his talk, which ends on Board A.
+    const f = await flags(page);
+    if (!f.holtTalked || !f["intro:holt"]) throw new Error(`Holt was not met on the way in: ${JSON.stringify({ talked: !!f.holtTalked, intro: !!f["intro:holt"] })}`);
+    return "Met in Control: his introduction, then his talk";
   });
 
   await scene(page, "paper-log", `14-paper-${tag}`, w, async () => {
     await finishTalk();
     await arm();
-    await hold(page, "KeyD", 700);
-    await hold(page, "KeyS", 400);
-    if (!(await near(/paper|board|valve/))) throw new Error(`log not in range. hud ${await hud(page)}`);
-    return `At the board. ${await hud(page)}`;
+    await steerTo(page, 192, 134);
+    await steerTo(page, 172, 127, 3);
+    const at = await pos(page);
+    if (at.room !== "control" || Math.abs(at.x - 172) > 6 || Math.abs(at.y - 127) > 6) throw new Error(`not at Board A: ${JSON.stringify(at)}`);
+    return `At Board A. ${await hud(page)}`;
   });
 
   await scene(page, "catch", `15-catch-${tag}`, w, async () => {
-    await page.keyboard.press("KeyE");
+    // On day 1, P at the board opens the call card, which names the people.
+    await page.keyboard.press("KeyP");
     await page.waitForTimeout(500);
     const paper = page.locator("[data-testid=paper-incident]");
     if (!(await paper.count())) throw new Error("incident paper did not open");
-    await paper.getByText("Report").click();
+    await page.waitForTimeout(400);
+    await page.locator("[data-testid=call-report]").click();
     await page.waitForTimeout(600);
-    return `Reported. hud ${await hud(page)}`;
+    const lines = await page.evaluate(() => window.__controlsTest.getLines());
+    if (!lines.some((l) => /Holt reads it|Colt reads it/.test(l))) throw new Error(`no report scene: ${lines.join(" / ")}`);
+    await finishTalk();
+    return `Reported to Holt. hud ${await hud(page)}`;
   });
 
   await scene(page, "load-cab", `16-load-${tag}`, w, async () => {
     await arm();
-    await hold(page, "KeyS", 2200);
-    await hold(page, "KeyA", 3000);
-    await hold(page, "KeyA", 4000);
-    await hold(page, "KeyS", 2500);
-    if (!(await near(/load|parlor/))) throw new Error(`LOAD.CAB not reached. hud ${await hud(page)}`);
+    // Control, the corridor, the lot, the cafe, then down into the parlor, on foot.
+    await steerTo(page, 176, 215);
+    let at = await through(page, "ArrowDown");
+    await steerTo(page, 30, 128);
+    at = await through(page, "ArrowLeft");
+    await steerTo(page, 215, 176);
+    at = await through(page, "ArrowLeft");
+    await steerTo(page, 160, 228);
+    at = await through(page, "ArrowDown");
+    if (at.room !== "parlor") throw new Error(`parlor not reached: ${JSON.stringify(at)}`);
+    await steerTo(page, 192, 125);
+    await steerTo(page, 224, 125, 3);
+    await page.keyboard.down("ArrowUp");
+    await page.waitForTimeout(90);
+    await page.keyboard.up("ArrowUp");
+    if (!(await near(/load/))) throw new Error(`LOAD.CAB not reached. hud ${await hud(page)}`);
     await page.keyboard.press("KeyE");
     await page.waitForTimeout(500);
     const start = page.locator("[data-testid=load-start]");
@@ -445,22 +568,18 @@ for (const [w, h] of WIDTHS) {
       await page.waitForTimeout(300);
       await reachPlay();
       await arm();
-      await hold(page, "KeyD", 1200);
-      await hold(page, "KeyW", 900);
-      await hold(page, "KeyD", 1800);
-      await hold(page, "KeyD", 9500);
-      await hold(page, "KeyW", 450);
-      await hold(page, "KeyD", 2200);
-      await hold(page, "KeyW", 1600);
-      await hold(page, "KeyD", 400);
-      await hold(page, "KeyW", 1000);
+      await walkToBoard(page);
       await page.keyboard.press("KeyE");
       await page.waitForTimeout(500);
       const paper = page.locator("[data-testid=paper-incident]");
       if (!(await paper.count())) throw new Error(`no incident on the second run. hud ${await hud(page)}`);
-      await paper.getByText("Hide").click();
-      await page.waitForTimeout(500);
-      return `Hid. hud ${await hud(page)}`;
+      await page.waitForTimeout(400);
+      await page.locator("[data-testid=call-hide]").click();
+      await page.waitForTimeout(600);
+      const lines = await page.evaluate(() => window.__controlsTest.getLines());
+      if (!lines.some((l) => /went quiet/.test(l))) throw new Error(`no hide scene: ${lines.join(" / ")}`);
+      await finishTalk();
+      return `Hid. Jordan noticed. hud ${await hud(page)}`;
     });
   }
 

@@ -151,7 +151,11 @@ async function game(call) {
   await skipBeat();
   await talkThrough(call === "report" ? 2 : 3);
 
-  // Board A: E opens the call card; R or a click on Leave it.
+  // Board A: E opens the call card; R or a click on Leave it. (Wait for the talk to hand back to walking first.)
+  for (let i = 0; i < 30 && (await T("getMode")) !== "play"; i++) {
+    await p.keyboard.press("Space");
+    await p.waitForTimeout(200);
+  }
   await stand(80, 140, "in front of Board A, left of Holt and the chair");
   await hold("ArrowUp", 150);
   await p.keyboard.press("KeyE");

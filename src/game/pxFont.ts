@@ -180,14 +180,34 @@ export function fillRect(ctx: CanvasRenderingContext2D, x: number, y: number, w:
   ctx.fillRect(x | 0, y | 0, w | 0, h | 0);
 }
 
+/**
+ * Characters the bitmap fonts don't have, as ones they do. Without this a dash in a day's list drew as "?" in the 3×5
+ * font ("MAINTENANCE WING ? HANG THE LOCKOUT RIGHT") and as a blank in the 5×7 one.
+ */
+const FONT_SAFE: [RegExp, string][] = [
+  [/[—–‒−]/g, "-"],
+  [/[‘’‛′]/g, "'"],
+  [/[“”„″"]/g, "'"],
+  [/…/g, "..."],
+  [/·/g, "-"],
+  [/×/g, "X"],
+  [/[éèê]/g, "E"],
+  [/ /g, " "],
+];
+export function fontSafe(s: string): string {
+  let out = s;
+  for (const [re, to] of FONT_SAFE) out = out.replace(re, to);
+  return out;
+}
+
 export function textW3(s: string) {
-  return s.length * 4 - 1;
+  return fontSafe(s).length * 4 - 1;
 }
 
 /** 3×5 caps. Unknown glyphs become '?'. */
 export function text3(ctx: CanvasRenderingContext2D, x: number, y: number, s: string, color: string, shadow?: string) {
   const col = color;
-  const up = s.toUpperCase();
+  const up = fontSafe(s).toUpperCase();
   const draw = (ox: number, oy: number, c: string) => {
     ctx.fillStyle = c;
     let cx = x + ox;
@@ -205,14 +225,14 @@ export function text3(ctx: CanvasRenderingContext2D, x: number, y: number, s: st
 
 export function textW5(s: string, scale = 1) {
   let w = 0;
-  const up = s.toUpperCase();
+  const up = fontSafe(s).toUpperCase();
   for (const ch of up) w += (G5W[ch] ?? G5W[" "] ?? 3) + 1;
   return w * scale - scale;
 }
 
 /** 5×7 title glyphs. scale 1 = 10px font, scale 2 = 20px. */
 export function text5(ctx: CanvasRenderingContext2D, x: number, y: number, s: string, color: string, scale = 1, shadow?: string) {
-  const up = s.toUpperCase();
+  const up = fontSafe(s).toUpperCase();
   const draw = (ox: number, oy: number, c: string) => {
     ctx.fillStyle = c;
     let cx = x + ox;

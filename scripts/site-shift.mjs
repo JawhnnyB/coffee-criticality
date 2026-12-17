@@ -21,6 +21,35 @@ function log(lines, s) {
   console.log(s);
 }
 
+async function passRoomIntro(page) {
+  const on = await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null);
+  if (!on) return false;
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 24; i++) {
+    const still = await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null);
+    if (still) {
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(250);
+      continue;
+    }
+    if (await page.getByTestId("talk-choices").count()) {
+      await page.waitForTimeout(600);
+      await page.keyboard.press("Digit1");
+      await page.waitForTimeout(350);
+      continue;
+    }
+    const talking = await page.evaluate(() => {
+      const mode = window.__controlsTest?.getMode?.() ?? "";
+      return mode === "dialogue" || !!document.querySelector("[data-testid=paper-talk]");
+    });
+    if (!talking) return true;
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(220);
+  }
+  return true;
+}
+
 async function bodyText(page) {
   return page.locator("body").innerText();
 }
@@ -44,6 +73,11 @@ async function holdUntil(page, code, ms, needle) {
   let hit = false;
   for (let i = 0; i < steps; i++) {
     await page.waitForTimeout(400);
+    if (await page.evaluate(() => window.__controlsTest?.getRoomIntro?.() ?? null)) {
+      await page.keyboard.up(code);
+      await passRoomIntro(page);
+      await page.keyboard.down(code);
+    }
     const now = (await roomName(page)).toLowerCase();
     if (needle && now === needle.toLowerCase()) {
       hit = true;
@@ -63,6 +97,7 @@ async function dismissTalk(page) {
 }
 
 async function finishTalk(page) {
+  if (await passRoomIntro(page)) return true;
   for (let i = 0; i < 24; i++) {
     if (await page.getByTestId("instrument").count()) return true;
     const choice = page.locator("[data-testid=paper-talk] button");
@@ -113,6 +148,10 @@ async function throughMenus(page, type, lines) {
   await page.waitForTimeout(300);
 
   for (let i = 0; i < 90; i++) {
+    if (await passRoomIntro(page)) {
+      log(lines, `${type.id} room beat cleared`);
+      continue;
+    }
     if (await page.getByTestId("instrument").count()) {
       log(lines, `${type.id} walked in`);
       return true;
@@ -318,6 +357,13 @@ async function oneShift(context, type, width, height) {
       }
     }
     log(lines, `${tag} after mabel: ${await hud(page)} met ${met}`);
+    if (!met) {
+      const talked = await page.evaluate(() => !!window.__controlsTest?.getFlags?.().mabelTalked);
+      if (talked) {
+        met = true;
+        log(lines, `${tag} mabel already met on her room beat`);
+      }
+    }
 
     if (!met) {
       await page.screenshot({ path: `${out}/${tag}-mabel-miss.png` });
@@ -385,7 +431,7 @@ async function oneShift(context, type, width, height) {
   return lines.join("\n");
 }
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 const chunks = [];
 const only = process.env.SHIFT_ONLY;
 const phone = process.env.SHIFT_PHONE !== "0";

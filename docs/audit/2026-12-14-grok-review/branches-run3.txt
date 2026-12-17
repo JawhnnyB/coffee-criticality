@@ -1,0 +1,11 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at game (/workspace/coffee/docs/audit/2026-12-14-grok-review/scripts/branches.mjs:104:11)
+    at async file:///workspace/coffee/docs/audit/2026-12-14-grok-review/scripts/branches.mjs:200:1 {
+  log: []
+}
+
+Node.js v22.24.0

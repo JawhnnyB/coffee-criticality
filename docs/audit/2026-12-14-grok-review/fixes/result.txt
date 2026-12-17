@@ -1,0 +1,44 @@
+     setup: bootPlay()
+     setup: setFlag("holtTalked", true)
+     setup: setFlag("elenaTalked", true)
+     setup: warp("control", 172, 127)
+PASS [report] P at Board A opens the call card
+     setup: setFlag("academy", true)
+     setup: setFlag("plantEntered", true)
+     setup: setFlag("priyaTalked", true)
+     setup: warp("gate", 600, 248)
+     setup: warp("gate", 424, 248)
+     [report] after E beside Elena: mode dialogue
+PASS [report] Elena does not thank you for calling her over: "How are you holding up? First days are long. Have you eaten anything?"
+PASS [report] no page errors (0)
+PASS next step after the morning's jobs: "Walk the floor. Look. Afternoon check-in with Holt at 14:00."
+PASS the task card shows it
+     setup: bootPlay()
+     setup: setFlag("holtTalked", true)
+     setup: setFlag("elenaTalked", true)
+     setup: warp("control", 172, 127)
+PASS [peer] P at Board A opens the call card
+     setup: warp("gate", 600, 248)
+     setup: warp("gate", 424, 248)
+     [peer] after E beside Elena: mode dialogue
+PASS [peer] Elena thanks you for calling her over: "Thank you for calling me over on that valve. You asked before you were"
+PASS [peer] no page errors (0)
+     setup: bootPlay()
+     setup: setResidue("valve", "hid")
+     setup: warp("cafe", 262, 110)
+PASS Mabel's mark after a hide is the dots (dots)
+     setup: setFlag("jordanTalked", false)
+     setup: warp("breakroom", 200, 200)
+PASS Jordan's mark before you meet him is "!" (bang)
+     mark-*.png: the mark sits a few pixels above the head (it used to float a head and a half higher)
+PASS marks: no page errors (0)
+     setup: bootPlay()
+     setup: warp("maintenance", 160, 112)
+PASS maintenance: holding Up from under the door crosses the low pipe into the reactor hall (reactor)
+     setup: warp("reactor", 130, 100)
+PASS reactor hall: holding Left at y 100 reaches Control (control)
+     setup: warp("reactor", 130, 145)
+PASS reactor hall: holding Left at y 145 reaches Control (control)
+     setup: warp("reactor", 130, 128)
+     reactor hall: holding Left on the door's centre line stops at the valve post, x 130 (it stands in front of the door; step round it)
+PASS doors: no page errors (0)

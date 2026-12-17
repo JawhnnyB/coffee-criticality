@@ -1,0 +1,3 @@
+PASS 1280x720: every line ends inside the panel (lowest row 202.0, inner bottom 206)
+PASS 1920x1080: every line ends inside the panel (lowest row 202.0, inner bottom 206)
+PASS 390x844: every line ends inside the panel (lowest row 204.0, inner bottom 206)

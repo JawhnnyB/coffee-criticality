@@ -47,7 +47,7 @@ const HAIR = Object.fromEntries(Object.entries(HAIR_RAMP).map(([id, r]) => [id, 
 const COPPER = HOOD.copper;
 
 /** The week's cold open (content.ts INTRO). The people are met in their rooms: content.ts ROOM_INTROS names theirs. */
-export const BEAT_SCENE = ["core"] as const;
+export const BEAT_SCENE = ["core-alone"] as const;
 export const BEAT_WHO = ["player"] as const;
 
 const images = new Map<string, HTMLImageElement>();
@@ -287,15 +287,17 @@ export function paintBrief(
   blitPortrait(ctx, castPortrait("holt", o.mouth), 22, 110);
   text3(ctx, 78, 110, dashKicker(o.kicker), "#c4783a");
   text5(ctx, 78, 120, o.title, "#8a4a2a", 1);
-  const y0 = o.yesterday ? 162 : 154;
+  // Holt's line (DOM, IntroScreens.tsx) can take two rows from y 131, so what is painted under it starts at 158.
+  // A long item wraps inside the panel instead of running off it (day 3's and day 4's did).
+  const y0 = o.yesterday ? 166 : 160;
   const gap = o.yesterday ? 6 : 8;
-  if (o.yesterday) text3(ctx, 78, 152, bitmapPhrase(o.yesterday), "#5a4030");
-  o.items.forEach((item, i) => {
-    const y = y0 + i * gap;
+  if (o.yesterday) text3(ctx, 78, 158, bitmapPhrase(o.yesterday), "#5a4030");
+  let y = y0;
+  for (const item of o.items) {
     fillRect(ctx, 78, y, 5, 5, "#3b2318");
     fillRect(ctx, 79, y + 1, 3, 3, "#f6e2c4");
-    text3(ctx, 88, y, bitmapPhrase(item), "#5a4030");
-  });
+    y += wrap3(ctx, 88, y, bitmapPhrase(item), 68, "#5a4030", gap) * gap;
+  }
   pixelButton(ctx, 282, 190, 64, 14, "WALK IN", true);
 }
 
