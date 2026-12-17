@@ -1,0 +1,15 @@
+1280x720 day 1 mode brief {"top":128.7,"bottom":148.5,"screenBottom":495}
+1280x720 day 2 mode brief {"top":128.7,"bottom":148.5,"screenBottom":495}
+1280x720 day 3 mode brief {"top":128.7,"bottom":148.5,"screenBottom":495}
+1280x720 day 4 mode brief {"top":128.7,"bottom":148.5,"screenBottom":495}
+1280x720 day 5 mode brief {"top":128.7,"bottom":148.5,"screenBottom":495}
+1920x1080 day 1 mode brief {"top":131,"bottom":153,"screenBottom":765}
+1920x1080 day 2 mode brief {"top":131,"bottom":153,"screenBottom":765}
+1920x1080 day 3 mode brief {"top":131,"bottom":153,"screenBottom":765}
+1920x1080 day 4 mode brief {"top":131,"bottom":153,"screenBottom":765}
+1920x1080 day 5 mode brief {"top":131,"bottom":153,"screenBottom":765}
+390x844 day 1 mode brief {"top":220,"bottom":263,"screenBottom":577}
+390x844 day 2 mode brief {"top":220,"bottom":263,"screenBottom":577}
+390x844 day 3 mode brief {"top":220,"bottom":263,"screenBottom":577}
+390x844 day 4 mode brief {"top":220,"bottom":263,"screenBottom":577}
+390x844 day 5 mode brief {"top":220,"bottom":263,"screenBottom":577}

@@ -1,0 +1,9 @@
+setup: bootPlay()
+setup: setFlag("holtTalked", true)
+setup: setFlag("elenaTalked", true)
+setup: warp("control", 172, 127)
+before tap {"mode":"incident","scroll":0,"report":{"top":506,"bottom":598,"left":21,"right":369,"h":92,"text":"R · Write it up for Holt. The time, the place, what you saw. Your name goes on i"},"peer":{"top":606,"bottom":673,"left":21,"right":369,"h":68,"text":"P · Fetch Elena. She's thirty seconds away in the lot. Two sets of eyes."},"hide":{"top":681,"bottom":749,"left":21,"right":369,"h":68,"text":"H · Leave it. It's probably the paper. The board stays wrong."},"vh":844}
+PASS all three calls on screen at 390x844 without scrolling
+after Leave it: mode dialogue
+screen text: SOUND ON 07:00 · Control room · clock frozen Floor tech Where the door can hear. You initial under the night shift's line. The paper looks tidy. In Maintenance, Valve 14 keeps hissing. You initial under the night Click or Space skips the line. Again to continue. Esc leaves. E P R H Start D1 CAM 100% EDU MUS ▶ 7:00 AM
+FAIL tap Leave it at 390x844 opens the hide scene

@@ -1,0 +1,5 @@
+390x844 {"scroll":0,"cardTop":239,"hide":749,"barTop":810} FITS
+375x667 {"scroll":0,"cardTop":20,"hide":572,"barTop":633} FITS
+360x740 {"scroll":0,"cardTop":93,"hide":645,"barTop":706} FITS
+414x896 {"scroll":0,"cardTop":315,"hide":801,"barTop":862} FITS
+1280x720 {"scroll":0,"cardTop":90,"hide":575,"barTop":686} FITS

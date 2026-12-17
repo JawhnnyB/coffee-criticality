@@ -1,0 +1,11 @@
+setup: bootPlay()
+setup: setResidue("valve", "hid")
+setup: warp("cafe", 180, 200)
+mabel live 222,156 emote dots
+setup: warp("cafe", 270, 90)
+mabel at 231,172 emote dots (hook is not the verdict)
+setup: setFlag("jordanTalked", false)
+setup: warp("breakroom", 140, 200)
+jordan live 248,160 emote bang
+setup: warp("breakroom", 208, 80)
+jordan at 248,160 emote bang (hook is not the verdict)

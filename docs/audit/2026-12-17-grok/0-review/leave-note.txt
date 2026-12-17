@@ -1,0 +1,4 @@
+Tap Leave it at 390x844. Mode became dialogue.
+On-screen line, exact: "You initial under the night shift's line. The paper looks tidy. In Maintenance, Valve 14 keeps hissing."
+That is VALVE_CALL.after.hide[0] in src/game/content.ts. The hide scene is up.
+The script's FAIL line was a too-narrow regex (it looked for "went quiet", which is the second line). The scene is the hide.
