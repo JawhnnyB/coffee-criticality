@@ -1,0 +1,51 @@
+{
+  "plant": "pebble",
+  "shots": [
+    {
+      "intent": "dose card",
+      "hit": "",
+      "text": "SOUND ON 07:06 · Maintenance wing · Just Culture AREA STICKER SAYS 40 MSV/H The other stickers say 0.04. A decimal walked. Marcus will want it to be print. Print still shines. A catch changes the board. A hide leaves it wrong. Three hides end the week unfinished. The cheaper truth. Teaching model — not a license. R · Report. Your name goes on it. The board changes. P · Peer-check. Someone looks with you. The board changes. H · Hide. The board stays wrong. Start Unit 1 · Day 3 · Dose and ego Cameras Plant data100% Academy Music ▶Music off Plant 7:06 AM You 6:18 AM"
+    },
+    {
+      "intent": "day 4 card",
+      "hit": "",
+      "text": "Week 1 of 10 · Running in Running in. Tap for the cycle Holt: A log in Control has no initials. I need to know who stood those hours. Close the day with me. Holt: A log in Con"
+    },
+    {
+      "intent": "log card",
+      "hit": "",
+      "text": "SOUND ON 07:00 · Control room · Just Culture THE SHIFT LOG HAS NO INITIALS Times. Valves. A blank where a person should be. An unsigned log is a room pretending it was empty. A catch changes the board. A hide leaves it wrong. Three hides end the week unfinished. The cheaper truth. Teaching model — not a license. R · Report. Your name goes on it. The board changes. P · Peer-check. Someone looks with you. The board changes. H · Hide. The board stays wrong. Start Unit 1 · Day 4 · Volume Cameras Plant data100% Academy Music ▶Music off Plant 7:00 AM You 6:19 AM"
+    },
+    {
+      "intent": "day 5 card",
+      "hit": "",
+      "text": "Week 1 of 10 · Running in Running in. Tap for the cycle Holt: Discharge review today. Set the pass count and the burnup that sends a pebble out. Holt: Discharge re"
+    },
+    {
+      "intent": "friday next step",
+      "hit": "fuel shuffle desk",
+      "text": "06:52 D5 MORNING LESS LOT / CAMPUS TODAY 0/3 Set the pass count Show Priya the map Close the week with Holt Priya's reading: Peaking and thermal limits · if you like HELD NEXT STEP Reactor hall — pebble desk. Set the pass count. || chip Holt: Discharge review today. Set the pass count and the burnup that sends a pebble out. || obj Reactor hall — fuel shuffle desk. Program the core."
+    },
+    {
+      "intent": "desk chip",
+      "hit": "Fuel shuffle desk",
+      "text": "E - Fuel shuffle desk"
+    },
+    {
+      "intent": "friday desk",
+      "hit": "",
+      "text": "shuffle ||  || PEBBLE.DESK · PEBBLE BED · 250 MWt · Friday · teaching only SET HOW THE PEBBLES MOVE About 420,000 pebbles fall slowly through the core while it runs. At the bottom each one is measured: if it's burned enough it leaves, and a fresh one goes in on top; if not, it goes round again. You set how many trips a pebble gets, and the burnup that sends it out. Each pebble that leaves the bottom is measured. Green: it goes round again. Amber: out to the drum, and a fresh one drops in from the hopper. The darker the pebble, the more passes it has had. Helium flows down through the bed. Passes per pebble: 2 Discharge burnup: 95 GWd/t 376 fresh pebbles a day · each pass about 559 days ✗ Cor"
+    }
+  ],
+  "final": {
+    "x": 1072,
+    "y": 216,
+    "room": "gate",
+    "mode": "play",
+    "day": 5,
+    "time": "17:10",
+    "obj": "They came. Walk once.",
+    "close": true,
+    "beat": ""
+  }
+}

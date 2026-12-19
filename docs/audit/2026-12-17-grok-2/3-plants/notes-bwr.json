@@ -1,0 +1,41 @@
+{
+  "plant": "bwr",
+  "shots": [
+    {
+      "intent": "log card",
+      "hit": "",
+      "text": "SOUND ON 07:00 · Control room · Just Culture THE SHIFT LOG HAS NO INITIALS Times. Valves. A blank where a person should be. An unsigned log is a room pretending it was empty. A catch changes the board. A hide leaves it wrong. Three hides end the week unfinished. The cheaper truth. Teaching model — not a license. R · Report. Your name goes on it. The board changes. P · Peer-check. Someone looks with you. The board changes. H · Hide. The board stays wrong. Start Unit 1 · Day 4 · Volume Cameras Plant data100% Academy Music ▶Music off Plant 7:00 AM You 6:07 AM"
+    },
+    {
+      "intent": "day 5 card",
+      "hit": "",
+      "text": "Week 1 of 10 · Cycle 1 · Start of cycle Start of cycle 1. Tap for the cycle Holt: TIP traces today. Run the probe up the channel and find where the power peaks now. Holt: TIP traces t"
+    },
+    {
+      "intent": "friday next step",
+      "hit": "fuel shuffle desk",
+      "text": "06:52 D5 MORNING LESS LOT / CAMPUS TODAY 0/3 Read the TIP trace Show Priya the map Close the week with Holt Priya's reading: Peaking and thermal limits · if you like HELD NEXT STEP Reactor hall — TIP desk. Find where the power peaks. || chip Holt: TIP traces today. Run the probe up the channel and find where the power peaks now. || obj Reactor hall — fuel shuffle desk. Program the core."
+    },
+    {
+      "intent": "desk chip",
+      "hit": "Fuel shuffle desk",
+      "text": "E - Fuel shuffle desk"
+    },
+    {
+      "intent": "friday desk",
+      "hit": "",
+      "text": "shuffle ||  || TIP.TRACE · BWR · the plant's starting bundle · Friday · teaching only FIND THE AXIAL PEAK No fuel moves this week. The probe has run up the channel of the bundle you designed. Tap a height to read it. Gadolinia left: about 100%. The bottom burns first, and as the gadolinia burns out the peak climbs. 12 ? 11 ? 10 ? 9 ? 8 ? 7 ? 6 ? 5 ? 4 ? 3 ? 2 ? 1 ? Reads 0 · misses 0 of 3 Tap a height to read the probe there. Leave desk Find the peak Teaching model only — not a license. Teaching numbers throughout."
+    }
+  ],
+  "final": {
+    "x": 1072,
+    "y": 216,
+    "room": "gate",
+    "mode": "play",
+    "day": 5,
+    "time": "17:10",
+    "obj": "They came. Walk once.",
+    "close": true,
+    "beat": ""
+  }
+}

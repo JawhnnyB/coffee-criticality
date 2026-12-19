@@ -1,0 +1,31 @@
+{
+  "plant": "msr",
+  "shots": [
+    {
+      "intent": "friday next step",
+      "hit": "fuel shuffle desk",
+      "text": "07:00 D5 MORNING LESS ENGINEERING TODAY 0/3 Balance the salt Show Priya the map Close the week with Holt Priya's reading: Peaking and thermal limits · if you like HELD NEXT STEP Reactor hall — salt desk. Balance the week. || chip  || obj Reactor hall — fuel shuffle desk. Program the core."
+    },
+    {
+      "intent": "desk chip",
+      "hit": "Fuel shuffle desk",
+      "text": "E - Fuel shuffle desk"
+    },
+    {
+      "intent": "friday desk",
+      "hit": "",
+      "text": "shuffle ||  || SALT.DESK · MOLTEN SALT · weekly sample · Friday · teaching only BALANCE THE SALT FOR THE WEEK The fuel is dissolved in the salt, so nothing moves and nothing is reloaded. Fission burns the fuel away; xenon leaves as a gas when the salt is sprayed in the pump bowl; lanthanides stay in the salt until cleanup takes them out. Whatever reactivity is left over shows up as salt temperature. Keep the outlet between 645 and 655 °C for all seven days. The pump bowl. The spray ring throws salt into the helium so xenon comes out (the dots leaving to the right). The salt's colour is its temperature, played through your week. The thermometer's green is the band. Fresh fuel fed a day: 1.2 X"
+    }
+  ],
+  "final": {
+    "x": 1072,
+    "y": 216,
+    "room": "gate",
+    "mode": "play",
+    "day": 5,
+    "time": "17:10",
+    "obj": "They came. Walk once.",
+    "close": true,
+    "beat": ""
+  }
+}
