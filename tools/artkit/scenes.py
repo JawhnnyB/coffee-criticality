@@ -71,9 +71,14 @@ def letters(cv, x, y, s, col):
             if bit == '1': cv.px(x + (i % 3), y + (i // 3), c)
         x += 4
 def service_card(cv, x, y):
-    """The IN SERVICE card on a flange. Words are the 3x5 font, not a painted sign."""
-    cv.r(x, y, 44, 14, OL); cv.r(x+1, y+1, 42, 12, hx('#f4ecd8')); cv.r(x+1, y+1, 42, 3, hx('#c04a38'))
-    letters(cv, x+3, y+6, 'IN SERVICE', '#3b2318')
+    """A small card hung on a valve stem. Two lines, 3×5 font. No wider than 32."""
+    # SERVICE is 7 glyphs at a 4px step: 4*6+3 = 27. The card is 31 wide.
+    w, h = 31, 15
+    cv.r(x, y, w, h, OL)
+    cv.r(x + 1, y + 1, w - 2, h - 2, hx('#f4ecd8'))
+    cv.r(x + 1, y + 1, w - 2, 2, hx('#c04a38'))
+    letters(cv, x + 12, y + 4, 'IN', '#3b2318')
+    letters(cv, x + 2, y + 9, 'SERVICE', '#3b2318')
 def hard_hat(cv, x, y):
     """A yellow hard hat hanging from a peg."""
     cv.r(x, y+5, 12, 3, OL); cv.r(x+1, y+6, 10, 1, hx('#f4d060'))
@@ -120,6 +125,19 @@ def seat(cv, x, y):    # child seat on the asphalt
     cv.r(x, y+2, 14, 10, OL); cv.r(x+1, y+3, 12, 8, hx('#4a86c8')); cv.r(x+1, y+3, 12, 2, hx('#7aa8dc'))
     cv.r(x+2, y-3, 10, 6, OL); cv.r(x+3, y-2, 8, 5, hx('#4a86c8')); cv.r(x+3, y-2, 8, 1, hx('#7aa8dc'))
     cv.r(x+4, y+4, 1, 5, hx('#e8d070')); cv.r(x+9, y+4, 1, 5, hx('#e8d070')); cv.r(x+6, y+8, 3, 2, hx('#f4ecd8'))
+def rear_window(cv, x, y, w, h):
+    """A window cut into the van, and the child seat seen through it. The seat stays inside the frame."""
+    cv.r(x, y, w, h, OL)
+    cv.r(x + 1, y + 1, w - 2, h - 2, hx('#243240'))
+    cv.r(x + 1, y + 1, w - 2, 1, hx('#9bb4c4'))
+    cv.r(x + w // 2, y + 1, 1, h - 2, OL)
+    sx, sy = x + 5, y + 3
+    cv.r(sx, sy, 10, 6, OL)
+    cv.r(sx + 1, sy + 1, 8, 4, hx('#4a86c8'))
+    cv.r(sx + 1, sy + 1, 8, 1, hx('#7aa8dc'))
+    cv.r(sx + 2, sy + 2, 1, 3, hx('#e8d070'))
+    cv.r(sx + 6, sy + 2, 1, 3, hx('#e8d070'))
+    cv.r(sx + 4, sy + 4, 2, 1, hx('#f4ecd8'))
 def cup(cv, x, y):
     cv.r(x, y, 7, 6, OL); cv.r(x+1, y+1, 5, 4, hx('#f4ecd8')); cv.r(x+7, y+1, 2, 3, OL); cv.px(x+8, y+2, hx('#f4ecd8'))
     cv.r(x+1, y+1, 5, 1, hx('#7a4a2a'))
@@ -242,8 +260,8 @@ def scene_cafe():
     return crop(cv, 0, 28)
 def scene_lot():
     cv = load_room('gate')
-    # In the van's rear, not on the asphalt beside it.
-    seat(cv, 286, 238)
+    # Rear of the van (the cab window is the one on the right). The seat is inside the glass.
+    rear_window(cv, 264, 233, 22, 11)
     put(cv, 'elena', 'left', 392, 286)
     put(cv, 'player', 'right', 330, 296)
     out = crop(cv, 214, 196)
@@ -251,7 +269,10 @@ def scene_lot():
     return out
 def scene_wing():
     cv = load_room('maintenance')
-    padlock(cv, 128, 140); service_card(cv, 96, 112)
+    # On the stem, under the hand wheel. The padlock stays beside it, clear of both people.
+    cv.r(121, 143, 1, 3, OL)
+    service_card(cv, 106, 146)
+    padlock(cv, 146, 148)
     put(cv, 'tommy', 'left', 168, 174)
     put(cv, 'player', 'right', 88, 156)
     return crop(cv, 16, 64)

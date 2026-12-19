@@ -1,0 +1,64 @@
+pixels    public/art/intro/scene-lot.png  changed in (50, 37, 88, 55)
+pixels    public/art/intro/scene-wing.png  changed in (80, 19, 192, 97)
+pixels    reference/intro/intro-lot.png  changed in (82, 46, 120, 64)
+pixels    reference/intro/intro-you.png  changed in (112, 15, 224, 90)
+pixels    reference/intro/scene-lot.png  changed in (50, 37, 88, 55)
+pixels    reference/intro/scene-wing.png  changed in (80, 19, 192, 97)
+untracked docs/audit/2026-12-12-cabinets/bowl-a-end.png
+untracked docs/audit/2026-12-12-cabinets/bowl-b-end.png
+untracked docs/audit/2026-12-12-cabinets/bowl-level-after.png
+untracked docs/audit/2026-12-12-cabinets/bowl-one.png
+untracked docs/audit/2026-12-12-cabinets/bowl-open.png
+untracked docs/audit/2026-12-12-cabinets/bowl-p-250.png
+untracked docs/audit/2026-12-12-cabinets/bowl-p-80.png
+untracked docs/audit/2026-12-12-cabinets/bowl-run-a.png
+untracked docs/audit/2026-12-12-cabinets/bowl-run-b.png
+untracked docs/audit/2026-12-12-cabinets/bowl2-a.png
+untracked docs/audit/2026-12-12-cabinets/bowl2-b.png
+untracked docs/audit/2026-12-12-cabinets/bowl2-level.png
+untracked docs/audit/2026-12-12-cabinets/catch-a-end.png
+untracked docs/audit/2026-12-12-cabinets/catch-b-end.png
+untracked docs/audit/2026-12-12-cabinets/catch-level-3.png
+untracked docs/audit/2026-12-12-cabinets/catch-level-after.png
+untracked docs/audit/2026-12-12-cabinets/catch-open.png
+untracked docs/audit/2026-12-12-cabinets/catch-played.png
+untracked docs/audit/2026-12-12-cabinets/catch-run-a.png
+untracked docs/audit/2026-12-12-cabinets/catch-run-b.png
+untracked docs/audit/2026-12-12-cabinets/catch-run-c.png
+untracked docs/audit/2026-12-12-cabinets/catch-run-d.png
+untracked docs/audit/2026-12-12-cabinets/catch-run-e.png
+untracked docs/audit/2026-12-12-cabinets/catch-run-f.png
+untracked docs/audit/2026-12-12-cabinets/catch-run-g.png
+untracked docs/audit/2026-12-12-cabinets/catch-run-h.png
+untracked docs/audit/2026-12-12-cabinets/delay-open.png
+untracked docs/audit/2026-12-12-cabinets/delay-played.png
+untracked docs/audit/2026-12-12-cabinets/fish-a-end.png
+untracked docs/audit/2026-12-12-cabinets/fish-b-end.png
+untracked docs/audit/2026-12-12-cabinets/fish-level-after.png
+untracked docs/audit/2026-12-12-cabinets/floor-open.png
+untracked docs/audit/2026-12-12-cabinets/floor-played.png
+untracked docs/audit/2026-12-12-cabinets/golf-end.png
+untracked docs/audit/2026-12-12-cabinets/horde-end.png
+untracked docs/audit/2026-12-12-cabinets/load-open.png
+untracked docs/audit/2026-12-12-cabinets/load-played.png
+untracked docs/audit/2026-12-12-cabinets/pebble-a-end.png
+untracked docs/audit/2026-12-12-cabinets/pebble-b-end.png
+untracked docs/audit/2026-12-12-cabinets/pebble-level-after.png
+untracked docs/audit/2026-12-12-cabinets/phys-open.png
+untracked docs/audit/2026-12-12-cabinets/phys-played.png
+untracked docs/audit/2026-12-12-cabinets/plot-a-end.png
+untracked docs/audit/2026-12-12-cabinets/plot-a-start.png
+untracked docs/audit/2026-12-12-cabinets/plot-b-end.png
+untracked docs/audit/2026-12-12-cabinets/plot-b-start.png
+untracked docs/audit/2026-12-12-cabinets/plot-open.png
+untracked docs/audit/2026-12-12-cabinets/rods-l1-before.png
+untracked docs/audit/2026-12-12-cabinets/rods-l1-result.png
+untracked docs/audit/2026-12-12-cabinets/rods-l2-before.png
+untracked docs/audit/2026-12-12-cabinets/rods-l3-or-stuck.png
+untracked docs/audit/2026-12-12-cabinets/rods-level1-end.png
+untracked docs/audit/2026-12-12-cabinets/rods-level1-start.png
+untracked docs/audit/2026-12-12-cabinets/rods-open.png
+untracked docs/audit/2026-12-12-cabinets/rods-prove-l1-start.png
+untracked docs/audit/2026-12-12-cabinets/rods-prove-l2-start.png
+untracked docs/audit/2026-12-12-cabinets/rods-prove-l3-end.png
+untracked docs/audit/2026-12-12-cabinets/rods-second-open.png

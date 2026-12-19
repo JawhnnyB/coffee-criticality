@@ -414,7 +414,7 @@ export const ROOM_INTROS: RoomIntro[] = [
     scene: "lot",
     days: [1],
     beat: {
-      scene: "/art/intro/scene-lot.png?v=lot",
+      scene: "/art/intro/scene-lot.png?v=w2",
       portrait: "/art/ui/portraits/portrait-elena-talk.png",
       kicker: "The lot  ·  Elena",
       title: "Child seat first.",
@@ -600,7 +600,7 @@ export const ROOM_INTROS: RoomIntro[] = [
     days: [1, 2],
     post: { room: "maintenance", x: 180, y: 160, face: "up", radius: 12 },
     beat: {
-      scene: "/art/intro/scene-wing.png?v=lot",
+      scene: "/art/intro/scene-wing.png?v=w2",
       portrait: "/art/ui/portraits/portrait-tommy-talk.png",
       kicker: "The wing  ·  Tommy",
       title: "The four words.",
