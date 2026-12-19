@@ -1,0 +1,81 @@
+{
+  "quotes": [
+    {
+      "who": "mabel",
+      "lines": [
+        "There you are. I kept your cup on the shelf all week. Same chair, if you want it.",
+        "The chalk's where you left it. The wall's been waiting for you."
+      ],
+      "at": "226,144",
+      "chip": "E - Greet Mabel"
+    },
+    {
+      "who": "elena",
+      "lines": [
+        "Jordan is pulling his boots on in the locker room. Elena stops beside him.",
+        "Your log has a gap at 02:10. Tell me about it.",
+        "I stopped for a drip that turned out to be condensation. I should've written that. I'll add it.",
+        "Thank you. A gap with a reason is fine. A gap without one is how people get hurt.",
+        "I gave him this job. Am I watching out for him, or watching him?",
+        "You came back. Good. I wasn't sure, after a rotation like that.",
+        "Eat something before you walk the floor. I mean it."
+      ],
+      "at": "230,230",
+      "chip": "E - Greet Elena"
+    },
+    {
+      "who": "holt",
+      "lines": [
+        "Welcome back. Same favour as last week: times and places.",
+        "I read every line you wrote last week. Twice. Thank you.",
+        "People bring me adjectives. 'Concerning.' 'Robust.' 'A bit off.' I can't do anything with an adjective.",
+        "Give me a time, a place, and what you saw. That I can act on. That I can fund.",
+        "I know I'm hard to bring bad news to. I've been told. I'm trying to be easier.",
+        "Will you help me with that?"
+      ],
+      "at": "136,142",
+      "chip": "E - Greet Holt"
+    },
+    {
+      "who": "tommy",
+      "lines": [
+        "Look who's back. Four words, boss, before anything else.",
+        "Good to have you back. Honestly. The shop's quieter without an engineer asking questions.",
+        "See this lock? Only my key fits it. Nobody cuts it, nobody borrows it, nobody 'just moves it a second'.",
+        "My lock, my key, my body. If it's on, my hands could be inside that machine. That's what it means.",
+        "My kid gave me this keychain. Little plastic wrench. I look at it every time I hang a lock.",
+        "Go on, then. The four words."
+      ],
+      "at": "169,142",
+      "chip": "E - Greet Tommy | A thin hiss. Valve 14. Not loud. The kind you can pretend is 'settling.'"
+    },
+    {
+      "who": "marcus",
+      "lines": [
+        "You're back. I checked every number I own twice over the days off. Old habit, new reason.",
+        "Bring me the ugly number first this week too.",
+        "Can I give you advice nobody gave me? Bring me the ugly number first. The pretty ones will keep.",
+        "My first year as senior, I led a meeting with all the good news. The bad number was on slide nine. Holt found it.",
+        "He didn't shout. He just asked why it was on slide nine. I still don't have a good answer.",
+        "Most people lead with the pretty one."
+      ],
+      "at": "153,131",
+      "chip": "E - Greet Marcus"
+    },
+    {
+      "who": "priya",
+      "lines": [
+        "Welcome back. Your new core's already on my desk. I've read the sheet twice.",
+        "Same deal as last week: we walk it before we sign it.",
+        "Everything on my screen is a rumor until we stand next to the hardware. I really do believe that.",
+        "My first walkdown, the drawing put a valve on the left. It was on the right, behind a pipe, painted over.",
+        "Little things like that are why I walk. The plant is always a bit different from what we think it is.",
+        "So. Shall we walk?"
+      ],
+      "at": "220,156",
+      "chip": "E - Greet Priya"
+    }
+  ],
+  "mabelTries": [],
+  "dayTimes": []
+}

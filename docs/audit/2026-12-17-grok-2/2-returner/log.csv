@@ -1,0 +1,255 @@
+ms,game,screen,intent,happened,friction,words,session
+8100,06:52,build/cafe,builder step,continue 1,1,continue 1,week1-start
+8600,06:52,build/cafe,builder step,continue 2,1,continue 2,week1-start
+9100,06:52,build/cafe,builder step,continue 3,1,continue 3,week1-start
+9600,06:52,build/cafe,builder step,continue 4,1,continue 4,week1-start
+10100,06:52,build/cafe,builder step,continue 5,2,continue 5,week1-start
+11500,06:52,intro/cafe,cold open,mode intro,0,mode intro,week1-start
+13200,06:52,brief/cafe,read the day card,Holt's line is in the page text. The job list is painted.,1,Holt's line is in the page text. The job list is painted.,week1-start
+14200,06:52,play/cafe/beat:mabel,first moment I can try to walk,mode play beat mabel,1,mode play beat mabel,week1-start
+16200,06:52,dialogue/cafe,room introduction,"DR. MABEL QUINN: “Sit down, love. The night shift left that chair warm. I'm Mabel. I ran this floor for twenty years.” DR. MABEL QUINN: “S",1,"DR. MABEL QUINN: “Sit down, love. The night shift left that chair warm. I'm Mabel. I ran this floor for twenty years.” DR. MABEL QUINN: “S",week1-start
+18400,06:53,play/cafe,someone spoke,See the chalk on the north wall? Every mark is a time someone caught a problem and said it out loud. See,1,See the chalk on the north wall? Every mark is a time someone caught a problem and said it out loud. See,week1-start
+22200,06:56,play/gate/beat:elena,door cafe to gate,arrived gate,0,arrived gate,week1-start
+24500,06:56,dialogue/gate,room introduction,ELENA VOSS: “Morning. You're early. Good. I like two sets of eyes on the floor before the sun's up.” ELENA VOSS: “,1,ELENA VOSS: “Morning. You're early. Good. I like two sets of eyes on the floor before the sun's up.” ELENA VOSS: “,week1-start
+27300,06:58,play/gate,someone spoke,My job is mostly putting people where someone else can see them. Nobody should be alone with a problem here. My j,1,My job is mostly putting people where someone else can see them. Nobody should be alone with a problem here. My j,week1-start
+36300,07:03,play/corridor/beat:door,door gate to corridor,arrived corridor,0,arrived corridor,week1-start
+37700,07:03,play/corridor,room introduction,Your coat is still on you. The hook by the door is empty. Yo,1,Your coat is still on you. The hook by the door is empty. Yo,week1-start
+42000,07:06,play/engineering/beat:marcus,door corridor to engineering,arrived engineering,0,arrived engineering,week1-start
+44000,07:06,dialogue/engineering,room introduction,"MARCUS HALE: “Two gauges, and they disagree. I trust the one under my hand more than the one on the wall.” MARCUS HALE: “Two",1,"MARCUS HALE: “Two gauges, and they disagree. I trust the one under my hand more than the one on the wall.” MARCUS HALE: “Two",week1-start
+46500,07:08,play/engineering,someone spoke,"Marcus Hale, senior engineer. Yes, I'm young for it. Everyone mentions it, so I mention it first. Mar",1,"Marcus Hale, senior engineer. Yes, I'm young for it. Everyone mentions it, so I mention it first. Mar",week1-start
+51700,07:12,play/maintenance/beat:tommy,door engineering to maintenance,arrived maintenance,0,arrived maintenance,week1-start
+53500,07:12,dialogue/maintenance,room introduction,"TOMMY REYES: “Hold up, that's pump two. Before you touch anything in my shop, say the four words out loud.” TOMMY REYES: “Ho",1,"TOMMY REYES: “Hold up, that's pump two. Before you touch anything in my shop, say the four words out loud.” TOMMY REYES: “Ho",week1-start
+55200,07:13,play/maintenance,someone spoke,"Tommy Reyes, maintenance. Twenty-eight years of turning wrenches and filling in the forms nobody reads. Tom",1,"Tommy Reyes, maintenance. Twenty-eight years of turning wrenches and filling in the forms nobody reads. Tom",week1-start
+89200,07:25,play/maintenance,standing by the dose sticker,"the chip names Tommy, not the sticker, and the task is still Holt",2,"the chip names Tommy, not the sticker, and the task is still Holt",week1-start
+91500,07:28,play/reactor/beat:priya,door maintenance to reactor,arrived reactor,0,arrived reactor,week1-start
+93200,07:28,dialogue/reactor,room introduction,YOU: I signed Unit 1's core on paper. I've never stood next to it. YOU: I,1,YOU: I signed Unit 1's core on paper. I've never stood next to it. YOU: I,week1-start
+95200,07:30,play/reactor,someone spoke,I don't sign anything I haven't walked. My shoes have more miles on them than my car. I d,1,I don't sign anything I haven't walked. My shoes have more miles on them than my car. I d,week1-start
+5900,07:13,play/maintenance,resume,day 1 mode play room maintenance,0,day 1 mode play room maintenance,RESUME
+7400,07:13,play/maintenance,resume settled,day 1 mode play room maintenance,0,day 1 mode play room maintenance,RESUME
+12600,07:17,play/reactor/beat:priya,door maintenance to reactor,arrived reactor,0,arrived reactor,RESUME
+14600,07:17,dialogue/reactor,room introduction,YOU: I signed Unit 1's core on paper. I've never stood next to it. YOU: I,1,YOU: I signed Unit 1's core on paper. I've never stood next to it. YOU: I,RESUME
+16900,07:19,play/reactor,someone spoke,I don't sign anything I haven't walked. My shoes have more miles on them than my car. I d,1,I don't sign anything I haven't walked. My shoes have more miles on them than my car. I d,RESUME
+21400,07:22,play/control/beat:holt,door reactor to control,arrived control,0,arrived control,RESUME
+23700,07:22,dialogue/control,room introduction,"MR. REGINALD HOLT: “You're the core designer. Unit 1 is holding. I won't make a speech about it, and please don't.” MR. REGINALD HOLT: “",1,"MR. REGINALD HOLT: “You're the core designer. Unit 1 is holding. I won't make a speech about it, and please don't.” MR. REGINALD HOLT: “",RESUME
+25700,07:24,play/control,someone spoke,CHOICE 1,1,CHOICE 1,RESUME
+60200,07:36,incident/control,open valve 14,mode incident chip E - Board A,0,mode incident chip E - Board A,RESUME
+61600,07:46,play/control,peer-check the valve,"Elena comes in from the lot with the night log still in her hand. She reads the board, then the paper. Elena comes",0,"Elena comes in from the lot with the night log still in her hand. She reads the board, then the paper. Elena comes",RESUME
+63700,07:46,academy/control,open Academy,mode academy chip E - Academy terminal,0,mode academy chip E - Academy terminal,RESUME
+63900,07:53,play/control,day 1 jobs,valve caught academy true canClose false,0,valve caught academy true canClose false,RESUME
+63900,07:53,play/control,setMinutes,"setup, once the day's jobs are done (day 1: valve peer-check and Academy opened). was 07:53",0,"setup, once the day's jobs are done (day 1: valve peer-check and Academy opened). was 07:53",RESUME
+65300,16:40,eod/control,close the day,mode eod,0,day 4: log and afternoon,RESUME
+66000,06:52,brief/gate,next morning,"left day 1. The floor today: Respect. People call each other out because they trust each other. It lands, and no",0,"left day 1. The floor today: Respect. People call each other out because they trust each other. It lands, and no",RESUME
+66100,06:52,brief/gate,day 2 card,"Holt: Tommy has a lockout on pump 2A today. Watch how he does it. And please, one Academy module. Holt: Tommy has a lockou",1,"Holt: Tommy has a lockout on pump 2A today. Watch how he does it. And please, one Academy module. Holt: Tommy has a lockou",RESUME
+75600,06:57,play/corridor,door gate to corridor,arrived corridor,0,arrived corridor,RESUME
+79900,07:00,play/engineering,door corridor to engineering,arrived engineering,0,arrived engineering,RESUME
+85000,07:04,play/maintenance,door engineering to maintenance,arrived maintenance,0,arrived maintenance,RESUME
+156500,07:29,maint/maintenance,LOTOTO board,"the hunt is a picture, not a list",2,"the hunt is a picture, not a list",RESUME
+157500,07:29,maint/maintenance,lockout result,MABEL’S PARLOR CRT · TEACHING ONLY LOTOTO · PUMP 2A THE PUMP STAYS QUIET Tommy: ,2,MABEL’S PARLOR CRT · TEACHING ONLY LOTOTO · PUMP 2A THE PUMP STAYS QUIET Tommy: ,RESUME
+158100,07:39,play/maintenance,day 2 jobs,maint true canClose false,0,maint true canClose false,RESUME
+158100,07:39,play/maintenance,setMinutes,"setup, once the day's jobs are done (day 2: lockout hunt). was 07:39",0,"setup, once the day's jobs are done (day 2: lockout hunt). was 07:39",RESUME
+159400,16:40,eod/maintenance,close the day,mode eod,0,day 4: log and afternoon,RESUME
+160200,06:52,brief/gate,next morning,"left day 2. The floor today: Respect. People call each other out because they trust each other. It lands, and no",0,0,RESUME
+160200,06:52,brief/gate,day 3 card,Holt: A dose sticker in Maintenance reads high. Marcus will hope it's a typo. Be kind. Say the number anyway. Holt: A dose sticker in,1,Dose sticker in Maintenance. Decimal walked.,RESUME
+169600,06:57,play/corridor,door gate to corridor,arrived corridor,0,arrived corridor,RESUME
+174000,07:00,play/engineering,door corridor to engineering,arrived engineering,0,arrived engineering,RESUME
+179300,07:04,play/maintenance,door engineering to maintenance,arrived maintenance,0,arrived maintenance,RESUME
+192400,07:08,incident/maintenance,dose sticker,"mode incident at 221,152 chip E - Dose sticker — 40",1,"mode incident at 221,152 chip E - Dose sticker — 40",RESUME
+192800,07:16,play/maintenance,day 3 jobs,dose caught canClose false,0,dose caught canClose false,RESUME
+192800,07:16,play/maintenance,setMinutes,"setup, once the day's jobs are done (day 3: dose sticker reported). was 07:16",0,"setup, once the day's jobs are done (day 3: dose sticker reported). was 07:16",RESUME
+194100,16:40,eod/maintenance,close the day,mode eod,0,day 4: log and afternoon,RESUME
+194900,06:52,brief/gate,next morning,"left day 3. The floor today: Respect. People call each other out because they trust each other. It lands, and no",0,0,RESUME
+194900,06:52,brief/gate,day 4 card,Holt: A log in Control has no initials. I need to know who stood those hours. Close the day with me. Holt: A log in Control h,1,Control — the shift log has no initials.,RESUME
+204400,06:57,play/corridor,door gate to corridor,arrived corridor,0,arrived corridor,RESUME
+208700,07:00,play/control,door corridor to control,arrived control,0,arrived control,RESUME
+210900,07:00,incident/control,unsigned log,mode incident chip E - Board A — unsigned log,1,07:00 · Control room · Just Culture THE SHIFT LOG HAS NO INITIALS Times. Valves. A blank where a person should be. An unsigned log is a room pretending it was empty. A catch changes the board. A hide ,RESUME
+211200,07:08,play/control,setMinutes,"setup, the log is already handled, so Holt's afternoon can happen",0,"setup, the log is already handled, so Holt's afternoon can happen",RESUME
+243500,15:11,play/control,afternoon Holt,not a talk. chip ,2,Find Holt. Afternoon check-in.,RESUME
+243600,15:11,play/control,day 4 jobs,log caught holtAfternoon false,0,Find Holt. Afternoon check-in.,RESUME
+243600,15:11,play/control,setMinutes,"setup, once the day's jobs are done (day 4: log and afternoon). was 15:11",0,"setup, once the day's jobs are done (day 4: log and afternoon). was 15:11",RESUME
+245000,16:40,eod/control,close the day,mode eod,0,day 4: log and afternoon,RESUME
+245700,06:52,brief/gate,next morning,"left day 4. The floor today: Respect. People call each other out because they trust each other. It lands, and no",0,0,RESUME
+245700,06:52,brief/gate,friday card,"Holt: Flux map today. Find where the power actually peaks, and tell Priya before she tells you. Holt: Flux map today.",1,1,RESUME
+246300,06:52,play/gate,friday's next step,the task names the reactor hall,1,the task names the reactor hall,RESUME
+255400,06:57,play/corridor,door gate to corridor,arrived corridor,0,arrived corridor,RESUME
+259600,07:00,play/engineering,door corridor to engineering,arrived engineering,0,arrived engineering,RESUME
+264700,07:01,shuffle/engineering,fuel desk,mode shuffle chip E - Fuel shuffle desk,1,Reactor hall — fuel shuffle desk. Program the core.,RESUME
+265800,07:19,play/engineering,sign the flux map,signed,1,Show Priya the map. She will not sign a peak she cannot explain.,RESUME
+265800,07:19,play/engineering,show Priya,"she is in reactor, the task says show her the map",2,"she is in reactor, the task says show her the map",RESUME
+269700,07:23,play/maintenance,door engineering to maintenance,arrived maintenance,0,arrived maintenance,RESUME
+275100,07:26,play/reactor,door maintenance to reactor,arrived reactor,0,arrived reactor,RESUME
+279700,07:28,play/reactor,day 5 jobs,shuffle true canClose false,0,Close the week with Holt.,RESUME
+279700,07:28,play/reactor,setMinutes,"setup, Friday's map can close",0,"setup, Friday's map can close",RESUME
+281000,16:40,eod/reactor,end of day 5,mode eod,0,Close the week with Holt.,RESUME
+281900,17:10,play/gate,dusk,mode play room gate,1,They came. Walk once.,RESUME
+285400,17:10,ending/gate,week ending,mode ending,0,"Dusk · 17:10 · Lot · Lake north THE FLOOR HOLDS Mabel, Holt, Elena, Jordan, Tommy, Marcus and Priya came down to the shore after shift. Nobody makes a speech. Mabel hands you a cup",RESUME
+286900,06:52,desktop/cafe,week 2 desktop,New week put me back on the desktop,1,New week put me back on the desktop,RESUME
+288400,06:52,build/cafe,week 2 builder,continue 1,1,continue 1,RESUME
+288800,06:52,build/cafe,week 2 builder,continue 2,1,continue 2,RESUME
+289200,06:52,build/cafe,week 2 builder,continue 3,1,continue 3,RESUME
+289600,06:52,build/cafe,week 2 builder,continue 4,1,continue 4,RESUME
+290000,06:52,build/cafe,week 2 builder,continue 5,2,continue 5,RESUME
+291400,06:52,brief/cafe,week 2 cold open,"skipped. A returning week goes straight to the morning card. On purpose, not a defect.",0,"skipped. A returning week goes straight to the morning card. On purpose, not a defect.",RESUME
+291800,06:52,brief/cafe,w2-day1 card,a line treats a returner as new,2,a line treats a returner as new,RESUME
+292200,06:52,play/cafe,week 2 can walk,no introduction. room cafe day 1,0,no introduction. room cafe day 1,RESUME
+299000,06:54,play/cafe,mabel try 1 north,"talk opened at 215,137 dist 11",0,"talk opened at 215,137 dist 11",RESUME
+303800,06:56,play/cafe,mabel try 2 northwest,"talk opened at 215,144 dist 21",0,"talk opened at 215,144 dist 21",RESUME
+308100,06:57,play/cafe,mabel try 3 west,"talk opened at 213,155 dist 16",0,"talk opened at 213,155 dist 16",RESUME
+312700,06:59,play/cafe,mabel try 4 east,"talk opened at 239,152 dist 14",0,"talk opened at 239,152 dist 14",RESUME
+314400,07:01,play/cafe,mabel try 5 northeast,"talk opened at 239,150 dist 15",0,"talk opened at 239,150 dist 15",RESUME
+316700,07:03,play/cafe,"mabel try 6 south, into the chair","talk opened at 227,172 dist 14",0,"talk opened at 227,172 dist 14",RESUME
+339800,07:11,play/cafe,"mabel try 7 thirty south, the morning spot","talk opened at 228,171 dist 30",0,"talk opened at 228,171 dist 30",RESUME
+373600,07:24,play/cafe,mabel try 8 southwest,"talk opened at 235,171 dist 18",0,"talk opened at 235,171 dist 18",RESUME
+375100,07:26,play/cafe,mabel try 9 southeast,"talk opened at 228,171 dist 15",0,"talk opened at 228,171 dist 15",RESUME
+409100,07:39,play/cafe,"mabel try 10 just north, a tap","talk opened at 228,178 dist 21",0,"talk opened at 228,178 dist 21",RESUME
+409100,07:39,play/cafe,Mabel week 2,first talk that opened,0,first talk that opened,RESUME
+411000,07:41,play/gate,door cafe to gate,arrived gate,0,arrived gate,RESUME
+413000,07:42,dialogue/gate,greet elena,"a line remembers, or treats you as new",1,"a line remembers, or treats you as new",RESUME
+425900,07:49,play/corridor,door gate to corridor,arrived corridor,0,arrived corridor,RESUME
+430300,07:52,play/engineering,door corridor to engineering,arrived engineering,0,arrived engineering,RESUME
+433900,07:53,dialogue/engineering,greet marcus,talk opened,1,talk opened,RESUME
+11800,07:43,play/gate,resume,day 1 mode play room gate,0,day 1 mode play room gate,RESUME2
+13300,07:44,play/gate,resume settled,day 1 mode play room gate,0,day 1 mode play room gate,RESUME2
+13300,07:44,play/gate,commute to cafe,no door path from gate,3,no door path from gate,RESUME2
+14400,07:44,dialogue/gate,greet elena,"a line remembers, or treats you as new",1,"a line remembers, or treats you as new",RESUME2
+27700,07:51,play/corridor,door gate to corridor,arrived corridor,0,arrived corridor,RESUME2
+28800,06:52,splash/cafe,commute to control,"left the path in cafe, wanted corridor",3,"left the path in cafe, wanted corridor",RESUME2
+28900,06:52,splash/cafe,greet tommy,not placed,2,not placed,RESUME2
+5900,07:43,play/gate,resume,day 1 mode play room gate,0,day 1 mode play room gate,RESUME3
+7300,07:44,play/gate,resume settled,day 1 mode play room gate,0,day 1 mode play room gate,RESUME3
+8500,07:46,play/cafe,door gate to cafe,arrived cafe,0,arrived cafe,RESUME3
+11100,07:46,dialogue/cafe,greet mabel,"a line remembers, or treats you as new",1,"a line remembers, or treats you as new",RESUME3
+13400,07:50,play/gate,door cafe to gate,arrived gate,0,arrived gate,RESUME3
+15100,07:51,dialogue/gate,greet elena,"a line remembers, or treats you as new",1,"a line remembers, or treats you as new",RESUME3
+28900,07:58,play/corridor,door gate to corridor,arrived corridor,0,arrived corridor,RESUME3
+33200,08:01,play/control,door corridor to control,arrived control,0,arrived control,RESUME3
+72900,08:15,dialogue/control,greet holt,"a line remembers, or treats you as new",1,"a line remembers, or treats you as new",RESUME3
+77800,08:19,play/corridor,door control to corridor,arrived corridor,0,arrived corridor,RESUME3
+81200,08:22,play/engineering,door corridor to engineering,arrived engineering,0,arrived engineering,RESUME3
+86800,08:26,play/maintenance,door engineering to maintenance,arrived maintenance,0,arrived maintenance,RESUME3
+90100,08:26,dialogue/maintenance,greet tommy,"a line remembers, or treats you as new",1,"a line remembers, or treats you as new",RESUME3
+94900,08:31,play/reactor,door maintenance to reactor,arrived reactor,0,arrived reactor,RESUME3
+99500,08:34,play/control,door reactor to control,arrived control,0,arrived control,RESUME3
+104300,08:38,play/corridor,door control to corridor,arrived corridor,0,arrived corridor,RESUME3
+107600,08:41,play/engineering,door corridor to engineering,arrived engineering,0,arrived engineering,RESUME3
+111500,08:41,dialogue/engineering,greet marcus,talk opened,1,talk opened,RESUME3
+150400,08:56,dialogue/engineering,greet priya,"a line remembers, or treats you as new",1,"a line remembers, or treats you as new",RESUME3
+156300,09:00,play/maintenance,door engineering to maintenance,arrived maintenance,0,arrived maintenance,RESUME3
+161400,09:04,play/reactor,door maintenance to reactor,arrived reactor,0,arrived reactor,RESUME3
+166200,09:07,play/control,door reactor to control,arrived control,0,arrived control,RESUME3
+170900,09:11,play/corridor,door control to corridor,arrived corridor,0,arrived corridor,RESUME3
+176300,09:15,play/breakroom,door corridor to breakroom,arrived breakroom,0,arrived breakroom,RESUME3
+12600,09:15,play/breakroom,resume,day 1 mode play room breakroom,0,day 1 mode play room breakroom,RESUME4
+14100,09:15,play/breakroom,resume settled,day 1 mode play room breakroom,0,day 1 mode play room breakroom,RESUME4
+123100,09:53,play/breakroom,greet jordan,"no talk at 86,118",2,"no talk at 86,118",RESUME4
+124700,09:55,play/corridor,door breakroom to corridor,arrived corridor,0,arrived corridor,RESUME4
+129000,09:59,play/control,door corridor to control,arrived control,0,arrived control,RESUME4
+133000,10:00,incident/control,open valve 14,mode incident chip E - Board A,0,mode incident chip E - Board A,RESUME4
+134500,10:09,play/control,peer-check the valve,"Elena comes in from the lot with the night log still in her hand. She reads the board, then the paper. Elena comes",0,"Elena comes in from the lot with the night log still in her hand. She reads the board, then the paper. Elena comes",RESUME4
+173700,10:23,play/control,open Academy,mode play chip E - Board A,2,mode play chip E - Board A,RESUME4
+173800,10:23,play/control,day 1 jobs,valve caught academy false canClose false,2,valve caught academy false canClose false,RESUME4
+173900,10:23,play/control,week 2 never started,mode play day 1,3,mode play day 1,RESUME4
+6300,10:09,play/control,resume,day 1 mode play room control,0,day 1 mode play room control,RESUME5
+7700,10:10,play/control,resume settled,day 1 mode play room control,0,day 1 mode play room control,RESUME5
+7700,10:10,play/control,jordan before the jobs,talked false valve caught,0,talked false valve caught,RESUME5
+120300,10:49,play/control,door control to corridor,arrived control,2,arrived control,RESUME5
+128000,10:51,play/control,open Academy,"mode play chip  at 237,150",2,"mode play chip  at 237,150",RESUME5
+128100,10:51,play/control,day 1 jobs,valve caught academy false canClose false,2,valve caught academy false canClose false,RESUME5
+128199,10:51,play/control,return week left as it stands,mode play day 1,0,mode play day 1,RESUME5
+5800,10:51,play/control,resume,day 1 mode play room control,0,day 1 mode play room control,RESUME6
+7300,10:51,play/control,resume settled,day 1 mode play room control,0,day 1 mode play room control,RESUME6
+7300,10:51,play/control,jordan before the jobs,talked false valve caught,0,talked false valve caught,RESUME6
+10100,10:54,play/reactor,door control to reactor,"arrived reactor at 38,128",0,"arrived reactor at 38,128",RESUME6
+6100,10:51,play/control,resume,day 1 mode play room control,0,day 1 mode play room control,RESUME7
+7500,10:51,play/control,resume settled,day 1 mode play room control,0,day 1 mode play room control,RESUME7
+7600,10:51,play/control,jordan before the jobs,talked false valve caught,0,talked false valve caught,RESUME7
+10300,10:54,play/reactor,door control to reactor,"arrived reactor at 38,128",0,"arrived reactor at 38,128",RESUME7
+12100,10:56,play/control,door reactor to breakroom,"arrived control at 314,128",2,"arrived control at 314,128",RESUME7
+12200,10:56,play/control,greet jordan,could not reach breakroom from control,2,could not reach breakroom from control,RESUME7
+17000,10:57,academy/control,open Academy,"mode academy chip E - Academy terminal at 210,108",0,"mode academy chip E - Academy terminal at 210,108",RESUME7
+17300,11:04,play/control,day 1 jobs,valve caught academy true canClose false,0,valve caught academy true canClose false,RESUME7
+17300,11:04,play/control,setMinutes,"setup, once the day's jobs are done (day 1: valve peer-check and Academy opened). was 11:04",0,"setup, once the day's jobs are done (day 1: valve peer-check and Academy opened). was 11:04",RESUME7
+21100,16:40,eod/control,close the day,mode eod,0,day 4: log and afternoon,RESUME7
+22000,06:52,brief/gate,next morning,"left day 1. The floor today: Respect. People call each other out because they trust each other. It lands, and no",0,"left day 1. The floor today: Respect. People call each other out because they trust each other. It lands, and no",RESUME7
+22400,06:52,brief/gate,w2-day2 card,card read,1,card read,RESUME7
+22400,06:52,brief/gate,day 2 card,"Holt: Tommy has a lockout on pump 2A today. Watch how he does it. And please, one Academy module. Holt: Tommy has a lockout on pump 2A to",1,"Holt: Tommy has a lockout on pump 2A today. Watch how he does it. And please, one Academy module. Holt: Tommy has a lockout on pump 2A to",RESUME7
+32200,06:57,play/corridor,door gate to corridor,"arrived corridor at 38,128",0,"arrived corridor at 38,128",RESUME7
+36300,07:00,play/engineering,door corridor to engineering,"arrived engineering at 176,38",0,"arrived engineering at 176,38",RESUME7
+41300,07:03,play/maintenance,door engineering to maintenance,"arrived maintenance at 38,128",0,"arrived maintenance at 38,128",RESUME7
+5600,10:51,play/control,resume,day 1 mode play room control,0,day 1 mode play room control,RESUME8
+7100,10:51,play/control,resume settled,day 1 mode play room control,0,day 1 mode play room control,RESUME8
+7100,10:51,play/control,jordan before the jobs,talked false valve caught,0,talked false valve caught,RESUME8
+9900,10:54,play/reactor,door control to reactor,"arrived reactor at 38,128",0,"arrived reactor at 38,128",RESUME8
+11700,10:56,play/control,door reactor to breakroom,"arrived control at 314,128",2,"arrived control at 314,128",RESUME8
+11800,10:56,play/control,greet jordan,could not reach breakroom from control,2,could not reach breakroom from control,RESUME8
+16500,10:57,academy/control,open Academy,"mode academy chip E - Academy terminal at 210,108",0,"mode academy chip E - Academy terminal at 210,108",RESUME8
+16800,11:04,play/control,day 1 jobs,valve caught academy true canClose false,0,valve caught academy true canClose false,RESUME8
+16800,11:04,play/control,setMinutes,"setup, once the day's jobs are done (day 1: valve peer-check and Academy opened). was 11:04",0,"setup, once the day's jobs are done (day 1: valve peer-check and Academy opened). was 11:04",RESUME8
+20700,16:40,eod/control,close the day,mode eod,0,day 4: log and afternoon,RESUME8
+21500,06:52,brief/gate,next morning,"left day 1. The floor today: Respect. People call each other out because they trust each other. It lands, and no",0,"left day 1. The floor today: Respect. People call each other out because they trust each other. It lands, and no",RESUME8
+21500,06:52,brief/gate,door gate to corridor,"arrived gate at 240,200",2,"arrived gate at 240,200",RESUME8
+21600,06:52,brief/gate,greet jordan,could not reach breakroom from gate,2,could not reach breakroom from gate,RESUME8
+22000,06:52,brief/gate,w2-day2 card,card read,1,card read,RESUME8
+22100,06:52,brief/gate,day 2 card,"Holt: Tommy has a lockout on pump 2A today. Watch how he does it. And please, one Academy module. Holt: Tommy has a lockout on pump 2A today.",1,"Holt: Tommy has a lockout on pump 2A today. Watch how he does it. And please, one Academy module. Holt: Tommy has a lockout on pump 2A today.",RESUME8
+31400,06:57,play/corridor,door gate to corridor,"arrived corridor at 38,128",0,"arrived corridor at 38,128",RESUME8
+35900,07:00,play/engineering,door corridor to engineering,"arrived engineering at 176,38",0,"arrived engineering at 176,38",RESUME8
+40900,07:03,play/maintenance,door engineering to maintenance,"arrived maintenance at 38,128",0,"arrived maintenance at 38,128",RESUME8
+11900,07:04,play/maintenance,resume,day 2 mode play room maintenance,0,day 2 mode play room maintenance,RESUME10
+13300,07:04,play/maintenance,resume settled,day 2 mode play room maintenance,0,day 2 mode play room maintenance,RESUME10
+17300,07:07,play/reactor,door maintenance to reactor,"arrived reactor at 176,218",0,"arrived reactor at 176,218",RESUME10
+21200,07:10,play/control,door reactor to control,"arrived control at 314,128",0,"arrived control at 314,128",RESUME10
+25900,07:13,play/corridor,door control to corridor,"arrived corridor at 192,38",0,"arrived corridor at 192,38",RESUME10
+31300,07:17,play/breakroom,door corridor to breakroom,"arrived breakroom at 38,112",0,"arrived breakroom at 38,112",RESUME10
+34400,07:18,dialogue/breakroom,greet jordan,"a line remembers, or treats you as new",1,"a line remembers, or treats you as new",RESUME10
+92300,07:39,play/breakroom,door breakroom to reactor,"arrived breakroom at 149,139",2,"arrived breakroom at 149,139",RESUME10
+92500,07:39,play/breakroom,day 2 jobs,maint false canClose false,2,maint false canClose false,RESUME10
+92600,07:39,play/breakroom,return week left as it stands,mode play day 2,0,mode play day 2,RESUME10
+6100,07:20,play/breakroom,resume,day 2 mode play room breakroom,0,Maintenance — LOTOTO board. Pump 2A.,RESUME11
+7500,07:20,play/breakroom,resume settled,day 2 mode play room breakroom,0,Maintenance — LOTOTO board. Pump 2A.,RESUME11
+6000,07:20,play/breakroom,resume,day 2 mode play room breakroom,0,Maintenance — LOTOTO board. Pump 2A.,RESUME13
+7400,07:20,play/breakroom,resume settled,day 2 mode play room breakroom,0,Maintenance — LOTOTO board. Pump 2A.,RESUME13
+10000,07:22,play/corridor,door breakroom to corridor,"arrived corridor at 346,128",0,"arrived corridor at 346,128",RESUME13
+14200,07:26,play/engineering,door corridor to engineering,"arrived engineering at 176,38",0,"arrived engineering at 176,38",RESUME13
+19200,07:29,play/maintenance,door engineering to maintenance,"arrived maintenance at 38,128",0,"arrived maintenance at 38,128",RESUME13
+92000,07:54,maint/maintenance,LOTOTO board,"the hunt is a picture, not a list",2,"the hunt is a picture, not a list",RESUME13
+93100,07:54,maint/maintenance,lockout result,MABEL’S PARLOR CRT · TEACHING ONLY LOTOTO · PUMP 2A THE PUMP STAYS QUIET Tommy: ,2,"MABEL’S PARLOR CRT · TEACHING ONLY LOTOTO · PUMP 2A THE PUMP STAYS QUIET Tommy: That's a lockout, done right. Thank you. It's a teaching model, but the habit is real. Back to the w",RESUME13
+93700,08:04,play/maintenance,day 2 jobs,maint true canClose false,0,Walk the floor. Look. Afternoon check-in with Holt at 14:00.,RESUME13
+93700,08:04,play/maintenance,setMinutes,"setup, once the day's jobs are done (day 2: lockout hunt). was 08:04",0,"setup, once the day's jobs are done (day 2: lockout hunt). was 08:04",RESUME13
+97600,16:40,eod/maintenance,close the day,mode eod,0,day 4: log and afternoon,RESUME13
+98400,06:52,brief/gate,next morning,"left day 2. The floor today: Respect. People call each other out because they trust each other. It lands, and no",0,0,RESUME13
+98800,06:52,brief/gate,w2-day3 card,card read,1,06:48 · Morning brief · Holt || The sticker is a liar or a prayer. Decide which. || Holt: A dose sticker in Maintenance reads high. Marcus will hope it's a typo. Be kind. Say the number anyway. || Look at the dose sticker in Maintenance,RESUME13
+98800,06:52,brief/gate,day 3 card,Holt: A dose sticker in Maintenance reads high. Marcus will hope it's a typo. Be kind. Say the number anyway. Holt: A dose sticker in Maintenance read,1,Dose sticker in Maintenance. Decimal walked.,RESUME13
+108500,06:57,play/corridor,door gate to corridor,"arrived corridor at 38,128",0,"arrived corridor at 38,128",RESUME13
+112600,07:00,play/engineering,door corridor to engineering,"arrived engineering at 176,38",0,"arrived engineering at 176,38",RESUME13
+117600,07:03,play/maintenance,door engineering to maintenance,"arrived maintenance at 38,128",0,"arrived maintenance at 38,128",RESUME13
+124200,07:06,incident/maintenance,dose sticker,"mode incident at 222,152 chip E - Dose sticker — 40",1,"mode incident at 222,152 chip E - Dose sticker — 40",RESUME13
+124600,07:14,play/maintenance,day 3 jobs,dose caught canClose false,0,Walk the floor. Look. Afternoon check-in with Holt at 14:00.,RESUME13
+124600,07:14,play/maintenance,setMinutes,"setup, once the day's jobs are done (day 3: dose sticker reported). was 07:14",0,"setup, once the day's jobs are done (day 3: dose sticker reported). was 07:14",RESUME13
+128400,16:40,eod/maintenance,close the day,mode eod,0,day 4: log and afternoon,RESUME13
+129100,06:52,brief/gate,next morning,"left day 3. The floor today: Respect. People call each other out because they trust each other. It lands, and no",0,0,RESUME13
+129600,06:52,brief/gate,w2-day4 card,card read,1,06:51 · Morning brief · Holt || One catch is a rumor. Three is a budget line. || Holt: A log in Control has no initials. I need to know who stood those hours. Close the day with me. || Unsigned shift log in Control. Catch it. || Afterno,RESUME13
+129600,06:52,brief/gate,day 4 card,Holt: A log in Control has no initials. I need to know who stood those hours. Close the day with me. Holt: A log in Control has no initials.,1,Control — the shift log has no initials.,RESUME13
+139200,06:57,play/corridor,door gate to corridor,"arrived corridor at 38,128",0,"arrived corridor at 38,128",RESUME13
+143300,07:00,play/control,door corridor to control,"arrived control at 176,218",0,"arrived control at 176,218",RESUME13
+145600,07:00,incident/control,unsigned log,mode incident chip E - Board A — unsigned log,1,07:00 · Control room · Just Culture THE SHIFT LOG HAS NO INITIALS Times. Valves. A blank where a person should be. An unsigned log is a room pretending it was empty. A catch changes the board. A hide ,RESUME13
+145900,07:08,play/control,setMinutes,"setup, the log is already handled, so Holt's afternoon can happen",0,"setup, the log is already handled, so Holt's afternoon can happen",RESUME13
+180900,15:11,play/control,afternoon Holt,not a talk. chip ,2,Find Holt. Afternoon check-in.,RESUME13
+181000,15:11,play/control,day 4 jobs,log caught holtAfternoon false,0,Find Holt. Afternoon check-in.,RESUME13
+181100,15:11,play/control,setMinutes,"setup, once the day's jobs are done (day 4: log and afternoon). was 15:11",0,"setup, once the day's jobs are done (day 4: log and afternoon). was 15:11",RESUME13
+184900,16:40,eod/control,close the day,mode eod,0,day 4: log and afternoon,RESUME13
+185700,06:52,brief/gate,next morning,"left day 4. The floor today: Respect. People call each other out because they trust each other. It lands, and no",0,0,RESUME13
+186100,06:52,brief/gate,w2-day5 card,card read,1,"06:40 · Morning brief · Holt || Measure the core you built. || Holt: Flux map today. Find where the power actually peaks, and tell Priya before she tells you. || Reactor hall — the flux map desk. The detectors are in. || Find the hottes",RESUME13
+186200,06:52,brief/gate,friday card,"Holt: Flux map today. Find where the power actually peaks, and tell Priya before she tells you. Holt: Flux map today. Find where the",1,1,RESUME13
+186500,06:52,play/gate,friday's next step,week 2 next step still talks like a shuffle,2,Reactor hall — fuel shuffle desk. Program the core.,RESUME13
+195600,06:57,play/corridor,door gate to corridor,"arrived corridor at 38,128",0,"arrived corridor at 38,128",RESUME13
+200000,07:00,play/engineering,door corridor to engineering,"arrived engineering at 176,38",0,"arrived engineering at 176,38",RESUME13
+205200,07:01,shuffle/engineering,fuel desk,mode shuffle chip E - Fuel shuffle desk,1,Reactor hall — fuel shuffle desk. Program the core.,RESUME13
+206300,07:19,play/engineering,sign the flux map,signed,1,Show Priya the map. She will not sign a peak she cannot explain.,RESUME13
+206300,07:19,play/engineering,show Priya,"she is in reactor, the task says show her the map",2,"she is in reactor, the task says show her the map",RESUME13
+210500,07:23,play/maintenance,door engineering to maintenance,"arrived maintenance at 38,128",0,"arrived maintenance at 38,128",RESUME13
+214500,07:26,play/reactor,door maintenance to reactor,"arrived reactor at 176,218",0,"arrived reactor at 176,218",RESUME13
+219200,07:28,play/reactor,day 5 jobs,shuffle true canClose false,0,Close the week with Holt.,RESUME13
+219200,07:28,play/reactor,setMinutes,"setup, Friday's map can close",0,"setup, Friday's map can close",RESUME13
+222900,16:40,eod/reactor,end of day 5,mode eod,0,Close the week with Holt.,RESUME13
+223800,17:10,play/gate,dusk,mode play room gate,1,They came. Walk once.,RESUME13
+227300,17:10,ending/gate,week ending,mode ending,0,"Dusk · 17:10 · Lot · Lake north THE FLOOR HOLDS Mabel, Holt, Elena, Jordan, Tommy, Marcus and Priya came down to the shore after shift. Nobody makes a speech. Mabel hands you a cup",RESUME13
+227400,17:10,ending/gate,return week left as it stands,mode ending day 5,0,already the return week; not opening another,RESUME13

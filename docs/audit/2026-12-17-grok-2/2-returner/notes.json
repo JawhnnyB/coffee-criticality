@@ -1,0 +1,90 @@
+[
+  {
+    "dayTimes": [
+      {
+        "week": 2,
+        "day": 2,
+        "ms": 98408,
+        "space": 0,
+        "enter": 0
+      },
+      {
+        "week": 2,
+        "day": 3,
+        "ms": 30715,
+        "space": 2,
+        "enter": 0
+      },
+      {
+        "week": 2,
+        "day": 4,
+        "ms": 56566,
+        "space": 2,
+        "enter": 0
+      }
+    ],
+    "spaceN": 20,
+    "enterN": 0,
+    "mismatches": [],
+    "quotes": [
+      {
+        "who": "w2-day3 card",
+        "lines": [
+          "06:48  ·  Morning brief  ·  Holt",
+          "The sticker is a liar or a prayer. Decide which.",
+          "Holt: A dose sticker in Maintenance reads high. Marcus will hope it's a typo. Be kind. Say the number anyway.",
+          "Look at the dose sticker in Maintenance. 40 mSv/h is not a paperwork thing.",
+          "Marcus is in Engineering. Data, not vibes — but still catch.",
+          "Jordan notices who shares a win.",
+          "Yesterday the tag came down.",
+          "Week 2 of 10 · Cycle 1 · Middle of cycle Middle of cycle. Tap for the cycle",
+          "next: Dose sticker in Maintenance. Decimal walked."
+        ]
+      },
+      {
+        "who": "w2-day4 card",
+        "lines": [
+          "06:51  ·  Morning brief  ·  Holt",
+          "One catch is a rumor. Three is a budget line.",
+          "Holt: A log in Control has no initials. I need to know who stood those hours. Close the day with me.",
+          "Unsigned shift log in Control. Catch it.",
+          "Afternoon check-in with Holt.",
+          "Tomorrow is the flux map. Priya wants the fuel map in your hands.",
+          "Yesterday someone said 40 out loud.",
+          "Week 2 of 10 · Cycle 1 · Middle of cycle Middle of cycle. Tap for the cycle",
+          "next: Control — the shift log has no initials."
+        ]
+      },
+      {
+        "who": "w2-day5 card",
+        "lines": [
+          "06:40  ·  Morning brief  ·  Holt",
+          "Measure the core you built.",
+          "Holt: Flux map today. Find where the power actually peaks, and tell Priya before she tells you.",
+          "Reactor hall — the flux map desk. The detectors are in.",
+          "Find the hottest assembly from what you know about the loading.",
+          "Close the week when Priya agrees with your read.",
+          "Yesterday the log got a real signature.",
+          "Week 2 of 10 · Cycle 1 · Middle of cycle Middle of cycle. Tap for the cycle",
+          "next: Reactor hall — fuel shuffle desk. Program the core."
+        ]
+      }
+    ],
+    "mabelTries": [],
+    "errs": [],
+    "screensBeforeWalk": 0,
+    "final": {
+      "x": 1051,
+      "y": 185,
+      "room": "gate",
+      "mode": "ending",
+      "beat": null,
+      "time": "17:10",
+      "obj": "They turned to look at you.",
+      "day": 5,
+      "mins": 1030,
+      "close": true,
+      "prompt": true
+    }
+  }
+]
