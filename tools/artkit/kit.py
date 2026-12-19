@@ -431,8 +431,18 @@ def parse_rooms(path):
         doors = [(d[0], [float(v) for v in d[1].split(',')]) for d in re.findall(r'to: "(\w+)", rect: t\(([^)]*)\)', body) for d in [(d[0], d[1]) for d in [d]]] if False else \
                 [(a, [float(v) for v in b.split(',')]) for a, b in re.findall(r'to: "(\w+)", rect: t\(([^)]*)\)', body)]
         props = []
-        for kind_blk in re.finditer(r'\{ rect: t\(([^)]*)\), kind: "(\w+)"(?:, label: "([^"]*)")?([^}]*)\}', body):
-            props.append(dict(rect=[float(v) for v in kind_blk.group(1).split(',')], kind=kind_blk.group(2), label=kind_blk.group(3) or ''))
+        # t() is tile counts, the same as content.ts. { x, y, w, h } is already pixels.
+        # Drawers multiply by TILE, so a pixel rect is stored as pixels/TILE and *TILE lands on the pixel.
+        for kind_blk in re.finditer(
+            r'\{ rect: (?:t\(([^)]*)\)|\{([^{}]*)\}), kind: "(\w+)"(?:, label: "([^"]*)")?',
+            body,
+        ):
+            if kind_blk.group(1) is not None:
+                rect = [float(v) for v in kind_blk.group(1).split(',')]
+            else:
+                px = {k: float(v) for k, v in re.findall(r'([xywh])\s*:\s*(-?\d+(?:\.\d+)?)', kind_blk.group(2))}
+                rect = [px[k] / T for k in ('x', 'y', 'w', 'h')]
+            props.append(dict(rect=rect, kind=kind_blk.group(3), label=kind_blk.group(4) or ''))
         win = [[float(v) for v in a.split(',')] for a in re.findall(r'windows: \[\{ rect: t\(([^)]*)\)', body)]
         out[rid] = dict(w=w, h=h, doors=doors, props=props, win=win)
     return out

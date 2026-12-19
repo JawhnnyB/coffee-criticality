@@ -1,0 +1,84 @@
+cafe drift 0
+parlor drift 0
+corridor drift 0
+control drift 0
+engineering drift 0
+breakroom drift 0
+reactor drift 0
+maintenance drift 0
+kept public/art/rooms/cafe/p6.png (different size)
+kept public/art/rooms/cafe/p8.png (different size)
+kept public/art/rooms/cafe/p9.png (different size)
+kept public/art/rooms/cafe/p10.png (different size)
+not adding public/art/rooms/cafe/p11.png
+not adding public/art/rooms/cafe/p12.png
+cafe props 11 shell (320, 256)
+parlor props 13 shell (384, 256)
+corridor props 6 shell (384, 256)
+control props 8 shell (352, 256)
+engineering props 9 shell (352, 256)
+breakroom props 3 shell (288, 224)
+reactor props 13 shell (352, 256)
+kept public/art/rooms/maintenance/p6.png (different size)
+not adding public/art/rooms/maintenance/p7.png
+kept public/art/rooms/maintenance/p9.png (different size)
+kept public/art/rooms/maintenance/p10.png (different size)
+kept public/art/rooms/maintenance/p11.png (different size)
+kept public/art/rooms/maintenance/p12.png (different size)
+kept public/art/rooms/maintenance/p13.png (different size)
+kept public/art/rooms/maintenance/p14.png (different size)
+kept public/art/rooms/maintenance/p15.png (different size)
+not adding public/art/rooms/maintenance/p16.png
+maintenance props 16 shell (352, 256)
+not adding public/art/gen/props/microwave.png
+not adding public/art/gen/tiles/a6_wood.png
+not adding public/art/gen/tiles/a6_carpet.png
+not adding public/art/gen/tiles/a6_check.png
+not adding public/art/gen/tiles/a6_slab.png
+not adding public/art/gen/tiles/a6_grate.png
+not adding public/art/gen/tiles/a6_grate2.png
+not adding public/art/gen/tiles/a6_wall_cafe.png
+not adding public/art/gen/tiles/a6_wall_parlor.png
+not adding public/art/gen/tiles/a6_wall_corridor.png
+not adding public/art/gen/tiles/a6_wall_control.png
+not adding public/art/gen/tiles/a6_wall_engineering.png
+not adding public/art/gen/tiles/a6_wall_breakroom.png
+not adding public/art/gen/tiles/a6_wall_reactor.png
+not adding public/art/gen/tiles/a6_wall_maintenance.png
+kept public/art/gen/sprites/player_walk4.png (6709px)
+kept public/art/gen/sprites/player_idle_32.png (572px)
+sprite player
+kept public/art/gen/sprites/holt_walk4.png (6833px)
+kept public/art/gen/sprites/holt_idle_32.png (594px)
+sprite holt
+kept public/art/gen/sprites/marcus_walk4.png (7208px)
+kept public/art/gen/sprites/marcus_idle_32.png (629px)
+sprite marcus
+kept public/art/gen/sprites/priya_walk4.png (7311px)
+kept public/art/gen/sprites/priya_idle_32.png (631px)
+sprite priya
+kept public/art/gen/sprites/jordan_walk4.png (7356px)
+kept public/art/gen/sprites/jordan_idle_32.png (642px)
+sprite jordan
+kept public/art/gen/sprites/mabel_walk4.png (7710px)
+kept public/art/gen/sprites/mabel_idle_32.png (664px)
+sprite mabel
+kept public/art/gen/sprites/elena_walk4.png (6761px)
+kept public/art/gen/sprites/elena_idle_32.png (582px)
+sprite elena
+kept public/art/gen/sprites/tommy_walk4.png (7184px)
+kept public/art/gen/sprites/tommy_idle_32.png (622px)
+sprite tommy
+roomArt.ts kept (stamp list would change)
+cafe candy kept
+parlor candy kept
+corridor candy kept
+control candy kept
+engineering candy kept
+breakroom candy kept
+reactor (691, 256) stamps 13 atlas 0 drift, not rewritten
+maintenance (514, 256) stamps 16 atlas 0 drift, not rewritten
+gate (2135, 640) stamps 44 atlas 0 drift, not rewritten
+roomAtlas.ts kept
+baked
+EXIT:0

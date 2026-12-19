@@ -33,12 +33,42 @@ def diff(a, b):
     return n
 
 
+def save_png(path, im):
+    """Write a PNG only when it is new and we are not adding a picture, or when
+    the pixels already match. A bake must not change a shipped picture.
+    """
+    path = Path(path)
+    im = im.convert("RGBA")
+    if not path.exists():
+        print(f"not adding {path.relative_to(ROOT)}")
+        return False
+    old = Image.open(path).convert("RGBA")
+    n = diff(old, im)
+    if n != 0:
+        why = "different size" if n < 0 else f"{n}px"
+        print(f"kept {path.relative_to(ROOT)} ({why})")
+        return False
+    return True
+
+
 def bbox(im):
     a = im.split()[-1]
     return a.getbbox()
 
 
+def assert_drift():
+    """Every room against its reference, before this script writes anything."""
+    for rid in IDS:
+        full = rr.render_room(rid, chars=True).im
+        ref = Image.open(ROOT / "reference" / f"{rid}.png").convert("RGBA")
+        n = diff(full, ref)
+        if n != 0:
+            raise SystemExit(f"{rid} reference drifted by {n}px")
+        print(rid, "drift 0")
+
+
 def bake_rooms():
+    assert_drift()
     stamps = {}
     for rid in IDS:
         target = rr.render_room(rid, chars=False).im
@@ -67,7 +97,7 @@ def bake_rooms():
                 continue
             crop = alone.im.crop(box)
             name = f"p{i}.png"
-            crop.save(room_dir / name)
+            save_png(room_dir / name, crop)
             x, y = pr["rect"][0] * T, pr["rect"][1] * T
             foot = int((pr["rect"][1] + pr["rect"][3]) * T)
             entries.append({
@@ -82,7 +112,7 @@ def bake_rooms():
         n = diff(edged, target)
         if n != 0:
             raise SystemExit(f"{rid} shell+props differ from the kit by {n}px")
-        shell.save(room_dir / "shell.png")
+        save_png(room_dir / "shell.png", shell)
         stamps[rid] = entries
         print(rid, "props", len(entries), "shell", shell.size)
     return stamps
@@ -102,7 +132,7 @@ def bake_kind_pngs():
         cv = Cv(w + 8, h + 8)
         d_cab(cv, 4, 4, w, h, HUES[i % len(HUES)], kind)
         box = bbox(cv.im)
-        cv.im.crop(box).save(PROP_DIR / f"{kind}.png")
+        save_png(PROP_DIR / f"{kind}.png", cv.im.crop(box))
     for kind, (w, h) in native.items():
         if kind.startswith("cab_") or kind in ("arcade",):
             continue
@@ -116,7 +146,7 @@ def bake_kind_pngs():
             fn(cv, 8, 12, w, h, "")
         box = bbox(cv.im)
         if box:
-            cv.im.crop(box).save(PROP_DIR / f"{kind}.png")
+            save_png(PROP_DIR / f"{kind}.png", cv.im.crop(box))
 
 
 def bake_tiles():
@@ -130,11 +160,11 @@ def bake_tiles():
     for name, rid in samples.items():
         cv = Cv(64, 80)
         floor(cv, ROOM[rid], 0, 16, 64, 64)
-        cv.im.crop((0, 48, 16, 64)).save(TILE_DIR / f"a6_{name}.png")
+        save_png(TILE_DIR / f"a6_{name}.png", cv.im.crop((0, 48, 16, 64)))
     for rid, p in ROOM.items():
         cv = Cv(48, 48)
         wall(cv, p, 48)
-        cv.im.save(TILE_DIR / f"a6_wall_{rid}.png")
+        save_png(TILE_DIR / f"a6_wall_{rid}.png", cv.im)
 
 
 def bake_sprites():
@@ -162,8 +192,8 @@ def bake_sprites():
             for frame in range(4):
                 cell = into_cell(Image.fromarray(cyc[view][frame]))
                 sheet.alpha_composite(cell, (frame * 32, row * 64))
-        sheet.save(SPRITE_DIR / f"{who}_walk4.png")
-        into_cell(Image.fromarray(cyc["down"][1])).save(SPRITE_DIR / f"{who}_idle_32.png")
+        save_png(SPRITE_DIR / f"{who}_walk4.png", sheet)
+        save_png(SPRITE_DIR / f"{who}_idle_32.png", into_cell(Image.fromarray(cyc["down"][1])))
         print("sprite", who)
 
 
@@ -239,7 +269,12 @@ def write_ts(stamps):
     lines.append(
         'export const A6_ROOMS = new Set(["cafe", "parlor", "corridor", "control", "engineering", "breakroom", "reactor", "maintenance", "gate"]);'
     )
-    (ROOT / "src/game/roomArt.ts").write_text("\n".join(lines) + "\n")
+    text = "\n".join(lines) + "\n"
+    dest = ROOT / "src/game/roomArt.ts"
+    if dest.read_text() != text:
+        print("roomArt.ts kept (stamp list would change)")
+        return
+    dest.write_text(text)
 
 
 def bake_atlases():
