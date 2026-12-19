@@ -1,0 +1,2 @@
+xsdir: none (ENDF/B-VII.1 names)
+none

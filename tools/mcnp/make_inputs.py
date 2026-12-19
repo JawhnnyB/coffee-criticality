@@ -56,8 +56,8 @@ def main():
         for k in r:
             if k not in keys:
                 keys.append(k)
-    with open(os.path.join(a.out, "manifest.csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=keys)
+    with open(os.path.join(a.out, "manifest.csv"), "w", newline="") as f:  # noqa: SIM115
+        w = csv.DictWriter(f, fieldnames=keys, lineterminator="\n")
         w.writeheader()
         for r in rows:
             w.writerow(r)
@@ -68,8 +68,20 @@ def main():
             f.write(deck.name + "\n")
     with open(os.path.join(a.out, "tables_used.txt"), "w") as f:
         f.write("\n".join(sorted(lib.used)) + "\n")
+    with open(os.path.join(a.out, "substitutions.txt"), "w") as f:
+        f.write(f"xsdir: {a.xsdir or 'none (ENDF/B-VII.1 names)'}\n")
+        f.write("\n".join(sorted(lib.substitutions)) + ("\n" if lib.substitutions else "none\n"))
+    if lib.substitutions:
+        print(f"{len(lib.substitutions)} nuclide substitutions (see inputs/substitutions.txt):")
+        for line in sorted(lib.substitutions):
+            print("  " + line)
     print(f"{len(rows)} inputs; {len(lib.used)} nuclear data tables listed in inputs/tables_used.txt")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyError as e:
+        sys.exit(f"Cannot build the inputs from this xsdir: {e.args[0]}\n"
+                 "That xsdir is missing a whole element or S(a,b) family, so it is probably not a "
+                 "complete MCNP data library. Check that it is the xsdir that came with MCNP.")

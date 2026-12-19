@@ -7,34 +7,23 @@ These are **teaching models built from public benchmark data.** They are not des
 ## What you need
 
 - **MCNP6** (6.1, 6.2 or 6.3) with its nuclear data, licensed from RSICC. MCNP is export-controlled, so it is not included and must not be shared. The inputs themselves are plain text built from public data.
-- **Nuclear data:** the inputs use ENDF/B-VII.1 table names (`.80c`–`.83c`, `lwtr.2Xt`, `grph.2Xt`), which ship with MCNP6.1–6.3. If your data differs, one command rewrites every input from your own xsdir (step 2 below).
+- **Nuclear data:** the inputs use ENDF/B-VII.1 table names (`.80c`–`.83c`, `lwtr.2Xt`, `grph.2Xt`), which ship with MCNP6.1–6.3. If your data differs, `run.py` rewrites every input from your own xsdir on its own.
 - **Python 3.8+**, standard library only. Pillow is optional, for the pictures.
+- **Any Linux** with the above. No root needed, nothing to install.
 - **Linux, disk and time:** a few GB of disk at most, with the restart files deleted (the default). The full set is roughly a day on an 8-core desktop; time it yourself with `--quick` (step 3).
 
 ## Run it
 
 ```bash
-# 1. Point MCNP at its data.
-export DATAPATH=/path/to/MCNP_DATA        # the folder with xsdir
-export MCNP=mcnp6                          # or the full path to the executable
-
-# 2. Check that every table the inputs ask for is in your data.
-python3 check_xsdir.py
-#    If anything is missing, rebuild the inputs from YOUR xsdir (nearest temperature):
-python3 make_inputs.py --xsdir $DATAPATH/xsdir
-
-# 3. Smoke test: every input with 5,000 x 40 cycles. Catches setup problems, and the
-#    times it prints tell you how long the full runs will take (see the table below).
-./run_all.sh --quick
-
-# 4. The real runs, in run_order.txt order (cheap cases first, then base cores, then series).
-./run_all.sh                    # or ./run_all.sh pwr_core to run a subset; --tasks N for threads
-
-# 5. Collect the results.
-python3 extract.py              # -> results/summary.csv, derived.json, game_data.json
+python3 run.py --doctor     # finds MCNP and its data, checks everything, runs a 1-minute test
+python3 run.py --quick      # every input, short: proves the whole set runs and estimates the full time
+python3 run.py              # the full runs (cheap ones first); Ctrl-C any time, run again to carry on
+python3 extract.py          # -> results/summary.csv, derived.json, game_data.json
 ```
 
-`run_all.sh` skips inputs that already have output, so you can stop and restart it. Each run lives in `runs/<plant>/<name>/` with `outp`, `mctal` (spectra), `meshtal` (power maps) and `mcnp.log`.
+That is all. You do not have to set `DATAPATH` or put MCNP on your PATH first: `run.py` looks for them (see below) and remembers what it found in `mcnp_config.json`. If it finds the wrong one, point it at the right one with `--mcnp /path/to/mcnp6` and `--xsdir /path/to/xsdir`. Other options: `--tasks N` for threads, a name filter (`python3 run.py pwr_core`), and `--force` to rerun inputs that already finished.
+
+Each run lives in `runs/<plant>/<name>/` with `outp`, `mctal` (spectra), `meshtal` (power maps) and `mcnp.log`. Failed attempts are kept beside it in `attempt1/`, `attempt2/` and so on. The whole story is in `runs/run.log` and `runs/status.json`.
 
 | Kind | Histories | Full run ≈ quick run × |
 |---|---|---|
@@ -43,7 +32,37 @@ python3 extract.py              # -> results/summary.csv, derived.json, game_dat
 | MSR and pebble cores | 40,000 × 250 | 50 |
 | PWR and BWR cores | 50,000 × 260 | 65 |
 
-The pebble cores are the slowest per history, because a neutron there is tracked through particles inside pebbles inside a lattice.
+`--quick` prints the estimated full time when it finishes. The pebble cores are the slowest per history, because a neutron there is tracked through particles inside pebbles inside a lattice.
+
+## When something goes wrong
+
+`run.py` reads every finished run. If a run failed for a reason it knows, it applies the fix below and reruns that input, up to 4 attempts. If a problem cannot be fixed this way, it records why, moves on to the next input, and lists everything at the end.
+
+| What happens | What `run.py` does |
+|---|---|
+| MCNP not on PATH, or `DATAPATH` not set | Looks in `$MCNP`, the saved choice, PATH, then searches `/opt`, `/usr/local`, `/usr/share`, your home folder, `/home`, `/data`, `/scratch`, `/srv`, `/mnt` and `/media` (2 minutes at most). Names it looks for: `mcnp6`, `mcnp6.3`, `mcnp6.2` and other `mcnp*` executables, and `xsdir`, `xsdir_mcnp6.2` and similar. If several match, it says which it chose and why. If nothing matches but similar names exist, it lists them. |
+| Your data has different table names, or lacks some isotopes | Rewrites every input from your xsdir, picking the nearest temperature. A missing isotope is merged into its neighbour (for example, O-17 into O-16), and a missing natural element is split into isotopes. Every substitution is listed in `inputs/substitutions.txt`. |
+| A table is still missing when MCNP runs | Rebuilds the inputs from your xsdir and reruns. |
+| Your MCNP rejects `KOPTS` (kinetics output) | Removes it and reruns. |
+| A few lost particles | Allows up to 1,000, reruns, and flags the result. If particles are still lost, that is a geometry problem: it stops that input and asks you to send me the folder. |
+| Out of memory | Halves the threads and reruns, down to 1. |
+| The fission source has not settled | Doubles the inactive cycles and reruns. |
+| MCNP crashes ("bad trouble", killed by a signal) | Reruns once with a new random seed. |
+| A run hangs (no output and no CPU use for 45 min) | Kills it and reruns once with a new seed. |
+| MCNP rejects the input (a real input error) | No retry; records the error and asks you to send me the folder. |
+| MCNP will not start at all | Stops before the long runs and says why, so you don't lose a day. |
+| Three inputs in a row fail the same way | Stops the job, since something in the setup is wrong. |
+| Disk under 1 GB free | Stops cleanly. |
+| Ctrl-C, a kill signal, or a closed terminal | Stops MCNP, keeps every finished input, and carries on from there next time. |
+| A bug in `run.py` itself | Records it for that input and keeps going with the rest. |
+
+`python3 tests/selftest.py` proves all of this on your machine without MCNP. It builds a fake MCNP that fails in each of these ways and a fake data library with other names, hidden off the PATH, then runs 20 checks on a copy of this folder (2–3 minutes). All 20 pass here.
+
+### What it will not do, and why
+
+- **It will not download or install MCNP or its nuclear data.** Both are export-controlled and licensed through RSICC. There is no legitimate download a script could fetch, and fetching an unlicensed copy would break the licence. MCNP must come from your own install; the data comes with it. Nothing else needs installing: the scripts use only Python's standard library (Pillow is optional, for pictures).
+- **It will not fix a real geometry or input error.** It stops that input, says so, and keeps going with the rest. Send me the run folder.
+- **It cannot make a teaching model more accurate than its simplifications** (below).
 
 ## What is in the set
 
@@ -187,9 +206,8 @@ MCNP's own plotter: `mcnp6 ip i=inputs/pwr/pwr_core_hzp_aro.i`, then for example
 
 ## If something goes wrong
 
-- **"cross-section table not found":** run `check_xsdir.py`, then `make_inputs.py --xsdir …`.
-- **`KOPTS` rejected** (older MCNP): delete the `kopts` line from the four base-core inputs.
-- **Lost particles or a fatal error:** send me the run folder (`outp`, `mcnp.log`) and the input name.
+- **Start with `runs/run.log`:** it says what failed, what was tried, and what to do.
+- **Lost particles that would not clear, or a rejected input:** send me that input's run folder, including its `attempt*` subfolders.
 - **`extract.py` misses a number:** it was tested on sample files in MCNP's documented formats, not on real output. Send me one real `outp`, `mctal` and `meshtal` and I'll match it.
 
 ## Changing things

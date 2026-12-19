@@ -2,11 +2,12 @@
 """Check that every nuclear data table these inputs ask for is in your MCNP xsdir, and that
 its temperature is close to the temperature the material is meant to be at.
 
-  python3 check_xsdir.py                      # uses $DATAPATH/xsdir
+  python3 check_xsdir.py                      # uses $DATAPATH, or searches this computer
   python3 check_xsdir.py /path/to/xsdir
 
-If anything is missing, regenerate the inputs from your own xsdir; every table is then
-picked from what you have, nearest in temperature:
+run.py does this check (and the fix) on its own; this script is for looking by hand.
+If anything is missing, rebuild the inputs from your own xsdir; every table is then picked
+from what you have, nearest in temperature:
 
   python3 make_inputs.py --xsdir /path/to/xsdir
 """
@@ -17,70 +18,91 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from gen.common import Library, K_B   # noqa: E402
+from gen.common import Library   # noqa: E402
+
+XSDIR_NAMES = ("xsdir", "xsdir_mcnp6.3", "xsdir_mcnp6.2", "xsdir_mcnp6.1")
 
 
-def find_xsdir(arg):
-    if arg:
-        return arg
-    dp = os.environ.get("DATAPATH")
-    if dp:
-        for name in ("xsdir", "xsdir_mcnp6.3", "xsdir_mcnp6.2", "xsdir_mcnp6.1"):
-            p = os.path.join(dp, name)
-            if os.path.exists(p):
-                return p
-    sys.exit("No xsdir given and none found in $DATAPATH. Usage: check_xsdir.py /path/to/xsdir")
-
-
-def main():
-    xsdir = find_xsdir(sys.argv[1] if len(sys.argv) > 1 else None)
-    lib = Library(xsdir)
-    table_t = {}
-    for base, lst in lib.zaids.items():
-        for t, name in lst:
-            table_t[name] = t
-    for fam, lst in lib.sab.items():
-        for t, name in lst:
-            table_t[name] = t
-    missing, warm = {}, {}
-    files = sorted(glob.glob(os.path.join(HERE, "inputs", "*", "*.i")))
-    for f in files:
+def tables_in_inputs(inputs_dir=None):
+    """{table name: set of input files}, and {material number per file: intended T}."""
+    inputs_dir = inputs_dir or os.path.join(HERE, "inputs")
+    used, temps = {}, {}
+    for f in sorted(glob.glob(os.path.join(inputs_dir, "*", "*.i"))):
+        text = open(f).read()
         mat_t = {}
-        for ln in open(f):
+        for ln in text.splitlines():
             m = re.match(r"^c m(\d+): .*, (\d+) K$", ln.strip())
             if m:
                 mat_t[int(m.group(1))] = float(m.group(2))
-        cur = None
-        text = open(f).read()
         for card in re.split(r"\n(?!     )", text):
-            card = card.replace("\n", " ")
-            t = card.split()
+            t = card.replace("\n", " ").split()
             if not t:
                 continue
             m = re.match(r"^m(t?)(\d+)$", t[0], re.I)
             if not m:
                 continue
             num = int(m.group(2))
-            names = t[1:] if m.group(1) else t[1::2]
-            for name in names:
-                if name not in table_t:
-                    missing.setdefault(name, set()).add(os.path.basename(f))
-                elif table_t[name] is not None and num in mat_t and abs(table_t[name] - mat_t[num]) > 100:
-                    warm.setdefault(name, (table_t[name], mat_t[num], set()))[2].add(os.path.basename(f))
+            for name in (t[1:] if m.group(1) else t[1::2]):
+                used.setdefault(name, set()).add(os.path.basename(f))
+                temps.setdefault(name, set()).add(mat_t.get(num))
+    return used, temps
+
+
+def scan(xsdir, inputs_dir=None):
+    """Return (missing {name: files}, far {name: (table T, material T)}, number of inputs)."""
+    lib = Library(xsdir)
+    table_t = {}
+    for lst in list(lib.zaids.values()) + list(lib.sab.values()):
+        for t, name in lst:
+            table_t[name] = t
+    used, temps = tables_in_inputs(inputs_dir)
+    missing = {n: fs for n, fs in used.items() if n not in table_t}
+    far = {}
+    for n in used:
+        if n in table_t and table_t[n] is not None:
+            for mt in temps[n]:
+                if mt is not None and abs(table_t[n] - mt) > 100:
+                    far[n] = (table_t[n], mt)
+    nfiles = len(glob.glob(os.path.join(inputs_dir or os.path.join(HERE, "inputs"), "*", "*.i")))
+    return missing, far, nfiles
+
+
+def default_xsdir():
+    dp = os.environ.get("DATAPATH")
+    if dp:
+        for name in XSDIR_NAMES:
+            p = os.path.join(dp, name)
+            if os.path.isfile(p):
+                return p
+    try:
+        import run
+        x = run.find_xsdir(None, quiet=True)
+        if x:
+            return x
+    except Exception:
+        pass
+    return None
+
+
+def main():
+    xsdir = sys.argv[1] if len(sys.argv) > 1 else default_xsdir()
+    if not xsdir:
+        sys.exit("No xsdir found (not in $DATAPATH, not found by searching). Usage: check_xsdir.py /path/to/xsdir")
+    missing, far, n = scan(xsdir)
     print(f"xsdir: {xsdir}")
-    print(f"{len(files)} inputs checked")
+    print(f"{n} inputs checked")
     if missing:
         print(f"\nMISSING from your xsdir ({len(missing)} tables):")
-        for n in sorted(missing):
-            print(f"  {n:16s} used in {len(missing[n])} inputs")
-        print("\nFix: python3 make_inputs.py --xsdir " + xsdir)
+        for name in sorted(missing):
+            print(f"  {name:16s} used in {len(missing[name])} inputs")
+        print("\nFix: python3 make_inputs.py --xsdir " + xsdir + "   (run.py does this on its own)")
     else:
         print("All tables present.")
-    if warm:
-        print(f"\nTemperature differs from the material's by more than 100 K ({len(warm)} tables):")
-        for n, (tt, mt, fs) in sorted(warm.items()):
-            print(f"  {n:16s} table {tt:7.1f} K, material {mt:7.1f} K, {len(fs)} inputs")
-        print("This is usually fine (nearest table available). make_inputs.py --xsdir picks the nearest.")
+    if far:
+        print(f"\nTable temperature differs from the material's by more than 100 K ({len(far)} tables):")
+        for name, (tt, mt) in sorted(far.items()):
+            print(f"  {name:16s} table {tt:7.1f} K, material {mt:7.1f} K")
+        print("Usually fine: it is the nearest table your data has.")
     sys.exit(1 if missing else 0)
 
 

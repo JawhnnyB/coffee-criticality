@@ -220,14 +220,51 @@ VII1_SAB = {
 SAB_FAMILIES = {"lwtr": ["lwtr", "h-h2o"], "grph": ["grph", "c-graphite", "grph10", "grph30"]}
 
 
+# A natural element with no table of its own is split into isotopes in these proportions.
+NAT_SPLIT = {6: {(6, 12): 0.9893, (6, 13): 0.0107}}
+
+
 class Library:
     def __init__(self, xsdir=None):
         self.xsdir = xsdir
         self.zaids = None   # base zaid string -> list of (T_K, full name)
         self.sab = None     # family prefix -> list of (T_K, full name)
         self.used = set()
+        self.substitutions = set()
         if xsdir:
             self._read(xsdir)
+
+    def resolve(self, comp):
+        """Map a composition onto nuclides this library has. A missing isotope is merged into
+        the natural element if that has a table, else into the most abundant isotope of the
+        same element that has one. A missing natural element is split into its isotopes.
+        Every substitution is recorded. Raises KeyError if an element has no data at all."""
+        if self.zaids is None:
+            return dict(comp)
+        out = {}
+        todo = list(comp.items())
+        while todo:
+            (z, a), v = todo.pop(0)
+            if self.has(z, a):
+                out[(z, a)] = out.get((z, a), 0.0) + v
+                continue
+            if a == 0 and z in NAT_SPLIT:
+                for k, f in NAT_SPLIT[z].items():
+                    todo.append((k, v * f))
+                self.substitutions.add(f"{z * 1000}: no natural-element table, split into isotopes")
+                continue
+            if self.has(z, 0):
+                sub = (z, 0)
+            else:
+                present = [int(b) % 1000 for b in self.zaids if int(b) // 1000 == z and int(b) % 1000 > 0]
+                if not present:
+                    raise KeyError(f"no nuclear data at all for element Z={z} in {self.xsdir}")
+                in_comp = [aa for aa in present if (z, aa) in comp]
+                sub = (z, max(in_comp, key=lambda aa: comp[(z, aa)]) if in_comp
+                       else min(present, key=lambda aa: abs(aa - a)))
+            self.substitutions.add(f"{z * 1000 + a}: not in xsdir, merged into {sub[0] * 1000 + sub[1]}")
+            out[sub] = out.get(sub, 0.0) + v
+        return out
 
     def _read(self, path):
         self.zaids, self.sab = {}, {}
@@ -271,10 +308,11 @@ class Library:
             suf = min(VII1_SUFFIX, key=lambda p: abs(p[0] - T))[1]
             name = f"{base}.{suf}"
         else:
-            cands = [c for c in self.zaids.get(base, []) if c[0] is not None]
-            if not cands:
+            allc = self.zaids.get(base, [])
+            if not allc:
                 raise KeyError(f"{base} not in {self.xsdir}")
-            name = min(cands, key=lambda p: abs(p[0] - T))[1]
+            cands = [c for c in allc if c[0] is not None]
+            name = min(cands, key=lambda p: abs(p[0] - T))[1] if cands else allc[0][1]
         self.used.add(name)
         return name
 
@@ -284,9 +322,13 @@ class Library:
         else:
             name = None
             for fam in SAB_FAMILIES[kind]:
-                cands = [c for c in self.sab.get(fam, []) if c[0] is not None]
+                allc = self.sab.get(fam, [])
+                cands = [c for c in allc if c[0] is not None]
                 if cands:
                     name = min(cands, key=lambda p: abs(p[0] - T))[1]
+                    break
+                if allc:
+                    name = allc[0][1]
                     break
             if name is None:
                 raise KeyError(f"no S(a,b) table for {kind} in {self.xsdir}")
@@ -378,11 +420,7 @@ class Deck:
     # materials -----------------------------------------------------------------------
     def m(self, mat):
         parts = []
-        comp = dict(mat.comp)
-        if (6, 0) in comp and not self.lib.has(6, 0):
-            c = comp.pop((6, 0))
-            comp[(6, 12)] = comp.get((6, 12), 0) + c * 0.9893
-            comp[(6, 13)] = comp.get((6, 13), 0) + c * 0.0107
+        comp = self.lib.resolve(mat.comp)
         for (z, a), v in sorted(comp.items()):
             if v <= 0:
                 continue
