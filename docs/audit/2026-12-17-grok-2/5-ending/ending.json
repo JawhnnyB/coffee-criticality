@@ -1,0 +1,644 @@
+[
+  {
+    "tag": "1280x720",
+    "mode": "ending",
+    "errors": [],
+    "dusk": {
+      "overflowX": 0,
+      "overflowY": 0,
+      "smallText": [
+        {
+          "t": "MONITOR · SWING",
+          "fs": 10,
+          "top": 14
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "fs": 10,
+          "top": 28
+        },
+        {
+          "t": "LESS",
+          "fs": 10,
+          "top": 287
+        },
+        {
+          "t": "TODAY",
+          "fs": 10,
+          "top": 340
+        },
+        {
+          "t": "0/4",
+          "fs": 10,
+          "top": 340
+        },
+        {
+          "t": "HONEST",
+          "fs": 10,
+          "top": 527
+        },
+        {
+          "t": "NEXT STEP",
+          "fs": 10,
+          "top": 561
+        }
+      ],
+      "smallBtns": [
+        {
+          "t": "LESS",
+          "w": 26,
+          "h": 22,
+          "id": "hud-fold",
+          "top": 277
+        },
+        {
+          "t": "Start",
+          "w": 62,
+          "h": 26,
+          "id": "shift-start",
+          "top": 691
+        },
+        {
+          "t": "Unit 1 · Day 1 · First floor",
+          "w": 177,
+          "h": 26,
+          "id": "shift-task-plant",
+          "top": 691
+        },
+        {
+          "t": "Cameras",
+          "w": 79,
+          "h": 26,
+          "id": "shift-task-nightwatch",
+          "top": 691
+        },
+        {
+          "t": "Plant data100%",
+          "w": 130,
+          "h": 26,
+          "id": "shift-task-monitor",
+          "top": 691
+        },
+        {
+          "t": "Academy",
+          "w": 77,
+          "h": 26,
+          "id": "shift-task-academy",
+          "top": 691
+        },
+        {
+          "t": "Music",
+          "w": 56,
+          "h": 26,
+          "id": "shift-task-music",
+          "top": 691
+        },
+        {
+          "t": "▶Music off",
+          "w": 97,
+          "h": 26,
+          "id": "shift-music",
+          "top": 691
+        }
+      ],
+      "off": [],
+      "covered": [],
+      "paper": "",
+      "scroll": null,
+      "plate": false
+    },
+    "walked": {
+      "overflowX": 0,
+      "overflowY": 0,
+      "smallText": [
+        {
+          "t": "MONITOR · SWING",
+          "fs": 10,
+          "top": 14
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "fs": 10,
+          "top": 28
+        },
+        {
+          "t": "LESS",
+          "fs": 10,
+          "top": 287
+        },
+        {
+          "t": "TODAY",
+          "fs": 10,
+          "top": 340
+        },
+        {
+          "t": "0/4",
+          "fs": 10,
+          "top": 340
+        },
+        {
+          "t": "HONEST",
+          "fs": 10,
+          "top": 527
+        },
+        {
+          "t": "NEXT STEP",
+          "fs": 10,
+          "top": 561
+        }
+      ],
+      "smallBtns": [
+        {
+          "t": "LESS",
+          "w": 26,
+          "h": 22,
+          "id": "hud-fold",
+          "top": 277
+        },
+        {
+          "t": "17:10 · Close the week",
+          "w": 175,
+          "h": 39,
+          "id": "close-shift",
+          "top": 599
+        },
+        {
+          "t": "Start",
+          "w": 62,
+          "h": 26,
+          "id": "shift-start",
+          "top": 691
+        },
+        {
+          "t": "Unit 1 · Day 1 · First floor",
+          "w": 177,
+          "h": 26,
+          "id": "shift-task-plant",
+          "top": 691
+        },
+        {
+          "t": "Cameras",
+          "w": 79,
+          "h": 26,
+          "id": "shift-task-nightwatch",
+          "top": 691
+        },
+        {
+          "t": "Plant data100%",
+          "w": 130,
+          "h": 26,
+          "id": "shift-task-monitor",
+          "top": 691
+        },
+        {
+          "t": "Academy",
+          "w": 77,
+          "h": 26,
+          "id": "shift-task-academy",
+          "top": 691
+        },
+        {
+          "t": "Music",
+          "w": 56,
+          "h": 26,
+          "id": "shift-task-music",
+          "top": 691
+        },
+        {
+          "t": "▶Music off",
+          "w": 97,
+          "h": 26,
+          "id": "shift-music",
+          "top": 691
+        }
+      ],
+      "off": [],
+      "covered": [],
+      "paper": "",
+      "scroll": null,
+      "plate": false
+    },
+    "card": {
+      "overflowX": 0,
+      "overflowY": 0,
+      "smallText": [],
+      "smallBtns": [],
+      "off": [],
+      "covered": [],
+      "paper": "Dusk · 17:10 · Lot · Lake north\n\nTHE WEEK DIDN'T HOLD\n\nOnly Mabel and Jordan came down to the shore. Neither of them is looking at you. Some of what went unsaid this week is still out there on the floor.\n\nTeaching model, not a license.\n\nRotate to nights\nNew week\nMain menu",
+      "scroll": {
+        "sh": 720,
+        "ch": 720,
+        "st": 0
+      },
+      "plate": false
+    },
+    "bottom": {
+      "overflowX": 0,
+      "overflowY": 0,
+      "smallText": [],
+      "smallBtns": [],
+      "off": [],
+      "covered": [],
+      "paper": "Dusk · 17:10 · Lot · Lake north\n\nTHE WEEK DIDN'T HOLD\n\nOnly Mabel and Jordan came down to the shore. Neither of them is looking at you. Some of what went unsaid this week is still out there on the floor.\n\nTeaching model, not a license.\n\nRotate to nights\nNew week\nMain menu",
+      "scroll": {
+        "sh": 720,
+        "ch": 720,
+        "st": 0
+      },
+      "plate": false
+    }
+  },
+  {
+    "tag": "390x844",
+    "mode": "ending",
+    "errors": [],
+    "dusk": {
+      "overflowX": 0,
+      "overflowY": 0,
+      "smallText": [
+        {
+          "t": "MONITOR · SWING",
+          "fs": 10,
+          "top": 14
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "fs": 10,
+          "top": 28
+        },
+        {
+          "t": "MORE",
+          "fs": 10,
+          "top": 646
+        }
+      ],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "w": 56,
+          "h": 26,
+          "id": "shift-start",
+          "top": 815
+        },
+        {
+          "t": "D1",
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant",
+          "top": 815
+        },
+        {
+          "t": "CAM",
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch",
+          "top": 815
+        },
+        {
+          "t": "100%",
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor",
+          "top": 815
+        },
+        {
+          "t": "EDU",
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy",
+          "top": 815
+        },
+        {
+          "t": "MUS",
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music",
+          "top": 815
+        },
+        {
+          "t": "▶",
+          "w": 23,
+          "h": 26,
+          "id": "shift-music",
+          "top": 815
+        }
+      ],
+      "off": [],
+      "covered": [],
+      "paper": "",
+      "scroll": null,
+      "plate": false
+    },
+    "walked": {
+      "overflowX": 0,
+      "overflowY": 0,
+      "smallText": [
+        {
+          "t": "MONITOR · SWING",
+          "fs": 10,
+          "top": 14
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "fs": 10,
+          "top": 28
+        },
+        {
+          "t": "MORE",
+          "fs": 10,
+          "top": 646
+        }
+      ],
+      "smallBtns": [
+        {
+          "t": "17:10 · Close the week",
+          "w": 175,
+          "h": 39,
+          "id": "close-shift",
+          "top": 691
+        },
+        {
+          "t": "Start",
+          "w": 56,
+          "h": 26,
+          "id": "shift-start",
+          "top": 815
+        },
+        {
+          "t": "D1",
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant",
+          "top": 815
+        },
+        {
+          "t": "CAM",
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch",
+          "top": 815
+        },
+        {
+          "t": "100%",
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor",
+          "top": 815
+        },
+        {
+          "t": "EDU",
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy",
+          "top": 815
+        },
+        {
+          "t": "MUS",
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music",
+          "top": 815
+        },
+        {
+          "t": "▶",
+          "w": 23,
+          "h": 26,
+          "id": "shift-music",
+          "top": 815
+        }
+      ],
+      "off": [],
+      "covered": [],
+      "paper": "",
+      "scroll": null,
+      "plate": false
+    },
+    "card": {
+      "overflowX": 0,
+      "overflowY": 0,
+      "smallText": [],
+      "smallBtns": [],
+      "off": [],
+      "covered": [],
+      "paper": "Dusk · 17:10 · Lot · Lake north\n\nTHE WEEK DIDN'T HOLD\n\nOnly Mabel and Jordan came down to the shore. Neither of them is looking at you. Some of what went unsaid this week is still out there on the floor.\n\nTeaching model, not a license.\n\nRotate to nights\nNew week\nMain menu",
+      "scroll": {
+        "sh": 844,
+        "ch": 844,
+        "st": 0
+      },
+      "plate": false
+    },
+    "bottom": {
+      "overflowX": 0,
+      "overflowY": 0,
+      "smallText": [],
+      "smallBtns": [],
+      "off": [],
+      "covered": [],
+      "paper": "Dusk · 17:10 · Lot · Lake north\n\nTHE WEEK DIDN'T HOLD\n\nOnly Mabel and Jordan came down to the shore. Neither of them is looking at you. Some of what went unsaid this week is still out there on the floor.\n\nTeaching model, not a license.\n\nRotate to nights\nNew week\nMain menu",
+      "scroll": {
+        "sh": 844,
+        "ch": 844,
+        "st": 0
+      },
+      "plate": false
+    }
+  },
+  {
+    "tag": "375x667",
+    "mode": "ending",
+    "errors": [],
+    "dusk": {
+      "overflowX": 0,
+      "overflowY": 0,
+      "smallText": [
+        {
+          "t": "MONITOR · SWING",
+          "fs": 10,
+          "top": 14
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "fs": 10,
+          "top": 28
+        },
+        {
+          "t": "MORE",
+          "fs": 10,
+          "top": 469
+        }
+      ],
+      "smallBtns": [
+        {
+          "t": "Start",
+          "w": 56,
+          "h": 26,
+          "id": "shift-start",
+          "top": 638
+        },
+        {
+          "t": "D1",
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant",
+          "top": 638
+        },
+        {
+          "t": "CAM",
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch",
+          "top": 638
+        },
+        {
+          "t": "100%",
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor",
+          "top": 638
+        },
+        {
+          "t": "EDU",
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy",
+          "top": 638
+        },
+        {
+          "t": "MUS",
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music",
+          "top": 638
+        },
+        {
+          "t": "▶",
+          "w": 23,
+          "h": 26,
+          "id": "shift-music",
+          "top": 638
+        }
+      ],
+      "off": [],
+      "covered": [],
+      "paper": "",
+      "scroll": null,
+      "plate": false
+    },
+    "walked": {
+      "overflowX": 0,
+      "overflowY": 0,
+      "smallText": [
+        {
+          "t": "MONITOR · SWING",
+          "fs": 10,
+          "top": 14
+        },
+        {
+          "t": "ALL NORMAL · 100%",
+          "fs": 10,
+          "top": 28
+        },
+        {
+          "t": "MORE",
+          "fs": 10,
+          "top": 469
+        }
+      ],
+      "smallBtns": [
+        {
+          "t": "17:10 · Close the week",
+          "w": 175,
+          "h": 39,
+          "id": "close-shift",
+          "top": 514
+        },
+        {
+          "t": "Start",
+          "w": 56,
+          "h": 26,
+          "id": "shift-start",
+          "top": 638
+        },
+        {
+          "t": "D1",
+          "w": 25,
+          "h": 26,
+          "id": "shift-task-plant",
+          "top": 638
+        },
+        {
+          "t": "CAM",
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-nightwatch",
+          "top": 638
+        },
+        {
+          "t": "100%",
+          "w": 46,
+          "h": 26,
+          "id": "shift-task-monitor",
+          "top": 638
+        },
+        {
+          "t": "EDU",
+          "w": 36,
+          "h": 26,
+          "id": "shift-task-academy",
+          "top": 638
+        },
+        {
+          "t": "MUS",
+          "w": 39,
+          "h": 26,
+          "id": "shift-task-music",
+          "top": 638
+        },
+        {
+          "t": "▶",
+          "w": 23,
+          "h": 26,
+          "id": "shift-music",
+          "top": 638
+        }
+      ],
+      "off": [],
+      "covered": [],
+      "paper": "",
+      "scroll": null,
+      "plate": false
+    },
+    "card": {
+      "overflowX": 0,
+      "overflowY": 0,
+      "smallText": [],
+      "smallBtns": [],
+      "off": [],
+      "covered": [],
+      "paper": "Dusk · 17:10 · Lot · Lake north\n\nTHE WEEK DIDN'T HOLD\n\nOnly Mabel and Jordan came down to the shore. Neither of them is looking at you. Some of what went unsaid this week is still out there on the floor.\n\nTeaching model, not a license.\n\nRotate to nights\nNew week\nMain menu",
+      "scroll": {
+        "sh": 667,
+        "ch": 667,
+        "st": 0
+      },
+      "plate": false
+    },
+    "bottom": {
+      "overflowX": 0,
+      "overflowY": 0,
+      "smallText": [],
+      "smallBtns": [],
+      "off": [],
+      "covered": [],
+      "paper": "Dusk · 17:10 · Lot · Lake north\n\nTHE WEEK DIDN'T HOLD\n\nOnly Mabel and Jordan came down to the shore. Neither of them is looking at you. Some of what went unsaid this week is still out there on the floor.\n\nTeaching model, not a license.\n\nRotate to nights\nNew week\nMain menu",
+      "scroll": {
+        "sh": 667,
+        "ch": 667,
+        "st": 0
+      },
+      "plate": false
+    }
+  }
+]
