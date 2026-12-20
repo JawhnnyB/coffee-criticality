@@ -206,6 +206,12 @@ export function NuclearDesk({
       </p>
 
       <div className="mt-3 border border-border bg-surface p-3" data-testid="openmc-card">
+        <img
+          src={`/art/plates/plate_openmc_${plant.type}.png`}
+          alt=""
+          className="mb-2 h-[90px] w-full object-contain teach-pixel"
+          style={{ imageRendering: "pixelated" }}
+        />
         <div className="teach-kicker">This plant in OpenMC</div>
         <p className="mt-1 font-mono text-[11px] text-good">
           {plant.type === "pwr" && `pin ${OPENMC.pwr.pinKinf.v.toFixed(3)} → asm ${OPENMC.pwr.assemblyKinf31.v.toFixed(3)} → core ${OPENMC.pwr.coreKeff.v.toFixed(3)}`}
