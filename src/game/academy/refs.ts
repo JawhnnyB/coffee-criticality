@@ -22,6 +22,7 @@ export const REFS = {
   OPENMC: { title: "OpenMC documentation: batches, survival biasing, Russian roulette", url: "https://docs.openmc.org/en/latest/io_formats/settings.html" },
   CHERENKOV: { title: "DOE Office of Nuclear Energy: Cherenkov radiation explained", url: "https://www.energy.gov/ne/articles/cherenkov-radiation-explained" },
   BEAVRS: { title: "MIT BEAVRS benchmark (the outage's core map and boron letdown)", url: "https://github.com/mit-crpg/BEAVRS" },
+  OPENMC_RUN: { title: "This game's OpenMC runs: 60 cases of the four teaching plants, ENDF/B-VIII.0 (reference/openmc/)", url: "https://github.com/JawhnnyB/coffee-criticality/tree/main/reference/openmc" },
 } as const satisfies Record<string, Ref>;
 
 export type RefKey = keyof typeof REFS;
