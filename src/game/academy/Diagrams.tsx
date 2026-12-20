@@ -5,6 +5,7 @@
  */
 import { useMemo, useState, type ReactNode } from "react";
 import { BEAVRS } from "../outage/beavrs";
+import { OPENMC } from "./openmcResults";
 import {
   BANK_TOTAL_STEPS,
   BETA_U235,
@@ -818,6 +819,115 @@ export function MonteCarloDiagram() {
   );
 }
 
+
+
+/** Quarter-fold a radial power grid (average the four quadrants). Mean over fuel stays 1; peak is the folded max. */
+export function quarterFold(grid: number[][]): { q: number[][]; peak: number } {
+  const n = grid.length;
+  const qn = Math.ceil(n / 2);
+  const q: number[][] = Array.from({ length: qn }, () => Array(qn).fill(0));
+  const cnt: number[][] = Array.from({ length: qn }, () => Array(qn).fill(0));
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const qr = Math.min(r, n - 1 - r);
+      const qc = Math.min(c, n - 1 - c);
+      if (grid[r][c] > 0) {
+        q[qr][qc] += grid[r][c];
+        cnt[qr][qc] += 1;
+      }
+    }
+  }
+  let peak = 0;
+  for (let r = 0; r < qn; r++) {
+    for (let c = 0; c < qn; c++) {
+      if (cnt[r][c]) q[r][c] /= cnt[r][c];
+      if (q[r][c] > peak) peak = q[r][c];
+    }
+  }
+  return { q, peak };
+}
+
+/** 1/M points and extrapolated critical height from k-by-height. */
+export function pebbleOneM(kByHeight: [number, number][]): { oneM: [number, number][]; hCrit: number } {
+  const sub = kByHeight.filter(([, k]) => k < 1);
+  const oneM: [number, number][] = sub.map(([h, k]) => [h, 1 - k]);
+  if (sub.length < 2) return { oneM, hCrit: 0 };
+  const [h1, k1] = sub[sub.length - 2];
+  const [h2, k2] = sub[sub.length - 1];
+  const m1 = 1 - k1, m2 = 1 - k2;
+  const hCrit = h2 - m2 * (h2 - h1) / (m2 - m1);
+  return { oneM, hCrit };
+}
+
+/* ---------------------------------------------------------- OpenMC spectra */
+export function SpectraDiagram() {
+  const plants = ["pwr", "bwr", "msr", "pebble"] as const;
+  const colors = [C.copper, C.sky, C.leaf, C.gold];
+  const xr = (e: number) => logs(e, 1e-4, 2e7, 24, 192);
+  const yr = (f: number) => lin(f, 0, 1.05, 96, 10);
+  return (
+    <div>
+      <Frame label="Fuel-region neutron spectra per unit lethargy, peak 1, this game\'s four plants (OpenMC)" testId="diagram-spectra">
+        <Box xl="energy (eV, log)" yl="flux / lethargy" xt={[1e-3, 1, 1e3, 1e6].map((v) => ({ at: xr(v), s: v >= 1 ? String(v) : v.toExponential(0) }))} yt={[0, 0.5, 1].map((v) => ({ at: yr(v), s: String(v) }))} />
+        {plants.map((pl, i) => {
+          const pts: Pt[] = OPENMC.spectra[pl].map(([e, f]) => [xr(e), yr(f)]);
+          return <Trace key={pl} pts={pts} color={colors[i]} />;
+        })}
+        <T x={190} y={14} anchor="end" color={C.hi}>peak 1</T>
+      </Frame>
+      <Readouts items={plants.map((pl, i) => [pl.toUpperCase(), "spectrum"])} />
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- OpenMC radial power */
+export function RadialPowerDiagram() {
+  const [plant, setPlant] = useState<"pwr" | "bwr" | "msr" | "pebble">("pwr");
+  const grid = OPENMC.radialPower[plant].grid;
+  const { q, peak } = quarterFold(grid);
+  let pr = 0, pc = 0;
+  for (let r = 0; r < q.length; r++) for (let c = 0; c < q[0].length; c++) if (q[r][c] === peak) { pr = r; pc = c; }
+  const cell = 8;
+  return (
+    <div>
+      <Frame label="Quarter-core radial fission rate, mean 1 over fuel, this game\'s plants (OpenMC)" testId="diagram-radial" h={140}>
+        {q.map((row, r) => row.map((v, c) => {
+          const shade = Math.round(lin(v, 0, 2, 40, 200));
+          const col = `rgb(${shade}, ${Math.round(shade*0.7)}, ${Math.round(shade*0.4)})`;
+          return <rect key={`${r}-${c}`} x={20 + c * cell} y={10 + r * cell} width={cell - 1} height={cell - 1} fill={v > 0 ? col : C.bg} />;
+        }))}
+        <rect x={20 + pc * cell - 1} y={10 + pr * cell - 1} width={cell + 1} height={cell + 1} fill="none" stroke={C.hi} strokeWidth={1} />
+        <T x={20 + pc * cell + cell/2} y={10 + pr * cell - 4} anchor="middle" color={C.hi}>peak {peak.toFixed(2)}</T>
+        <T x={100} y={130} anchor="middle" color={C.text}>quarter core, averaged over the four quarters</T>
+      </Frame>
+      {(["pwr", "bwr", "msr", "pebble"] as const).map((id) => (
+        <button key={id} onClick={() => setPlant(id)} className={plant === id ? "text-hi" : ""}>{id.toUpperCase()}</button>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- OpenMC pebble 1/M */
+export function PebbleCriticalDiagram() {
+  const { oneM: raw, hCrit } = pebbleOneM(OPENMC.pebble.kByHeightCm as [number, number][]);
+  const xr = (h: number) => lin(h, 50, 200, 24, 192);
+  const yr = (m: number) => lin(m, 0, 0.25, 96, 10);
+  const oneM: Pt[] = raw.map(([h, m]) => [xr(h), yr(m)]);
+  const ext: Pt[] = raw.length >= 2 ? [[xr(raw[raw.length-2][0]), yr(raw[raw.length-2][1])], [xr(hCrit), yr(0)]] : [];
+  return (
+    <div>
+      <Frame label="1/M approach to critical by loading pebbles, this game\'s pebble bed (OpenMC)" testId="diagram-pebble1m">
+        <Box xl="bed height (cm)" yl="1 − k" xt={[60, 100, 140, 180].map((v) => ({ at: xr(v), s: String(v) }))} yt={[0, 0.1, 0.2].map((v) => ({ at: yr(v), s: v.toFixed(2) }))} />
+        <Trace pts={oneM} color={C.copper} />
+        <Trace pts={ext} color={C.leaf} dashed />
+        <Dot x={xr(hCrit)} y={yr(0)} color={C.hi} />
+        <T x={xr(hCrit)} y={yr(0) - 4} anchor="middle" color={C.hi}>{Math.round(hCrit)} cm</T>
+        <T x={100} y={110} anchor="middle" color={C.text}>extrapolated from last two subcritical points</T>
+      </Frame>
+    </div>
+  );
+}
+
 export const DIAGRAMS = {
   fission: FissionEnergyDiagram,
   lifecycle: LifeCycleDiagram,
@@ -832,5 +942,8 @@ export const DIAGRAMS = {
   decay: DecayHeatDiagram,
   axial: AxialShapeDiagram,
   mc: MonteCarloDiagram,
+  spectra: SpectraDiagram,
+  radial: RadialPowerDiagram,
+  pebble1m: PebbleCriticalDiagram,
 } as const;
 export type DiagramId = keyof typeof DIAGRAMS | "barriers" | "types";

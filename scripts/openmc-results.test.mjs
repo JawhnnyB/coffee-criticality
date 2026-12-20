@@ -78,3 +78,46 @@ test("every Academy row that quotes this game's run cites it, and says so", () =
   const boron = ours.find((r) => /Boron worth/.test(r.label));
   assert.ok(boron.value.startsWith("−" + Math.abs(O.pwr.boronWorthPcmPerPpm.v).toFixed(1)), boron.value);
 });
+
+test("quarter-folded PWR map still averages ~1 and peak is the folded maximum", () => {
+  // Import the helper via a small bundle if needed; for now recompute the fold here to lock the contract
+  const grid = O.radialPower.pwr.grid;
+  const n = grid.length;
+  const qn = Math.ceil(n / 2);
+  const q = Array.from({ length: qn }, () => Array(qn).fill(0));
+  const cnt = Array.from({ length: qn }, () => Array(qn).fill(0));
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const qr = Math.min(r, n - 1 - r);
+      const qc = Math.min(c, n - 1 - c);
+      if (grid[r][c] > 0) {
+        q[qr][qc] += grid[r][c];
+        cnt[qr][qc] += 1;
+      }
+    }
+  }
+  let peak = 0, sum = 0, fuel = 0;
+  for (let r = 0; r < qn; r++) {
+    for (let c = 0; c < qn; c++) {
+      if (cnt[r][c]) {
+        q[r][c] /= cnt[r][c];
+        sum += q[r][c];
+        fuel++;
+        if (q[r][c] > peak) peak = q[r][c];
+      }
+    }
+  }
+  const mean = sum / fuel;
+  assert.ok(Math.abs(mean - 1) < 0.02, `folded mean ${mean}`);
+  assert.ok(peak > 1.4 && peak < 1.7, `folded peak ${peak}`);
+});
+
+test("pebble 1/M extrapolation reaches near the reported critical height", () => {
+  const pts = O.pebble.kByHeightCm;
+  const sub = pts.filter(([, k]) => k < 1);
+  const [h1, k1] = sub[sub.length - 2];
+  const [h2, k2] = sub[sub.length - 1];
+  const m1 = 1 - k1, m2 = 1 - k2;
+  const hCrit = h2 - m2 * (h2 - h1) / (m2 - m1);
+  assert.ok(Math.abs(hCrit - O.pebble.criticalHeightCm.v) < 5, `extrapolated ${hCrit} vs reported ${O.pebble.criticalHeightCm.v}`);
+});
