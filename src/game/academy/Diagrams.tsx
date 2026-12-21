@@ -6,6 +6,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { BEAVRS } from "../outage/beavrs";
 import { OPENMC } from "./openmcResults";
+import { pebbleOneM, quarterFold, thermalPeak } from "./openmcDiagrams";
 import {
   BANK_TOTAL_STEPS,
   BETA_U235,
@@ -819,134 +820,144 @@ export function MonteCarloDiagram() {
   );
 }
 
+/* ---------------------------------------------------------- OpenMC: shared */
+const OMC_PLANTS = ["pwr", "bwr", "msr", "pebble"] as const;
+type OmcPlant = (typeof OMC_PLANTS)[number];
+const OMC_NAME: Record<OmcPlant, string> = { pwr: "PWR", bwr: "BWR", msr: "MSR", pebble: "PEBBLE" };
+const OMC_COLOR: Record<OmcPlant, string> = { pwr: C.copper, bwr: C.sky, msr: C.leaf, pebble: C.gold };
 
-
-/** Quarter-fold a radial power grid (average the four quadrants). Mean over fuel stays 1; peak is the folded max. */
-export function quarterFold(grid: number[][]): { q: number[][]; peak: number } {
-  const n = grid.length;
-  const qn = Math.ceil(n / 2);
-  const q: number[][] = Array.from({ length: qn }, () => Array(qn).fill(0));
-  const cnt: number[][] = Array.from({ length: qn }, () => Array(qn).fill(0));
-  for (let r = 0; r < n; r++) {
-    for (let c = 0; c < n; c++) {
-      const qr = Math.min(r, n - 1 - r);
-      const qc = Math.min(c, n - 1 - c);
-      if (grid[r][c] > 0) {
-        q[qr][qc] += grid[r][c];
-        cnt[qr][qc] += 1;
-      }
-    }
-  }
-  let peak = 0;
-  for (let r = 0; r < qn; r++) {
-    for (let c = 0; c < qn; c++) {
-      if (cnt[r][c]) q[r][c] /= cnt[r][c];
-      if (q[r][c] > peak) peak = q[r][c];
-    }
-  }
-  return { q, peak };
+/** One sequential ramp from the palette, dark panel → copper → cream, for power maps. */
+const RAMP = [C.grid, C.copperD, C.copper, C.hi];
+function rampColor(t: number) {
+  const x = Math.max(0, Math.min(1, t)) * (RAMP.length - 1);
+  const i = Math.min(RAMP.length - 2, Math.floor(x));
+  const f = x - i;
+  const a = RAMP[i].slice(1).match(/../g)!.map((h) => parseInt(h, 16));
+  const b = RAMP[i + 1].slice(1).match(/../g)!.map((h) => parseInt(h, 16));
+  return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(",")})`;
 }
 
-/** 1/M points and extrapolated critical height from k-by-height. */
-export function pebbleOneM(kByHeight: [number, number][]): { oneM: [number, number][]; hCrit: number } {
-  const sub = kByHeight.filter(([, k]) => k < 1);
-  const oneM: [number, number][] = sub.map(([h, k]) => [h, 1 - k]);
-  if (sub.length < 2) return { oneM, hCrit: 0 };
-  const [h1, k1] = sub[sub.length - 2];
-  const [h2, k2] = sub[sub.length - 1];
-  const m1 = 1 - k1, m2 = 1 - k2;
-  const hCrit = h2 - m2 * (h2 - h1) / (m2 - m1);
-  return { oneM, hCrit };
+function PlantChips({ value, onPick, testId, swatch = false }: { value: OmcPlant; onPick: (p: OmcPlant) => void; testId: string; swatch?: boolean }) {
+  return (
+    <div>
+      {OMC_PLANTS.map((p) => (
+        <Toggle key={p} on={value === p} onClick={() => onPick(p)} testId={`${testId}-${p}`}>
+          {swatch && <span aria-hidden className="mr-1 inline-block h-2 w-2 align-middle" style={{ background: OMC_COLOR[p] }} />}
+          {OMC_NAME[p]}
+        </Toggle>
+      ))}
+    </div>
+  );
 }
 
 /* ---------------------------------------------------------- OpenMC spectra */
 export function SpectraDiagram() {
-  const plants = ["pwr", "bwr", "msr", "pebble"] as const;
-  const colors = [C.copper, C.sky, C.leaf, C.gold];
-  const [front, setFront] = useState<(typeof plants)[number]>("pwr");
+  const [front, setFront] = useState<OmcPlant>("pwr");
   const xr = (e: number) => logs(e, 1e-3, 2e7, 24, 192);
   const yr = (f: number) => lin(f, 0, 1.05, 96, 10);
+  // the picked plant is drawn last so it sits on top; the others stay in their own colours, dimmed
+  const order = [...OMC_PLANTS.filter((p) => p !== front), front];
+  const [pe, pf] = thermalPeak(OPENMC.spectra[front]);
   return (
     <div>
-      <Frame label="Fuel-region neutron spectra per unit lethargy, peak 1, this game's four plants (OpenMC)" testId="diagram-spectra">
-        <Box xl="energy (eV, log)" yl="flux / lethargy" xt={[1e-3, 1, 1e3, 1e6].map((v) => ({ at: xr(v), s: v >= 1 ? String(Math.round(v)) : v.toExponential(0) }))} yt={[0, 0.5, 1].map((v) => ({ at: yr(v), s: String(v) }))} />
-        {/* shade slowed-down and just-born */}
+      <Frame label="Fuel-region neutron spectra per unit lethargy, peak 1, for this game's four plants (OpenMC)" testId="diagram-spectra">
         <rect x={xr(1e-3)} y={10} width={xr(1) - xr(1e-3)} height={86} fill={C.steel} opacity={0.15} />
         <rect x={xr(1e5)} y={10} width={xr(2e7) - xr(1e5)} height={86} fill={C.copper} opacity={0.12} />
-        <T x={xr(0.3)} y={20} color={C.text}>slowed down</T>
-        <T x={xr(1e6)} y={20} color={C.text}>just born</T>
-        {plants.map((pl, i) => {
-          const pts: Pt[] = OPENMC.spectra[pl].map(([e, f]) => [xr(e), yr(f)]);
-          const last = pts[pts.length - 1];
-          const isFront = pl === front;
-          return (
-            <g key={pl} onClick={() => setFront(pl)} style={{ cursor: "pointer" }}>
-              <Trace pts={pts} color={isFront ? colors[i] : C.axis} />
-              <T x={last[0] + 2} y={last[1]} color={isFront ? colors[i] : C.text}>{pl.toUpperCase()}</T>
-            </g>
-          );
-        })}
+        <Box
+          xl="neutron energy (eV)"
+          yl="flux per lethargy"
+          xt={[
+            [1e-3, "0.001"],
+            [1, "1"],
+            [1e3, "1k"],
+            [1e6, "1M"],
+          ].map(([v, s]) => ({ at: xr(v as number), s: s as string }))}
+          yt={[0, 0.5, 1].map((v) => ({ at: yr(v), s: String(v) }))}
+        />
+        <T x={24} y={113}>slowed down</T>
+        <T x={192} y={113} anchor="end">just born</T>
+        {order.map((p) => (
+          <g key={p} opacity={p === front ? 1 : 0.4}>
+            <Trace pts={OPENMC.spectra[p].filter(([e]) => e >= 1e-3).map(([e, f]) => [xr(e), yr(f)] as Pt)} color={OMC_COLOR[p]} />
+          </g>
+        ))}
+        <T x={xr(pe)} y={yr(pf) - 3} anchor="middle" color={OMC_COLOR[front]}>
+          {OMC_NAME[front]}
+        </T>
       </Frame>
+      <PlantChips value={front} onPick={setFront} testId="spectra-plant" swatch />
     </div>
   );
 }
 
 /* ---------------------------------------------------------- OpenMC radial power */
 export function RadialPowerDiagram() {
-  const [plant, setPlant] = useState<"pwr" | "bwr" | "msr" | "pebble">("pwr");
-  const grid = OPENMC.radialPower[plant].grid;
-  const { q, peak } = quarterFold(grid);
-  let pr = 0, pc = 0;
-  for (let r = 0; r < q.length; r++) for (let c = 0; c < q[0].length; c++) if (q[r][c] === peak) { pr = r; pc = c; }
-  const cell = 7;
+  const [plant, setPlant] = useState<OmcPlant>("pwr");
+  const { q, peak, peakAt } = quarterFold(OPENMC.radialPower[plant].grid);
+  const n = q.length;
+  const size = 96; // the quarter map fills a 96-px square whatever the mesh
+  const cell = Math.floor(size / n);
+  const x0 = 24;
+  const y0 = 8;
+  const top = 2; // ramp runs 0 → 2 × average
+  const barX = x0 + n * cell + 16;
   return (
     <div>
-      <Frame label="Quarter-core radial fission rate, mean 1 over fuel, this game's plants (OpenMC)" testId="diagram-radial" h={150}>
-        {q.map((row, r) => row.map((v, c) => {
-          const shade = Math.round(lin(Math.min(v, 2), 0, 2, 30, 220));
-          const col = `rgb(${shade}, ${Math.round(shade * 0.65)}, ${Math.round(shade * 0.35)})`;
-          return <rect key={`${r}-${c}`} x={16 + c * cell} y={8 + r * cell} width={cell - 1} height={cell - 1} fill={v > 0 ? col : C.bg} />;
-        }))}
-        <rect x={16 + pc * cell - 1} y={8 + pr * cell - 1} width={cell + 1} height={cell + 1} fill="none" stroke={C.hi} strokeWidth={1} />
-        <T x={16 + pc * cell + cell / 2} y={8 + pr * cell - 3} anchor="middle" color={C.hi}>peak {peak.toFixed(2)}</T>
-        {/* scale bar */}
-        <rect x={150} y={20} width={8} height={60} fill={C.grid} />
-        {[0, 0.5, 1, 1.5, 2].map((v, i) => {
-          const y = 20 + (1 - v / 2) * 60;
-          const shade = Math.round(lin(v, 0, 2, 30, 220));
-          return <rect key={v} x={150} y={y} width={8} height={2} fill={`rgb(${shade},${Math.round(shade*0.65)},${Math.round(shade*0.35)})`} />;
-        })}
-        <T x={162} y={24} color={C.text}>2</T>
-        <T x={162} y={80} color={C.text}>0</T>
-        <T x={100} y={140} anchor="middle" color={C.text}>quarter core, averaged over the four quarters</T>
-      </Frame>
-      <div className="mt-1 flex gap-1">
-        {(["pwr", "bwr", "msr", "pebble"] as const).map((id) => (
-          <button key={id} type="button" onClick={() => setPlant(id)} className={plant === id ? "border-accent text-hi" : "border-border"} style={{ border: "1px solid", padding: "2px 6px", fontSize: 10 }}>
-            {id.toUpperCase()}
-          </button>
+      <Frame label="Quarter-core radial fission rate, average 1 over the fuel, for this game's plants (OpenMC)" testId="diagram-radial">
+        {q.map((row, r) =>
+          row.map((v, c) => (v > 0 ? <rect key={`${r}-${c}`} x={x0 + c * cell} y={y0 + r * cell} width={cell - 1} height={cell - 1} fill={rampColor(v / top)} /> : null)),
+        )}
+        <rect x={x0 + peakAt[1] * cell - 1} y={y0 + peakAt[0] * cell - 1} width={cell + 1} height={cell + 1} fill="none" stroke={C.hi} strokeWidth={1} />
+        <T x={x0 - 2} y={y0 + 4} anchor="end">centre</T>
+        {Array.from({ length: 60 }, (_, i) => (
+          <rect key={i} x={barX} y={y0 + 59 - i} width={6} height={1} fill={rampColor(i / 59)} />
         ))}
-      </div>
+        <T x={barX + 9} y={y0 + 4}>{top}</T>
+        <T x={barX + 9} y={y0 + 33}>1</T>
+        <T x={barX + 9} y={y0 + 61}>0</T>
+        <T x={barX} y={y0 + 74} color={C.hi}>hottest {peak.toFixed(2)}</T>
+        <T x={barX} y={y0 + 82}>outlined</T>
+        <T x={100} y={115} anchor="middle">quarter core, averaged over the four quarters</T>
+      </Frame>
+      <PlantChips value={plant} onPick={setPlant} testId="radial-plant" />
     </div>
   );
 }
 
 /* ---------------------------------------------------------- OpenMC pebble 1/M */
 export function PebbleCriticalDiagram() {
-  const { oneM: raw, hCrit } = pebbleOneM(OPENMC.pebble.kByHeightCm as [number, number][]);
-  const xr = (h: number) => lin(h, 50, 200, 24, 192);
+  const { oneM, hCrit } = pebbleOneM(OPENMC.pebble.kByHeightCm);
+  const real = OPENMC.pebble.criticalHeightCm.v;
+  const xr = (h: number) => lin(h, 40, 140, 24, 192);
   const yr = (m: number) => lin(m, 0, 0.25, 96, 10);
-  const oneM: Pt[] = raw.map(([h, m]) => [xr(h), yr(m)]);
-  const ext: Pt[] = raw.length >= 2 ? [[xr(raw[raw.length-2][0]), yr(raw[raw.length-2][1])], [xr(hCrit), yr(0)]] : [];
+  const last = oneM[oneM.length - 1];
+  const ext: Pt[] =
+    hCrit === null ? [] : Array.from({ length: 31 }, (_, i) => {
+      const h = last[0] + ((hCrit - last[0]) * i) / 30;
+      return [xr(h), yr(last[1] * (1 - i / 30))] as Pt;
+    });
   return (
     <div>
-      <Frame label="1/M approach to critical by loading pebbles, this game\'s pebble bed (OpenMC)" testId="diagram-pebble1m">
-        <Box xl="bed height (cm)" yl="1 − k" xt={[60, 100, 140, 180].map((v) => ({ at: xr(v), s: String(v) }))} yt={[0, 0.1, 0.2].map((v) => ({ at: yr(v), s: v.toFixed(2) }))} />
-        <Trace pts={oneM} color={C.copper} />
-        <Trace pts={ext} color={C.leaf} dashed />
-        <Dot x={xr(hCrit)} y={yr(0)} color={C.hi} />
-        <T x={xr(hCrit)} y={yr(0) - 4} anchor="middle" color={C.hi}>{Math.round(hCrit)} cm</T>
-        <T x={100} y={110} anchor="middle" color={C.text}>extrapolated from last two subcritical points; points above critical left off</T>
+      <Frame label="1/M approach to critical by loading pebbles, this game's pebble bed (OpenMC)" testId="diagram-pebble1m">
+        <Box xl="bed height (cm)" yl="1 - k" xt={[60, 80, 100, 120].map((v) => ({ at: xr(v), s: String(v) }))} yt={[0, 0.1, 0.2].map((v) => ({ at: yr(v), s: v.toFixed(1) }))} />
+        <Trace pts={oneM.map(([h, m]) => [xr(h), yr(m)] as Pt)} color={C.copper} />
+        <Trace pts={ext} color={C.copper} dashed />
+        {oneM.map(([h, m]) => (
+          <Dot key={h} x={xr(h)} y={yr(m)} color={C.copper} />
+        ))}
+        {hCrit !== null && (
+          <>
+            <Dot x={xr(hCrit)} y={yr(0)} color={C.copper} />
+            <T x={xr(hCrit) - 10} y={yr(0) - 3} anchor="end" color={C.copper}>
+              line: {Math.round(hCrit)} cm
+            </T>
+          </>
+        )}
+        <VLine x={xr(real)} y0={yr(0)} y1={yr(0.12)} color={C.gold} />
+        <T x={xr(real) + 3} y={yr(0.12) + 4} color={C.gold}>
+          OpenMC: {Math.round(real)} cm
+        </T>
+        <T x={100} y={115} anchor="middle">points past critical (k above 1) left off</T>
       </Frame>
     </div>
   );

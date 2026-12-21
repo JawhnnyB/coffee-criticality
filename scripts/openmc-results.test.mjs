@@ -19,11 +19,12 @@ writeFileSync(
   [
     `export { OPENMC } from ${JSON.stringify(join(root, "src/game/academy/openmcResults.ts"))};`,
     `export { CURRICULUM } from ${JSON.stringify(join(root, "src/game/academy/curriculum.ts"))};`,
+    `export * as D from ${JSON.stringify(join(root, "src/game/academy/openmcDiagrams.ts"))};`,
   ].join("\n"),
 );
 const b = spawnSync(process.env.ESBUILD ?? "npx", [...(process.env.ESBUILD ? [] : ["esbuild"]), entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`], { encoding: "utf8", cwd: root });
 if (b.status !== 0) throw new Error(b.stderr || b.stdout);
-const { OPENMC: O, CURRICULUM } = await import(out);
+const { OPENMC: O, CURRICULUM, D } = await import(out);
 const PLANTS = ["pwr", "bwr", "msr", "pebble"];
 
 test("the run is the full 60-case set", () => {
@@ -79,45 +80,39 @@ test("every Academy row that quotes this game's run cites it, and says so", () =
   assert.ok(boron.value.startsWith("−" + Math.abs(O.pwr.boronWorthPcmPerPpm.v).toFixed(1)), boron.value);
 });
 
-test("quarter-folded PWR map still averages ~1 and peak is the folded maximum", () => {
-  // Import the helper via a small bundle if needed; for now recompute the fold here to lock the contract
-  const grid = O.radialPower.pwr.grid;
-  const n = grid.length;
-  const qn = Math.ceil(n / 2);
-  const q = Array.from({ length: qn }, () => Array(qn).fill(0));
-  const cnt = Array.from({ length: qn }, () => Array(qn).fill(0));
-  for (let r = 0; r < n; r++) {
-    for (let c = 0; c < n; c++) {
-      const qr = Math.min(r, n - 1 - r);
-      const qc = Math.min(c, n - 1 - c);
-      if (grid[r][c] > 0) {
-        q[qr][qc] += grid[r][c];
-        cnt[qr][qc] += 1;
-      }
-    }
+test("quarter-folded maps keep an average of 1, the centre at [0][0], and the folded maximum as the peak", () => {
+  for (const p of PLANTS) {
+    const { q, peak, peakAt, mean } = D.quarterFold(O.radialPower[p].grid);
+    assert.ok(Math.abs(mean - 1) < 0.03, `${p} folded mean ${mean}`);
+    assert.equal(q[peakAt[0]][peakAt[1]], peak, p);
+    assert.equal(peak, Math.max(...q.flat()), p);
+    assert.ok(q[0][0] > 0, `${p}: the core centre has fuel`);
   }
-  let peak = 0, sum = 0, fuel = 0;
-  for (let r = 0; r < qn; r++) {
-    for (let c = 0; c < qn; c++) {
-      if (cnt[r][c]) {
-        q[r][c] /= cnt[r][c];
-        sum += q[r][c];
-        fuel++;
-        if (q[r][c] > peak) peak = q[r][c];
-      }
-    }
-  }
-  const mean = sum / fuel;
-  assert.ok(Math.abs(mean - 1) < 0.02, `folded mean ${mean}`);
-  assert.ok(peak > 1.4 && peak < 1.7, `folded peak ${peak}`);
+  const pwr = D.quarterFold(O.radialPower.pwr.grid).peak;
+  assert.ok(pwr > 1.4 && pwr < 1.7, `PWR folded peak ${pwr}`);
 });
 
-test("pebble 1/M extrapolation reaches near the reported critical height", () => {
-  const pts = O.pebble.kByHeightCm;
-  const sub = pts.filter(([, k]) => k < 1);
-  const [h1, k1] = sub[sub.length - 2];
-  const [h2, k2] = sub[sub.length - 1];
-  const m1 = 1 - k1, m2 = 1 - k2;
-  const hCrit = h2 - m2 * (h2 - h1) / (m2 - m1);
-  assert.ok(Math.abs(hCrit - O.pebble.criticalHeightCm.v) < 5, `extrapolated ${hCrit} vs reported ${O.pebble.criticalHeightCm.v}`);
+test("pebble 1/M: the operator's line lands short of OpenMC's critical height, on the safe side", () => {
+  const { oneM, hCrit } = D.pebbleOneM(O.pebble.kByHeightCm);
+  assert.ok(oneM.length >= 2 && oneM.every(([, m]) => m > 0));
+  const real = O.pebble.criticalHeightCm.v;
+  assert.ok(hCrit < real && real - hCrit < 10, `line ${hCrit} vs OpenMC ${real}`);
+});
+
+test("each spectrum's name sits on its thermal hump, below 1 eV", () => {
+  for (const p of PLANTS) {
+    const [e, f] = D.thermalPeak(O.spectra[p]);
+    assert.ok(e < 1 && f > 0.1, `${p} thermal peak ${e} eV, ${f}`);
+  }
+});
+
+test("the desk card's k-ladder: every plant has numbers, each step down loses neutrons to leakage", () => {
+  for (const p of PLANTS) {
+    const ladder = D.openmcLadder(p);
+    assert.ok(ladder.length >= 2, p);
+    for (const [label, x] of ladder) assert.ok(Number.isFinite(x.v) && x.v > 0.9 && x.v < 2, `${p} ${label} ${x.v}`);
+    assert.ok(ladder.at(-1)[1].v < ladder[0][1].v, `${p}: core below the smallest piece`);
+    assert.ok(D.openmcCaveat(p).length > 40, p);
+  }
+  assert.match(D.openmcCaveat("pebble"), new RegExp(`${Math.round(O.pebble.criticalHeightCm.v)} cm`));
 });

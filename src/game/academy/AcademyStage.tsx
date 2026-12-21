@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { TERM_LESSONS } from "../nuclearLab";
 import { TeachMeta, TeachPriya } from "../TeachFrame";
 import { CURRICULUM, mastery, readFlag, rightFlag, type Bench, type Question, type Topic, type TopicId } from "./curriculum";
-import { BarriersDiagram, DIAGRAMS } from "./Diagrams";
+import { BarriersDiagram, DIAGRAMS, PebbleCriticalDiagram, RadialPowerDiagram, SpectraDiagram } from "./Diagrams";
 import { REFS } from "./refs";
 
 const BENCH_LABEL: Record<Bench, string> = {

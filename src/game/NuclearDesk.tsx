@@ -1,6 +1,7 @@
 "use client";
 
 import { OPENMC } from "./academy/openmcResults";
+import { openmcCaveat, openmcLadder } from "./academy/openmcDiagrams";
 import { useState } from "react";
 import type { DesignScale, PlantDesign } from "./plant";
 import {
@@ -213,24 +214,22 @@ export function NuclearDesk({
           style={{ imageRendering: "pixelated" }}
         />
         <div className="teach-kicker">This plant in OpenMC</div>
-        <p className="mt-1 font-mono text-[11px] text-good">
-          {plant.type === "pwr" && `pin ${OPENMC.pwr.pinKinf.v.toFixed(3)} → asm ${OPENMC.pwr.assemblyKinf31.v.toFixed(3)} → core ${OPENMC.pwr.coreKeff.v.toFixed(3)}`}
-          {plant.type === "bwr" && `asm → core (see Academy)`}
-          {plant.type === "msr" && `cell → core ${OPENMC.msr.coreKeff.v.toFixed(4)}`}
-          {plant.type === "pebble" && `cell → core (critical at ${Math.round(OPENMC.pebble.criticalHeightCm.v)} cm)`}
+        <p className="mt-1 font-mono text-[11px] text-good" data-testid="openmc-ladder">
+          {openmcLadder(plant.type).map(([label, x], i) => (
+            <span key={label}>
+              {i > 0 && " → "}
+              {label} {x.v.toFixed(3)}
+            </span>
+          ))}
         </p>
-        <p className="mt-1 text-[11px] text-muted">
-          β_eff {OPENMC[plant.type].kinetics.betaEff.v.toFixed(4)} ± {(OPENMC[plant.type].kinetics.betaEff.s ?? 0).toFixed(4)} ·
-          Λ {OPENMC[plant.type].kinetics.genTimeUs.v.toFixed(1)} µs ± {(OPENMC[plant.type].kinetics.genTimeUs.s ?? 0).toFixed(1)}
+        <p className="mt-1 font-mono text-[11px] text-muted">
+          β_eff {OPENMC[plant.type].kinetics.betaEff.v.toFixed(4)} ± {(OPENMC[plant.type].kinetics.betaEff.s ?? 0).toFixed(4)} · Λ{" "}
+          {OPENMC[plant.type].kinetics.genTimeUs.v.toFixed(1)} µs ± {Number((OPENMC[plant.type].kinetics.genTimeUs.s ?? 0).toPrecision(1))}
         </p>
-        <p className="mt-1 text-[10px] text-subtle">
-          {plant.type === "pwr" && "no burnable absorber (Pyrex) rods, so the boron worth and critical boron are higher than in a real first core"}
-          {plant.type === "bwr" && "teaching model from public benchmark data"}
-          {plant.type === "msr" && "β-eff is for salt standing still. In the real MSRE about a third of the delayed neutrons decayed outside the core"}
-          {plant.type === "pebble" && "50 % fuel pebbles and no impurities, boronated bricks or coolant channels, so it goes critical at about 97 cm of pebbles, against HTR-10's 123 cm"}
+        <p className="mt-1 text-[10px] text-subtle" data-testid="openmc-caveat">
+          {openmcCaveat(plant.type)}
         </p>
       </div>
-
 
       <p className="mt-2 text-sm leading-relaxed text-fg" data-testid="verdict">
         <span className="teach-kicker mr-2">VERDICT</span>

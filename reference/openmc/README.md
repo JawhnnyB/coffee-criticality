@@ -24,6 +24,7 @@ Raw output of the full run of the Coffee & Criticality OpenMC model set: the fou
 These are teaching models built from public benchmark data (BEAVRS, Peach Bottom, MSRE, HTR-10). They are not those benchmarks, and not design, licensing or criticality-safety calculations. The simplifications that matter most for what the game shows:
 
 - **PWR:** no burnable absorber (Pyrex) rods, so the boron worth (−13.3 pcm/ppm) and critical boron (1,483 ppm) are higher than in a real first core, and the hot-zero-power moderator coefficient is slightly positive.
+- **BWR:** one bundle design everywhere, and the steam voids are fixed at 0, 40 and 70 % up the core instead of following the power, so the void coefficient comes from set steps, not a boiling core.
 - **Molten salt:** β-eff is for salt standing still. In the real MSRE about a third of the delayed neutrons decayed outside the core.
 - **Pebble bed:** 50 % fuel pebbles and no impurities, boronated bricks or coolant channels, so it goes critical at about 97 cm of pebbles, against HTR-10's 123 cm.
 - **The large PWR and BWR cores** show a 3 % quadrant tilt in their power maps. The loading is symmetric, so this is the Monte Carlo fission source not fully settled in a big core, not a design feature. Don't teach a tilt from these maps.

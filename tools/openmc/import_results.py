@@ -87,6 +87,7 @@ data = {
         "mtcPcmPerK": val(P["moderator_temp_coeff_pcm_per_K"], 3), "kinetics": kin("pwr/pwr_core_hzp_aro"),
     },
     "bwr": {
+        "assemblyKinfHot40": case("bwr/bwr_assy_hot_v40"), "coreKeff": case("bwr/bwr_core_hot_aro"),
         "voidCoeff0to40PcmPerPct": val(B["void_coeff_0_40_pcm_per_pct"], 3),
         "voidCoeff40to70PcmPerPct": val(B["void_coeff_40_70_pcm_per_pct"], 3),
         "coldMinusHotPcm": val(B["cold_minus_hot_pcm"]),
@@ -94,11 +95,13 @@ data = {
         "kinetics": kin("bwr/bwr_core_hot_aro"),
     },
     "msr": {
+        "cellKinf": case("msr/msr_cell_uf4_200"),
         "coreKeff": case("msr/msr_core_base"), "saltCoeffPcmPerK": val(M["salt_temp_coeff_pcm_per_K"], 3),
         "graphiteCoeffPcmPerK": val(M["graphite_temp_coeff_pcm_per_K"], 3),
         "criticalUf4MolPct": val(M["critical_uf4_mol_frac"] * 100, 3), "kinetics": kin("msr/msr_core_base"),
     },
     "pebble": {
+        "cellKinf": case("pebble/pebble_cell_half_fuel"), "coreKeff175": case("pebble/pebble_core_h175"),
         "criticalHeightCm": val(PB["critical_bed_height_cm"], 3),
         "kByHeightCm": [[int(h), r(k, 5)] for h, k in PB["k_by_height"].items()],
         "rodsWorthPcm": val(PB["rods_worth_h175_pcm"]["1.0"]), "kinetics": kin("pebble/pebble_core_h175"),
