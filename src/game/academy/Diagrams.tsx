@@ -863,19 +863,30 @@ export function pebbleOneM(kByHeight: [number, number][]): { oneM: [number, numb
 export function SpectraDiagram() {
   const plants = ["pwr", "bwr", "msr", "pebble"] as const;
   const colors = [C.copper, C.sky, C.leaf, C.gold];
-  const xr = (e: number) => logs(e, 1e-4, 2e7, 24, 192);
+  const [front, setFront] = useState<(typeof plants)[number]>("pwr");
+  const xr = (e: number) => logs(e, 1e-3, 2e7, 24, 192);
   const yr = (f: number) => lin(f, 0, 1.05, 96, 10);
   return (
     <div>
-      <Frame label="Fuel-region neutron spectra per unit lethargy, peak 1, this game\'s four plants (OpenMC)" testId="diagram-spectra">
-        <Box xl="energy (eV, log)" yl="flux / lethargy" xt={[1e-3, 1, 1e3, 1e6].map((v) => ({ at: xr(v), s: v >= 1 ? String(v) : v.toExponential(0) }))} yt={[0, 0.5, 1].map((v) => ({ at: yr(v), s: String(v) }))} />
+      <Frame label="Fuel-region neutron spectra per unit lethargy, peak 1, this game's four plants (OpenMC)" testId="diagram-spectra">
+        <Box xl="energy (eV, log)" yl="flux / lethargy" xt={[1e-3, 1, 1e3, 1e6].map((v) => ({ at: xr(v), s: v >= 1 ? String(Math.round(v)) : v.toExponential(0) }))} yt={[0, 0.5, 1].map((v) => ({ at: yr(v), s: String(v) }))} />
+        {/* shade slowed-down and just-born */}
+        <rect x={xr(1e-3)} y={10} width={xr(1) - xr(1e-3)} height={86} fill={C.steel} opacity={0.15} />
+        <rect x={xr(1e5)} y={10} width={xr(2e7) - xr(1e5)} height={86} fill={C.copper} opacity={0.12} />
+        <T x={xr(0.3)} y={20} color={C.text}>slowed down</T>
+        <T x={xr(1e6)} y={20} color={C.text}>just born</T>
         {plants.map((pl, i) => {
           const pts: Pt[] = OPENMC.spectra[pl].map(([e, f]) => [xr(e), yr(f)]);
-          return <Trace key={pl} pts={pts} color={colors[i]} />;
+          const last = pts[pts.length - 1];
+          const isFront = pl === front;
+          return (
+            <g key={pl} onClick={() => setFront(pl)} style={{ cursor: "pointer" }}>
+              <Trace pts={pts} color={isFront ? colors[i] : C.axis} />
+              <T x={last[0] + 2} y={last[1]} color={isFront ? colors[i] : C.text}>{pl.toUpperCase()}</T>
+            </g>
+          );
         })}
-        <T x={190} y={14} anchor="end" color={C.hi}>peak 1</T>
       </Frame>
-      <Readouts items={plants.map((pl, i) => [pl.toUpperCase(), "spectrum"])} />
     </div>
   );
 }
@@ -887,22 +898,35 @@ export function RadialPowerDiagram() {
   const { q, peak } = quarterFold(grid);
   let pr = 0, pc = 0;
   for (let r = 0; r < q.length; r++) for (let c = 0; c < q[0].length; c++) if (q[r][c] === peak) { pr = r; pc = c; }
-  const cell = 8;
+  const cell = 7;
   return (
     <div>
-      <Frame label="Quarter-core radial fission rate, mean 1 over fuel, this game\'s plants (OpenMC)" testId="diagram-radial" h={140}>
+      <Frame label="Quarter-core radial fission rate, mean 1 over fuel, this game's plants (OpenMC)" testId="diagram-radial" h={150}>
         {q.map((row, r) => row.map((v, c) => {
-          const shade = Math.round(lin(v, 0, 2, 40, 200));
-          const col = `rgb(${shade}, ${Math.round(shade*0.7)}, ${Math.round(shade*0.4)})`;
-          return <rect key={`${r}-${c}`} x={20 + c * cell} y={10 + r * cell} width={cell - 1} height={cell - 1} fill={v > 0 ? col : C.bg} />;
+          const shade = Math.round(lin(Math.min(v, 2), 0, 2, 30, 220));
+          const col = `rgb(${shade}, ${Math.round(shade * 0.65)}, ${Math.round(shade * 0.35)})`;
+          return <rect key={`${r}-${c}`} x={16 + c * cell} y={8 + r * cell} width={cell - 1} height={cell - 1} fill={v > 0 ? col : C.bg} />;
         }))}
-        <rect x={20 + pc * cell - 1} y={10 + pr * cell - 1} width={cell + 1} height={cell + 1} fill="none" stroke={C.hi} strokeWidth={1} />
-        <T x={20 + pc * cell + cell/2} y={10 + pr * cell - 4} anchor="middle" color={C.hi}>peak {peak.toFixed(2)}</T>
-        <T x={100} y={130} anchor="middle" color={C.text}>quarter core, averaged over the four quarters</T>
+        <rect x={16 + pc * cell - 1} y={8 + pr * cell - 1} width={cell + 1} height={cell + 1} fill="none" stroke={C.hi} strokeWidth={1} />
+        <T x={16 + pc * cell + cell / 2} y={8 + pr * cell - 3} anchor="middle" color={C.hi}>peak {peak.toFixed(2)}</T>
+        {/* scale bar */}
+        <rect x={150} y={20} width={8} height={60} fill={C.grid} />
+        {[0, 0.5, 1, 1.5, 2].map((v, i) => {
+          const y = 20 + (1 - v / 2) * 60;
+          const shade = Math.round(lin(v, 0, 2, 30, 220));
+          return <rect key={v} x={150} y={y} width={8} height={2} fill={`rgb(${shade},${Math.round(shade*0.65)},${Math.round(shade*0.35)})`} />;
+        })}
+        <T x={162} y={24} color={C.text}>2</T>
+        <T x={162} y={80} color={C.text}>0</T>
+        <T x={100} y={140} anchor="middle" color={C.text}>quarter core, averaged over the four quarters</T>
       </Frame>
-      {(["pwr", "bwr", "msr", "pebble"] as const).map((id) => (
-        <button key={id} onClick={() => setPlant(id)} className={plant === id ? "text-hi" : ""}>{id.toUpperCase()}</button>
-      ))}
+      <div className="mt-1 flex gap-1">
+        {(["pwr", "bwr", "msr", "pebble"] as const).map((id) => (
+          <button key={id} type="button" onClick={() => setPlant(id)} className={plant === id ? "border-accent text-hi" : "border-border"} style={{ border: "1px solid", padding: "2px 6px", fontSize: 10 }}>
+            {id.toUpperCase()}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -922,7 +946,7 @@ export function PebbleCriticalDiagram() {
         <Trace pts={ext} color={C.leaf} dashed />
         <Dot x={xr(hCrit)} y={yr(0)} color={C.hi} />
         <T x={xr(hCrit)} y={yr(0) - 4} anchor="middle" color={C.hi}>{Math.round(hCrit)} cm</T>
-        <T x={100} y={110} anchor="middle" color={C.text}>extrapolated from last two subcritical points</T>
+        <T x={100} y={110} anchor="middle" color={C.text}>extrapolated from last two subcritical points; points above critical left off</T>
       </Frame>
     </div>
   );

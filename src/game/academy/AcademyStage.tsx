@@ -242,6 +242,24 @@ export function AcademyStage({
             <div className="mt-2">
               <TopicDiagram t={t} kind={kind} typesPanel={ex.right} />
             </div>
+            {t.id === "types" && (
+              <div className="mt-4 border-t border-[#3a2e24] pt-2">
+                <p className="teach-kicker">From this game's OpenMC run</p>
+                <SpectraDiagram />
+              </div>
+            )}
+            {t.id === "limits" && (
+              <div className="mt-4 border-t border-[#3a2e24] pt-2">
+                <p className="teach-kicker">From this game's OpenMC run</p>
+                <RadialPowerDiagram />
+              </div>
+            )}
+            {t.id === "criticality" && (
+              <div className="mt-4 border-t border-[#3a2e24] pt-2">
+                <p className="teach-kicker">From this game's OpenMC run</p>
+                <PebbleCriticalDiagram />
+              </div>
+            )}
             {t.approx.length > 0 && (
               <div className="mt-2 border-t border-[#3a2e24] pt-2" data-testid="academy-approx">
                 <p className="font-mono text-[10px] tracking-widest text-[#e8c450]">≈ APPROXIMATIONS IN THIS PICTURE</p>

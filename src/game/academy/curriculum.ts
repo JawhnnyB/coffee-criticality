@@ -215,7 +215,7 @@ export const CURRICULUM: Topic[] = [
       "Operators pull rods in steps and wait after each so the counts can settle (a minute or two, longer as you get close). They plot 1/M, the starting count rate divided by the new one. 1/M falls toward zero at criticality, and a straight line through the last two points predicts where.",
       "That prediction is checked against the estimated critical position (ECP) worked out before the startup. If the counts go up faster than the plan says, you stop.",
     ],
-    diagram: "pebble1m",
+    diagram: "startup",
     diagramNote: "Each dot is a pause in a real-shaped startup: the banks pull A→D with overlap, the counts are subcritical multiplication, and the dashed line is the operator's extrapolation.",
     approx: [
       "Bank worths of 950–1,250 pcm and −3,880 pcm with all banks in are typical sizes, picked so the core goes critical with bank D near 120 steps, the way a real estimated critical position often does. The counts here settle at once; a real core takes a minute or two per pull.",
@@ -577,8 +577,8 @@ export const CURRICULUM: Topic[] = [
       "A pebble bed uses helium gas and fuel in tennis-ball-sized graphite pebbles. Each pebble holds thousands of TRISO particles, each with its own ceramic coating. The gas doesn't boil or change phase, so it can run hot.",
       "A molten salt reactor dissolves the fuel in a salt that stays liquid near atmospheric pressure. When the salt heats it expands and pushes fuel out of the core; that is its fast feedback. Some delayed-neutron precursors decay out in the loop, so β_eff is smaller than β.",
     ],
-    diagram: "spectra",
-    diagramNote: "Four fuel-region spectra per unit lethargy, peak 1, this game's plants (OpenMC).",
+    diagram: "types",
+    diagramNote: "Each loop is drawn from the plant schematics used in Priya's designer.",
     approx: ["The BWR's ≈ 7 MPa (about 1,000 psi) is a textbook rounding; individual plants differ a little."],
     numbers: [
       { label: "PWR pressure", value: "15.5 MPa (2250 psia)", ref: "WTSM32" },
@@ -664,7 +664,7 @@ export const CURRICULUM: Topic[] = [
       "DNB (departure from nucleate boiling) is when bubbles stop leaving the cladding and merge into a vapour film. The film insulates, heat transfer collapses, and the cladding temperature jumps by hundreds of degrees. DNBR is the margin to it; its limit depends on the correlation used (for example 1.30 for W-3, 1.17 for WRB-1).",
       "Rods in the top of the core push power to the bottom (negative axial offset), so axial flux difference is held in a band. Across the core, the loading pattern sets the radial shape: fresh fuel inside, burned fuel on the rim (low leakage) saves neutrons and spares the vessel, but makes inner peaks that burnable absorbers have to control.",
     ],
-    diagram: "radial",
+    diagram: "axial",
     diagramNote: "A one-group diffusion solve along the core height with lumped feedback. Push a bank in from the top and watch the shape, F_Z and axial offset move.",
     approx: ["One energy group, one dimension, a smeared bank and one lumped feedback term: the shapes and trends are right; a real F_Z and axial offset come from 3-D core codes and flux maps."],
     numbers: [
