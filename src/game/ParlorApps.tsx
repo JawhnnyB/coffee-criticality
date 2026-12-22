@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, lazy, Suspense, type CSSProperties, type ReactNode } from "react";
 import { PAL } from "./palette";
-import { ReactorBuilder } from "./ReactorBuilder";
+import { DesignCore, ReactorBuilder } from "./ReactorBuilder";
 import { NuclearDesk } from "./NuclearDesk";
 import { TRACKS, musicPlayer, onMusic } from "./parlorMusic";
 import { BAR_OFF_FLAG } from "./barRules";
@@ -704,6 +704,7 @@ function DesignApp({ ctx }: { ctx: AppCtx }) {
           Rebuild with the builder
         </button>
       </div>
+      <DesignCore type={plant.type} className="h-56" />
       <NuclearDesk
         plant={plant}
         onChange={(p) => {

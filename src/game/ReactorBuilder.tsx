@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { NuclearDesk, OpenMCPane } from "./NuclearDesk";
 import { PlantHud } from "./PlantHud";
 import { TeachMeta, TeachPriya, TYPE_THUMB } from "./TeachFrame";
@@ -11,6 +11,18 @@ import {
   type PlantDesign,
   type PlantType,
 } from "./plant";
+
+/** three.js comes with it, so it loads with the first design screen and not with the game. */
+const CorePreview = lazy(() => import("./Core3D").then((m) => ({ default: m.CorePreview })));
+
+/** The live 3D model of the reactor on the desk. The empty box holds its place while it loads. */
+export function DesignCore({ type, className }: { type: PlantType; className: string }) {
+  return (
+    <Suspense fallback={<div className={"border border-border bg-[#100c14] " + className} />}>
+      <CorePreview kind={type} className={className} />
+    </Suspense>
+  );
+}
 
 const STEPS = [
   {
@@ -57,6 +69,8 @@ export function ReactorBuilder({
   const step = STEPS[i];
   const last = i === STEPS.length - 1;
   const plantTypeStep = i === 1;
+  // Beside the cards on a wide screen; on a phone, between the cards and Continue.
+  const [wide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
 
   return (
     <div className="absolute inset-0 z-30 overflow-x-hidden overflow-y-auto bg-bg/90 px-4 pb-28 pt-12 sm:px-8" data-testid="reactor-builder">
@@ -79,6 +93,11 @@ export function ReactorBuilder({
               <div className="mt-3">
                 <TeachPriya line={step.priya} size={96} />
               </div>
+              {wide && (
+                <div className="mt-3">
+                  <DesignCore type={plant.type} className="h-60" />
+                </div>
+              )}
             </div>
             <div className="teach-span-8 min-w-0">
               <p className="teach-kicker">At a glance · pick the courier</p>
@@ -106,6 +125,11 @@ export function ReactorBuilder({
               </p>
             </div>
             <div className="teach-span-4 min-w-0">
+              {!wide && (
+                <div className="mb-3">
+                  <DesignCore type={plant.type} className="h-56" />
+                </div>
+              )}
               <Nav i={i} last={last} plant={plant} onBack={() => setI(i - 1)} onNext={() => setI(i + 1)} onDone={onDone} />
             </div>
             <div className="teach-span-12 min-w-0">
@@ -189,6 +213,9 @@ export function ReactorBuilder({
               </div>
             </div>
             <div className="teach-span-5 min-h-0 overflow-y-auto">
+              <div className="mb-3">
+                <DesignCore type={plant.type} className="h-56" />
+              </div>
               <PlantHud plant={plant} />
             </div>
           </>

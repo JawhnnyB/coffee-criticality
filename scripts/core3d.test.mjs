@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The Academy's 3D cores (src/game/academy/core3dModel.ts): the data adds up, the colours run green to red, and
-// three.js stays out of the Academy's own bundle.
+// The 3D cores on the design screens (src/game/core3dModel.ts): the data adds up, the colours run green to red, and
+// three.js stays out of the game's own bundle.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = mkdtempSync(join(tmpdir(), "cc-core3d-"));
 const entry = join(dir, "entry.ts");
 const out = join(dir, "core.mjs");
-writeFileSync(entry, `export * from ${JSON.stringify(join(root, "src/game/academy/core3dModel.ts"))};`);
+writeFileSync(entry, `export * from ${JSON.stringify(join(root, "src/game/core3dModel.ts"))};`);
 const b = spawnSync(process.env.ESBUILD ?? "npx", [...(process.env.ESBUILD ? [] : ["esbuild"]), entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`], { encoding: "utf8", cwd: root });
 if (b.status !== 0) throw new Error(b.stderr || b.stdout);
 const C = await import(out);
@@ -53,7 +53,8 @@ test("pieces fill every core, and graphite pebbles make no power", () => {
 });
 
 test("three.js loads only with the 3D view", () => {
-  const stage = readFileSync(join(root, "src/game/academy/AcademyStage.tsx"), "utf8");
-  assert.match(stage, /lazy\(\(\) => import\("\.\/Core3D"\)\)/);
-  assert.doesNotMatch(stage, /from "\.\/(Core3D|core3dScene)"/);
+  const builder = readFileSync(join(root, "src/game/ReactorBuilder.tsx"), "utf8");
+  assert.match(builder, /lazy\(\(\) => import\("\.\/Core3D"\)/);
+  for (const f of ["ReactorBuilder.tsx", "ParlorApps.tsx", "GameApp.tsx"])
+    assert.doesNotMatch(readFileSync(join(root, "src/game", f), "utf8"), /from "\.\/(Core3D|core3dScene)"/);
 });

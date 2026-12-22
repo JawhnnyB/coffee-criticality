@@ -1,4 +1,4 @@
-"""Turn the OpenMC run into the Academy's 3D cores (src/game/academy/core3dData.json).
+"""Turn the OpenMC run into the design desk 3D cores (src/game/core3dData.json).
 
   python3 tools/openmc/core3d.py <game_data.json> <folder that holds gen/>
 
@@ -68,6 +68,6 @@ for h,f,c,l in [(h,0,'h%03d'%h,'%d cm'%h) for h in(60,80,100,125,150,175)]+[(175
     p=[v[k]/q[k] for k in range(N)]; m=sum(p[k]*(2*k+1) for k in range(N))/81
     S.append(st(c,l,rod=f,h=h,p=[round(t/m,3) for t in p],a=nz(ax(c,'mesh_f24'))))
 O['pebble']=dict(h=175,states=S)
-json.dump(O,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../src/game/academy/core3dData.json'),'w'),separators=(',',':'))
+json.dump(O,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../src/game/core3dData.json'),'w'),separators=(',',':'))
 for k,v in O.items():
     for s in v['states']: print(k,s['label'],s['k'],'n',len(s.get('r',s.get('p'))),'min/max',min(s.get('r',s.get('p'))),max(s.get('r',s.get('p'))),'ax',min(s['a']),max(s['a']))

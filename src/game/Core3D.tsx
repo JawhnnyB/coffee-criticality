@@ -1,9 +1,12 @@
 /**
- * The Academy's 3D core: spin it, tip it, look down on it, cut it open, move the rods, tap a piece to read its power.
- * Opens over any lesson. While it is open it keeps the keyboard, so arrow keys move sliders and do not page lessons.
+ * The reactor being designed, in 3D. CorePreview is the small live model beside the design; Core3D is the full view it
+ * opens: spin it, tip it, look down on it, cut it open, move the rods, tap a piece to read its power. Both show only
+ * the reactor type on the desk. The full view keeps the keyboard, so the screen behind it does not react.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { CORES, kWord, RAMP_CSS, type CoreKind, type Piece } from "./core3dModel";
+import { ownKeys } from "./keyOwner";
 import { createCoreScene, type Axis, type CoreScene, type Turn } from "./core3dScene";
 
 const INFO: Record<CoreKind, { name: string; what: string; unit: string; note: string }> = {
@@ -24,6 +27,8 @@ const VIEWS = [
 ] as const;
 const HELP = "Drag to turn. Scroll or pinch to zoom. Tap a piece to read its power.";
 const HOME: Turn = { x: 0, y: 0, z: -75 };
+/** The pebble bed opens at 100 cm, just past critical. */
+const firstState = (k: CoreKind) => (k === "pebble" ? 2 : 0);
 const wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
 
 function reading(kind: CoreKind, si: number, c: Piece | null) {
@@ -37,14 +42,115 @@ function reading(kind: CoreKind, si: number, c: Piece | null) {
   return out;
 }
 
-export default function Core3D({ start, onClose }: { start: CoreKind; onClose: () => void }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+/** Sets up a scene on a canvas for as long as it is mounted. */
+function useScene(canvas: RefObject<HTMLCanvasElement | null>, calm: boolean) {
   const scene = useRef<CoreScene | null>(null);
   const [broken, setBroken] = useState(false);
-  const [kind, setKind] = useState<CoreKind>(start);
-  const [si, setSi] = useState(start === "pebble" ? 2 : 0);
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    let made: CoreScene;
+    try {
+      made = createCoreScene(el, calm);
+    } catch {
+      setBroken(true);
+      return;
+    }
+    scene.current = made;
+    const ro = new ResizeObserver(() => made.resize());
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      made.dispose();
+      scene.current = null;
+    };
+  }, [canvas, calm]);
+  return { scene, broken };
+}
+
+/** The preview swings either side of its cut face, so the hot middle never turns out of sight. */
+const sway = (t: number): Turn => ({ x: 0, y: 0, z: -45 + 38 * Math.sin(t * 0.45) });
+const stillPlease = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Set here because the paper-coloured desk recolours text inside it. */
+const LABEL = { color: "#f3e6d0", textShadow: "0 1px 3px #000" };
+
+/** The live model that sits beside the design. Press it for the full view. */
+export function CorePreview({ kind, className = "h-44" }: { kind: CoreKind; className?: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [calm] = useState(stillPlease);
+  const { scene, broken } = useScene(canvas, calm);
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const swing = useRef(0);
+
+  useEffect(() => {
+    scene.current?.show(kind, firstState(kind));
+    scene.current?.pose(sway(swing.current), 24, 1);
+  }, [kind, scene]);
+
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el || calm || open || broken) return;
+    let id = 0;
+    let last = 0;
+    const step = (now: number) => {
+      swing.current += last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      scene.current?.pose(sway(swing.current), 24, 1);
+      id = requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(id);
+      last = 0;
+      if (e.isIntersecting) id = requestAnimationFrame(step);
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(id);
+    };
+  }, [calm, open, broken, scene]);
+
+  if (broken) return null;
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        data-testid="core-preview"
+        data-kind={kind}
+        aria-label={`${INFO[kind].name} core in 3D. Open the full view.`}
+        className={"relative block w-full overflow-hidden border border-border bg-[#100c14] text-left hover:border-border-strong " + className}
+        onClick={() => setOpen(true)}
+      >
+        <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
+        <span className="absolute left-2 top-1 text-[12px]" style={LABEL}>{INFO[kind].name} core</span>
+        <span className="absolute bottom-1 right-2 text-[12px] underline" style={LABEL}>Open in 3D</span>
+      </button>
+      {open &&
+        createPortal(
+          <Core3D
+            kind={kind}
+            onClose={() => {
+              setOpen(false);
+              button.current?.focus();
+            }}
+          />,
+          // Out of the desktop window, which would clip it, but still inside the game for its fonts.
+          button.current?.closest<HTMLElement>(".art-on") ?? document.body,
+        )}
+    </>
+  );
+}
+
+function Core3D({ kind, onClose }: { kind: CoreKind; onClose: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  const [si, setSi] = useState(() => firstState(kind));
   const [turn, setTurn] = useState<Turn>(HOME);
-  const [calm] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [calm] = useState(stillPlease);
+  const { scene, broken } = useScene(canvas, calm);
   const [auto, setAuto] = useState<Record<Axis, boolean>>({ x: false, y: false, z: !calm });
   const [tilt, setTilt] = useState<number>(VIEWS[0].tilt);
   const [zoom, setZoom] = useState(1);
@@ -60,32 +166,18 @@ export default function Core3D({ start, onClose }: { start: CoreKind; onClose: (
   close.current = onClose;
 
   useEffect(() => {
+    back.current?.focus();
     const el = canvas.current;
     if (!el) return;
-    let made: CoreScene;
-    try {
-      made = createCoreScene(el, calm);
-    } catch {
-      setBroken(true);
-      return;
-    }
-    scene.current = made;
-    const ro = new ResizeObserver(() => made.resize());
-    ro.observe(el);
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       setZoom((z) => Math.max(0.3, Math.min(2.2, z * Math.exp(e.deltaY * 0.001))));
     };
     el.addEventListener("wheel", wheel, { passive: false });
-    return () => {
-      ro.disconnect();
-      el.removeEventListener("wheel", wheel);
-      made.dispose();
-      scene.current = null;
-    };
-  }, [calm]);
+    return () => el.removeEventListener("wheel", wheel);
+  }, []);
 
-  // The game listens on window. Capture first, so its paging and Escape do not fire behind this view.
+  // Nothing behind this view hears a key: capture listeners check keyOwner.ts, the rest are stopped here.
   useEffect(() => {
     const own = (e: KeyboardEvent) => {
       e.stopImmediatePropagation();
@@ -94,15 +186,19 @@ export default function Core3D({ start, onClose }: { start: CoreKind; onClose: (
         close.current();
       }
     };
+    const release = ownKeys();
     document.addEventListener("keydown", own, true);
-    return () => document.removeEventListener("keydown", own, true);
+    return () => {
+      release();
+      document.removeEventListener("keydown", own, true);
+    };
   }, []);
 
-  useEffect(() => scene.current?.shape({ cut, hot, top, vessel }), [cut, hot, top, vessel]);
+  useEffect(() => scene.current?.shape({ cut, hot, top, vessel }), [scene, cut, hot, top, vessel]);
   useEffect(() => {
     scene.current?.show(kind, si);
-  }, [kind, si]);
-  useEffect(() => scene.current?.pose(turn, tilt, zoom), [turn, tilt, zoom, kind]);
+  }, [scene, kind, si]);
+  useEffect(() => scene.current?.pose(turn, tilt, zoom), [scene, turn, tilt, zoom, kind]);
 
   useEffect(() => {
     if (!auto.x && !auto.y && !auto.z) return;
@@ -188,27 +284,9 @@ export default function Core3D({ start, onClose }: { start: CoreKind; onClose: (
         </p>
       </div>
       <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto border-t border-border bg-bg-elevated p-4 lg:h-full lg:flex-none lg:w-[360px] lg:shrink-0 lg:border-l lg:border-t-0">
-        <button type="button" className="btn-primary justify-self-start" onClick={onClose} data-testid="core3d-close">
-          Back to the lesson
+        <button ref={back} type="button" className="btn-primary justify-self-start" onClick={onClose} data-testid="core3d-close">
+          Back to the design
         </button>
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Reactor">
-          {(Object.keys(INFO) as CoreKind[]).map((k) => (
-            <button
-              key={k}
-              type="button"
-              className={btn(k === kind)}
-              aria-pressed={k === kind}
-              data-testid={`core3d-kind-${k}`}
-              onClick={() => {
-                setKind(k);
-                setSi(k === "pebble" ? 2 : 0);
-                setLine(HELP);
-              }}
-            >
-              {INFO[k].name}
-            </button>
-          ))}
-        </div>
         <div className="flex flex-wrap gap-1" role="group" aria-label={kind === "pebble" ? "Bed height and rods" : "Rod position"}>
           {p.states.map((q, i) => (
             <button
@@ -277,7 +355,7 @@ export default function Core3D({ start, onClose }: { start: CoreKind; onClose: (
           Vessel
         </button>
         <p className="text-[12px] leading-snug text-muted">
-          {INFO[kind].note} Colors are fission power from an OpenMC run of a simplified teaching model. ≈ Each piece multiplies the top-down map by the height profile, so a half-inserted rod does not show its own local dip.
+          {INFO[kind].note} Colors are fission power from an OpenMC run of a simplified teaching model of this reactor type. Your power, flow and fuel choices do not change it, and its k is not the k on your desk. ≈ Each piece multiplies the top-down map by the height profile, so a half-inserted rod does not show its own local dip.
         </p>
       </div>
     </div>

@@ -30,6 +30,7 @@ import {
 import { Arcade, ArcadeHall, CabLevelFrame, type CabId } from "./Arcade";
 import { ReactorTrainer } from "./ReactorTrainer";
 import { ReactorBuilder } from "./ReactorBuilder";
+import { keysOwned } from "./keyOwner";
 import { FuelShuffle } from "./FuelShuffle";
 import { MaintGame } from "./MaintGame";
 import { Desktop } from "./Desktop";
@@ -466,7 +467,7 @@ export function GameApp() {
       applyWorldKey(e, modeRef.current, keys, edges, GAME_CODES);
     };
     const holdKey = (e: KeyboardEvent) => {
-      if (e.code !== "Escape") return;
+      if (e.code !== "Escape" || keysOwned()) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       const mode = modeRef.current;
@@ -487,6 +488,7 @@ export function GameApp() {
       setHold(true);
     };
     const nav = (e: KeyboardEvent) => {
+      if (keysOwned()) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       const nights = !!stateRef.current.flags["rot:nights"] && !nightWalkRef.current;
