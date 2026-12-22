@@ -33,6 +33,12 @@ Anything the plant displays: 3D cores, plant loops, diagrams, charts, arcade cab
 - No cream or paper backgrounds on a screen.
 - The live plant drawing and its still pictures share one map, `src/game/screenPalette.ts`. Change colours there, then run `python3 tools/artkit/dark_screens.py`.
 
+- Which apps are screens: Reactor Design, Reactor Control, Plant Monitor, Core Cam, Core Map, Results, Radiation and the Academy. Settings, Music, News, NRC, the Browser, the outage and Night Watch are paper, which is the world.
+- A screen's outer box has the class `plant-screen` (`src/styles.css`). It sets every colour token, so nothing inside needs its own. Never put a hex colour for cream, copper or brown inside one.
+- Shared pieces are in `src/game/screens.tsx`: the power map, the line chart, bars and tabs. Lines and small letters use the lighter reds, purples and blues there and in `academy/Diagrams.tsx`.
+- Lay out by the window's width (`ps-cq`, `ps-grid`), not the browser's. A class that starts `ps-` and ends in a number is a Tailwind padding, so name columns in words.
+- A 3D picture fits its camera to the whole object (`src/game/fit3d.ts`). Check with `node scripts/crop-audit.mjs`: it builds all four plants and fails if any picture touches its edge.
+
 ## Words
 
 - Departure Mono, 13 px or larger, 4.5:1 contrast or better. It is a pixel font that keeps B and 8, 5 and S, 2 and Z apart, and it has the Greek and maths signs.

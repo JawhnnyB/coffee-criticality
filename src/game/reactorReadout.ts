@@ -1,7 +1,8 @@
 /**
  * Read-only numbers for CORE CAM, Results, and Core Map.
- * Nothing here writes the run. The fuel mass stays empty, so burnup is not a number.
+ * Nothing here writes the run. The run keeps no fuel mass, so a day's burnup is not stored.
  */
+import type { Cite } from "./academy/refs";
 import type { Residue } from "./content";
 import {
   DT_BAND,
@@ -11,8 +12,22 @@ import {
   type RunPoint,
 } from "./plant";
 
-export const BURNUP_PENDING =
-  "Pending verification. The fuel mass is not cited, so no MWd/kg is shown.";
+/**
+ * Fuel used, in words. The PWR's fuel mass and heat are the BEAVRS core's own (Table 1, p. 3): 81.8 tonnes and
+ * 3,411 MW, so a full-power day is 3411 / 81.8 = 41.7 MWd a tonne. The others get a reason, not a made-up number.
+ */
+export const PWR_CORE = { tonnes: 81.8, megawatts: 3411 } as const;
+export const pwrDayMWdPerKg = PWR_CORE.megawatts / PWR_CORE.tonnes / 1000;
+
+export function fuelUseLine(plant: PlantDesign): { text: string; cites: Cite[] } {
+  if (plant.type === "pwr")
+    return {
+      text: `A core this size holds ${PWR_CORE.tonnes} tonnes of uranium and makes ${PWR_CORE.megawatts.toLocaleString("en-US")} MW of heat. One day at full power uses ${pwrDayMWdPerKg.toFixed(3)} MWd for every kilogram. A whole year is about ${Math.round(pwrDayMWdPerKg * 365)}, so a five-day week barely shows.`,
+      cites: [{ ref: "BEAVRS", page: "Table 1, p. 3" }],
+    };
+  if (plant.type === "bwr") return { text: "No number here: the game has no sourced fuel mass for a boiling water core this size.", cites: [] };
+  return { text: plant.type === "msr" ? "The fuel is in the salt, and fresh uranium can go in while it runs. One number for the whole core would not mean much." : "Each pebble goes through the bed more than once and leaves when it is spent. One number for the whole core would not mean much.", cites: [] };
+}
 
 export function particleCount(frameCount: number, reduced: boolean): number {
   return reduced ? 0 : frameCount;
@@ -116,7 +131,7 @@ export function lookLine(stance: string | null | undefined, parts: readonly Heal
 export interface DailyRow {
   day: number;
   coreHealth: number;
-  /** Always null until a fuel mass is cited. */
+  /** Always null: burnup is explained (fuelUseLine), not tracked. */
   burnup: null;
   incidentCount: number;
 }
@@ -201,17 +216,17 @@ export function cellCount(scale: PlantDesign["scale"], sizeClass: 0 | 1 | 2, ful
 }
 
 const GLOW_STOPS: { at: number; hex: string }[] = [
-  { at: 0, hex: "#3d5c66" },
-  { at: 0.6, hex: "#c9a227" },
-  { at: 0.85, hex: "#c4783a" },
-  { at: 1, hex: "#f3e6d0" },
+  { at: 0, hex: "#1eff46" },
+  { at: 0.4, hex: "#245cff" },
+  { at: 0.7, hex: "#a032ff" },
+  { at: 1, hex: "#ff1e2d" },
 ];
 
 function hexToRgb(hex: string): [number, number, number] {
   return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 }
 
-/** Steel to gold to copper to cream. No red. */
+/** Green, blue, purple, red: the core's own heat colours (docs/STYLE-RULES.md). */
 export function glowColor(glow: number): string {
   const g = clamp01(glow);
   let i = 0;

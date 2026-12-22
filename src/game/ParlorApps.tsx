@@ -11,17 +11,18 @@ import { hostOwnsKey } from "./keyGate";
 import { CoreCamApp, CoreMapApp, ResultsApp } from "./ReactorApps";
 import { PlantMonitorApp } from "./PlantMonitorApp";
 import { NewsApp } from "./NewsApp";
-import { ACADEMY } from "./content";
+import { RadiationApp } from "./RadiationApp";
+import { PlantHud } from "./PlantHud";
+import { REGION, seasonLine } from "./region";
 import { NRC_ROWS, TITLE_10_URL, filterNrc } from "./nrcIndex";
 import { BrowserApp, InLink } from "./browser/BrowserApp";
 import { CodexPanel } from "./CodexPanel";
-import type { PlantDesign } from "./plant";
+import { plantTitle, type PlantDesign } from "./plant";
 import type { DesktopSave, GameState, ResultsSave } from "./sim";
 import {
   ACCENTS,
   APPS,
   NOT_BUILT,
-  REGION_PENDING,
   SEASONS,
   SEASON_INFO,
   STANCES,
@@ -133,7 +134,7 @@ export function BootLog({ reduced, onDone }: { reduced: boolean; onDone: () => v
 
 /* ---------------------------------------------------------------- setup */
 
-/** New shift only. Season and stance, one sentence each. Region is shown as pending, never chosen. */
+/** New shift only. Season and stance, one sentence each. The region is Pennsylvania and is not a choice. */
 export function SetupScreen({
   season: initialSeason,
   stance: initialStance,
@@ -183,10 +184,10 @@ export function SetupScreen({
 
         <div style={{ marginTop: 18, borderTop: `1px solid ${PAL.wood}`, paddingTop: 12 }}>
           <p style={{ fontSize: "var(--text-small)", margin: 0 }}>
-            Region: <span data-testid="region-pending" style={{ color: PAL.gold }}>{REGION_PENDING}</span>
+            Region: <span data-testid="setup-region" style={{ color: PAL.goldL }}>{REGION}</span>
           </p>
-          <p style={{ fontSize: "var(--text-small)", color: PAL.muted, margin: "4px 0 0" }}>
-            No region is chosen in this build. Every region line says it is pending.
+          <p data-testid="setup-region-line" style={{ fontSize: "var(--text-small)", color: PAL.muted, margin: "4px 0 0", minHeight: 40 }}>
+            {seasonLine(season)}
           </p>
         </div>
 
@@ -307,7 +308,10 @@ export function AppBody({ app, ctx }: { app: AppDef; ctx: AppCtx }) {
   if (app.id === "results") return <ResultsApp s={ctx.s} />;
   if (app.id === "coremap") return <CoreMapApp s={ctx.s} onResults={ctx.onResults} />;
   if (app.id === "news") return <NewsApp s={ctx.s} />;
-  if (app.id === "radiation") return <RadiationApp ctx={ctx} />;
+  if (app.id === "radiation") {
+    ctx.s.flags["codex:rad"] = true;
+    return <RadiationApp onAcademy={ctx.onAcademy} />;
+  }
   if (app.id === "nrc") return <NrcApp s={ctx.s} />;
   if (app.id === "browser") return <BrowserApp />;
   if (app.kind === "placeholder") return <PlaceholderApp app={app} />;
@@ -319,58 +323,6 @@ export function PlaceholderApp({ app }: { app: AppDef }) {
     <div className="app-pad" style={{ ...FIELD, color: PAL.ink }} data-testid={`placeholder-${app.id}`}>
       <p style={{ fontFamily: "var(--font-title)", fontSize: "var(--text-title-sm)", margin: 0 }}>{app.title}</p>
       <p style={{ marginTop: 10, fontSize: "var(--text-small)" }}>{app.note ?? NOT_BUILT}</p>
-    </div>
-  );
-}
-
-/** Labels only (spec 8.2). Every value is pending verification. No unit numbers, no half-life, no essay. */
-const RAD_ROWS: { label: string }[] = [
-  { label: "Units: becquerel (Bq), gray (Gy), sievert (Sv)" },
-  { label: "Half-life" },
-  { label: "Shielding, by material and thickness" },
-  { label: "Time, distance, shielding" },
-  { label: "Dose" },
-  { label: "Contamination" },
-];
-
-/** Region slots (spec 12). None is selectable, and none has a value. Data: public/data/background.json. */
-const REGION_SLOTS = Array.from({ length: 9 }, (_, i) => `Region slot ${i + 1}`);
-
-export function RadiationApp({ ctx }: { ctx: AppCtx }) {
-  const alara = ACADEMY.findIndex((p) => p.extra === "barriers");
-  if (!ctx.s.flags["codex:rad"]) ctx.s.flags["codex:rad"] = true;
-  return (
-    <div className="app-pad" style={{ ...FIELD, color: PAL.ink }} data-testid="app-radiation">
-      <p style={{ fontFamily: "var(--font-title)", fontSize: "var(--text-title-sm)", margin: 0 }}>Radiation</p>
-      <table className="app-table" style={{ fontSize: "var(--text-small)", marginTop: 10, borderCollapse: "collapse" }}>
-        <tbody>
-          {RAD_ROWS.map((r) => (
-            <tr key={r.label}>
-              <td style={{ paddingRight: 12, paddingBottom: 6 }}>{r.label}</td>
-              <td style={{ paddingBottom: 6 }}>Pending verification</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p style={{ fontSize: "var(--text-small)", marginTop: 10, margin: "10px 0 0" }}>Your region</p>
-      <p style={{ fontSize: "var(--text-small)", margin: "2px 0 6px" }} data-testid="radiation-region">
-        {REGION_PENDING}
-      </p>
-      <ul style={{ fontSize: "var(--text-small)", margin: 0, paddingLeft: 0, listStyle: "none" }} data-testid="region-slots">
-        {REGION_SLOTS.map((name) => (
-          <li key={name} style={{ paddingBottom: 2 }}>
-            {name}: Pending verification
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        data-testid="radiation-alara"
-        onClick={() => ctx.onAcademy(alara)}
-        style={{ fontFamily: "inherit", fontSize: "var(--text-small)", marginTop: 10, textDecoration: "underline", background: "transparent", border: 0, color: PAL.copperD, padding: 0 }}
-      >
-        Academy: barriers, the pool and ALARA
-      </button>
     </div>
   );
 }
@@ -575,7 +527,7 @@ function SettingsApp({ ctx }: { ctx: AppCtx }) {
           Hide
         </Chip>
       </Row>
-      <Row label="Season" note={`Set at setup: ${SEASON_INFO[seasonOrDefault(setup.season)].label}. Region: ${REGION_PENDING}.`}>
+      <Row label="Season" note={`Set at setup: ${SEASON_INFO[seasonOrDefault(setup.season)].label}. ${seasonLine(seasonOrDefault(setup.season))}`}>
         <span />
       </Row>
       {import.meta.env.DEV ? (
@@ -686,33 +638,33 @@ function DesignApp({ ctx }: { ctx: AppCtx }) {
       <div data-testid="design-builder" className="relative h-full w-full overflow-hidden">
         <ReactorBuilder
           lockType={plant?.type}
+          onKeep={plant ? () => setRebuild(false) : undefined}
           onDone={(p) => {
             ctx.onDesign(p);
             setRebuild(false);
           }}
         />
-        {plant ? (
-          <button type="button" className="btn-ghost" style={{ position: "absolute", right: 8, top: 8 }} onClick={() => setRebuild(false)}>
-            Keep the design
-          </button>
-        ) : null}
       </div>
     );
   }
   return (
-    <div className="desk-paper relative h-full w-full overflow-auto p-2" data-testid="design-edit">
-      <div className="mb-2 flex flex-wrap gap-2">
-        <button type="button" className="btn-ghost" onClick={() => setRebuild(true)} data-testid="design-rebuild">
-          Rebuild with the builder
-        </button>
+    <div className="plant-screen ps-cq w-full p-4" data-testid="design-edit">
+      <div className="mx-auto w-full max-w-[88rem]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="ps-title">{plantTitle(plant)}</p>
+          <button type="button" className="btn-ghost" onClick={() => setRebuild(true)} data-testid="design-rebuild">
+            Rebuild with the builder
+          </button>
+        </div>
+        <NuclearDesk
+          plant={plant}
+          lead={<DesignCore type={plant.type} className="h-[340px]" />}
+          side={<PlantHud plant={plant} brief />}
+          onChange={(p) => {
+            ctx.onDesign(p);
+          }}
+        />
       </div>
-      <DesignCore type={plant.type} className="h-56" />
-      <NuclearDesk
-        plant={plant}
-        onChange={(p) => {
-          ctx.onDesign(p);
-        }}
-      />
     </div>
   );
 }

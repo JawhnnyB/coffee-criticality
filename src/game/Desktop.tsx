@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { monitorAlarm } from "./nightwatch/monitor";
+import { ARC } from "./arcadePalette";
 import { PAL } from "./palette";
 import { isMuted, setMuted } from "./audio";
 import { usePrefersReducedMotion } from "./reducedMotion";
@@ -258,7 +259,9 @@ export function Desktop(props: DesktopProps) {
       return;
     }
     setWins((prev) => {
-      const fit = deskWinSize(screen);
+      // The plant's own screens carry a picture and its numbers side by side, so they open as wide as the Academy.
+      const small = deskWinSize(screen);
+      const fit = PLANT_SCREENS.has(app.id) ? { w: Math.max(small.w, Math.min(1240, screen.w - 160)), h: Math.max(small.h, Math.min(900, screen.h - TASKBAR_H - 72)) } : small;
       const at = cascadeAt(prev, screen, fit.w, fit.h);
       return openWin(
         prev,
@@ -651,13 +654,16 @@ function WindowFrame({
           </button>
         </span>
       </header>
-      <div className={"relative min-h-0 flex-1 overflow-auto" + (win.sim ? " desk-sim-body" : "")} style={{ background: PAL.cream }}>
+      <div className={"relative min-h-0 flex-1 overflow-auto" + (win.sim ? " desk-sim-body" : "")} style={{ background: win.sim || PLANT_SCREENS.has(win.appId) ? ARC.ground : PAL.cream }}>
         {children}
       </div>
       {win.max ? null : GRIPS.map(([edge, place, cursor]) => <Grip key={edge} edge={edge} place={place} cursor={cursor} label={win.title} onResize={onResize} testId={`grip-${edge}-${win.appId}`} />)}
     </section>
   );
 }
+
+/** Apps that are the plant's screens rather than paper: dark behind, and wide. */
+const PLANT_SCREENS = new Set<string>(["design", "cam", "coremap", "results", "radiation", "monitor"]);
 
 /** The window's edges: pull one to resize. They sit half outside the frame so they never cover what is inside. */
 const GRIPS: [Edge, CSSProperties, string][] = [

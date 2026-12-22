@@ -258,5 +258,3 @@ export function clockText(minutes: number, clock24: boolean): string {
   return `${h12}:${mm} ${h < 12 ? "AM" : "PM"}`;
 }
 
-/** Region is not chosen in this build. Every region line says this. */
-export const REGION_PENDING = "Pending verification";

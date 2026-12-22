@@ -304,7 +304,7 @@ async function run(w, h) {
         health: /Results 60\b|Results \d+/.test(text) || /\b60\b/.test(text),
         coreLabel: /Core health/.test(text),
         look: /What to look at/.test(text),
-        burnup: /Pending verification/.test(text),
+        burnup: /Fuel used/.test(text),
         k997: /99\.7/.test(text),
       };
       const ok = Object.values(checks).every(Boolean);

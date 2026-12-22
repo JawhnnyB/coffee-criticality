@@ -1,15 +1,10 @@
 {
-  "status": "pending",
-  "note": "Region values are pending verification. No value is shown until the owner cites a source.",
-  "regions": [
-    { "id": "slot-1", "label": "Region slot 1", "status": "pending" },
-    { "id": "slot-2", "label": "Region slot 2", "status": "pending" },
-    { "id": "slot-3", "label": "Region slot 3", "status": "pending" },
-    { "id": "slot-4", "label": "Region slot 4", "status": "pending" },
-    { "id": "slot-5", "label": "Region slot 5", "status": "pending" },
-    { "id": "slot-6", "label": "Region slot 6", "status": "pending" },
-    { "id": "slot-7", "label": "Region slot 7", "status": "pending" },
-    { "id": "slot-8", "label": "Region slot 8", "status": "pending" },
-    { "id": "slot-9", "label": "Region slot 9", "status": "pending" }
-  ]
+  "region": "Pennsylvania",
+  "unit": "mrem per year",
+  "note": "Background dose from the sky and the ground, shielded. The game reads src/game/region.ts; scripts/region.test.mjs keeps the two the same.",
+  "source": "Assessment of Variations in Radiation Exposure in the United States (2005), Table A-1, p. A-3, and Table 1, p. 4. https://www.nrc.gov/docs/ML1224/ML12240A227.pdf",
+  "cosmic": 27.2,
+  "terrestrial": 23.2,
+  "total": 50.4,
+  "usAverage": { "cosmic": 29.5, "terrestrial": 26.6 }
 }

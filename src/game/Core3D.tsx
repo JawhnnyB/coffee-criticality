@@ -72,8 +72,8 @@ function useScene(canvas: RefObject<HTMLCanvasElement | null>, calm: boolean) {
 const sway = (t: number): Turn => ({ x: 0, y: 0, z: -45 + 38 * Math.sin(t * 0.45) });
 const stillPlease = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Set here because the paper-coloured desk recolours text inside it. */
-const LABEL = { color: "#f3e6d0", textShadow: "0 1px 3px #000" };
+/** Words over the moving picture. */
+const LABEL = { color: "#f6efe2", textShadow: "0 1px 3px #000" };
 
 /** The live model that sits beside the design. Press it for the full view. */
 export function CorePreview({ kind, className = "h-44" }: { kind: CoreKind; className?: string }) {
@@ -85,8 +85,8 @@ export function CorePreview({ kind, className = "h-44" }: { kind: CoreKind; clas
   const swing = useRef(0);
 
   useEffect(() => {
-    scene.current?.show(kind, firstState(kind));
-    scene.current?.pose(sway(swing.current), 24, 1);
+    scene.current?.show(kind, kind === "pebble" ? 5 : 0); // the preview shows the bed full, with its rods just above it
+    scene.current?.pose(sway(swing.current), 24, 1, true);
   }, [kind, scene]);
 
   useEffect(() => {
@@ -97,7 +97,7 @@ export function CorePreview({ kind, className = "h-44" }: { kind: CoreKind; clas
     const step = (now: number) => {
       swing.current += last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
-      scene.current?.pose(sway(swing.current), 24, 1);
+      scene.current?.pose(sway(swing.current), 24, 1, true);
       id = requestAnimationFrame(step);
     };
     const io = new IntersectionObserver(([e]) => {
@@ -224,12 +224,12 @@ function Core3D({ kind, onClose }: { kind: CoreKind; onClose: () => void }) {
         <span>{label}</span>
         <span className="font-mono text-muted">{show}</span>
       </span>
-      <input type="range" data-testid={`core3d-${id}`} className="block h-8 w-full accent-[#6b8f71]" min={min} max={max} step={step} value={v} onChange={(e) => set(Number(e.target.value))} />
+      <input type="range" data-testid={`core3d-${id}`} className="block h-8 w-full accent-[#a98bff]" min={min} max={max} step={step} value={v} onChange={(e) => set(Number(e.target.value))} />
     </label>
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-bg lg:flex-row" role="dialog" aria-modal="true" aria-label="The core in 3D" data-testid="core3d">
+    <div className="plant-screen fixed inset-0 z-50 flex flex-col overflow-hidden lg:flex-row" role="dialog" aria-modal="true" aria-label="The core in 3D" data-testid="core3d">
       <div className="relative h-[46dvh] shrink-0 lg:h-full lg:min-w-0 lg:flex-1">
         <canvas
           ref={canvas}

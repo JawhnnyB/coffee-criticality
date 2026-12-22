@@ -1,10 +1,10 @@
 "use client";
 
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { NuclearDesk, OpenMCPane } from "./NuclearDesk";
 import { computeKeff } from "./nuclearLab";
 import { PlantHud } from "./PlantHud";
-import { TeachMeta, TeachPriya, TYPE_THUMB } from "./TeachFrame";
+import { TeachMeta, TeachPriya, TYPE_PICTURE } from "./TeachFrame";
 import { typeLine, dtHoldLine, fuelPriyaLine, scalePriyaLine } from "./siteText";
 import {
   DEFAULT_PLANT,
@@ -20,7 +20,7 @@ const CorePreview = lazy(() => import("./Core3D").then((m) => ({ default: m.Core
 /** The live 3D model of the reactor on the desk. The empty box holds its place while it loads. */
 export function DesignCore({ type, className }: { type: PlantType; className: string }) {
   return (
-    <Suspense fallback={<div className={"border border-border bg-[#100c14] " + className} />}>
+    <Suspense fallback={<div className={"border border-border bg-bg " + className} />}>
       <CorePreview kind={type} className={className} />
     </Suspense>
   );
@@ -60,95 +60,56 @@ const STEPS = [
 export function ReactorBuilder({
   onDone,
   lockType,
+  onKeep,
 }: {
   onDone: (plant: PlantDesign) => void;
   /** Once Unit 1 is built, a rebuild keeps its type. Power, flow and fuel can still change. */
   lockType?: PlantType;
+  /** Leaves a rebuild and keeps the signed design. */
+  onKeep?: () => void;
 }) {
   const [i, setI] = useState(0);
   const [plant, setPlant] = useState<PlantDesign>(withTypeDefaults(DEFAULT_PLANT, lockType ?? "pwr"));
+  const sheet = useRef<HTMLDivElement>(null);
+  const go = (n: number) => {
+    setI(n);
+    sheet.current?.scrollTo(0, 0);
+  };
 
   const step = STEPS[i];
   const last = i === STEPS.length - 1;
-  const plantTypeStep = i === 1;
-  // Beside the cards on a wide screen; on a phone, between the cards and Continue.
-  const [wide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
+  const line = i === 1 ? typeLine(plant.type) : i === 3 ? dtHoldLine(plant.type) : i === 4 ? fuelPriyaLine(plant.type) : i === 5 ? scalePriyaLine() : step.priya;
 
-  return (
-    <div className="absolute inset-0 z-30 overflow-x-hidden overflow-y-auto bg-bg/90 px-4 pb-28 pt-12 sm:px-8" data-testid="reactor-builder">
-      <div className="teach-grid">
-        <div className="teach-span-12">
-          <TeachMeta>
-            UNIT 1 · PRIYA · {i + 1}/{STEPS.length} · teaching only
-          </TeachMeta>
-          <div className="mt-2 flex gap-1">
-            {STEPS.map((_, n) => (
-              <span key={n} className={"h-2 w-6 " + (n <= i ? "bg-good" : "bg-border")} />
-            ))}
-          </div>
-        </div>
-
-        {plantTypeStep ? (
-          <>
-            <div className="teach-span-4">
+  const lead = (
+    <>
               <h2 className="teach-title">{step.title}</h2>
               <div className="mt-3">
-                <TeachPriya line={typeLine(plant.type)} size={96} />
+                <TeachPriya line={line} size={64} />
               </div>
-              {wide && (
-                <div className="mt-3">
-                  <DesignCore type={plant.type} className="h-60" />
-                </div>
+
+              {i === 1 && (
+                <>
+                  <p className="teach-kicker mt-4">Pick the plant. Each card shows its whole loop.</p>
+                  <Picker
+                    value={plant.type}
+                    locked={Boolean(lockType)}
+                    onChange={(type) => {
+                      if (!lockType) setPlant(withTypeDefaults(plant, type as PlantType));
+                    }}
+                    options={[
+                      { id: "pwr", label: "PWR", note: "CRDMs on top. Liquid primary ~16 MPa. Steam generator. Pressurizer." },
+                      { id: "bwr", label: "BWR", note: "Boils in the vessel. Rods from below. Steam to turbine. No SG. ~7 MPa." },
+                      { id: "pebble", label: "Pebble / TRISO", note: "Helium courier ~7 MPa. Packed pebbles, graphite reflector, TRISO onion." },
+                      { id: "msr", label: "MSR / salt", note: "Fuel dissolved in salt. Graphite channels. Freeze plug / drain tank. Near-atm." },
+                    ].map((o) => (o.id === plant.type ? { ...o, label: `${o.label} — this site` } : o))}
+                  />
+                  {lockType ? (
+                    <p className="mt-3 text-fg" data-testid="type-locked">
+                      Unit 1 is built. The type stays.
+                    </p>
+                  ) : null}
+                </>
               )}
-            </div>
-            <div className="teach-span-8 min-w-0">
-              <p className="teach-kicker">At a glance · pick the courier</p>
-              <Picker
-                value={plant.type}
-                locked={Boolean(lockType)}
-                onChange={(type) => {
-                  if (!lockType) setPlant(withTypeDefaults(plant, type as PlantType));
-                }}
-                options={[
-                  { id: "pwr", label: "PWR", note: "CRDMs on top. Liquid primary ~16 MPa. Steam generator. Pressurizer." },
-                  { id: "bwr", label: "BWR", note: "Boils in the vessel. Rods from below. Steam to turbine. No SG. ~7 MPa." },
-                  { id: "pebble", label: "Pebble / TRISO", note: "Helium courier ~7 MPa. Packed pebbles, graphite reflector, TRISO onion." },
-                  { id: "msr", label: "MSR / salt", note: "Fuel dissolved in salt. Graphite channels. Freeze plug / drain tank. Near-atm." },
-                ].map((o) => (o.id === plant.type ? { ...o, label: `${o.label} — this site` } : o))}
-              />
-              {lockType ? (
-                <p className="mt-3 text-sm text-[#e8a860]" data-testid="type-locked">
-                  Unit 1 is built. The type stays.
-                </p>
-              ) : null}
-              <p className="mt-3 break-words text-sm leading-relaxed text-muted">
-                Small cards compare silhouettes. The panel to the right is the only labeled drawing for this site.
-                Teaching only — not a license.
-              </p>
-            </div>
-            <div className="teach-span-4 min-w-0">
-              {!wide && (
-                <div className="mb-3">
-                  <DesignCore type={plant.type} className="h-56" />
-                </div>
-              )}
-            </div>
-            <div className="teach-span-12 min-w-0">
-              <PlantHud plant={plant} />
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="teach-span-7">
-              <h2 className="teach-title">{step.title}</h2>
-              <div className="mt-3">
-                <TeachPriya line={
-  i === 3 ? dtHoldLine(plant.type) :
-  i === 4 ? fuelPriyaLine(plant.type) :
-  i === 5 ? scalePriyaLine() :
-  step.priya
-} size={96} />
-              </div>
               {i === 2 && (
                 <Picker
                   value={String(plant.powerMW)}
@@ -161,8 +122,8 @@ export function ReactorBuilder({
                 />
               )}
               {i === 3 && (
-                <div className="mt-4 space-y-4">
-                  <label className="block text-xs text-muted">
+                <div className="ps-panel mt-4 space-y-4">
+                  <label className="block text-muted">
                     Core ΔT {plant.dT} °C
                     <input
                       type="range"
@@ -170,10 +131,10 @@ export function ReactorBuilder({
                       max={plant.type === "bwr" ? 16 : plant.type === "pebble" ? 550 : plant.type === "msr" ? 90 : 40}
                       value={plant.dT}
                       onChange={(e) => setPlant({ ...plant, dT: Number(e.target.value) })}
-                      className="mt-1 w-full"
+                      className="mt-1 block w-full"
                     />
                   </label>
-                  <label className="block text-xs text-muted">
+                  <label className="block text-muted">
                     Primary flow {plant.flow}%
                     <input
                       type="range"
@@ -181,7 +142,7 @@ export function ReactorBuilder({
                       max={120}
                       value={plant.flow}
                       onChange={(e) => setPlant({ ...plant, flow: Number(e.target.value) })}
-                      className="mt-1 w-full"
+                      className="mt-1 block w-full"
                     />
                   </label>
                 </div>
@@ -199,7 +160,7 @@ export function ReactorBuilder({
                 />
               )}
               {i === 5 && (
-                <label className="mt-4 block text-xs text-muted">
+                <label className="ps-panel mt-4 block text-muted">
                   Classroom burnup {plant.burnupMWd_kg} MWd/kgU
                   <input
                     type="range"
@@ -207,30 +168,50 @@ export function ReactorBuilder({
                     max={60}
                     value={plant.burnupMWd_kg}
                     onChange={(e) => setPlant({ ...plant, burnupMWd_kg: Number(e.target.value) })}
-                    className="mt-1 w-full"
+                    className="mt-1 block w-full"
                   />
                 </label>
               )}
-              {i === 6 && <p className="mt-4 font-mono text-sm text-good">{plantTitle(plant)}</p>}
-              {i >= 2 && <NuclearDesk plant={plant} onChange={setPlant} compact={i < 5} showExport={i >= 5} hideCode />}
-            </div>
-            <div className="teach-span-5 min-h-0 overflow-y-auto">
-              <div className="mb-3">
-                <DesignCore type={plant.type} className="h-56" />
-              </div>
-              <PlantHud plant={plant} />
-            </div>
-          </>
-        )}
-
-        {i >= 5 ? (
-          <div className="teach-span-12">
-            <OpenMCPane plant={plant} tall />
-          </div>
-        ) : null}
+              {i === 6 && <p className="mt-4 text-good">{plantTitle(plant)}</p>}
+    </>
+  );
+  const side = (
+    <>
+      <DesignCore type={plant.type} className="h-64" />
+      <div className="mt-3">
+        <PlantHud plant={plant} brief={i > 1} />
       </div>
-      <div className="sticky -bottom-28 z-10 -mx-1 mt-6 bg-bg px-1 py-2">
-        <Nav i={i} last={last} plant={plant} onBack={() => setI(i - 1)} onNext={() => setI(i + 1)} onDone={onDone} />
+    </>
+  );
+
+  return (
+    <div className="plant-screen ps-cq absolute inset-0 z-30 flex flex-col" data-testid="reactor-builder">
+      <div ref={sheet} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-6 pt-4">
+        <div className="mx-auto w-full max-w-[88rem]">
+          <TeachMeta>
+            UNIT 1 · PRIYA · {i + 1}/{STEPS.length} · teaching only
+          </TeachMeta>
+          <div className="mt-2 flex gap-1" aria-hidden>
+            {STEPS.map((_, n) => (
+              <span key={n} className={"h-2 w-6 " + (n <= i ? "bg-good" : "bg-border")} />
+            ))}
+          </div>
+
+          {i >= 2 ? (
+            <NuclearDesk plant={plant} onChange={setPlant} compact={i < 5} showExport={i >= 5} hideCode lead={lead} side={side} />
+          ) : (
+            <div className="ps-grid ps-main mt-4">
+              <div className="min-w-0">{lead}</div>
+              <div className="min-w-0">{side}</div>
+            </div>
+          )}
+          {i >= 5 ? <OpenMCPane plant={plant} tall /> : null}
+        </div>
+      </div>
+      <div className="shrink-0 border-t border-border bg-bg-elevated px-4 py-2" data-testid="builder-foot">
+        <div className="mx-auto w-full max-w-[88rem]">
+          <Nav i={i} last={last} plant={plant} onBack={() => go(i - 1)} onNext={() => go(i + 1)} onDone={onDone} onKeep={onKeep} />
+        </div>
       </div>
     </div>
   );
@@ -243,6 +224,7 @@ function Nav({
   onBack,
   onNext,
   onDone,
+  onKeep,
 }: {
   i: number;
   last: boolean;
@@ -250,9 +232,10 @@ function Nav({
   onBack: () => void;
   onNext: () => void;
   onDone: (plant: PlantDesign) => void;
+  onKeep?: () => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {i > 0 && (
         <button type="button" className="btn-ghost" onClick={onBack}>
           Back
@@ -269,7 +252,7 @@ function Nav({
             Sign the unit
           </button>
           {(() => { const k = computeKeff(plant).kCore; return k > 1.05 || k < 0.95; })() && (
-            <span className="text-[12px] text-muted">The desk does not sign this yet. Go back and change the fuel or the reflector.</span>
+            <span className="text-muted">The desk does not sign this yet. Go back and change the fuel or the reflector.</span>
           )}
         </>
       ) : (
@@ -277,6 +260,11 @@ function Nav({
           Continue
         </button>
       )}
+      {onKeep ? (
+        <button type="button" className="btn-ghost ml-auto" data-testid="design-keep" onClick={onKeep}>
+          Keep the design
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -292,7 +280,7 @@ function Picker({
   options: { id: string; label: string; note: string }[];
   locked?: boolean;
 }) {
-  const pictured = options.every((o) => o.id in TYPE_THUMB);
+  const pictured = options.every((o) => o.id in TYPE_PICTURE);
   return (
     <div className={"mt-3 grid gap-2 " + (pictured ? "grid-cols-2" : "grid-cols-1")}>
       {options.map((o) => (
@@ -300,22 +288,19 @@ function Picker({
           key={o.id}
           type="button"
           disabled={locked && value !== o.id}
+          aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
           className={
-            "flex flex-col items-stretch border px-2 py-2 text-left text-sm disabled:opacity-40 " +
-            (value === o.id ? "border-accent bg-[#f3e6d0] text-[#16110d]" : "border-border bg-surface text-fg hover:border-border-strong")
+            "flex min-w-0 flex-col items-stretch border p-2 text-left disabled:opacity-40 " +
+            (value === o.id ? "border-accent bg-surface-hot text-fg" : "border-border bg-bg-elevated text-fg hover:border-border-strong")
           }
         >
-          {TYPE_THUMB[o.id] ? (
-            <img
-              src={TYPE_THUMB[o.id]}
-              alt=""
-              className="mb-2 h-16 w-full object-contain teach-pixel"
-              style={{ imageRendering: "pixelated" }}
-            />
+          {TYPE_PICTURE[o.id] ? (
+            // The whole drawing at its own shape: nothing is trimmed off the top or bottom.
+            <img src={TYPE_PICTURE[o.id]} alt="" width={320} height={180} className="teach-pixel mb-2 block aspect-video w-full" />
           ) : null}
-          <div className="font-medium">{o.label}</div>
-          <div className={"mt-0.5 text-xs " + (value === o.id ? "text-[#3a2818]" : "text-muted")}>{o.note}</div>
+          <div>{o.label}</div>
+          <div className="mt-0.5 text-[13px] leading-snug text-muted">{o.note}</div>
         </button>
       ))}
     </div>

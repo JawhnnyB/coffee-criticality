@@ -82,9 +82,6 @@ test("missing or unknown setup values fall back to the defaults, Fall and Steady
   assert.equal(P.DEFAULT_STANCE, "steady");
 });
 
-test("the region is never a choice in this build, and says so", () => {
-  assert.equal(P.REGION_PENDING, "Pending verification");
-});
 
 test("the registry uses no real site name and no radiation number", () => {
   const text = JSON.stringify(P.APPS);

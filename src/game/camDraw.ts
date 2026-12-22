@@ -4,7 +4,7 @@
  * Rules this file keeps:
  * - Hard pixel edges. Every shape is a fillRect on whole pixels. No arcs, no antialiasing.
  * - Palette only. The fixed colours are the tokens from STYLE-STANDARD §3–4 and GROK_PHASES 2.2.
- *   The glow is the one interpolated ramp (steel, gold, copper, cream). See glowColor in reactorReadout.ts.
+ *   The glow is the one interpolated ramp (green, blue, purple, red). See glowColor in reactorReadout.ts.
  * - No text. Labels are HTML, in ReactorApps.tsx.
  * - Pure: takes a Pen (a small subset of CanvasRenderingContext2D), so the tests can record the calls.
  */
@@ -14,18 +14,18 @@ import type { FlowDot } from "./reactorReadout";
 export const CAM_W = 160;
 export const CAM_H = 96;
 
-/** Fixed colours. Every one is a listed token. */
+/** Fixed colours, all from the screens table in docs/STYLE-RULES.md. The names are from the first drawing. */
 export const COL = {
-  screen: "#1c1410", // §3 bezel screen
-  ink: "#16110d", // ink token
-  steel: "#3d5c66", // steel token, cold
-  graphite: "#4e5560", // §4 graphite
-  gold: "#c9a227", // gold token
-  copper: "#c4783a", // copper token
-  cream: "#f3e6d0", // cream token
-  steam: "#f4ecd8", // §4 steam cream, phase by dots
-  helium: "#d4cce6", // §4 helium, stipple for gas
-  wood: "#6a4a32", // wood token
+  screen: "#100c14",
+  ink: "#1d1724",
+  steel: "#8d8594",
+  graphite: "#5b5560",
+  gold: "#3f6dff", // in band
+  copper: "#e8283c", // above band
+  cream: "#f6efe2",
+  steam: "#e2dacd",
+  helium: "#b8b0a4",
+  wood: "#443d49",
 } as const;
 
 /** The subset of the canvas API the drawing uses. */
@@ -44,7 +44,7 @@ export interface CamScene {
   cells: number;
   /** Fuel glow colour, from glowColor. */
   glow: string;
-  /** Frame colour: steel when scrammed or low, gold in band, copper high. */
+  /** Frame colour: grey when scrammed or low, blue in band, red high. */
   edge: string;
   dots: readonly FlowDot[];
   /** BWR steam bubbles. Empty for every other type. */

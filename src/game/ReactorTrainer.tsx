@@ -254,10 +254,10 @@ export function ReactorTrainer({
     <Term scroll>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-xs tracking-widest text-[#8cb094]">
+          <p className="font-mono text-xs tracking-widest text-good">
             {PLANTS.find((p) => p.id === plant)?.title} — this site · teaching only
           </p>
-          <h2 className="font-mono mt-1 text-xl text-[#8cb094]">Hold the band</h2>
+          <h2 className="font-mono mt-1 text-xl text-good">Hold the band</h2>
         </div>
         <div className="flex gap-2">
           <button type="button" className="btn-ghost" onClick={() => setCompare((v) => !v)}>
@@ -275,7 +275,7 @@ export function ReactorTrainer({
         kind={plant}
         testId="control-cutaway"
         maxScale={1}
-        className="mt-3 w-full border border-[#c4783a]/40 bg-[#100c14]"
+        className="mt-3 w-full border border-border bg-[#100c14]"
         live={{
           power: scram ? 0 : power / 100,
           flow: panel.arrows ? flow / 100 : 0,
@@ -300,7 +300,7 @@ export function ReactorTrainer({
         Q = ṁ × cp × ΔT · {band.lo}–{band.hi} °C · hold {Math.min(band.hold, hold).toFixed(1)} / {band.hold} s
       </p>
       <p className="mt-1 text-[11px] leading-snug text-muted" data-testid="bench-approx">
-        <span className="font-mono text-[#c9a227]">≈ approx. </span>
+        <span className="font-mono text-warn">≈ approx. </span>
         {benchApprox(plant)}
       </p>
       <div className="mt-2 border border-good/30 px-3 py-2 font-mono text-xs text-good/90" data-testid="site-panel">
@@ -474,8 +474,8 @@ function CompareCard({ yours }: { yours: PlantType }) {
 function Term({ children, scroll }: { children: ReactNode; scroll?: boolean }) {
   return (
     <div className={"bench-shell absolute inset-0 z-30 grid place-items-center bg-bg/80 px-3 pb-24 pt-16 " + (scroll ? "overflow-y-auto" : "")}>
-      <div className="bench-frame w-full max-w-2xl border-8 border-[#1a1410] bg-[#100c14] p-1 shadow-[0_0_0_4px_#c4783a]">
-        <div className="bench-screen border border-[#c4783a]/50 bg-[#2a2218] p-4 sm:p-5">{children}</div>
+      <div className="bench-frame w-full max-w-2xl border-8 border-surface-hot bg-[#100c14] p-1 shadow-[0_0_0_4px_#8d8594]">
+        <div className="bench-screen border border-border bg-bg p-4 sm:p-5">{children}</div>
       </div>
     </div>
   );

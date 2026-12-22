@@ -65,7 +65,7 @@ import { readFace } from "./siteFace";
 import { DEPARTMENTS, dayDef, eodNpcLine, incidentOwner, NOT_HELD_SHORE, setWeekContext, shoreLine, yesterdayLine } from "./week";
 import { DEFAULT_PLAYER_LOOK, type PlayerLook } from "./artSpec";
 import { MAP_HUD, ROOM_BLURB, roomLinks } from "./site";
-import { TYPE_THUMB } from "./TeachFrame";
+import { TYPE_PICTURE } from "./TeachFrame";
 import { AcademyStage } from "./academy/AcademyStage";
 import { BrowserOverlay } from "./browser/BrowserApp";
 import { readFlag, topicForDay, type Bench, type TopicId } from "./academy/curriculum";
@@ -4187,17 +4187,17 @@ function academyExtra(id: TopicId, plant: PlantDesign | null, onPlant: (p: Plant
         <div className="grid gap-2" data-testid="academy-types">
           <div className="grid grid-cols-2 gap-2">
             {(["pwr", "bwr", "pebble", "msr"] as const).map((t) => (
-              <div key={t} className={"overflow-hidden border " + (plant?.type === t ? "border-accent bg-[#f3e6d0]" : "border-border bg-surface")}>
-                <img src={TYPE_THUMB[t] ?? STILLS[t].src} alt="" className="h-16 w-full object-contain teach-pixel" style={{ imageRendering: "pixelated" }} />
-                <p className={"px-2 pt-2 text-xs font-medium " + (plant?.type === t ? "text-[#16110d]" : "text-fg")}>{STILLS[t].title}</p>
-                <p className={"px-2 pb-2 text-[11px] leading-snug " + (plant?.type === t ? "text-[#3a2818]" : "text-muted")}>{STILLS[t].body}</p>
+              <div key={t} className={"overflow-hidden border " + (plant?.type === t ? "border-accent bg-surface-hot" : "border-border bg-surface")}>
+                <img src={TYPE_PICTURE[t] ?? STILLS[t].src} alt="" className="teach-pixel block aspect-video w-full" />
+                <p className="px-2 pt-2 text-xs font-medium text-fg">{STILLS[t].title}</p>
+                <p className="px-2 pb-2 text-[11px] leading-snug text-muted">{STILLS[t].body}</p>
               </div>
             ))}
           </div>
           {(["msr_fhr", "msr_fast"] as const).map((t) => (
             <div key={t} className="overflow-hidden border border-border bg-surface">
               {STILL_CUTAWAY[t] ? (
-                <PlantCutaway kind={STILL_CUTAWAY[t]} className="w-full bg-[#f3e6d0]" />
+                <PlantCutaway kind={STILL_CUTAWAY[t]} className="w-full bg-[#100c14]" />
               ) : (
                 <img src={STILLS[t].src} alt="" className="aspect-video w-full object-contain teach-pixel" style={{ imageRendering: "pixelated" }} />
               )}

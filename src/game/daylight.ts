@@ -93,8 +93,23 @@ let override: number | null = null;
 export function setSkyOverride(minutes: number | null) {
   override = minutes;
 }
-export function skyMinutes(clock: number): number {
-  return override ?? clock;
+/**
+ * The time to paint the sky for. The keys above are one painted day, with sunrise at SUNRISE and sunset at SUNSET.
+ * `sun` is when they really happen this season in Pennsylvania (region.ts): the clock is stretched so the painted sun
+ * comes up and goes down on time. A winter shift clocks out into the sunset, a fall one into golden light, a summer one
+ * into the afternoon.
+ */
+export function skyMinutes(clock: number, sun?: { sunrise: number; sunset: number }): number {
+  if (override !== null) return override;
+  if (!sun) return clock;
+  const m = ((clock % 1440) + 1440) % 1440;
+  if (m < sun.sunrise) {
+    const t = Math.max(0, m - sun.sunrise + SUNRISE);
+    // The day shift walks in from half past six. However late the sun, the room is painted no darker than dawn.
+    return m >= 390 ? Math.max(t, DAWN) : t;
+  }
+  if (m > sun.sunset) return Math.min(1439, m - sun.sunset + SUNSET);
+  return SUNRISE + ((m - sun.sunrise) / (sun.sunset - sun.sunrise)) * (SUNSET - SUNRISE);
 }
 export function skyOverridden(): boolean {
   return override !== null;
@@ -103,6 +118,8 @@ export function skyOverridden(): boolean {
 /** The walk in to a night watch happens at this hour (the openers say 18:00). */
 export const NIGHT_WALK_MINUTES = 18 * 60;
 
+/** The painted dawn. */
+const DAWN = 385;
 /** The sun is up between these (it touches the far shore at each end). */
 export const SUNRISE = 395;
 export const SUNSET = 1020;

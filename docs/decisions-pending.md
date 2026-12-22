@@ -692,3 +692,18 @@ Evidence: `docs/audit/2026-12-22-sources-browser/`.
 - **Applied:** four header plates for the "This plant in OpenMC" card on Priya's desk, made with Grok Imagine from OpenMC's geometry slices in `docs/grok/openmc-results/ref/`, box-sampled, snapped to the game palette and written at 320×180 with hard edges and no vignette. No numbers, letters, labels, axes or chart shapes. Paintings kept in `reference/painted/openmc/`.
   - `public/art/plates/plate_openmc_pwr.png`, `plate_openmc_bwr.png`, `plate_openmc_msr.png`, `plate_openmc_pebble.png`
 - **Waiting on the owner:** whether to keep the PWR, molten salt and pebble plates as they are. They follow OpenMC's geometry less closely than the BWR plate (round fuel rings instead of square assemblies; a triangular web instead of square graphite stringers; one large cut pebble instead of the bed). See `docs/audit/2026-12-20-openmc/README.md`.
+
+## One look for the plant's screens, Radiation filled in, Pennsylvania (22 December 2026, Claude, on `c/fill-out`, not merged)
+
+The owner asked for all of this on 22 December. Still to be read by the owner:
+
+- **Radiation app wording** (`src/game/radiation.ts`, `RadiationApp.tsx`): AI-drafted lines around sourced figures. Every figure names its source, and the source opens in the Browser.
+- **Results and Core Map wording** (`ResultsApp.tsx`, `CoreMapApp.tsx`): AI-drafted lines that say what each OpenMC curve shows.
+- **Core Cam wording** (`CoreCamApp.tsx`), and the "PREVIEW" it shows before Unit 1 has ever run.
+- **Region:** Pennsylvania, fixed, not a choice. Unit 1 and Lake Master stay made up. `region.ts` holds the weather, daylight, background dose and plants. The save file is unchanged.
+- **Daylight:** the painted sky now follows Harrisburg's sunrise and sunset for the season. A winter shift ends in the sunset, a fall one in golden light, a summer one in the afternoon. The room is never painted darker than dawn during a shift.
+- **The four painted OpenMC plates are out of the game.** The owner had asked Grok for them on 20 December, then on 22 December pointed at them as clashing. Real power maps drawn from the runs stand in their place. The paintings are still in `reference/painted/openmc/`.
+- **Burnup:** the PWR line now has a sourced fuel mass (BEAVRS Table 1, p. 3). The boiling water core still has none, and says so.
+- **Grok's `g/arcade-look`** is merged in, except FISH and HORDE, which had lost their drawings to plain blocks. LOTOTO says "red tag" now, because the tag is red.
+
+Evidence: `docs/audit/2026-12-22-fill-out/`.

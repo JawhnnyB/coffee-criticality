@@ -124,25 +124,6 @@ test("the NRC search finds only what is on screen", () => {
   assert.equal(NI.NRC_ROWS.length, 11, "ten starter parts plus Part 73");
 });
 
-// ---- Background data (spec 12): nine pending slots, no value
-test("the background data has nine pending slots and no value or number", () => {
-  const raw = readFileSync(join(root, "public/data/background.json"), "utf8");
-  const data = JSON.parse(raw);
-  assert.equal(data.regions.length, 9);
-  for (const r of data.regions) {
-    assert.equal(r.status, "pending", r.id);
-    assert.equal(r.valueMsvPerYear, undefined, r.id);
-    assert.equal(/verified/i.test(JSON.stringify(r)), false, `${r.id} says verified`);
-  }
-  // The id and the label carry the slot number. Nothing else may hold a number.
-  for (const r of data.regions) {
-    const { id, label, ...value } = r;
-    assert.equal(/\d/.test(JSON.stringify(value)), false, `${id} has a number in its value fields`);
-    assert.equal(typeof value.status, "string");
-    assert.ok(/^Region slot \d$/.test(label), `${id} label is the slot name`);
-  }
-});
-
 test("the committed news list is empty", () => {
   assert.deepEqual(JSON.parse(readFileSync(join(root, "public/data/news.json"), "utf8")), []);
 });

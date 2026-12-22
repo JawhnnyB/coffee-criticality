@@ -133,7 +133,7 @@ async function reachFloor(page, lines) {
   if (await wipe.count()) await wipe.click();
   await page.getByTestId("setup-screen").waitFor({ timeout: 10000 });
   await shot(page, "setup");
-  log(lines, `${tag} setup region ${(await page.getByTestId("region-pending").innerText().catch(() => "")).slice(0, 40)}`);
+  log(lines, `${tag} setup region ${(await page.getByTestId("setup-region").innerText().catch(() => "")).slice(0, 40)}`);
   await page.getByTestId("setup-continue").click();
   await page.waitForTimeout(400);
   const start = page.getByTestId("start-button");

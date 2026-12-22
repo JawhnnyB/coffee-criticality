@@ -8,6 +8,9 @@ import { CURRICULUM } from "../academy/curriculum";
 import { REFS, type Cite, type RefKey } from "../academy/refs";
 import { CODEX } from "../codex";
 import { NRC_ROWS, filterNrc, type NrcRow } from "../nrcIndex";
+import { ALL_FACTS } from "../radiation";
+import { CLIMATE_CITES, SEASON_PA, seasonLine } from "../region";
+import type { Season } from "../parlorOS";
 
 export const HOME = "cc://home";
 
@@ -87,6 +90,8 @@ export function usesOf(key: RefKey): Use[] {
     for (const n of t.numbers) for (const c of n.cites ?? []) if (c.ref === key) out.push({ topic: t.title, label: n.label, value: n.value, prints: n.prints ?? n.approx, page: c.page, pdf: c.pdf });
   }
   for (const e of CODEX) for (const c of e.cites ?? []) if (c.ref === key) out.push({ topic: "How real is this?", label: e.title, value: "", page: c.page, pdf: c.pdf });
+  for (const f of ALL_FACTS) for (const c of f.cites) if (c.ref === key) out.push({ topic: "Radiation", label: f.label, value: f.value, page: c.page, pdf: c.pdf });
+  for (const c of CLIMATE_CITES) if (c.ref === key) for (const k of Object.keys(SEASON_PA) as Season[]) out.push({ topic: "The season", label: SEASON_PA[k].month, value: seasonLine(k), page: c.page });
   return out;
 }
 
@@ -104,5 +109,6 @@ export function search(q: string): Hit[] {
       if (c && has(n.label, n.value, t.title)) hits.push({ address: citeAddress(c), title: n.label, line: `${n.value} · ${REFS[c.ref].short}, ${c.page}` });
     }
   }
+  for (const f of ALL_FACTS) if (has(f.label, f.value)) hits.push({ address: citeAddress(f.cites[0]), title: f.label, line: `${f.value} · ${REFS[f.cites[0].ref].short}` });
   return hits;
 }

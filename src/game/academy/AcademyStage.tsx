@@ -30,7 +30,7 @@ export function PredictQuestion({ q, onRight, done }: { q: Question; onRight: (i
   return (
     <div className="mt-3 border border-border p-3" data-testid={`q-${q.id}`}>
       <p className="text-sm text-fg">
-        {done && <span className="mr-1 text-[#8cb094]" aria-label="answered right before">★</span>}
+        {done && <span className="mr-1 text-good" aria-label="answered right before">★</span>}
         {q.ask}
       </p>
       <div className="mt-2 grid gap-1">
@@ -56,7 +56,7 @@ export function PredictQuestion({ q, onRight, done }: { q: Question; onRight: (i
         })}
       </div>
       {answered && (
-        <p className={"mt-2 text-[12px] " + (q.choices[pick].ok ? "text-[#8cb094]" : "text-bad")} data-testid={`q-${q.id}-verdict`}>
+        <p className={"mt-2 text-[12px] " + (q.choices[pick].ok ? "text-good" : "text-bad")} data-testid={`q-${q.id}-verdict`}>
           {q.choices[pick].ok ? "Right." : "Not quite. The right answer is marked, with why."}
         </p>
       )}
@@ -80,7 +80,7 @@ function DeskLesson({ k }: { k: string }) {
           ))}
         </ol>
       )}
-      <pre className="mt-1 whitespace-pre-wrap font-mono text-[11px] text-[#8cb094]">{l.equation}</pre>
+      <pre className="mt-1 whitespace-pre-wrap font-mono text-[11px] text-good">{l.equation}</pre>
     </details>
   );
 }
@@ -154,7 +154,7 @@ export function AcademyStage({
                     aria-current={on ? "step" : undefined}
                     title={x.title}
                     onClick={() => onJump(i)}
-                    className={"min-w-[2rem] px-2 py-1 font-mono text-[11px] " + (on ? "instrument text-fg" : mx.done ? "border border-good text-[#8cb094]" : mx.read ? "border border-border text-fg" : "border border-border text-muted")}
+                    className={"min-w-[2rem] px-2 py-1 font-mono text-[11px] " + (on ? "instrument text-fg" : mx.done ? "border border-good text-good" : mx.read ? "border border-border text-fg" : "border border-border text-muted")}
                   >
                     {i + 1}
                     {mx.done ? "★" : ""}
@@ -239,33 +239,33 @@ export function AcademyStage({
         <div className="teach-span-5">
           <div className="teach-ink" data-testid="academy-diagram">
             <p className="teach-kicker">{t.title}</p>
-            <p className="mt-1 text-[12px] leading-snug text-[#b5a48c]">{t.diagramNote}</p>
+            <p className="mt-1 text-[12px] leading-snug text-muted">{t.diagramNote}</p>
             <div className="mt-2">
               <TopicDiagram t={t} kind={kind} typesPanel={ex.right} />
             </div>
             {t.id === "types" && (
-              <div className="mt-4 border-t border-[#3a2e24] pt-2">
+              <div className="mt-4 border-t border-border pt-2">
                 <p className="teach-kicker">From this game's OpenMC run</p>
                 <SpectraDiagram />
               </div>
             )}
             {t.id === "limits" && (
-              <div className="mt-4 border-t border-[#3a2e24] pt-2">
+              <div className="mt-4 border-t border-border pt-2">
                 <p className="teach-kicker">From this game's OpenMC run</p>
                 <RadialPowerDiagram />
               </div>
             )}
             {t.id === "criticality" && (
-              <div className="mt-4 border-t border-[#3a2e24] pt-2">
+              <div className="mt-4 border-t border-border pt-2">
                 <p className="teach-kicker">From this game's OpenMC run</p>
                 <PebbleCriticalDiagram />
               </div>
             )}
             {t.approx.length > 0 && (
-              <div className="mt-2 border-t border-[#3a2e24] pt-2" data-testid="academy-approx">
-                <p className="font-mono text-[10px] tracking-widest text-[#e8c450]">≈ APPROXIMATIONS IN THIS PICTURE</p>
+              <div className="mt-2 border-t border-border pt-2" data-testid="academy-approx">
+                <p className="font-mono text-[10px] tracking-widest text-warn">≈ APPROXIMATIONS IN THIS PICTURE</p>
                 {t.approx.map((a) => (
-                  <p key={a.slice(0, 24)} className="mt-1 text-[12px] leading-snug text-[#b5a48c]">
+                  <p key={a.slice(0, 24)} className="mt-1 text-[12px] leading-snug text-muted">
                     {a}
                   </p>
                 ))}
@@ -282,7 +282,7 @@ export function AcademyStage({
                     <td className="py-1.5 text-fg">
                       {n.value}
                       {n.approx && (
-                        <span className="block text-[#e8c450]" title="Close to the expected value, not exact">
+                        <span className="block text-warn" title="Close to the expected value, not exact">
                           ≈ approx.
                         </span>
                       )}

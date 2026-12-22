@@ -41,24 +41,27 @@ import {
   startupRate,
   xenonAfterTrip,
 } from "./physics";
+import { heat } from "../core3dModel";
 
 /* ----------------------------------------------------------------- kit */
 
+/** The screens table in docs/STYLE-RULES.md. The names are from the first drawings. Lighter reds and purples are for
+ *  words and thin lines, which need more contrast than a filled block. */
 const C = {
-  bg: "#16110d",
-  panel: "#221c16",
-  grid: "#2e261e",
-  axis: "#8a7864",
-  text: "#b5a48c",
-  hi: "#f3e6d0",
-  copper: "#e8a860",
-  copperD: "#c4783a",
-  sky: "#8cd2fa",
-  steel: "#5a7a84",
-  leaf: "#8cb094",
-  gold: "#e8c450",
-  bad: "#d0705c",
-  fuel: "#c9a227",
+  bg: "#100c14",
+  panel: "#1d1724",
+  grid: "#2b2630",
+  axis: "#8d8594",
+  text: "#cdc4b8",
+  hi: "#f6efe2",
+  copper: "#ff8a7a",
+  copperD: "#e8283c",
+  sky: "#7f9dff",
+  steel: "#6f6878",
+  leaf: "#5dff85",
+  gold: "#c98aff",
+  bad: "#ff5a5f",
+  fuel: "#a032ff",
 };
 const W = 200;
 const H = 120;
@@ -108,7 +111,7 @@ function Frame({ label, children, h = H, testId, caption }: { label: string; chi
       <svg viewBox={`0 0 ${W} ${h}`} role="img" aria-label={label} className="mx-auto block w-full" shapeRendering="crispEdges" style={{ background: C.bg, maxWidth: 640 }} data-testid={testId}>
         {children}
       </svg>
-      {caption && <p className="mt-1 text-[12px] leading-snug text-[#b5a48c]">{caption}</p>}
+      {caption && <p className="mt-1 text-[12px] leading-snug text-muted">{caption}</p>}
     </>
   );
 }
@@ -158,9 +161,9 @@ function HLine({ y, x0, x1, color }: { y: number; x0: number; x1: number; color:
 
 export function Slider({ label, min, max, step, value, onChange, fmt, testId }: { label: string; min: number; max: number; step: number; value: number; onChange: (v: number) => void; fmt: (v: number) => string; testId: string }) {
   return (
-    <label className="mt-2 block font-mono text-[11px] text-[#b5a48c]">
+    <label className="mt-2 block font-mono text-[11px] text-muted">
       <span>{label}: </span>
-      <b className="text-[#f3e6d0]" data-testid={`${testId}-value`}>
+      <b className="text-fg" data-testid={`${testId}-value`}>
         {fmt(value)}
       </b>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-1 block w-full accent-[#e8a860]" data-testid={testId} aria-label={label} />
@@ -171,9 +174,9 @@ export function Readouts({ items }: { items: [string, string][] }) {
   return (
     <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[11px]">
       {items.map(([k, v]) => (
-        <div key={k} className="flex justify-between gap-2 border-b border-[#2e261e] pb-0.5">
-          <dt className="text-[#8a7864]">{k}</dt>
-          <dd className="text-[#f3e6d0]">{v}</dd>
+        <div key={k} className="flex justify-between gap-2 border-b border-border pb-0.5">
+          <dt className="text-subtle">{k}</dt>
+          <dd className="text-fg">{v}</dd>
         </div>
       ))}
     </dl>
@@ -524,9 +527,9 @@ export function DopplerDiagram() {
     <div>
       <Frame label="A U-238 capture resonance broadening with fuel temperature" testId="diagram-doppler" caption="Both curves have the same area. Heat makes the peak lower and the wings wider.">
         <Box xl="neutron energy (eV)" yl="capture cross section" xt={[6.4, 6.67, 6.9].map((v) => ({ at: lin(v, 6.17, 7.17, 24, 192), s: String(v) }))} />
-        <Trace pts={map(cold)} color={C.steel} dashed />
+        <Trace pts={map(cold)} color={C.text} dashed />
         <Trace pts={map(hot)} color={C.copper} />
-        <T x={190} y={20} anchor="end" color={C.steel}>
+        <T x={190} y={20} anchor="end" color={C.text}>
           cold 293 K
         </T>
         <T x={190} y={31} anchor="end" color={C.copper}>
@@ -756,7 +759,7 @@ export function BarriersDiagram({ kind }: { kind: "pwr" | "bwr" | "pebble" | "ms
         ))}
       </ul>
       {k !== "pebble" && (
-        <p className="mt-1 text-[12px] text-[#b5a48c]">{k === "msr" ? "Off-gas traps hold xenon and krypton. The graphite moderates; it is not a barrier." : "The NRC counts three. The IAEA adds the pellet."}</p>
+        <p className="mt-1 text-[12px] text-muted">{k === "msr" ? "Off-gas traps hold xenon and krypton. The graphite moderates; it is not a barrier." : "The NRC counts three. The IAEA adds the pellet."}</p>
       )}
       {(["pwr", "pebble", "msr"] as const).map((id) => (
         <Toggle key={id} on={k === id} onClick={() => setK(id)} testId={`barriers-${id}`}>
@@ -810,15 +813,9 @@ type OmcPlant = (typeof OMC_PLANTS)[number];
 const OMC_NAME: Record<OmcPlant, string> = { pwr: "PWR", bwr: "BWR", msr: "MSR", pebble: "PEBBLE" };
 const OMC_COLOR: Record<OmcPlant, string> = { pwr: C.copper, bwr: C.sky, msr: C.leaf, pebble: C.gold };
 
-/** One sequential ramp from the palette, dark panel → copper → cream, for power maps. */
-const RAMP = [C.grid, C.copperD, C.copper, C.hi];
+/** The core's own heat colours (core3dModel.ts), for power maps. t is 0 to 1, for 0 to twice the average. */
 function rampColor(t: number) {
-  const x = Math.max(0, Math.min(1, t)) * (RAMP.length - 1);
-  const i = Math.min(RAMP.length - 2, Math.floor(x));
-  const f = x - i;
-  const a = RAMP[i].slice(1).match(/../g)!.map((h) => parseInt(h, 16));
-  const b = RAMP[i + 1].slice(1).match(/../g)!.map((h) => parseInt(h, 16));
-  return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(",")})`;
+  return `rgb(${heat(t * 2).map((c) => Math.round(c * 255)).join(" ")})`;
 }
 
 function PlantChips({ value, onPick, testId, swatch = false }: { value: OmcPlant; onPick: (p: OmcPlant) => void; testId: string; swatch?: boolean }) {
@@ -885,7 +882,7 @@ export function RadialPowerDiagram() {
   const barX = x0 + n * cell + 16;
   return (
     <div>
-      <Frame label="Quarter-core radial fission rate, average 1 over the fuel, for this game's plants (OpenMC)" testId="diagram-radial" caption="A quarter of the core, averaged over all four. The centre of the core is at the top left. The hottest spot is outlined.">
+      <Frame label="Quarter-core radial fission rate, average 1 over the fuel, for this game's plants (OpenMC)" testId="diagram-radial" caption="A quarter of the core, averaged over all four. The center of the core is at the top left. The hottest spot is outlined.">
         {q.map((row, r) =>
           row.map((v, c) => (v > 0 ? <rect key={`${r}-${c}`} x={x0 + c * cell} y={y0 + r * cell} width={cell - 1} height={cell - 1} fill={rampColor(v / top)} /> : null)),
         )}

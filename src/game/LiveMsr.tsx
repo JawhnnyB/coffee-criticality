@@ -1,5 +1,6 @@
 "use client";
 
+import { heat } from "./core3dModel";
 import { useEffect, useRef, useState } from "react";
 import { Annunciators, ClockBar, Hold, Panel, Read, Section, StripChart, usePlantLoop, type ChartPanel, type ChartSample } from "./LiveParts";
 import { fmtPcm, fmtSur, type Speed } from "./plantModel/board";
@@ -13,8 +14,8 @@ const PANELS: ChartPanel[] = [
     unit: "°F",
     minSpan: 40,
     series: [
-      { key: "tOut", color: "#d9a441" },
-      { key: "tIn", color: "#6b8f71" },
+      { key: "tOut", color: "#ff8a7a" },
+      { key: "tIn", color: "#7f9dff" },
       { key: "radOut", color: "rgba(120,160,200,0.9)", dash: [4, 3] },
     ],
     marks: [
@@ -314,19 +315,10 @@ export function MsrBoard({ colorSafe }: { colorSafe: boolean }) {
 }
 
 /** Colour for a salt temperature on the map: blue near freezing, amber at the outlet, red toward the scram. */
+/** The core's own heat colours, from 850 °F, where the coolant salt freezes, to the 1300 °F scram: green, blue, purple, red. */
 function tempColor(tF: number) {
-  const x = Math.max(0, Math.min(1, (tF - MAP_T.lo) / (MAP_T.hi - MAP_T.lo)));
-  const stops = [
-    [61, 107, 143],
-    [107, 143, 113],
-    [217, 164, 65],
-    [192, 80, 77],
-  ];
-  const p = x * (stops.length - 1);
-  const i = Math.min(stops.length - 2, Math.floor(p));
-  const f = p - i;
-  const c = stops[i].map((a, j) => Math.round(a + (stops[i + 1][j] - a) * f));
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
+  const t = Math.max(0, Math.min(1, (tF - MAP_T.lo) / (MAP_T.hi - MAP_T.lo)));
+  return `rgb(${heat(t * 2).map((c) => Math.round(c * 255)).join(",")})`;
 }
 
 const PART_LABEL: Record<string, string> = { "lower head": "head", core: "core", "upper head": "head", "to pump": "", "pump bowl": "pump", "to exchanger": "", exchanger: "exch.", "to vessel": "", downcomer: "down" };
@@ -370,7 +362,7 @@ function LoopMap({ s }: { s: MsrState }) {
     const firstOut = cells.findIndex((c2) => !c2.counts);
     const vEnd = left + cells.slice(0, firstOut).reduce((a, c2) => a + c2.share, 0) * span;
     const dStart = left + cells.slice(0, cells.findIndex((c2) => c2.part === "downcomer")).reduce((a, c2) => a + c2.share, 0) * span;
-    g.strokeStyle = "rgba(107,143,113,0.9)";
+    g.strokeStyle = "rgba(141,133,148,0.9)";
     g.beginPath();
     g.moveTo(left, barTop + barH + 4);
     g.lineTo(vEnd, barTop + barH + 4);
@@ -409,7 +401,7 @@ function LoopMap({ s }: { s: MsrState }) {
       g.fillRect(cx, cTop, cw + 0.5, 8);
       cx += cw;
     });
-    g.fillStyle = "#e8e2d2";
+    g.fillStyle = "#f6efe2";
     g.fillText("coolant: exch. → radiator → pump", left, cTop + 20);
   });
   const hottest = Math.max(...cells.map((c2) => c2.tF));
@@ -418,7 +410,7 @@ function LoopMap({ s }: { s: MsrState }) {
     <div className="mt-3 border border-good/30 px-2 py-2">
       <p className="text-[11px] tracking-widest text-good/80">FUEL LOOP, 25 s ROUND AT FULL FLOW</p>
       <canvas ref={ref} data-testid="lp-map" className="mt-1 block h-28 w-full" aria-label={`Fuel loop map: salt from ${Math.round(coldest)} to ${Math.round(hottest)} °F; delayed neutrons born mostly in the core and heads`} />
-      <p className="mt-1 text-[11px] text-good/60">Colour runs from the coolant&apos;s 850 °F freezing point (blue) to the 1300 °F scram (red).</p>
+      <p className="mt-1 text-[11px] text-good/60">Color runs from the coolant&apos;s 850 °F freezing point (green) to the 1300 °F scram (red).</p>
     </div>
   );
 }

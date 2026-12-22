@@ -88,11 +88,15 @@ test("reduced motion asks for zero particles, and a full core draws more cells t
   assert.equal(R.cellCount("rod", 2, true), 1);
 });
 
-test("burnup stays pending, and the daily row does not invent a mass", () => {
+test("fuel use cites its mass, and the daily row does not invent one", () => {
   const row = R.makeDaily({ day: 2, inBandFrac: 1, incidentOpen: false, residue, k: 1 });
   assert.equal(row.burnup, null);
   assert.equal(row.coreHealth, 100);
-  assert.match(R.BURNUP_PENDING, /Pending verification/);
+  // The PWR's sentence is worked out from a cited mass and power. The others say why there is no number.
+  const pwr = R.fuelUseLine({ ...plant, type: "pwr" });
+  assert.equal(pwr.cites[0].ref, "BEAVRS");
+  assert.ok(pwr.text.includes((R.PWR_CORE.megawatts / R.PWR_CORE.tonnes / 1000).toFixed(3)));
+  for (const type of ["bwr", "pebble", "msr"]) assert.doesNotMatch(R.fuelUseLine({ ...plant, type }).text, /\d|[Pp]ending/);
 });
 
 test("colour-safe marks use the listed palette, one per band, and no grey ramp", () => {
@@ -139,7 +143,7 @@ test("scram clears the flow, vapor rises, and the downcomer falls", () => {
 });
 
 test("core map uses passes and does not set shuffleDone", () => {
-  const src = readFileSync(join(root, "src/game/ReactorApps.tsx"), "utf8");
+  const src = readFileSync(join(root, "src/game/CoreMapApp.tsx"), "utf8");
   assert.match(src, /passes\(/);
   assert.doesNotMatch(src, /shuffleDone/);
 });

@@ -12,6 +12,7 @@ Source: `docs/decisions-pending.md` on this branch, plus the git history of the 
 
 | Entry in `docs/decisions-pending.md` | Rows |
 |---|---|
+| One look for the plant's screens, Radiation, Pennsylvania (22 Dec) | radiation, results, core map, core cam and region wording (Claude, pending); power maps and charts drawn in code from our own OpenMC runs |
 | Page numbers, readable words, in-game browser (22 Dec) | regulation notes, source notes, diagram labels, browser wording (Claude, pending) |
 | Day 1, met room by room (13 Dec) | room-intro lines, valve call and endings, Colt's versions |
 | Look crops (6 Dec) | look stills |

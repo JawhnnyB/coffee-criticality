@@ -5,6 +5,7 @@
  */
 import * as T from "three";
 import { CORES, heat, pieces, type CoreKind } from "./core3dModel";
+import { cornersOf, fitCam } from "./fit3d";
 import type { DesignScale } from "./plant";
 
 const DARK = 0x100c14;
@@ -258,20 +259,20 @@ function core(kind: CoreKind) {
   return spin;
 }
 
-type View = { scene: T.Scene; w: number; h: number; tilt: number; pose: (swing: number, tall: boolean) => void };
+type View = { scene: T.Scene; body: T.Group; tilt: number; pose: (swing: number, tall: boolean) => void };
 
 export function createScaleScene(kind: CoreKind) {
   const ren = new T.WebGLRenderer({ antialias: true });
   ren.setClearColor(DARK);
   const cam = new T.PerspectiveCamera(24, 1, 0.1, 400);
   const views = {} as Record<DesignScale, View>;
-  const add = (id: DesignScale, body: T.Group, w: number, h: number, tilt: number, pose: (b: T.Group, s: number, tall: boolean) => void) => {
+  const add = (id: DesignScale, body: T.Group, tilt: number, pose: (b: T.Group, s: number, tall: boolean) => void) => {
     const scene = new T.Scene();
     scene.add(new T.HemisphereLight(0xffffff, 0x554a60, 0.85), body);
     const sun = new T.DirectionalLight(0xffffff, 0.55);
     sun.position.set(-2, 6, 6);
     scene.add(sun);
-    views[id] = { scene, w, h, tilt, pose: (s, tall) => pose(body, s, tall) };
+    views[id] = { scene, body, tilt, pose: (s, tall) => pose(body, s, tall) };
   };
   const across = (b: T.Group, s: number, tall: boolean, roll: number) => {
     b.rotation.set(0, 0, 0);
@@ -282,17 +283,23 @@ export function createScaleScene(kind: CoreKind) {
   const stand = (b: T.Group, s: number) => void b.rotation.set(0, -PHI + 0.1 + s * 0.5, 0);
   // Long things lie across a wide card and stand up in a narrow one, rolling a little; the rest stand and turn.
   if (kind === "pwr" || kind === "bwr") {
-    add("rod", rod(kind), 7.3, 3.3, 0, (b, s, tall) => across(b, s, tall, -0.35));
-    add("assembly", assembly(kind), 27, kind === "pwr" ? 35 : 34, 24, stand);
+    add("rod", rod(kind), 0, (b, s, tall) => across(b, s, tall, -0.35));
+    add("assembly", assembly(kind), 24, stand);
   } else if (kind === "msr") {
-    add("rod", graphite(1, 6.4), 7.4, 3.3, 0, (b, s, tall) => across(b, s, tall, 0.5));
-    add("assembly", graphite(6, 7.4), 9.4, 11.4, 24, stand);
+    add("rod", graphite(1, 6.4), 0, (b, s, tall) => across(b, s, tall, 0.5));
+    add("assembly", graphite(6, 7.4), 24, stand);
   } else {
-    add("rod", pebble(), 4.1, 2.3, 8, (b, s) => void b.rotation.set(0, s * 0.35, 0));
-    add("assembly", pack(), 62, 62, 24, stand);
+    add("rod", pebble(), 8, (b, s) => void b.rotation.set(0, s * 0.35, 0));
+    add("assembly", pack(), 24, stand);
   }
-  const [w, h] = { pwr: [4.6, 5.7], bwr: [5.7, 6.4], msr: [1.75, 2.35], pebble: [2.1, 1.75] }[kind];
-  add("core", core(kind), w, h, 24, stand);
+  add("core", core(kind), 24, stand);
+  /** Every corner of the thing at both ends of its swing and in the middle, so no part of the swing leaves the card. */
+  const kept: Record<string, T.Vector3[]> = {};
+  const span = (id: DesignScale, tall: boolean) =>
+    (kept[`${id}${tall}`] ??= [-1, 0, 1].flatMap((s) => {
+      views[id].pose(s, tall);
+      return cornersOf(views[id].body);
+    }));
 
   return {
     draw(id: DesignScale, to: HTMLCanvasElement, swing: number) {
@@ -304,13 +311,7 @@ export function createScaleScene(kind: CoreKind) {
       ren.setSize(w, h, false);
       cam.aspect = w / h;
       const tall = cam.aspect < 1;
-      const [vw, vh] = tall && id === "rod" && kind !== "pebble" ? [v.h, v.w] : [v.w, v.h];
-      const need = Math.max(vh, vw / cam.aspect);
-      const d = need / 2 / Math.tan((cam.fov * Math.PI) / 360);
-      const e = (v.tilt * Math.PI) / 180;
-      cam.position.set(0, d * Math.sin(e), d * Math.cos(e));
-      cam.lookAt(0, 0, 0);
-      cam.updateProjectionMatrix();
+      fitCam(cam, span(id, tall), v.tilt);
       v.pose(swing, tall);
       ren.render(v.scene, cam);
       to.getContext("2d")?.drawImage(ren.domElement, 0, 0);

@@ -7,6 +7,7 @@ import { A6_ROOMS } from "./roomArt";
 import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
 import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass, drawLotLife, drawMaintenanceLife, drawParlorLife, drawReactorLife } from "./roomLife";
 import { daylightAt, skyMinutes, skyOverridden } from "./daylight";
+import { SEASON_PA } from "./region";
 import { prefersReducedMotion } from "./reducedMotion";
 import { ROOM_ATLAS, type AtlasStamp } from "./roomAtlas";
 import { HALL_PIPES, drawHallReactor, drawLaggedPipe, drawLotRoof, drawMimic, type HallState } from "./hallPlant";
@@ -145,7 +146,7 @@ export function drawWorld(
       if (p.kind !== "lamp" || ROOM_LIGHT[room.id]) continue;
       lampPool(g, p.rect.x + p.rect.w / 2, p.rect.y + p.rect.h);
     }
-    if (s.room === "cafe") drawCafeBack(g, now, skyMinutes(s.minutes), prefersReducedMotion());
+    if (s.room === "cafe") drawCafeBack(g, now, skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]), prefersReducedMotion());
   }
 
   fillEdge(g, room);
@@ -219,17 +220,17 @@ export function drawWorld(
       });
     }
     if (s.room === "corridor") {
-      drawables.push({ y: 50, draw: () => drawCorridorLife(g, now, skyMinutes(s.minutes), prefersReducedMotion()) });
+      drawables.push({ y: 50, draw: () => drawCorridorLife(g, now, skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]), prefersReducedMotion()) });
     }
     if (s.room === "engineering") {
       const still = prefersReducedMotion();
-      const minutes = skyMinutes(s.minutes);
+      const minutes = skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]);
       drawables.push({ y: 20, draw: () => drawLakeGlass(g, { x: 56, y: 12, w: 68, h: 18 }, minutes, now, still) });
       drawables.push({ y: 144.5, draw: () => drawEngineeringLife(g, now, still) });
     }
     if (s.room === "breakroom") {
       const still = prefersReducedMotion();
-      const minutes = skyMinutes(s.minutes);
+      const minutes = skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]);
       drawables.push({ y: 20, draw: () => drawLakeGlass(g, { x: 100, y: 12, w: 60, h: 16 }, minutes, now, still) });
       drawables.push({ y: 128.5, draw: () => drawBreakLife(g, now, still) });
     }
@@ -270,14 +271,14 @@ export function drawWorld(
   for (const p of room.props) {
     if (p.kind === "laptop") drawLaptop(g, p.rect.x, p.rect.y);
   }
-  if (usingA6 && s.room === "cafe") drawCafeFront(g, now, prefersReducedMotion(), skyMinutes(s.minutes));
+  if (usingA6 && s.room === "cafe") drawCafeFront(g, now, prefersReducedMotion(), skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]));
   const painted = usingA6 ? ROOM_LIGHT[room.id] : undefined;
   if (painted) {
     // Light that falls on people too, in room pixels, by the hour (daylight.ts). First a light map, multiplied over
     // the room: the hour's ambient everywhere but the window, plus the lamps' warm light and the light through the
     // window added on top, so after dark the lamp pools stay warm and bright while the rest goes blue. Then a gentle
     // glow screened over it, which is all the light there is to see by day.
-    const day = daylightAt(skyMinutes(s.minutes));
+    const day = daylightAt(skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]));
     const shade = img(painted.shade);
     const lamps = img(painted.lamps);
     const glow = img(painted.window);
@@ -318,11 +319,11 @@ export function drawWorld(
       g.drawImage(tinted, 0, 0);
     }
     g.restore();
-    if (s.room === "cafe") drawCafeLights(g, now, skyMinutes(s.minutes), prefersReducedMotion());
+    if (s.room === "cafe") drawCafeLights(g, now, skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]), prefersReducedMotion());
   } else if (skyOverridden()) {
     // Rooms without painted light, at night (the walk in to a night watch): the hour's ambient over everything,
     // then warm pools round their lamps, in stepped rings.
-    const day = daylightAt(skyMinutes(s.minutes));
+    const day = daylightAt(skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]));
     g.save();
     g.globalCompositeOperation = "multiply";
     g.fillStyle = day.ambient;
