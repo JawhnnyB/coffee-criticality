@@ -6,8 +6,8 @@ Branch `g/arcade-look`. No image model. Pictures only.
 |---|---|---|---|
 | 1. Cabinet screens | yes | bbf2a79 | [1-parlor.png](1-parlor.png), [1-hall.png](1-hall.png), [1-cards/](1-cards/) |
 | 2. Inside the games | yes | 77ebbfa | [2-before/](2-before/), [2-after/](2-after/), [2-narrow/](2-narrow/) |
-| 3. Bench bar | yes | (this commit) | [3-bench.png](3-bench.png), [3-bench-safe.png](3-bench-safe.png) |
-| 4. Sweep | | | |
+| 3. Bench bar | yes | 4dbdb1e | [3-bench.png](3-bench.png), [3-bench-safe.png](3-bench-safe.png) |
+| 4. Sweep | yes | (this commit) | [4-sweep/](4-sweep/) |
 
 ## 1
 
@@ -32,4 +32,9 @@ Seen at 1440×900 while each game was playing (`2-after/`), and again at 390×84
 ## 3
 
 The temperature bar in `PixelSchematic.tsx` is blue, then pipe blue, then purple, then pipe red, then red, hot at the top. Colour-safe still uses the old seven bands and the old ticks. The pipes, the orange HEAT label and `schematicMath.ts` were not touched.
+
+## 4
+
+Every screen in the list was opened at 1440×900. The shots are in `4-sweep/`. Nothing was fixed. The screens that still break `docs/STYLE-RULES.md` are in [4-breaks.md](4-breaks.md), with the file and the line.
+
 
