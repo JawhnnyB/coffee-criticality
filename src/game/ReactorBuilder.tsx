@@ -208,9 +208,6 @@ export function ReactorBuilder({
               )}
               {i === 6 && <p className="mt-4 font-mono text-sm text-good">{plantTitle(plant)}</p>}
               {i >= 2 && <NuclearDesk plant={plant} onChange={setPlant} compact={i < 5} showExport={i >= 5} hideCode />}
-              {/* Sticky: at 1280×720 most steps ran past the fold and Continue sat below it, so the player had to hunt. */}
-              <div className="sticky bottom-0 z-10 -mx-1 mt-6 bg-bg/95 px-1 py-2">
-                </div>
             </div>
             <div className="teach-span-5 min-h-0 overflow-y-auto">
               <div className="mb-3">
