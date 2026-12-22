@@ -1,13 +1,14 @@
 "use client";
 
 import { TUNE, type CabLevel } from "./cabLevels";
-import { cabContext, cabFont } from "./cabCanvas";
+import { cabContext } from "./cabCanvas";
 import { useEffect, useRef, useState } from "react";
 import { Bezel } from "./Arcade";
 import { HORDE_MAPS } from "./hordeMaps";
 import { hostOwnsKey, readHeld } from "./keyGate";
 import { actHeld } from "./binds";
 import { shiftHeld } from "./hold";
+import { ARC, arcStrip } from "./arcadePalette";
 
 type GunId = "pistol" | "pump" | "db" | "ak" | "m16" | "lmg";
 type ZedKind = "chase" | "flank" | "rush" | "wander";
@@ -212,11 +213,6 @@ export function HordeGame({ onDone, onAbort, level = 1 }: { onDone: (score: numb
     const dirY = new Int8Array(grid.cols * grid.rows);
     let flowT = 0;
     const rand = rng((Math.random() * 1e9) | 0);
-    const mapImg = new Image();
-    mapImg.src = map.src;
-    const zedImg = [new Image(), new Image()];
-    zedImg[0].src = "/art/gen/ui/zed_0.png?v=map";
-    zedImg[1].src = "/art/gen/ui/zed_1.png?v=map";
 
     const keys = new Set<string>();
     let mx = W / 2;
@@ -437,49 +433,48 @@ export function HordeGame({ onDone, onAbort, level = 1 }: { onDone: (score: numb
         hp = Math.min(6, hp + 1);
       }
 
-      ctx.fillStyle = "#1a1814";
+      ctx.fillStyle = ARC.ground;
       ctx.fillRect(0, 0, W, H);
-      if (mapImg.complete && mapImg.naturalWidth) ctx.drawImage(mapImg, 0, 0, W, H);
-      else {
-        ctx.fillStyle = "#242018";
-        ctx.fillRect(0, 0, W, H);
+      for (let ty = 0; ty < grid.rows; ty++) {
+        for (let tx = 0; tx < grid.cols; tx++) {
+          const blocked = grid.wall[ty * grid.cols + tx];
+          ctx.fillStyle = blocked ? ARC.graphiteDeep : (tx + ty) % 2 ? ARC.grid : ARC.ground;
+          ctx.fillRect(tx * TS, ty * TS, TS, TS);
+          if (blocked) {
+            ctx.fillStyle = ARC.outline;
+            ctx.fillRect(tx * TS, ty * TS, TS, 1);
+          }
+        }
       }
       for (const z of zeds) {
-        const im = zedImg[Math.floor(z.frame) % 2];
         ctx.save();
         if (z.hit > 0) ctx.globalAlpha = 0.55;
-        if (im.complete) ctx.drawImage(im, z.x - 8, z.y - 20, 16, 24);
-        else {
-          ctx.fillStyle = "#4a6a3a";
-          ctx.fillRect(z.x - 5, z.y - 11, 10, 14);
-        }
+        ctx.fillStyle = ARC.red;
+        ctx.fillRect(z.x - 5, z.y - 11, 10, 14);
+        ctx.fillStyle = ARC.pipeHot;
+        ctx.fillRect(z.x - 3, z.y - 9, 6, 3);
         ctx.restore();
       }
       for (const s of shots) {
-        ctx.fillStyle = "#f3e6d0";
+        ctx.fillStyle = ARC.steel;
         ctx.fillRect(s.x - 1, s.y - 1, 2, 2);
       }
-      ctx.fillStyle = iFrame > 0 ? "#c4783a" : "#f3e6d0";
+      ctx.fillStyle = iFrame > 0 ? ARC.red : ARC.steel;
       ctx.fillRect(x - 4, y - 11, 8, 16);
-      ctx.fillStyle = "#c4783a";
+      ctx.fillStyle = ARC.light;
       ctx.fillRect(x - 2, y - 14, 4, 4);
       const aim = Math.atan2(my - y, mx - x);
-      ctx.fillStyle = "#16110d";
+      ctx.fillStyle = ARC.graphite;
       ctx.fillRect(x + Math.cos(aim) * 7 - 1, y + Math.sin(aim) * 7 - 1, 5, 2);
 
-      ctx.fillStyle = "#f3e6d0";
-      ctx.font = cabFont(8);
-      ctx.fillText(`R${round}  ${map.name}  ${GUNS[gun].name}  ${reloadT > 0 ? "REL" : ammo + "/" + GUNS[gun].mag}  K${kills}`, 6, 16);
+      arcStrip(ctx, `R${round}  ${map.name}  ${GUNS[gun].name}  ${reloadT > 0 ? "REL" : ammo + "/" + GUNS[gun].mag}  K${kills}`, 6, 16, ARC.light, 8);
       for (let i = 0; i < 6; i++) {
-        ctx.fillStyle = i < hp ? "#b85c4a" : "#3a322a";
+        ctx.fillStyle = i < hp ? ARC.green : ARC.graphiteDeep;
         ctx.fillRect(6 + i * 8, H - 12, 6, 5);
       }
-      ctx.fillStyle = "#8a7864";
-      ctx.fillText("WASD  mouse  1-6  click", 150, H - 8);
+      arcStrip(ctx, "WASD  mouse  1-6  click", 150, H - 8, ARC.steelDim, 8);
       if (waveWait > 0.4 && zeds.length === 0) {
-        ctx.fillStyle = "#c9a227";
-        ctx.font = cabFont(12);
-        ctx.fillText(`ROUND ${round}`, W / 2 - 32, H / 2);
+        arcStrip(ctx, `ROUND ${round}`, W / 2 - 32, H / 2, ARC.light, 12);
       }
 
       raf = requestAnimationFrame(loop);
@@ -517,8 +512,8 @@ export function HordeGame({ onDone, onAbort, level = 1 }: { onDone: (score: numb
         ref={canvasRef}
         width={mapRef.current.w}
         height={mapRef.current.h}
-        className="cab-play mt-2 cursor-crosshair"
-        style={{ imageRendering: "pixelated" }}
+        className="cab-play mt-2 cursor-crosshair border"
+        style={{ imageRendering: "pixelated", borderColor: ARC.outline }}
       />
       <p className="mt-2 font-mono text-[10px] leading-snug text-good/70">
         They spawn in the dark rooms outside. Doors are theirs. You hold the floor.

@@ -4,8 +4,8 @@ Branch `g/arcade-look`. No image model. Pictures only.
 
 | Step | Done | Commit | Screenshot |
 |---|---|---|---|
-| 1. Cabinet screens | yes | (this commit) | [1-parlor.png](1-parlor.png), [1-hall.png](1-hall.png), [1-cards/](1-cards/) |
-| 2. Inside the games | | | |
+| 1. Cabinet screens | yes | bbf2a79 | [1-parlor.png](1-parlor.png), [1-hall.png](1-hall.png), [1-cards/](1-cards/) |
+| 2. Inside the games | yes | (this commit) | [2-before/](2-before/), [2-after/](2-after/), [2-narrow/](2-narrow/) |
 | 3. Bench bar | | | |
 | 4. Sweep | | | |
 
@@ -18,3 +18,13 @@ The maintenance clipboard (the atlas stamp) is a paper tag board, not a cabinet 
 The old attract-mode blocks in `roomLife.ts` sat on the glass. They would have covered the new pictures, so they are gone. A lamp on the button deck still blinks.
 
 `pixdiff` reports pixels only inside each window: props and `pN` at (7, 12)–(31, 22), LOTOTO at (8, 12)–(24, 28), candy bounded by (388, 13)–(494, 237).
+
+## 2
+
+The playfields import `src/game/arcadePalette.ts`. That file is the screens table. Good is green. Bad is red. Heat runs green, then blue, then purple, then red.
+
+The parlor hall is paper, because it is the world and not a screen. Its colours are the same hex as before, named `HALL` in that file, so the game files have no loose colour codes.
+
+PHYS and HORDE print text that sits on moving things onto a solid `#100c14` strip. HORDE walls are drawn from the wall grid, in graphite, so the cells you cannot walk stay visible. The words are unchanged.
+
+Seen at 1440×900 while each game was playing (`2-after/`), and again at 390×844 (`2-narrow/`). The thing you hit, catch or avoid sits off the ground: the lie is red, the fish is green on blue water, the zeds are red, the pest is red.

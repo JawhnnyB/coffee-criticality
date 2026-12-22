@@ -8,6 +8,7 @@ import { shakeOn } from "./frameRate";
 import { actHeld } from "./binds";
 import { shiftHeld } from "./hold";
 import { hostOwnsKey } from "./keyGate";
+import { ARC, arcFade } from "./arcadePalette";
 
 const W = 320;
 const H = 180;
@@ -149,20 +150,20 @@ export function MaintGame({
 
       ctx.save();
       if (shake > 0 && shakeOn()) ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 4);
-      ctx.fillStyle = "#2a2218";
+      ctx.fillStyle = ARC.ground;
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#1a1814";
+      ctx.fillStyle = ARC.grid;
       ctx.fillRect(70, 22, 180, 130);
-      ctx.fillStyle = "#2a3238";
+      ctx.fillStyle = ARC.graphite;
       ctx.fillRect(120, 36, 80, 90);
-      ctx.fillStyle = "#3d5c66";
+      ctx.fillStyle = ARC.blue;
       ctx.fillRect(132, 48, 56, 40);
-      ctx.fillStyle = "#8a7864";
+      ctx.fillStyle = ARC.steelDim;
       ctx.font = cabFont(8);
       ctx.fillText("PUMP 2A  ·  dead on purpose", 86, 34);
 
       for (const t of tags) {
-        ctx.fillStyle = t.lie ? "#c4783a" : "#6b8f71";
+        ctx.fillStyle = t.lie ? ARC.red : ARC.green;
         ctx.beginPath();
         ctx.moveTo(t.x + 8, t.y + 6);
         ctx.lineTo(t.x + t.w - 8, t.y + 6);
@@ -171,23 +172,23 @@ export function MaintGame({
         ctx.lineTo(t.x + 8, t.y + t.h - 10);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = "#2a2218";
+        ctx.fillStyle = ARC.ground;
         ctx.font = cabFont(8);
         ctx.fillText(t.lie ? "SVC" : t.label, t.x + 22, t.y + 24);
       }
 
       if (flash > 0) {
-        ctx.fillStyle = `rgba(184,92,74,${flash * 0.4})`;
+        ctx.fillStyle = arcFade(ARC.red, flash * 0.4);
         ctx.fillRect(0, 0, W, H);
       }
-      ctx.fillStyle = "#2a2218";
+      ctx.fillStyle = ARC.graphiteDeep;
       ctx.fillRect(0, 0, W, 16);
-      ctx.fillStyle = clock < 8 ? "#b85c4a" : "#f3e6d0";
+      ctx.fillStyle = clock < 8 ? ARC.red : ARC.light;
       ctx.font = cabFont(8);
       ctx.fillText(`LOTOTO  hunt  ${clock.toFixed(1)}s  ·  catch the orange`, 6, 11);
-      ctx.fillStyle = "#8a7864";
+      ctx.fillStyle = ARC.steelDim;
       ctx.fillText("IN SERVICE does not hang here.", 6, H - 6);
-      ctx.strokeStyle = "#f3e6d0";
+      ctx.strokeStyle = ARC.light;
       ctx.strokeRect(aimX - 4, aimY - 4, 8, 8);
       ctx.restore();
       raf = requestAnimationFrame(loop);
@@ -245,8 +246,8 @@ export function MaintGame({
         data-testid="maint-canvas"
         width={W}
         height={H}
-        className="mt-2 w-full cursor-crosshair border border-[#3d5c66] touch-none"
-        style={{ imageRendering: "pixelated" }}
+        className="mt-2 w-full cursor-crosshair border touch-none"
+        style={{ imageRendering: "pixelated", borderColor: ARC.outline }}
       />
       <p className="mt-2 font-mono text-[10px] text-good/70">Click the orange. Misses eat the clock.</p>
       <button type="button" className="btn-ghost mt-2" onClick={onAbort}>

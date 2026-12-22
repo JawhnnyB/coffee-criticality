@@ -3,9 +3,9 @@
 import { TUNE, type CabLevel } from "./cabLevels";
 import { actHeld } from "./binds";
 import { shiftHeld } from "./hold";
-import { cabContext, cabFont } from "./cabCanvas";
+import { cabContext } from "./cabCanvas";
 import { useEffect, useRef, useState } from "react";
-import { PAL } from "./palette";
+import { ARC, arcStrip } from "./arcadePalette";
 import { Bezel } from "./Arcade";
 
 const FISH = [
@@ -38,13 +38,6 @@ export function FishGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
     ctx.imageSmoothingEnabled = false;
     const W = 320;
     const H = 140;
-    const lake = new Image();
-    lake.src = "/art/gen/ui/lake_dock.png?v=fish";
-    const imgs = FISH.map((f) => {
-      const im = new Image();
-      im.src = f.src;
-      return im;
-    });
 
     const mouse = { x: W / 2, y: H / 2, in: false };
     const held = new Set<string>();
@@ -162,34 +155,31 @@ export function FishGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
         }
       }
 
-      if (lake.complete && lake.naturalWidth) ctx.drawImage(lake, 0, 0, W, H);
-      else {
-        ctx.fillStyle = "#2a5a68";
-        ctx.fillRect(0, 0, W, H);
-      }
+      ctx.fillStyle = ARC.blue;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = ARC.pipe;
+      ctx.fillRect(0, 0, W, 16);
+      ctx.fillStyle = ARC.graphite;
+      ctx.fillRect(140, H - 22, 40, 14);
       if (kind) {
-        const im = imgs[FISH.findIndex((f) => f.id === kind!.id)] ?? imgs[0];
         ctx.save();
         ctx.translate(fx, fy);
         ctx.scale(Math.cos(ang) < 0 ? -1 : 1, 1);
-        if (im.complete) ctx.drawImage(im, -10, -6, 20, 12);
-        else {
-          ctx.fillStyle = "#c9a227";
-          ctx.fillRect(-8, -4, 16, 8);
-        }
+        ctx.fillStyle = ARC.green;
+        ctx.fillRect(-8, -4, 16, 8);
+        ctx.fillStyle = ARC.light;
+        ctx.fillRect(6, -2, 3, 2);
         ctx.restore();
-        ctx.strokeStyle = lock > 0.02 ? "#6b8f71" : "#c4783a";
+        ctx.strokeStyle = lock > 0.02 ? ARC.green : ARC.light;
         ctx.beginPath();
         ctx.arc(fx, fy, kind.radius, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = "#1a1410";
+        ctx.fillStyle = ARC.ground;
         ctx.fillRect(24, H - 10, 272, 4);
-        ctx.fillStyle = "#6b8f71";
+        ctx.fillStyle = ARC.green;
         ctx.fillRect(24, H - 10, 272 * lock, 4);
       } else {
-        ctx.fillStyle = "#f3e6d0";
-        ctx.font = cabFont(10);
-        ctx.fillText("Click the water", 110, 72);
+        arcStrip(ctx, "Click the water", 110, 72, ARC.light, 10);
       }
       raf = requestAnimationFrame(loop);
     };
@@ -226,8 +216,8 @@ export function FishGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
         ref={canvasRef}
         width={320}
         height={140}
-        className="mt-2 w-full cursor-crosshair border border-[#3d5c66]"
-        style={{ imageRendering: "pixelated" }}
+        className="mt-2 w-full cursor-crosshair border"
+        style={{ imageRendering: "pixelated", borderColor: ARC.outline }}
       />
       <p className="mt-2 font-mono text-xs text-good/70">
         In the creel {hud.got} · carp is lazy · bowfin will not wait
@@ -274,57 +264,56 @@ function PlotTile({ cell }: { cell: Cell }) {
       g.fillRect(x, y, w, h);
     };
     const wet = state === 2;
-    // Soil: furrows, darker when watered.
-    px(0, 0, 16, 16, wet ? PAL.woodDark : PAL.woodMid);
-    for (let y = 2; y < 16; y += 4) px(0, y, 16, 1, wet ? PAL.outline : PAL.woodDark);
-    for (let i = 0; i < 6; i++) px((i * 7 + 3) % 15, (i * 5 + 1) % 15, 1, 1, wet ? PAL.steelD : PAL.wood);
+    px(0, 0, 16, 16, wet ? ARC.grid : ARC.ground);
+    for (let y = 2; y < 16; y += 4) px(0, y, 16, 1, wet ? ARC.outline : ARC.graphiteDeep);
+    for (let i = 0; i < 6; i++) px((i * 7 + 3) % 15, (i * 5 + 1) % 15, 1, 1, ARC.graphite);
     if (state === 1) {
-      px(7, 9, 2, 2, PAL.creamD);
-      px(7, 9, 1, 1, PAL.cream);
-      px(6, 11, 4, 1, PAL.woodDark);
+      px(7, 9, 2, 2, ARC.steelDim);
+      px(7, 9, 1, 1, ARC.steel);
+      px(6, 11, 4, 1, ARC.graphiteDeep);
     }
     if (state === 2) {
-      px(7, 6, 2, 7, PAL.leafD);
-      px(4, 6, 3, 2, PAL.leaf);
-      px(9, 4, 3, 2, PAL.leaf);
-      px(5, 5, 1, 1, PAL.leafL);
-      px(10, 3, 1, 1, PAL.leafL);
-      px(2, 13, 2, 1, PAL.sky);
-      px(12, 12, 2, 1, PAL.sky);
+      px(7, 6, 2, 7, ARC.green);
+      px(4, 6, 3, 2, ARC.green);
+      px(9, 4, 3, 2, ARC.green);
+      px(5, 5, 1, 1, ARC.light);
+      px(10, 3, 1, 1, ARC.light);
+      px(2, 13, 2, 1, ARC.blue);
+      px(12, 12, 2, 1, ARC.blue);
     }
     if (state === 6) {
-      px(7, 8, 2, 5, PAL.goldD);
-      px(4, 9, 3, 2, PAL.gold);
-      px(9, 8, 3, 2, PAL.gold);
-      px(3, 11, 1, 1, PAL.goldD);
-      px(12, 10, 1, 1, PAL.goldD);
+      px(7, 8, 2, 5, ARC.steelDim);
+      px(4, 9, 3, 2, ARC.graphite);
+      px(9, 8, 3, 2, ARC.graphite);
+      px(3, 11, 1, 1, ARC.steelDim);
+      px(12, 10, 1, 1, ARC.steelDim);
     }
     if (state === 3) {
-      px(7, 5, 2, 9, PAL.leafD);
-      px(3, 8, 4, 2, PAL.leaf);
-      px(9, 7, 4, 2, PAL.leaf);
-      px(4, 11, 3, 2, PAL.leaf);
-      px(9, 11, 3, 2, PAL.leaf);
-      px(5, 2, 6, 5, PAL.bad);
-      px(6, 1, 4, 1, PAL.bad);
-      px(6, 3, 2, 2, PAL.copperL);
-      px(7, 0, 2, 2, PAL.leafD);
-      px(5, 6, 6, 1, PAL.badD);
+      px(7, 5, 2, 9, ARC.green);
+      px(3, 8, 4, 2, ARC.green);
+      px(9, 7, 4, 2, ARC.green);
+      px(4, 11, 3, 2, ARC.green);
+      px(9, 11, 3, 2, ARC.green);
+      px(5, 2, 6, 5, ARC.steel);
+      px(6, 1, 4, 1, ARC.steel);
+      px(6, 3, 2, 2, ARC.light);
+      px(7, 0, 2, 2, ARC.green);
+      px(5, 6, 6, 1, ARC.graphite);
     }
     if (state === 4 || state === 5) {
       const dx = state === 5 ? 2 : 0;
-      px(4 + dx, 6, 8, 6, PAL.outline);
-      px(5 + dx, 5, 6, 1, PAL.outline);
-      px(5 + dx, 7, 6, 4, PAL.wine);
-      px(6 + dx, 7, 1, 4, PAL.bad);
-      px(9 + dx, 7, 1, 4, PAL.bad);
-      px(11 + dx, 7, 2, 2, PAL.outline);
-      px(12 + dx, 7, 1, 1, PAL.cream);
-      px(4 + dx, 12, 1, 2, PAL.outline);
-      px(7 + dx, 12, 1, 2, PAL.outline);
-      px(10 + dx, 12, 1, 2, PAL.outline);
-      px(12 + dx, 4, 1, 2, PAL.outline);
-      if (state === 5) px(1, 8, 2, 1, PAL.cream);
+      px(4 + dx, 6, 8, 6, ARC.red);
+      px(5 + dx, 5, 6, 1, ARC.red);
+      px(5 + dx, 7, 6, 4, ARC.pipeHot);
+      px(6 + dx, 7, 1, 4, ARC.ground);
+      px(9 + dx, 7, 1, 4, ARC.ground);
+      px(11 + dx, 7, 2, 2, ARC.red);
+      px(12 + dx, 7, 1, 1, ARC.light);
+      px(4 + dx, 12, 1, 2, ARC.red);
+      px(7 + dx, 12, 1, 2, ARC.red);
+      px(10 + dx, 12, 1, 2, ARC.red);
+      px(12 + dx, 4, 1, 2, ARC.red);
+      if (state === 5) px(1, 8, 2, 1, ARC.light);
     }
   }, [state]);
   return (
@@ -470,8 +459,8 @@ export function PlotGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
             onClick={() => tap(i)}
             aria-label={label(c)}
             data-plot={label(c)}
-            className="block border-2 border-[#1a1410] p-0"
-            style={{ width: PLOT_TILE * PLOT_SCALE + 4, height: PLOT_TILE * PLOT_SCALE + 4, background: "#3a2818" }}
+            className="block border-2 p-0"
+            style={{ width: PLOT_TILE * PLOT_SCALE + 4, height: PLOT_TILE * PLOT_SCALE + 4, background: ARC.ground, borderColor: ARC.outline }}
           >
             <PlotTile cell={c} />
           </button>
