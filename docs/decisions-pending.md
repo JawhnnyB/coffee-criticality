@@ -619,3 +619,11 @@ Proof: `docs/audit/2026-12-17-fixes/README.md`. No words changed in this round. 
 - **Day 1's card** said "You have seen their faces. Stand where they work." That fit the old opening, when you met everyone before you walked anywhere. Now you meet them as you walk into their rooms.
   - **Decided by the owner, 17 December 2026 (in chat):** "I approve of that change. Meet them where they work, see the shoes you have to fill or something along that line."
   - **Applied:** "Meet them where they work. See the shoes you have to fill." The words are the owner's. C only split them into two sentences, so this is not AI-drafted text.
+
+## The core in 3D, in the Academy (21 December 2026, Claude, on `main`)
+
+Owner direction, 21 December: build the 3D cores into the Academy, straight on `main`; green is coldest, then blue, purple and red; auto-turn or sliders for the X, Y and Z axes; a top-down view as well as the side; each as a toggle.
+
+- **New text, AI-drafted, waiting for your approval:** the button "See the core in 3D", four one-line reactor descriptions, four notes, the three lines that explain k, and the slider labels. All in `src/game/academy/Core3D.tsx` and `core3dModel.ts`.
+- **New library:** three.js 0.149.0 (MIT). It loads only when the view opens.
+- **Known limit, stated in the view:** each piece is the top-down map times the height profile, because the 20 December runs saved those separately. Runs with one 3D power map would replace `core3dData.json` through `tools/openmc/core3d.py`.

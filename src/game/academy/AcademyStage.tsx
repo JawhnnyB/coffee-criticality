@@ -4,12 +4,15 @@
  * and the bench (the cabinet that lets you feel it). Progress is saved in flags; the frozen sim still owns the page
  * index, arrow-key paging and marking a page read on close.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { TERM_LESSONS } from "../nuclearLab";
 import { TeachMeta, TeachPriya } from "../TeachFrame";
 import { CURRICULUM, mastery, readFlag, rightFlag, type Bench, type Question, type Topic, type TopicId } from "./curriculum";
 import { BarriersDiagram, DIAGRAMS } from "./Diagrams";
 import { REFS } from "./refs";
+
+/** three.js comes with it, so it loads only when a player opens the 3D view. */
+const Core3D = lazy(() => import("./Core3D"));
 
 const BENCH_LABEL: Record<Bench, string> = {
   delay: "Play DELAY.CAB",
@@ -125,6 +128,7 @@ export function AcademyStage({
   useEffect(() => {
     if (!flags[readFlag(t.id)]) onFlag(readFlag(t.id));
   }, [t.id, flags, onFlag]);
+  const [in3d, setIn3d] = useState(false);
   const m = mastery(flags, t);
   const readCount = CURRICULUM.filter((x) => flags[readFlag(x.id)]).length;
   const doneCount = CURRICULUM.filter((x) => mastery(flags, x).done).length;
@@ -169,7 +173,15 @@ export function AcademyStage({
             <span className="font-mono text-[11px] text-muted" data-testid="academy-tier">
               Level {t.tier} · {m.right}/{m.of} answered
             </span>
+            <button type="button" className="btn-ghost" onClick={() => setIn3d(true)} data-testid="academy-3d">
+              See the core in 3D
+            </button>
           </div>
+          {in3d && (
+            <Suspense fallback={null}>
+              <Core3D start={kind} onClose={() => setIn3d(false)} />
+            </Suspense>
+          )}
           {rec >= 0 && readCount === 0 && rec !== index && (
             <button type="button" className="mt-1 text-left text-[12px] text-muted underline" onClick={() => onJump(rec)} data-testid="academy-recommended">
               For your stance, Priya suggests starting at: {CURRICULUM[rec].title}
