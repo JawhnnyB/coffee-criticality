@@ -1138,6 +1138,18 @@ export function GameApp() {
       // sim.ts refreshObjective falls back to the day's first brief item when the jobs are done before the afternoon.
       // The task list shows that item ticked, so as a next step it reads as undone work. Say what is next instead.
       if (s.period !== "afternoon" && s.objective === dayDef(s.day).items[0]) s.objective = UI.jobsDoneEarly;
+      // Friday desk prompt: override the generic "Fuel shuffle desk" for the job this site is running.
+      if (s.nearId === "shuffle" && s.day >= 5) {
+        const job = fridayJob(s);
+        const label =
+          job === "fluxmap" ? "Flux map desk" :
+          job === "tip" ? "TIP desk" :
+          job === "passes" ? "Pebble desk" :
+          job === "salt" ? "Salt desk" :
+          job === "bundle" ? "Bundle bench" :
+          s.nearLabel;
+        s.nearLabel = label;
+      }
       if (!wasResolved && s.incidentResolved && s.day === 1 && dayDef(s.day).incident === "valve") {
         const call = valveCall(tally, s);
         if (call) openValveScene(s, call);
@@ -2126,7 +2138,12 @@ export function GameApp() {
           <PixelBeat
             index={s.introI}
             exchange={Math.min(s.introJ, INTRO[s.introI].exchanges.length - 1)}
-            beat={INTRO[s.introI]}
+            beat={{
+              ...INTRO[s.introI],
+              exchanges: INTRO[s.introI].exchanges.map((ex, j) =>
+                j === 0 ? { ...ex, line: coldOpenLine(siteKind(s.plant)) } : ex
+              ),
+            }}
             look={look}
             onContinue={() => {
               if (isRevealing()) requestSkip();

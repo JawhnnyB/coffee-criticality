@@ -401,6 +401,15 @@ export function dayVariant(d: DayDef, ctx: WeekContext): DayDef {
     const i = Math.max(0, Math.min(4, d.n - 1));
     out = { ...out, kicker: out.kicker.replace("Morning brief", "Stand-down"), title: STANDDOWN_TITLE[i], holt: STANDDOWN_HOLT[i] };
   }
+  if (d.n === 1 && ctx.week > 1 && !ctx.standDown) {
+    out = {
+      ...out,
+      name: "Day 1 · Back on the floor",
+      title: "Unit 1 held all weekend. Good to see you back.",
+      holt: "Holt: You know the floor now. If something's wrong, bring me the time and place.",
+      items: out.items.map((item, idx) => idx === 1 ? "Walk the floor. They know you now." : item),
+    };
+  }
   return out;
 }
 

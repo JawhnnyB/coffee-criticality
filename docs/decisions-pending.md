@@ -639,3 +639,15 @@ Owner direction, 21 December: change Priya's wording on the plant-type step. She
 - Salt: "This site is a salt reactor. PWR, BWR, and pebble are comparison models…"
 
 In `src/game/siteText.ts` (`typeLine`); tested in `scripts/site-text.test.mjs`.
+
+
+## Demo wording (21 December 2026)
+
+Owner-approved wording from the tonight brief applied on `g/demo-b`:
+- ΔT hold ranges per reactor
+- Fuel and scale Priya lines
+- “— this site” labels follow the reactor’s starting value
+- Pebble card ~7 MPa
+- Cold open drops “loading sheet” for pebble and salt
+- Friday desk prompt follows the job
+- Week 2 Day 1 and Jordan greet for returning players

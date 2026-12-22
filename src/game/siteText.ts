@@ -161,3 +161,37 @@ export function typeLine(kind: SiteKind): string {
   const [a, b, c] = (Object.keys(PICKED) as SiteKind[]).filter((k) => k !== kind).map((k) => PICKED[k][1]);
   return `This site is ${PICKED[kind][0]}. ${a}, ${b}, and ${c} are comparison models from the teaching archive. Same law: heat leaves with the courier.`;
 }
+
+/** Priya on the ΔT step. Only the hold range changes with the reactor. */
+export function dtHoldLine(kind: SiteKind): string {
+  const range =
+    kind === "bwr" ? "eight to fourteen" :
+    kind === "pebble" ? "four hundred fifty to five hundred" :
+    kind === "msr" ? "forty to eighty" :
+    "twenty-eight to thirty-six";
+  return `Q = ṁ × cp × ΔT. High flow is polite. High ΔT is loud. Hold ${range} unless you like the scram bell.`;
+}
+
+/** Priya on the fuel step. */
+export function fuelPriyaLine(kind: SiteKind): string {
+  if (kind === "pebble") return "Enrichment is not courage. It is how hard the flux will lean on the coatings. These pebbles move while we run. Watch k at each scale.";
+  if (kind === "msr") return "Enrichment is not courage. It is how easily the uranium in the salt will split. Nothing here gets shuffled. Watch k at each scale.";
+  return "Enrichment is not courage. It is how hard the flux will lean on the cladding. We will shuffle this at the outage. Watch k at rod, assembly, and core.";
+}
+
+/** Priya on the scale step, all four reactors. */
+export function scalePriyaLine(): string {
+  return "Same equation, three boundaries. Depletion poisons k∞. Teaching proxies, not OpenMC.";
+}
+
+/** Cold-open line. Pebble and salt have no loading sheet. */
+export function coldOpenLine(kind: SiteKind): string {
+  if (kind === "pebble" || kind === "msr") return "Your design is signed. Unit 1's core, on paper, with your name at the bottom.";
+  return "Your loading sheet is signed. Unit 1's core, on paper, with your name at the bottom.";
+}
+
+/** Priya's first honest line. Pebble and salt have no loading sheet. */
+export function priyaHonestLine(kind: SiteKind): string {
+  if (kind === "pebble" || kind === "msr") return "You're the designer. I've read your design four times. It's good. Can I be honest about one thing?";
+  return "You're the designer. I've read your loading sheet four times. It's good. Can I be honest about one thing?";
+}

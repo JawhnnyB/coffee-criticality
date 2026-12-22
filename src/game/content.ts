@@ -1225,7 +1225,7 @@ export function talkLines(
     ];
   }
   return [
-    { speaker: "Jordan", text: "Hey! You're the new one. Jordan. Floor tech, bowling captain, finder of the good coffee.", mood: "warm" },
+    { speaker: "Jordan", text: flags[RETURNING_FLAG] ? "Hey! We keep missing each other. Jordan. Floor tech, bowling captain, finder of the good coffee." : "Hey! You're the new one. Jordan. Floor tech, bowling captain, finder of the good coffee.", mood: "warm" },
     { speaker: "Jordan", text: "Honest question, I ask everyone. When you find something wrong, do you say it out loud?", mood: "even" },
     { speaker: "Jordan", text: "I came here from another plant. Somebody there kept quiet about a reading, and it landed on me. Long story.", mood: "soft" },
     {
