@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ARC } from "./arcadePalette";
 import {
   BANDS,
   BAND_TICK,
@@ -37,6 +38,13 @@ const COOLANT = "#d8b050";
 const HELIUM = "#d4cce6";
 const GRAPHITE = "#4e5560";
 const FROZEN = "#b8e0f0";
+
+/**
+ * Temperature bar only, and only when colour-safe is off.
+ * Cold at the bottom to hot at the top: blue, pipe blue, purple, pipe red, red.
+ * Colour-safe keeps BANDS and BAND_TICK exactly.
+ */
+const BAR = [ARC.blue, ARC.pipe, ARC.pipe, ARC.purple, ARC.purple, ARC.pipeHot, ARC.red] as const;
 
 /** Outlined box: 1 px outline, flat fill. Vessels, pipes and objects are all boxes. */
 function box(g: CanvasRenderingContext2D, r: Rect, fill: string) {
@@ -92,7 +100,7 @@ function scaleBar(g: CanvasRenderingContext2D, r: Rect, safe: boolean) {
   const h = r.h / 7;
   for (let i = 0; i < 7; i++) {
     const band = 6 - i;
-    g.fillStyle = BANDS[band];
+    g.fillStyle = safe ? BANDS[band] : BAR[band];
     g.fillRect(r.x, r.y + i * h, r.w, h);
     if (safe) {
       g.fillStyle = BAND_TICK[band];

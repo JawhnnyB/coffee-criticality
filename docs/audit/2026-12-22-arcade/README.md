@@ -5,8 +5,8 @@ Branch `g/arcade-look`. No image model. Pictures only.
 | Step | Done | Commit | Screenshot |
 |---|---|---|---|
 | 1. Cabinet screens | yes | bbf2a79 | [1-parlor.png](1-parlor.png), [1-hall.png](1-hall.png), [1-cards/](1-cards/) |
-| 2. Inside the games | yes | (this commit) | [2-before/](2-before/), [2-after/](2-after/), [2-narrow/](2-narrow/) |
-| 3. Bench bar | | | |
+| 2. Inside the games | yes | 77ebbfa | [2-before/](2-before/), [2-after/](2-after/), [2-narrow/](2-narrow/) |
+| 3. Bench bar | yes | (this commit) | [3-bench.png](3-bench.png), [3-bench-safe.png](3-bench-safe.png) |
 | 4. Sweep | | | |
 
 ## 1
@@ -28,3 +28,8 @@ The parlor hall is paper, because it is the world and not a screen. Its colours 
 PHYS and HORDE print text that sits on moving things onto a solid `#100c14` strip. HORDE walls are drawn from the wall grid, in graphite, so the cells you cannot walk stay visible. The words are unchanged.
 
 Seen at 1440×900 while each game was playing (`2-after/`), and again at 390×844 (`2-narrow/`). The thing you hit, catch or avoid sits off the ground: the lie is red, the fish is green on blue water, the zeds are red, the pest is red.
+
+## 3
+
+The temperature bar in `PixelSchematic.tsx` is blue, then pipe blue, then purple, then pipe red, then red, hot at the top. Colour-safe still uses the old seven bands and the old ticks. The pipes, the orange HEAT label and `schematicMath.ts` were not touched.
+
