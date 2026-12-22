@@ -37,7 +37,7 @@ test("a new state starts outside the desktop, and the desktop has its defaults",
   const s = Sim.createState();
   assert.equal(s.deskHost, false);
   assert.notEqual(s.mode, "desktop");
-  assert.deepEqual(s.desktop.pinned, ["design", "academy", "music", "settings"]);
+  assert.deepEqual(s.desktop.pinned, ["design", "academy", "browser", "music", "settings"]);
   assert.equal(s.setup.region, null);
 });
 

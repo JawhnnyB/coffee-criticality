@@ -23,7 +23,7 @@ export const KEEPIN_U235 = [
 ] as const;
 
 export const BETA_U235 = 0.0065; // [DOE2] [KEEPIN]
-export const BETA_PU239 = 0.0021; // DOE gives 0.0020–0.0021 [DOE2]
+export const BETA_PU239 = 0.002; // DOE prints 0.00200, NP-04 p. 12 [DOE2]
 /** Prompt generation time for a PWR: Catawba design limits 16–32 µs. [CATAWBA] */
 export const GEN_TIME_PWR = 2e-5;
 /** One-group λ_eff: 0.1 /s for a power increase, 0.08 steady, 0.05 for a decrease. [DOE2] */

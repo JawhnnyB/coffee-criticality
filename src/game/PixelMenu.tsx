@@ -224,7 +224,7 @@ export function PixelMenu({
         <div className="absolute inset-0 z-10 flex items-center justify-center" style={{ background: "rgba(22,17,13,0.72)" }}>
           <div className="cc-sheet" style={{ maxHeight: "92vh", overflowY: "auto" }}>
             <h2 className="cc-title">SETTINGS</h2>
-            <p style={{ fontFamily: "\"CCPixel3x5\", monospace", fontSize: 16, margin: "10px 0 0", color: "#f3e6d0" }}>{UI.frameRate}</p>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: 16, margin: "10px 0 0", color: "#f3e6d0" }}>{UI.frameRate}</p>
             <div className="grid grid-cols-3 gap-2">
               {(
                 [

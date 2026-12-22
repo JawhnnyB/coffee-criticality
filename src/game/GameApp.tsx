@@ -67,6 +67,7 @@ import { DEFAULT_PLAYER_LOOK, type PlayerLook } from "./artSpec";
 import { MAP_HUD, ROOM_BLURB, roomLinks } from "./site";
 import { TYPE_THUMB } from "./TeachFrame";
 import { AcademyStage } from "./academy/AcademyStage";
+import { BrowserOverlay } from "./browser/BrowserApp";
 import { readFlag, topicForDay, type Bench, type TopicId } from "./academy/curriculum";
 import { ART } from "./artFlags";
 import { PixelMenu, PixelRead } from "./PixelMenu";
@@ -2575,6 +2576,8 @@ export function GameApp() {
         />
       ) : null}
 
+      <BrowserOverlay />
+
       {askWipe ? (
         <div
           className="absolute inset-0 z-50 flex items-center justify-center bg-bg/85 p-4"
@@ -2616,12 +2619,12 @@ export function GameApp() {
 }
 
 function paperMood(mood?: Line["mood"]) {
-  if (mood === "warm") return "text-[#c4783a]";
+  if (mood === "warm") return "text-[#8a4820]";
   if (mood === "tired") return "text-[#6a4a32]";
-  if (mood === "sharp") return "text-[#b85c4a]";
+  if (mood === "sharp") return "text-[#9c3c2c]";
   if (mood === "soft") return "text-[#3d5c44]";
   if (mood === "wry") return "text-[#6a4a32]";
-  return "text-[#c4783a]";
+  return "text-[#8a4820]";
 }
 
 /**
@@ -3730,7 +3733,7 @@ function MissionBoard({ missions, title }: { missions: Mission[]; title: string 
               }}
             >
               {m.label}
-              {m.state === "optional" ? <span style={{ color: "#a89478" }}> · if you like</span> : null}
+              {m.state === "optional" ? <span style={{ color: "#7a5a3e" }}> · if you like</span> : null}
             </span>
           </li>
         ))}
@@ -4018,7 +4021,9 @@ function fadeHudOverPlayer(wrap: HTMLDivElement, wrapRect: DOMRect) {
   const px = wrapRect.left + p.x;
   const py = wrapRect.top + p.y;
   const under = p.w > 0 && px < r.right && px + p.w > r.left && py < r.bottom && py + p.h > r.top;
-  const want = under ? "0.28" : "";
+  // On a phone the opened card covers most of the room, and it was opened to be read: leave it solid.
+  const reading = window.innerWidth < 720 && card.querySelector("[data-testid=hud-fold]")?.getAttribute("aria-expanded") === "true";
+  const want = under && !reading ? "0.28" : "";
   if (card.style.opacity !== want) {
     card.style.transition = "opacity 180ms ease";
     card.style.opacity = want;

@@ -405,7 +405,7 @@ export const TERM_LESSONS: Record<string, TermLesson> = {
       "Period is the time for power to multiply by e if you left the reactivity alone. Think of it as the weather of the core: a gentle slope you can walk, or a cliff you do not live on. When delayed neutrons still matter (ρ < β), the period is long — seconds to minutes — because you are waiting on fragments to decay. When ρ reaches β (one dollar), the chain no longer needs the delayed neutrons. The period keeps shortening smoothly, but past that point the prompt generation time sets the pace (about 20 µs in a PWR): T ≈ Λ/(ρ − β), milliseconds. The inhour equation is that sentence with more clothes on. This classroom k has no clock. A jumping count rate is a short period in the model, not a vibe, and not a step.",
     steps: [
       "A small positive ρ. Delayed neutrons still required. Power rises on a slope.",
-      "T ≈ (β − ρ) / (λ_eff ρ). DOE uses λ_eff ≈ 0.1 /s for a rise, 0.08 steady, 0.05 for a fall. Bigger ρ, shorter T.",
+      "T ≈ (β − ρ) / (λ_eff ρ). DOE uses λ_eff ≈ 0.1 /s for a rise, 0.08 steady, 0.05 for a fall (Vol. 2, NP-04 p. 14). Bigger ρ, shorter T.",
       "A count rate jumping means T is shrinking: stop adding reactivity, then find out why.",
       "If ρ > β the delayed neutrons are no longer needed. Prompt period T ≈ Λ / (ρ − β), with Λ ≈ 2 × 10⁻⁵ s in a PWR. Milliseconds.",
       "Our k-ladder is steady-state. The floor is not. Priya names this so you do not treat k as a switch.",
@@ -419,7 +419,7 @@ export const TERM_LESSONS: Record<string, TermLesson> = {
     id: "beta",
     title: "β and dollars — how far you are from the cliff",
     plain:
-      "β is the delayed-neutron fraction: of all neutrons born in a generation, how many come late from a decaying fragment instead of now from the split. Thermal U-235: about 0.65%. Plutonium-239: about 0.21%, so a burned core has a smaller β_eff (typically ~0.006–0.007 at the start of a cycle, ~0.004–0.0055 at the end) and a shorter leash. Reactivity in dollars is ρ / β. One dollar means ρ = β: prompt-critical. The delayed neutrons are no longer required to hold k, and from there the prompt generation time sets the pace. More β is more margin, but you cannot choose it; you have to know it, because the same pcm is more dollars at the end of a cycle.",
+      "β is the delayed-neutron fraction: of all neutrons born in a generation, how many come late from a decaying fragment instead of now from the split. Thermal U-235: about 0.65%. Plutonium-239: about 0.20%, so a burned core has a smaller β_eff (typically ~0.006–0.007 at the start of a cycle, ~0.004–0.0055 at the end) and a shorter leash. Reactivity in dollars is ρ / β. One dollar means ρ = β: prompt-critical. The delayed neutrons are no longer required to hold k, and from there the prompt generation time sets the pace. More β is more margin, but you cannot choose it; you have to know it, because the same pcm is more dollars at the end of a cycle.",
     steps: [
       "Most fission neutrons are prompt (ν_p). A few are delayed (ν_d). β = ν_d / ν.",
       "U-235 thermal β ≈ 0.0065. Pu-239 is smaller. β_eff weights the mix and the leakage of delayed vs prompt (delayed are born a little slower).",

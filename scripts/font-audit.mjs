@@ -32,7 +32,7 @@ for (const [w, h] of ports) {
   }
   await page.waitForSelector("[data-testid=new-shift]", { timeout: 8000 }).catch(() => {});
   const faces = await page.evaluate(async () => {
-    const names = ["16px Pixelify Sans", "20px CCPixel5x7", "10px CCPixel3x5"];
+    const names = ["16px Departure Mono", "20px CCPixel5x7", "10px CCPixel3x5"];
     const loaded = {};
     for (const n of names) loaded[n] = document.fonts.check(n);
     return loaded;
@@ -180,7 +180,7 @@ The measured screens are the title, setup, desktop, Reactor Design, and News. Co
 
 The wide title buttons are live text (Begin, Continue, Settings, Sound), not painted hit targets. The taskbar clock and season label are the body face.
 
-Pixelify Sans is bundled at \`public/fonts/\` under the SIL Open Font License (\`public/fonts/OFL-PixelifySans.txt\`). \`@font-face\` uses \`font-display: block\`.
+Departure Mono is bundled at \`public/fonts/\` under the SIL Open Font License (\`public/fonts/OFL-DepartureMono.txt\`). \`@font-face\` uses \`font-display: block\`.
 
 IntroScreens \`hit()\` sets \`fontSize: 0\` on a transparent absolute target over the canvas (role picker and intro continue). Those nodes are not text and are not violations.
 

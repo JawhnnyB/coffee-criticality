@@ -310,7 +310,7 @@ function CoreMap({ s }: { s: HtrState }) {
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
-    g.font = "10px ui-monospace, monospace";
+    g.font = '13px "Departure Mono", monospace';
     const panelW = 8;
     const vx0 = 4;
     const vx1 = w - panelW - 10;
@@ -345,7 +345,7 @@ function CoreMap({ s }: { s: HtrState }) {
       // a row of pebbles: graphite colour, fuel zone dot
       // the pebbles sit between the power bar (left) and the gas label (right)
       const px0 = bx0 + 22;
-      const px1 = bx1 - 30;
+      const px1 = bx1 - 40;
       const pr = Math.max(3, Math.min(lh / 2 - 1, 7));
       const n = Math.max(3, Math.floor((px1 - px0) / (2 * pr + 2)));
       const step = (px1 - px0) / n;
@@ -396,10 +396,10 @@ function CoreMap({ s }: { s: HtrState }) {
       g.stroke();
     }
     // labels
-    g.fillStyle = "rgba(232,226,210,0.85)";
+    g.fillStyle = "#e8e2d2";
     g.textAlign = "left";
-    g.fillText(cells.flow > 0.01 ? `helium in ${Math.round(cells.tIn)} °C, ${Math.round(100 * cells.flow)} %` : "helium still: conduction and radiation only", vx0, 11);
-    g.fillText(cells.flow > 0.01 ? `out ${Math.round(r.tOut)} °C · rods ${Math.round(100 * cells.rodFrac)} % in` : `rods ${Math.round(100 * cells.rodFrac)} % in`, vx0, h - 3);
+    g.fillText(cells.flow > 0.01 ? `helium in ${Math.round(cells.tIn)} °C, ${Math.round(100 * cells.flow)} %` : "helium still: conduction, radiation", vx0, 11);
+    g.fillText(cells.flow > 0.01 ? `out ${Math.round(r.tOut)} °C · rods ${Math.round(100 * cells.rodFrac)}%` : `rods ${Math.round(100 * cells.rodFrac)} % in`, vx0, h - 3);
     g.textAlign = "right";
     g.fillText(`panels ${Math.round(r.qRccsKW)} kW`, w - 2, h - 3);
     g.textAlign = "left";

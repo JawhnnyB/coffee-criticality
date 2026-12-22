@@ -30,6 +30,8 @@ export interface WinState {
   simMode?: string;
   /** Mini games. The key router treats these as games. */
   game: boolean;
+  /** Fills the desk above the taskbar. x, y, w and h keep the size it goes back to. */
+  max?: boolean;
 }
 
 /** A window never leaves the screen, and never goes below the minimum size (or the screen, if the screen is smaller). The bottom edge stays above the taskbar. */
@@ -47,6 +49,31 @@ export function clampWin(win: WinState, screen: Screen): WinState {
 /** Drag by a delta. The window cannot leave the screen. */
 export function dragWin(win: WinState, dx: number, dy: number, screen: Screen): WinState {
   return clampWin({ ...win, x: win.x + dx, y: win.y + dy }, screen);
+}
+
+/** Which edges a grip moves. "se" is the bottom-right corner. */
+export type Edge = "e" | "s" | "w" | "se" | "sw";
+
+/** Pull an edge by a delta. The opposite edge stays put, and the window stays on screen and above its minimum. */
+export function resizeWin(win: WinState, edge: Edge, dx: number, dy: number, screen: Screen): WinState {
+  let { x, w, h } = win;
+  if (edge.includes("e")) w = Math.min(screen.w - x, Math.max(MIN_W, w + dx));
+  if (edge.includes("w")) {
+    const right = x + w;
+    x = Math.min(right - MIN_W, Math.max(0, x + dx));
+    w = right - x;
+  }
+  if (edge.includes("s")) h = Math.min(screen.h - TASKBAR_H - win.y, Math.max(MIN_H, h + dy));
+  return clampWin({ ...win, x, w, h, max: false }, screen);
+}
+
+/** Where a window is drawn: its own place, or the whole desk when it is maximized. */
+export function frameOf(win: WinState, screen: Screen): { x: number; y: number; w: number; h: number } {
+  return win.max ? { x: 0, y: 0, w: screen.w, h: Math.max(0, screen.h - TASKBAR_H) } : win;
+}
+
+export function toggleMax(list: WinState[], id: string): WinState[] {
+  return list.map((w) => (w.id === id ? { ...w, max: !w.max } : w));
 }
 
 export function topZ(list: WinState[]): number {

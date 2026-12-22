@@ -29,6 +29,10 @@ import {
   cascadeAt,
   closeWin,
   dragWin,
+  frameOf,
+  resizeWin,
+  toggleMax,
+  type Edge,
   focusKindOf,
   focusWin,
   focusedWin,
@@ -45,6 +49,7 @@ import { sitePower } from "./PlantCutaway";
 import { siteKind } from "./plantLoops";
 import { keysOwned } from "./keyOwner";
 import { AppBody, type AppCtx } from "./ParlorApps";
+import { hostBrowser } from "./browser/nav";
 import { AppGlyph } from "./icons/glyphs";
 import type { DesktopSave, GameState, Mode, ResultsSave } from "./sim";
 import type { PlantDesign } from "./plant";
@@ -127,8 +132,10 @@ export function Desktop(props: DesktopProps) {
   const pinned = pinnedVisible(d.pinned, input);
   const screen = { w: size.w, h: size.h };
   // A game or bench needs room: sim windows open near full size, and clamp to the screen when it is smaller.
-  const simW = Math.max(MIN_W, Math.min(960, size.w - 24));
-  const simH = Math.max(MIN_H, Math.min(640, size.h - TASKBAR_H - 24));
+  // The Academy is a page of reading beside a diagram, so it opens wide enough to show both.
+  const reading = simMode === "academy";
+  const simW = Math.max(MIN_W, Math.min(reading ? 1280 : 960, size.w - (reading ? 160 : 24)));
+  const simH = Math.max(MIN_H, Math.min(reading ? 900 : 640, size.h - TASKBAR_H - (reading ? 72 : 24)));
 
   const ctx: AppCtx = { s, refresh: () => undefined, onPatch, visible: apps, onDesign, onResults, onAcademy };
 
@@ -241,6 +248,8 @@ export function Desktop(props: DesktopProps) {
     else setWins((list) => closeWin(list, w.id));
   };
   const minimize = (id: string) => setWins((w) => minimizeWin(w, id));
+  const resize = (id: string, edge: Edge, dx: number, dy: number) => setWins((w) => w.map((x) => (x.id === id ? resizeWin(x, edge, dx, dy, screen) : x)));
+  const maximize = (id: string) => setWins((w) => toggleMax(focusWin(w, id), id));
 
   const openStatic = (app: AppDef) => {
     setStartOpen(false);
@@ -298,6 +307,19 @@ export function Desktop(props: DesktopProps) {
     // openApp and apps are rebuilt each render; the request number is what matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown, openRequest?.n, size.w]);
+
+  // A link pressed anywhere on the desk opens the Browser as a window here. On a phone a running app fills the screen, so
+  // the link opens as a sheet over it instead.
+  const openRef = useRef(openStatic);
+  openRef.current = openStatic;
+  const sheetOnly = phone && !!simMode;
+  useEffect(() => {
+    if (!shown || sheetOnly) return;
+    return hostBrowser(() => {
+      openRef.current(APPS.browser);
+      return true;
+    });
+  }, [shown, sheetOnly]);
 
   const focused = focusedWin(wins);
   const simOpenOnPhone = phone && !!simMode;
@@ -360,6 +382,9 @@ export function Desktop(props: DesktopProps) {
               onDrag={(dx, dy) => drag(w.id, dx, dy)}
               onClose={() => close(w)}
               onMinimize={() => minimize(w.id)}
+              onMaximize={() => maximize(w.id)}
+              onResize={(edge, dx, dy) => resize(w.id, edge, dx, dy)}
+              screen={screen}
               hidden={w.minimized}
               accent={d.accent}
             >
@@ -538,6 +563,9 @@ function WindowFrame({
   onDrag,
   onClose,
   onMinimize,
+  onMaximize,
+  onResize,
+  screen,
   hidden,
   accent,
   children,
@@ -548,11 +576,15 @@ function WindowFrame({
   onDrag: (dx: number, dy: number) => void;
   onClose: () => void;
   onMinimize: () => void;
+  onMaximize: () => void;
+  onResize: (edge: Edge, dx: number, dy: number) => void;
+  screen: { w: number; h: number };
   hidden: boolean;
   accent: string;
   children: ReactNode;
 }) {
   const drag = useRef<{ x: number; y: number } | null>(null);
+  const at = frameOf(win, screen);
   return (
     <section
       role="dialog"
@@ -561,10 +593,10 @@ function WindowFrame({
       onPointerDown={onFocus}
       className="absolute"
       style={{
-        left: win.x,
-        top: win.y,
-        width: win.w,
-        height: win.h,
+        left: at.x,
+        top: at.y,
+        width: at.w,
+        height: at.h,
         zIndex: 10 + win.z,
         display: hidden ? "none" : "flex",
         flexDirection: "column",
@@ -583,8 +615,12 @@ function WindowFrame({
           onFocus();
           // A press on the minimize or close button is a click, not a drag. Capturing it here would stop the click.
           if ((e.target as HTMLElement).closest("button")) return;
+          if (win.max) return;
           drag.current = { x: e.clientX, y: e.clientY };
           (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+        }}
+        onDoubleClick={(e) => {
+          if (!(e.target as HTMLElement).closest("button")) onMaximize();
         }}
         onPointerMove={(e) => {
           if (!drag.current) return;
@@ -600,12 +636,15 @@ function WindowFrame({
           drag.current = null;
         }}
         className="flex select-none items-center justify-between gap-2 px-2"
-        style={{ height: TITLE_H, background: PAL.woodDark, color: PAL.cream, fontFamily: "var(--font-title)", fontSize: "var(--text-title-sm)", lineHeight: "30px", touchAction: "none", cursor: "move" }}
+        style={{ height: TITLE_H, background: PAL.woodDark, color: PAL.cream, fontFamily: "var(--font-title)", fontSize: "var(--text-title-sm)", lineHeight: "30px", touchAction: "none", cursor: win.max ? "default" : "move" }}
       >
         <span className="truncate">{win.title}</span>
         <span className="flex gap-1">
           <button type="button" aria-label={`Minimize ${win.title}`} onClick={onMinimize} style={chromeBtn}>
             _
+          </button>
+          <button type="button" aria-label={win.max ? `Restore ${win.title}` : `Maximize ${win.title}`} aria-pressed={!!win.max} data-testid={`max-${win.appId}`} onClick={onMaximize} style={chromeBtn}>
+            <span aria-hidden style={{ display: "block", margin: "0 auto", width: win.max ? 8 : 12, height: win.max ? 8 : 10, border: `1px solid ${PAL.ink}`, borderTopWidth: 3 }} />
           </button>
           <button type="button" aria-label={`Close ${win.title}`} data-testid={`close-${win.appId}`} onClick={onClose} style={chromeBtn}>
             ×
@@ -615,7 +654,43 @@ function WindowFrame({
       <div className={"relative min-h-0 flex-1 overflow-auto" + (win.sim ? " desk-sim-body" : "")} style={{ background: PAL.cream }}>
         {children}
       </div>
+      {win.max ? null : GRIPS.map(([edge, place, cursor]) => <Grip key={edge} edge={edge} place={place} cursor={cursor} label={win.title} onResize={onResize} testId={`grip-${edge}-${win.appId}`} />)}
     </section>
+  );
+}
+
+/** The window's edges: pull one to resize. They sit half outside the frame so they never cover what is inside. */
+const GRIPS: [Edge, CSSProperties, string][] = [
+  ["e", { right: -8, top: TITLE_H, bottom: 12, width: 12 }, "ew-resize"],
+  ["w", { left: -8, top: TITLE_H, bottom: 12, width: 12 }, "ew-resize"],
+  ["s", { left: 12, right: 12, bottom: -8, height: 12 }, "ns-resize"],
+  ["sw", { left: -8, bottom: -8, width: 20, height: 20 }, "nesw-resize"],
+  ["se", { right: -8, bottom: -8, width: 24, height: 24 }, "nwse-resize"],
+];
+
+function Grip({ edge, place, cursor, label, onResize, testId }: { edge: Edge; place: CSSProperties; cursor: string; label: string; onResize: (edge: Edge, dx: number, dy: number) => void; testId: string }) {
+  const last = useRef<{ x: number; y: number } | null>(null);
+  return (
+    <div
+      data-testid={testId}
+      title={edge === "se" ? `Pull to resize ${label}` : undefined}
+      onPointerDown={(e) => {
+        last.current = { x: e.clientX, y: e.clientY };
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        if (!last.current) return;
+        const dx = e.clientX - last.current.x;
+        const dy = e.clientY - last.current.y;
+        last.current = { x: e.clientX, y: e.clientY };
+        if (dx || dy) onResize(edge, dx, dy);
+      }}
+      onPointerUp={() => (last.current = null)}
+      onPointerCancel={() => (last.current = null)}
+      style={{ position: "absolute", zIndex: 4, touchAction: "none", cursor, ...place }}
+    >
+      {edge === "se" ? <span aria-hidden style={{ position: "absolute", right: 8, bottom: 8, width: 12, height: 12, background: `linear-gradient(135deg, transparent 50%, ${PAL.copper} 50%)` }} /> : null}
+    </div>
   );
 }
 
@@ -705,7 +780,7 @@ function Taskbar({
             className="truncate"
             title="Back into the plant. Its clock starts again."
             data-testid="task-plant"
-            style={{ maxWidth: 200, height: 26, padding: "0 8px", background: "transparent", color: PAL.goldL, border: `1px dashed ${PAL.goldL}`, fontFamily: "var(--font-body)", fontSize: "var(--text-small)", lineHeight: "1.2", cursor: "pointer" }}
+            style={{ maxWidth: 340, height: 26, padding: "0 8px", background: "transparent", color: PAL.goldL, border: `1px dashed ${PAL.goldL}`, fontFamily: "var(--font-body)", fontSize: "var(--text-small)", lineHeight: "1.2", cursor: "pointer" }}
           >
             {plantTask}
           </button>
@@ -717,11 +792,13 @@ function Taskbar({
             aria-pressed={focusedId === w.id && !w.minimized}
             onClick={() => onWin(w)}
             className="truncate"
+            title={w.title}
             data-testid={`task-${w.appId}`}
             data-alarm={alarmApps?.has(w.appId) ? "1" : "0"}
             style={{
               animation: alarmApps?.has(w.appId) ? "deskalarm 0.8s infinite" : undefined,
-              maxWidth: 140,
+              maxWidth: 240,
+              minWidth: 0,
               height: 26,
               padding: "0 8px",
               background: focusedId === w.id && !w.minimized ? PAL.surface : "transparent",

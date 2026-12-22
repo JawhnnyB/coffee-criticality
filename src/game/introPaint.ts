@@ -265,7 +265,7 @@ export function paintBeat(
   blitPortrait(ctx, face, 22, 156);
   text5(ctx, 78, 155, o.title, "#8a4a2a", 1);
   arrow(ctx);
-  if (o.hint !== false) text3(ctx, 316, 197, "SPACE", "#a8937a");
+  if (o.hint !== false) text3(ctx, 316, 197, "SPACE", "#6a4a32");
 }
 
 export function paintBrief(
@@ -285,7 +285,7 @@ export function paintBrief(
   sceneWindow(ctx, "control", 80, 32, 15, 320, 84);
   panel(ctx, 16, 104, 352, 104);
   blitPortrait(ctx, castPortrait("holt", o.mouth), 22, 110);
-  text3(ctx, 78, 110, dashKicker(o.kicker), "#c4783a");
+  text3(ctx, 78, 110, dashKicker(o.kicker), "#8a4a2a");
   text5(ctx, 78, 120, o.title, "#8a4a2a", 1);
   // Holt's line (DOM, IntroScreens.tsx) can take two rows from y 131, so what is painted under it starts at 158.
   // A long item wraps inside the panel instead of running off it (day 3's and day 4's did).
@@ -301,7 +301,7 @@ export function paintBrief(
   pixelButton(ctx, 282, 190, 64, 14, "WALK IN", true);
 }
 
-const ROLES: { title: string; line: string }[] = [
+export const ROLES: { title: string; line: string }[] = [
   ["TRANSFERRED ENGINEER", "NEW SITE, SAME PHYSICS. WATCH THE FLOOR; GROW WHERE TRUTH CAN BE SPOKEN."],
   ["RECENTLY PROMOTED", "THE TITLE IS NEW. THE HISS IS NOT. CATCH IT CHEAP."],
   ["FORMER MILITARY", "ORDERS WERE A LANGUAGE. HERE THE CATCH IS THE ORDER."],

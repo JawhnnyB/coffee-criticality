@@ -330,21 +330,21 @@ function PowerFlowMap({ power, flow, line }: { power: number; flow: number; line
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
-    const L = 30;
-    const B = 18;
+    const L = 42;
+    const B = 20;
     const X = (f: number) => L + ((w - L - 6) * f) / 110;
     const Y = (p: number) => h - B - ((h - B - 6) * p) / 125;
-    g.font = "9px ui-monospace, monospace";
+    g.font = '13px "Departure Mono", monospace';
     g.strokeStyle = "rgba(107,143,113,0.18)";
-    g.fillStyle = "rgba(107,143,113,0.7)";
+    g.fillStyle = "#a9c9b0";
     for (const p of [0, 25, 50, 75, 100, 120]) {
       g.beginPath();
       g.moveTo(L, Y(p));
       g.lineTo(w, Y(p));
       g.stroke();
-      g.fillText(`${p}%`, 2, Y(p) + 3);
+      g.fillText(`${p}%`, 2, Y(p) + 4);
     }
-    for (const f of [0, 25, 50, 75, 100]) g.fillText(`${f}%`, X(f) - 8, h - 5);
+    for (const f of [0, 25, 50, 75, 100]) g.fillText(`${f}%`, X(f) - (f === 100 ? 22 : 10), h - 4);
     const m = mapLines();
     // the corner that can oscillate
     g.fillStyle = "rgba(196,120,58,0.12)";

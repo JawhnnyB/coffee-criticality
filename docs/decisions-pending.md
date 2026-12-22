@@ -672,3 +672,17 @@ The owner approved the samples and the overhaul on 22 December. New words that w
 - Settings: "Talk faces: anime" is now "Talk faces: crew".
 
 Rules: `docs/STYLE-RULES.md`. Evidence: `docs/audit/2026-12-22-art-overhaul/`.
+
+## Page numbers, readable words, in-game browser (22 December 2026, Claude, on `c/sources-browser`, not merged)
+
+The owner asked for all three on 22 December. Words and numbers in it that are AI-drafted and still need a yes:
+
+- **Regulation notes:** the one-line "about" and the main points for ten parts of 10 CFR (`src/game/nrcIndex.ts`). The titles were read on eCFR and nrc.gov and match. The points were read from eCFR, some from copies dated October 2026. This replaces the old rule that no title shows until the owner checks it.
+- **ALARA:** the Part 20 page says the NRC proposed replacing the ALARA rule in July 2026 and that no final rule was out in early December. Re-check before any release.
+- **Notes beside numbers:** the short "what the page prints" lines in the Academy (`prints` in `curriculum.ts`).
+- **Four numbers changed** to match their page: listed in `docs/audit/2026-12-22-sources-browser/pages.md`.
+- **Short diagram labels and captions** in the Academy, cut or moved so they can be read.
+- **Browser wording** (`src/game/browser/BrowserApp.tsx`).
+- **New font:** Departure Mono replaces Pixelify Sans everywhere.
+
+Evidence: `docs/audit/2026-12-22-sources-browser/`.

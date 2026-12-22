@@ -247,10 +247,10 @@ function Trend({ rows }: { rows: { day: number; coreHealth: number; incidentCoun
       {pts.map((p) => (
         <g key={p.r.day}>
           <circle cx={p.x} cy={p.y} r="2" fill={COL.cream} />
-          <text x={p.x} y={p.y - 5} fontSize="10" fontFamily="CCPixel3x5, monospace" textAnchor="middle" fill={COL.ink}>
+          <text x={p.x} y={p.y - 5} fontSize="13" fontFamily="var(--font-body)" textAnchor="middle" fill={COL.ink}>
             {p.r.coreHealth}
           </text>
-          <text x={p.x} y={h - 2} fontSize="10" fontFamily="CCPixel3x5, monospace" textAnchor="middle" fill={CAPTION}>
+          <text x={p.x} y={h - 2} fontSize="13" fontFamily="var(--font-body)" textAnchor="middle" fill={CAPTION}>
             {p.r.day}
             {p.r.incidentCount > 0 ? " i" : ""}
           </text>
@@ -318,8 +318,8 @@ export function CoreMapApp({ s, onResults }: { s: GameState; onResults: (patch: 
               // The inner lines stand for the rod lattice. Decoration, not a count.
               boxShadow: "inset 0 0 0 3px rgba(22,17,13,0.18), inset 0 0 0 4px rgba(243,230,208,0.12)",
               cursor: "pointer",
-              fontFamily: "var(--font-tag)",
-              fontSize: "var(--text-tag)",
+              fontFamily: "var(--font-body)",
+              fontSize: 18,
               lineHeight: 1,
             }}
           >

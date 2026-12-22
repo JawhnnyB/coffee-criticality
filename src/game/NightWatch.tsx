@@ -79,8 +79,7 @@ function Btn({ onClick, children, danger, on, disabled, testId, title }: { onCli
         border: `2px solid ${danger ? PAL.bad : PAL.goldL}`,
         opacity: disabled ? 0.45 : 1,
         cursor: disabled ? "default" : "pointer",
-        fontSize: 12,
-        letterSpacing: 1,
+        fontSize: 14,
       }}
     >
       {children}
@@ -151,7 +150,7 @@ function LiveFeeds({ s }: { s: GameState }) {
       <p style={{ margin: "0 0 6px" }}>
         Live feeds · {SITE_LABEL[site]} Unit 1 <span style={{ fontSize: "var(--text-small)", color: PAL.wood }}>· {big ? "click to go back to all cameras" : "click a feed to enlarge it"}</span>
       </p>
-      <div style={{ display: "grid", gridTemplateColumns: big ? "1fr" : "repeat(auto-fill, minmax(150px, 1fr))", gap: 6 }}>
+      <div style={{ display: "grid", gridTemplateColumns: big ? "1fr" : "repeat(auto-fill, minmax(240px, 1fr))", gap: 6 }}>
         {shown.map((c) => {
           const n = cams.indexOf(c) + 1;
           const file = PLATES[c.scene]?.file;
@@ -162,19 +161,23 @@ function LiveFeeds({ s }: { s: GameState }) {
               onClick={() => setBig(big ? null : c.id)}
               data-testid={`feed-${c.id}`}
               aria-label={`Camera ${n}, ${c.name}${big ? ", enlarged" : ""}`}
-              style={{ position: "relative", aspectRatio: "16 / 9", padding: 0, border: `2px solid ${PAL.outline}`, background: PAL.ink, cursor: "pointer", overflow: "hidden" }}
+              style={{ display: "block", padding: 0, border: `2px solid ${PAL.outline}`, background: PAL.ink, cursor: "pointer", textAlign: "left" }}
             >
+              <span style={{ position: "relative", display: "block", aspectRatio: "16 / 9", overflow: "hidden" }}>
               {file ? (
                 <img src={file} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "saturate(0.7) contrast(1.05)" }} />
               ) : (
-                <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: PAL.ash, fontFamily: "var(--font-mono, monospace)", fontSize: 11 }}>NO SIGNAL</span>
+                <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: PAL.ash, fontFamily: "var(--font-mono, monospace)", fontSize: 14 }}>NO SIGNAL</span>
               )}
               <span aria-hidden style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px)" }} />
-              <span style={{ position: "absolute", left: 4, right: 44, top: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "left", color: PAL.cream, fontFamily: "var(--font-mono, monospace)", fontSize: 10, textShadow: `1px 1px 0 ${PAL.ink}` }}>
-                CAM {String(n).padStart(2, "0")} · {c.name.toUpperCase()}
+                <span style={{ position: "absolute", right: 4, bottom: 3, padding: "0 4px", background: PAL.ink, color: PAL.cream, fontFamily: "var(--font-mono, monospace)", fontSize: 13 }}>
+                  <span aria-hidden style={{ color: "#ff5a4e" }}>● </span>
+                  {stamp}
+                </span>
               </span>
-              <span style={{ position: "absolute", right: 4, top: 3, color: PAL.bad, fontFamily: "var(--font-mono, monospace)", fontSize: 10, textShadow: `1px 1px 0 ${PAL.ink}` }}>● REC</span>
-              <span style={{ position: "absolute", right: 4, bottom: 3, color: PAL.cream, fontFamily: "var(--font-mono, monospace)", fontSize: 10, textShadow: `1px 1px 0 ${PAL.ink}` }}>{stamp}</span>
+              <span style={{ display: "block", padding: "3px 6px", color: PAL.cream, fontFamily: "var(--font-mono, monospace)", fontSize: 13, lineHeight: 1.3 }}>
+                CAM {String(n).padStart(2, "0")} · {c.name}
+              </span>
             </button>
           );
         })}
@@ -458,7 +461,7 @@ function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false, endles
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, padding: 10, alignItems: "flex-start" }}>
         {/* Camera tablet */}
         <div style={{ flex: "1 1 340px", maxWidth: 700 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 4, marginBottom: 6 }} data-testid="nw-cams">
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 4, marginBottom: 6 }} data-testid="nw-cams">
             {n.watch.cameras.map((c, k) => {
               const flash = camAlarm.has(c.id);
               return (
@@ -472,8 +475,9 @@ function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false, endles
                   aria-label={flash ? `${c.name}, alarm` : c.name}
                   style={{
                     ...MONO,
-                    minHeight: 36,
-                    fontSize: 10,
+                    minHeight: 44,
+                    fontSize: 13,
+                    lineHeight: 1.25,
                     textAlign: "left",
                     padding: "3px 5px",
                     border: `2px solid ${n.camera === c.id && n.tablet ? PAL.cream : PAL.copperD}`,
@@ -500,10 +504,10 @@ function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false, endles
             />
             {n.tablet ? (
               <>
-                <div style={{ ...MONO, position: "absolute", left: 10, top: 8, fontSize: 11, letterSpacing: 1, color: "#e8e8e0", textShadow: "0 0 2px #000, 1px 1px 0 #000" }}>
+                <div style={{ ...MONO, position: "absolute", left: 10, top: 8, fontSize: 14, color: "#e8e8e0", textShadow: "0 0 2px #000, 1px 1px 0 #000" }}>
                   <span style={{ color: "#ff3b30" }}>●</span> REC CAM{String(n.watch.cameras.indexOf(cam) + 1).padStart(2, "0")} {cam.name.toUpperCase()}
                 </div>
-                <div style={{ ...MONO, position: "absolute", right: 10, top: 8, fontSize: 11, letterSpacing: 1, color: "#e8e8e0", textShadow: "0 0 2px #000, 1px 1px 0 #000" }}>
+                <div style={{ ...MONO, position: "absolute", right: 10, top: 8, fontSize: 14, color: "#e8e8e0", textShadow: "0 0 2px #000, 1px 1px 0 #000" }}>
                   {lookOf(cam.scene) === "ir" ? "IR " : ""}
                   {clock(n.minute)}:{String(Math.floor((n.minute % 1) * 60)).padStart(2, "0")}
                 </div>
@@ -545,15 +549,15 @@ function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false, endles
             </div>
           ) : null}
           {coach ? (
-            <div data-testid="nw-coach" style={{ ...MONO, marginTop: 6, fontSize: 12, lineHeight: 1.4, color: PAL.cream }}>
+            <div data-testid="nw-coach" style={{ ...MONO, marginTop: 6, fontSize: "var(--text-small)", lineHeight: 1.4, color: PAL.cream }}>
               {coach}
             </div>
           ) : null}
-          <div data-testid="nw-radio" style={{ ...MONO, marginTop: 6, fontSize: 11, lineHeight: 1.5, color: PAL.goldL, opacity: 0.9 }}>
+          <div data-testid="nw-radio" style={{ ...MONO, marginTop: 6, fontSize: "var(--text-small)", lineHeight: 1.5, color: PAL.goldL }}>
             {radioLines
               .slice(-3)
               .map((line, k, all) => (
-                <div key={line} style={{ opacity: k === all.length - 1 ? 1 : 0.55 }}>
+                <div key={line} style={{ opacity: k === all.length - 1 ? 1 : 0.7 }}>
                   📻 {line}
                 </div>
               ))}
@@ -567,13 +571,13 @@ function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false, endles
         {/* Annunciator wall */}
         <div style={{ flex: "1 1 300px", maxWidth: 460 }}>
           <div style={{ marginBottom: 4, color: PAL.cream }}>ANNUNCIATORS</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(132px, 1fr))", gap: 4 }} data-testid="nw-annunciators">
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 4 }} data-testid="nw-annunciators">
             <div
               data-testid="nw-tile-trip"
               style={{ padding: "4px 6px", border: `1px solid ${PAL.copperD}`, animation: tripped ? "nwflash 0.8s infinite" : undefined, color: tripped ? undefined : PAL.leafL }}
             >
-              <div style={{ fontSize: 10 }}>REACTOR TRIP</div>
-              <div style={{ fontSize: 14 }}>{tripped ? "TRIPPED" : "NORMAL"}</div>
+              <div style={{ fontSize: 13 }}>REACTOR TRIP</div>
+              <div style={{ fontSize: 16 }}>{tripped ? "TRIPPED" : "NORMAL"}</div>
             </div>
             {n.watch.metrics.map((m) => {
               const on = lit.has(m.id);
@@ -586,8 +590,8 @@ function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false, endles
                   data-alarm={on ? "1" : "0"}
                   style={{ padding: "4px 6px", border: `1px solid ${PAL.copperD}`, animation: on ? "nwflash 0.8s infinite" : undefined }}
                 >
-                  <div style={{ fontSize: 10, opacity: 0.85 }}>{m.label.toUpperCase()}</div>
-                  <div style={{ fontSize: 14 }}>{shown}</div>
+                  <div style={{ fontSize: 13, opacity: 0.9 }}>{m.label.toUpperCase()}</div>
+                  <div style={{ fontSize: 16 }}>{shown}</div>
                 </div>
               );
             })}
@@ -618,7 +622,7 @@ function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false, endles
         </div>
       ) : null}
       {n.over ? <Summary n={n} nightNo={nightNo} onLeave={onLeave} onStay={onStay} endless={endless} best={bestNights} /> : null}
-      <div style={{ padding: "0 10px 10px", fontSize: 10, opacity: 0.7 }}>
+      <div style={{ padding: "0 10px 10px", fontSize: 13, opacity: 0.85 }}>
         {Math.max(0, Math.round(((NIGHT_MINUTES - n.minute) / Math.max(speed.current, 0.01)) * SECONDS_PER_MINUTE / 60))} real min until 06:00.
       </div>
     </div>
@@ -637,19 +641,19 @@ function Summary({ n, nightNo, onLeave, onStay, endless, best }: { n: Night; nig
       <div className="paper" style={{ display: "flex", flexDirection: "column", flex: 1, maxWidth: 560, margin: "0 auto", minHeight: 0, width: "100%", padding: 16, fontFamily: "var(--font-body)", color: "#16110d", lineHeight: 1.45 }}>
         <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]" style={{ margin: 0 }}>{head}</p>
         <h2 className={"font-display text-3xl " + juiceClass(prefersReducedMotion())} style={{ margin: "8px 0 0" }} data-testid="nw-grade" data-juice="grade">Grade {g.letter}</h2>
-        <p data-testid="nw-seed" style={{ margin: "4px 0 0", fontSize: 12, color: "#6a4a32" }}>Seed {n.seed}</p>
+        <p data-testid="nw-seed" style={{ margin: "4px 0 0", fontSize: 14, color: "#6a4a32" }}>Seed {n.seed}</p>
         {endless ? (
-          <p data-testid="endless-best" style={{ margin: "4px 0 0", fontSize: 12 }}>
+          <p data-testid="endless-best" style={{ margin: "4px 0 0", fontSize: 14 }}>
             Best: {best ?? 0} nights.
           </p>
         ) : null}
         <p style={{ margin: "8px 0 0", fontSize: 14 }}>{elenaLine(g.letter, n.curt, n.over?.why, sc.early)}</p>
-        <p style={{ margin: "8px 0 0", fontSize: 12, color: "#6a4a32" }}>
+        <p style={{ margin: "8px 0 0", fontSize: 14, color: "#6a4a32" }}>
           Caught {sc.caught} ({sc.early} early) · missed {sc.missed} · false reports {sc.falseReports}
         </p>
         <div style={{ overflowY: "auto", overflowX: "hidden", flex: "1 1 auto", minHeight: 0, marginTop: 8 }}>
           {rows.map((row) => (
-            <div key={`${row.time}-${row.title}`} style={{ marginTop: 8, fontSize: 13 }}>
+            <div key={`${row.time}-${row.title}`} style={{ marginTop: 8, fontSize: 14 }}>
               <div>
                 {row.time} · CAM{String(row.camIndex + 1).padStart(2, "0")} {row.camera} · {row.title} · {row.how}
                 {row.fromDays ? " · from days" : ""}

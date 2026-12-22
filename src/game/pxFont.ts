@@ -205,9 +205,31 @@ export function textW3(s: string) {
 }
 
 /** 3×5 caps. Unknown glyphs become '?'. */
+/** One line of small lettering: where it goes on the drawing, what it says, its colour. */
+export type Run = { x: number; y: number; s: string; color: string };
+let lifted: Run[] | null = null;
+/**
+ * Runs a painter but hands its 3x5 lettering back instead of drawing it, so the screen can lay it over the picture as
+ * real text. Those letters are three pixels wide: fine for a sign, hard work for a sentence.
+ */
+export function liftText3(paint: () => void): Run[] {
+  const out: Run[] = [];
+  lifted = out;
+  try {
+    paint();
+  } finally {
+    lifted = null;
+  }
+  return out;
+}
+
 export function text3(ctx: CanvasRenderingContext2D, x: number, y: number, s: string, color: string, shadow?: string) {
   const col = color;
   const up = fontSafe(s).toUpperCase();
+  if (lifted) {
+    lifted.push({ x, y, s: up, color });
+    return;
+  }
   const draw = (ox: number, oy: number, c: string) => {
     ctx.fillStyle = c;
     let cx = x + ox;

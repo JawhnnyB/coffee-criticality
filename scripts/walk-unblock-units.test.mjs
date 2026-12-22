@@ -115,8 +115,11 @@ test("a residue hide is never labelled as a catch", () => {
 // ---- NRC index search (spec 9, step 6)
 test("the NRC search finds only what is on screen", () => {
   const ids = (rows) => rows.map((r) => r.label);
-  assert.deepEqual(ids(NI.filterNrc(NI.NRC_ROWS, "50")), ["Part 50", "Part 50 Appendix B", "Section 50.59"]);
-  assert.deepEqual(NI.filterNrc(NI.NRC_ROWS, "dose"), [], "dose has no hit: no titles yet");
+  assert.deepEqual(ids(NI.filterNrc(NI.NRC_ROWS, "part 50")), ["Part 50", "Part 50 Appendix B"]);
+  assert.ok(ids(NI.filterNrc(NI.NRC_ROWS, "dose")).includes("Part 20"), "dose finds the radiation part");
+  assert.deepEqual(NI.filterNrc(NI.NRC_ROWS, "submarine"), []);
+  const p73 = NI.NRC_ROWS.find((r) => r.label === "Part 73");
+  assert.ok(!p73.title && !p73.url, "Part 73 is listed, not described and not linked");
   assert.equal(NI.filterNrc(NI.NRC_ROWS, "").length, NI.NRC_ROWS.length, "an empty query shows every row");
   assert.equal(NI.NRC_ROWS.length, 11, "ten starter parts plus Part 73");
 });

@@ -12,7 +12,8 @@ import { CoreCamApp, CoreMapApp, ResultsApp } from "./ReactorApps";
 import { PlantMonitorApp } from "./PlantMonitorApp";
 import { NewsApp } from "./NewsApp";
 import { ACADEMY } from "./content";
-import { NRC_ROWS, filterNrc } from "./nrcIndex";
+import { NRC_ROWS, TITLE_10_URL, filterNrc } from "./nrcIndex";
+import { BrowserApp, InLink } from "./browser/BrowserApp";
 import { CodexPanel } from "./CodexPanel";
 import type { PlantDesign } from "./plant";
 import type { DesktopSave, GameState, ResultsSave } from "./sim";
@@ -308,6 +309,7 @@ export function AppBody({ app, ctx }: { app: AppDef; ctx: AppCtx }) {
   if (app.id === "news") return <NewsApp s={ctx.s} />;
   if (app.id === "radiation") return <RadiationApp ctx={ctx} />;
   if (app.id === "nrc") return <NrcApp s={ctx.s} />;
+  if (app.id === "browser") return <BrowserApp />;
   if (app.kind === "placeholder") return <PlaceholderApp app={app} />;
   return null;
 }
@@ -389,10 +391,10 @@ export function NrcApp({ s }: { s: GameState }) {
     <div className="app-pad" style={{ ...FIELD, color: PAL.ink }} data-testid="app-nrc">
       <p style={{ fontFamily: "var(--font-title)", fontSize: "var(--text-title-sm)", margin: 0 }}>NRC Regulations</p>
       <p style={{ fontSize: "var(--text-small)", marginTop: 10 }}>
-        <a href="https://www.ecfr.gov/current/title-10" target="_blank" rel="noopener noreferrer" style={{ color: PAL.copperD, textDecoration: "underline" }}>
-          Title 10 (Energy), eCFR
-        </a>{" "}
-        · official text, opens in a new tab
+        <InLink to={TITLE_10_URL} testId="nrc-title10">
+          Title 10 (Energy) on eCFR
+        </InLink>{" "}
+        · the official text, in the Browser
       </p>
       <label style={{ display: "block", fontSize: "var(--text-small)", marginTop: 10 }}>
         Search
@@ -408,15 +410,15 @@ export function NrcApp({ s }: { s: GameState }) {
         <tbody>
           {rows.map((r) => (
             <tr key={r.label}>
-              <td style={{ paddingRight: 12, paddingBottom: 6 }}>{r.label}</td>
-              <td style={{ paddingBottom: 6 }}>{r.status}</td>
+              <td style={{ paddingRight: 12, whiteSpace: "nowrap" }}>{r.url ? <InLink to={`cc://nrc/${r.id}`}>{r.label}</InLink> : r.label}</td>
+              <td>{r.title || r.about}</td>
             </tr>
           ))}
         </tbody>
       </table>
       {needle !== "" && rows.length === 0 ? (
         <p style={{ fontSize: "var(--text-small)", marginTop: 8 }} data-testid="nrc-no-match">
-          No match. Titles are not in this build.
+          No match.
         </p>
       ) : null}
       <CodexPanel play={play} />
@@ -725,6 +727,7 @@ export const APP_ICON_TONE: Record<AppId, string> = {
   news: PAL.wood,
   radiation: PAL.wood,
   nrc: PAL.wood,
+  browser: PAL.steel,
   results: PAL.steelD,
   coremap: PAL.steelD,
   cam: PAL.steelD,

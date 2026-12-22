@@ -33,6 +33,18 @@ Anything the plant displays: 3D cores, plant loops, diagrams, charts, arcade cab
 - No cream or paper backgrounds on a screen.
 - The live plant drawing and its still pictures share one map, `src/game/screenPalette.ts`. Change colours there, then run `python3 tools/artkit/dark_screens.py`.
 
+## Words
+
+- Departure Mono, 13 px or larger, 4.5:1 contrast or better. It is a pixel font that keeps B and 8, 5 and S, 2 and Z apart, and it has the Greek and maths signs.
+- The 5x7 capitals are for titles. The 3x5 capitals are for signs painted into a room.
+- A diagram's labels are 8 units on its 200-unit width, about 38 letters to a line. Anything longer is a caption under it.
+- Check with `node scripts/readable-audit.mjs`. It opens every app and the main screens, and lists any text that is too small, too faint or cut off.
+
+## Links and sources
+
+- A number from a document names the page it is printed on (`cites` in `curriculum.ts`). A web page says it has none.
+- Links open in the game's Browser (`browser/nav.ts`, `openLink`). The only way out of the game is the button that says "Open outside the game".
+
 ## Two exceptions, on purpose
 
 - Night cameras look like camera feeds.

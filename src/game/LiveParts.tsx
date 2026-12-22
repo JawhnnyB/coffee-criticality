@@ -59,8 +59,8 @@ export function StripChart({ samples, panels, legend, tall = false }: { samples:
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
-    const left = 38;
-    g.font = "9px ui-monospace, monospace";
+    const left = 50;
+    g.font = '13px "Departure Mono", monospace';
     // the log panel gets about half the height; line panels share the rest
     const logShare = panels.length > 2 ? 0.42 : 0.55;
     let y0 = 6;
@@ -79,7 +79,7 @@ export function StripChart({ samples, panels, legend, tall = false }: { samples:
     const rest = panels.length - 1;
     for (const p of panels) {
       const ph = p.kind === "log" ? h * logShare - 14 : (h * (1 - logShare) - 6 - 12 * rest) / Math.max(1, rest);
-      g.fillStyle = "rgba(107,143,113,0.7)";
+      g.fillStyle = "#a9c9b0";
       g.strokeStyle = "rgba(107,143,113,0.18)";
       g.lineWidth = 1;
       if (p.kind === "log") {
@@ -89,7 +89,7 @@ export function StripChart({ samples, panels, legend, tall = false }: { samples:
           g.moveTo(left, y);
           g.lineTo(w, y);
           g.stroke();
-          g.fillText(decadeLabel(d), 2, y + 3);
+          g.fillText(decadeLabel(d), 2, y + 4);
         }
         draw("#c4783a", (s) => yLog(s.logN, y0, ph));
         void LOG_MAX;
@@ -115,7 +115,7 @@ export function StripChart({ samples, panels, legend, tall = false }: { samples:
           g.moveTo(left, yv(v));
           g.lineTo(w, yv(v));
           g.stroke();
-          g.fillText(`${v.toFixed(0)}${p.unit}`, 2, yv(v) + 3);
+          g.fillText(`${v.toFixed(0)}${p.unit}`, 2, yv(v) + 4);
         }
         for (const m of p.marks ?? []) {
           if (m.v < lo || m.v > hi) continue;
@@ -126,9 +126,9 @@ export function StripChart({ samples, panels, legend, tall = false }: { samples:
           g.lineTo(w, yv(m.v));
           g.stroke();
           g.setLineDash([]);
-          g.fillStyle = "rgba(196,120,58,0.8)";
+          g.fillStyle = "#e8a860";
           g.fillText(m.label, w - 4 - g.measureText(m.label).width, yv(m.v) - 2);
-          g.fillStyle = "rgba(107,143,113,0.7)";
+          g.fillStyle = "#a9c9b0";
           g.strokeStyle = "rgba(107,143,113,0.18)";
         }
         for (const se of p.series) draw(se.color, (s) => yv(s[se.key]), se.dash);

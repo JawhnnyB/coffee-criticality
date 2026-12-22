@@ -16,24 +16,15 @@
   font-display: block;
 }
 
-/* Pixelify Sans, SIL OFL 1.1. Files and licence: public/fonts/. */
+/* Departure Mono, SIL OFL 1.1. Files and licence: public/fonts/. It replaced the older body face on 22 December
+   2026, whose B read as G and whose 5 and 2 read as S. This one also carries Greek and the maths signs. */
 @font-face {
-  font-family: "Pixelify Sans";
+  font-family: "Departure Mono";
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url("/fonts/pixelify-sans-latin-ext-400-normal.woff2") format("woff2"),
-    url("/fonts/pixelify-sans-latin-ext-400-normal.woff") format("woff");
-  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Pixelify Sans";
-  font-style: normal;
-  font-weight: 400;
-  font-display: block;
-  src: url("/fonts/pixelify-sans-latin-400-normal.woff2") format("woff2"),
-    url("/fonts/pixelify-sans-latin-400-normal.woff") format("woff");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url("/fonts/departure-mono-400.woff2") format("woff2"),
+    url("/fonts/departure-mono-400.woff") format("woff");
 }
 
 @theme {
@@ -43,12 +34,12 @@
   --color-surface-hot: #352a21;
   --color-fg: #f3e6d0;
   --color-muted: #b5a48c;
-  --color-subtle: #8a7864;
+  --color-subtle: #a3917b;
   --color-border: color-mix(in oklab, #f3e6d0 14%, transparent);
   --color-border-strong: color-mix(in oklab, #f3e6d0 26%, transparent);
   --color-accent: #c4783a;
   --color-accent-fg: #1a1410;
-  --color-good: #6b8f71;
+  --color-good: #8cb094;
   --color-warn: #c9a227;
   --color-bad: #b85c4a;
   --color-lake: #3d5c66;
@@ -71,8 +62,8 @@
   --cc-screen: #1c1410;
   --font-pixel-label: "CCPixel3x5", ui-monospace, monospace;
   --font-pixel-title: "CCPixel5x7", ui-monospace, monospace;
-  --font-prose: "Pixelify Sans", ui-sans-serif, sans-serif;
-  --font-body: "Pixelify Sans", sans-serif;
+  --font-prose: "Departure Mono", ui-monospace, monospace;
+  --font-body: "Departure Mono", ui-monospace, monospace;
   --font-title: "CCPixel5x7", monospace;
   --font-tag: "CCPixel3x5", monospace;
   --text-body: 16px;
@@ -80,7 +71,6 @@
   --text-title: 30px;
   --text-title-sm: 20px;
   --text-tag: 20px;
-  --text-tag-sm: 10px;
 }
 
 @layer base {
@@ -316,7 +306,7 @@
   background: #c4783a;
 }
 
-/* Stage 2. Body is Pixelify Sans. Pixel faces stay on the 10 / 20 / 30 grid. */
+/* Stage 2. Body is Departure Mono. Pixel faces stay on the 10 / 20 / 30 grid. */
 .art-on {
   --font-display: var(--font-title);
   --font-sans: var(--font-body);
@@ -381,9 +371,11 @@
 }
 .art-on .text-sm,
 .art-on .text-xs,
+.art-on .text-\[9px\],
 .art-on .text-\[10px\],
 .art-on .text-\[11px\],
 .art-on .text-\[12px\],
+.art-on .text-\[13px\],
 .art-on .font-mono,
 .art-on .teach-meta,
 .art-on .teach-kicker {
@@ -394,19 +386,20 @@
   text-transform: none !important;
 }
 .art-on .cc-label {
-  font-family: var(--font-tag) !important;
-  font-size: var(--text-tag) !important;
-  line-height: 1 !important;
+  font-family: var(--font-body) !important;
+  font-size: 15px !important;
+  line-height: 1.2 !important;
   letter-spacing: 0 !important;
   text-transform: uppercase;
   -webkit-font-smoothing: none;
   font-smooth: never;
   text-rendering: optimizeSpeed;
 }
+/* Small labels were the 3x5 face at 10 px, which nobody could read. They use the body face now. */
 .art-on .cc-label-sm {
-  font-family: var(--font-tag) !important;
-  font-size: var(--text-tag-sm) !important;
-  line-height: 1 !important;
+  font-family: var(--font-body) !important;
+  font-size: 13px !important;
+  line-height: 1.2 !important;
   letter-spacing: 0 !important;
   text-transform: uppercase;
   -webkit-font-smoothing: none;
@@ -426,8 +419,8 @@
 }
 .cc-sound,
 .art-on .cc-sound {
-  font-family: "CCPixel3x5", monospace;
-  font-size: 20px;
+  font-family: var(--font-body);
+  font-size: 15px;
   line-height: 20px;
   letter-spacing: 0;
   text-transform: uppercase;
@@ -446,8 +439,8 @@
   display: block;
   width: 100%;
   margin-top: 8px;
-  font-family: "CCPixel3x5", monospace;
-  font-size: 20px;
+  font-family: var(--font-body);
+  font-size: 15px;
   line-height: 20px;
   letter-spacing: 0;
   text-transform: uppercase;
@@ -530,6 +523,26 @@
   background-color: rgba(22, 17, 13, 0.72) !important;
 }
 
+/* Cream sheets inside a dark page: the dark page's pale greens and tans vanish on cream, so they turn dark here. */
+.paper,
+.teach-paper {
+  --color-muted: #6a4a32;
+  --color-subtle: #6a4a32;
+  --color-good: #3d5c44;
+  --color-accent: #8a4820;
+}
+/* Faded green lettering stops at the last shade that can still be read. */
+.art-on .text-good\/35,
+.art-on .text-good\/40,
+.art-on .text-good\/45,
+.art-on .text-good\/50,
+.art-on .text-good\/55,
+.art-on .text-good\/60,
+.art-on .text-good\/65,
+.art-on .text-good\/70,
+.art-on .text-good\/75 {
+  color: color-mix(in oklab, var(--color-good) 88%, transparent);
+}
 .paper {
   background: #f3e6d0;
   color: #16110d;
@@ -779,6 +792,16 @@
   .teach-span-8,
   .teach-span-12 { grid-column: span 4; }
 }
+/* In a desktop window what counts is the window's width, not the screen's: one column when it is narrow. */
+.teach-cq {
+  container-type: inline-size;
+}
+@container (max-width: 860px) {
+  .teach-grid > * { grid-column: 1 / -1; }
+}
+.desk-sim-body .teach-cq {
+  padding-top: 16px;
+}
 .teach-meta {
   font-family: var(--font-body);
   font-size: var(--text-small);
@@ -883,7 +906,7 @@
 .intro-line {
   margin: 0;
   padding: 0;
-  font-family: "Pixelify Sans", sans-serif;
+  font-family: "Departure Mono", sans-serif;
   font-weight: 400;
   font-style: normal;
   text-transform: none;
@@ -895,7 +918,7 @@
   text-rendering: optimizeSpeed;
 }
 .art-on .intro-line {
-  font-family: "Pixelify Sans", sans-serif !important;
+  font-family: "Departure Mono", sans-serif !important;
   font-size: var(--intro-fs, 16px) !important;
   line-height: var(--intro-lh, 1.15) !important;
   letter-spacing: 0 !important;
@@ -920,9 +943,8 @@
   gap: 8px;
   background: #c4783a;
   padding: 6px 10px;
-  font-family: var(--font-tag);
-  font-size: var(--text-tag-sm);
-  letter-spacing: 0.18em;
+  font-family: var(--font-body);
+  font-size: 13px;
   text-transform: uppercase;
   color: #1a1410;
 }
@@ -953,9 +975,8 @@
   padding: 3px 8px;
   background: #c4783a;
   color: #1a1410;
-  font-family: var(--font-tag);
-  font-size: var(--text-tag-sm);
-  letter-spacing: 0.16em;
+  font-family: var(--font-body);
+  font-size: 13px;
   text-transform: uppercase;
   line-height: 1.2;
 }

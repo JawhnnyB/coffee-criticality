@@ -356,7 +356,7 @@ function LoopMap({ s }: { s: MsrState }) {
     const barH = 18;
     // delayed-neutron births, as a histogram above the bar
     let x = left;
-    g.font = "10px ui-monospace, monospace";
+    g.font = '13px "Departure Mono", monospace';
     for (const cell of cells) {
       const cw = cell.share * span;
       const bh = cell.born * 28;
@@ -385,7 +385,7 @@ function LoopMap({ s }: { s: MsrState }) {
     let partStart = left;
     const drawLabel = (part: string, a: number, b: number) => {
       const lab = PART_LABEL[part] ?? "";
-      if (lab && b - a > 18) g.fillText(lab, (a + b) / 2, barTop + barH + 15);
+      if (lab && b - a > g.measureText(lab).width - 6) g.fillText(lab, (a + b) / 2, barTop + barH + 15);
     };
     for (const cell of cells) {
       if (cell.part !== lastPart) {
@@ -398,7 +398,7 @@ function LoopMap({ s }: { s: MsrState }) {
     drawLabel(lastPart, partStart, px);
     g.textAlign = "left";
     g.fillStyle = "rgba(232,226,210,0.8)";
-    g.fillText("delayed neutrons born ▲   salt temperature ■   in the vessel ━", left, 12);
+    g.fillText("births ▲  salt temp ■  in vessel ━", left, 12);
     // coolant loop, thinner, below
     const cTop = barTop + barH + 26;
     const total = COOL_CELLS.reduce((a, c2) => a + c2.tau, 0);
@@ -409,8 +409,8 @@ function LoopMap({ s }: { s: MsrState }) {
       g.fillRect(cx, cTop, cw + 0.5, 8);
       cx += cw;
     });
-    g.fillStyle = "rgba(232,226,210,0.6)";
-    g.fillText("coolant: exchanger → radiator → pump", left, cTop + 20);
+    g.fillStyle = "#e8e2d2";
+    g.fillText("coolant: exch. → radiator → pump", left, cTop + 20);
   });
   const hottest = Math.max(...cells.map((c2) => c2.tF));
   const coldest = Math.min(...cells.map((c2) => c2.tF));

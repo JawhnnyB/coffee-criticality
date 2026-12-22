@@ -17,7 +17,7 @@ writeFileSync(
   entry,
   [
     `export { CURRICULUM, topicForDay } from ${JSON.stringify(join(root, "src/game/academy/curriculum.ts"))};`,
-    `export { REFS } from ${JSON.stringify(join(root, "src/game/academy/refs.ts"))};`,
+    `export { REFS, NO_PAGES } from ${JSON.stringify(join(root, "src/game/academy/refs.ts"))};`,
     `export { POWER_DEFECT, COOLANT_COEFF, KINETICS } from ${JSON.stringify(join(root, "src/game/benchStep.ts"))};`,
   ].join("\n"),
 );
@@ -32,8 +32,15 @@ test("every key number is either cited or marked approximate with a reason", () 
       if (n.approx) {
         approx++;
         assert.ok(n.approx.length > 20, `${t.id}: ${n.label} says how near`);
-      } else assert.ok(n.ref && C.REFS[n.ref], `${t.id}: ${n.label} has a source`);
-      if (n.ref) assert.ok(C.REFS[n.ref], `${t.id}: ${n.ref} exists`);
+      } else assert.ok(n.cites?.length, `${t.id}: ${n.label} has a source`);
+      for (const c of n.cites ?? []) {
+        const r = C.REFS[c.ref];
+        assert.ok(r, `${t.id}: ${c.ref} exists`);
+        assert.ok(t.refs.includes(c.ref), `${t.id}: ${c.ref} is in the topic's source list`);
+        // The page itself. Only a web page may say it has none.
+        if (c.page === C.NO_PAGES) assert.equal(r.kind, "web", `${t.id}: ${n.label} cites ${c.ref} with no page`);
+        else assert.match(c.page, /\d/, `${t.id}: ${n.label} names a page in ${c.ref}`);
+      }
     }
     for (const r of t.refs) assert.ok(C.REFS[r], `${t.id}: ref ${r}`);
     assert.ok(Array.isArray(t.approx), `${t.id} lists its approximations`);
@@ -71,4 +78,21 @@ test("Fridays read peaking; the other days walk the path in order", () => {
   for (const d of [5, 10, 15, 45]) assert.equal(C.topicForDay(d).id, "limits");
   assert.equal(C.topicForDay(1).id, "fission");
   assert.equal(C.topicForDay(6).id, "delayed");
+});
+
+test("a DOE handbook citation opens the PDF at the page it names", () => {
+  // The covers and earlier modules put a fixed number of pages in front of each module.
+  const front = { "NP-01": 21, "NP-03": 24, "NP-04": 92 };
+  let seen = 0;
+  for (const t of C.CURRICULUM) {
+    for (const n of t.numbers) {
+      for (const c of n.cites ?? []) {
+        const m = /^(NP-0\d) p\. (\d+)$/.exec(c.page);
+        if (!m) continue;
+        seen++;
+        assert.equal(c.pdf, Number(m[2]) + front[m[1]], `${n.label}: ${c.page}`);
+      }
+    }
+  }
+  assert.ok(seen >= 25, `${seen} handbook pages`);
 });

@@ -1,27 +1,90 @@
-/** Where the Academy's numbers come from. Keys are cited in physics.ts and curriculum.ts and shown on each topic. */
-export type Ref = { title: string; url: string };
+/**
+ * Where the game's numbers come from. Every number on a topic cites one of these with the page it is printed on
+ * (curriculum.ts), and the in-game browser has a page for each (browser/pages.ts).
+ *
+ * Pages are the numbers printed on the document's own pages, as a reader would look them up. `pdf` on a citation is the
+ * page the PDF itself opens at, which is higher because of covers and contents. Where a page was read is logged in
+ * docs/audit/2026-12-22-sources-browser/pages.md.
+ */
+export type Ref = {
+  title: string;
+  /** What a citation calls it. */
+  short: string;
+  publisher: string;
+  url: string;
+  /** A PDF can open at a page. A web page has none. */
+  kind: "pdf" | "web";
+  /** How to find a page in it, when that needs saying. */
+  pages?: string;
+};
 
 export const REFS = {
-  DOE1: { title: "DOE-HDBK-1019/1-93, Nuclear Physics and Reactor Theory, Vol. 1", url: "https://www.navsea.navy.mil/Portals/103/Documents/NNPTC/Radiation/doe_reactor_theory_v1.pdf" },
-  DOE2: { title: "DOE-HDBK-1019/2-93, Nuclear Physics and Reactor Theory, Vol. 2", url: "http://large.stanford.edu/courses/2013/ph241/waisberg1/docs/h1019v2.pdf" },
-  WTSM21: { title: "NRC Westinghouse Technology Systems Manual §2.1, Reactor Physics", url: "https://www.nrc.gov/docs/ML1122/ML11223A366.pdf" },
-  WTSM22: { title: "NRC Westinghouse Technology Systems Manual §2.2, Power Distribution Limits", url: "https://www.nrc.gov/docs/ML1122/ML11223A208.pdf" },
-  WTSM32: { title: "NRC Westinghouse Technology Systems Manual §3.2, Reactor Coolant System", url: "https://www.nrc.gov/docs/ML1122/ML11223A213.pdf" },
-  WTSM81: { title: "NRC Westinghouse Technology Systems Manual §8.1, Rod Control", url: "https://www.nrc.gov/docs/ML1122/ML11223A252.pdf" },
-  HRTD14: { title: "NRC HRTD Ch. 14: PWR axial xenon oscillations (~30 h period)", url: "https://www.nrc.gov/docs/ML1125/ML11251A047.pdf" },
-  CATAWBA: { title: "Catawba UFSAR App. 4A, core design tables (3411 MWt)", url: "https://www.nrc.gov/docs/ML1918/ML19189A287.pdf" },
-  WATTSBAR: { title: "Watts Bar UFSAR Table 4.1-1 (WBN-2 and McGuire)", url: "https://www.nrc.gov/docs/ML2032/ML20323A311.pdf" },
-  SALEM: { title: "Salem UFSAR Tables 4.3-2 and 4.3-3", url: "https://www.nrc.gov/docs/ML1704/ML17046A338.pdf" },
-  TS_FQ: { title: "Turkey Point ITS 3.2: F_Q(Z) heat flux and F_ΔH enthalpy rise hot channel factors", url: "https://www.nrc.gov/docs/ML2208/ML22089A205.pdf" },
-  SFP: { title: "NRC Standard Technical Specifications: fuel pool water level ≥ 23 ft over irradiated fuel", url: "https://www.nrc.gov/docs/ML2021/ML20217G281.pdf" },
-  INSAG10: { title: "IAEA INSAG-10, Defence in Depth in Nuclear Safety (four barriers)", url: "https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1013e_web.pdf" },
-  KEEPIN: { title: "Keepin six-group U-235 delayed-neutron data (NENE 2024 compilation)", url: "https://www.djs.si/nene2024proceedings/pdf/NENE2024_112.pdf" },
-  XE135: { title: "Xenon-135: half-life 9.14 h (ENSDF); DOE prints 9.10 h", url: "https://en.wikipedia.org/wiki/Xenon-135" },
-  WAYWIGNER: { title: "Decay heat and the Way–Wigner approximation", url: "https://en.wikipedia.org/wiki/Decay_heat" },
-  ZIRC: { title: "Zirconium alloys: 0.18 b thermal absorption (iron 2.4 b)", url: "https://en.wikipedia.org/wiki/Zircaloy" },
-  OPENMC: { title: "OpenMC documentation: batches, survival biasing, Russian roulette", url: "https://docs.openmc.org/en/latest/io_formats/settings.html" },
-  CHERENKOV: { title: "DOE Office of Nuclear Energy: Cherenkov radiation explained", url: "https://www.energy.gov/ne/articles/cherenkov-radiation-explained" },
-  BEAVRS: { title: "MIT BEAVRS benchmark (the outage's core map and boron letdown)", url: "https://github.com/mit-crpg/BEAVRS" },
+  DOE1: {
+    title: "DOE Fundamentals Handbook: Nuclear Physics and Reactor Theory, Volume 1 (DOE-HDBK-1019/1-93)",
+    short: "DOE Vol. 1",
+    publisher: "U.S. Department of Energy",
+    url: "https://www.osti.gov/servlets/purl/10144941",
+    kind: "pdf",
+    pages: "Pages restart in each module. NP-01 p. 61 is page 61 of module 1.",
+  },
+  DOE2: {
+    title: "DOE Fundamentals Handbook: Nuclear Physics and Reactor Theory, Volume 2 (DOE-HDBK-1019/2-93)",
+    short: "DOE Vol. 2",
+    publisher: "U.S. Department of Energy",
+    url: "https://www.energy.gov/sites/default/files/2026-04/DOE-HDBK-1019-93_VOL2.pdf",
+    kind: "pdf",
+    pages: "Pages restart in each module. NP-03 is module 3 (nuclear parameters), NP-04 is module 4 (reactor operations).",
+  },
+  DOEHT: {
+    title: "DOE Fundamentals Handbook: Thermodynamics, Heat Transfer, and Fluid Flow, Volume 2 (DOE-HDBK-1012/2-92)",
+    short: "DOE Heat Transfer",
+    publisher: "U.S. Department of Energy (page copy hosted by tpub.com)",
+    url: "https://nuclearpowertraining.tpub.com/h1012v2/css/Decay-Heat-74.htm",
+    kind: "web",
+    pages: "HT-02 is module 2. The link is that one page.",
+  },
+  WTSM21: { title: "Westinghouse Technology Systems Manual, Section 2.1: Reactor Physics Review", short: "NRC manual §2.1", publisher: "U.S. Nuclear Regulatory Commission", url: "https://www.nrc.gov/docs/ml1122/ml11223a207.pdf", kind: "pdf", pages: "Pages carry the section number: 2.1-17 is page 17 of Section 2.1." },
+  WTSM21B: { title: "Westinghouse Technology Manual, Section 2.1: Reactor Physics (2011 file, no printed page numbers)", short: "NRC §2.1, 2011 file", publisher: "U.S. Nuclear Regulatory Commission", url: "https://www.nrc.gov/docs/ML1122/ML11223A366.pdf", kind: "pdf", pages: "Nothing is printed on its pages, so the number is the PDF's own page count." },
+  WTSM22: { title: "Westinghouse Technology Systems Manual, Section 2.2: Power Distribution Limits", short: "NRC manual §2.2", publisher: "U.S. Nuclear Regulatory Commission", url: "https://www.nrc.gov/docs/ML1122/ML11223A208.pdf", kind: "pdf", pages: "Pages carry the section number: 2.2-11 is page 11 of Section 2.2." },
+  WTSM32: { title: "Westinghouse Technology Systems Manual, Section 3.2: Reactor Coolant System", short: "NRC manual §3.2", publisher: "U.S. Nuclear Regulatory Commission", url: "https://www.nrc.gov/docs/ML1122/ML11223A213.pdf", kind: "pdf", pages: "Pages carry the section number: 3.2-31 is page 31 of Section 3.2." },
+  WTSM81: { title: "Westinghouse Technology Systems Manual, Section 8.1: Rod Control System", short: "NRC manual §8.1", publisher: "U.S. Nuclear Regulatory Commission", url: "https://www.nrc.gov/docs/ML1122/ML11223A252.pdf", kind: "pdf", pages: "Pages carry the section number: 8.1-4 is page 4 of Section 8.1." },
+  HRTD14: { title: "NRC training manual, Chapter 14: PWR axial xenon oscillations", short: "NRC training Ch. 14", publisher: "U.S. Nuclear Regulatory Commission", url: "https://www.nrc.gov/docs/ML1125/ML11251A047.pdf", kind: "pdf" },
+  NRCDIFF: { title: "Fundamentals of Nuclear Engineering, Module 6: Neutron Diffusion (J. H. Bickel)", short: "NRC Module 6", publisher: "U.S. Nuclear Regulatory Commission", url: "https://www.nrc.gov/docs/ml1214/ml12142a086.pdf", kind: "pdf", pages: "A slide deck, cited by slide number." },
+  USEPR: { title: "U.S. EPR Reactor Coolant System slides (ML11220A221)", short: "NRC US-EPR slides", publisher: "U.S. Nuclear Regulatory Commission document library", url: "https://www.nrc.gov/docs/ML1122/ML11220A221.pdf", kind: "pdf", pages: "Cited by the PDF's own page count." },
+  INL: { title: "Reactor Fundamentals Handbook (INL/EXT-19-53301)", short: "INL handbook", publisher: "Idaho National Laboratory", url: "https://www.osti.gov/servlets/purl/1615634", kind: "pdf" },
+  CATAWBA: { title: "Catawba Nuclear Station UFSAR, Appendix 4A: core design tables", short: "Catawba UFSAR", publisher: "Duke Energy, filed with the NRC", url: "https://www.nrc.gov/docs/ML1918/ML19189A287.pdf", kind: "pdf", pages: "The file is a set of tables, and each table counts its own pages. Look for the table number first." },
+  WATTSBAR: { title: "Watts Bar Nuclear Plant UFSAR, Table 4.1-1 (Watts Bar 2 beside McGuire)", short: "Watts Bar UFSAR", publisher: "Tennessee Valley Authority, filed with the NRC", url: "https://www.nrc.gov/docs/ML2032/ML20323A311.pdf", kind: "pdf" },
+  SALEM: { title: "Salem Generating Station UFSAR, Section 4.3: nuclear design tables", short: "Salem UFSAR", publisher: "PSEG Nuclear, filed with the NRC", url: "https://www.nrc.gov/docs/ML1704/ML17046A338.pdf", kind: "pdf", pages: "Each table counts its own pages. Look for the table number first." },
+  TS_FQ: { title: "Turkey Point improved Technical Specifications, Section 3.2: power distribution limits", short: "Turkey Point TS", publisher: "Florida Power & Light, filed with the NRC", url: "https://www.nrc.gov/docs/ML2208/ML22089A205.pdf", kind: "pdf", pages: "The pages are marked-up copies of the older specification, so they carry its numbers (3/4 2-3)." },
+  SFP: { title: "Standard Technical Specifications for a spent fuel pool, LCO 3.7.1: fuel pool water level", short: "NRC standard TS", publisher: "U.S. Nuclear Regulatory Commission", url: "https://www.nrc.gov/docs/ML2021/ML20217G281.pdf", kind: "pdf" },
+  INSAG10: { title: "INSAG-10: Defence in Depth in Nuclear Safety", short: "IAEA INSAG-10", publisher: "International Atomic Energy Agency", url: "https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1013e_web.pdf", kind: "pdf" },
+  KEEPIN: { title: "Six-group delayed-neutron data for U-235 (Keepin), in a NENE 2024 paper", short: "NENE 2024 paper", publisher: "Nuclear Society of Slovenia", url: "https://www.djs.si/nene2024proceedings/pdf/NENE2024_112.pdf", kind: "pdf" },
+  XE135: { title: "Xenon-135 decay data (ENSDF)", short: "ENSDF Xe-135", publisher: "National Nuclear Data Center, Brookhaven", url: "https://www.nndc.bnl.gov/ensnds/135/Cs/beta_decay_9.14_h.pdf", kind: "pdf" },
+  WAYWIGNER: { title: "Decay heat", short: "Wikipedia", publisher: "Wikipedia", url: "https://en.wikipedia.org/wiki/Decay_heat", kind: "web" },
+  ZIRC: { title: "Zirconium alloys", short: "Wikipedia", publisher: "Wikipedia", url: "https://en.wikipedia.org/wiki/Zircaloy", kind: "web" },
+  OPENMC: { title: "OpenMC User's Guide, Chapter 7: Execution Settings", short: "OpenMC guide", publisher: "The OpenMC project", url: "https://docs.openmc.org/en/latest/usersguide/settings.html", kind: "web", pages: "A web page, cited by section number." },
+  CHERENKOV: { title: "Cherenkov Radiation, Explained", short: "DOE article", publisher: "U.S. Department of Energy, Office of Nuclear Energy", url: "https://www.energy.gov/ne/articles/cherenkov-radiation-explained", kind: "web" },
+  BEAVRS: { title: "BEAVRS benchmark specification 2.0.2 (the outage's core map and boron letdown)", short: "BEAVRS spec", publisher: "MIT Computational Reactor Physics Group", url: "https://bpb-us-e1.wpmucdn.com/sites.mit.edu/dist/9/643/files/2024/07/BEAVRS_2.0.2_spec.pdf", kind: "pdf" },
 } as const satisfies Record<string, Ref>;
 
 export type RefKey = keyof typeof REFS;
+
+/** What a citation says in place of a page when the source is a web page. */
+export const NO_PAGES = "a web page, no page numbers";
+
+export type Cite = {
+  ref: RefKey;
+  /** The page as printed: "NP-04 p. 12", "p. 2.2-11", "Table 4.3-2, page 1 of 2". */
+  page: string;
+  /** The page the PDF opens at, where it was seen. */
+  pdf?: number;
+};
+
+/** The number never wraps away from its "p.". */
+export const citeText = (c: Cite) => `${REFS[c.ref].short}, ${c.page.replace(/\b(pp?\.|page|slide|Table|item|items) (?=\d)/g, "$1\u00a0")}`;
+
+/** The real document, at the page when a PDF viewer can be told which. */
+export function refUrl(key: RefKey, pdf?: number): string {
+  const r: Ref = REFS[key];
+  return r.kind === "pdf" && pdf ? `${r.url}#page=${pdf}` : r.url;
+}

@@ -10,6 +10,7 @@ import { TeachMeta, TeachPriya } from "../TeachFrame";
 import { CURRICULUM, mastery, readFlag, rightFlag, type Bench, type Question, type Topic, type TopicId } from "./curriculum";
 import { BarriersDiagram, DIAGRAMS } from "./Diagrams";
 import { REFS } from "./refs";
+import { Cites, InLink } from "../browser/BrowserApp";
 
 const BENCH_LABEL: Record<Bench, string> = {
   delay: "Play DELAY.CAB",
@@ -132,7 +133,7 @@ export function AcademyStage({
   const ex = extra(t.id);
   const right = (id: string) => onFlag(rightFlag(id));
   return (
-    <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/90 px-4 pb-28 pt-16 sm:px-8" data-testid="academy-stage">
+    <div className="teach-cq absolute inset-0 z-30 overflow-y-auto bg-bg/90 px-4 pb-28 pt-16 sm:px-8" data-testid="academy-stage">
       <div className="teach-grid">
         <div className="teach-span-12">
           <TeachMeta>
@@ -259,21 +260,19 @@ export function AcademyStage({
               <tbody>
                 {t.numbers.map((n) => (
                   <tr key={n.label} className="border-b border-border align-top" data-approx={n.approx ? "yes" : undefined}>
-                    <td className="py-1 pr-2 text-muted">{n.label}</td>
-                    <td className="py-1 pr-2 text-fg">
+                    <td className="w-[42%] py-1.5 pr-3 text-muted">{n.label}</td>
+                    <td className="py-1.5 text-fg">
                       {n.value}
-                      {n.approx && <span className="mt-0.5 block text-[11px] text-muted">{n.approx}</span>}
-                    </td>
-                    <td className="py-1 text-right">
                       {n.approx && (
-                        <span className="block font-mono text-[10px] text-[#c9a227]" title="Close to the expected value, not exact">
+                        <span className="block text-[#e8c450]" title="Close to the expected value, not exact">
                           ≈ approx.
                         </span>
                       )}
-                      {n.ref && (
-                        <a href={REFS[n.ref].url} target="_blank" rel="noreferrer" className="font-mono text-[10px] text-muted underline" title={REFS[n.ref].title}>
-                          {n.ref}
-                        </a>
+                      {(n.approx || n.prints) && <span className="block text-muted">{n.approx ?? n.prints}</span>}
+                      {n.cites && (
+                        <span className="block">
+                          <Cites cites={n.cites} color="#8cb094" />
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -282,12 +281,12 @@ export function AcademyStage({
             </table>
             <details className="mt-2" data-testid="academy-sources">
               <summary className="cursor-pointer font-mono text-[11px] tracking-widest text-muted">SOURCES</summary>
-              <ul className="mt-1 space-y-1 text-[12px]">
+              <ul className="mt-1 space-y-2 text-[12px]">
                 {t.refs.map((r) => (
                   <li key={r}>
-                    <a href={REFS[r].url} target="_blank" rel="noreferrer" className="text-muted underline">
+                    <InLink to={`cc://source/${r}`} style={{ color: "#8cb094" }}>
                       {REFS[r].title}
-                    </a>
+                    </InLink>
                   </li>
                 ))}
               </ul>
