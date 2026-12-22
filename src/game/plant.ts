@@ -168,27 +168,40 @@ export function withTypeDefaults(p: PlantDesign, type: PlantType): PlantDesign {
     next.fuelTempK = 900;
     next.fuelDensity = 10.97;
     next.dT = 10;
-    if (next.enrich > 5) next.enrich = 4.0;
+    next.enrich = 4.5;
+    next.reflector = true;
+    next.sizeClass = 2;
+    next.burnupMWd_kg = 0;
   } else if (type === "pebble") {
     next.coolantDensity = 0.004;
     next.coolantTempK = 900;
     next.fuelTempK = 1200;
     next.fuelDensity = 10.97;
     next.dT = DT_AT_UNIT.pebble;
-    if (next.enrich < 6) next.enrich = 8.5;
+    next.enrich = 8.5;
+    next.reflector = true;
+    next.sizeClass = 1;
+    next.burnupMWd_kg = 58;
   } else if (type === "msr") {
     next.coolantDensity = 1.95;
     next.coolantTempK = 900;
     next.fuelTempK = 900;
     next.fuelDensity = 1.94;
     next.dT = 55;
-    if (next.enrich > 7) next.enrich = 5.0;
+    next.enrich = 4.5;
+    next.reflector = true;
+    next.sizeClass = 1;
+    next.burnupMWd_kg = 7;
   } else {
     next.coolantDensity = 0.7;
     next.coolantTempK = 580;
     next.fuelTempK = 900;
     next.fuelDensity = 10.97;
     next.dT = 32;
+    next.enrich = 4.5;
+    next.reflector = true;
+    next.sizeClass = 1;
+    next.burnupMWd_kg = 0;
   }
   return next;
 }
