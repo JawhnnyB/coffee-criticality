@@ -1,8 +1,8 @@
 /** Pure check for the "Skip to the afternoon" button. */
-import type { SimState } from "./sim";
+import type { GameState } from "./sim";
 import { UI } from "./uiStrings";
 
-export function canSkipAhead(s: SimState): boolean {
+export function canSkipAhead(s: GameState): boolean {
   if (s.period === "afternoon") return false;
   if (s.flags.endingWalk || s.flags["rot:nights"]) return false;
   if (s.objective === UI.jobsDoneEarly) return true;

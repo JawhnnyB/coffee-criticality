@@ -161,8 +161,8 @@ export function ReactorBuilder({
                     Core ΔT {plant.dT} °C
                     <input
                       type="range"
-                      min={plant.type === "bwr" ? 6 : plant.type === "pebble" ? 80 : plant.type === "msr" ? 30 : 24}
-                      min={plant.type === "pebble" ? 400 : undefined} max={plant.type === "bwr" ? 16 : plant.type === "pebble" ? 550 : plant.type === "msr" ? 90 : 40}
+                      min={plant.type === "bwr" ? 6 : plant.type === "pebble" ? 400 : plant.type === "msr" ? 30 : 24}
+                      max={plant.type === "bwr" ? 16 : plant.type === "pebble" ? 550 : plant.type === "msr" ? 90 : 40}
                       value={plant.dT}
                       onChange={(e) => setPlant({ ...plant, dT: Number(e.target.value) })}
                       className="mt-1 w-full"
