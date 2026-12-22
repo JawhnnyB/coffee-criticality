@@ -1,6 +1,6 @@
 "use client";
 
-import { cabContext, cabFont } from "./cabCanvas";
+import { cabContext } from "./cabCanvas";
 import { useEffect, useRef, useState } from "react";
 import { Bezel } from "./Arcade";
 import { duckHit, playHuntHit, playPeriodTick } from "./audio";
@@ -8,6 +8,7 @@ import { hostOwnsKey, readHeld } from "./keyGate";
 import { actHeld } from "./binds";
 import { shiftHeld } from "./hold";
 import type { PlantType } from "./plant";
+import { ARC, arcFade, arcStrip } from "./arcadePalette";
 
 const W = 320;
 const H = 180;
@@ -330,7 +331,7 @@ export function PhysicsGame({
             const nu = Math.random() < NU - 2 ? 3 : 2;
             for (let i = 0; i < nu; i++) spawn(p.x, p.y, false, 90 + Math.random() * 20);
           }
-          spark(p.x, p.y, "#c9a227");
+          spark(p.x, p.y, ARC.purple);
           const t = typeof performance !== "undefined" ? performance.now() : Date.now();
           if (t - lastFissSfx > 90) {
             playHuntHit();
@@ -345,13 +346,13 @@ export function PhysicsGame({
             if (p.w < 0.22 && Math.random() < 0.5) {
               p.live = false;
             }
-            spark(p.x, p.y, "#c4783a");
+            spark(p.x, p.y, ARC.red);
             return;
           }
           p.live = false;
           if (board === "mc") genCap += p.w;
           else absn += 1;
-          spark(p.x, p.y, "#b85c4a");
+          spark(p.x, p.y, ARC.red);
           return;
         }
         const d = randDir(p.th ? 42 : 90);
@@ -366,14 +367,14 @@ export function PhysicsGame({
           p.live = false;
           if (board === "mc") genCap += p.w;
           else absn += 1;
-          spark(p.x, p.y, m === "clad" ? "#c4783a" : "#8a7864");
+          spark(p.x, p.y, m === "clad" ? ARC.blue : ARC.graphite);
           return;
         }
       }
       if (m === "water" || m === "graph") {
         if (!p.th && u < (m === "water" ? 0.58 : 0.28)) {
           p.th = true;
-          spark(p.x, p.y, "#6b8f71");
+          spark(p.x, p.y, ARC.green);
         }
         if (u > 0.96) {
           p.live = false;
@@ -595,12 +596,12 @@ export function PhysicsGame({
             if (inCurt || (inXe && Math.random() < 0.55)) {
               p.live = false;
               absn += 1;
-              spark(p.x, p.y, "#b85c4a");
+              spark(p.x, p.y, ARC.red);
             } else if (inCore && Math.random() < 0.22) {
               p.live = false;
               born += 1;
               spawn(p.x, p.y, true, 50);
-              spark(p.x, p.y, "#c9a227");
+              spark(p.x, p.y, ARC.purple);
             } else {
               const d = randDir(48);
               p.vx = d.vx;
@@ -747,97 +748,95 @@ export function PhysicsGame({
 
       playPeriodTick(board === "fiss" ? (kEma > 1.05 ? 6 : 14) : 18);
 
-      ctx.fillStyle = "#2a2218";
+      ctx.fillStyle = ARC.ground;
       ctx.fillRect(0, 0, W, H);
 
       if (board === "fiss" || board === "mc") {
-        ctx.fillStyle = "#1a1410";
+        ctx.fillStyle = ARC.graphiteDeep;
         ctx.beginPath();
         ctx.arc(CX, CY, 78, 0, Math.PI * 2);
         ctx.fill();
         if (plantType === "msr") {
-          ctx.fillStyle = "#3a5a48";
+          ctx.fillStyle = ARC.green;
           ctx.beginPath();
           ctx.arc(CX, CY, 72, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = doppler > 0.2 ? "#b89040" : "#c9a227";
+          ctx.fillStyle = doppler > 0.2 ? ARC.red : ARC.purple;
           ctx.beginPath();
           ctx.arc(CX, CY, 48, 0, Math.PI * 2);
           ctx.fill();
         } else if (plantType === "pebble") {
-          ctx.fillStyle = "#1c2428";
+          ctx.fillStyle = ARC.grid;
           ctx.beginPath();
           ctx.arc(CX, CY, 74, 0, Math.PI * 2);
           ctx.fill();
           for (const [px, py] of pebbleCenters) {
-            ctx.fillStyle = "#8a7864";
+            ctx.fillStyle = ARC.steelDim;
             ctx.beginPath();
             ctx.arc(CX + px, CY + py, 9, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = "#c9a227";
+            ctx.fillStyle = ARC.purple;
             ctx.beginPath();
             ctx.arc(CX + px, CY + py, 7, 0, Math.PI * 2);
             ctx.fill();
           }
         } else {
-          ctx.fillStyle = voidAmt > 0.2 ? "#2a4048" : "#3d5c66";
+          ctx.fillStyle = voidAmt > 0.2 ? ARC.graphite : ARC.blue;
           ctx.beginPath();
           ctx.arc(CX, CY, 74, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#8a7864";
+          ctx.fillStyle = ARC.steelDim;
           ctx.beginPath();
           ctx.arc(CX, CY, 36, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = doppler > 0.2 ? "#8a5a28" : "#5a3a24";
+          ctx.fillStyle = doppler > 0.2 ? ARC.red : ARC.graphiteMid;
           ctx.beginPath();
           ctx.arc(CX, CY, 26, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = doppler > 0.2 ? "#b89040" : "#7a5a38";
+          ctx.fillStyle = doppler > 0.2 ? ARC.pipeHot : ARC.purple;
           ctx.beginPath();
           ctx.arc(CX, CY, 18, 0, Math.PI * 2);
           ctx.fill();
         }
         const rg = rodGeom();
-        ctx.fillStyle = "#16110d";
+        ctx.fillStyle = ARC.ground;
         ctx.fillRect(rg.x, rg.y, rg.w, rg.h);
-        ctx.fillStyle = "#3a2818";
+        ctx.fillStyle = ARC.graphite;
         ctx.fillRect(rg.x + 1, rg.y + 1, Math.max(2, rg.w - 2), Math.max(4, rg.h - 2));
-        ctx.fillStyle = "#c9a227";
+        ctx.fillStyle = ARC.steel;
         if (below) ctx.fillRect(rg.x, rg.y + rg.h, rg.w, 3);
         else ctx.fillRect(rg.x, rg.y - 3, rg.w, 3);
-        ctx.fillStyle = "#8a7864";
-        ctx.font = cabFont(6);
         if (plantType === "msr") {
-          ctx.fillText("SALT", CX - 10, CY);
-          ctx.fillText("C", CX + 54, CY);
+          arcStrip(ctx, "SALT", CX - 10, CY, ARC.light, 6);
+          arcStrip(ctx, "C", CX + 54, CY, ARC.light, 6);
         } else if (plantType === "pebble") {
-          ctx.fillText("He", CX + 40, CY - 20);
+          arcStrip(ctx, "He", CX + 40, CY - 20, ARC.light, 6);
         } else {
-          ctx.fillText("PELLET", CX - 14, CY);
-          ctx.fillText("CLAD", CX + 8, CY + 40);
-          ctx.fillText("H2O", CX - 50, CY - 40);
+          arcStrip(ctx, "PELLET", CX - 14, CY, ARC.light, 6);
+          arcStrip(ctx, "CLAD", CX + 8, CY + 40, ARC.light, 6);
+          arcStrip(ctx, "H2O", CX - 50, CY - 40, ARC.light, 6);
         }
       } else {
-        ctx.fillStyle = "#1a2218";
+        ctx.fillStyle = ARC.purple;
         ctx.fillRect(coreL, 18, coreR - coreL, H - 40);
-        ctx.fillStyle = "#2a3a38";
+        ctx.fillStyle = ARC.blue;
         ctx.fillRect(24, 18, 46, H - 40);
-        ctx.fillStyle = reflRight ? "#2a3a38" : "#1a1410";
+        ctx.fillStyle = reflRight ? ARC.blue : ARC.ground;
         ctx.fillRect(250, 18, 46, H - 40);
-        ctx.fillStyle = "#b85c4a";
+        ctx.fillStyle = ARC.red;
         ctx.fillRect(curtain - 8, 18, 16, H - 40);
         if (xe > 0.05) {
-          ctx.fillStyle = "rgba(184,92,74,0.18)";
+          ctx.fillStyle = arcFade(ARC.red, 0.28);
           ctx.fillRect(coreL, 18, 70, H - 40);
         }
         let mxv = 1;
         for (const b of bins) if (b > mxv) mxv = b;
         for (let i = 0; i < 16; i++) {
           const h = (bins[i] / mxv) * 36;
-          ctx.fillStyle = i >= 6 && i <= 9 ? "#6b8f71" : "#c9a227";
+          ctx.fillStyle = i >= 6 && i <= 9 ? ARC.green : ARC.steel;
           ctx.fillRect(16 + i * 18, H - 20 - h, 16, h);
         }
-        ctx.strokeStyle = "rgba(243,230,208,0.35)";
+        ctx.strokeStyle = arcFade(ARC.light, 0.55);
         ctx.beginPath();
         for (let i = 0; i < 15; i++) {
           const a = bins[i];
@@ -851,15 +850,13 @@ export function PhysicsGame({
           ctx.lineTo(x1, y1);
         }
         ctx.stroke();
-        ctx.fillStyle = "#8a7864";
-        ctx.font = cabFont(6);
-        ctx.fillText("J = −D ∇φ", 8, 34);
-        ctx.fillText(`D ${Dth(plantType, voidAmt).toFixed(2)}`, 8, 44);
+        arcStrip(ctx, "J = −D ∇φ", 8, 34, ARC.light, 6);
+        arcStrip(ctx, `D ${Dth(plantType, voidAmt).toFixed(2)}`, 8, 44, ARC.light, 6);
       }
 
       for (const p of n) {
         if (!p.live) continue;
-        ctx.fillStyle = p.th ? "#6b8f71" : "#f3e6d0";
+        ctx.fillStyle = p.th ? ARC.green : ARC.light;
         ctx.fillRect(p.x - 1, p.y - 1, p.th ? 2 : 1, p.th ? 2 : 1);
       }
       for (const s of sparks) {
@@ -869,12 +866,9 @@ export function PhysicsGame({
         ctx.globalAlpha = 1;
       }
 
-      ctx.fillStyle = "#f3e6d0";
-      ctx.font = cabFont(8);
       if (board === "fiss") {
-        ctx.fillText(`k ${kEma.toFixed(2)}   rod ${Math.round(insert * 100)}%   hold ${hold.toFixed(1)}/${HOLD_FISS}   n ${live}`, 6, 12);
-        ctx.fillStyle = "#8a7864";
-        ctx.fillText("cream=fast  leaf=thermal  gold=fission  W in  S out", 6, 22);
+        arcStrip(ctx, `k ${kEma.toFixed(2)}   rod ${Math.round(insert * 100)}%   hold ${hold.toFixed(1)}/${HOLD_FISS}   n ${live}`, 6, 12, ARC.light, 8);
+        arcStrip(ctx, "cream=fast  leaf=thermal  gold=fission  W in  S out", 6, 22, ARC.steelDim, 8);
       } else if (board === "mc") {
         let sig = 0.45;
         if (kGens.length >= 2) {
@@ -882,26 +876,22 @@ export function PhysicsGame({
           const v = kGens.reduce((s, x) => s + (x - m) * (x - m), 0) / (kGens.length - 1);
           sig = Math.sqrt(Math.max(0, v) / kGens.length);
         }
-        ctx.fillText(`k ${kEma.toFixed(2)} ± ${sig.toFixed(2)}   G ${kGens.length}   N0 ${N0}   hold ${hold.toFixed(1)}/${HOLD_MC}`, 6, 12);
-        ctx.fillStyle = "#8a7864";
-        ctx.fillText(bankReady ? "BANK READY  Space/click next gen   analog k  σ ~ 1/√G" : implicit ? "implicit capture  weight lives  W/S rod" : "analog MC  fire the bank  not OpenMC", 6, 22);
+        arcStrip(ctx, `k ${kEma.toFixed(2)} ± ${sig.toFixed(2)}   G ${kGens.length}   N0 ${N0}   hold ${hold.toFixed(1)}/${HOLD_MC}`, 6, 12, ARC.light, 8);
+        arcStrip(ctx, bankReady ? "BANK READY  Space/click next gen   analog k  σ ~ 1/√G" : implicit ? "implicit capture  weight lives  W/S rod" : "analog MC  fire the bank  not OpenMC", 6, 22, ARC.steelDim, 8);
         for (let i = 0; i < kGens.length; i++) {
           const x = 8 + i * 8;
           const y = H - 14 - kGens[i] * 18;
-          ctx.fillStyle = "#c9a227";
+          ctx.fillStyle = ARC.purple;
           ctx.fillRect(x, y, 6, 2);
         }
       } else {
-        ctx.fillText(`k_eff   φ hill   hold ${hold.toFixed(1)}/${HOLD_DIFF}   n ${live}   P1`, 6, 12);
-        ctx.fillStyle = "#8a7864";
-        ctx.fillText("A/D boron curtain  ·  edge is leak  ·  not OpenMC", 6, 22);
+        arcStrip(ctx, `k_eff   φ hill   hold ${hold.toFixed(1)}/${HOLD_DIFF}   n ${live}   P1`, 6, 12, ARC.light, 8);
+        arcStrip(ctx, "A/D boron curtain  ·  edge is leak  ·  not OpenMC", 6, 22, ARC.steelDim, 8);
       }
       if (bannerT > 0) {
-        ctx.fillStyle = "#b85c4a";
-        ctx.font = cabFont(12);
-        ctx.fillText(banner, Math.max(8, CX - 70), 44);
+        arcStrip(ctx, banner, Math.max(8, CX - 70), 44, ARC.red, 12);
       }
-      ctx.fillStyle = kEma > 1.2 ? "#b85c4a" : kEma > 0.88 && kEma < 1.14 ? "#6b8f71" : "#c9a227";
+      ctx.fillStyle = kEma > 1.2 ? ARC.red : kEma > 0.88 && kEma < 1.14 ? ARC.green : ARC.blue;
       ctx.fillRect(6, H - 8, Math.min(140, Math.max(2, kEma * 70)), 4);
 
       raf = requestAnimationFrame(loop);
@@ -1030,8 +1020,8 @@ export function PhysicsGame({
         width={W}
         height={H}
         data-testid="phys-canvas"
-        className="mt-2 w-full cursor-crosshair border border-[#3d5c66] touch-none"
-        style={{ imageRendering: "pixelated" }}
+        className="mt-2 w-full cursor-crosshair border touch-none"
+        style={{ imageRendering: "pixelated", borderColor: ARC.outline }}
       />
       <p className="mt-2 font-mono text-[10px] leading-snug text-good/70">
         {lab === "mc"
