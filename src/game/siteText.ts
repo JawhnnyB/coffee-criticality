@@ -148,3 +148,16 @@ export function hallBlurb(kind: SiteKind, room: string, written: string): string
   if (kind === "pebble") return "Operating floor. Helium and pebbles. Outlet near 750 °C. West to control, south to break and maint.";
   return "Operating floor. Fuel salt, pump, freeze valve. West to control, south to break and maint.";
 }
+
+const PICKED: Record<SiteKind, [site: string, other: string]> = {
+  pwr: ["a PWR", "PWR"],
+  bwr: ["a BWR", "BWR"],
+  pebble: ["a pebble bed", "pebble"],
+  msr: ["a salt reactor", "salt"],
+};
+
+/** Priya at the plant-type step. She names the reactor that is picked; the PWR line is the one she always had. */
+export function typeLine(kind: SiteKind): string {
+  const [a, b, c] = (Object.keys(PICKED) as SiteKind[]).filter((k) => k !== kind).map((k) => PICKED[k][1]);
+  return `This site is ${PICKED[kind][0]}. ${a}, ${b}, and ${c} are comparison models from the teaching archive. Same law: heat leaves with the courier.`;
+}

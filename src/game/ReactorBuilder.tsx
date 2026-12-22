@@ -4,6 +4,7 @@ import { lazy, Suspense, useState } from "react";
 import { NuclearDesk, OpenMCPane } from "./NuclearDesk";
 import { PlantHud } from "./PlantHud";
 import { TeachMeta, TeachPriya, TYPE_THUMB } from "./TeachFrame";
+import { typeLine } from "./siteText";
 import {
   DEFAULT_PLANT,
   plantTitle,
@@ -31,7 +32,7 @@ const STEPS = [
   },
   {
     title: "Plant type",
-    priya: "This site is a PWR. BWR, pebble, and salt are comparison models from the teaching archive. Same law: heat leaves with the courier.",
+    priya: "", // typeLine in siteText.ts: she names the reactor that is picked
   },
   {
     title: "Power",
@@ -91,7 +92,7 @@ export function ReactorBuilder({
             <div className="teach-span-4">
               <h2 className="teach-title">{step.title}</h2>
               <div className="mt-3">
-                <TeachPriya line={step.priya} size={96} />
+                <TeachPriya line={typeLine(plant.type)} size={96} />
               </div>
               {wide && (
                 <div className="mt-3">

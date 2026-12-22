@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SITE_TEXT, anatomyLines, siteLine } from "../src/game/siteText.ts";
+import { SITE_TEXT, anatomyLines, siteLine, typeLine } from "../src/game/siteText.ts";
 
 test("PWR lines stay the original sentences", () => {
   assert.equal(
@@ -74,4 +74,11 @@ test("every PWR line that speak() swaps is a real sentence in the lessons or the
   for (const key of ["coolantStepPwr", "steamPath", "vesselPlain", "whyThermal", "voidStep"]) {
     assert.ok(lessons.includes(L.TEXT.pwr[key]), `${key} must match a lesson sentence word for word, or the swap never fires`);
   }
+});
+
+test("Priya names the reactor that is picked, and the PWR line is unchanged", () => {
+  assert.equal(typeLine("pwr"), "This site is a PWR. BWR, pebble, and salt are comparison models from the teaching archive. Same law: heat leaves with the courier.");
+  assert.match(typeLine("bwr"), /^This site is a BWR\. PWR, pebble, and salt are comparison models/);
+  assert.match(typeLine("pebble"), /^This site is a pebble bed\. PWR, BWR, and salt are comparison models/);
+  assert.match(typeLine("msr"), /^This site is a salt reactor\. PWR, BWR, and pebble are comparison models/);
 });

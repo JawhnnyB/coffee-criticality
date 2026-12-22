@@ -48,6 +48,7 @@ Source: `docs/decisions-pending.md` on this branch, plus the git history of the 
 
 | Asset | What it is | Tool | Date | Owner |
 |---|---|---|---|---|
+| `src/game/siteText.ts` `typeLine` | Priya's plant-type line for the BWR, pebble and salt picks (her PWR line with the names swapped). | Claude | 21 Dec 2026 | approved 21 Dec (owner asked for the change) |
 | `src/game/Core3D.tsx`, `kWord` in `src/game/core3dModel.ts` | Labels, one-line reactor descriptions and notes in the 3D core view on the reactor design screens. The pictures are drawn by code from OpenMC results; no image model. | Claude | 21 Dec 2026 | pending |
 | `UI.jobsDoneEarly` in `src/game/uiStrings.ts` | One line of interface text: the next step once the morning's jobs are done. | Claude | 14 Dec 2026 | pending |
 | `INTRO`, `ROOM_INTROS` talk lines and `VALVE_CALL` in `src/game/content.ts`; day-1 lines in `src/game/dayCoach.ts`; the day-1 block in `src/game/coltVoice.ts` | Cold-open narration, the new lines in the carried-on first talks, the valve card's labels, the three endings, the wait lines, the coach lines, Colt's versions. Kept lines from the old intro are not new. | Claude | 13 Dec 2026 | approved 13 Dec |

@@ -629,3 +629,13 @@ Owner direction, later the same evening: not in the Academy. Put it in reactor d
 - **New text, AI-drafted, waiting for your approval:** "Open in 3D", "Back to the design", four one-line reactor descriptions, four notes, the three lines that explain k, and the slider labels. All in `src/game/Core3D.tsx` and `core3dModel.ts`.
 - **New library:** three.js 0.149.0 (MIT). It loads only when the view opens.
 - **Known limit, stated in the view:** each piece is the top-down map times the height profile, because the 20 December runs saved those separately. Runs with one 3D power map would replace `core3dData.json` through `tools/openmc/core3d.py`.
+
+## Priya names the reactor you picked (21 December 2026, Claude, on `main`)
+
+Owner direction, 21 December: change Priya's wording on the plant-type step. She used to say "This site is a PWR" whatever was picked. The PWR line is unchanged. The others keep her sentence and swap the names:
+
+- BWR: "This site is a BWR. PWR, pebble, and salt are comparison models from the teaching archive. Same law: heat leaves with the courier."
+- Pebble: "This site is a pebble bed. PWR, BWR, and salt are comparison models…"
+- Salt: "This site is a salt reactor. PWR, BWR, and pebble are comparison models…"
+
+In `src/game/siteText.ts` (`typeLine`); tested in `scripts/site-text.test.mjs`.
