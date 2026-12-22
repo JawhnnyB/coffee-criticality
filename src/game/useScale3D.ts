@@ -1,24 +1,23 @@
 /** Draws the fuel rod, assembly and full-core cards with one shared 3D renderer. The picked card swings slowly. */
 import { useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "./reducedMotion";
-import type { DesignScale } from "./plant";
+import type { DesignScale, PlantType } from "./plant";
 
 const IDS: DesignScale[] = ["rod", "assembly", "core"];
 
-export function useScale3D(on: boolean, picked: DesignScale) {
+export function useScale3D(kind: PlantType, picked: DesignScale) {
   const boxes = useRef<Partial<Record<DesignScale, HTMLCanvasElement | null>>>({});
   const now = useRef(picked);
   now.current = picked;
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!on) return;
     let off = false;
     let stop = () => {};
     import("./scale3dScene")
       .then(({ createScaleScene }) => {
         if (off) return;
-        const scene = createScaleScene();
+        const scene = createScaleScene(kind);
         const calm = prefersReducedMotion();
         const size: Record<string, string> = {};
         const t0 = performance.now();
@@ -51,7 +50,7 @@ export function useScale3D(on: boolean, picked: DesignScale) {
       stop();
       setReady(false);
     };
-  }, [on]);
+  }, [kind]);
 
-  return { ready: on && ready, picture: (id: DesignScale) => (el: HTMLCanvasElement | null) => void (boxes.current[id] = el) };
+  return { ready, picture: (id: DesignScale) => (el: HTMLCanvasElement | null) => void (boxes.current[id] = el) };
 }

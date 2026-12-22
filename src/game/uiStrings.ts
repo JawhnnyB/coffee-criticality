@@ -27,7 +27,7 @@ export const UI = {
   motionOff: "Reduced motion off",
   shakeOn: "Screen shake on",
   shakeOff: "Screen shake off",
-  facesAnime: "Talk faces: anime",
+  facesAnime: "Talk faces: crew",
   facesDs: "Talk faces: DS trainer",
   master: "Master",
   music: "Music",

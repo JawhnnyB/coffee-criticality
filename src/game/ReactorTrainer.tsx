@@ -275,7 +275,7 @@ export function ReactorTrainer({
         kind={plant}
         testId="control-cutaway"
         maxScale={1}
-        className="mt-3 w-full border border-[#c4783a]/40 bg-[#f3e6d0]"
+        className="mt-3 w-full border border-[#c4783a]/40 bg-[#100c14]"
         live={{
           power: scram ? 0 : power / 100,
           flow: panel.arrows ? flow / 100 : 0,
@@ -474,7 +474,7 @@ function CompareCard({ yours }: { yours: PlantType }) {
 function Term({ children, scroll }: { children: ReactNode; scroll?: boolean }) {
   return (
     <div className={"bench-shell absolute inset-0 z-30 grid place-items-center bg-bg/80 px-3 pb-24 pt-16 " + (scroll ? "overflow-y-auto" : "")}>
-      <div className="bench-frame w-full max-w-2xl border-8 border-[#1a1410] bg-[#f3e6d0] p-1 shadow-[0_0_0_4px_#c4783a]">
+      <div className="bench-frame w-full max-w-2xl border-8 border-[#1a1410] bg-[#100c14] p-1 shadow-[0_0_0_4px_#c4783a]">
         <div className="bench-screen border border-[#c4783a]/50 bg-[#2a2218] p-4 sm:p-5">{children}</div>
       </div>
     </div>

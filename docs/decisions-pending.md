@@ -661,3 +661,14 @@ Owner direction, 22 December: the art styles clash; make samples, wait for appro
 - **New line to approve:** "Color is power by height, from OpenMC, in the hottest assembly. Pins in one slice are drawn alike. Not to scale."
 
 Evidence: `docs/audit/2026-12-22-art-samples/`.
+
+## The art overhaul (22 December 2026, Claude, on `c/art-overhaul`, not merged)
+
+The owner approved the samples and the overhaul on 22 December. New words that went in with it, still to be read by the owner:
+
+- Card names: "One pebble", "Pebble pack", "Salt channels", "Graphite blocks".
+- Pebble: "Color is power, from OpenMC. The first card is the hottest pebble, with one coated speck enlarged. Not to scale."
+- Salt: "Color is power by height, from OpenMC, in the hottest channel. Not to scale."
+- Settings: "Talk faces: anime" is now "Talk faces: crew".
+
+Rules: `docs/STYLE-RULES.md`. Evidence: `docs/audit/2026-12-22-art-overhaul/`.

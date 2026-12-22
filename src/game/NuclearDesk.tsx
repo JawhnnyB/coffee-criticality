@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { DesignScale, PlantDesign } from "./plant";
+import type { DesignScale, PlantDesign, PlantType } from "./plant";
 import {
   computeKeff,
   diffusionCopy,
@@ -25,6 +25,19 @@ const SCALES: { id: DesignScale; title: string; sub: string; art: string }[] = [
   { id: "core", title: "Full core", sub: "Buckling + shuffle", art: "/art/gen/stills/plate_pwr.png?v=loops" },
 ];
 
+/** Pebbles and salt have no rods or assemblies, so their first two cards have their own names. */
+const NAMES: Partial<Record<PlantType, Partial<Record<DesignScale, string>>>> = {
+  pebble: { rod: "One pebble", assembly: "Pebble pack" },
+  msr: { rod: "Salt channels", assembly: "Graphite blocks" },
+};
+const PINS = "Color is power by height, from OpenMC, in the hottest assembly. Pins in one slice are drawn alike. Not to scale.";
+const COLOR_NOTE: Record<PlantType, string> = {
+  pwr: PINS,
+  bwr: PINS,
+  pebble: "Color is power, from OpenMC. The first card is the hottest pebble, with one coated speck enlarged. Not to scale.",
+  msr: "Color is power by height, from OpenMC, in the hottest channel. Not to scale.",
+};
+
 function fuelInk(k: number) {
   if (k >= 1.04) return "#2a86a0";
   if (k >= 0.98) return "#3d8a78";
@@ -41,8 +54,8 @@ function ScaleDiagram({ kind, k }: { kind: "rod" | "assembly"; k: number }) {
   ];
   const pellets = kind === "rod" ? [16, 28, 40, 52, 64, 76] : [4, 12];
   return (
-    <svg viewBox="0 0 96 96" className="mt-1 h-[120px] w-full bg-[#f3e6d0]" role="img" aria-label={kind}>
-      <rect x="1" y="1" width="94" height="94" fill="#f3e6d0" stroke="#1a1410" />
+    <svg viewBox="0 0 96 96" className="mt-1 h-[120px] w-full bg-[#100c14]" role="img" aria-label={kind}>
+      <rect x="1" y="1" width="94" height="94" fill="#100c14" stroke="#1d1724" />
       {kind === "assembly" ? <rect x="4" y="4" width="88" height="88" fill="none" stroke="#1a1410" strokeWidth="2" /> : null}
       {rods.map((rod) => (
         <g key={rod.x + "-" + rod.y}>
@@ -166,8 +179,8 @@ export function NuclearDesk({
   const { eq, note, terms } = diffusionCopy(plant);
   const [term, setTerm] = useState<string | null>(null);
   const lesson = term ? TERM_LESSONS[term] : null;
-  // The three pictures in 3D. A sample for now: the PWR only. The flat drawings stay up until the 3D is ready.
-  const { ready: in3d, picture } = useScale3D(plant.type === "pwr", plant.scale);
+  // The three pictures in 3D (scale3dScene.ts). The flat drawings show only until it loads, or without WebGL.
+  const { ready: in3d, picture } = useScale3D(plant.type, plant.scale);
 
   return (
     <div className={compact ? "mt-3" : "mt-4"}>
@@ -182,13 +195,13 @@ export function NuclearDesk({
               onClick={() => onChange({ ...plant, scale: sc.id })}
               className={"border p-2 text-left " + (on ? "border-accent bg-accent/10" : "desk-ink border-border bg-surface")}
             >
-              <div className="teach-kicker">{sc.title}</div>
+              <div className="teach-kicker">{NAMES[plant.type]?.[sc.id] ?? sc.title}</div>
               <canvas ref={picture(sc.id)} data-testid={"scale3d-" + sc.id} className={in3d ? "mt-1 block h-[150px] w-full bg-[#100c14]" : "hidden"} aria-hidden="true" />
               {in3d ? null : sc.id === "core" ? (
                 <img
                   src={sc.id === "core" ? `/art/gen/stills/plate_${plant.type}.png?v=loops` : sc.art}
                   alt=""
-                  className="mt-1 h-[120px] w-full bg-[#f3e6d0] object-contain teach-pixel"
+                  className="mt-1 h-[120px] w-full bg-[#100c14] object-contain teach-pixel"
                   style={{ imageRendering: "pixelated" }}
                 />
               ) : (
@@ -203,7 +216,7 @@ export function NuclearDesk({
         })}
       </div>
 
-      {in3d ? <p className="mt-2 text-[11px] text-subtle">Color is power by height, from OpenMC, in the hottest assembly. Pins in one slice are drawn alike. Not to scale.</p> : null}
+      {in3d ? <p className="mt-2 text-[11px] text-subtle">{COLOR_NOTE[plant.type]}</p> : null}
       <p className="mt-2 font-mono text-[11px] text-good" data-testid="k-ladder">
         k∞ {k.kInf.toFixed(3)} · rod {k.kRod.toFixed(3)} · asm {k.kAsm.toFixed(3)} · core {k.kCore.toFixed(3)}
         <span className="ml-2 text-subtle">teaching proxy</span>

@@ -48,6 +48,8 @@ Source: `docs/decisions-pending.md` on this branch, plus the git history of the 
 
 | Asset | What it is | Tool | Date | Owner |
 |---|---|---|---|---|
+| `tools/artkit/crew_faces.py`, `public/art/ui/faces-crew/`, `public/art/ui/portraits/` | The crew's and player's faces, drawn by code from the walking sprites. No image model. | Claude | 22 Dec 2026 | look approved 22 Dec |
+| `src/game/NuclearDesk.tsx` card names and colour notes | Four card names and the two notes for pebble and salt; the rod note was approved with the samples. | Claude | 22 Dec 2026 | wording pending |
 | `src/game/siteText.ts` `typeLine` | Priya's plant-type line for the BWR, pebble and salt picks (her PWR line with the names swapped). | Claude | 21 Dec 2026 | approved 21 Dec (owner asked for the change) |
 | `src/game/Core3D.tsx`, `kWord` in `src/game/core3dModel.ts` | Labels, one-line reactor descriptions and notes in the 3D core view on the reactor design screens. The pictures are drawn by code from OpenMC results; no image model. | Claude | 21 Dec 2026 | pending |
 | `UI.jobsDoneEarly` in `src/game/uiStrings.ts` | One line of interface text: the next step once the morning's jobs are done. | Claude | 14 Dec 2026 | pending |
