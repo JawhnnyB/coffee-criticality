@@ -1916,7 +1916,7 @@ export function GameApp() {
               resolved: s.incidentResolved,
             }))}
             nearLabel={hallLabel(nearPrompt(s.nearLabel, s.nearNpc, s.nearNpc ? NPCS[s.nearNpc]?.name : undefined), siteKind(s.plant), s.room)}
-            canSkip={canSkipAhead(s)}
+            canSkip={!touch && canSkipAhead(s)}
             onSkip={() => {
               const st = stateRef.current;
               addMinutes(st, 14 * 60 - st.minutes);
@@ -2349,7 +2349,7 @@ export function GameApp() {
                     : "You're good at the work. The floor isn't safe enough yet for that to be enough."}
               </p>
               <p className="mt-2 text-[11px] text-[#6a4a32]">Teaching model, not a license.</p>
-              <div className="mt-5 flex flex-col gap-2">
+              <div className="sticky bottom-0 mt-5 flex flex-col gap-2 bg-[#f3e6d0] pt-2">
                 <button
                   type="button"
                   className="paper-btn"
@@ -2497,6 +2497,22 @@ export function GameApp() {
               }}
             >
               {s.flags.endingWalk ? `${s.timeLabel} · Close the week` : "The light is long · Close the shift"}
+            </button>
+          </div>
+        )}
+
+        {touch && mode === "play" && canSkipAhead(s) && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-20 z-20 flex justify-center px-4 sm:bottom-12">
+            <button
+              type="button"
+              className="pointer-events-auto paper px-4 py-2 font-display text-sm text-[#16110d]"
+              data-testid="skip-ahead"
+              onClick={() => {
+                addMinutes(s, 14 * 60 - s.minutes);
+                refresh();
+              }}
+            >
+              {UI.skipAhead}
             </button>
           </div>
         )}
