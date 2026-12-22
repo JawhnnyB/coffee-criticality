@@ -14,17 +14,17 @@ export type CabId = "catch" | "fish" | "plot" | "horde" | "delay" | "golf" | "ro
 export type CabWall = "unit" | "after" | "compare";
 
 export const CABS: { id: CabId; title: string; line: string; art: string; wall: CabWall }[] = [
-  { id: "catch", title: "CATCH.CAB", line: "Hunt the lie. Clock's running.", art: "/art/gen/props/cab_catch.png?v=art101", wall: "unit" },
-  { id: "delay", title: "DELAY.CAB", line: "The slope punches back.", art: "/art/gen/props/cab_delay.png?v=games", wall: "unit" },
-  { id: "rods", title: "ROD.BANK", line: "Chase the demand. Overlap the banks.", art: "/art/gen/props/cab_rods.png?v=games", wall: "unit" },
-  { id: "load", title: "LOAD.CAB", line: "The load is the opponent.", art: "/art/gen/props/cab_load.png?v=load", wall: "unit" },
-  { id: "phys", title: "PHYS.CAB", line: "Fission, analog MC, leak at the edge.", art: "/art/gen/props/cab_phys.png?v=phys", wall: "unit" },
-  { id: "pebble", title: "PEBBLE.CAB", line: "Drop TRISO. Core is the middle bin.", art: "/art/gen/props/cab_pebble.png?v=games", wall: "compare" },
-  { id: "fish", title: "FISH.CAB", line: "Lake Master. Wait for the bite.", art: "/art/gen/props/cab_fish.png?v=art101", wall: "after" },
-  { id: "golf", title: "GOLF.CAB", line: "Five holes on Mabel's lot.", art: "/art/gen/props/cab_golf.png?v=games", wall: "after" },
-  { id: "bowl", title: "BOWL.CAB", line: "Three frames. Jordan's after-shift.", art: "/art/gen/props/cab_bowl.png?v=games", wall: "after" },
-  { id: "horde", title: "HORDE.CAB", line: "Rounds. Six guns. Pixel night-shift.", art: "/art/gen/props/cab_horde.png?v=art101", wall: "after" },
-  { id: "plot", title: "PLOT.CAB", line: "Pests. Drought. Cut what you can.", art: "/art/gen/props/cab_plot.png?v=art101", wall: "after" },
+  { id: "catch", title: "CATCH.CAB", line: "Hunt the lie. Clock's running.", art: "/art/gen/props/cab_catch.png?v=screens", wall: "unit" },
+  { id: "delay", title: "DELAY.CAB", line: "The slope punches back.", art: "/art/gen/props/cab_delay.png?v=screens", wall: "unit" },
+  { id: "rods", title: "ROD.BANK", line: "Chase the demand. Overlap the banks.", art: "/art/gen/props/cab_rods.png?v=screens", wall: "unit" },
+  { id: "load", title: "LOAD.CAB", line: "The load is the opponent.", art: "/art/gen/props/cab_load.png?v=screens", wall: "unit" },
+  { id: "phys", title: "PHYS.CAB", line: "Fission, analog MC, leak at the edge.", art: "/art/gen/props/cab_phys.png?v=screens", wall: "unit" },
+  { id: "pebble", title: "PEBBLE.CAB", line: "Drop TRISO. Core is the middle bin.", art: "/art/gen/props/cab_pebble.png?v=screens", wall: "compare" },
+  { id: "fish", title: "FISH.CAB", line: "Lake Master. Wait for the bite.", art: "/art/gen/props/cab_fish.png?v=screens", wall: "after" },
+  { id: "golf", title: "GOLF.CAB", line: "Five holes on Mabel's lot.", art: "/art/gen/props/cab_golf.png?v=screens", wall: "after" },
+  { id: "bowl", title: "BOWL.CAB", line: "Three frames. Jordan's after-shift.", art: "/art/gen/props/cab_bowl.png?v=screens", wall: "after" },
+  { id: "horde", title: "HORDE.CAB", line: "Rounds. Six guns. Pixel night-shift.", art: "/art/gen/props/cab_horde.png?v=screens", wall: "after" },
+  { id: "plot", title: "PLOT.CAB", line: "Pests. Drought. Cut what you can.", art: "/art/gen/props/cab_plot.png?v=screens", wall: "after" },
 ];
 
 const WALLS: { id: CabWall; title: string; line: string }[] = [
