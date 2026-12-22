@@ -14,6 +14,16 @@
 import { NO_PAGES, type Cite, type RefKey } from "./refs";
 import type { DiagramId } from "./Diagrams";
 
+import { OPENMC as O } from "./openmcResults";
+
+/* This game's own OpenMC results (openmcResults.ts, generated). Rows that quote them say "this game's", cite OPENMC_RUN,
+ * and format the generated numbers here, so the words cannot drift from the run. */
+const n = (x: number, d: number) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const signed = (x: number, d: number) => (x > 0 ? "+" : x < 0 ? "−" : "") + n(Math.abs(x), d);
+const perF = (pcmPerK: number) => pcmPerK / 1.8;
+const kin = (p: "pwr" | "bwr" | "msr" | "pebble") => O[p].kinetics;
+const genTime = (us: number) => (us >= 1000 ? `${n(us / 1000, 1)} ms` : `${n(us, 0)} µs`);
+
 export type Choice = { label: string; ok: boolean; why: string };
 export type Question = { id: string; ask: string; choices: Choice[] };
 export type Bench = "delay" | "rods" | "phys" | "mc" | "load" | "trainer" | "shuffle" | "lab" | "export";
@@ -141,6 +151,7 @@ export const CURRICULUM: Topic[] = [
       { label: "f, thermal utilisation", value: "≈ 0.95 unborated, ≈ 0.88–0.92 with BOC boron", cites: [{ ref: "DOE2", page: "NP-03 p. 6", pdf: 30 }], approx: "Teaching values for this diagram. DOE's worked example on that page gives 0.932." },
       { label: "η, low-enriched fuel", value: "≈ 1.8–2.0", cites: [{ ref: "DOE2", page: "NP-03 p. 7", pdf: 31 }], approx: "DOE prints 2.07 for pure U-235 and 1.96 at 10% enrichment. Power-reactor fuel, at 3–5%, sits lower." },
       { label: "k∞, fresh hot lattice", value: "≈ 1.3", approx: "Usual range 1.25–1.4, set by enrichment and burnable absorber." },
+      { label: "k∞, this game's PWR pin (OpenMC)", value: `${n(O.pwr.pinKinf.v, 3)} at 3.1 %, hot, with 975 ppm boron`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
     ],
     questions: [
       {
@@ -156,7 +167,7 @@ export const CURRICULUM: Topic[] = [
     desk: ["six", "k∞", "Σ_a", "νΣ_f"],
     bench: ["phys"],
     seen: "Priya's designer ladder (k∞ → k_eff) and PHYS.CAB's pin board.",
-    refs: ["DOE2"],
+    refs: ["DOE2", "OPENMC_RUN"],
   },
   {
     id: "leakage",
@@ -211,12 +222,16 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "startup",
     diagramNote: "Each dot is a pause in a real-shaped startup: the banks pull A→D with overlap, the counts are subcritical multiplication, and the dashed line is the operator's extrapolation.",
-    approx: ["Bank worths of 950–1,250 pcm and −3,880 pcm with all banks in are typical sizes, picked so the core goes critical with bank D near 120 steps, the way a real estimated critical position often does. The counts here settle at once; a real core takes a minute or two per pull."],
+    approx: [
+      "Bank worths of 950–1,250 pcm and −3,880 pcm with all banks in are typical sizes, picked so the core goes critical with bank D near 120 steps, the way a real estimated critical position often does. The counts here settle at once; a real core takes a minute or two per pull.",
+      "A pebble bed approaches critical by loading pebbles, not pulling rods. HTR-10 first went critical with about 123 cm of pebbles (IAEA-TECDOC-1382). This game's model needs less, because it leaves out the impurities, boronated bricks and coolant channels that soak up neutrons in the real reactor.",
+    ],
     numbers: [
       { label: "Reactivity", value: "ρ = (k − 1)/k; 1 pcm = 10⁻⁵", cites: [{ ref: "DOE2", page: "NP-03 p. 18", pdf: 42 }, { ref: "DOE2", page: "NP-03 p. 19", pdf: 43 }] },
       { label: "Subcritical multiplication", value: "M = 1/(1 − k)", cites: [{ ref: "DOE2", page: "NP-04 p. 2", pdf: 94 }] },
       { label: "Count rates", value: "CR₁/CR₂ = (1 − k₂)/(1 − k₁)", cites: [{ ref: "DOE2", page: "NP-04 p. 5", pdf: 97 }] },
       { label: "Halving shutdown margin", value: "doubles the counts", cites: [{ ref: "DOE2", page: "NP-04 p. 6", pdf: 98 }], prints: "DOE's example: from −1000 to −500 pcm, 42 counts per second become 83." },
+      { label: "Critical pebble height, this game's pebble bed (OpenMC)", value: `≈ ${n(Math.round(O.pebble.criticalHeightCm.v), 0)} cm of pebbles`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
     ],
     questions: [
       {
@@ -245,7 +260,7 @@ export const CURRICULUM: Topic[] = [
     desk: ["k"],
     bench: ["rods"],
     seen: "ROD.BANK's first level is a startup.",
-    refs: ["DOE2", "WTSM81"],
+    refs: ["DOE2", "WTSM81", "OPENMC_RUN"],
   },
   {
     id: "delayed",
@@ -270,6 +285,8 @@ export const CURRICULUM: Topic[] = [
       { label: "β, Pu-239", value: "0.0020", cites: [{ ref: "DOE2", page: "NP-04 p. 12", pdf: 104 }] },
       { label: "β_eff, PWR (typical)", value: "≈ 0.0055–0.0070 BOC → 0.0040–0.0060 EOC", cites: [{ ref: "CATAWBA", page: "Table 4-5, page 1 of 2" }], prints: "The design limits for one plant. A given cycle sits inside them." },
       { label: "Generation time Λ, PWR", value: "≈ 16–32 µs", cites: [{ ref: "CATAWBA", page: "Table 4-5, page 1 of 2" }], prints: "Printed as prompt neutron lifetime, 16–22 µs early and 18–32 µs late. The two are equal when k = 1." },
+      { label: "β_eff, this game's four plants (OpenMC)", value: `PWR ${n(kin("pwr").betaEff.v, 4)}, BWR ${n(kin("bwr").betaEff.v, 4)}, molten salt ${n(kin("msr").betaEff.v, 4)} (salt standing still), pebble ${n(kin("pebble").betaEff.v, 4)}; each ± ${n(Math.max(kin("pwr").betaEff.s ?? 0, kin("bwr").betaEff.s ?? 0, kin("msr").betaEff.s ?? 0, kin("pebble").betaEff.s ?? 0), 4)} or better`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
+      { label: "Generation time Λ, this game's plants (OpenMC)", value: `PWR ${genTime(kin("pwr").genTimeUs.v)}, BWR ${genTime(kin("bwr").genTimeUs.v)}, molten salt ${genTime(kin("msr").genTimeUs.v)}, pebble ${genTime(kin("pebble").genTimeUs.v)}: graphite slows neutrons gently, so they live longer`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
       { label: "Stable period (small ρ)", value: "τ ≈ (β − ρ)/(λ_eff ρ), λ_eff 0.1 /s rising", cites: [{ ref: "DOE2", page: "NP-04 p. 16", pdf: 108 }, { ref: "DOE2", page: "NP-04 p. 14", pdf: 106 }] },
       { label: "Above $1", value: "τ ≈ Λ/(ρ − β)", cites: [{ ref: "DOE2", page: "NP-04 p. 16", pdf: 108 }], approx: "DOE defines prompt critical on that page. This form is standard point kinetics with the delayed term left out." },
       { label: "Startup rate", value: "SUR = 26.06/τ DPM", cites: [{ ref: "DOE2", page: "NP-04 p. 17", pdf: 109 }] },
@@ -311,7 +328,7 @@ export const CURRICULUM: Topic[] = [
     desk: ["delayed", "beta", "period"],
     bench: ["delay"],
     seen: "DELAY.CAB uses these exact six groups (sped up 8×).",
-    refs: ["KEEPIN", "DOE2", "CATAWBA"],
+    refs: ["KEEPIN", "DOE2", "CATAWBA", "OPENMC_RUN"],
   },
   {
     id: "rods",
@@ -333,6 +350,7 @@ export const CURRICULUM: Topic[] = [
       { label: "Full travel", value: "228 steps (142.5 in), 5/8 in per step", cites: [{ ref: "BEAVRS", page: "p. 38" }, { ref: "WTSM81", page: "p. 8.1-4" }] },
       { label: "Withdrawal order", value: "A → B → C → D, ~100-step overlap; insert D → A", cites: [{ ref: "WTSM81", page: "pp. 8.1-8 and 8.1-9" }] },
       { label: "All rods inserted (typical)", value: "≈ 7,000–9,000 pcm", cites: [{ ref: "CATAWBA", page: "Table 4-7, page 1 of 1" }, { ref: "SALEM", page: "Table 4.3-3, page 1 of 1" }], prints: "Catawba prints 7.65 to 8.53% Δρ and Salem 8.00 to 8.60% Δρ, both for 53 rods. 1% Δρ is 1,000 pcm." },
+      { label: "All rods inserted, this game's PWR (OpenMC)", value: `${n(Math.round(O.pwr.allRodsInPcm.v / 10) * 10, 0)} pcm at hot zero power`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
       { label: "Largest single bank", value: "< 2,000 pcm", cites: [{ ref: "SALEM", page: "Table 4.3-2, page 1 of 2" }] },
       { label: "Rod alignment", value: "within 12 steps of the group", cites: [{ ref: "WTSM22", page: "p. 2.2-17" }] },
     ],
@@ -359,7 +377,7 @@ export const CURRICULUM: Topic[] = [
     desk: ["Σ_a"],
     bench: ["rods"],
     seen: "ROD.BANK: hold the reactivity demand with banks that move like these.",
-    refs: ["WTSM81", "BEAVRS", "WTSM22", "CATAWBA", "SALEM", "DOE2"],
+    refs: ["WTSM81", "BEAVRS", "WTSM22", "CATAWBA", "SALEM", "DOE2", "OPENMC_RUN"],
   },
   {
     id: "boron",
@@ -376,12 +394,17 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "boron",
     diagramNote: "These are measured letdown points from a real Westinghouse core (MIT's BEAVRS benchmark): a first core, which carries a lot of burnable absorber and so less boron, and the reload after it. The calculator turns a reactivity need into a dilution.",
-    approx: ["−8 pcm/ppm is a typical full-power value (−7 to −10). The real worth changes with temperature, boron level and burnup. The letdown points are measured, not approximate."],
+    approx: [
+      "−8 pcm/ppm is a typical full-power value (−7 to −10). The real worth changes with temperature, boron level and burnup. The letdown points are measured, not approximate.",
+      "This game's OpenMC PWR leaves out BEAVRS's 1,266 burnable absorber (Pyrex) rods, so boron has to hold down all the fresh fuel's spare reactivity by itself. That is why its critical boron is so far above BEAVRS's 975 ppm, and with more slow neutrons about, each ppm is worth more than in a real core.",
+    ],
     numbers: [
       { label: "Boron worth (typical, HFP)", value: "≈ −7 to −10 pcm/ppm", cites: [{ ref: "SALEM", page: "Table 4.3-2, page 1 of 2" }], prints: "Salem prints −16 to −6 pcm/ppm across all its conditions." },
       { label: "Critical boron, BOC HFP eq. Xe (typical)", value: "≈ 1,000–1,300 ppm", cites: [{ ref: "CATAWBA", page: "Table 4-6, page 1 of 1" }], prints: "1,050 ppm at full power with equilibrium xenon, first cycle. 1,350 with no xenon." },
       { label: "End of cycle", value: "near 0 ppm", cites: [{ ref: "BEAVRS", page: "Table 25, p. 73" }], prints: "29 ppm measured at 327 full-power days." },
       { label: "BEAVRS cycle 1 HZP all rods out", value: "975 ppm", cites: [{ ref: "BEAVRS", page: "Table 22, p. 65" }] },
+      { label: "Boron worth, this game's PWR (OpenMC)", value: `${signed(O.pwr.boronWorthPcmPerPpm.v, 1)} pcm/ppm at hot zero power, no burnable absorbers`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
+      { label: "Critical boron, this game's PWR (OpenMC)", value: `${n(Math.round(O.pwr.criticalBoronPpm.v / 10) * 10, 0)} ppm at hot zero power, all rods out`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
     ],
     questions: [
       {
@@ -397,7 +420,7 @@ export const CURRICULUM: Topic[] = [
     desk: ["Σ_a", "MTC"],
     bench: [],
     seen: "The outage's boron letdown fit uses the same BEAVRS points.",
-    refs: ["SALEM", "CATAWBA", "BEAVRS", "DOE2"],
+    refs: ["SALEM", "CATAWBA", "BEAVRS", "DOE2", "OPENMC_RUN"],
   },
   {
     id: "feedback",
@@ -414,9 +437,16 @@ export const CURRICULUM: Topic[] = [
     ],
     diagram: "doppler",
     diagramNote: "One U-238 capture resonance (6.67 eV) computed at two temperatures. Heat the fuel and the line widens. The readout is the self-shielded capture, which is what rises.",
-    approx: ["One resonance with a round peak height and a typical 60 b dilution. The trend (wider, lower, more capture as the fuel heats) is the physics; the percentages are illustrative, of the right size but not a coefficient for any core."],
+    approx: [
+      "One resonance with a round peak height and a typical 60 b dilution. The trend (wider, lower, more capture as the fuel heats) is the physics; the percentages are illustrative, of the right size but not a coefficient for any core.",
+      "This game's OpenMC PWR comes out with a slightly positive MTC at hot zero power. That is the low-power, early-cycle case the lesson describes, made stronger because the model carries a lot of boron and no burnable absorbers. Its error bar is wide because the case warms the water by only 18 K.",
+    ],
     numbers: [
       { label: "Doppler coefficient (typical)", value: "≈ −1 to −3 pcm/°F", cites: [{ ref: "CATAWBA", page: "Table 4-5, page 1 of 2" }, { ref: "WTSM21", page: "Figure 2.1-5, p. 2.1-10" }], prints: "Catawba requires −0.9 or more negative early and −1.2 late. The NRC figure is marked −1.2." },
+      { label: "Doppler, this game's PWR (OpenMC)", value: `${signed(perF(O.pwr.dopplerPcmPerK.v), 1)} pcm/°F (${signed(O.pwr.dopplerPcmPerK.v, 2)} pcm/K), hot zero power`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
+      { label: "MTC, this game's PWR (OpenMC)", value: `${signed(perF(O.pwr.mtcPcmPerK.v), 1)} pcm/°F (${signed(O.pwr.mtcPcmPerK.v, 1)} ± ${n(O.pwr.mtcPcmPerK.s ?? 0, 1)} pcm/K) at hot zero power, 975 ppm`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
+      { label: "Void coefficient, this game's BWR (OpenMC)", value: `${signed(O.bwr.voidCoeff0to40PcmPerPct.v, 0)} pcm per % void up to 40 %, ${signed(O.bwr.voidCoeff40to70PcmPerPct.v, 0)} from 40 to 70 %`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
+      { label: "Salt temperature, this game's molten salt reactor (OpenMC)", value: `${signed(O.msr.saltCoeffPcmPerK.v, 1)} pcm/K; graphite ${signed(O.msr.graphiteCoeffPcmPerK.v, 1)} pcm/K`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
       { label: "MTC, BOC HFP (typical)", value: "≈ 0 to −10 pcm/°F", cites: [{ ref: "CATAWBA", page: "Table 4-5, page 1 of 2" }], prints: "Above 70% power it must be −0.233 or more negative." },
       { label: "MTC, EOC HFP (typical)", value: "≈ −25 to −45 pcm/°F", cites: [{ ref: "CATAWBA", page: "Table 4-5, page 1 of 2" }, { ref: "SALEM", page: "Table 4.3-2, page 1 of 2" }], prints: "Catawba allows −24 to −51. Salem prints down to −44." },
       { label: "Power defect", value: "≈ 1,000–1,500 pcm BOC; 2,000–3,000 EOC", cites: [{ ref: "SALEM", page: "Table 4.3-3, page 1 of 1" }], prints: "Salem's Doppler and moderator lines add up to 1.43% Δρ early and 2.55% late." },
@@ -435,7 +465,7 @@ export const CURRICULUM: Topic[] = [
     desk: ["Doppler", "MTC"],
     bench: ["trainer"],
     seen: "The ΔT bench's power defect and coolant coefficient.",
-    refs: ["CATAWBA", "WTSM21", "SALEM", "DOE2"],
+    refs: ["CATAWBA", "WTSM21", "SALEM", "DOE2", "OPENMC_RUN"],
   },
   {
     id: "poisons",
@@ -745,6 +775,7 @@ export const CURRICULUM: Topic[] = [
       { label: "Fick's law", value: "J = −D ∇φ", cites: [{ ref: "NRCDIFF", page: "slide 7" }] },
       { label: "Monte Carlo error", value: "σ ∝ 1/√N (active batches)", cites: [{ ref: "OPENMC", page: "§7.2.1" }] },
       { label: "Inactive batches", value: "50–100 for small models, hundreds for large", cites: [{ ref: "OPENMC", page: "§7.2.2" }] },
+      { label: "This game's own OpenMC runs", value: `${O.run.cases} cases of the four plants in ${n(O.run.hours, 1)} h on ${O.run.threads} threads; each full core's k to about ± 0.0003`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
     ],
     questions: [
       {
@@ -760,7 +791,7 @@ export const CURRICULUM: Topic[] = [
     desk: ["D", "∇²φ"],
     bench: ["mc"],
     seen: "PHYS.CAB's analog Monte Carlo, the design desk below, and its OpenMC export.",
-    refs: ["NRCDIFF", "OPENMC", "BEAVRS"],
+    refs: ["NRCDIFF", "OPENMC", "BEAVRS", "OPENMC_RUN"],
   },
 ];
 

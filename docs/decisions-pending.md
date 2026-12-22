@@ -686,3 +686,9 @@ The owner asked for all three on 22 December. Words and numbers in it that are A
 - **New font:** Departure Mono replaces Pixelify Sans everywhere.
 
 Evidence: `docs/audit/2026-12-22-sources-browser/`.
+## OpenMC results plates (20 December 2026)
+
+- **Decided by the owner, 20 December 2026 (in chat):** "prepare Grok to design the images for the results due to Grok's high fidelity imagination generation tool". C narrowed this to pictures with nothing readable in them: every chart, map and number is drawn in code from the data.
+- **Applied:** four header plates for the "This plant in OpenMC" card on Priya's desk, made with Grok Imagine from OpenMC's geometry slices in `docs/grok/openmc-results/ref/`, box-sampled, snapped to the game palette and written at 320×180 with hard edges and no vignette. No numbers, letters, labels, axes or chart shapes. Paintings kept in `reference/painted/openmc/`.
+  - `public/art/plates/plate_openmc_pwr.png`, `plate_openmc_bwr.png`, `plate_openmc_msr.png`, `plate_openmc_pebble.png`
+- **Waiting on the owner:** whether to keep the PWR, molten salt and pebble plates as they are. They follow OpenMC's geometry less closely than the BWR plate (round fuel rings instead of square assemblies; a triangular web instead of square graphite stringers; one large cut pebble instead of the bed). See `docs/audit/2026-12-20-openmc/README.md`.

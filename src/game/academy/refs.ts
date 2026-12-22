@@ -65,6 +65,7 @@ export const REFS = {
   OPENMC: { title: "OpenMC User's Guide, Chapter 7: Execution Settings", short: "OpenMC guide", publisher: "The OpenMC project", url: "https://docs.openmc.org/en/latest/usersguide/settings.html", kind: "web", pages: "A web page, cited by section number." },
   CHERENKOV: { title: "Cherenkov Radiation, Explained", short: "DOE article", publisher: "U.S. Department of Energy, Office of Nuclear Energy", url: "https://www.energy.gov/ne/articles/cherenkov-radiation-explained", kind: "web" },
   BEAVRS: { title: "BEAVRS benchmark specification 2.0.2 (the outage's core map and boron letdown)", short: "BEAVRS spec", publisher: "MIT Computational Reactor Physics Group", url: "https://bpb-us-e1.wpmucdn.com/sites.mit.edu/dist/9/643/files/2024/07/BEAVRS_2.0.2_spec.pdf", kind: "pdf" },
+  OPENMC_RUN: { title: "This game's own OpenMC runs of the four teaching plants (ENDF/B-VIII.0)", short: "Our OpenMC runs", publisher: "This game, reference/openmc/ in its repository", url: "https://github.com/JawhnnyB/coffee-criticality/tree/main/reference/openmc", kind: "web", pages: "Our own calculation, not a published document. summary.csv lists every case." },
 } as const satisfies Record<string, Ref>;
 
 export type RefKey = keyof typeof REFS;

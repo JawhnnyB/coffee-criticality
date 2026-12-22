@@ -1,5 +1,7 @@
 "use client";
 
+import { OPENMC } from "./academy/openmcResults";
+import { openmcCaveat, openmcLadder } from "./academy/openmcDiagrams";
 import { useState } from "react";
 import type { DesignScale, PlantDesign, PlantType } from "./plant";
 import {
@@ -221,6 +223,31 @@ export function NuclearDesk({
         k∞ {k.kInf.toFixed(3)} · rod {k.kRod.toFixed(3)} · asm {k.kAsm.toFixed(3)} · core {k.kCore.toFixed(3)}
         <span className="ml-2 text-subtle">teaching proxy</span>
       </p>
+
+      <div className="desk-ink mt-3 border border-border bg-surface p-3" data-testid="openmc-card">
+        <img
+          src={`/art/plates/plate_openmc_${plant.type}.png`}
+          alt=""
+          className="mb-2 h-[90px] w-full object-contain teach-pixel"
+          style={{ imageRendering: "pixelated" }}
+        />
+        <div className="teach-kicker">This plant in OpenMC</div>
+        <p className="mt-1 font-mono text-[11px] text-good" data-testid="openmc-ladder">
+          {openmcLadder(plant.type).map(([label, x], i) => (
+            <span key={label}>
+              {i > 0 && " → "}
+              {label} {x.v.toFixed(3)}
+            </span>
+          ))}
+        </p>
+        <p className="mt-1 font-mono text-[11px] text-muted">
+          β_eff {OPENMC[plant.type].kinetics.betaEff.v.toFixed(4)} ± {(OPENMC[plant.type].kinetics.betaEff.s ?? 0).toFixed(4)} · Λ{" "}
+          {OPENMC[plant.type].kinetics.genTimeUs.v.toFixed(1)} µs ± {Number((OPENMC[plant.type].kinetics.genTimeUs.s ?? 0).toPrecision(1))}
+        </p>
+        <p className="mt-1 text-[10px] text-subtle" data-testid="openmc-caveat">
+          {openmcCaveat(plant.type)}
+        </p>
+      </div>
 
       <p className="mt-2 text-sm leading-relaxed text-fg" data-testid="verdict">
         <span className="teach-kicker mr-2">VERDICT</span>
