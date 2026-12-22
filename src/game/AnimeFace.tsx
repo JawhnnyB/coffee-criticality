@@ -18,6 +18,10 @@ export const FACE_SIZE = 64;
 /** The two sets share a layout (3 frames x 6 moods); the DS trainer-card set is 80px a frame and transparent. */
 const STYLE: Record<FaceStyle, { dir: string; px: number }> = { anime: { dir: "faces", px: 64 }, ds: { dir: "faces-gen4", px: 80 } };
 
+/** Faces redrawn in the walking sprites' style (tools/artkit/crew_faces.py). A sample for now: Elena only. */
+const CREW_STYLE = { dir: "faces-crew", px: 48 };
+const HAS_CREW = new Set(["elena"]);
+
 export function useFaceStyle(): FaceStyle {
   const [v, setV] = useState<FaceStyle>(() => faceStyle());
   useEffect(() => watchFaceStyle(setV), []);
@@ -40,7 +44,8 @@ function useTalking(on: boolean): boolean {
 export function AnimeFace({ id, mood = "even", live = false, size: asked = 192 }: { id: string; mood?: Mood; live?: boolean; size?: number }) {
   const who = artId(id);
   const style = useFaceStyle();
-  const { dir, px } = STYLE[style];
+  const crew = style === "anime" && HAS_CREW.has(who);
+  const { dir, px } = crew ? CREW_STYLE : STYLE[style];
   // Whole pixels: the talk box's 192 is 3x an anime frame; a DS frame shows at 2x (160). Small uses show 1x.
   const size = style === "ds" ? (asked >= 128 ? px * 2 : px) : asked;
   const calm = prefersReducedMotion();
@@ -86,7 +91,7 @@ export function AnimeFace({ id, mood = "even", live = false, size: asked = 192 }
       data-face={who}
       data-mood={mood}
       data-frame={["idle", "talk", "blink"][col]}
-      data-style={style}
+      data-style={crew ? "crew" : style}
     >
       <div
         key={live ? mood : "still"}

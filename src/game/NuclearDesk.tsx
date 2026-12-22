@@ -17,6 +17,7 @@ import {
 } from "./nuclearLab";
 import { siteKind } from "./plantLoops";
 import { speak } from "./siteText";
+import { useScale3D } from "./useScale3D";
 
 const SCALES: { id: DesignScale; title: string; sub: string; art: string }[] = [
   { id: "rod", title: "Fuel rod", sub: "Infinite pin · reflective", art: "/art/gen/stills/term_pellet.png?v=pixel" },
@@ -165,6 +166,8 @@ export function NuclearDesk({
   const { eq, note, terms } = diffusionCopy(plant);
   const [term, setTerm] = useState<string | null>(null);
   const lesson = term ? TERM_LESSONS[term] : null;
+  // The three pictures in 3D. A sample for now: the PWR only. The flat drawings stay up until the 3D is ready.
+  const { ready: in3d, picture } = useScale3D(plant.type === "pwr", plant.scale);
 
   return (
     <div className={compact ? "mt-3" : "mt-4"}>
@@ -180,7 +183,8 @@ export function NuclearDesk({
               className={"border p-2 text-left " + (on ? "border-accent bg-accent/10" : "desk-ink border-border bg-surface")}
             >
               <div className="teach-kicker">{sc.title}</div>
-              {sc.id === "core" ? (
+              <canvas ref={picture(sc.id)} data-testid={"scale3d-" + sc.id} className={in3d ? "mt-1 block h-[150px] w-full bg-[#100c14]" : "hidden"} aria-hidden="true" />
+              {in3d ? null : sc.id === "core" ? (
                 <img
                   src={sc.id === "core" ? `/art/gen/stills/plate_${plant.type}.png?v=loops` : sc.art}
                   alt=""
@@ -199,6 +203,7 @@ export function NuclearDesk({
         })}
       </div>
 
+      {in3d ? <p className="mt-2 text-[11px] text-subtle">Color is power by height, from OpenMC, in the hottest assembly. Pins in one slice are drawn alike. Not to scale.</p> : null}
       <p className="mt-2 font-mono text-[11px] text-good" data-testid="k-ladder">
         k∞ {k.kInf.toFixed(3)} · rod {k.kRod.toFixed(3)} · asm {k.kAsm.toFixed(3)} · core {k.kCore.toFixed(3)}
         <span className="ml-2 text-subtle">teaching proxy</span>

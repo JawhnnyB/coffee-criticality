@@ -651,3 +651,13 @@ Owner-approved wording from the tonight brief applied on `g/demo-b`:
 - Cold open drops “loading sheet” for pebble and salt
 - Friday desk prompt follows the job
 - Week 2 Day 1 and Jordan greet for returning players
+
+## Art samples: two looks for the whole game (22 December 2026, Claude, on `c/art-samples`, not merged)
+
+Owner direction, 22 December: the art styles clash; make samples, wait for approval, then overhaul. The proposal is two looks: warm pixel art for the world, and dark screens in the 3D core's colours for the plant's own displays. The night cameras and the painted memories stay as they are.
+
+- **Sample 1:** Elena's talk face redrawn in the walking sprites' style, six moods (`tools/artkit/crew_faces.py`, `public/art/ui/faces-crew/`). The rest of the crew still have the old faces.
+- **Sample 2:** the PWR's fuel rod, assembly and full-core cards in 3D (`src/game/scale3dScene.ts`, `useScale3D.ts`). The other three reactors still have the flat drawings.
+- **New line to approve:** "Color is power by height, from OpenMC, in the hottest assembly. Pins in one slice are drawn alike. Not to scale."
+
+Evidence: `docs/audit/2026-12-22-art-samples/`.
