@@ -103,3 +103,5 @@ Source: `docs/decisions-pending.md` on this branch, plus the git history of the 
 | Early desk lines at the top of `docs/decisions-pending.md` (`whyThermal`, `voidStep`, and the lists above the 18 Nov section) | Teaching and control copy. | Claude | 18 Nov 2026 | approved 20 Nov (the standing approval covers the earlier lists in this file) |
 
 Physics drawings, overhead sprites, and the computed Academy diagrams are named in the story-plate entry as not touched by the image model. They are not rows.
+
+| Claude | 21 Dec 2026 | approved 21 Dec | ΔT hold range, fuel Priya line, scale line, this-site labels, pebble ~7 MPa, loading-sheet cold open, Friday desk prompt, week-2 Day 1 and Jordan greet |

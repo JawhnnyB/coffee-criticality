@@ -5,7 +5,7 @@ import { NuclearDesk, OpenMCPane } from "./NuclearDesk";
 import { computeKeff } from "./nuclearLab";
 import { PlantHud } from "./PlantHud";
 import { TeachMeta, TeachPriya, TYPE_THUMB } from "./TeachFrame";
-import { typeLine } from "./siteText";
+import { typeLine, dtHoldLine, fuelPriyaLine, scalePriyaLine } from "./siteText";
 import {
   DEFAULT_PLANT,
   plantTitle,
@@ -112,7 +112,7 @@ export function ReactorBuilder({
                 options={[
                   { id: "pwr", label: "PWR", note: "CRDMs on top. Liquid primary ~16 MPa. Steam generator. Pressurizer." },
                   { id: "bwr", label: "BWR", note: "Boils in the vessel. Rods from below. Steam to turbine. No SG. ~7 MPa." },
-                  { id: "pebble", label: "Pebble / TRISO", note: "Helium courier ~6 MPa. Packed pebbles, graphite reflector, TRISO onion." },
+                  { id: "pebble", label: "Pebble / TRISO", note: "Helium courier ~7 MPa. Packed pebbles, graphite reflector, TRISO onion." },
                   { id: "msr", label: "MSR / salt", note: "Fuel dissolved in salt. Graphite channels. Freeze plug / drain tank. Near-atm." },
                 ].map((o) => (o.id === plant.type ? { ...o, label: `${o.label} — this site` } : o))}
               />
@@ -142,7 +142,12 @@ export function ReactorBuilder({
             <div className="teach-span-7">
               <h2 className="teach-title">{step.title}</h2>
               <div className="mt-3">
-                <TeachPriya line={step.priya} size={96} />
+                <TeachPriya line={
+  i === 3 ? dtHoldLine(plant.type) :
+  i === 4 ? fuelPriyaLine(plant.type) :
+  i === 5 ? scalePriyaLine() :
+  step.priya
+} size={96} />
               </div>
               {i === 2 && (
                 <Picker
@@ -150,7 +155,7 @@ export function ReactorBuilder({
                   onChange={(v) => setPlant({ ...plant, powerMW: Number(v) })}
                   options={[
                     { id: "900", label: "900 MWe", note: "Quieter core. More margin." },
-                    { id: "1100", label: "1,100 MWe — this site", note: "The number on the stack." },
+                    { id: "1100", label: plant.type === "pebble" ? "1,100 MWe" : "1,100 MWe — this site", note: "The number on the stack." },
                     { id: "1300", label: "1,300 MWe", note: "More heat. Same law." },
                   ]}
                 />
@@ -187,9 +192,9 @@ export function ReactorBuilder({
                   onChange={(v) => setPlant({ ...plant, enrich: Number(v) })}
                   options={[
                     { id: "3.5", label: "3.5% U-235", note: "Softer flux. Longer shuffle later." },
-                    { id: "4.5", label: "4.5% — this site", note: "The number Priya already loves." },
+                    { id: "4.5", label: plant.type === "pebble" ? "4.5%" : "4.5% — this site", note: "The number Priya already loves." },
                     { id: "5", label: "5.0%", note: "Peak will shout if you stack it in the middle." },
-                    { id: "8.5", label: "8.5% — pebble typical", note: "TRISO teaching default." },
+                    { id: "8.5", label: plant.type === "pebble" ? "8.5% — this site" : "8.5% — pebble typical", note: "TRISO teaching default." },
                   ]}
                 />
               )}
