@@ -212,6 +212,8 @@ export const COLT_LINES: Record<string, string> = {
   // Morning briefs.
   "Holt: You signed the core on paper. Today, go and meet it. If something's wrong, bring me the time and place.":
     "Colt: You signed the core on paper. Today, go and meet it. Anything looks off, come and find me.",
+  "Holt: You know the floor now. If something's wrong, bring me the time and place.":
+    "Colt: You know the floor now. Anything looks off, come and find me.",
   "Holt: Tommy has a lockout on pump 2A today. Watch how he does it. And please, one Academy module.":
     "Colt: Tommy has a lockout on pump 2A. Watch him, and ask him why. One Academy module if you can.",
   "Holt: A dose sticker in Maintenance reads high. Marcus will hope it's a typo. Be kind. Say the number anyway.":

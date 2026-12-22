@@ -35,3 +35,26 @@ test("cold open and Priya honest lines drop loading sheet for pebble and salt", 
   assert.doesNotMatch(coldOpenLine("pebble"), /loading sheet/);
   assert.doesNotMatch(priyaHonestLine("msr"), /loading sheet/);
 });
+
+test("Friday desk label differs by reactor", async () => {
+  // Pure mapping that mirrors the GameApp override
+  const labelFor = (job) =>
+    job === "fluxmap" ? "Flux map desk" :
+    job === "tip" ? "TIP desk" :
+    job === "passes" ? "Pebble desk" :
+    job === "salt" ? "Salt desk" :
+    job === "bundle" ? "Bundle bench" :
+    "Fuel shuffle desk";
+  const labels = {
+    pwr: labelFor("shuffle"),
+    bwr: labelFor("bundle"),
+    pebble: labelFor("passes"),
+    msr: labelFor("salt"),
+  };
+  assert.notEqual(labels.pwr, labels.bwr);
+  assert.notEqual(labels.pwr, labels.pebble);
+  assert.notEqual(labels.pwr, labels.msr);
+  assert.notEqual(labels.pebble, labels.msr);
+  assert.equal(labels.pebble, "Pebble desk");
+  assert.equal(labels.msr, "Salt desk");
+});

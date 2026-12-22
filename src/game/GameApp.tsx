@@ -59,7 +59,7 @@ import { hasSave, hydrateSave, peekSave, wipeSave, writeSave } from "./save";
 import { setNextNightSeed } from "./nightwatch/model";
 import { computeKeff } from "./nuclearLab";
 import { NuclearDesk } from "./NuclearDesk";
-import { anatomyLines, hallBlurb, siteLine } from "./siteText";
+import { anatomyLines, hallBlurb, siteLine, coldOpenLine, priyaHonestLine } from "./siteText";
 import { LoopSchematic } from "./LoopSchematic";
 import { readFace } from "./siteFace";
 import { DEPARTMENTS, dayDef, eodNpcLine, incidentOwner, NOT_HELD_SHORE, setWeekContext, shoreLine, yesterdayLine } from "./week";
@@ -938,8 +938,14 @@ export function GameApp() {
     // end of the week (refuel/byType.ts). Copies: the content arrays are shared.
     const voiceFor = (s: GameState, lines: Line[]): Line[] => {
       const ctx = contextOf(s.flags, s.plant?.type ?? "pwr");
-      if (ctx.plant !== "colt" && ctx.week < 1) return lines;
-      const voiced = ctx.plant === "colt" ? coltDialogue(lines) : lines.map((l) => ({ ...l }));
+      const kind = siteKind(s.plant);
+      const swapped = lines.map((l) =>
+        l.text.includes("I've read your loading sheet four times")
+          ? { ...l, text: priyaHonestLine(kind) }
+          : l
+      );
+      if (ctx.plant !== "colt" && ctx.week < 1) return swapped;
+      const voiced = ctx.plant === "colt" ? coltDialogue(swapped) : swapped.map((l) => ({ ...l }));
       return voiced.map((l) => ({ ...l, text: weekText(l.text, ctx) }));
     };
     const startRoomBeat = (s: GameState, intro: RoomIntro) => {
@@ -1140,7 +1146,8 @@ export function GameApp() {
       if (s.period !== "afternoon" && s.objective === dayDef(s.day).items[0]) s.objective = UI.jobsDoneEarly;
       // Friday desk prompt: override the generic "Fuel shuffle desk" for the job this site is running.
       if (s.nearId === "shuffle" && s.day >= 5) {
-        const job = fridayJob(s);
+        const ctx = contextOf(s.flags, s.plant?.type ?? "pwr");
+        const job = fridayJob(ctx.week, ctx.kind ?? "pwr");
         const label =
           job === "fluxmap" ? "Flux map desk" :
           job === "tip" ? "TIP desk" :
