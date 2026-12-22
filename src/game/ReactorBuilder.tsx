@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useState } from "react";
 import { NuclearDesk, OpenMCPane } from "./NuclearDesk";
+import { computeKeff } from "./nuclearLab";
 import { PlantHud } from "./PlantHud";
 import { TeachMeta, TeachPriya, TYPE_THUMB } from "./TeachFrame";
 import { typeLine } from "./siteText";
@@ -65,7 +66,7 @@ export function ReactorBuilder({
   lockType?: PlantType;
 }) {
   const [i, setI] = useState(0);
-  const [plant, setPlant] = useState<PlantDesign>(lockType ? withTypeDefaults(DEFAULT_PLANT, lockType) : DEFAULT_PLANT);
+  const [plant, setPlant] = useState<PlantDesign>(withTypeDefaults(DEFAULT_PLANT, lockType ?? "pwr"));
 
   const step = STEPS[i];
   const last = i === STEPS.length - 1;
@@ -255,9 +256,19 @@ function Nav({
         </button>
       )}
       {last ? (
-        <button type="button" className="btn-primary" onClick={() => onDone(plant)}>
-          Sign the unit
-        </button>
+        <>
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={(() => { const k = computeKeff(plant).kCore; return k > 1.05 || k < 0.95; })()}
+            onClick={() => onDone(plant)}
+          >
+            Sign the unit
+          </button>
+          {(() => { const k = computeKeff(plant).kCore; return k > 1.05 || k < 0.95; })() && (
+            <span className="text-[12px] text-muted">The desk does not sign this yet. Go back and change the fuel or the reflector.</span>
+          )}
+        </>
       ) : (
         <button type="button" className="btn-primary" data-testid="builder-continue" onClick={onNext}>
           Continue
