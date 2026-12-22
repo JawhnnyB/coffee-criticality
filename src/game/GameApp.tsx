@@ -125,6 +125,7 @@ import {
   overlap,
   bumpTrust,
   update,
+  addMinutes,
   type Actions,
   type GameState,
   type Mode,
@@ -133,6 +134,7 @@ import {
 import type { AcademyTier, Choice, Line, Mood, NpcId, RoleId, RoomIntro } from "./content";
 import { copyLines, introFlag, introPinsFor, markIntrosSeen, roomIntroDue, VALVE_JOB_IDS, valveCall, valveWait } from "./roomIntro";
 import { coachLine } from "./dayCoach";
+import { canSkipAhead } from "./skipAhead";
 import { addScene, knownAbout, nextHint, tierOf, TIER_NAME, type Tier } from "./social";
 import { backdropAt } from "./socialPlaces";
 import { TalkBackdrop } from "./TalkBackdrop";
@@ -1895,6 +1897,12 @@ export function GameApp() {
               resolved: s.incidentResolved,
             }))}
             nearLabel={hallLabel(nearPrompt(s.nearLabel, s.nearNpc, s.nearNpc ? NPCS[s.nearNpc]?.name : undefined), siteKind(s.plant), s.room)}
+            canSkip={canSkipAhead(s)}
+            onSkip={() => {
+              const st = stateRef.current;
+              addMinutes(st, 14 * 60 - st.minutes);
+              refresh();
+            }}
           />
         )}
 
@@ -3459,6 +3467,19 @@ function PauseStage({
             <button type="button" className="btn-ghost" onClick={onArcade}>
               Mabel's arcade
             </button>
+            {canSkipAhead(s) ? (
+              <button
+                type="button"
+                className="btn-ghost"
+                data-testid="pause-skip-ahead"
+                onClick={() => {
+                  addMinutes(s, 14 * 60 - s.minutes);
+                  onResume();
+                }}
+              >
+                {UI.skipAhead}
+              </button>
+            ) : null}
             <button type="button" className="btn-ghost" onClick={onClose}>
               Close shift
             </button>
@@ -3709,6 +3730,8 @@ function Hud({
   nearLabel,
   missions,
   night = 0,
+  canSkip = false,
+  onSkip,
 }: {
   room: string;
   roomId: RoomId;
@@ -3725,6 +3748,8 @@ function Hud({
   missions: Mission[];
   /** On the walk in to a night watch: which night. */
   night?: number;
+  canSkip?: boolean;
+  onSkip?: () => void;
 }) {
   const [open, setOpen] = useState(() => typeof window === "undefined" || window.innerWidth >= 720);
   const when = night ? `${time} NIGHT ${night}` : `${time} D${day} ${dusk ? "DUSK" : periodLabel(period)}`;
@@ -3768,6 +3793,16 @@ function Hud({
             <div className="mt-2 border-t border-[#3b2318]/30 pt-1" data-testid="next-step">
               <span className="cc-label-sm" style={{ color: "#8a5a38" }}>NEXT STEP</span>
               <span style={{ display: "block", marginTop: 2, fontFamily: "var(--font-body)", fontSize: "var(--text-small)", lineHeight: 1.4, color: "#3a2818" }}>{obj}</span>
+              {canSkip && onSkip ? (
+                <button
+                  type="button"
+                  className="pointer-events-auto mt-1 border border-[#3b2318] bg-[#f3e6d0] px-2 py-0.5 font-mono text-[10px] text-[#16110d]"
+                  data-testid="skip-ahead"
+                  onClick={(e) => { onSkip(); (e.target as HTMLButtonElement).blur(); }}
+                >
+                  {UI.skipAhead}
+                </button>
+              ) : null}
             </div>
           </>
         ) : now ? (

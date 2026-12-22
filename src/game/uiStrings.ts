@@ -13,6 +13,7 @@ export const UI = {
   leaveCabinet: "Leave cabinet",
   /** The next step once the day's jobs are done before the afternoon (GameApp; sim.ts would repeat the first job). */
   jobsDoneEarly: "Walk the floor. Look. Afternoon check-in with Holt at 14:00.",
+  skipAhead: "Skip to the afternoon",
   holdKeys: "Esc resumes.",
   holdKeysLeave: "Esc resumes. Arrows pick, Enter presses.",
   controls: "Controls",
