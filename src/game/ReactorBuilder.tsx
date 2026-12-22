@@ -132,7 +132,6 @@ export function ReactorBuilder({
                   <DesignCore type={plant.type} className="h-56" />
                 </div>
               )}
-              <Nav i={i} last={last} plant={plant} onBack={() => setI(i - 1)} onNext={() => setI(i + 1)} onDone={onDone} />
             </div>
             <div className="teach-span-12 min-w-0">
               <PlantHud plant={plant} />
@@ -163,7 +162,7 @@ export function ReactorBuilder({
                     <input
                       type="range"
                       min={plant.type === "bwr" ? 6 : plant.type === "pebble" ? 80 : plant.type === "msr" ? 30 : 24}
-                      max={plant.type === "bwr" ? 16 : plant.type === "pebble" ? 350 : plant.type === "msr" ? 90 : 40}
+                      min={plant.type === "pebble" ? 400 : undefined} max={plant.type === "bwr" ? 16 : plant.type === "pebble" ? 550 : plant.type === "msr" ? 90 : 40}
                       value={plant.dT}
                       onChange={(e) => setPlant({ ...plant, dT: Number(e.target.value) })}
                       className="mt-1 w-full"
@@ -211,8 +210,7 @@ export function ReactorBuilder({
               {i >= 2 && <NuclearDesk plant={plant} onChange={setPlant} compact={i < 5} showExport={i >= 5} hideCode />}
               {/* Sticky: at 1280×720 most steps ran past the fold and Continue sat below it, so the player had to hunt. */}
               <div className="sticky bottom-0 z-10 -mx-1 mt-6 bg-bg/95 px-1 py-2">
-                <Nav i={i} last={last} plant={plant} onBack={() => setI(i - 1)} onNext={() => setI(i + 1)} onDone={onDone} />
-              </div>
+                </div>
             </div>
             <div className="teach-span-5 min-h-0 overflow-y-auto">
               <div className="mb-3">
@@ -228,6 +226,9 @@ export function ReactorBuilder({
             <OpenMCPane plant={plant} tall />
           </div>
         ) : null}
+      </div>
+      <div className="sticky -bottom-28 z-10 -mx-1 mt-6 bg-bg px-1 py-2">
+        <Nav i={i} last={last} plant={plant} onBack={() => setI(i - 1)} onNext={() => setI(i + 1)} onDone={onDone} />
       </div>
     </div>
   );
