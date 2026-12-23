@@ -11,6 +11,75 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "./audit-lib.mjs";
 
+/** Monday's screens (src/game/flow), in order. Flags are set by hook to stand in each beat; the panels are pressed. */
+async function monday(page, { id, hook, look }) {
+  const space = async (n) => {
+    for (let i = 0; i < n; i++) {
+      await page.keyboard.press("Space");
+      await page.waitForTimeout(330);
+    }
+  };
+  const resume = async () => {
+    await hook(() => window.__controlsTest.save());
+    await page.reload();
+    await page.waitForTimeout(900);
+    if (await id("boot-log").count()) await id("boot-log").click();
+    await id("continue-shift").click();
+    await page.waitForTimeout(700);
+  };
+  const set = (names) => page.evaluate((list) => list.forEach((n) => window.__controlsTest.setFlag(n, true)), names);
+  await id("letter-begin").click();
+  await page.waitForTimeout(700);
+  await space(4);
+  await look("Mabels wall");
+  await set(["flow:cup", "mabelTalked", "flow:met:elena", "elenaTalked", "flow:met:holt", "holtTalked", "plantEntered", "flow:look:board"]);
+  await resume();
+  await hook(() => window.__controlsTest.warp("control", 192, 116));
+  await page.waitForTimeout(500);
+  await look("Notebook");
+  await page.keyboard.press("KeyE");
+  await look("Night log");
+  await id("row-14").click();
+  await id("look-confirm").click();
+  await id("look-next").click();
+  await hook(() => window.__controlsTest.warp("control", 66, 196));
+  await page.waitForTimeout(500);
+  await page.keyboard.press("KeyE");
+  await page.waitForTimeout(400);
+  await id("look-14-B").click();
+  await id("look-confirm").click();
+  await look("Two valves");
+  await id("look-next").click();
+  await look("Note");
+  await id("call-holt").click();
+  await hook(() => window.__controlsTest.warp("control", 146, 134));
+  await page.waitForTimeout(600);
+  await page.keyboard.press("KeyE");
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 20 && !(await id("flow-job").count()); i++) await space(1);
+  await look("Job hand");
+  await id("hand-14-B").click();
+  await page.waitForTimeout(700);
+  await page.keyboard.down("Space");
+  await look("Job wheel");
+  await page.waitForTimeout(6000);
+  await page.keyboard.up("Space");
+  await id("job-done").waitFor();
+  await page.waitForTimeout(1500);
+  await id("job-done").click();
+  await look("Later");
+  await id("later-next").click();
+  await look("Evening");
+  await id("eve-holt").click();
+  await look("Evening scene");
+  for (let i = 0; i < 12 && (await id("eve-next").count()); i++) {
+    await id("eve-next").click();
+    await page.waitForTimeout(200);
+  }
+  await id("eve-end").click();
+  await look("Floor writes back");
+}
+
 const URL_ = process.env.PLAY_URL || "http://127.0.0.1:8080/";
 const OUT = process.env.OUT || "";
 const SIZES = (process.env.SIZES || "1440x900,1920x1080,1280x720,390x844").split(",").map((s) => s.split("x").map(Number));
@@ -168,9 +237,8 @@ for (const [w, h] of SIZES) {
     await look("Title");
     await id("new-shift").click();
     if (await id("wipe-confirm-yes").count()) await id("wipe-confirm-yes").click();
-    await look("Setup");
-    await id("setup-continue").click();
-    await page.waitForTimeout(600);
+    await look("Letter");
+    await monday(page, { id, hook, look });
     await hook(() => window.__controlsTest.bootPlay());
     await look("Cafe");
     if (await id("hud-fold").count()) {

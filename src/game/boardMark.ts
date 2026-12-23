@@ -15,8 +15,8 @@ export interface BoardFace {
 }
 
 /**
- * While Monday's rounds are on (flow/model.ts), the signs over the board and the log say nothing about valve 14: you
- * find it by looking (docs/GAME-FLOW.md, rule 1). A side channel set by GameApp, because the paint code only knows the day.
+ * Until Monday's valve is shut (flow/model.ts), the signs over the board and the log say nothing about it: you find
+ * it by looking (docs/GAME-FLOW.md, rule 1). A side channel set by GameApp, because the paint code only knows the day.
  */
 let hush = false;
 export function setBoardHush(on: boolean): void {
@@ -24,7 +24,7 @@ export function setBoardHush(on: boolean): void {
 }
 
 export function boardFace(day: number, mark: ResidueHow): BoardFace {
-  if (hush && day === 1 && mark === "open") {
+  if (hush && day === 1) {
     return { line: "ALL QUIET", paperMid: "NIGHT LOG", paperFoot: "SIGNED", leaf: true };
   }
   if (day >= 5 || day < 1) {

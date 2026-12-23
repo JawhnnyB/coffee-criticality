@@ -77,7 +77,7 @@ import { UI } from "./uiStrings";
 import { HoldSheet } from "./HoldSheet";
 import { makeStableHandlers } from "./stableHandlers";
 import { ChoiceList } from "./ChoiceList";
-import { nearPrompt, npcOverObject } from "./nearLabel";
+import { callName, nearPrompt, npcOverObject } from "./nearLabel";
 import { GAME_VERSION } from "./version";
 import { KnownIssues } from "./KnownIssues";
 import { CastFace, PixelBadge, PixelBeat, PixelBrief } from "./IntroScreens";
@@ -137,7 +137,7 @@ import type { AcademyTier, Choice, Line, Mood, NpcId, RoleId, RoomIntro } from "
 import { copyLines, introFlag, introPinsFor, markIntrosSeen, roomIntroDue, VALVE_JOB_IDS, valveCall, valveWait } from "./roomIntro";
 import { coachLine } from "./dayCoach";
 import { canSkipAhead } from "./skipAhead";
-import { addScene, knownAbout, nextHint, tierOf, TIER_NAME, type Tier } from "./social";
+import { addScene, knownAbout, nextHint, RELOAD_SIGNED, tierOf, TIER_NAME, type Tier } from "./social";
 import { backdropAt } from "./socialPlaces";
 import { TalkBackdrop } from "./TalkBackdrop";
 import { Scrapbook } from "./Scrapbook";
@@ -522,7 +522,8 @@ export function GameApp() {
       const nights = !!stateRef.current.flags["rot:nights"] && !nightWalkRef.current;
       if (isPadEcho() && (arrowNav(modeRef.current, nights) || isKeyMode(modeRef.current))) return;
       // Night rotation owns 1–8, Space, B, R and E. The lot underneath does not walk or pause.
-      if (nights || flowRef.current) return;
+      // The flow's panels are buttons: Enter, Space and E go to the one with the focus, not to the world.
+      if (nights || flowRef.current || (modeRef.current === "eod" && flowOn(stateRef.current))) return;
       // N opens your note, while you have one nobody has heard.
       if (e.code === "KeyN" && modeRef.current === "play" && flowOn(stateRef.current) && beatOf(stateRef.current) === "call") {
         showFlow({ kind: "note" });
@@ -1077,7 +1078,7 @@ export function GameApp() {
       setLocks(lockedDoors(s));
       const on = flowOn(s);
       const beat = on ? beatOf(s) : null;
-      setBoardHush(on && !s.incidentResolved);
+      setBoardHush(on && (!s.incidentResolved || beat === "job"));
       if (!on || !beat) {
         setMarks([]);
         return;
@@ -1122,7 +1123,7 @@ export function GameApp() {
         return;
       }
       if (!a.interact || s.sitting) return;
-      const who = facedRef.current ?? s.nearNpc;
+      const who = beat === "call" ? noteFor(s) ?? facedRef.current ?? s.nearNpc : facedRef.current ?? s.nearNpc;
       if (beat === "call" && (who === "elena" || who === "holt")) {
         a.interact = false;
         const goes = s.flags[F.toElena] ? "elena" : s.flags[F.toHolt] ? "holt" : null;
@@ -1337,7 +1338,13 @@ export function GameApp() {
       if (flowOn(s)) {
         s.objective = notebookLine(s);
         const stop = s.nearNpc ? null : stopFor(s.nearId);
-        if (stop) s.nearLabel = `Look at ${STOP_NAME[stop]}`;
+        const to = beatOf(s) === "call" && s.mode === "play" ? noteFor(s) : null;
+        if (to) {
+          s.nearNpc = to;
+          s.nearId = `npc-${to}`;
+          s.nearLabel = s.flags[to === "elena" ? F.toElena : F.toHolt] ? (to === "elena" ? "Tell Elena" : "Give Holt your note") : `Greet ${callName(to, NPCS[to].name)}`;
+        } else if (stop && beatOf(s) !== "rounds") s.nearLabel = "";
+        else if (stop) s.nearLabel = `Look at ${STOP_NAME[stop]}`;
       }
       if (!deskRef.current && s.nearId === "laptop") s.nearLabel = "Mabel's laptop";
       // Friday desk prompt: override the generic "Fuel shuffle desk" for the job this site is running.
@@ -1633,6 +1640,8 @@ export function GameApp() {
     setSaved(false);
     setAskWipe(false);
     applyMode(s.mode);
+    // Saved from the first minute: closing the tab over Mabel's first line used to lose the whole start.
+    setSaved(writeSave(s, true));
     refresh();
   };
 
@@ -1977,7 +1986,7 @@ export function GameApp() {
           />
         )}
 
-        {mode === "shuffle" && <FridayDesk s={s} camp={camp} setCamp={setCamp} done={() => { applyMode(s.mode); playBlip("ok"); refresh(); }} abort={() => { abortOverlay(s); applyMode(s.mode); refresh(); }} />}
+        {mode === "shuffle" && <FridayDesk s={s} camp={camp} setCamp={setCamp} done={() => { if (s.shuffleDone && weekOf(s.flags) >= 3) s.flags[RELOAD_SIGNED] = true; applyMode(s.mode); playBlip("ok"); refresh(); }} abort={() => { abortOverlay(s); applyMode(s.mode); refresh(); }} />}
 
         {mode === "maint" && (
           <MaintGame
@@ -2157,7 +2166,7 @@ export function GameApp() {
         {mode === "play" && desk && !s.flags["rot:nights"] && !nightWalkNo ? <CornerMonitor s={s} calm={!!s.desktop.reducedMotion || quietMotion} /> : null}
 
         {/* The night rotation draws its own scenes; the day's room card and objective stay out from behind them. */}
-        {mode === "play" && (!s.flags["rot:nights"] || nightWalkNo > 0) && (
+        {mode === "play" && !flowUi && (!s.flags["rot:nights"] || nightWalkNo > 0) && (
           <Hud
             room={ROOMS[s.room].name}
             roomId={s.room}
@@ -2201,7 +2210,7 @@ export function GameApp() {
           />
         )}
 
-        {mode === "play" && s.announceT > 0.15 && (
+        {mode === "play" && !flowOn(s) && s.announceT > 0.15 && (
           <div className="pointer-events-none absolute inset-x-0 top-2 z-20 flex justify-center px-4">
             <p className={ART.hud ? "cc-title" : "font-display text-xl text-fg sm:text-2xl"} style={{ background: "#16110d", padding: "4px 8px" }}>{s.announce}</p>
           </div>
@@ -2462,7 +2471,7 @@ export function GameApp() {
           </div>
         )}
 
-        {mode === "play" && flowUi && flowOn(s) ? <FlowLayer s={s} ui={flowUi} show={showFlow} apply={() => { applyMode(s.mode); refresh(); }} say={say} /> : null}
+        {mode === "play" && flowUi && flowOn(s) ? <FlowLayer s={s} ui={flowUi} show={showFlow} apply={() => { applyMode(s.mode); writeSave(s, true); refresh(); }} say={say} /> : null}
 
         {mode === "brief" && <WeekStrip s={s} />}
         {mode === "brief" && (
@@ -2597,7 +2606,7 @@ export function GameApp() {
               applyMode(s.mode);
               refresh();
             }}
-            refresh={refresh}
+            refresh={() => { writeSave(s, true); refresh(); }}
           />
         ) : null}
         {mode === "eod" && !flowOn(s) && (
@@ -2803,8 +2812,9 @@ export function GameApp() {
           </div>
         )}
 
-        {touch && (!s.flags["rot:nights"] || nightWalkNo > 0) && (mode === "play" || mode === "dialogue" || mode === "incident") && !flowUi && !roomBeat && (
-          <TouchPad stickRef={stickRef} edges={edgesRef} />
+        {/* Not over a conversation or a decision: those are tapped themselves, and the pad sat on top of the words. */}
+        {touch && (!s.flags["rot:nights"] || nightWalkNo > 0) && mode === "play" && !flowUi && !roomBeat && (
+          <TouchPad stickRef={stickRef} edges={edgesRef} talkOnly={flowOn(s) || nightWalkNo > 0} />
         )}
       </div>
 
@@ -2918,6 +2928,14 @@ export function GameApp() {
       />
     </div>
   );
+}
+
+/** With a note in your pocket, Elena or Holt in reach comes before any object, whichever way you are facing. */
+function noteFor(s: GameState): "elena" | "holt" | null {
+  for (const n of npcsHere(s)) {
+    if ((n.id === "elena" || n.id === "holt") && (n.x - s.x) ** 2 + (n.y - s.y) ** 2 < 900) return n.id;
+  }
+  return null;
 }
 
 /** A first week with no ending yet: starting again goes back to the letter, and nobody has met you. */
@@ -3869,7 +3887,7 @@ function PauseStage({
           ) : null}
           <p className="mt-3 text-sm text-muted">
             In {ROOMS[s.room].name} now:{" "}
-            {here.length ? here.map((n) => NPCS[n.id].name.split(" ")[0]).join(", ") : "just you"}
+            {here.length ? here.map((n) => callName(n.id, NPCS[n.id].name)).join(", ") : "just you"}
           </p>
           {k && s.plant ? (
             <p className="mt-2 font-mono text-xs text-good">
@@ -4378,7 +4396,10 @@ function Choice({ k, label, onClick }: { k: string; label: string; onClick: () =
 function TouchPad({
   stickRef,
   edges,
+  talkOnly = false,
 }: {
+  /** Only E does anything here, so only E shows. */
+  talkOnly?: boolean;
   stickRef: MutableRefObject<{ x: number; y: number; active: boolean }>;
   edges: MutableRefObject<Set<string>>;
 }) {
@@ -4424,11 +4445,11 @@ function TouchPad({
             ["R", "KeyR"],
             ["H", "KeyH"],
           ] as const
-        ).map(([label, code]) => (
+        ).filter(([label]) => !talkOnly || label === "E").map(([label, code]) => (
           <button
             key={code}
             type="button"
-            className="h-12 w-12 rounded-full border border-border bg-bg-elevated/85 text-sm font-medium text-fg"
+            className={(talkOnly ? "col-span-2 h-20 w-20 text-lg" : "h-12 w-12 text-sm") + " rounded-full border border-border bg-bg-elevated/85 font-medium text-fg"}
             onPointerDown={(e) => {
               e.preventDefault();
               edges.current.add(code);

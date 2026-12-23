@@ -176,7 +176,7 @@ export function moveFocus(dir: Dir) {
 export function clickFocus() {
   if (typeof document === "undefined") return;
   const el = document.activeElement as HTMLElement | null;
-  if (el && typeof el.click === "function" && el !== document.body && el !== document.documentElement) {
+  if (el && typeof el.click === "function" && el !== document.body && el !== document.documentElement && !el.hasAttribute("data-nav-scope")) {
     el.click();
     return;
   }
@@ -184,7 +184,10 @@ export function clickFocus() {
 }
 
 function focusables(): HTMLElement[] {
-  const all = Array.from(document.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, [role='button']"));
+  // A panel over the world keeps the arrows to itself (flow/FlowScreens.tsx): what is dimmed behind it is not a choice.
+  const scopes = document.querySelectorAll<HTMLElement>("[data-nav-scope]");
+  const from: ParentNode = scopes.length ? scopes[scopes.length - 1] : document;
+  const all = Array.from(from.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, [role='button']"));
   return all.filter((el) => {
     if ((el as HTMLButtonElement).disabled) return false;
     const r = el.getBoundingClientRect();

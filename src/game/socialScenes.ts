@@ -365,7 +365,7 @@ export const SCENES: Record<NpcId, Scene[]> = {
       title: "Two decimals",
       known: "She ran your loading on her own desk. Same answer, two decimals apart. She'd been ready to be kind about it.",
       needs: ["outage:c2:done"],
-      needsHint: "Priya is waiting on your Cycle 2 loading. Run it on the desk.",
+      needsHint: "Priya is waiting on your reload. Sign it on an outage Friday.",
       lines: [
         { speaker: "Priya", text: "I ran your Cycle 2 loading on my own desk last night. I couldn't help myself.", mood: "warm" },
         { speaker: "Priya", text: "Same answer as yours, two decimals apart. I'll take two decimals any day.", mood: "warm" },

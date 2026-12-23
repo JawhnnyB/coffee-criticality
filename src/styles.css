@@ -213,7 +213,8 @@
    button and simply did nothing. */
 .btn-primary:disabled,
 .btn-ghost:disabled,
-.paper-btn:disabled {
+.paper-btn:disabled,
+.paper-btn-primary:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -1272,6 +1273,11 @@ video[poster*="/art/gen/stills/"] {
 .flow-btn:focus-visible {
   outline: 3px solid #c4783a;
   outline-offset: 2px;
+}
+/* These hold small red and green lines, which copper would swallow. */
+.flow-btn.paper-btn:hover:not(:disabled),
+.flow-btn.paper-btn:focus-visible {
+  background: #f0d28a;
 }
 .flow-spot:hover {
   box-shadow: inset 0 0 0 2px rgba(255, 217, 138, 0.7) !important;

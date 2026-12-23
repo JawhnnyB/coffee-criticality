@@ -64,7 +64,7 @@ export function setFlowVoice(fn: (t: string) => string): void {
 }
 
 /** Dims the world and holds one panel. E does what Enter does, on whatever button has the focus. */
-function Shade({ children, testId, dark = false, label }: { children: ReactNode; testId: string; dark?: boolean; label: string }) {
+function Shade({ children, testId, dark = false, lake = false, label }: { children: ReactNode; testId: string; dark?: boolean; /** The evening: the lake stays in view behind it. */ lake?: boolean; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const focus = () => {
@@ -93,11 +93,12 @@ function Shade({ children, testId, dark = false, label }: { children: ReactNode;
     <div
       ref={ref}
       tabIndex={-1}
+      data-nav-scope=""
       role="dialog"
       aria-label={label}
       data-testid={testId}
       className="cc-fade-in absolute inset-0 z-40 overflow-y-auto"
-      style={{ background: dark ? "#16110d" : "rgba(22,17,13,0.86)", outline: "none" }}
+      style={{ background: dark ? "#16110d" : lake ? "rgba(22,17,13,0.25)" : "rgba(22,17,13,0.86)", outline: "none" }}
     >
       <div className="flex min-h-full flex-col items-center justify-center p-3 sm:p-6">{children}</div>
     </div>
@@ -305,7 +306,7 @@ function Sheet({ kind, rows, on, onPick, dim }: { kind: "board" | "log"; rows: R
   return (
     <div
       data-testid={`sheet-${kind}${dim ? "-copy" : ""}`}
-      style={{ background: board ? "#2a221b" : "#f8f0de", border: `2px solid ${EDGE}`, outline: board ? "2px solid #6a4a32" : undefined, padding: "8px 6px", flex: "1 1 0", minWidth: 0, transform: !board && !dim ? "rotate(-0.4deg)" : undefined }}
+      style={{ background: board ? "#2a221b" : "#f8f0de", border: `2px solid ${EDGE}`, outline: board ? "2px solid #6a4a32" : undefined, padding: "8px 6px", flex: "1 1 0", minWidth: 0 }}
     >
       <p style={{ ...small, color: board ? "#e8c450" : "#8a4820", marginBottom: 6 }}>{board ? "Board A" : "Night log"}{dim ? " · your copy" : ""}</p>
       <p style={{ ...small, marginBottom: 6, color: board ? "#c8bcac" : BROWN }}>{board ? LOOK.now : LOOK.order}</p>
@@ -612,7 +613,7 @@ export function LaterCard({ time, line, onDone }: { time: string; line: string; 
 export function EveningCard({ call, onPick }: { call: Call; onPick: (id: Evening) => void }) {
   const list = evenings(call);
   return (
-    <Shade testId="flow-evening" label={EVENING.title}>
+    <Shade lake testId="flow-evening" label={EVENING.title}>
       <div className="paper cc-paper-in w-full max-w-[560px] p-4 sm:p-6">
         <h2 style={title}>{EVENING.title}</h2>
         <p style={{ ...body, margin: "6px 0 14px" }}>{EVENING.ask}</p>
@@ -642,7 +643,7 @@ export function EveningScene({ who, call, onPlay, onEnd }: { who: Evening; call:
   const l = lines[Math.min(i, lines.length - 1)];
   const lastLine = i >= lines.length - 1;
   return (
-    <Shade testId="flow-evening-scene" label={V(EVE_NAME[who])}>
+    <Shade lake testId="flow-evening-scene" label={V(EVE_NAME[who])}>
       <div className="paper cc-paper-in flex w-full max-w-[600px] flex-col gap-4 p-4 sm:flex-row sm:p-5">
         {who !== "home" ? <div className="shrink-0"><AnimeFace id={who} mood={(l.mood ?? "even") as Line["mood"] & string} live={!!l.who} size={144} /></div> : null}
         <div className="min-w-0 flex-1">
@@ -669,7 +670,7 @@ function Pips({ name, n, note }: { name: string; n: number; note: string }) {
   const lit = Math.max(0, Math.min(of, n));
   return (
     <div className="flex items-center gap-3" role="img" aria-label={`${name}: ${n}`}>
-      <span style={{ ...body, width: 96 }}>{name}</span>
+      <span style={{ ...body, width: 112 }}>{name}</span>
       <span className="flex gap-1" aria-hidden>
         {Array.from({ length: of }, (_, i) => (
           <span key={i} style={{ width: 16, height: 16, border: `1px solid ${EDGE}`, background: i < lit ? (name === "Coffee" ? "#c4783a" : "#3d5c44") : "#e8d5b8" }} />
@@ -684,7 +685,7 @@ function Pips({ name, n, note }: { name: string; n: number; note: string }) {
 export function DuskCard({ plant, person, score, before, marks, call, onNext }: { plant: string; person: string; score: FloorScore; before: number; marks: number; call: Call; onNext: () => void }) {
   const mood = score.k > before ? "Up" : score.k < before ? "Down" : "No change";
   return (
-    <Shade testId="flow-dusk" label="The floor writes back">
+    <Shade lake testId="flow-dusk" label="The floor writes back">
       <div className="paper cc-paper-in w-full max-w-[600px] p-4 sm:p-6">
         <p style={small}>Monday · Day 1</p>
         <h2 style={{ ...title, margin: "4px 0 12px" }}>The floor writes back</h2>

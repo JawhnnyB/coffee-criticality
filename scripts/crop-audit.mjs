@@ -69,9 +69,12 @@ for (const [w, h] of SIZES)
     await page.goto(URL_);
     await page.waitForTimeout(900);
     if (await id("boot-log").count()) await id("boot-log").click();
-    await id("new-shift").click();
-    if (await id("wipe-confirm-yes").count()) await id("wipe-confirm-yes").click();
-    await id("setup-continue").click();
+    // The computer opens last (src/game/deskLock.ts). The Settings switch opens it early, which is what this does.
+    await page.evaluate(() => localStorage.setItem("cc.profile", JSON.stringify({ desk: { early: true } })));
+    await page.reload();
+    await page.waitForTimeout(900);
+    if (await id("boot-log").count()) await id("boot-log").click();
+    await id("menu-desk").click();
     await id("desktop").waitFor();
     await (phone ? page.getByRole("button", { name: "Reactor Design", exact: true }) : id("icon-design")).first().click();
     await id("reactor-builder").waitFor();

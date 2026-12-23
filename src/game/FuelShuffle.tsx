@@ -1,5 +1,6 @@
 "use client";
 
+import { deskOpen } from "./deskLock";
 import { useMemo, useState } from "react";
 import type { PlantDesign, ShuffleCell } from "./plant";
 import { type Burn, FQ_MAX, N, RIM_MAX, fluxOf, passes, startMap } from "./shuffleModel";
@@ -84,8 +85,11 @@ function ShuffleDesk({
         </p>
         {!practice ? (
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#3a2818]" data-testid="shuffle-plan-note">
-            This small core is where you work out the plan. Once you sign it, the Refuelling Outage on the desk lays the
-            real 193-assembly core out the same way, and runs the cycle to see if your plan holds.
+            This small core is where you work out the plan.
+            {/* The full core is on the computer, which opens last (deskLock.ts). */}
+            {deskOpen()
+              ? " Once you sign it, the Refuelling Outage on the computer lays the real 193-assembly core out the same way, and runs the cycle to see if your plan holds."
+              : " Priya checks it against the real one before anything moves."}
           </p>
         ) : null}
         <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_11rem]">
