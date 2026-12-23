@@ -34,36 +34,36 @@ Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after
 | f-insul | done | public/nightwatch/plates/f-insul.webp | public/nightwatch/originals/f-insul.jpg |
 | f-porv | done | public/nightwatch/plates/f-porv.webp | public/nightwatch/originals/f-porv.jpg |
 | f-heaters | done | public/nightwatch/plates/f-heaters.webp | public/nightwatch/originals/f-heaters.jpg |
-| f-ladder | not done | | |
+| f-ladder | done | public/nightwatch/plates/f-ladder.webp | public/nightwatch/originals/f-ladder.jpg |
 | f-bag | done | public/nightwatch/plates/f-bag.webp | public/nightwatch/originals/f-bag.jpg |
-| f-sheet | not done | | |
+| f-sheet | done | public/nightwatch/plates/f-sheet.webp | public/nightwatch/originals/f-sheet.jpg |
 | f-level | done | public/nightwatch/plates/f-level.webp | public/nightwatch/originals/f-level.jpg |
-| f-poolhaze | not done | | |
+| f-poolhaze | done | public/nightwatch/plates/f-poolhaze.webp | public/nightwatch/originals/f-poolhaze.jpg |
 | f-door | done | public/nightwatch/plates/f-door.webp | public/nightwatch/originals/f-door.jpg |
 | f-boots | done | public/nightwatch/plates/f-boots.webp | public/nightwatch/originals/f-boots.jpg |
 | f-dilution | done | public/nightwatch/plates/f-dilution.webp | public/nightwatch/originals/f-dilution.jpg |
 | f-radwaste | done | public/nightwatch/plates/f-radwaste.webp | public/nightwatch/originals/f-radwaste.jpg |
 | f-bus | done | public/nightwatch/plates/f-bus.webp | public/nightwatch/originals/f-bus.jpg |
 | f-arc | done | public/nightwatch/plates/f-arc.webp | public/nightwatch/originals/f-arc.jpg |
-| f-linedown | not done | | |
+| f-linedown | done | public/nightwatch/plates/f-linedown.webp | public/nightwatch/originals/f-linedown.jpg |
 | f-xfmr | done | public/nightwatch/plates/f-xfmr.webp | public/nightwatch/originals/f-xfmr.jpg |
 | f-leaves | done | public/nightwatch/plates/f-leaves.webp | public/nightwatch/originals/f-leaves.jpg |
-| f-jelly | not done | | |
-| f-recirc-seal | not done | | |
-| f-dw-floor | not done | | |
-| f-recirc-oil | not done | | |
+| f-jelly | done | public/nightwatch/plates/f-jelly.webp | public/nightwatch/originals/f-jelly.jpg |
+| f-recirc-seal | done | public/nightwatch/plates/f-recirc-seal.webp | public/nightwatch/originals/f-recirc-seal.jpg |
+| f-dw-floor | done | public/nightwatch/plates/f-dw-floor.webp | public/nightwatch/originals/f-dw-floor.jpg |
+| f-recirc-oil | done | public/nightwatch/plates/f-recirc-oil.webp | public/nightwatch/originals/f-recirc-oil.jpg |
 | f-srv-weep | done | public/nightwatch/plates/f-srv-weep.webp | public/nightwatch/originals/f-srv-weep.jpg |
 | f-srv-seat | done | public/nightwatch/plates/f-srv-seat.webp | public/nightwatch/originals/f-srv-seat.jpg |
 | f-torus-warm | done | public/nightwatch/plates/f-torus-warm.webp | public/nightwatch/originals/f-torus-warm.jpg |
 | f-msl-rad | done | public/nightwatch/plates/f-msl-rad.webp | public/nightwatch/originals/f-msl-rad.jpg |
 | f-tunnel-rad | done | public/nightwatch/plates/f-tunnel-rad.webp | public/nightwatch/originals/f-tunnel-rad.jpg |
 | f-tunnel-flow | done | public/nightwatch/plates/f-tunnel-flow.webp | public/nightwatch/originals/f-tunnel-flow.jpg |
-| f-cavity-hot | not done | | |
-| f-cavity-rad | not done | | |
-| f-blower-vib | not done | | |
-| f-blower-hot | not done | | |
-| f-moisture | not done | | |
-| f-tube-weep | not done | | |
+| f-cavity-hot | done | public/nightwatch/plates/f-cavity-hot.webp | public/nightwatch/originals/f-cavity-hot.jpg |
+| f-cavity-rad | done | public/nightwatch/plates/f-cavity-rad.webp | public/nightwatch/originals/f-cavity-rad.jpg |
+| f-blower-vib | done | public/nightwatch/plates/f-blower-vib.webp | public/nightwatch/originals/f-blower-vib.jpg |
+| f-blower-hot | done | public/nightwatch/plates/f-blower-hot.webp | public/nightwatch/originals/f-blower-hot.jpg |
+| f-moisture | done | public/nightwatch/plates/f-moisture.webp | public/nightwatch/originals/f-moisture.jpg |
+| f-tube-weep | done | public/nightwatch/plates/f-tube-weep.webp | public/nightwatch/originals/f-tube-weep.jpg |
 | f-pebble-jam | done | public/nightwatch/plates/f-pebble-jam.webp | public/nightwatch/originals/f-pebble-jam.jpg |
 | f-discharge-bridge | done | public/nightwatch/plates/f-discharge-bridge.webp | public/nightwatch/originals/f-discharge-bridge.jpg |
 | f-pebble-dust | done | public/nightwatch/plates/f-pebble-dust.webp | public/nightwatch/originals/f-pebble-dust.jpg |
@@ -71,8 +71,8 @@ Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after
 | f-trace-out | done | public/nightwatch/plates/f-trace-out.webp | public/nightwatch/originals/f-trace-out.jpg |
 | f-cell-band | done | public/nightwatch/plates/f-cell-band.webp | public/nightwatch/originals/f-cell-band.jpg |
 | f-freeze-air | done | public/nightwatch/plates/f-freeze-air.webp | public/nightwatch/originals/f-freeze-air.jpg |
-| f-fan-down | not done | | |
-| f-plug-warm | not done | | |
+| f-fan-down | done | public/nightwatch/plates/f-fan-down.webp | public/nightwatch/originals/f-fan-down.jpg |
+| f-plug-warm | done | public/nightwatch/plates/f-plug-warm.webp | public/nightwatch/originals/f-plug-warm.jpg |
 | f-offgas-press | done | public/nightwatch/plates/f-offgas-press.webp | public/nightwatch/originals/f-offgas-press.jpg |
 | f-bed-rad | done | public/nightwatch/plates/f-bed-rad.webp | public/nightwatch/originals/f-bed-rad.jpg |
 | f-bed-plug | done | public/nightwatch/plates/f-bed-plug.webp | public/nightwatch/originals/f-bed-plug.jpg |
@@ -108,8 +108,9 @@ Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after
 | lake-walk | done | public/nightwatch/plates/lake-walk.webp | public/nightwatch/originals/lake-walk.jpg |
 | dawn-lot | done | public/nightwatch/plates/dawn-lot.webp | public/nightwatch/originals/dawn-lot.jpg |
 
-76 done, 26 not done, 0 rejected.
+92 done, 10 not done, 0 rejected.
 
 Not made, called out: f-heaterlost, f-rcphot. They wait until the normal picture they start from is approved.
 The first desk-items picture had words on the can and the radio. It was not kept. The file on the branch is the second try, with blank objects.
 Corrected in place, same file names: pwr-2-pressurizer, pwr-6-pool, pwr-7-yard, pwr-8-intake, bwr-1-drywell, pebble-1-cavity, pebble-2-blower, salt-2-freeze.
+Step 3 faults were edited from the corrected normals, not from the older fault pictures.
