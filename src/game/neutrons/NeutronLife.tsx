@@ -11,7 +11,7 @@ import type { DesignScale } from "../plant";
 import { LineChart, Tabs, useWidth } from "../screens";
 import { useScale3D } from "../useScale3D";
 import { LIFE } from "./life";
-import { criticalSetting, fates, hillFits, hillOf, KNOB, SIX, summary, verdict, type FateId, type Hill, type Kind, type Life } from "./model";
+import { criticalSetting, fates, hillFits, hillOf, KNOB, SIX, summary, verdict, type FateId, type Hill, type Kind, type Life, type Path } from "./model";
 
 const PLANTS: readonly (readonly [Kind, string])[] = [["pebble", "Pebble bed"], ["pwr", "PWR"], ["bwr", "BWR"], ["msr", "Molten salt"]];
 
@@ -147,6 +147,13 @@ export function FateChart({ kind, runs }: { kind: Kind; runs: [string, Life][] }
   );
 }
 
+/** What changes between a plant's two counted runs, in the factors' own terms. Checked against the numbers in scripts/neutron-life.test.mjs. */
+const COMPARE: Partial<Record<Kind, string>> = {
+  pebble: "Same fuel, two sizes. Four of the factors barely move, because the fuel sets them. Only the two about staying in change.",
+  pwr: "Same core, more boron. f drops the most: boron catches slow neutrons before the fuel can.",
+  bwr: "Same core, blades in from below. That pushes the power up into the steam, and steam is thin. Fewer neutrons slow down safely, so p drops the most, and more atoms split early, so ε rises.",
+};
+
 /** The chart in words: how the splits become the next thousand, and what the reflector gave back. */
 function FateWords({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
   const [x, l] = runs[0];
@@ -161,6 +168,11 @@ function FateWords({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
           {Math.round(s.outFast)} fly out while fast. Around the core some slow down and drift home, so the edge keeps {Math.round(s.edge)}. That is what a reflector is for.
         </p>
       ) : null}
+      {l.bornInCore < 0.995 ? (
+        <p className="ps-p text-muted">
+          The fuel here is a liquid, so some of it is always outside the graphite. {Math.round(100 * (1 - l.bornInCore))} of every 100 new neutrons are born out there. This chart follows the ones born inside.
+        </p>
+      ) : null}
     </>
   );
 }
@@ -172,7 +184,7 @@ function SixTable({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
   return (
     <details className="mt-3" data-testid="six">
       <summary className="cursor-pointer text-fg">The same thing as six factors</summary>
-      {runs.length > 1 ? <p className="ps-p">Same fuel, two sizes. Four of the factors barely move, because the fuel sets them. Only the two about staying in change.</p> : null}
+      {runs.length > 1 ? <p className="ps-p">{COMPARE[kind]}</p> : null}
       <table className="ps-table mt-2">
         {runs.length > 1 ? (
           <thead>
@@ -216,23 +228,10 @@ function SixTable({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
   );
 }
 
-/** What the finished runs already say about plants whose neutrons have not been counted one by one yet. */
-export const WAITING: Partial<Record<Kind, string>> = {
-  pwr: "OpenMC has the total for this core: 36 of every 1,000 neutrons leave through the edge (3.55% ± 0.04%). Where the other 964 go has not been counted yet.",
-  bwr: "OpenMC has the total for this core: about 13 of every 1,000 neutrons leave through the edge. Where the rest go has not been counted yet.",
-  msr: "This core is small, so it loses a lot. Its k falls from 1.465 with no edge to 1.000 with one. Where each neutron goes has not been counted yet.",
-};
-
 const setText = (kind: Kind, x: string) => (kind === "pebble" ? `${x} cm bed` : `${x} ${KNOB[kind].unit}`);
 
 function Follow({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
-  if (!runs.length)
-    return (
-      <Section title="Where 1000 neutrons go" testId="follow">
-        <p className="ps-p">{WAITING[kind]}</p>
-        <p className="ps-note">No chart is drawn here until that count is finished.</p>
-      </Section>
-    );
+  if (!runs.length) return null;
   return (
     <Section title="Where 1000 neutrons go" testId="follow">
       <FateChart kind={kind} runs={runs} />
@@ -324,21 +323,40 @@ const PACE: Record<string, string> = { f: ARC.steel, m: ARC.outline, s: "#a98bff
 const AROUND: Record<Kind, string> = {
   pebble: "The blue block is the pebble bed. Graphite is all around it, and the black gap above is helium.",
   msr: "The blue block is the graphite and salt.",
-  pwr: "The blue block is the fuel.",
-  bwr: "The blue block is the fuel.",
+  pwr: "The small picture is the whole core. The big one is zoomed in, and each square is one assembly, 21.5 cm wide.",
+  bwr: "The small picture is the whole core. The big one is zoomed in, and each square is one bundle, 15.2 cm wide.",
 };
+
+/** What the drawing shows, in cm: the core and what is round it, or a window close in where neutrons hardly travel. */
+type View = { x0: number; x1: number; z0: number; z1: number };
+function viewOf(kind: Kind, life: Life, p: Path): { whole: View; near: View | null } {
+  const { half, H } = life.dims;
+  const wall = kind === "pebble" ? 190 : half * 1.3;
+  const whole = kind === "pebble" ? { x0: -wall, x1: wall, z0: -100, z1: 300 } : { x0: -wall, x1: wall, z0: -0.1 * H, z1: 1.1 * H };
+  if (!life.dims.pitch) return { whole, near: null };
+  const xs = p.xz.map((q) => q[0]), zs = p.xz.map((q) => q[1]);
+  const mid = (a: number[]) => (Math.min(...a) + Math.max(...a)) / 2;
+  const r = Math.max(35, 0.6 * (Math.max(...xs) - Math.min(...xs)), 0.6 * (Math.max(...zs) - Math.min(...zs)));
+  return { whole, near: { x0: mid(xs) - r, x1: mid(xs) + r, z0: mid(zs) - r, z1: mid(zs) + r } };
+}
+
+/** How long it lived, in words that fit the number. */
+function lived(p: Path): string {
+  const time = p.us < 1 ? "under a millionth of a second" : p.us < 1000 ? `${Math.round(p.us)} millionths of a second` : `${(p.us / 1000).toFixed(1)} thousandths of a second`;
+  if (p.hits === 0) return `never bumped into anything, gone in ${time}`;
+  return `bumped ${p.hits === 1 ? "once" : `${p.hits.toLocaleString("en-US")} times`} in ${time}`;
+}
 
 function PathPart({ life, kind, x, picker }: { life: Life; kind: Kind; x: string; picker?: ReactNode }) {
   const [box, w] = useWidth<HTMLDivElement>();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [n, setN] = useState(0);
   const p = life.paths[n % life.paths.length];
-  const R = life.dims.R ?? 170;
-  const wall = kind === "pebble" ? 190 : R * 1.3;
-  const [zLo, zHi] = kind === "pebble" ? [-100, 300] : [-0.1 * life.dims.H, 1.1 * life.dims.H];
+  const { whole, near } = viewOf(kind, life, p);
+  const v = near ?? whole;
   const size = Math.min(w, 420);
-  const px = size / (2 * wall);
-  const tall = (zHi - zLo) * px;
+  const px = size / (v.x1 - v.x0);
+  const tall = (v.z1 - v.z0) * px;
   useEffect(() => {
     const c = canvas.current;
     if (!c || !size) return;
@@ -348,8 +366,9 @@ function PathPart({ life, kind, x, picker }: { life: Life; kind: Kind; x: string
     const g = c.getContext("2d");
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const X = (x: number) => (x + wall) * px;
-    const Y = (z: number) => (zHi - z) * px;
+    const { half: R, H, pitch } = life.dims;
+    const X = (a: number) => (a - v.x0) * px;
+    const Y = (z: number) => (v.z1 - z) * px;
     g.fillStyle = ARC.graphiteDeep;
     g.fillRect(0, 0, size, tall);
     if (kind === "pebble") {
@@ -357,8 +376,20 @@ function PathPart({ life, kind, x, picker }: { life: Life; kind: Kind; x: string
       g.fillRect(X(-R), Y(200), 2 * R * px, 200 * px);
     }
     g.fillStyle = "#2f3a55";
-    g.fillRect(X(-R), Y(life.dims.H), 2 * R * px, life.dims.H * px);
-    g.lineWidth = 1.5;
+    g.fillRect(X(-R), Y(H), 2 * R * px, H * px);
+    if (near && pitch) {
+      // The gaps between assemblies: the scale of the picture.
+      g.strokeStyle = "#51608a";
+      g.lineWidth = 1;
+      for (let a = -R; a <= R + 0.1; a += pitch) {
+        if (a < v.x0 || a > v.x1) continue;
+        g.beginPath();
+        g.moveTo(X(a), Math.max(0, Y(H)));
+        g.lineTo(X(a), Math.min(tall, Y(0)));
+        g.stroke();
+      }
+    }
+    g.lineWidth = near ? 2 : 1.5;
     for (let i = 1; i < p.xz.length; i += 1) {
       g.strokeStyle = PACE[p.speed[i - 1]];
       g.beginPath();
@@ -374,8 +405,23 @@ function PathPart({ life, kind, x, picker }: { life: Life; kind: Kind; x: string
     };
     dot(p.xz[0], ARC.steel, 4);
     dot(p.xz[p.xz.length - 1], "#7dffa0", 4);
+    if (near) {
+      // The whole core, small, with the zoomed part marked.
+      const k = 84 / (whole.z1 - whole.z0);
+      const iw = (whole.x1 - whole.x0) * k;
+      const ox = size - iw - 8;
+      g.fillStyle = ARC.ground;
+      g.fillRect(ox - 2, 6, iw + 4, 88);
+      g.fillStyle = ARC.graphiteDeep;
+      g.fillRect(ox, 8, iw, 84);
+      g.fillStyle = "#2f3a55";
+      g.fillRect(ox + (-R - whole.x0) * k, 8 + (whole.z1 - H) * k, 2 * R * k, H * k);
+      g.strokeStyle = ARC.steel;
+      g.lineWidth = 1.5;
+      g.strokeRect(ox + (near.x0 - whole.x0) * k, 8 + (whole.z1 - near.z1) * k, (near.x1 - near.x0) * k, (near.z1 - near.z0) * k);
+    }
   });
-  const end = p.end === "left" ? "It left through the outside of the graphite" : `It was caught by ${p.end}`;
+  const end = p.end === "left" ? `It left through the outside of the ${kind === "pebble" ? "graphite" : "vessel"}` : `It was caught by ${p.end}`;
   return (
     <Section title="Real ones" testId="paths">
       <p className="ps-p text-muted">One neutron from the {kind === "pebble" ? `${x} cm bed` : "run"}, seen from the side. These are the first twenty recorded, not picked. {AROUND[kind]}</p>
@@ -384,7 +430,7 @@ function PathPart({ life, kind, x, picker }: { life: Life; kind: Kind; x: string
         <canvas ref={canvas} data-testid="path-canvas" style={{ width: size, height: tall }} role="img" aria-label="The path of one neutron" className="mx-auto block" />
       </div>
       <p className="ps-p" aria-live="polite" data-testid="path-line">
-        Neutron {(n % life.paths.length) + 1} of {life.paths.length}: born at the white square, bumped {p.hits.toLocaleString("en-US")} times in {p.us < 1000 ? `${Math.round(p.us)} millionths` : `${(p.us / 1000).toFixed(1)} thousandths`} of a second. {end}, at the green square.
+        Neutron {(n % life.paths.length) + 1} of {life.paths.length}: born at the white square, {lived(p)}. {end}, at the green square.
       </p>
       <button type="button" className="btn-primary mt-3" data-testid="path-next" onClick={() => setN(n + 1)}>
         Next neutron

@@ -20,7 +20,10 @@ export type Life = {
   histories: number;
   library: string;
   factors: Record<string, Num>;
-  dims: { R?: number; H: number; pitch?: number };
+  /** Share of all new neutrons born inside the core. Below 1 only where fuel also sits outside it: the salt in the plenums. */
+  bornInCore: number;
+  /** Half the core's width and its height, cm; the width of one assembly where there are any. */
+  dims: { half: number; H: number; pitch?: number };
   paths: Path[];
 };
 
