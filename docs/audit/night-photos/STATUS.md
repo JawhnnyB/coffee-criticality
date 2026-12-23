@@ -22,16 +22,16 @@ Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after
 | salt-1-cell | done | public/nightwatch/plates/salt-1-cell.webp | public/nightwatch/originals/salt-1-cell.jpg |
 | salt-2-freeze | done | public/nightwatch/plates/salt-2-freeze.webp | public/nightwatch/originals/salt-2-freeze.jpg |
 | salt-3-offgas | done | public/nightwatch/plates/salt-3-offgas.webp | public/nightwatch/originals/salt-3-offgas.jpg |
-| f-dump | not done | | |
-| f-tube | not done | | |
-| f-deadmon | not done | | |
-| f-valveshut | not done | | |
+| f-dump | done | public/nightwatch/plates/f-dump.webp | public/nightwatch/originals/f-dump.jpg |
+| f-tube | done | public/nightwatch/plates/f-tube.webp | public/nightwatch/originals/f-tube.jpg |
+| f-deadmon | done | public/nightwatch/plates/f-deadmon.webp | public/nightwatch/originals/f-deadmon.jpg |
+| f-valveshut | done | public/nightwatch/plates/f-valveshut.webp | public/nightwatch/originals/f-valveshut.jpg |
 | f-packing | done | public/nightwatch/plates/f-packing.webp | public/nightwatch/originals/f-packing.jpg |
 | f-pump | done | public/nightwatch/plates/f-pump.webp | public/nightwatch/originals/f-pump.jpg |
-| f-heaterlost | not done | | |
-| f-rcphot | not done | | |
+| f-heaterlost | done | public/nightwatch/plates/f-heaterlost.webp | public/nightwatch/originals/f-heaterlost.jpg |
+| f-rcphot | done | public/nightwatch/plates/f-rcphot.webp | public/nightwatch/originals/f-rcphot.jpg |
 | f-seal | done | public/nightwatch/plates/f-seal.webp | public/nightwatch/originals/f-seal.jpg |
-| f-insul | not done | | |
+| f-insul | done | public/nightwatch/plates/f-insul.webp | public/nightwatch/originals/f-insul.jpg |
 | f-porv | done | public/nightwatch/plates/f-porv.webp | public/nightwatch/originals/f-porv.jpg |
 | f-heaters | done | public/nightwatch/plates/f-heaters.webp | public/nightwatch/originals/f-heaters.jpg |
 | f-ladder | not done | | |
@@ -40,10 +40,10 @@ Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after
 | f-level | done | public/nightwatch/plates/f-level.webp | public/nightwatch/originals/f-level.jpg |
 | f-poolhaze | not done | | |
 | f-door | done | public/nightwatch/plates/f-door.webp | public/nightwatch/originals/f-door.jpg |
-| f-boots | not done | | |
-| f-dilution | not done | | |
+| f-boots | done | public/nightwatch/plates/f-boots.webp | public/nightwatch/originals/f-boots.jpg |
+| f-dilution | done | public/nightwatch/plates/f-dilution.webp | public/nightwatch/originals/f-dilution.jpg |
 | f-radwaste | done | public/nightwatch/plates/f-radwaste.webp | public/nightwatch/originals/f-radwaste.jpg |
-| f-bus | not done | | |
+| f-bus | done | public/nightwatch/plates/f-bus.webp | public/nightwatch/originals/f-bus.jpg |
 | f-arc | done | public/nightwatch/plates/f-arc.webp | public/nightwatch/originals/f-arc.jpg |
 | f-linedown | not done | | |
 | f-xfmr | done | public/nightwatch/plates/f-xfmr.webp | public/nightwatch/originals/f-xfmr.jpg |
@@ -52,30 +52,30 @@ Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after
 | f-recirc-seal | not done | | |
 | f-dw-floor | not done | | |
 | f-recirc-oil | not done | | |
-| f-srv-weep | not done | | |
-| f-srv-seat | not done | | |
-| f-torus-warm | not done | | |
-| f-msl-rad | not done | | |
-| f-tunnel-rad | not done | | |
-| f-tunnel-flow | not done | | |
+| f-srv-weep | done | public/nightwatch/plates/f-srv-weep.webp | public/nightwatch/originals/f-srv-weep.jpg |
+| f-srv-seat | done | public/nightwatch/plates/f-srv-seat.webp | public/nightwatch/originals/f-srv-seat.jpg |
+| f-torus-warm | done | public/nightwatch/plates/f-torus-warm.webp | public/nightwatch/originals/f-torus-warm.jpg |
+| f-msl-rad | done | public/nightwatch/plates/f-msl-rad.webp | public/nightwatch/originals/f-msl-rad.jpg |
+| f-tunnel-rad | done | public/nightwatch/plates/f-tunnel-rad.webp | public/nightwatch/originals/f-tunnel-rad.jpg |
+| f-tunnel-flow | done | public/nightwatch/plates/f-tunnel-flow.webp | public/nightwatch/originals/f-tunnel-flow.jpg |
 | f-cavity-hot | not done | | |
 | f-cavity-rad | not done | | |
 | f-blower-vib | not done | | |
 | f-blower-hot | not done | | |
 | f-moisture | not done | | |
 | f-tube-weep | not done | | |
-| f-pebble-jam | not done | | |
-| f-discharge-bridge | not done | | |
-| f-pebble-dust | not done | | |
+| f-pebble-jam | done | public/nightwatch/plates/f-pebble-jam.webp | public/nightwatch/originals/f-pebble-jam.jpg |
+| f-discharge-bridge | done | public/nightwatch/plates/f-discharge-bridge.webp | public/nightwatch/originals/f-discharge-bridge.jpg |
+| f-pebble-dust | done | public/nightwatch/plates/f-pebble-dust.webp | public/nightwatch/originals/f-pebble-dust.jpg |
 | f-cell-heater | done | public/nightwatch/plates/f-cell-heater.webp | public/nightwatch/originals/f-cell-heater.jpg |
-| f-trace-out | not done | | |
-| f-cell-band | not done | | |
+| f-trace-out | done | public/nightwatch/plates/f-trace-out.webp | public/nightwatch/originals/f-trace-out.jpg |
+| f-cell-band | done | public/nightwatch/plates/f-cell-band.webp | public/nightwatch/originals/f-cell-band.jpg |
 | f-freeze-air | done | public/nightwatch/plates/f-freeze-air.webp | public/nightwatch/originals/f-freeze-air.jpg |
 | f-fan-down | not done | | |
 | f-plug-warm | not done | | |
-| f-offgas-press | not done | | |
-| f-bed-rad | not done | | |
-| f-bed-plug | not done | | |
+| f-offgas-press | done | public/nightwatch/plates/f-offgas-press.webp | public/nightwatch/originals/f-offgas-press.jpg |
+| f-bed-rad | done | public/nightwatch/plates/f-bed-rad.webp | public/nightwatch/originals/f-bed-rad.jpg |
+| f-bed-plug | done | public/nightwatch/plates/f-bed-plug.webp | public/nightwatch/originals/f-bed-plug.jpg |
 | o-chair | done | public/nightwatch/plates/o-chair.webp | public/nightwatch/originals/o-chair.jpg |
 | o-hat | done | public/nightwatch/plates/o-hat.webp | public/nightwatch/originals/o-hat.jpg |
 | o-cat | not done | | |
@@ -108,7 +108,7 @@ Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after
 | lake-walk | done | public/nightwatch/plates/lake-walk.webp | public/nightwatch/originals/lake-walk.jpg |
 | dawn-lot | done | public/nightwatch/plates/dawn-lot.webp | public/nightwatch/originals/dawn-lot.jpg |
 
-52 done, 50 not done, 0 rejected.
+76 done, 26 not done, 0 rejected.
 
 Not made, called out: f-heaterlost, f-rcphot. They wait until the normal picture they start from is approved.
 The first desk-items picture had words on the can and the radio. It was not kept. The file on the branch is the second try, with blank objects.
