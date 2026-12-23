@@ -28,13 +28,13 @@ globalThis.localStorage = {
 const W = await import(out);
 
 test("endless nights get harder, and the high score stays out of the week save", () => {
-  assert.equal(W.nightPlan(1).events, W.NIGHTS[0].events);
-  assert.equal(W.nightPlan(4).brews, 1);
-  assert.equal(W.nightPlan(5).events, 7);
-  assert.equal(W.nightPlan(5).brews, 1);
-  assert.ok(W.nightPlan(5).escalateScale < W.nightPlan(4).escalateScale);
-  assert.equal(W.nightPlan(20).escalateScale, 0.45);
-  assert.equal(W.newNight("pwr", 5, 2).events.length, 7);
+  assert.equal(W.nightPlan(1), W.NIGHTS[0]);
+  assert.equal(W.nightPlan(5).starts.length, 6);
+  assert.equal(W.nightPlan(7).starts.length, 7);
+  assert.ok(W.nightPlan(5).window < W.nightPlan(4).window);
+  assert.ok(W.nightPlan(6).window < W.nightPlan(5).window);
+  assert.equal(W.nightPlan(30).window, 28);
+  assert.equal(W.newNight("pwr", 5, 2).events.length, 6);
   assert.equal(W.noteEndless(1, 82).nights, 1);
   assert.equal(W.noteEndless(3, 70).nights, 3);
   assert.equal(W.noteEndless(2, 90).points, 90);

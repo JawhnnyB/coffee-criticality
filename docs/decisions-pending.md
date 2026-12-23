@@ -47,6 +47,18 @@ Other options: leave the card saying chloride and change the drawing, or show bo
 - `PlantHud.tsx` already had a line list per type. It was not copied into `siteText.ts`.
 - The Academy page "The vessel has names" still has the PWR sentence in `content.ts`. The screen reads `siteText` instead, so a non-PWR site does not show the PWR sentence. The content.ts sentence was not rewritten, so the PWR words stay the source.
 
+## Night Watch, second version (23 December, Claude)
+
+Evidence: `docs/audit/2026-12-23-night-watch/`. The owner asked for the calls, the wider problem list, the coffee rule, the mechanical check of the pictures and the bug fixes, and approved putting them in on 23 December. Still to read:
+
+- **Words.** Every problem's title, what Jordan sees and why it matters (`src/game/nightwatch/sites.ts`), the coach and pause lines, and four new Elena lines in `turnover.ts` (`ELENA_LATE`, `ELENA_B_FALSE`, `ELENA_C_FALSE`, `ELENA_RELIEVED`). They replace lines that could contradict the log. All drafted by Claude.
+- **"Main transformer fire."** Grok drew it fully on fire, so the problem is named for the picture.
+- **The locked high radiation door is a radiation barrier.** The NRC files it under worker radiation safety, apart from the fuel, coolant and containment barriers. Simplified on purpose.
+- **Problems left by day take a place in the night** instead of adding to it, so a hard week is not also a longer night. The hidden tag is now one problem, the IN SERVICE sticker; "tag missing" had no picture of its own.
+- **A hidden day log** leaves the first pot empty for an hour. It used to take a pot away.
+- **An hour of the night is a real minute,** down from 75 seconds.
+- **The Friday repair "an extra pot of coffee for nights"** (GAME-FLOW.md) needs a new meaning now that cups have no limit. Suggested: the next pot is ready sooner.
+
 ## Controls
 
 Chosen: `siteControls.ts` maps operator input onto the power, flow, and rods the bench already writes. The sim files were not edited.

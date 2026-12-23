@@ -42,7 +42,7 @@ test("a steam leak opens the relief-valve note, and a fresh week does not", () =
   assert.equal(W.codexUnlocked("relief-valve", day), true);
   assert.equal(W.codexUnlocked("pressurizer", day), true);
   const flags = {};
-  W.noteCodexCatch(flags, "porv", ["leak"]);
+  W.noteCodexCatch(flags, "porv", ["barrier"]);
   assert.equal(W.codexUnlocked("relief-valve", { ...blank, flags }), true);
   assert.equal(flags["codex:leak"], true);
   const full = {

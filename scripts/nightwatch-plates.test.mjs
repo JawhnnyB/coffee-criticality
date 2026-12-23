@@ -1,125 +1,102 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dir = mkdtempSync(join(tmpdir(), "cc-nw-plates-"));
+const dir = mkdtempSync(join(tmpdir(), "cc-nw-"));
 const entry = join(dir, "entry.ts");
-writeFileSync(
-  entry,
-  `export { PLATES, ROVER_SHEET } from ${JSON.stringify(join(root, "src/game/nightwatch/plates.ts"))};\n` +
-    `export { SCENE_NAMES } from ${JSON.stringify(join(root, "src/game/nightwatch/cameras.ts"))};\n` +
-    `export { siteWatch } from ${JSON.stringify(join(root, "src/game/nightwatch/model.ts"))};\n`,
-);
+writeFileSync(entry, ["nightwatch/model.ts", "nightwatch/plates.ts", "nightwatch/cameras.ts", "nightwatch/carryover.ts"].map((f) => `export * from ${JSON.stringify(join(root, "src/game", f))};`).join("\n"));
 const out = join(dir, "nw.mjs");
-const built = spawnSync(process.env.ESBUILD ?? "npx", [...(process.env.ESBUILD ? [] : ["esbuild"]), entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`], {
-  encoding: "utf8",
-  cwd: root,
-});
+const built = spawnSync(process.env.ESBUILD ?? "npx", [...(process.env.ESBUILD ? [] : ["esbuild"]), entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`], { encoding: "utf8", cwd: root });
 if (built.status !== 0) throw new Error(built.stderr || built.stdout);
 const W = await import(out);
+const SITES = ["pwr", "bwr", "pebble", "msr"];
 
-/** Lossy and lossless WebP width and height, from the file header. No decoder. */
+const file = (url) => join(root, "public", url.replace(/^\//, ""));
+
+/** WebP width and height, from the file header. No decoder. */
 function webpSize(buf) {
-  assert.equal(buf.toString("ascii", 0, 4), "RIFF");
-  assert.equal(buf.toString("ascii", 8, 12), "WEBP");
   const kind = buf.toString("ascii", 12, 16);
-  if (kind === "VP8X") return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
-  if (kind === "VP8 ") return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
-  if (kind === "VP8L") {
-    const b = buf.readUInt32LE(21);
-    return { w: (b & 0x3fff) + 1, h: ((b >> 14) & 0x3fff) + 1 };
-  }
-  throw new Error(`unknown webp chunk ${kind}`);
+  if (kind === "VP8X") return [1 + buf.readUIntLE(24, 3), 1 + buf.readUIntLE(27, 3)];
+  if (kind === "VP8 ") return [buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff];
+  const b = buf.readUInt32LE(21);
+  return [(b & 0x3fff) + 1, ((b >> 14) & 0x3fff) + 1];
 }
 
-function fileOf(urlPath) {
-  return join(root, "public", urlPath.replace(/^\//, ""));
-}
-
-const visuals = new Set();
-for (const site of ["pwr", "bwr", "pebble", "msr"]) {
+const residue = { valve: "hid", tag: "hid", dose: "open", log: "open" };
+const carried = [1, 2, 3, 4].flatMap((k) => W.carryover({ residue, maintDone: true, shuffleDone: false, ended: null }, k).extras.map((x) => x.def));
+const wanted = new Set(["pwr-5-corridor-valve", W.YOUR_TAG.visual, ...carried.map((e) => e.visual)]);
+for (const site of SITES) {
   const w = W.siteWatch(site);
-  for (const e of w.events) visuals.add(e.visual);
-  for (const o of w.oddities) visuals.add(o.visual);
+  for (const c of w.cameras) wanted.add(c.scene);
+  for (const e of w.events) wanted.add(e.visual);
+  for (const o of w.oddities) wanted.add(o.visual);
 }
 
-function grown(m) {
-  let [x, y, w, h] = m;
-  x -= 8;
-  y -= 8;
-  w += 16;
-  h += 16;
-  if (x < 0) {
-    w += x;
-    x = 0;
+test("every camera, problem and oddity has its own picture, 960×540 and under 100 KB, and no file is unused", () => {
+  for (const name of wanted) {
+    if (W.LOOP_ONLY.has(name)) continue;
+    const buf = readFileSync(file(W.plateUrl(name)));
+    assert.deepEqual(webpSize(buf), [960, 540], name);
+    assert.ok(buf.length < 100 * 1024, `${name} is ${buf.length} bytes`);
   }
-  if (y < 0) {
-    h += y;
-    y = 0;
-  }
-  if (x + w > 480) w = 480 - x;
-  if (y + h > 270) h = 270 - y;
-  return [x, y, w, h];
-}
-
-test("every state box is the measured change plus 8 px, clipped to the frame", () => {
-  for (const [name, spec] of Object.entries(W.PLATES)) {
-    for (const [visual, st] of Object.entries(spec.states ?? {})) {
-      assert.ok(st.measured, `${name} ${visual} stores a measured rect`);
-      assert.deepEqual(st.box, grown(st.measured), `${name} ${visual}`);
-    }
+  const used = new Set([...wanted].map((n) => `${n}.webp`));
+  for (const url of Object.values(W.DESK_PICTURES)) used.add(url.split("/").pop());
+  assert.deepEqual(readdirSync(join(root, "public/nightwatch/plates")).filter((f) => !used.has(f)), []);
+  for (const site of SITES) {
+    const events = [...W.siteWatch(site).events, ...carried];
+    assert.equal(new Set(events.map((e) => e.visual)).size, events.length, `${site}: two problems share a picture`);
   }
 });
 
-test("every scene has a plate file, 960×540 and at most 180 KB, and so does every state", () => {
-  for (const name of W.SCENE_NAMES) {
-    const spec = W.PLATES[name];
-    assert.ok(spec, `${name} has a PLATES entry`);
-    const buf = readFileSync(fileOf(spec.file));
-    const { w, h } = webpSize(buf);
-    assert.equal(w, 960, spec.file);
-    assert.equal(h, 540, spec.file);
-    assert.ok(buf.length <= 180 * 1024, `${spec.file} is ${buf.length} bytes`);
-    for (const [visual, st] of Object.entries(spec.states ?? {})) {
-      assert.ok(visuals.has(visual), `${name} state ${visual} is a real model visual`);
-      const [x, y, bw, bh] = st.box;
-      assert.ok(x >= 0 && y >= 0 && x + bw <= 480 && y + bh <= 270, `${name} ${visual} box`);
-      const sb = readFileSync(fileOf(st.file));
-      const size = webpSize(sb);
-      assert.equal(size.w, 960, st.file);
-      assert.equal(size.h, 540, st.file);
-      assert.ok(sb.length <= 180 * 1024, `${st.file} is ${sb.length} bytes`);
-    }
+test("every loop is a file with a still beside it, except the flicker, which is only motion", () => {
+  for (const name of Object.keys(W.LOOPS)) {
+    assert.ok(existsSync(file(W.loopUrl(name))), name);
+    assert.ok(wanted.has(name), name);
+    if (!W.LOOP_ONLY.has(name)) assert.ok(existsSync(file(W.plateUrl(name))), name);
   }
 });
 
-test("the rover sheet, if shipped, is eight frames, and the whole nightwatch folder fits the budget", () => {
-  const rover = fileOf(W.ROVER_SHEET);
-  try {
-    const buf = readFileSync(rover);
-    const { w, h } = webpSize(buf);
-    assert.equal(w, 768, "rover width");
-    assert.equal(h, 192, "rover height");
-  } catch (e) {
-    if (e && e.code !== "ENOENT") throw e;
+test("a night asks for every picture it can show, and the folder fits its budget", () => {
+  const n = W.newNight("pwr", 4);
+  const names = W.picturesFor(n);
+  for (let m = 0; m < 360; m += 5) for (const c of n.watch.cameras) for (const v of W.visualsOn({ ...n, minute: m }, c.id)) {
+    const { name } = W.parseVisual(v);
+    if (name !== "rover" && name !== "van") assert.ok(names.includes(name), name);
   }
-  const dirp = join(root, "public", "nightwatch");
-  let total = 0;
-  const walk = (d) => {
-    for (const name of readdirSync(d)) {
-      const p = join(d, name);
-      const st = statSync(p);
-      if (st.isDirectory()) walk(p);
-      else total += st.size;
-    }
+  const size = (d) => readdirSync(d).reduce((sum, f) => sum + (statSync(join(d, f)).isDirectory() ? size(join(d, f)) : statSync(join(d, f)).size), 0);
+  // 88 stills and 10 loops. Two old sets of pictures would not fit beside them.
+  assert.ok(size(join(root, "public/nightwatch")) < 7 * 1024 * 1024);
+});
+
+/** A stand-in 2D context that records what it is asked to draw. */
+function recorder() {
+  const ops = [];
+  const props = { globalAlpha: 1 };
+  return {
+    ops,
+    g: new Proxy(props, {
+      get: (t, k) => (k in t ? t[k] : (...a) => (ops.push(`${String(k)}(${a.map(String)})`), { addColorStop() {} })),
+      set: (t, k, v) => ((t[k] = v), true),
+    }),
   };
-  walk(dirp);
-  const videos = readdirSync(dirp).some((n) => n.endsWith(".webm"));
-  const cap = (videos ? 4.7 : 3.5) * 1024 * 1024;
-  assert.ok(total <= cap, `public/nightwatch is ${total} bytes`);
+}
+
+test("the feed says so when a picture is missing, shows people only where they can walk, and Compare hides everything", () => {
+  const blank = recorder();
+  W.paintCamera(blank.g, "pwr-4-turbine", [], 1);
+  assert.ok(blank.ops.some((o) => o.includes("NO PICTURE")));
+  const draws = (scene, visuals, opts) => {
+    const r = recorder();
+    W.paintCamera(r.g, scene, visuals, 1, opts);
+    return r.ops.length;
+  };
+  assert.ok(draws("pwr-4-turbine", ["rover:0.5"]) > draws("pwr-4-turbine", []));
+  assert.equal(draws("pwr-1-containment", ["rover:0.5"]), draws("pwr-1-containment", []));
+  assert.equal(draws("pwr-4-turbine", ["rover:0.5"], { normal: true }), draws("pwr-4-turbine", [], { normal: true }));
+  for (const site of SITES) for (const c of W.siteWatch(site).cameras) assert.equal(W.canWalk(c.scene), !c.sealed, c.scene);
 });

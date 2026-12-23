@@ -1301,3 +1301,178 @@ video[poster*="/art/gen/stills/"] {
   animation: flow-chalk 0.45s 0.5s ease-out both;
 }
 .cc-calm .flow-chalk { animation: none; }
+
+/* ------------------------------------------------------------------ Night Watch
+   The watch desk at night. The board and the tablet are never on screen together (src/game/nightwatch/NightShift.tsx). */
+.nw {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: auto;
+  background: #16110d;
+  color: #f3e6d0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.nw p, .nw h2, .nw h3 { margin: 0; }
+.nw-app {
+  max-width: 1520px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 10px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+.nw-clock { font-size: 30px; line-height: 1; color: #e8c450; }
+.nw-title { color: #dcc8aa; }
+.nw-false { margin-left: auto; color: #dcc8aa; }
+.nw-false[data-bad="1"] { color: #ff9a86; }
+.nw-btn {
+  min-height: 44px;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 2px solid #8a4820;
+  background: #3a2818;
+  color: #f3e6d0;
+  font: inherit;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+.nw-btn:hover:not(:disabled) { border-color: #e8c450; }
+.nw-btn:disabled { opacity: 0.6; cursor: default; }
+.nw-btn[data-on="1"] { border-color: #f3e6d0; background: #3d5c66; }
+.nw button:focus-visible { outline: 3px solid #e8c450; outline-offset: 2px; }
+.nw-go { background: #c4783a; border-color: #e8a860; color: #16110d; }
+.nw-h { font-size: 16px; line-height: 1.3; color: #e8c450; }
+.nw-short { display: none; }
+
+/* The board, over the desk painting. */
+.nw-desk {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px;
+  background-color: #1b1822;
+  background-size: cover;
+  background-position: 100% 100%;
+}
+.nw-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  border: 3px solid #5a7a84;
+  background: #1d2b31;
+}
+.nw-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.nw-tile { padding: 5px 9px; border: 2px solid #0c1417; background: #111b1f; color: #a9bdc2; font-size: 14px; line-height: 1.25; }
+.nw-tile span { display: block; }
+.nw-tile b { display: block; font-weight: 400; font-size: 21px; line-height: 1.2; color: #f3e6d0; white-space: nowrap; }
+.nw-tile u { text-decoration: none; font-size: 14px; color: #a9bdc2; }
+.nw-tile[data-alarm="1"], .nw-cam[data-alarm="1"] { background: #ff7a64; border-color: #ffd2c6; color: #16110d; animation: nwflash 0.9s steps(1) infinite; }
+.nw-tile[data-alarm="1"] b, .nw-tile[data-alarm="1"] u { color: inherit; }
+@keyframes nwflash { 50% { background: #6d2418; color: #fff; } }
+.nw-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.3fr); gap: 14px; align-items: stretch; }
+.nw-mugbox { display: flex; align-items: flex-end; gap: 14px; padding: 12px; background: #16110dd9; border: 2px solid #4a3424; }
+.nw-mug { position: relative; flex: none; width: 66px; height: 74px; background: #f3e6d0; border: 3px solid #3b2318; border-radius: 3px 3px 12px 12px; }
+.nw-mug::after { content: ""; position: absolute; right: -17px; top: 14px; width: 14px; height: 28px; border: 5px solid #f3e6d0; border-left: 0; box-shadow: 0 0 0 3px #3b2318; clip-path: inset(-4px -4px -4px 0); }
+.nw-mug i { position: absolute; left: 5px; right: 5px; bottom: 5px; background: #4a2614; border-top: 4px solid #8a4820; min-height: 0; }
+.nw-mugcol { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; padding-left: 8px; }
+.nw-cof[data-low="1"] { color: #ff9a86; }
+.nw-lift { min-height: 116px; padding: 12px; border: 6px solid #2c3a40; background: #111b1f; color: #f3e6d0; font: inherit; font-size: 18px; line-height: 1.3; cursor: pointer; }
+.nw-lift:hover { border-color: #5a7a84; }
+.nw-lift small { display: block; margin-top: 6px; font-size: 14px; color: #a9bdc2; }
+.nw-log { padding: 10px 12px; background: #e9dcc3; color: #2b1d12; font-size: 14px; line-height: 1.35; min-width: 0; }
+.nw-log b { font-weight: 400; color: #6a4a32; }
+.nw-log p { margin-top: 4px; }
+
+/* The tablet. */
+.nw-tablet { flex: 1; display: grid; grid-template-columns: minmax(0, min(calc((100dvh - 312px) * 16 / 9), 100% - 352px)) minmax(340px, 1fr); gap: 12px; padding: 10px; border: 6px solid #2c3a40; background: #0d1416; align-content: start; }
+.nw-feedcol { min-width: 0; }
+.nw-feed { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+.nw-feed canvas { display: block; width: 100%; height: 100%; }
+.nw-osd { position: absolute; top: 8px; padding: 1px 6px; background: #000a; color: #f3e6d0; font-size: 14px; }
+.nw-osd i { color: #ff5a4e; font-style: normal; }
+.nw-osd-l { left: 8px; }
+.nw-osd-r { right: 8px; }
+.nw-cams { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.nw-cam { text-align: left; font-size: 14px; padding: 4px 8px; }
+.nw-cam b { font-weight: 400; color: #e8c450; }
+.nw-cam[data-alarm="1"] b { color: inherit; }
+.nw-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.nw-side .nw-cof { display: flex; align-items: center; gap: 10px; }
+.nw-bar { flex: 1; height: 10px; background: #3a2818; border: 1px solid #8a4820; }
+.nw-bar i { display: block; height: 100%; background: #e8c450; }
+.nw-cof[data-low="1"] .nw-bar i { background: #ff7a64; }
+.nw-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.nw-calls { display: grid; gap: 6px; }
+.nw-call { text-align: left; }
+.nw-call small { display: block; margin-top: 1px; font-size: 13px; line-height: 1.25; color: #dcc8aa; }
+
+.nw-say { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 12px; align-items: center; min-height: 84px; padding: 8px 12px; border: 2px solid #8a4820; background: #221c16; }
+.nw-say img { flex: none; width: 48px; height: 48px; image-rendering: pixelated; background: #e9dcc3; }
+.nw-saytext { min-width: 0; }
+.nw-say b { font-weight: 400; color: #e8a860; }
+.nw .nw-note { margin-top: 3px; color: #e8c450; }
+
+.nw-cover { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 12px; overflow: auto; background: #0b0806cc; }
+.nw-card { width: 100%; max-width: 520px; padding: 18px; color: #16110d; font-family: var(--font-body); line-height: 1.45; display: flex; flex-direction: column; gap: 10px; }
+.nw-card button { width: 100%; min-height: 44px; }
+.nw-card [data-testid="nw-leave-ask"] { display: flex; flex-direction: column; gap: 10px; }
+.nw-keys { margin: 4px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2px 16px; font-size: 14px; color: #4a3424; }
+.nw-turnover { max-width: 680px; }
+.nw-rows { display: flex; flex-direction: column; gap: 4px; }
+.nw-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 2px solid #c9b28d; font-size: 14px; }
+.nw-row img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.nw-row h3 { font-family: var(--font-body); font-size: 15px; font-weight: 400; color: #6a2a14; }
+.nw-row p { margin-top: 3px; }
+.nw-small { font-size: 14px; color: #4a3424; }
+
+/* Room for the lamp, the phone and the radio beside the board. */
+@media (min-width: 1100px) {
+  .nw-board { margin-right: 25%; }
+}
+@media (max-width: 820px) {
+  .nw { font-size: 14px; }
+  .nw-app { padding: 6px 8px 8px; gap: 6px; }
+  .nw-head { flex-wrap: nowrap; gap: 12px; }
+  .nw-clock { font-size: 24px; }
+  .nw-title { display: none; }
+  .nw-desk { padding: 8px; gap: 8px; background-position: 80% 100%; }
+  .nw-board { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 6px; gap: 6px; }
+  .nw-group { gap: 4px; }
+  .nw-h { font-size: 14px; }
+  .nw-tile { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 42px; padding: 3px 6px; font-size: 13px; line-height: 1.2; }
+  .nw-tile span { min-width: 0; }
+  .nw-tile b { flex: none; font-size: 16px; text-align: right; }
+  .nw-tile u { display: block; font-size: 13px; line-height: 1; }
+  .nw-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .nw-log { grid-column: 1 / -1; order: 3; }
+  .nw-mugbox { padding: 8px; gap: 8px; }
+  .nw-mug { display: none; }
+  .nw-mugcol { padding-left: 0; }
+  .nw-lift { min-height: 88px; font-size: 16px; border-width: 4px; padding: 8px; }
+  .nw-tablet { grid-template-columns: minmax(0, 1fr); padding: 6px; gap: 8px; border-width: 4px; }
+  .nw-long { display: none; }
+  .nw-short { display: inline; }
+  .nw-cams { gap: 4px; margin-top: 6px; }
+  .nw-cam { font-size: 13px; padding: 3px 4px; text-align: center; }
+  .nw-side { gap: 6px; }
+  .nw-calls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .nw-call:last-child { grid-column: 1 / -1; }
+  /* The hints are there on the first night. After that a phone needs the room for the answer. */
+  .nw:not([data-night="1"]) .nw-call small { display: none; }
+  .nw-btn { padding: 4px 8px; }
+  .nw-say { min-height: 70px; padding: 6px 10px; gap: 10px; }
+  .nw-row { grid-template-columns: minmax(0, 1fr); }
+  .nw-row img { max-width: 260px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nw-tile[data-alarm="1"], .nw-cam[data-alarm="1"] { animation: none; }
+}

@@ -12,6 +12,7 @@ Source: `docs/decisions-pending.md` on this branch, plus the git history of the 
 
 | Entry in `docs/decisions-pending.md` | Rows |
 |---|---|
+| Night Watch, second version (23 Dec) | camera pictures and loops (Grok Imagine), repairs and words (Claude) |
 | One look for the plant's screens, Radiation, Pennsylvania (22 Dec) | radiation, results, core map, core cam and region wording (Claude, pending); power maps and charts drawn in code from our own OpenMC runs |
 | Page numbers, readable words, in-game browser (22 Dec) | regulation notes, source notes, diagram labels, browser wording (Claude, pending) |
 | Day 1, met room by room (13 Dec) | room-intro lines, valve call and endings, Colt's versions |
@@ -50,6 +51,9 @@ Source: `docs/decisions-pending.md` on this branch, plus the git history of the 
 
 | Asset | What it is | Tool | Date | Owner |
 |---|---|---|---|---|
+| `public/nightwatch/plates/`, `public/nightwatch/loops/` | Night camera pictures (17 rooms, every problem and oddity), three desk paintings, ten short loops. Generated images and video; cut to size, brightened and looped by `tools/artkit/night_plates.py`. They replace the 20 and 21 Nov plates. | Grok Imagine | 23 Dec 2026 | normal pictures approved 23 Dec; the rest requested |
+| `reference/night-cameras/repairs/` | Generated pictures corrected in code: heaters, freeze valve, clearance tag, two blowers, cup, glove, and five outage pictures not in the game yet. | Grok Imagine, then Claude | 23 Dec 2026 | pending |
+| `src/game/nightwatch/sites.ts`, `turnover.ts`, `carryover.ts`, `nightCoach.ts`, `NightShift.tsx` | Names, descriptions and explanations of every night problem, Jordan's and Elena's new lines, the pause and coach text. | Claude | 23 Dec 2026 | rules requested 23 Dec; wording pending |
 | `tools/artkit/crew_faces.py`, `public/art/ui/faces-crew/`, `public/art/ui/portraits/` | The crew's and player's faces, drawn by code from the walking sprites. No image model. | Claude | 22 Dec 2026 | look approved 22 Dec |
 | `src/game/NuclearDesk.tsx` card names and colour notes | Four card names and the two notes for pebble and salt; the rod note was approved with the samples. | Claude | 22 Dec 2026 | wording pending |
 | `src/game/siteText.ts` `typeLine` | Priya's plant-type line for the BWR, pebble and salt picks (her PWR line with the names swapped). | Claude | 21 Dec 2026 | approved 21 Dec (owner asked for the change) |

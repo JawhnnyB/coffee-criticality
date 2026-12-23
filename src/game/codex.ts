@@ -29,9 +29,9 @@ export const CODEX: CodexEntry[] = [
   { id: "cover-gas", title: "Cover gas", opens: "Design a salt plant, or stand that night.", body: "An ORNL drain note uses 5 psig of helium to move salt. The night gauge says 5 psig. The freeze-plug temperature on that board was not found in the notes that were opened." },
   { id: "pool-depth", title: "Pool depth", opens: "Look at the fuel pool camera.", body: "DOE describes a typical spent-fuel pool as at least 40 feet deep. The night gauge reads 7 metres. That gauge is not a pool depth." },
   { id: "pressurizer", title: "Pressurizer", opens: "Catch the day leak, or look at the pressurizer camera.", body: "A PWR pressurizer is the surge tank that keeps primary pressure. The level on the board starts at 55 percent because the game needed a middle. That is not a program band." },
-  { id: "sump", title: "Sump", opens: "File a leak on a night.", body: "Water that does not belong on a floor shows up in a sump. The centimetres on the board are a teaching scale, not an instrument reading." },
-  { id: "false-report", title: "A wrong report", opens: "Take a night watch.", body: "Calling a flicker a leak is how the night fails you. Three wrong reports and Elena takes the chair. That count is a rule of the game." },
-  { id: "coffee", title: "Coffee", opens: "Take a night watch.", body: "The pot is the game's stand-in for attention. A real watch does not run on six cups and a tablet. Brewing here only keeps the cameras up." },
+  { id: "sump", title: "Sump", opens: "Call a radiation barrier problem on a night.", body: "Water that does not belong on a floor shows up in a sump. The centimetres on the board are a teaching scale, not an instrument reading." },
+  { id: "false-report", title: "A wrong report", opens: "Take a night watch.", body: "Calling in a camera with nothing at risk on it is a false report. Three and Elena takes the chair. That count is a rule of the game." },
+  { id: "coffee", title: "Coffee", opens: "Take a night watch.", body: "The pot is the game's stand-in for attention. A real watch does not run on six cups and a tablet. A fresh pot here takes over an hour, and it only keeps the cameras up." },
   { id: "peaking", title: "The peak", opens: "Finish a fuel shuffle.", body: "The shuffle scores assembly peaking: the hottest assembly divided by the average. Plants limit finer things: F_Q(Z), the hottest local spot (tech spec 3.2.1, about 2.3–2.5), and F_ΔH, the hottest whole rod (3.2.2, about 1.5–1.65). The puzzle's line is chosen so the search has a shape; it is not a tech spec limit.", cites: [{ ref: "WTSM22", page: "p. 2.2-11" }, { ref: "WTSM22", page: "p. 2.2-15" }, { ref: "SALEM", page: "Table 4.3-2, page 1 of 2" }, { ref: "TS_FQ", page: "pp. 3/4 2-3 and 3/4 2-9" }] },
   { id: "rim", title: "Rim share", opens: "Finish a fuel shuffle.", body: "The rim share is how much of the power sits on the outside of this 36-cell map. Holding it under a half is a rule of the puzzle, not of a core." },
   { id: "boron", title: "Boron letdown", opens: "Run a cycle in the outage.", body: "A real PWR lets boron fall as the fuel burns, so the core stays critical. The curve in the outage is this simulator beside the plant's measured points. It is not a prediction to operate on.", cites: [{ ref: "BEAVRS", page: "Table 25, p. 73" }] },
@@ -140,9 +140,9 @@ export function noteCodexCamera(flags: Record<string, boolean>, scene: string, s
 
 /** A logged night report. A pressurizer relief opens the same note as the day steam leak. */
 export function noteCodexCatch(flags: Record<string, boolean>, eventId: string, accept: readonly string[]) {
-  if (eventId === "porv" || eventId === "spray-by") flags["codex:porv"] = true;
+  if (eventId === "porv") flags["codex:porv"] = true;
   if (eventId === "freeze-air") flags["codex:freeze"] = true;
-  if (accept.includes("leak")) flags["codex:leak"] = true;
+  if (accept.includes("barrier")) flags["codex:leak"] = true;
 }
 /** Optional commentary. Off unless the player turns it on. Draft for the owner. */
 export const WATCHSTANDER: Record<string, string> = {

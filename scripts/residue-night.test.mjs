@@ -7,76 +7,86 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dir = mkdtempSync(join(tmpdir(), "cc-res-"));
+const dir = mkdtempSync(join(tmpdir(), "cc-nw-"));
 const entry = join(dir, "entry.ts");
-writeFileSync(
-  entry,
-  `export * from ${JSON.stringify(join(root, "src/game/nightwatch/model.ts"))};\nexport * from ${JSON.stringify(join(root, "src/game/nightwatch/carryover.ts"))};\n`,
-);
-const out = join(dir, "res.mjs");
-const built = spawnSync(process.env.ESBUILD ?? "npx", [...(process.env.ESBUILD ? [] : ["esbuild"]), entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`], {
-  encoding: "utf8",
-  cwd: root,
-});
+writeFileSync(entry, ["nightwatch/model.ts", "nightwatch/carryover.ts"].map((f) => `export * from ${JSON.stringify(join(root, "src/game", f))};`).join("\n"));
+const out = join(dir, "nw.mjs");
+const built = spawnSync(process.env.ESBUILD ?? "npx", [...(process.env.ESBUILD ? [] : ["esbuild"]), entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`], { encoding: "utf8", cwd: root });
 if (built.status !== 0) throw new Error(built.stderr || built.stdout);
 const W = await import(out);
+const SITES = ["pwr", "bwr", "pebble", "msr"];
 
 const open = { residue: { valve: "open", tag: "open", dose: "open", log: "open" }, maintDone: true, shuffleDone: false, ended: null, weekLog: [] };
+const week = (r, more = {}) => ({ ...open, ...more, residue: { ...open.residue, ...r } });
 const ids = (n) => n.events.map((e) => e.def.id).sort();
+const stand = (input, night, site = "pwr", attempt = 0) => {
+  const n = W.newNight(site, night, undefined, attempt);
+  W.applyCarry(n, W.carryover(input, night));
+  return n;
+};
+const heard = (n, text) => n.carriedRadio.some((r) => r.text.includes(text));
 
-test("each residue key has one more night consequence, and open adds none", () => {
-  const base = W.newNight("pwr", 1, 4);
-  const copy = W.newNight("pwr", 1, 4);
-  W.applyCarry(copy, W.carryover(open, 1));
-  assert.deepEqual(ids(copy), ids(base));
-  assert.equal(W.carryover(open, 1).brewDelta, 0);
-  assert.equal(W.carryover(open, 1).cut, null);
+test("a clean week changes nothing, and the same save is the same night", () => {
+  for (let k = 1; k <= 4; k++) assert.deepEqual(ids(stand(open, k)), ids(W.newNight("pwr", k)));
+  assert.deepEqual(W.carryover(week({ valve: "hid" }), 1), W.carryover(week({ valve: "hid" }), 1));
+});
 
-  const hidValve = W.carryover({ ...open, residue: { ...open.residue, valve: "hid" } }, 1);
-  assert.ok(hidValve.radios.some((r) => r.text.includes("back on the floor")));
-  const n1 = W.newNight("pwr", 1, 4);
-  W.applyCarry(n1, hidValve);
-  const weep = n1.events.find((e) => e.def.id === "valve-14");
-  assert.equal(weep.start, 100);
-  assert.ok(weep.def.escalate < 50);
+test("what you hid takes one of tonight's places, on a camera of its own, and never makes the night longer", () => {
+  for (const site of SITES)
+    for (const [input, night, id] of [
+      [week({ valve: "hid" }), 1, "valve-14"],
+      [week({ tag: "hid" }), 2, "tag-sticker"],
+      [week({}, { maintDone: false }), 2, "feed-pump"],
+    ])
+      for (let a = 0; a < 8; a++) {
+        const n = stand(input, night, site, a);
+        const hit = n.events.find((e) => e.def.id === id);
+        assert.ok(hit?.fromDays, `${site} ${id}`);
+        assert.equal(n.events.length, n.plan.starts.length);
+        assert.equal(new Set(n.events.map((e) => e.def.camera)).size, n.events.length);
+        assert.ok(!n.oddities.some((o) => o.def.camera === hit.def.camera));
+      }
+});
 
-  const caughtValve = W.carryover({ ...open, residue: { ...open.residue, valve: "caught" } }, 1);
-  assert.ok(caughtValve.radios.some((r) => r.text.includes("repack is holding")));
-  assert.ok(caughtValve.radios.some((r) => r.text.includes("still dry")));
+test("valve 14's pipe is on camera all night, so Compare does not give it away", () => {
+  const scene = (n) => n.watch.cameras.find((c) => c.id === "aux").scene;
+  assert.equal(scene(stand(week({ valve: "hid" }), 1)), "pwr-5-corridor-valve");
+  assert.equal(scene(stand(open, 1)), "pwr-5-corridor");
+  assert.ok(heard(stand(week({ valve: "hid" }), 1), "back on the floor"));
+  assert.ok(heard(stand(week({ valve: "caught" }), 1), "repack is holding"));
+});
 
-  const n2 = W.newNight("pwr", 2, 4);
-  const plain2 = ids(n2);
-  W.applyCarry(n2, W.carryover({ ...open, residue: { ...open.residue, tag: "hid" }, maintDone: false }, 2));
-  assert.ok(n2.events.some((e) => e.def.id === "tag-missing"));
-  assert.ok(n2.events.some((e) => e.def.id === "tag-sticker" && e.start === 110 && e.def.escalate === 28));
-  assert.ok(n2.events.some((e) => e.def.id === "feed-pump" && e.start === 150));
-  const caughtTag = W.newNight("pwr", 2, 4);
-  W.applyCarry(caughtTag, W.carryover({ ...open, residue: { ...open.residue, tag: "caught" } }, 2));
-  assert.deepEqual(ids(caughtTag), plain2);
-  assert.ok(caughtTag.carriedRadio.some((r) => r.text.includes("still on pump B")));
-
-  const n3 = W.newNight("pwr", 3, 9);
-  const before = n3.events.find((e) => e.def.accept.includes("radiation"));
-  const start = before?.start;
-  const esc = before?.def.escalate;
-  W.applyCarry(n3, W.carryover({ ...open, residue: { ...open.residue, dose: "hid" } }, 3));
-  const after = n3.events.find((e) => e.def.accept.includes("radiation"));
-  if (start !== undefined) {
-    assert.equal(after.start, Math.max(15, start - 45));
-    assert.ok(after.def.escalate < esc);
+test("the tag you hung is still there, and calling it in would be a mistake", () => {
+  for (let a = 0; a < 12; a++) {
+    const n = stand(week({ tag: "caught" }), 2, "pwr", a);
+    assert.ok(heard(n, "still on pump B"));
+    const busy = n.events.some((e) => e.def.camera === "turbine");
+    assert.equal(n.oddities.some((o) => o.def.id === "tag"), !busy);
   }
-  assert.ok(n3.carriedRadio.some((r) => r.text.includes("Dosimeter")));
-  const doseOk = W.carryover({ ...open, residue: { ...open.residue, dose: "caught" } }, 3);
-  assert.ok(doseOk.radios.some((r) => r.text.includes("agrees")));
-  assert.equal(doseOk.cut, null);
+});
 
-  const logged = W.newNight("pwr", 1, 4);
-  const brews = logged.brewsLeft;
-  W.applyCarry(logged, W.carryover({ ...open, residue: { ...open.residue, log: "hid" } }, 1));
-  assert.equal(logged.curt, true);
-  assert.equal(logged.brewsLeft, Math.max(1, brews - 1));
-  const kept = W.carryover({ ...open, residue: { ...open.residue, log: "caught" }, weekLog: [{ text: "Caught the valve." }] }, 1);
-  assert.ok(kept.radios.some((r) => r.text.includes("Caught the valve.")));
-  assert.ok(kept.radios.some((r) => r.text.includes("kept the line")));
-  assert.equal(kept.curt, false);
+test("a hidden dose sticker brings a radiation barrier problem sooner, with less time; the grid is not radiation", () => {
+  for (const site of SITES)
+    for (let a = 0; a < 12; a++) {
+      const base = W.newNight(site, 3, undefined, a);
+      const n = stand(week({ dose: "hid" }), 3, site, a);
+      const hit = n.events.find((e) => e.fromDays);
+      assert.equal(hit.def.accept[0], "barrier");
+      const before = base.events.find((e) => e.def.id === hit.def.id);
+      if (before) assert.ok(hit.start <= before.start && hit.def.escalate < before.def.escalate);
+      assert.ok(heard(n, "chirping"));
+    }
+});
+
+test("a hidden day log leaves the first pot empty for an hour, and Elena is curt; a kept one is quoted", () => {
+  const hid = stand(week({ log: "hid" }), 1);
+  assert.equal(hid.curt, true);
+  assert.equal(W.brew(hid), false);
+  hid.minute = 60;
+  assert.equal(W.brew(hid), true);
+  const kept = stand(week({ log: "caught" }, { weekLog: [{ text: "Caught the valve." }] }), 1);
+  assert.ok(heard(kept, "Caught the valve.") && heard(kept, "kept the line"));
+  assert.equal(stand({ ...open, ended: "a", shuffleDone: true }, 4).voice, "warm");
+  assert.ok(heard(stand({ ...open, shuffleDone: true }, 4), "new core"));
+  assert.equal(stand({ ...open, ended: "c" }, 1).voice, "terse");
 });

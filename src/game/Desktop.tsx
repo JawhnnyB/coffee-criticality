@@ -48,7 +48,7 @@ import { setKeyOwner } from "./keyGate";
 import { LakeScene } from "./LakeScene";
 import { sitePower } from "./PlantCutaway";
 import { siteKind } from "./plantLoops";
-import { keysOwned } from "./keyOwner";
+import { keysOwned, pauseOwned } from "./keyOwner";
 import { AppBody, type AppCtx } from "./ParlorApps";
 import { hostBrowser } from "./browser/nav";
 import { AppGlyph } from "./icons/glyphs";
@@ -196,7 +196,7 @@ export function Desktop(props: DesktopProps) {
       if (!v.shown) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (keysOwned()) return;
+      if (keysOwned() || pauseOwned()) return;
       const focus = currentFocus(v);
       const route = keyRoute(focus, e.code);
       if (route === "block") {
