@@ -5,7 +5,7 @@
     python3 run_all.py             everything; Ctrl-C any time, run it again to carry on
 
 It uses the OpenMC and the cross sections already set up there. Nothing is downloaded. Each k is compared with the k from
-the first 60 runs, and a case that does not agree is marked, not hidden. At the end it writes neutron_life_results.zip.
+the first 60 runs, and a case that does not agree is marked, not hidden. Three cases are new (3.5, 4.5 and 5.0 % PWR fuel). At the end it writes neutron_life_results.zip.
 """
 import json, math, os, subprocess, sys, time, zipfile
 
@@ -16,6 +16,10 @@ CASES = {
     "pwr/pwr_assy_e31_hzp": (20000, 40, 10, 15, 1.21754, 0.00057),
     "pwr/pwr_assy_e24_hzp": (20000, 40, 10, 15, 1.13694, 0.00053),
     "pwr/pwr_assy_e16_hzp": (20000, 40, 10, 15, 0.99239, 0.00053),
+    # The richer fuels the builder offers. They were not in the first 60, so there is no first k to compare with.
+    "pwr/pwr_assy_e35_hzp": (20000, 40, 10, 15, None, None),
+    "pwr/pwr_assy_e45_hzp": (20000, 40, 10, 15, None, None),
+    "pwr/pwr_assy_e50_hzp": (20000, 40, 10, 15, None, None),
     "bwr/bwr_assy_hot_v00": (20000, 40, 10, 15, 1.15599, 0.00047),
     "bwr/bwr_assy_hot_v40": (20000, 40, 10, 15, 1.13835, 0.00050),
     "bwr/bwr_assy_hot_v70": (20000, 40, 10, 15, 1.10831, 0.00048),
@@ -71,15 +75,19 @@ def main():
         j, had = one(deck, spec)
         if not j:
             bad.append(deck)
-            print(f"{i:2d}/16  {deck:32s} FAILED, see out/{deck.split('/')[1]}.log", flush=True)
+            print(f"{i:2d}/{len(CASES)}  {deck:32s} FAILED, see out/{deck.split('/')[1]}.log", flush=True)
             continue
         k, s = j["k"]
+        took = "already done" if had else f"{time.time() - t:.0f} s"
+        if spec[4] is None:
+            print(f"{i:2d}/{len(CASES)}  {deck:32s} k {k:.5f} +/- {s:.5f}   new case, nothing to compare   {took}", flush=True)
+            continue
         gap = (k - spec[4]) / math.hypot(s, spec[5])
         ok = abs(k - spec[4]) < 0.003
         if not ok:
             bad.append(deck)
-        print(f"{i:2d}/16  {deck:32s} k {k:.5f} +/- {s:.5f}   first run {spec[4]:.5f}   {gap:+.1f} sigma   "
-              f"{'same model' if ok else 'DOES NOT MATCH'}   {'already done' if had else f'{time.time() - t:.0f} s'}", flush=True)
+        print(f"{i:2d}/{len(CASES)}  {deck:32s} k {k:.5f} +/- {s:.5f}   first run {spec[4]:.5f}   {gap:+.1f} sigma   "
+              f"{'same model' if ok else 'DOES NOT MATCH'}   {took}", flush=True)
     z = os.path.join(HERE, "neutron_life_results.zip")
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as f:
         for n in sorted(os.listdir(OUT)):

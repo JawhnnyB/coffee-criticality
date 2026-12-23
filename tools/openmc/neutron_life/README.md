@@ -6,10 +6,10 @@ Counts what happens to every neutron in the game's four plants: how many leave t
 
 ```bash
 python3 run_all.py --check     # finds OpenMC and its data, runs one small case
-python3 run_all.py             # all 16 cases; Ctrl-C any time, run it again to carry on
+python3 run_all.py             # all 19 cases; Ctrl-C any time, run it again to carry on
 ```
 
-It uses the OpenMC and nuclear data already set up there and downloads nothing. The first runs of these same 16 cases took 66 minutes on that PC. This counts more things, so allow about two hours. Every k is printed beside the k from the first run. A case that does not match is marked. The results land in `neutron_life_results.zip`.
+It uses the OpenMC and nuclear data already set up there and downloads nothing. Sixteen of the cases were run before and took 66 minutes on that PC. This counts more things, so allow about two hours. Three are new: the PWR assembly with 3.5, 4.5 and 5.0 % fuel, the richer choices the builder offers. Every k is printed beside the k from the first run. A case that does not match is marked. The results land in `neutron_life_results.zip`.
 
 Then, in the repo: unzip it into a folder and run `python3 tools/openmc/neutron_life/to_game.py that_folder`, then `node --test scripts/neutron-life.test.mjs`.
 
@@ -26,8 +26,8 @@ Then, in the repo: unzip it into a folder and run `python3 tools/openmc/neutron_
 
 | File | What it is |
 |---|---|
-| `decks/` | The 16 inputs, plain text from public data (sources in the first model set) |
+| `decks/` | The 19 inputs, plain text from public data (sources in the first model set) |
 | `convert.py` | Reads a deck into an OpenMC model |
 | `factors.py` | Runs one case and counts |
-| `run_all.py` | Runs all 16, checks each against the first run, zips the results |
+| `run_all.py` | Runs all 19, checks each against its first run where there is one, zips the results |
 | `to_game.py` | Writes `src/game/neutrons/life.ts` |

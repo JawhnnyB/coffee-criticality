@@ -730,7 +730,7 @@ The owner asked whether the buckling, six-factor and other lessons belong in the
 
 - **Not wired in.** `src/game/neutrons/` is a sample. The builder, the lessons and the k formula are unchanged until the owner approves.
 - **To decide:** (1) the sample replaces the lesson buttons, the equation, the code listing and the switches in the builder; (2) the k formula goes, and each plant's control offers only settings that have a finished run; (3) the lessons stay in the Academy, with the mistakes fixed.
-- **Needs a run on the owner's PC:** `tools/openmc/neutron_life/run_all.py`, about two hours. Until then only the pebble bed has a neutron count. The other three say so on screen.
+- **Needs a run on the owner's PC:** `tools/openmc/neutron_life/run_all.py`, about two hours, 19 cases. Three are new: the PWR assembly at 3.5, 4.5 and 5.0 %, because the builder offers those and nothing was ever run for them. Until then only the pebble bed has a neutron count. The other three say so on screen.
 - **AI-drafted words to read:** `src/game/neutrons/NeutronLife.tsx` (`LANE`, `BACK`, `HILL_TEXT`, `WAITING`, `AROUND`) and `KNOB` and `verdict` in `model.ts`.
 - **`computeKeff` is still used by the frozen `sim.ts`** for the k it saves in the run history, so removing it from the builder does not remove it from there.
 
