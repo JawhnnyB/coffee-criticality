@@ -172,3 +172,5 @@ Part 4 loops, 6 seconds, on g/image-originals in public/nightwatch/loops/:
 | f-recirc-seal | done | public/nightwatch/loops/f-recirc-seal.mp4 |
 | out-2-cavity | done | public/nightwatch/loops/out-2-cavity.mp4 |
 | title-night | done | public/nightwatch/loops/title-night.mp4 |
+
+Scale redo, same names: out-2-cavity has one round opening about a third of the pool; out-f-level and out-f-wrench come from that picture; out-6-pool and out-f-tilt are one thin assembly; out-3-msiv, out-8-intake, out-f-door, end-newdoor. The out-2-cavity loop was replaced from the new still.
