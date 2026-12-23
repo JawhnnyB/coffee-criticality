@@ -952,6 +952,16 @@
 @container (min-width: 1080px) {
   .ps-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* The neutron screen: two columns when there is room; on a phone the parts read in the order they were written for. */
+.nl-cols { gap: 0 16px; }
+.nl-col { display: contents; }
+.nl-cols [data-testid="hold"] { order: 1; }
+.nl-cols [data-testid="follow"] { order: 2; }
+.nl-cols [data-testid="size"] { order: 3; }
+.nl-cols [data-testid="paths"] { order: 4; }
+@container (min-width: 720px) {
+  .nl-col { display: block; }
+}
 .ps-tab {
   min-height: 40px;
   padding: 6px 12px;

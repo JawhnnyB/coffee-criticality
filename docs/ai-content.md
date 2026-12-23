@@ -111,3 +111,4 @@ Physics drawings, overhead sprites, and the computed Academy diagrams are named 
 | Claude | 21 Dec 2026 | approved 21 Dec | ΔT hold range, fuel Priya line, scale line, this-site labels, pebble ~7 MPa, loading-sheet cold open, Friday desk prompt, week-2 Day 1 and Jordan greet |
 | Claude | 22 Dec 2026 | pending | Monday on the new flow: lines in `src/game/flow/monday.ts` not marked OWNER, `src/game/flow/Letter.tsx`, the week 10 laptop card and lock lines |
 | Claude | 22 Dec 2026 | requested | Code-drawn close-ups in `src/game/flow/art.ts` (Mabel's wall, the valves, the handwheel, the four plants), the log stand and the shut laptop in `render.ts`. Code, not an image model |
+| Claude | 22 Dec 2026 | pending | The neutron screen's words in `src/game/neutrons/` (a sample, not in the game yet). Its numbers are OpenMC's |
