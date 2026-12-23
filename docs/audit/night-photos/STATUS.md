@@ -163,3 +163,12 @@ Part 3 endings:
 | end-alone | done | public/nightwatch/plates/end-alone.webp | public/nightwatch/originals/end-alone.jpg |
 | end-newdoor | done | public/nightwatch/plates/end-newdoor.webp | public/nightwatch/originals/end-newdoor.jpg |
 | end-chalk | done | public/nightwatch/plates/end-chalk.webp | public/nightwatch/originals/end-chalk.jpg |
+
+Part 4 loops, 6 seconds, on g/image-originals in public/nightwatch/loops/:
+| pwr-6-pool | done | public/nightwatch/loops/pwr-6-pool.mp4 |
+| f-arc | done | public/nightwatch/loops/f-arc.mp4 |
+| f-xfmr | done | public/nightwatch/loops/f-xfmr.mp4 |
+| f-seal | done | public/nightwatch/loops/f-seal.mp4 |
+| f-recirc-seal | done | public/nightwatch/loops/f-recirc-seal.mp4 |
+| out-2-cavity | done | public/nightwatch/loops/out-2-cavity.mp4 |
+| title-night | done | public/nightwatch/loops/title-night.mp4 |
