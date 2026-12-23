@@ -39,20 +39,20 @@ import { PlantCutaway, STILL_CUTAWAY, sitePower } from "./PlantCutaway";
 import type { LiveRun } from "./cutawayPaint";
 import { HALL_PIPES } from "./hallPlant";
 import { siteKind, type CutawayKind } from "./plantLoops";
-import { seasonOrDefault, type Season } from "./parlorOS";
+import { seasonOrDefault, stanceOrDefault, type Season } from "./parlorOS";
 import { maintenanceSteamOn } from "./steamRule";
 import { applyWorldKey, CABINET_MODES, getKeyOwner, setKeyOwner } from "./keyGate";
 import { binds } from "./binds";
 import { setShiftHeld, shiftHeld } from "./hold";
 import { applyPad, arrowNav, dirOf, emptyPad, isKeyMode, isPadEcho, moveFocus, readPad } from "./screenNav";
-import { BootLog, SetupScreen } from "./ParlorApps";
+import { BootLog } from "./ParlorApps";
 import { CornerMonitor } from "./PlantMonitorApp";
 import { isMuted, playBed, playBlip, setMuted, unlockAudio, syncWorld, getAudioProbe, bedForRoom } from "./audio";
 import { isRevealing, requestSkip } from "./chatter";
 import { Chatter } from "./ChatterLine";
 import { heartCount } from "./pixel";
 import { drawWorld, glyphWidth, paintGlyphs, playerOnScreen, preloadRoomArt } from "./render";
-import { DEFAULT_PLANT, plantTitle, thermalState, type PlantDesign, type PlantType, type ShuffleCell } from "./plant";
+import { DEFAULT_PLANT, withTypeDefaults, plantTitle, thermalState, type PlantDesign, type PlantType, type ShuffleCell } from "./plant";
 import { prefersReducedMotion, usePrefersReducedMotion } from "./reducedMotion";
 import { bootSettings, frameChoice, setFrameChoice, type FrameChoice } from "./frameRate";
 import { hasSave, hydrateSave, peekSave, wipeSave, writeSave } from "./save";
@@ -115,6 +115,7 @@ import {
   pickChoice,
   pushMsg,
   resolveIncident,
+  pushLog,
   startShift,
   travelTo,
   tryCloseShift,
@@ -180,6 +181,37 @@ import { validBundle, referenceBundle } from "./refuel/bwrBundle";
 import { BundleBench, PassDesk, SaltDesk, TipTrace } from "./refuel/RefuelDesks";
 import { coltDeskNote, coltDialogue, plantOf, plantSpeaker, plantText } from "./coltVoice";
 import { barShown } from "./barRules";
+import { setBoardHush } from "./boardMark";
+import { deskOpen, earnDesk, watchDesk } from "./deskLock";
+import {
+  beatOf,
+  cafeWrong,
+  callOf,
+  EVE_PREFIX,
+  eveningOf,
+  evenings,
+  F,
+  floorK,
+  flowOn,
+  flowPins,
+  found as flowFound,
+  lineup,
+  lockedDoors,
+  lockLine,
+  notebookLine,
+  rollSeed,
+  seasonFor,
+  seedOf,
+  STOP_NAME,
+  stopFor,
+  stopsLeft,
+  type Evening,
+  type Stop,
+} from "./flow/model";
+import { ELENA_BEAT, HOLT_BEAT, LAPTOP_LOCKED, LATER, LEFT, MABEL_AFTER, MABEL_BEAT, NOT_YOU, TOLD, wroteBack } from "./flow/monday";
+import { CafeLook, DuskCard, EveningCard, EveningScene, LaterCard, NoteCard, Notebook, setFlowVoice, SheetLook, ValveJob, ValveLook } from "./flow/FlowScreens";
+import { LetterScreen, readYou, writeYou, type You } from "./flow/Letter";
+import { lockedDoorAt, setLaptopOpen, setLocks, setMarks } from "./flow/world";
 import type { AppId } from "./parlorOS";
 
 const GAME_CODES = new Set([
@@ -221,7 +253,11 @@ const DESK_HOSTS: Mode[] = [
 ];
 
 /** Where a new week goes after the wipe question: the setup screen, a new shift from the desktop, or the desktop. */
-type WipeNext = "setup" | "role" | "desk";
+/** The flow's screens (flow/FlowScreens.tsx). "later" is the jump to the end of the shift. */
+type FlowUi = { kind: "look"; at: "cafe" | Stop } | { kind: "note" } | { kind: "job" } | { kind: "later" };
+
+/** The time on Monday's note, as the week log kept it. */
+const NOTE_LOG = /^Day 1 · (\d\d:\d\d) · Control\. 14-B/;
 
 const BEZEL_MODES: Mode[] = [
   "arcade",
@@ -351,7 +387,28 @@ export function GameApp() {
    * Day 1: an introduction playing as the way into a room (content.ts ROOM_INTROS). The world waits under it; Space,
    * Enter, E or a click reads on, Esc skips to the talk. `j` is the exchange on screen.
    */
-  const roomBeatRef = useRef<{ intro: RoomIntro; j: number; lock: number } | null>(null);
+  const roomBeatRef = useRef<{ intro: RoomIntro; j: number; lock: number; done?: () => void } | null>(null);
+  /**
+   * The flow's screen on top of the world, if one is up (docs/GAME-FLOW.md, flow/model.ts). The world waits under it.
+   * Which screen is due is worked out from the shift's flags, so a reload lands on the same one.
+   */
+  const flowRef = useRef<FlowUi | null>(null);
+  const [flowUi, setFlowUi] = useState<FlowUi | null>(null);
+  const showFlow = (ui: FlowUi | null) => {
+    flowRef.current = ui;
+    setFlowUi(ui);
+    keysRef.current.clear();
+    edgesRef.current.clear();
+    stickRef.current = { x: 0, y: 0, active: false };
+  };
+  /** The computer comes last (deskLock.ts). */
+  const [desk, setDesk] = useState(() => deskOpen());
+  useEffect(() => watchDesk(() => setDesk(deskOpen())), []);
+  setLaptopOpen(desk);
+  const deskRef = useRef(desk);
+  deskRef.current = desk;
+  const lockToastRef = useRef(0);
+  const [eveWho, setEveWho] = useState<Evening | null>(null);
   const [roomBeat, setRoomBeat] = useState<{ intro: RoomIntro; j: number } | null>(null);
   /** The room the introduction check last ran in: a beat plays on the way in, not when someone walks up to you. */
   const introRoomRef = useRef<string | null>(null);
@@ -394,7 +451,6 @@ export function GameApp() {
   /** The plant's taskbar asked the desktop to open one app (or the start menu). n changes per click. */
   const [deskReq, setDeskReq] = useState<{ app: AppId | "start"; n: number } | null>(null);
   const [askWipe, setAskWipe] = useState(false);
-  const [wipeNext, setWipeNext] = useState<WipeNext>("setup");
   const [booted, setBooted] = useState(false);
   const [look, setLook] = useState<PlayerLook>(DEFAULT_PLAYER_LOOK);
   const [, bump] = useState(0);
@@ -466,7 +522,12 @@ export function GameApp() {
       const nights = !!stateRef.current.flags["rot:nights"] && !nightWalkRef.current;
       if (isPadEcho() && (arrowNav(modeRef.current, nights) || isKeyMode(modeRef.current))) return;
       // Night rotation owns 1–8, Space, B, R and E. The lot underneath does not walk or pause.
-      if (nights) return;
+      if (nights || flowRef.current) return;
+      // N opens your note, while you have one nobody has heard.
+      if (e.code === "KeyN" && modeRef.current === "play" && flowOn(stateRef.current) && beatOf(stateRef.current) === "call") {
+        showFlow({ kind: "note" });
+        return;
+      }
       applyWorldKey(e, modeRef.current, keys, edges, GAME_CODES);
     };
     const holdKey = (e: KeyboardEvent) => {
@@ -495,7 +556,7 @@ export function GameApp() {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       const nights = !!stateRef.current.flags["rot:nights"] && !nightWalkRef.current;
-      if (!arrowNav(modeRef.current, nights)) return;
+      if (!arrowNav(flowRef.current ? "setup" : modeRef.current, nights)) return;
       const dir = dirOf(e.code);
       if (dir) {
         e.preventDefault();
@@ -951,8 +1012,8 @@ export function GameApp() {
       const voiced = ctx.plant === "colt" ? coltDialogue(swapped) : swapped.map((l) => ({ ...l }));
       return voiced.map((l) => ({ ...l, text: weekText(l.text, ctx) }));
     };
-    const startRoomBeat = (s: GameState, intro: RoomIntro) => {
-      roomBeatRef.current = { intro, j: 0, lock: 0.5 };
+    const startRoomBeat = (s: GameState, intro: RoomIntro, done?: () => void) => {
+      roomBeatRef.current = { intro, j: 0, lock: 0.5, done };
       setRoomBeat({ intro, j: 0 });
       // The beat is the hello; a toast from the day card ("Mabel is already looking at you") would repeat it after.
       s.toastT = 0;
@@ -965,6 +1026,10 @@ export function GameApp() {
       setRoomBeat(null);
       const it = beat.intro;
       s.flags[introFlag(it.id)] = true;
+      if (beat.done) {
+        beat.done();
+        return;
+      }
       if (it.id === "door") return;
       const npc = it.id as NpcId;
       if (it.post) stayRef.current = { id: npc, room: it.room, post: it.post };
@@ -988,6 +1053,106 @@ export function GameApp() {
       s.dialogueI = 0;
       s.talkNpc = call === "report" ? "holt" : call === "peer" ? "elena" : "jordan";
       s.mode = "dialogue";
+    };
+    /** A scene, not a talk: marked as already seen, so no trust scene is added after it. */
+    const playLines = (s: GameState, lines: readonly Line[], npc: NpcId | null) => {
+      s.toastT = 0;
+      s.messages = [];
+      s.dialogue = voiceFor(s, copyLines(lines));
+      talkRef.current.dialogue = s.dialogue;
+      introTalkRef.current.on = true;
+      s.dialogueI = 0;
+      s.talkNpc = npc;
+      s.mode = "dialogue";
+    };
+    /** Meeting someone in a beat counts as the first talk, the way sim.ts openTalk counts it. */
+    const met = (s: GameState, id: NpcId) => {
+      if (!s.flags[`${id}Talked`]) bumpTrust(s, id, 4);
+      s.flags[`${id}Talked`] = true;
+      s.flags[`social:met:${id}`] = true;
+    };
+    const flowIntro = (id: "mabel" | "elena" | "holt", room: RoomId, scene: string, beat: RoomIntro["beat"]): RoomIntro => ({ id, room, who: id, scene, days: [1], beat });
+    /** One frame of the flow: what to show, who is waiting, and which keys the sim must not see. */
+    const flowStep = (s: GameState, a: Actions) => {
+      setLocks(lockedDoors(s));
+      const on = flowOn(s);
+      const beat = on ? beatOf(s) : null;
+      setBoardHush(on && !s.incidentResolved);
+      if (!on || !beat) {
+        setMarks([]);
+        return;
+      }
+      s.flags.glitchSeen = true;
+      s.objective = notebookLine(s);
+      const stops = beat === "rounds" && s.room === "control" ? stopsLeft(s.flags) : [];
+      setMarks(stops.map((id) => {
+        const it = ROOMS.control.interacts.find((x) => stopFor(x.id) === id)!;
+        return { x: it.rect.x + it.rect.w / 2, y: id === "board" ? it.rect.y + 16 : id === "log" ? 72 : it.rect.y };
+      }));
+      a.peer = false;
+      a.report = false;
+      a.hide = false;
+      if (s.mode === "incident") s.mode = "play";
+      if (s.mode !== "play" || s.pendingRoom || roomBeatRef.current || flowRef.current) return;
+      const free = s.fade === 0;
+      if (free && beat === "coffee" && s.room === "cafe") {
+        startRoomBeat(s, flowIntro("mabel", "cafe", "cafe", MABEL_BEAT), () => showFlow({ kind: "look", at: "cafe" }));
+        return;
+      }
+      if (free && beat === "brief" && s.room === "gate" && !s.flags[F.elena]) {
+        startRoomBeat(s, flowIntro("elena", "gate", "lot", ELENA_BEAT), () => {
+          s.flags[F.elena] = true;
+          met(s, "elena");
+        });
+        return;
+      }
+      if (free && beat === "brief" && s.room === "control") {
+        startRoomBeat(s, flowIntro("holt", "control", "control", HOLT_BEAT), () => {
+          s.flags[F.holt] = true;
+          met(s, "holt");
+        });
+        return;
+      }
+      if (free && beat === "job") {
+        showFlow({ kind: "job" });
+        return;
+      }
+      if (free && beat === "dusk") {
+        showFlow({ kind: "later" });
+        return;
+      }
+      if (!a.interact || s.sitting) return;
+      const who = facedRef.current ?? s.nearNpc;
+      if (beat === "call" && (who === "elena" || who === "holt")) {
+        a.interact = false;
+        const goes = s.flags[F.toElena] ? "elena" : s.flags[F.toHolt] ? "holt" : null;
+        if (!goes) showFlow({ kind: "note" });
+        else if (goes !== who) pushMsg(s, NOT_YOU[who]);
+        else if (who === "elena") {
+          s.flags[F.told] = true;
+          s.flags["choice:flow-told"] = true;
+          resolveIncident(s, "peer");
+          playLines(s, TOLD, "elena");
+        } else {
+          s.flags[F.wrote] = true;
+          s.flags["choice:flow-wrote"] = true;
+          resolveIncident(s, "report");
+          // sim.ts pays Elena for a report. She heard it from Holt, so it costs you a little with her instead.
+          bumpTrust(s, "elena", -12);
+          playLines(s, VALVE_CALL.after.report, "holt");
+        }
+        return;
+      }
+      if (!who && s.nearId === "academy") {
+        a.interact = false;
+        pushMsg(s, "Priya's course. It will still be here tomorrow.");
+        return;
+      }
+      const stop = who ? null : stopFor(s.nearId);
+      if (!stop) return;
+      a.interact = false;
+      if (beat === "rounds" && !s.flags[F[stop]]) showFlow({ kind: "look", at: stop });
+      else if (beat === "rounds") pushMsg(s, `You have ${STOP_NAME[stop]} in your notebook.`);
     };
     const loop = (now: number) => {
       if (shiftHeld()) {
@@ -1050,10 +1215,15 @@ export function GameApp() {
         stickRef.current.active = false;
       }
       padRef.current = applyPad(padRef.current, readPad(), {
-        mode: s.mode,
+        mode: flowRef.current ? "setup" : s.mode,
         nights: !!s.flags["rot:nights"] && !nightWalkRef.current,
         edges,
       });
+      if (flowRef.current) {
+        keys.clear();
+        edges.clear();
+        simAcc = 0;
+      }
       const walking = nightWalkRef.current;
       const a = s.flags["rot:nights"] && !walking ? emptyActions() : collectActions(keys, edges, stickRef.current);
       if (walking) {
@@ -1068,7 +1238,7 @@ export function GameApp() {
       const stay = stayRef.current;
       if (stay && s.room === stay.room) pins[stay.id] = stay.post;
       else if (stay && !s.pendingRoom) stayRef.current = null;
-      setIntroPins(pins);
+      setIntroPins(flowOn(s) ? { ...pins, ...flowPins(s) } : pins);
       const beat = roomBeatRef.current;
       if (beat) {
         // An introduction is playing: it owns the keys, and the world waits under it.
@@ -1094,7 +1264,24 @@ export function GameApp() {
         a.moveY = 0;
         simAcc = 0;
       }
-      if (!s.flags["rot:nights"] && edges.has("KeyK")) tryCloseShift(s);
+      flowStep(s, a);
+      // The computer comes last: until then the laptop is Mabel's, and shut (deskLock.ts).
+      if (!deskRef.current && s.mode === "play" && s.nearId === "laptop" && a.interact && !facedRef.current && !s.sitting) {
+        a.interact = false;
+        pushMsg(s, npcsHere(s).some((n) => n.id === "mabel") ? LAPTOP_LOCKED[0] : LAPTOP_LOCKED[1]);
+      }
+      if (flowOn(s) && s.mode === "play") {
+        const door = lockedDoorAt(s.room, s.x, s.y);
+        if (door && now - lockToastRef.current > 4500) {
+          lockToastRef.current = now;
+          pushMsg(s, lockLine(door));
+          playBlip("warn");
+        } else if (!door) lockToastRef.current = 0;
+      }
+      if (!s.flags["rot:nights"] && edges.has("KeyK")) {
+        if (flowOn(s)) pushMsg(s, `Not yet. ${notebookLine(s)}`);
+        else tryCloseShift(s);
+      }
       // A person in reach beats an object in reach when the player faces them (nearLabel.ts). sim.ts would hand E to
       // the object, so the press goes to the talk here and the sim does not see it.
       const talkTo = s.mode === "play" && a.interact && !s.sitting ? facedRef.current : null;
@@ -1104,7 +1291,7 @@ export function GameApp() {
       }
       // Valve 14 on day 1 is set up by the introductions. Until Holt has handed over Board A and Elena has been met, the
       // board waits. After that, P at the board opens the call (with the people named) instead of making it at once.
-      if (s.mode === "play" && s.day === 1 && dayDef(s.day).incident === "valve" && !s.incidentResolved && !walking &&
+      if (s.mode === "play" && !flowOn(s) && s.day === 1 && dayDef(s.day).incident === "valve" && !s.incidentResolved && !walking &&
         VALVE_JOB_IDS.includes(s.nearId) && (a.peer || a.report || (a.interact && !s.nearNpc && !s.sitting))) {
         const wait = valveWait(s.flags);
         if (wait) {
@@ -1147,6 +1334,12 @@ export function GameApp() {
       // sim.ts refreshObjective falls back to the day's first brief item when the jobs are done before the afternoon.
       // The task list shows that item ticked, so as a next step it reads as undone work. Say what is next instead.
       if (s.period !== "afternoon" && s.objective === dayDef(s.day).items[0]) s.objective = UI.jobsDoneEarly;
+      if (flowOn(s)) {
+        s.objective = notebookLine(s);
+        const stop = s.nearNpc ? null : stopFor(s.nearId);
+        if (stop) s.nearLabel = `Look at ${STOP_NAME[stop]}`;
+      }
+      if (!deskRef.current && s.nearId === "laptop") s.nearLabel = "Mabel's laptop";
       // Friday desk prompt: override the generic "Fuel shuffle desk" for the job this site is running.
       if (s.nearId === "shuffle" && s.day >= 5) {
         const ctx = contextOf(s.flags, s.plant?.type ?? "pwr");
@@ -1169,7 +1362,7 @@ export function GameApp() {
       if (!roomBeatRef.current && s.mode === "play" && !s.pendingRoom && !walking && !s.flags["rot:nights"] && !s.flags.endingWalk &&
         introRoomRef.current !== s.room) {
         introRoomRef.current = s.room;
-        const due = roomIntroDue({ day: s.day, room: s.room, flags: s.flags, here: npcsHere(s).map((n) => n.id) });
+        const due = flowOn(s) ? null : roomIntroDue({ day: s.day, room: s.room, flags: s.flags, here: npcsHere(s).map((n) => n.id) });
         if (due) startRoomBeat(s, due);
       }
       // A conversation just opened: add the person's due scene after what they would have said anyway.
@@ -1247,6 +1440,7 @@ export function GameApp() {
         s.academyI,
         s.closePrompt ? "c" : "",
         s.day,
+        flowOn(s) ? `${beatOf(s)}${stopsLeft(s.flags).length}` : "",
         s.shuffleDone ? "sh" : "",
         s.weekLog.length,
         s.flags.endingWalk ? "ew" : "",
@@ -1314,6 +1508,8 @@ export function GameApp() {
     writeCampaign(r.c);
     setCamp(r.c);
     setVerdict(r.verdict);
+    // Ten weeks done: the computer opens (deskLock.ts), and stays open.
+    if (r.verdict === "finale") earnDesk();
   }, [mode]);
 
   const s = stateRef.current;
@@ -1389,12 +1585,72 @@ export function GameApp() {
     refresh();
   };
 
+  /**
+   * Straight into the week: your badge and your plant carry over, and Monday starts. A first week opens in the café on
+   * the flow (flow/model.ts); a week with people who know you opens on Holt's brief.
+   */
+  const walkIn = (you: You, plant?: PlantDesign | null) => {
+    unlockAudio();
+    playBlip("ok");
+    playBed("cafe");
+    writeYou(you);
+    setLook(you.look);
+    const c = readCampaign();
+    const run = runOf(c);
+    setWeekContext({ week: run.week, plant: c.plant, standDown: c.plant === "holt" && run.standDown });
+    s.deskHost = false;
+    startShift(s, you.role, you.look);
+    applySetup(s, seasonFor(new Date()), stanceOrDefault(s.setup.stance));
+    stampShift(s.flags, c);
+    applyCrew(s, readCarry(c.plant));
+    const unit = plant && plant.type === you.type ? plant : withTypeDefaults(DEFAULT_PLANT, you.type);
+    if (s.flags[RETURNING_FLAG]) {
+      finishBuilder(s, unit);
+      s.mode = "brief";
+      s.introLock = 1.05;
+    } else {
+      s.plant = unit;
+      s.flags.built = true;
+      s.flags[F.on] = true;
+      rollSeed(s.flags);
+      // Monday's meetings have their own beats (flow/monday.ts). Everyone else is met later in the week.
+      for (const id of ["mabel", "elena", "door", "holt"] as const) s.flags[introFlag(id)] = true;
+      s.room = "cafe";
+      s.x = CAFE_SPAWN.x;
+      s.y = CAFE_SPAWN.y;
+      s.facing = CAFE_SPAWN.facing;
+      s.flags["seen:cafe"] = true;
+      s.minutes = 400;
+      s.timeLabel = "06:40";
+      s.toastT = 0;
+      s.messages = [];
+      unstick(s);
+      s.mode = "play";
+    }
+    flowRef.current = null;
+    setFlowUi(null);
+    setEveWho(null);
+    setSaved(false);
+    setAskWipe(false);
+    applyMode(s.mode);
+    refresh();
+  };
+
+  /** The computer, from the title screen. A saved shift comes with it, so the desk never writes over one. */
+  const openDeskFromTitle = () => {
+    if (hasSave()) hydrateSave(s);
+    openOnDesk(null);
+  };
+
   /** A new week discards the saved shift. The setup and the desktop settings stay. */
-  const beginNewWeek = (next: WipeNext, strangers = false) => {
+  const beginNewWeek = (strangers = false) => {
     // The crew remembers the week being thrown away (crewCarry.ts), unless the player asked to start as a stranger.
     const was = s.role ? s : (peekSave() ?? s);
     const wasPlant = plantOf(was.flags);
-    writeCarry(strangers ? null : snapshotCrew(was, readCarry(wasPlant)), wasPlant);
+    // A first week that never reached its ending starts over from the letter: nobody has met you yet.
+    const over = strangers || startsOver(was.flags);
+    const unit = over ? null : was.plant;
+    writeCarry(over ? null : snapshotCrew(was, readCarry(wasPlant)), wasPlant);
     // The campaign moves on if the week reached its ending; a week abandoned part-way replays.
     const nextCamp = advanceWeek(readCampaign());
     writeCampaign(nextCamp);
@@ -1407,15 +1663,14 @@ export function GameApp() {
     unlockAudio();
     playBlip("ok");
     playBed("menu");
-    if (next === "setup") {
+    s.deskHost = false;
+    const you = readYou();
+    if (over || !you) {
       applyMode("setup");
-    } else if (next === "role") {
-      applyMode("role");
-    } else {
-      openDesktop(s);
-      applyMode("desktop");
+      refresh();
+      return;
     }
-    refresh();
+    walkIn(unit ? { ...you, type: unit.type } : you, unit);
   };
 
   /**
@@ -1436,7 +1691,7 @@ export function GameApp() {
     unlockAudio();
     playBlip("ok");
     playBed("menu");
-    applyMode("role");
+    applyMode("setup");
     refresh();
   };
 
@@ -1451,11 +1706,10 @@ export function GameApp() {
   /** Start shift from the desktop. A running shift asks first, the same way Begin does. */
   const startShiftFromDesk = () => {
     if (s.role) {
-      setWipeNext("role");
       setAskWipe(true);
       return;
     }
-    applyMode("role");
+    applyMode("setup");
     refresh();
   };
 
@@ -1463,6 +1717,9 @@ export function GameApp() {
     edgesRef.current.add(code);
     refresh();
   };
+
+  /** Asking about a first week that never reached its ending. */
+  const wipeOver = askWipe && startsOver((s.role ? s : (peekSave() ?? s)).flags);
 
   const deskHosted = s.deskHost && DESK_HOSTS.includes(mode);
   const deskShown = mode === "desktop" || deskHosted;
@@ -1842,7 +2099,7 @@ export function GameApp() {
   return (
     <div className={"relative flex h-svh min-h-[100dvh] flex-col overflow-hidden bg-bg text-fg" + (ART.hud || ART.menu ? " art-on" : "") + (s.desktop.reducedMotion ? " cc-calm" : "")}>
       <header className="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-3 p-3 sm:p-4">
-        {!playing && mode !== "splash" && mode !== "brief" && mode !== "intro" && mode !== "role" && mode !== "build" && mode !== "eod" && !(ART.menu && mode === "menu") ? (
+        {!playing && mode !== "splash" && mode !== "brief" && mode !== "intro" && mode !== "role" && mode !== "build" && mode !== "eod" && mode !== "setup" && !(ART.menu && mode === "menu") ? (
           <div className="pointer-events-auto max-w-[58%] border border-border bg-bg-elevated px-3 py-2">
             <p className="font-display text-[11px] uppercase tracking-[0.16em] text-muted">{SITE}</p>
             <p className="font-display text-lg leading-none text-fg">{TITLE}</p>
@@ -1853,7 +2110,14 @@ export function GameApp() {
         <div className="pointer-events-auto flex items-center gap-2">
           {BEZEL_MODES.includes(mode) || deskShown ||
           (ART.menu && (mode === "menu" || mode === "splash" || mode === "role" || mode === "intro" || mode === "brief")) ? null : (
-            <MuteToggle />
+            <>
+              {mode === "play" && !desk && !roomBeat && !flowUi && !(s.flags["rot:nights"] && !nightWalkNo) ? (
+                <button type="button" className="cc-sound" data-testid="open-pause" onClick={() => goMenu("pause")}>
+                  Menu
+                </button>
+              ) : null}
+              <MuteToggle />
+            </>
           )}
           <AuthChip />
         </div>
@@ -1890,7 +2154,7 @@ export function GameApp() {
 
         {!ready && <div className="absolute inset-0 z-50 bg-bg" />}
 
-        {mode === "play" && !s.flags["rot:nights"] && !nightWalkNo ? <CornerMonitor s={s} calm={!!s.desktop.reducedMotion || quietMotion} /> : null}
+        {mode === "play" && desk && !s.flags["rot:nights"] && !nightWalkNo ? <CornerMonitor s={s} calm={!!s.desktop.reducedMotion || quietMotion} /> : null}
 
         {/* The night rotation draws its own scenes; the day's room card and objective stay out from behind them. */}
         {mode === "play" && (!s.flags["rot:nights"] || nightWalkNo > 0) && (
@@ -1907,7 +2171,18 @@ export function GameApp() {
             night={nightWalkNo}
             time={nightWalkNo ? "18:00" : s.timeLabel}
             day={s.day}
-            coach={nightWalkNo ? null : sayCoach(coachLine({
+            notebook={flowOn(s) ? (
+              <Notebook
+                time={s.timeLabel}
+                room={ROOMS[s.room].name}
+                beat={beatOf(s)}
+                line={notebookLine(s)}
+                k={floorK(s).k}
+                seen={beatOf(s) === "rounds" ? `${3 - stopsLeft(s.flags).length} of 3` : undefined}
+                onNote={beatOf(s) === "call" ? () => showFlow({ kind: "note" }) : undefined}
+              />
+            ) : null}
+            coach={nightWalkNo || flowOn(s) ? null : sayCoach(coachLine({
               day: s.day,
               mode,
               moved: s.room !== "cafe" || Math.hypot(s.x - 152, s.y - 220) > 8,
@@ -1917,7 +2192,7 @@ export function GameApp() {
               resolved: s.incidentResolved,
             }))}
             nearLabel={hallLabel(nearPrompt(s.nearLabel, s.nearNpc, s.nearNpc ? NPCS[s.nearNpc]?.name : undefined), siteKind(s.plant), s.room)}
-            canSkip={canSkipAhead(s)}
+            canSkip={!flowOn(s) && canSkipAhead(s)}
             onSkip={() => {
               const st = stateRef.current;
               addMinutes(st, 14 * 60 - st.minutes);
@@ -1945,11 +2220,10 @@ export function GameApp() {
             saveNote={formatSaveNote(saved ? peekSave() : null)}
             onBegin={() => {
               if (saved) {
-                setWipeNext("setup");
                 setAskWipe(true);
                 return;
               }
-              beginNewWeek("setup");
+              beginNewWeek();
             }}
             onContinue={() => {
               if (!hydrateSave(s)) {
@@ -1966,6 +2240,7 @@ export function GameApp() {
             }}
             onHow={() => goMenu("how")}
             onCredits={() => goMenu("credits")}
+            onDesk={desk ? openDeskFromTitle : undefined}
             plantPick={<PlantPick plant={camp.plant} week={runOf(camp).week} standDown={camp.plant === "holt" && runOf(camp).standDown} onPick={pickPlant} dark />}
           />
         )}
@@ -2034,11 +2309,10 @@ export function GameApp() {
                 data-testid="new-shift"
                 onClick={() => {
                   if (saved) {
-                    setWipeNext("setup");
-                    setAskWipe(true);
+                        setAskWipe(true);
                     return;
                   }
-                  beginNewWeek("setup");
+                  beginNewWeek();
                 }}
               >
                 New shift
@@ -2105,17 +2379,14 @@ export function GameApp() {
         )}
 
         {mode === "setup" && (
-          <SetupScreen
-            season={s.setup.season}
-            stance={s.setup.stance}
-            onBack={() => goMenu("menu")}
-            onDone={(season, stance) => {
-              applySetup(s, season, stance);
-              openDesktop(s);
-              applyMode("desktop");
-              playBlip("ok");
-              refresh();
+          <LetterScreen
+            week={runOf(camp).week}
+            boss={plantText("Holt", camp.plant)}
+            onBack={() => {
+              s.deskHost = false;
+              goMenu("menu");
             }}
+            onBegin={(you) => walkIn(you)}
           />
         )}
 
@@ -2191,6 +2462,8 @@ export function GameApp() {
           </div>
         )}
 
+        {mode === "play" && flowUi && flowOn(s) ? <FlowLayer s={s} ui={flowUi} show={showFlow} apply={() => { applyMode(s.mode); refresh(); }} say={say} /> : null}
+
         {mode === "brief" && <WeekStrip s={s} />}
         {mode === "brief" && (
           <PixelBrief
@@ -2262,6 +2535,7 @@ export function GameApp() {
         {mode === "pause" && (
           <PauseStage
             s={s}
+            desk={desk}
             stage={stage}
             onResume={() => goMenu("play")}
             onSave={() => {
@@ -2296,7 +2570,6 @@ export function GameApp() {
               applyMode("menu");
             }}
             onNewWeek={() => {
-              setWipeNext("desk");
               setAskWipe(true);
             }}
             onDesktop={() => {
@@ -2307,7 +2580,27 @@ export function GameApp() {
           />
         )}
 
-        {mode === "eod" && (
+        {mode === "eod" && flowOn(s) ? (
+          <FlowEvening
+            s={s}
+            say={say}
+            who={eveWho}
+            setWho={setEveWho}
+            onCab={(cab) => {
+              openCab(s, cab, "eod");
+              applyMode(s.mode);
+              refresh();
+            }}
+            onNext={() => {
+              setEveWho(null);
+              nextDay(s);
+              applyMode(s.mode);
+              refresh();
+            }}
+            refresh={refresh}
+          />
+        ) : null}
+        {mode === "eod" && !flowOn(s) && (
           <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/70">
             <div className="flex min-h-full items-start justify-center p-3 pb-28 sm:items-center sm:p-6">
             <div className="paper cc-paper-in mx-auto w-full max-w-xl p-4 sm:p-5" data-testid="paper-eod">
@@ -2416,6 +2709,16 @@ export function GameApp() {
               ) : null}
               <p className="mt-3 text-[11px] text-[#6a4a32]">Teaching model, not a license.</p>
               {verdict && weekOf(s.flags) >= 1 ? <VerdictBlock verdict={verdict} week={weekOf(s.flags)} plant={plantNow} kind={kindNow} /> : null}
+              {verdict === "finale" ? (
+                <div className="mt-4 border border-[#6a4a32] bg-[#f8f0de] p-3" data-testid="desk-earned">
+                  <p style={{ fontFamily: "var(--font-body)", fontSize: 15, lineHeight: 1.5, margin: 0 }}>
+                    Mabel slides her laptop across the counter and opens the lid. "It's yours now, love. Everyone's put something on it for you."
+                  </p>
+                  <button type="button" className="paper-btn-primary" style={{ marginTop: 10 }} data-testid="open-desk-earned" onClick={() => openOnDesk(null)}>
+                    Open the computer
+                  </button>
+                </div>
+              ) : null}
               <div className="mt-5 flex flex-col gap-2">
                 {verdict === "transfer" ? (
                   <button type="button" className="paper-btn-primary" style={{ minHeight: 44 }} data-testid="transfer-colt" onClick={startAtColt}>
@@ -2451,8 +2754,7 @@ export function GameApp() {
                   className="paper-btn-primary"
                   data-testid="new-shift-ending"
                   onClick={() => {
-                    setWipeNext("desk");
-                    setAskWipe(true);
+                          setAskWipe(true);
                   }}
                 >
                   {verdict && weekOf(s.flags) >= 1 ? verdictCard(verdict, weekOf(s.flags), plantNow, kindNow).next : "New week"}
@@ -2478,7 +2780,6 @@ export function GameApp() {
             s={s}
             onWalk={startNightWalk}
             onNewWeek={() => {
-              setWipeNext("desk");
               setAskWipe(true);
             }}
             onMenu={() => goMenu("menu")}
@@ -2502,13 +2803,13 @@ export function GameApp() {
           </div>
         )}
 
-        {touch && (!s.flags["rot:nights"] || nightWalkNo > 0) && (mode === "play" || mode === "dialogue" || mode === "incident") && (
+        {touch && (!s.flags["rot:nights"] || nightWalkNo > 0) && (mode === "play" || mode === "dialogue" || mode === "incident") && !flowUi && !roomBeat && (
           <TouchPad stickRef={stickRef} edges={edgesRef} />
         )}
       </div>
 
       {/* A day-1 introduction is part of walking into the room: no bar under it, so nothing launches mid-beat. */}
-      {!deskShown && s.role && barShown(mode, s.flags) && !roomBeat ? (
+      {!deskShown && desk && s.role && barShown(mode, s.flags) && !roomBeat && !flowUi && !(mode === "eod" && flowOn(s)) ? (
         <ShiftBar
           s={s}
           mode={mode}
@@ -2584,23 +2885,24 @@ export function GameApp() {
           data-testid="wipe-confirm"
         >
           <div className="paper w-full max-w-sm p-5">
-            <p className="font-display text-2xl text-[#16110d]">Start a new week?</p>
+            <p className="font-display text-2xl text-[#16110d]">{wipeOver ? "Start again from Monday?" : "Start a new week?"}</p>
             <p className="mt-2 text-sm leading-relaxed text-[#3a2818]">
-              This discards Day {peekSave()?.day ?? s.day}
-              {(peekSave()?.plant ?? s.plant) ? ` and ${plantTitle((peekSave()?.plant ?? s.plant)!)}` : ""}. Culture,
-              catches, and the saved shift go with it.
+              This clears Day {peekSave()?.day ?? s.day}: the culture, the catches and the saved shift.
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[#3a2818]" data-testid="wipe-crew-note">
-              The crew remembers you: who you've met, what you've been through together, and what they gave you.
+              {wipeOver
+                ? "You haven't finished a week yet, so nobody will remember you. You start at the letter."
+                : "The crew remembers you: who you've met, what you've been through together, and what they gave you. Your badge and your plant stay too."}
             </p>
-            <p className="mt-2 text-[11px] text-[#6a4a32]">You pick a badge again and design a new core. Priya's designer is first.</p>
             <div className="mt-5 flex flex-col gap-2">
-              <button type="button" className="btn-primary" data-testid="wipe-confirm-yes" onClick={() => beginNewWeek(wipeNext)}>
-                New week
+              <button type="button" className="btn-primary" data-testid="wipe-confirm-yes" onClick={() => beginNewWeek()}>
+                {wipeOver ? "Start again" : "New week"}
               </button>
-              <button type="button" className="btn-ghost" data-testid="wipe-confirm-strangers" style={{ color: "#16110d", borderColor: "#16110d" }} onClick={() => beginNewWeek(wipeNext, true)}>
-                New week, as a stranger
-              </button>
+              {wipeOver ? null : (
+                <button type="button" className="btn-ghost" data-testid="wipe-confirm-strangers" style={{ color: "#16110d", borderColor: "#16110d" }} onClick={() => beginNewWeek(true)}>
+                  New week, as a stranger
+                </button>
+              )}
               <button type="button" className="btn-ghost" data-testid="wipe-confirm-no" style={{ color: "#16110d", borderColor: "#16110d" }} onClick={() => setAskWipe(false)}>
                 Keep this week
               </button>
@@ -2616,6 +2918,173 @@ export function GameApp() {
       />
     </div>
   );
+}
+
+/** A first week with no ending yet: starting again goes back to the letter, and nobody has met you. */
+function startsOver(flags: Record<string, boolean>): boolean {
+  return !flags[RETURNING_FLAG] && runOf(advanceWeek(readCampaign())).week <= 1;
+}
+
+/** The flow's screen over the world (flow/FlowScreens.tsx). It reads the shift, and changes it only through sim.ts. */
+function FlowLayer({ s, ui, show, apply, say }: { s: GameState; ui: FlowUi; show: (ui: FlowUi | null) => void; apply: () => void; say: (t: string) => string }) {
+  setFlowVoice(say);
+  const f = s.flags;
+  /** After the last look, the note comes out by itself. */
+  const looked = () => {
+    if (!flowFound(f)) {
+      show(null);
+      apply();
+      return;
+    }
+    if (!s.weekLog.some((e) => NOTE_LOG.test(e.text))) pushLog(s, "note", `Day 1 · ${s.timeLabel} · Control. 14-B open. The night crew shut 14-R.`);
+    show({ kind: "note" });
+    apply();
+  };
+  if (ui.kind === "look" && ui.at === "cafe") {
+    return (
+      <CafeLook
+        wrong={cafeWrong(seedOf(f))}
+        onMiss={() => {}}
+        onDone={() => {
+          f[F.cup] = true;
+          show(null);
+          openTalk(s, "mabel");
+          s.dialogue = copyLines(MABEL_AFTER);
+          s.dialogueI = 0;
+          apply();
+        }}
+      />
+    );
+  }
+  if (ui.kind === "look" && ui.at === "valves") {
+    return (
+      <ValveLook
+        onMiss={() => addMinutes(s, 5)}
+        onDone={() => {
+          f[F.valves] = true;
+          addMinutes(s, 4);
+          looked();
+        }}
+      />
+    );
+  }
+  if (ui.kind === "look") {
+    const at = ui.at as "board" | "log";
+    const { board, log, wrong } = lineup(seedOf(f));
+    return (
+      <SheetLook
+        kind={at}
+        board={board}
+        log={log}
+        wrong={wrong}
+        other={!!f[F[at === "board" ? "log" : "board"]]}
+        onMiss={(all) => addMinutes(s, all ? 10 : 5)}
+        onBack={() => {
+          show(null);
+          apply();
+        }}
+        onDone={(matched) => {
+          f[F[at]] = true;
+          if (matched) f[F.match] = true;
+          else pushMsg(s, "Copied into your notebook.");
+          addMinutes(s, 4);
+          looked();
+        }}
+      />
+    );
+  }
+  if (ui.kind === "note") {
+    const kept = s.weekLog.map((e) => NOTE_LOG.exec(e.text)).find(Boolean);
+    return (
+      <NoteCard
+        time={kept ? kept[1] : s.timeLabel}
+        chosen={f[F.toElena] ? "elena" : f[F.toHolt] ? "holt" : null}
+        onClose={() => {
+          show(null);
+          apply();
+        }}
+        onChoose={(id) => {
+          delete f[F.toElena];
+          delete f[F.toHolt];
+          show(null);
+          playBlip("ok");
+          if (id === "leave") {
+            resolveIncident(s, "hide");
+            s.toastT = 0;
+            s.messages = [];
+            s.flags[`social:met:elena`] = true;
+            s.dialogue = copyLines(LEFT);
+            s.dialogueI = 0;
+            s.talkNpc = null;
+            s.mode = "dialogue";
+          } else f[id === "elena" ? F.toElena : F.toHolt] = true;
+          apply();
+        }}
+      />
+    );
+  }
+  if (ui.kind === "job") {
+    return (
+      <ValveJob
+        call={f[F.wrote] ? "wrote" : "told"}
+        onDone={(tight) => {
+          f[F.job] = true;
+          if (tight) f[F.tight] = true;
+          addMinutes(s, 20);
+          show(null);
+          apply();
+        }}
+      />
+    );
+  }
+  return (
+    <LaterCard
+      time="15:30"
+      line={LATER[callOf(f)]}
+      onDone={() => {
+        addMinutes(s, Math.max(0, 930 - s.minutes));
+        // Out by the lake for the evening.
+        s.room = "gate";
+        s.x = 300;
+        s.y = 170;
+        s.facing = "up";
+        s.npcLive = {};
+        show(null);
+        finishDay(s);
+        apply();
+      }}
+    />
+  );
+}
+
+/** The evening, then what the floor writes back. The day is already closed (sim.ts finishDay). */
+function FlowEvening({ s, say, who, setWho, onCab, onNext, refresh }: { s: GameState; say: (t: string) => string; who: Evening | null; setWho: (w: Evening | null) => void; onCab: (cab: "golf" | "fish") => void; onNext: () => void; refresh: () => void }) {
+  setFlowVoice(say);
+  const f = s.flags;
+  const call = callOf(f);
+  const went = eveningOf(f);
+  if (!went && !who) return <EveningCard call={call} onPick={(id) => { playBlip("ok"); setWho(id); }} />;
+  if (!went && who) {
+    const cab = evenings(call).find((e) => e.id === who)?.cab;
+    const go = () => {
+      f[EVE_PREFIX + who] = true;
+      if (who !== "home") {
+        f[`choice:flow-eve-${who}`] = true;
+        bumpTrust(s, who, 3);
+      }
+    };
+    return (
+      <EveningScene
+        who={who}
+        call={call}
+        onPlay={cab ? () => { go(); onCab(cab); } : undefined}
+        onEnd={() => { go(); refresh(); }}
+      />
+    );
+  }
+  const back = wroteBack(call, !!f[F.tight]);
+  const start = floorK({ flags: f["plant:colt"] ? { "plant:colt": true } : {}, reports: 0, catches: 0, hides: 0 });
+  return <DuskCard plant={back.plant} person={back.person} score={floorK(s)} before={start.k} marks={call === "left" ? 1 : 2} call={call} onNext={onNext} />;
 }
 
 function paperMood(mood?: Line["mood"]) {
@@ -3314,6 +3783,7 @@ function FrameRateRow() {
 
 function PauseStage({
   s,
+  desk,
   stage,
   onResume,
   onSave,
@@ -3326,6 +3796,8 @@ function PauseStage({
   onTravel,
 }: {
   s: GameState;
+  /** The computer is unlocked (deskLock.ts). */
+  desk: boolean;
   stage: string;
   onResume: () => void;
   onSave: () => void;
@@ -3351,6 +3823,8 @@ function PauseStage({
   const pv = (t: string) => plantText(t, plantOf(s.flags));
   const k = s.plant ? computeKeff(s.plant) : null;
   const visited = !!s.flags[`seen:${focus}`];
+  // On a shift the flow runs, the day has one thread: no arcade, no Academy, no closing early.
+  const flow = flowOn(s);
   return (
     <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/80 px-4 pb-28 pt-16 sm:px-8" data-testid="pause-stage">
       <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-3">
@@ -3374,8 +3848,9 @@ function PauseStage({
           ) : focus !== s.room ? (
             <p className="mt-2 font-mono text-[11px] text-subtle">Walk there first. The map remembers rooms you have stood in.</p>
           ) : null}
+          {flow ? <p className="mt-4 text-sm text-fg" data-testid="pause-line">{notebookLine(s)}</p> : null}
           <ul className="mt-4 space-y-1 text-sm text-subtle">
-            {s.goals.map((g) => (
+            {(flow ? [] : s.goals).map((g) => (
               <li key={g.id} className={g.done ? "text-good" : ""}>
                 {g.done ? "Done · " : "Open · "}
                 {g.label}
@@ -3475,9 +3950,11 @@ function PauseStage({
             <button type="button" className="btn-primary" onClick={onResume}>
               Resume
             </button>
-            <button type="button" className="btn-ghost" data-testid="pause-desktop" onClick={onDesktop}>
-              Desktop
-            </button>
+            {desk ? (
+              <button type="button" className="btn-ghost" data-testid="pause-desktop" onClick={onDesktop}>
+                {UI.deskOpen}
+              </button>
+            ) : null}
             <button type="button" className="btn-ghost" onClick={onSave}>
               Save shift
             </button>
@@ -3488,13 +3965,17 @@ function PauseStage({
             {help ? <ControlsCard onClose={() => setHelp(false)} /> : null}
             <SettingsFields />
             <FrameRateRow />
-            <button type="button" className="btn-ghost" onClick={onAcademy}>
-              Academy
-            </button>
-            <button type="button" className="btn-ghost" onClick={onArcade}>
-              Mabel's arcade
-            </button>
-            {canSkipAhead(s) ? (
+            {flow ? null : (
+              <>
+                <button type="button" className="btn-ghost" onClick={onAcademy}>
+                  Academy
+                </button>
+                <button type="button" className="btn-ghost" onClick={onArcade}>
+                  Mabel's arcade
+                </button>
+              </>
+            )}
+            {!flow && canSkipAhead(s) ? (
               <button
                 type="button"
                 className="btn-ghost"
@@ -3507,9 +3988,11 @@ function PauseStage({
                 {UI.skipAhead}
               </button>
             ) : null}
-            <button type="button" className="btn-ghost" onClick={onClose}>
-              Close shift
-            </button>
+            {flow ? null : (
+              <button type="button" className="btn-ghost" onClick={onClose}>
+                Close shift
+              </button>
+            )}
             <button type="button" className="btn-ghost" onClick={onMenu}>
               Main menu
             </button>
@@ -3759,7 +4242,10 @@ function Hud({
   night = 0,
   canSkip = false,
   onSkip,
+  notebook,
 }: {
+  /** On a shift the flow runs (flow/model.ts), this replaces the task list. */
+  notebook?: ReactNode;
   room: string;
   roomId: RoomId;
   culture: number;
@@ -3790,7 +4276,9 @@ function Hud({
     );
   return (
     <>
-      <div className="pixel-panel pointer-events-none absolute bottom-14 left-3 z-10" data-testid="instrument">
+      <div className={"pixel-panel pointer-events-none absolute left-3 z-10 " + (notebook ? "top-3" : "bottom-14")} data-testid="instrument">
+        {notebook ?? (
+        <>
         <div className="flex items-start justify-between gap-2">
           {label(when)}
           <button
@@ -3843,6 +4331,8 @@ function Hud({
             {coach}
           </span>
         ) : null}
+        </>
+        )}
       </div>
       {nearLabel ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-4">

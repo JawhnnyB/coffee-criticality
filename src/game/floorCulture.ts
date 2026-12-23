@@ -36,6 +36,12 @@ export const CULTURE_INFO: Record<Culture, { name: string; line: string }> = {
 export const CHOICE_AXES: Record<string, { t?: number; c?: number }> = {
   // First meetings and everyday talk.
   "mabel-sit": { t: 1 },
+  // The flow (flow/model.ts): how you told someone, and who you spent the evening with.
+  "flow-told": { t: 2, c: 1 },
+  "flow-wrote": { t: -1 },
+  "flow-eve-mabel": { t: 1 },
+  "flow-eve-elena": { t: 1 },
+  "flow-eve-holt": { t: 1 },
   "mabel-catch": { c: 1 },
   "holt-line": { c: 1 },
   "holt-later": { c: -1 },

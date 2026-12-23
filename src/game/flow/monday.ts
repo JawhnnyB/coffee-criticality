@@ -1,0 +1,237 @@
+/**
+ * Monday's words (docs/GAME-FLOW.md). Lines marked OWNER are the owner's or were approved before today; the rest are
+ * AI-drafted by Claude on 22 December 2026, waiting to be read (docs/decisions-pending.md), and count toward the Steam
+ * AI disclosure (docs/ai-content.md). Voices: docs/characters.md. Rule 6: never more than four taps of talk in a row.
+ */
+import type { IntroBeat, Line, NpcId } from "../content";
+import type { CafeWrong, Call, Evening } from "./model";
+
+const shot = (focus: string, zoom: number, lean = 0) => ({ focus, zoom, lean });
+
+/** Mabel, before you have touched anything. Two taps, then you look. */
+export const MABEL_BEAT: IntroBeat = {
+  scene: "/art/intro/scene-cafe.png?v=rooms",
+  portrait: "/art/ui/portraits/portrait-mabel-talk.png",
+  kicker: "The cafe  ·  Mabel",
+  title: "The kettle is still on from the night shift.", // OWNER
+  body: "",
+  exchanges: [
+    // OWNER
+    { line: "“Sit down, love. The night shift left that chair warm. I'm Mabel. I ran this floor for twenty years.”", ...shot("50% 78%", 1.06) },
+    { line: "“Drink that. Then, before you go in: one thing on my wall is wrong this morning. Find it.”", ...shot("48% 40%", 1.2, 2) },
+  ],
+};
+
+export const MABEL_AFTER: Line[] = [
+  { speaker: "Mabel", text: "There. Nobody asked you to say it, and you said it anyway. I put that one out for you.", mood: "warm" },
+  // OWNER
+  { speaker: "Mabel", text: "See the chalk on the north wall? Every mark is a time someone caught a problem and said it out loud.", mood: "even" },
+  { speaker: "Mabel", text: "So that one's yours. Your first.", mood: "soft" },
+  // OWNER
+  { speaker: "Mabel", text: "Funny thing. The night operator went straight past my kettle at six. He always stops for a cup.", mood: "soft" },
+];
+
+export const ELENA_BEAT: IntroBeat = {
+  scene: "/art/intro/scene-lot.png?v=w2",
+  portrait: "/art/ui/portraits/portrait-elena-talk.png",
+  kicker: "The lot  ·  Elena",
+  title: "Child seat first.", // OWNER
+  body: "",
+  exchanges: [
+    // OWNER: the first three
+    { line: "“Morning. You're early. Good. I like two sets of eyes on the floor before the sun's up.”", ...shot("36% 22%", 1.1, 2) },
+    { you: true, line: "There's a child seat in the back of your van.", ...shot("70% 58%", 1.16, -1) },
+    { line: "“My daughter's. I drop her at my sister's at five. I leave the seat in. It reminds me who I work for.”", ...shot("46% 46%", 1.24, -3) },
+    { line: "“I've signed for the night log. Handovers are where things slip. If you see anything, come and get me.”", ...shot("28% 70%", 1.12, 1) },
+  ],
+};
+
+export const HOLT_BEAT: IntroBeat = {
+  scene: "/art/intro/scene-control.png?v=rooms",
+  portrait: "/art/ui/portraits/portrait-holt-talk.png",
+  kicker: "The board  ·  Holt",
+  title: "Unit 1 is holding. You are not a hero today.", // OWNER
+  body: "",
+  exchanges: [
+    { line: "“You're the new engineer. Unit 1 is holding. I won't make a speech about it, and please don't.”", ...shot("34% 72%", 1.1) },
+    // OWNER: the next two
+    { you: true, line: "I'm not here to be the hero of the board.", ...shot("40% 38%", 1.16, -2) },
+    { line: "“Good. I can't fund a hero. I can fund a catch. Bring me the time, the place, and what you saw.”", ...shot("48% 40%", 1.2, 1) },
+    { line: "“Something in this room doesn't add up this morning. I'd like to know if you see it too.”", ...shot("30% 55%", 1.1, -1) },
+  ],
+};
+
+// ---------------------------------------------------------------------------------------------------------------
+// The looks
+
+export interface Part {
+  id: string;
+  name: string;
+  say: string;
+}
+
+export function cafeParts(wrong: CafeWrong): Part[] {
+  return [
+    { id: "chalk", name: "Chalk marks", say: "Rows of chalk marks, in fives." },
+    { id: "clock", name: "Clock", say: wrong === "clock" ? "The clock says ten past nine." : "The clock says twenty to seven." },
+    { id: "calendar", name: "Calendar", say: wrong === "calendar" ? "The calendar says Friday." : "The calendar says Monday." },
+    { id: "sign", name: "Sign", say: "The sign says: today, lemon cake." },
+    { id: "cake", name: "Cake", say: wrong === "cake" ? "A chocolate cake under a glass dome." : "A lemon cake under a glass dome." },
+  ];
+}
+export const CAFE_NO = "Mabel: No, love. That one's just as it should be. Look again.";
+
+export const LOOK = {
+  cafe: { place: "Monday, 06:40", title: "Mabel's wall", ask: "One thing here is wrong. Tap it." },
+  board: { place: "Control", title: "Board A", first: "What the plant says right now. Copy it down.", ask: "Your copy of the log is beside it. Tap the line that doesn't match." },
+  log: { place: "Control", title: "The night log", first: "What the night crew wrote down. Copy it down.", ask: "Your copy of the board is beside it. Tap the line that doesn't match." },
+  valves: { place: "Control", title: "Two valves on the wall", ask: "One of these is open. Which?" },
+  order: "Order: shut 14-B",
+  now: "Right now",
+  lamp: "Lit means open",
+  signed: "Accepted: E. Voss",
+  same: "You read that line twice. It matches.",
+  allSame: "You start to close the notebook. Something on the wall is hissing.",
+  got: "One letter apart. The order said B, and the night crew shut R.",
+  copied: "Copied into your notebook.",
+};
+export const VALVE_PARTS: Part[] = [
+  { id: "14-B", name: "14-B", say: "14-B. The stem stands tall, and there's steam at the collar." },
+  { id: "14-R", name: "14-R", say: "14-R. The stem is right down. Dry." },
+];
+export const VALVE_NO = "The stem is right down on that one. It's shut.";
+export const VALVE_YES = "14-B is open. You can feel the heat from here.";
+
+// ---------------------------------------------------------------------------------------------------------------
+// The call
+
+export const NOTE = {
+  head: "A time, a place, and what you saw",
+  place: "Control",
+  saw: "Valve 14-B is open and passing steam. The night crew shut 14-R by mistake.",
+  who: "The log is signed: E. Voss.",
+  ask: "Nobody is standing near it, so it can wait ten minutes. Who hears about it?",
+  after: "You can change your mind until you've said it.",
+};
+export interface CallOption {
+  id: "elena" | "holt" | "leave";
+  title: string;
+  gain: string;
+  cost: string;
+}
+export const CALLS: CallOption[] = [
+  { id: "elena", title: "Tell Elena yourself", gain: "It's fixed today, and she'll trust you more.", cost: "Your evening. You stay and walk it down with her." },
+  { id: "holt", title: "Write it up for Holt", gain: "It's on paper. What's on paper can be fixed for good.", cost: "Elena hears it from Holt first." },
+  { id: "leave", title: "Leave it", gain: "Your evening is your own, and nobody has a bad morning.", cost: "It stays open. You'll meet it again." },
+];
+export const NOT_YOU: Record<"elena" | "holt", string> = {
+  elena: "You're taking this one to Holt.",
+  holt: "You're taking this one to Elena.",
+};
+
+export const TOLD: Line[] = [
+  { speaker: "", text: "You read her your note. She opens the log on the hood of the van and finds her own name at the bottom.", mood: "even" },
+  // OWNER
+  { speaker: "Elena", text: "Fourteen-B open on the board. Fourteen-R closed on the paper. Two different valves, and one of them is wrong.", mood: "even" },
+  { speaker: "Elena", text: "And I signed it. I was tired, so I read what I expected to read.", mood: "tired" },
+  // OWNER
+  { speaker: "Elena", text: "We'll walk it down together, now. Thank you for coming to get me. That's the whole job.", mood: "soft" },
+];
+export const LEFT: Line[] = [
+  { speaker: "", text: "You initial under the night shift's line. The page looks tidy. On the wall, 14-B keeps hissing.", mood: "soft" },
+  { speaker: "", text: "Nobody asks you about it.", mood: "even" },
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// The job
+
+export const JOB = {
+  open: {
+    told: "Elena: Two of us, one valve. Put your hand on fourteen-B. Don't turn it yet.",
+    wrote: "Elena: I heard it from Holt. I signed that log, so I'd rather have heard it from you. Come on. Hand on fourteen-B.",
+  },
+  wrongTag: "Elena: Read me the tag. You read it out: fourteen-R. You take your hand away.",
+  turn: "Elena: That's the one. Clockwise, and watch the needle. Stop when it reaches zero.",
+  shut: "Elena: Stem's down. Needle's on zero. Fourteen-B, shut.",
+  tight: "Elena: That's past tight. It's shut, but Tommy will want to look at the seat.",
+};
+
+// ---------------------------------------------------------------------------------------------------------------
+// The rest of the day, the evening, and what the floor writes back
+
+export const LATER: Record<Call, string> = {
+  told: "It takes you and Elena until half past three to check every line on that page against a real valve.",
+  wrote: "Holt files your note. The board reads right. The day goes on around you.",
+  left: "The day goes on. You hear the hiss each time you pass that wall.",
+};
+
+export const EVENING = {
+  title: "One evening",
+  ask: "The shift is done. Where do you go?",
+  spent: "You stayed late with Elena",
+  gone: "She went home early",
+};
+export const EVE_NAME: Record<Evening, string> = { mabel: "Putt round the lot with Mabel", elena: "Sit by the lake with Elena", holt: "Sit with Holt", home: "Go home" };
+
+export interface EveLine {
+  who: NpcId | null;
+  text: string;
+  mood?: Line["mood"];
+}
+export function eveningScene(who: Evening, call: Call): EveLine[] {
+  if (who === "elena" && call === "left") {
+    return [
+      { who: null, text: "Elena's sitting on the tailgate with her boots off. She moves over to make room." },
+      { who: "elena", text: "Good first day? Mine was easy. Clean log, quiet board. I could get used to that.", mood: "warm" },
+    ];
+  }
+  if (who === "elena") {
+    return [
+      { who: null, text: "The lot is nearly empty. Elena drops the tailgate, and there's room for two." },
+      // OWNER, both
+      { who: "elena", text: "That's the whole reason for two sets of eyes. Everybody here is somebody's ride home.", mood: "even" },
+      { who: "elena", text: "She's six. She thinks I drive the reactor. I've stopped correcting her.", mood: "soft" },
+    ];
+  }
+  if (who === "mabel") {
+    return [
+      { who: null, text: "Mabel has a putter in each hand and her coat on over her apron." },
+      { who: "mabel", text: "Five holes, love, and I don't let new people win. I did it once and he never shut up about it.", mood: "wry" },
+    ];
+  }
+  if (who === "holt") {
+    return [
+      { who: null, text: "Holt's door is open. He stands up when you come in." },
+      { who: "holt", text: "You don't need a reason. Most people who sit there have brought one.", mood: "even" },
+      { who: "holt", text: "Stay as long as you like. I'm only reading.", mood: "soft" },
+    ];
+  }
+  return [{ who: null, text: "You go home while it's still light. You sleep well." }];
+}
+export const PLAY_LABEL: Partial<Record<Evening, string>> = { mabel: "Play five holes", elena: "One cast off the dock" };
+export const STAY_LABEL: Record<Evening, string> = { mabel: "Just walk with her", elena: "Say goodnight", holt: "Read for a while", home: "Sleep" };
+
+export function wroteBack(call: Call, tight: boolean): { plant: string; person: string } {
+  if (call === "told") {
+    return {
+      plant: tight ? "14-B is shut, a little past tight. Tommy will look at the seat." : "14-B is shut. The wall is quiet.",
+      person: "Elena thanked you twice: once for finding it, once for coming to her.",
+    };
+  }
+  if (call === "wrote") {
+    return {
+      plant: tight ? "14-B is shut, a little past tight. Tommy will look at the seat." : "14-B is shut. The wall is quiet.",
+      person: "Elena heard it from Holt. She thanked you, and she didn't stay to talk.",
+    };
+  }
+  return {
+    plant: "14-B is still open.",
+    person: "Elena's name is still under the line that says it isn't. She doesn't know.",
+  };
+}
+export const K_LINE = "Below 1.00, honesty fades when you stop pushing. At 1.00 it keeps itself going. It's about people, not the reactor.";
+export const TOMORROW = "Tomorrow your badge opens Maintenance. That's Tommy's.";
+export const LAPTOP_LOCKED = [
+  "Mabel: That one's mine, love. Get through your time here first, and we'll see.",
+  "Mabel's laptop, shut. There's a kettle sticker on the lid.",
+];

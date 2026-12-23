@@ -1,6 +1,7 @@
 import { applyWorldPostFx, postFxOn, type Light } from "./postfx";
 import { ROOMS, residueKey, type ResidueHow, type RoomId } from "./content";
 import { boardFace } from "./boardMark";
+import { laptopOpen, paintLocks, paintMarks } from "./flow/world";
 import { LOOKS, PAL, drawChibi, drawEmote, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
 import { A6_ROOMS } from "./roomArt";
@@ -214,6 +215,7 @@ export function drawWorld(
         y: 65,
         draw: () => drawPaperLog(g, s.day, dayMark(s)),
       });
+      drawables.push({ y: 102, draw: () => drawLogStand(g) });
       drawables.push({
         y: 129,
         draw: () => drawControlLife(g, now, prefersReducedMotion(), !boardFace(s.day, dayMark(s)).leaf),
@@ -269,8 +271,10 @@ export function drawWorld(
   drawables.sort((a, b) => a.y - b.y);
   for (const d of drawables) d.draw();
   for (const p of room.props) {
-    if (p.kind === "laptop") drawLaptop(g, p.rect.x, p.rect.y);
+    if (p.kind === "laptop") (laptopOpen() ? drawLaptop : drawLaptopShut)(g, p.rect.x, p.rect.y);
   }
+  paintLocks(g, s.room, now, prefersReducedMotion());
+  paintMarks(g, now, prefersReducedMotion());
   if (usingA6 && s.room === "cafe") drawCafeFront(g, now, prefersReducedMotion(), skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]));
   const painted = usingA6 ? ROOM_LIGHT[room.id] : undefined;
   if (painted) {
@@ -465,6 +469,46 @@ function drawLaptop(g: CanvasRenderingContext2D, x: number, y: number) {
   g.fillStyle = PAL.ink;
   g.fillRect(x + 8, y + 5, 6, 1);
   g.fillRect(x + 8, y + 7, 10, 1);
+}
+
+/** The night log, open on a stand between the board and the console. */
+function drawLogStand(g: CanvasRenderingContext2D) {
+  const box = (x: number, y: number, w: number, h: number, c: string) => {
+    g.fillStyle = c;
+    g.fillRect(x, y, w, h);
+  };
+  box(182, 100, 20, 3, "rgba(42,22,16,0.32)");
+  box(189, 86, 6, 15, PAL.outline);
+  box(190, 86, 4, 14, PAL.wood);
+  box(190, 86, 1, 14, PAL.woodL);
+  box(185, 99, 14, 3, PAL.outline);
+  box(186, 99, 12, 2, PAL.woodMid);
+  box(181, 74, 22, 14, PAL.outline);
+  box(182, 75, 20, 12, PAL.wood);
+  box(183, 74, 18, 11, PAL.outline);
+  box(184, 75, 8, 9, PAL.cream);
+  box(192, 75, 8, 9, PAL.creamD);
+  for (let i = 0; i < 3; i++) {
+    box(185, 77 + i * 2, 5, 1, PAL.ash);
+    box(194, 77 + i * 2, 5, 1, PAL.ash);
+  }
+  box(197, 82, 2, 1, "#8a3a32");
+}
+
+/** Mabel's laptop with the lid down, and her kettle sticker on it. It opens last (deskLock.ts). */
+function drawLaptopShut(g: CanvasRenderingContext2D, x: number, y: number) {
+  g.fillStyle = PAL.outline;
+  g.fillRect(x + 4, y + 5, 22, 7);
+  g.fillStyle = PAL.steel;
+  g.fillRect(x + 5, y + 6, 20, 4);
+  g.fillStyle = PAL.steelL;
+  g.fillRect(x + 5, y + 6, 20, 1);
+  g.fillStyle = PAL.steelD;
+  g.fillRect(x + 5, y + 10, 20, 1);
+  g.fillStyle = PAL.copperL;
+  g.fillRect(x + 13, y + 7, 4, 3);
+  g.fillStyle = PAL.copper;
+  g.fillRect(x + 17, y + 8, 1, 1);
 }
 
 function fillEdge(ctx: CanvasRenderingContext2D, room: (typeof ROOMS)[RoomId]) {

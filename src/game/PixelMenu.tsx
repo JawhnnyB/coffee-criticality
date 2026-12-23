@@ -45,6 +45,7 @@ export function PixelMenu({
   onContinue,
   onHow,
   onCredits,
+  onDesk,
   plantPick,
 }: {
   saved: boolean;
@@ -53,6 +54,8 @@ export function PixelMenu({
   onContinue: () => void;
   onHow: () => void;
   onCredits: () => void;
+  /** The computer, once it is unlocked (deskLock.ts). */
+  onDesk?: () => void;
   /** Holt's plant or Colt's (campaign.ts), above New shift. */
   plantPick?: ReactNode;
 }) {
@@ -202,6 +205,11 @@ export function PixelMenu({
           <p data-testid="save-note" style={{ fontFamily: "var(--font-body)", fontSize: "var(--text-small)", color: "#f3e6d0", margin: 0 }}>
             {saveNote}
           </p>
+        ) : null}
+        {onDesk ? (
+          <button type="button" data-testid="menu-desk" className="btn-ghost" onClick={onDesk}>
+            {UI.deskOpen}
+          </button>
         ) : null}
         <button type="button" data-testid="menu-settings" className="btn-ghost" onClick={() => activate(2)}>
           {UI.menuSettings}

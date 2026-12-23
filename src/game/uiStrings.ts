@@ -47,6 +47,10 @@ export const UI = {
   windowed: "Windowed",
   fullscreen: "Fullscreen",
   borderless: "Borderless",
+  deskEarlyOff: "The computer: opens after week 10",
+  deskEarlyOn: "The computer: open now",
+  deskNote: "It holds every reactor tool. The story is meant to come first.",
+  deskOpen: "The computer",
 } as const;
 
 export const CONTROL_LINES = [
