@@ -28,6 +28,7 @@ Every second core starts from the same end of `core1`, after 30 days of cooling.
 ## How it works
 
 - Each step: OpenMC finds where the power is, the burn-up solver ages every isotope to the next step, and the boron is set to where k should be 1.
+- Xenon follows the power inside every solve, batch by batch. Worked out one step behind instead, the power of this wide core swings between the middle and the edge, and each swing is bigger than the last. A rehearsal caught that.
 - A core ends when it needs no more boron, worked out between the two steps on either side.
 - Every step checks itself: the atoms split must match the energy made, within 15 %, or the run stops.
 - Neutrons are tracked through the 60 or so isotopes that absorb 99.7 % of what the fuel absorbs. The rest of the absorption goes in as an equal trace of boron. On burnt 3.5 % fuel this gave k 0.9717 ± 0.0013 against 0.9732 ± 0.0013 tracking all 189, at 2.6 times the speed. Every isotope still ages.

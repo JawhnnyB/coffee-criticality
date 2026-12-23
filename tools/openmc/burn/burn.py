@@ -65,6 +65,7 @@ THREADS = int(os.environ.get("CC_THREADS", os.cpu_count()))
 TOL = float(os.environ.get("CC_TEMP_TOLERANCE", 60))       # K. Data further off than this stops the run instead of bending it.
 QUICK = os.environ.get("CC_QUICK")                         # a rehearsal: a few steps and few neutrons, numbers worthless
 FEED = 3.5                                                 # weight % of the fresh fuel in the second core
+METHOD = 2                                                 # 2: xenon settles inside each solve (23 December 2026)
 COOL_DAYS = 30.0                                           # the outage between the cores
 DAY = 86400.0
 
@@ -197,7 +198,9 @@ class Case:
         os.makedirs(self.dir, exist_ok=True)
         self.js, self.st = os.path.join(OUT, name + ".json"), os.path.join(self.dir, "state.npz")
         self.steps = CORE_STEPS if self.core else [b for b in ASSY_STEPS if b <= (30 if name == "assy_16" else 45)]
-        self.rec = json.load(open(self.js)) if os.path.exists(self.js) else dict(case=name, steps=[], done=False)
+        self.rec = json.load(open(self.js)) if os.path.exists(self.js) else {}
+        if self.rec.get("method") != METHOD:               # nothing yet, or burnt by an older version that let the power swing
+            self.rec = dict(case=name, method=METHOD, steps=[], done=False)
         self.start = None
         ppm = 600.0
         if self.core:
@@ -225,6 +228,11 @@ class Case:
                 if x.name in have and x.name not in old and x.name not in ("B10", "B11"):    # boron here would count as the water's
                     m.add_nuclide(x.name, 1e-16)
         self.ppm, self.sigma, self.dropped = ppm, None, 0.0
+        self.loaded, self.bank, self.share, self.burnout = {}, None, None, None
+        self.cell = np.full((8, 8), len(self.fuel))        # which group a neutron's birthplace belongs to; the last bin is "none"
+        for g in self.fuel if self.core else ():
+            a, b = map(int, g.split("-"))
+            self.cell[a, b] = self.cell[b, a] = list(self.fuel).index(g)
         add_tallies(self.model, self.fuel, self.core)
         s, (n, inactive, batches) = self.model.settings, SIZE["core" if self.core else "assy"]
         s.particles, s.inactive, s.batches, s.seed = n, inactive, batches, 1
@@ -255,7 +263,16 @@ class Case:
         t = time.time()
         r = self.op(n, self.watts)
         self.sigma = np.array(r.rates).sum(axis=2)
+        for g, use in self.loaded.items():                 # what the fuel holds is what the neutrons just saw
+            if self.core and use.get("Xe135", 0) > 1e-10:
+                n[self.row[g]][self.xe] = use["Xe135"] * self.fuel[g].volume * 1e24
         return r, time.time() - t
+
+    def remember(self, r):
+        """The power this fuel was last seen at, and how hard it burnt its xenon: what the next solve moves the xenon from."""
+        i, lam = r.rates.index_nuc["Xe135"], math.log(2) / next(x.half_life for x in self.op.chain.nuclides if x.name == "Xe135")
+        self.burnout = np.array([r.rates[self.row[g], i, :].sum() / lam for g in self.fuel])
+        self.share = np.ones(1) if self.seen is None else self.seen
 
     def load_fuel(self):
         """Hand OpenMC the fuel. Tracking neutrons through 200 isotopes is many times slower than through the 60 or so that absorb
@@ -286,8 +303,41 @@ class Case:
                     use["B10"] = use.get("B10", 0) + left / b10
                 worst = max(worst, left / total)
             openmc.lib.materials[m.id].set_densities(list(use), list(use.values()))
+            self.loaded[g] = use
             self.tracked = len(use)
         self.dropped = worst
+
+    def solve(self, output=True):
+        """Stands in for openmc.lib.run(). Two differences, both for the whole core:
+          - it starts from the last solve's neutrons, so the source is already settled;
+          - after every batch it looks at where the neutrons are being born and moves each assembly's xenon to the level that
+            power would hold. Xenon and power settle together. Solved one after the other instead, they swing, and the swing grows."""
+        lib = openmc.lib
+        lib.simulation_init()
+        bank = lib.source_bank()
+        if self.bank is not None and len(self.bank) == len(bank):
+            bank[:] = self.bank
+        base = {g: self.loaded[g].get("Xe135", 0.0) for g in self.fuel}
+        follow = self.core and self.share is not None and max(base.values()) > 1e-10
+        names, share, batch, stop = list(self.fuel), None, 0, 0
+        while not stop:
+            stop = lib.next_batch()
+            batch += 1
+            if not self.core:
+                continue
+            r = lib.source_bank()["r"]
+            ix = np.clip(np.rint(np.abs(r[:, 0]) / P.ASSY).astype(int), 0, 7)
+            iy = np.clip(np.rint(np.abs(r[:, 1]) / P.ASSY).astype(int), 0, 7)
+            now = np.bincount(self.cell[iy, ix], minlength=len(names) + 1)[:len(names)] / len(r)
+            share = now if share is None else share + (now - share) / min(batch, 20 if batch <= self.model.settings.inactive else 60)
+            if follow and batch >= 5:
+                for i, g in enumerate(names):
+                    f = share[i] / self.share[i]
+                    a = self.burnout[i]                    # xenon burnt out by neutrons for each one that decays, at the old power
+                    self.loaded[g]["Xe135"] = base[g] * f * (1 + a) / (1 + a * f)
+                    lib.materials[self.fuel[g].id].set_densities(list(self.loaded[g]), list(self.loaded[g].values()))
+        self.bank, self.seen = lib.source_bank().copy(), share
+        lib.simulation_finalize()
 
     def density(self, n):
         """atoms per barn-cm, one row for each fuel material in the order of self.fuel"""
@@ -307,8 +357,10 @@ class Case:
         nuc = list(self.op.number.nuclides)[:len(n[0])]
         self.rate_names = [x for x, _ in sorted(self.op.reaction_rates.index_nuc.items(), key=lambda t: t[1])]
         self.op._update_materials = self.load_fuel
+        openmc.lib.run = self.solve
         self.row = {g: self.op.burnable_mats.index(str(m.id)) for g, m in self.fuel.items()}
-        ix, xe = {x: i for i, x in enumerate(nuc)}, nuc.index("Xe135")
+        ix = {x: i for i, x in enumerate(nuc)}
+        self.xe = nuc.index("Xe135")
         if self.start:                                     # used fuel: put each assembly's own atoms where it now sits
             self.sigma = self.sigma0
             names, dens = self.start
@@ -324,7 +376,7 @@ class Case:
             i, worth = int(z["next"]), float(z["worth"])
             n = [x for x in z["n"]]
             self.ppm = float(z["ppm"])
-            self.sigma = z["sigma"]
+            self.sigma, self.share, self.burnout = z["sigma"], z["share"], z["burnout"]
             if "rates" in z:
                 prev = (z["rates"], float(z["dt"]), z["before"])
             self.rec["steps"] = self.rec["steps"][:i]
@@ -337,6 +389,7 @@ class Case:
             tl = read_tallies(sp, self.fuel, self.core)
             k, s = float(r.k.nominal_value), float(r.k.std_dev)
             rec = dict(burnup=self.steps[i], days=self.steps[i] * self.kg * 1e6 / self.watts, k=k, s=s, ppm=self.ppm, seconds=round(secs), **tl)
+            self.remember(r)
             if self.core:
                 rho = 1 - 1 / k
                 if i in (0, 1):                            # weigh the boron itself: same fuel, boron moved to where k should be 1
@@ -380,15 +433,11 @@ class Case:
                 self.finish(n, self.steps[i], nuc, chain, rates)
                 return
             dt = (self.steps[i + 1] - self.steps[i]) * self.kg * 1e6 / self.watts * DAY
-            use = rates.copy()
-            if prev is not None and self.steps[i] >= 1:    # lean the rates half a step forward, the way they are already heading
-                use[:] = np.maximum(rates + 0.5 * dt / prev[1] * (rates - prev[0]), 0.5 * rates)
             before = np.array(n)
-            n = deplete(CRAM48, chain, n, use, dt)
+            # Plain and stable: burn on the power of the fuel as it is now. Leaning forward, or going back to burn on a mean, both
+            # use a power that belongs to different fuel, and in a core this wide that sets middle against edge.
+            n = deplete(CRAM48, chain, n, rates, dt)
             self.weigh(before, n, nuc, self.steps[i + 1] - self.steps[i])
-            if self.core and i >= 1:                       # xenon follows power, power follows xenon: meet halfway or it swings
-                for a, b in zip(n, before):
-                    a[xe] = 0.5 * (a[xe] + b[xe])
             prev = (np.array(rates), dt, before)
             if self.core:
                 self.ppm = max(0.0, rec["ppmCritical"])
@@ -397,7 +446,7 @@ class Case:
                     slope = (b["ppmCritical"] - a["ppmCritical"]) / (b["burnup"] - a["burnup"])
                     self.ppm = max(0.0, rec["ppmCritical"] + slope * (self.steps[i + 1] - self.steps[i]))
             i += 1
-            self.save(n=np.array(n), sigma=self.sigma, next=i, ppm=self.ppm, worth=worth, rates=prev[0], dt=dt, before=before, nuclides=np.array(nuc))
+            self.save(n=np.array(n), sigma=self.sigma, share=self.share, burnout=self.burnout, next=i, ppm=self.ppm, worth=worth, rates=prev[0], dt=dt, before=before, nuclides=np.array(nuc))
 
     def weigh(self, a, b, nuc, burnt):
         """Atoms split must match the energy made: 1 MWd per kg splits about 0.105 % of the heavy atoms. If not, stop."""

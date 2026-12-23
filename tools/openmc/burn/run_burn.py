@@ -108,7 +108,10 @@ def burn(case, env=None):
 
 def done(case):
     p = os.path.join(OUT, case + ".json")
-    return os.path.exists(p) and json.load(open(p)).get("done")
+    if not os.path.exists(p):
+        return False
+    j = json.load(open(p))
+    return j.get("done") and j.get("method") == 2          # results of the first version are burnt again
 
 
 def main():
