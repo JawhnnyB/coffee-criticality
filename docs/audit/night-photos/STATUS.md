@@ -1,7 +1,7 @@
 # Night photo pack
 
 Pictures only. The game code is unchanged. Claude adds the camera slots.
-Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after it). Full size, untouched, is on `g/image-originals` at `cd8493d`.
+Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after it). Full size is on `g/image-originals`. The eight corrected normals replace the earlier files of the same name.
 
 | Name | Status | Game file | Full size |
 | --- | --- | --- | --- |
@@ -112,3 +112,4 @@ Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after
 
 Not made, called out: f-heaterlost, f-rcphot. They wait until the normal picture they start from is approved.
 The first desk-items picture had words on the can and the radio. It was not kept. The file on the branch is the second try, with blank objects.
+Corrected in place, same file names: pwr-2-pressurizer, pwr-6-pool, pwr-7-yard, pwr-8-intake, bwr-1-drywell, pebble-1-cavity, pebble-2-blower, salt-2-freeze.
