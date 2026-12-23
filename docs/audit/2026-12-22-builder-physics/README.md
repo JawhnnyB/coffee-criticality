@@ -15,7 +15,9 @@ The owner asked whether the buckling, six-factor and other lessons deserve their
 | Builder walked at 1280x720 and 390x844, every step measured | Real clicks. Screens in this folder |
 | Leakage and buckling from the first 60 runs, nothing new run (`derive_from_first_runs.py`, `derived.txt`) | PWR loses 3.55 ± 0.04 %. BWR about 1.3 %. The textbook cosine fits the salt core to 0.15 % and the PWR to 1.0 %. It does not fit the BWR or the pebble bed |
 | New tool against the first runs (`tools/openmc/neutron_life`) | Cold BWR bundle 1.1723 ± 0.0010 against 1.1711 ± 0.0006 |
-| Neutron count in the pebble bed | See `counts.txt`. The six factors multiply to the k OpenMC counted separately |
+| Neutron count in the pebble bed, 1.8 million neutrons each (`counts.txt`) | 100 cm: k 1.0120 ± 0.0007 (first run 1.0144). 175 cm: 1.2106 ± 0.0008 (first run 1.2122). The six factors multiply to 1.0117 and 1.2110 |
+| The sample driven by touch at 390x844 (`sample-phone.png`) | 9 of 9 checks, 0 page errors |
+| The kit for the PC, run end to end with tiny cases | Runs, resumes, zips. Given the wrong nuclear data, it says DOES NOT MATCH |
 | Every word of the sample readable at 360, 390, 768, 1280 and 1920 px, all four plants | 0 findings |
 | Unit tests (`scripts/neutron-life.test.mjs`) | 6 of 6 |
 

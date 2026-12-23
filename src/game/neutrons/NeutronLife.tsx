@@ -137,27 +137,53 @@ function Trunk({ kind, life }: { kind: Kind; life: Life }) {
   );
 }
 
-function SixTable({ life }: { life: Life }) {
+/** One column per counted run, so what the fuel decides and what the size decides stand apart. */
+function SixTable({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
+  const life = runs[0][1];
+  const f3 = (l: Life, key: string) => l.factors[key][0].toFixed(3);
   return (
     <details className="mt-3" data-testid="six">
       <summary className="cursor-pointer text-fg">The same thing as six factors</summary>
+      {runs.length > 1 ? <p className="ps-p">Same fuel, two sizes. Four of the factors barely move, because the fuel sets them. Only the two about staying in change.</p> : null}
       <table className="ps-table mt-2">
+        {runs.length > 1 ? (
+          <thead>
+            <tr>
+              <th aria-label="Symbol" />
+              <th aria-label="Meaning" />
+              {runs.map(([x]) => (
+                <th key={x} className="ps-num text-right">{x} {KNOB[kind].unit}</th>
+              ))}
+            </tr>
+          </thead>
+        ) : null}
         <tbody>
           {SIX.map((f) => (
             <tr key={f.key}>
               <td className="ps-num text-fg">{f.sym}</td>
               <td className="text-[13px] text-muted">{f.name}</td>
-              <td className="ps-num text-right text-good">{life.factors[f.key][0].toFixed(3)}</td>
+              {runs.map(([x, l]) => (
+                <td key={x} className={"ps-num text-right " + (f.key.startsWith("P") ? "text-good" : "text-fg")}>{f3(l, f.key)}</td>
+              ))}
             </tr>
           ))}
           <tr>
             <td className="ps-num text-fg">k</td>
-            <td className="text-[13px] text-muted">All six multiplied{life.factors.extra[0] > 1.0005 ? `, with the ${((life.factors.extra[0] - 1) * 100).toFixed(1)}% knocked loose` : ""}</td>
-            <td className="ps-num text-right text-good">{life.factors.product[0].toFixed(3)}</td>
+            <td className="text-[13px] text-muted">All six multiplied{life.factors.extra[0] > 1.0005 ? ", with the few knocked loose" : ""}</td>
+            {runs.map(([x, l]) => (
+              <td key={x} className="ps-num text-right text-fg">{f3(l, "product")}</td>
+            ))}
+          </tr>
+          <tr>
+            <td className="ps-num text-fg">k</td>
+            <td className="text-[13px] text-muted">Counted by OpenMC on its own</td>
+            {runs.map(([x, l]) => (
+              <td key={x} className="ps-num text-right text-fg">{l.k[0].toFixed(3)}</td>
+            ))}
           </tr>
         </tbody>
       </table>
-      <p className="ps-note">OpenMC counted k = {life.k[0].toFixed(4)} ± {life.k[1].toFixed(4)} on its own. Fast means above 0.625 eV.{life.library.endsWith("VIII.0") ? "" : ` This count used ${life.library} data. The slider's runs used ENDF/B-VIII.0, so the last decimals differ.`}</p>
+      <p className="ps-note">Each k is good to ± {Math.max(...runs.map(([, l]) => l.k[1])).toFixed(3)}. Fast means above 0.625 eV.{life.library.endsWith("VIII.0") ? "" : ` These counts used ${life.library} data. The slider's runs used ENDF/B-VIII.0, so the last decimals differ.`}</p>
     </details>
   );
 }
@@ -171,36 +197,27 @@ const WAITING: Partial<Record<Kind, string>> = {
 
 const setText = (kind: Kind, x: string) => (kind === "pebble" ? `${x} cm bed` : `${x} ${KNOB[kind].unit}`);
 
-function Follow({ kind, at }: { kind: Kind; at: number }) {
-  const set = KNOB[kind].pts[at][0];
-  const have = Object.entries(LIFE[kind] ?? {});
-  const [pick, setPick] = useState(0);
-  // Moving the slider to a counted run shows that run. The tabs still choose freely.
-  useEffect(() => {
-    const exact = have.findIndex(([x]) => Number(x) === set);
-    if (exact >= 0) setPick(exact);
-  }, [set]);
-  const i = Math.min(pick, have.length - 1);
-  if (!have.length)
+function Follow({ kind, runs, pick, onPick }: { kind: Kind; runs: [string, Life][]; pick: number; onPick: (i: number) => void }) {
+  if (!runs.length)
     return (
       <Section title="Follow a thousand neutrons" testId="follow">
         <p className="ps-p">{WAITING[kind]}</p>
         <p className="ps-note">This core runs hot, and the hot nuclear data is on your PC. Nothing is drawn here until that run is in.</p>
       </Section>
     );
-  const [x, life] = have[i];
+  const [x, life] = runs[pick];
   return (
     <Section title="Follow a thousand neutrons" testId="follow">
       <p className="ps-p text-muted">The beam is as wide as the neutrons still flying. Grey is fast. Purple is slow. Green split an atom.</p>
-      {have.length > 1 ? (
+      {runs.length > 1 ? (
         <div className="mt-2">
-          <Tabs value={x} options={have.map(([v]) => [v, setText(kind, v)] as const)} onPick={(v) => setPick(have.findIndex(([h]) => h === v))} label="Which run" testId="life" />
+          <Tabs value={x} options={runs.map(([v]) => [v, setText(kind, v)] as const)} onPick={(v) => onPick(runs.findIndex(([h]) => h === v))} label="Which run" testId="life" />
         </div>
       ) : (
         <p className="ps-note">Counted with {setText(kind, x)}{kind === "pebble" ? "" : ` (${KNOB[kind].name.toLowerCase()})`}.</p>
       )}
       <Trunk kind={kind} life={life} />
-      <SixTable life={life} />
+      <SixTable kind={kind} runs={runs} />
     </Section>
   );
 }
@@ -255,7 +272,7 @@ function HillChart({ kind }: { kind: Kind }) {
           <text x={X(h.H)} y={height - B + 18} textAnchor={small ? "start" : "end"} fill={ARC.steelDim} style={text}>top, {Math.round(h.H)} cm</text>
         </svg>
       ) : null}
-      <p className="ps-note">Squares are OpenMC. The {fits ? "purple" : "dashed"} line is the textbook curve.</p>
+      <p className="ps-note">Squares are OpenMC.{fits ? " The purple line is the textbook curve." : ""}</p>
     </div>
   );
 }
@@ -289,7 +306,7 @@ const AROUND: Record<Kind, string> = {
   bwr: "The blue block is the fuel.",
 };
 
-function PathPart({ life, kind }: { life: Life; kind: Kind }) {
+function PathPart({ life, kind, x }: { life: Life; kind: Kind; x: string }) {
   const [box, w] = useWidth<HTMLDivElement>();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [n, setN] = useState(0);
@@ -339,12 +356,12 @@ function PathPart({ life, kind }: { life: Life; kind: Kind }) {
   const end = p.end === "left" ? "It left through the outside of the graphite" : `It was caught by ${p.end}`;
   return (
     <Section title="Real ones" testId="paths">
-      <p className="ps-p text-muted">One neutron from the run, seen from the side. These are the first twenty recorded, not picked. {AROUND[kind]}</p>
+      <p className="ps-p text-muted">One neutron from the {kind === "pebble" ? `${x} cm bed` : "run"}, seen from the side. These are the first twenty recorded, not picked. {AROUND[kind]}</p>
       <div ref={box} className="mt-2">
         <canvas ref={canvas} data-testid="path-canvas" style={{ width: size, height: tall }} role="img" aria-label="The path of one neutron" className="mx-auto block" />
       </div>
       <p className="ps-p" aria-live="polite" data-testid="path-line">
-        Neutron {(n % life.paths.length) + 1} of {life.paths.length}: born at the white square, bumped {p.hits.toLocaleString("en-US")} times in {(p.us / 1000).toFixed(p.us < 1000 ? 2 : 1)} thousandths of a second. {end}, at the green square.
+        Neutron {(n % life.paths.length) + 1} of {life.paths.length}: born at the white square, bumped {p.hits.toLocaleString("en-US")} times in {p.us < 1000 ? `${Math.round(p.us)} millionths` : `${(p.us / 1000).toFixed(1)} thousandths`} of a second. {end}, at the green square.
       </p>
       <button type="button" className="btn-primary mt-3" data-testid="path-next" onClick={() => setN(n + 1)}>
         Next neutron
@@ -359,20 +376,27 @@ function PathPart({ life, kind }: { life: Life; kind: Kind }) {
 export function NeutronLife({ start = "pebble" }: { start?: Kind }) {
   const [kind, setKind] = useState<Kind>(start);
   const [at, setAt] = useState<Record<Kind, number>>({ pwr: 2, bwr: 0, msr: 0, pebble: 2 });
-  const lives = Object.values(LIFE[kind] ?? {});
-  const withPaths = lives.find((l) => l.paths.length);
+  const [pick, setPick] = useState(0);
+  const runs = Object.entries(LIFE[kind] ?? {});
+  const run = runs[Math.min(pick, runs.length - 1)];
+  // Moving the slider to a setting that has been counted shows that count. The tabs still choose freely.
+  const move = (i: number) => {
+    setAt({ ...at, [kind]: i });
+    const same = runs.findIndex(([x]) => Number(x) === KNOB[kind].pts[i][0]);
+    if (same >= 0) setPick(same);
+  };
   return (
     <div className="plant-screen ps-cq w-full" data-testid="neutron-life">
       <div className="mx-auto w-full max-w-[72rem] p-4">
-        <Tabs value={kind} options={PLANTS} onPick={setKind} label="Plant" testId="plant" />
+        <Tabs value={kind} options={PLANTS} onPick={(k) => { setKind(k); setPick(0); }} label="Plant" testId="plant" />
         <div className="ps-grid ps-two nl-cols">
           <div className="nl-col min-w-0">
-            <HoldIt kind={kind} at={at[kind]} onAt={(i) => setAt({ ...at, [kind]: i })} />
+            <HoldIt kind={kind} at={at[kind]} onAt={move} />
             <HillPart kind={kind} />
           </div>
           <div className="nl-col min-w-0">
-            <Follow key={kind} kind={kind} at={at[kind]} />
-            {withPaths ? <PathPart kind={kind} life={withPaths} /> : null}
+            <Follow kind={kind} runs={runs} pick={Math.min(pick, runs.length - 1)} onPick={setPick} />
+            {run?.[1].paths.length ? <PathPart key={kind + run[0]} kind={kind} life={run[1]} x={run[0]} /> : null}
           </div>
         </div>
       </div>
