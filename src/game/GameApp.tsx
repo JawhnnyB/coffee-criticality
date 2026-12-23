@@ -108,6 +108,7 @@ import {
   saveDesign,
   noteControlMinute,
   npcsHere,
+  slotOf,
   openAcademy,
   openArcade,
   openCab,
@@ -175,7 +176,12 @@ import {
 import { setBossArt } from "./bossArt";
 import { NIGHT_WALK_MINUTES, setSkyOverride } from "./daylight";
 import { type Mission, missionBoard, nightMissions, withReading } from "./missionBoard";
-import { nightWalkDirection, setIntroPins, setNightWalk } from "./week";
+import { nightWalkDirection, setNightWalk } from "./week";
+import { afterFor, carryInto, readLedger, writeLedger } from "./aftermath/model";
+import { setNewFloor } from "./aftermath/rope";
+import { floorStep, newFloor, nextStep, pinPeople, ropeLine, ropesNow, travelShut } from "./aftermath/step";
+import { afterTalk } from "./aftermath/talk";
+import { fromTheNights } from "./aftermath/words";
 import { fridayLog } from "./refuel/byType";
 import { validBundle, referenceBundle } from "./refuel/bwrBundle";
 import { BundleBench, PassDesk, SaltDesk, TipTrace } from "./refuel/RefuelDesks";
@@ -211,7 +217,7 @@ import {
 import { ELENA_BEAT, HOLT_BEAT, LAPTOP_LOCKED, LATER, LEFT, MABEL_AFTER, MABEL_BEAT, NOT_YOU, TOLD, wroteBack } from "./flow/monday";
 import { CafeLook, DuskCard, EveningCard, EveningScene, LaterCard, NoteCard, Notebook, setFlowVoice, SheetLook, ValveJob, ValveLook } from "./flow/FlowScreens";
 import { LetterScreen, readYou, writeYou, type You } from "./flow/Letter";
-import { lockedDoorAt, setLaptopOpen, setLocks, setMarks } from "./flow/world";
+import { lockedDoorAt, ropeAt, setLaptopOpen, setLocks, setMarks } from "./flow/world";
 import type { AppId } from "./parlorOS";
 
 const GAME_CODES = new Set([
@@ -1075,7 +1081,21 @@ export function GameApp() {
     const flowIntro = (id: "mabel" | "elena" | "holt", room: RoomId, scene: string, beat: RoomIntro["beat"]): RoomIntro => ({ id, room, who: id, scene, days: [1], beat });
     /** One frame of the flow: what to show, who is waiting, and which keys the sim must not see. */
     const flowStep = (s: GameState, a: Actions) => {
-      setLocks(lockedDoors(s));
+      const after = contextOf(s.flags).after ?? null;
+      const ropes = ropesNow(after, s.day, !!nightWalkRef.current, plantOf(s.flags), weekOf(s.flags));
+      setLocks([...lockedDoors(s), ...ropes]);
+      setNewFloor(newFloor(after, s.day));
+      const news = nightWalkRef.current || s.flags["rot:nights"] || s.flags.endingWalk ? {} : floorStep(s, after);
+      if (news.toast) pushMsg(s, news.toast);
+      if (news.log) pushLog(s, "note", news.log);
+      // Walking up to a rope (aftermath/): the sim has already closed the doorway.
+      const roped = s.mode === "play" && ropes.length ? ropeAt(s.room, s.x, s.y) : null;
+      const rope = roped ? ropes.find((r) => r.room === s.room && r.to === roped) : null;
+      const kindOf = after?.accident ?? readLedger(plantOf(s.flags))?.accident;
+      if (rope && kindOf && performance.now() - lockToastRef.current > 6000) {
+        lockToastRef.current = performance.now();
+        pushMsg(s, ropeLine(after, s.day, !!nightWalkRef.current, kindOf.kind));
+      }
       const on = flowOn(s);
       const beat = on ? beatOf(s) : null;
       setBoardHush(on && (!s.incidentResolved || beat === "job"));
@@ -1239,7 +1259,7 @@ export function GameApp() {
       const stay = stayRef.current;
       if (stay && s.room === stay.room) pins[stay.id] = stay.post;
       else if (stay && !s.pendingRoom) stayRef.current = null;
-      setIntroPins(flowOn(s) ? { ...pins, ...flowPins(s) } : pins);
+      pinPeople(contextOf(s.flags).after ?? null, s.day, flowOn(s) ? { ...pins, ...flowPins(s) } : pins, (id) => slotOf(s, id));
       const beat = roomBeatRef.current;
       if (beat) {
         // An introduction is playing: it owns the keys, and the world waits under it.
@@ -1335,6 +1355,9 @@ export function GameApp() {
       // sim.ts refreshObjective falls back to the day's first brief item when the jobs are done before the afternoon.
       // The task list shows that item ticked, so as a next step it reads as undone work. Say what is next instead.
       if (s.period !== "afternoon" && s.objective === dayDef(s.day).items[0]) s.objective = UI.jobsDoneEarly;
+      // Until you've told them when it began, that is the next step (sim.ts would send you to the first job).
+      const lead = s.mode === "play" && !walking && !s.flags.endingWalk ? nextStep(contextOf(s.flags).after ?? null, s) : null;
+      if (lead) s.objective = lead;
       if (flowOn(s)) {
         s.objective = notebookLine(s);
         const stop = s.nearNpc ? null : stopFor(s.nearId);
@@ -1381,7 +1404,8 @@ export function GameApp() {
         if (npc) {
           const first = !s.flags[`social:met:${npc}`];
           s.flags[`social:met:${npc}`] = true;
-          addScene(s, first);
+          // What the nights left comes first (aftermath/talk.ts). One thing in a conversation, never two.
+          if (first || !afterTalk(s, contextOf(s.flags).after ?? null)) addScene(s, first);
         }
         const voiced = voiceFor(s, s.dialogue);
         if (voiced !== s.dialogue) {
@@ -1582,7 +1606,7 @@ export function GameApp() {
     playBed("cafe");
     const c = readCampaign();
     const run = runOf(c);
-    setWeekContext({ week: run.week, plant: c.plant, standDown: c.plant === "holt" && run.standDown });
+    setWeekContext({ week: run.week, plant: c.plant, standDown: c.plant === "holt" && run.standDown, after: afterFor(readLedger(c.plant), run.week, {}) });
     startShift(s, id, look);
     stampShift(s.flags, c);
     applyCrew(s, readCarry(c.plant));
@@ -1604,7 +1628,7 @@ export function GameApp() {
     setLook(you.look);
     const c = readCampaign();
     const run = runOf(c);
-    setWeekContext({ week: run.week, plant: c.plant, standDown: c.plant === "holt" && run.standDown });
+    setWeekContext({ week: run.week, plant: c.plant, standDown: c.plant === "holt" && run.standDown, after: afterFor(readLedger(c.plant), run.week, {}) });
     s.deskHost = false;
     startShift(s, you.role, you.look);
     applySetup(s, seasonFor(new Date()), stanceOrDefault(s.setup.stance));
@@ -1664,6 +1688,8 @@ export function GameApp() {
     const nextCamp = advanceWeek(readCampaign());
     writeCampaign(nextCamp);
     setCamp(nextCamp);
+    // What the nights did is felt in the week that follows them (aftermath/model.ts), and only that one.
+    writeLedger(wasPlant, over ? null : carryInto(readLedger(wasPlant), weekOf(was.flags), runOf(nextCamp, wasPlant).week));
     setVerdict(null);
     wipeSave();
     resetShift(s);
@@ -1693,6 +1719,8 @@ export function GameApp() {
     setVerdict(null);
     writeCarry(null, "holt");
     writeCarry(null, "colt");
+    writeLedger("holt", null);
+    writeLedger("colt", null);
     wipeSave();
     resetShift(s);
     setSaved(false);
@@ -2476,7 +2504,7 @@ export function GameApp() {
             title={dayDef(s.day || 1).title}
             holt={say(dayDef(s.day || 1).holt)}
             items={dayDef(s.day || 1).items}
-            yesterday={yesterdayLine(s.day || 1, s.weekLog, s.residue)}
+            yesterday={yesterdayLine(s.day || 1, s.weekLog, s.residue) ?? fromTheNights(ctxNow.after ?? null)}
             onWalk={() => {
               if (isRevealing()) requestSkip();
               else pulse("Enter");
@@ -2558,7 +2586,9 @@ export function GameApp() {
               refresh();
             }}
             onTravel={(id) => {
-              travelTo(s, id);
+              const shut = travelShut(ctxNow.after ?? null, s.day, id);
+              if (shut) pushMsg(s, shut);
+              else travelTo(s, id);
               applyMode(s.mode);
               refresh();
             }}

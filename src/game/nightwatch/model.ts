@@ -10,23 +10,28 @@
  */
 import type { SiteKind } from "../plantLoops";
 import { nightPace, type NightPace } from "../frameRate";
+import { HARM_POINTS, harmOf, type Harm } from "./harm";
 import { siteWatch, type Category, type EventDef, type Oddity, type SiteWatch } from "./sites";
 
 export * from "./sites";
 
 /**
- * Night grade, out of 100. Each miss takes 20, each false report 8. A >= 95, B >= 85, C >= 72, D >= 60, else F.
- * An A also needs one early catch: found before the board knew. A trip or a relief is an F whatever the arithmetic.
+ * Night grade, out of 100. A miss takes 10, 20 or 30 by how bad it was (harm.ts), and each false report 8. The turnover
+ * shows the sum. An A also needs one early catch: found before the board knew. A trip or a relief is an F whatever the
+ * arithmetic.
  */
-export const GRADE_POINTS = { miss: -20, falseReport: -8 } as const;
+export const GRADE_POINTS = { ...HARM_POINTS, falseReport: -8 } as const;
+export const GRADE_AT: readonly { letter: GradeLetter; from: number }[] = [
+  { letter: "A", from: 95 },
+  { letter: "B", from: 85 },
+  { letter: "C", from: 70 },
+  { letter: "D", from: 60 },
+  { letter: "F", from: 0 },
+];
 export type GradeLetter = "A" | "B" | "C" | "D" | "F";
 
 export function gradeLetter(score: number): GradeLetter {
-  if (score >= 95) return "A";
-  if (score >= 85) return "B";
-  if (score >= 72) return "C";
-  if (score >= 60) return "D";
-  return "F";
+  return GRADE_AT.find((g) => score >= g.from)?.letter ?? "F";
 }
 
 export interface NightPlan {
@@ -88,7 +93,7 @@ export function gameMinutes(realSeconds: number, speed = 1): number {
  */
 export const COFFEE = { max: 100, tablet: 1.6, desk: 0.12, cup: 60, pourMinutes: 4, brewEvery: 75, canAt: 240 };
 export const FALSE_REPORT_LIMIT = 3;
-/** Jordan's walk, one way. */
+/** Jordan's walk, one way. Longer the nights after an accident, when he is on the cleanup as well. */
 export const JORDAN_WALK = 15;
 /** Minutes after a catch while the same camera is still "already on it". */
 const HANDLED = 15;
@@ -150,7 +155,7 @@ export interface Round {
   end: number;
 }
 
-export type Speaker = "jordan" | "elena" | "control" | "gate" | "monitor";
+export type Speaker = "jordan" | "tommy" | "elena" | "control" | "gate" | "monitor";
 
 export interface RadioLine {
   at: number;
@@ -189,6 +194,8 @@ export interface Night {
   jordanAt: { camera: string; from: number; to: number } | null;
   /** Jordan's own rounds: who is on which camera, when. Calling him in is a false report. */
   rounds: Round[];
+  /** Left over from an accident on an earlier night (aftermath/model.ts). */
+  after: { closed: string | null; walk: number; alone: boolean };
   /** Every look at a camera, in order. Lowering the tablet ends a look. */
   gaze: { camera: string; from: number; to: number }[];
   looking: boolean;
@@ -228,10 +235,10 @@ const OWN = new Set(["core", "pzr", "steamline"]);
  * Tonight's problems. Each gets its own camera, so two can never hide each other. Problems in `avoid` (dealt on earlier
  * nights) come back only when nothing else fits.
  */
-function deal(watch: SiteWatch, plan: NightPlan, window: number, r: () => number, avoid: readonly string[]): ActiveEvent[] {
+function deal(watch: SiteWatch, plan: NightPlan, window: number, r: () => number, avoid: readonly string[], closed: string | null = null): ActiveEvent[] {
   const pick = <T,>(a: T[]): T => a[Math.floor(r() * a.length)];
   for (let attempt = 0; attempt < 60; attempt++) {
-    const used = new Set<string>();
+    const used = new Set<string>(closed ? [closed] : []);
     const calls: Partial<Record<Category, number>> = {};
     const take = (ok: (d: EventDef) => boolean): EventDef | null => {
       const fits = watch.events.filter((d) => ok(d) && d.level <= plan.level && !used.has(d.camera));
@@ -268,7 +275,7 @@ function deal(watch: SiteWatch, plan: NightPlan, window: number, r: () => number
     plan.starts.forEach((s, i) => {
       const jitter = Math.floor(r() * 12) - 6;
       if (chain !== undefined && i === chain && grid) out.push(dealt(timed(grid, window), s));
-      else if (chain !== undefined && i === chain + 1 && pump) out.push(dealt(timed(pump, window), s, { chained: true }));
+      else if (chain !== undefined && i === chain + 1 && pump) out.push(dealt(timed(pump, window), s, { chained: !!grid }));
       else if (picked.has(i)) out.push(dealt(timed(picked.get(i)!, window), s + jitter));
     });
     return out;
@@ -277,8 +284,8 @@ function deal(watch: SiteWatch, plan: NightPlan, window: number, r: () => number
 }
 
 /** Harmless things, never on a camera while a real problem is on it. */
-function dealOddities(watch: SiteWatch, events: ActiveEvent[], count: number, r: () => number): ActiveOddity[] {
-  const pool = watch.oddities.slice();
+function dealOddities(watch: SiteWatch, events: ActiveEvent[], count: number, r: () => number, closed: string | null): ActiveOddity[] {
+  const pool = watch.oddities.filter((o) => o.camera !== closed);
   const out: ActiveOddity[] = [];
   let from = 18;
   while (out.length < count && pool.length) {
@@ -337,12 +344,14 @@ export const JORDAN_TERSE = [
   "Yard. Done. Writing my own log tonight.",
 ];
 
-const WHO: Record<Speaker, string> = { jordan: "Jordan", elena: "Elena", control: "Control", gate: "Gate", monitor: "Plant Monitor" };
+const WHO: Record<Speaker, string> = { jordan: "Jordan", tommy: "Tommy", elena: "Elena", control: "Control", gate: "Gate", monitor: "Plant Monitor" };
 
 /** Everything heard so far, oldest first, whoever said it. */
 export function radioLog(n: Night): RadioLine[] {
   const lines: RadioLine[] = [{ at: 0, who: "control", text: "Night watch on station." }];
-  if (n.voice === "plain") {
+  if (n.after.alone) {
+    lines.push({ at: 1, who: "tommy", text: "It's Tommy tonight. I've got the whole floor, so I'll walk for a call. I won't walk for a hunch." });
+  } else if (n.voice === "plain") {
     let last = -100;
     for (const rd of n.rounds) {
       if (rd.start > n.minute) break;
@@ -362,8 +371,11 @@ export function radioLog(n: Night): RadioLine[] {
   }
   for (const line of n.carriedRadio) if (n.minute >= line.at) lines.push(line);
   for (const line of n.said) lines.push(line);
+  if (n.after.closed) lines.push({ at: 1, who: "jordan", text: `The ${cameraName(n, n.after.closed).toLowerCase()} is roped off. The cleanup crew has it, so skip that camera. I'm helping them. Give me ${n.after.walk} minutes for anything else.` });
   if (n.minute >= VAN_AT) lines.push({ at: VAN_AT, who: "gate", text: "Day shift supervisor on site." });
-  return lines.map((l, i) => ({ l, i })).sort((a, b) => a.l.at - b.l.at || a.i - b.i).map((x) => x.l);
+  // Jordan is off: whatever he would have said on the radio, Tommy says.
+  const voiced = n.after.alone ? lines.map((l) => (l.who === "jordan" ? { ...l, who: "tommy" as const } : l)) : lines;
+  return voiced.map((l, i) => ({ l, i })).sort((a, b) => a.l.at - b.l.at || a.i - b.i).map((x) => x.l);
 }
 
 export function radio(n: Night): string[] {
@@ -392,7 +404,7 @@ function dealtBefore(watch: SiteWatch, site: SiteKind, night: number): string[] 
 }
 
 /** Deal a night. `attempt` counts the times this night has already been stood: the first night only teaches once. */
-export function newNight(site: SiteKind, night: number, seed?: number, attempt = 0): Night {
+export function newNight(site: SiteKind, night: number, seed?: number, attempt = 0, after: Night["after"] = { closed: null, walk: JORDAN_WALK, alone: false }): Night {
   const use = pendingSeed ?? seed ?? seedFor(site, night, attempt);
   pendingSeed = null;
   const watch = siteWatch(site);
@@ -400,8 +412,8 @@ export function newNight(site: SiteKind, night: number, seed?: number, attempt =
   const pace = paceMods();
   const window = plan.window * pace.time;
   const r = rng(use);
-  let events = deal(watch, plan, window, r, dealtBefore(watch, site, night));
-  let oddities = dealOddities(watch, events, plan.oddities, r);
+  let events = deal(watch, plan, window, r, dealtBefore(watch, site, night), after.closed);
+  let oddities = dealOddities(watch, events, plan.oddities, r, after.closed);
   if (night === 1 && attempt === 0) {
     // One door only a camera can see, one pump the board can feel, one gull that means nothing.
     const def = (id: string) => watch.events.find((e) => e.id === id)!;
@@ -431,7 +443,8 @@ export function newNight(site: SiteKind, night: number, seed?: number, attempt =
     said: [],
     jordan: null,
     jordanAt: null,
-    rounds: roundsFor(rng(use * 31 + 7), watch),
+    rounds: after.alone ? [] : roundsFor(rng(use * 31 + 7), watch).filter((x) => x.camera !== after.closed),
+    after,
     gaze: [],
     looking: false,
     streak: 0,
@@ -553,6 +566,10 @@ function handle(n: Night, e: ActiveEvent, by: "you" | "jordan"): string {
 /** Call what is at risk on the camera being watched. */
 export function report(n: Night, call: Category): ReportResult {
   if (n.over) return { ok: false, reason: "nothing" };
+  if (n.camera === n.after.closed) {
+    say(n, "jordan", "That's ours already. The cleanup crew is standing in it.");
+    return { ok: false, reason: "logged" };
+  }
   const here = n.events.filter((e) => e.def.camera === n.camera && isLive(n, e));
   const hit = here.find((e) => e.def.accept.includes(call));
   if (hit) {
@@ -580,10 +597,10 @@ export function report(n: Night, call: Category): ReportResult {
 
 /** Send Jordan to look at a camera. One at a time, fifteen minutes, never wrong. */
 export function sendJordan(n: Night, camera = n.camera): boolean {
-  if (n.over || n.jordan) return false;
-  n.jordan = { camera, at: n.minute + JORDAN_WALK };
+  if (n.over || n.jordan || n.after.alone) return false;
+  n.jordan = { camera, at: n.minute + n.after.walk };
   const sealed = n.watch.cameras.find((c) => c.id === camera)?.sealed;
-  say(n, "jordan", `Walking to the ${cameraName(n, camera).toLowerCase()}.${sealed ? " Nobody goes inside with it running, but there's a panel at the door." : ""} Fifteen minutes.`);
+  say(n, "jordan", `Walking to the ${cameraName(n, camera).toLowerCase()}.${sealed ? " Nobody goes inside with it running, but there's a panel at the door." : ""} ${n.after.walk > JORDAN_WALK ? "Twenty-five minutes, with the cleanup." : "Fifteen minutes."}`);
   return true;
 }
 
@@ -728,11 +745,25 @@ export function score(n: Night): Score {
   };
 }
 
+export interface GradeRow {
+  what: string;
+  harm: Harm | null;
+  points: number;
+}
+
+/** What came off the hundred, one line each. */
+export function gradeSum(n: Night): GradeRow[] {
+  const rows: GradeRow[] = n.events
+    .filter((e) => e.doneAt !== null)
+    .map((e) => ({ what: e.def.title, harm: harmOf(e.def.id), points: HARM_POINTS[harmOf(e.def.id)] }));
+  if (n.falseReports) rows.push({ what: `False reports, ${n.falseReports}`, harm: null, points: n.falseReports * GRADE_POINTS.falseReport });
+  return rows;
+}
+
 /** Points, then a letter. A trip or a relief fails the night outright. */
 export function grade(n: Night): { points: number; letter: GradeLetter } {
   if (n.over?.why === "trip" || n.over?.why === "relieved") return { points: 0, letter: "F" };
-  const sc = score(n);
-  const points = Math.max(0, Math.min(100, 100 + sc.missed * GRADE_POINTS.miss + sc.falseReports * GRADE_POINTS.falseReport));
+  const points = Math.max(0, gradeSum(n).reduce((sum, r) => sum + r.points, 100));
   const letter = gradeLetter(points);
-  return { points, letter: letter === "A" && sc.early === 0 ? "B" : letter };
+  return { points, letter: letter === "A" && score(n).early === 0 ? "B" : letter };
 }

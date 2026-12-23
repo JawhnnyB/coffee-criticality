@@ -22,11 +22,19 @@ import { recordDaily } from "./daily";
 import { gazeReplay } from "./gazeReplay";
 import { nightCoachLine } from "./nightCoach";
 import { attemptsOf, elenaLine, oddityNotes, recordNight, turnoverRows } from "./turnover";
+import { weekOf } from "../campaign";
+import { plantOf } from "../coltVoice";
+import { accidentsIn, nightEffects, noteNight, readLedger, writeLedger, type Ledger } from "../aftermath/model";
+import { HARM_POINTS } from "./harm";
+import { leftRows } from "../aftermath/left";
 import {
   CATEGORIES,
   CATEGORY_HINT,
   CATEGORY_LABEL,
   FALSE_REPORT_LIMIT,
+  GRADE_AT,
+  GRADE_POINTS,
+  JORDAN_WALK,
   NIGHT_MINUTES,
   SECONDS_PER_MINUTE,
   alarms,
@@ -36,6 +44,7 @@ import {
   drinkCan,
   fatigueOf,
   gameMinutes,
+  gradeSum,
   isBlind,
   isLive,
   liveOn,
@@ -61,9 +70,10 @@ import {
 
 const SITE_LABEL = { pwr: "PWR", bwr: "BWR", pebble: "Pebble bed", msr: "Salt" } as const;
 const GROUPS: BoardGroup[] = ["reactivity", "heat", "barrier", "power"];
-const WHO: Record<RadioLine["who"], string> = { jordan: "Jordan", elena: "Elena", control: "Control", gate: "Gate", monitor: "Plant Monitor" };
+const WHO: Record<RadioLine["who"], string> = { jordan: "Jordan", tommy: "Tommy", elena: "Elena", control: "Control", gate: "Gate", monitor: "Plant Monitor" };
 const FACE: Partial<Record<RadioLine["who"], string>> = {
   jordan: "/art/ui/portraits/portrait-jordan-talk.png",
+  tommy: "/art/ui/portraits/portrait-tommy-talk.png",
   elena: "/art/ui/portraits/portrait-elena-talk.png",
 };
 
@@ -91,7 +101,9 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
   if (!night.current) {
     // A replay is a different night too. Only the first time you stand night 1 is the lesson dealt.
     const attempt = attemptsOf(s.flags, nightNo) + (replay && !daily && !endless ? 50 : 0);
-    const dealt = newNight(site, nightNo, seed, daily || endless ? 0 : attempt);
+    // An accident on an earlier night this week is still being cleaned up (aftermath/model.ts). A replay forgets it.
+    const after = replay ? undefined : nightEffects(readLedger(plantOf(s.flags)), weekOf(s.flags), JORDAN_WALK);
+    const dealt = newNight(site, nightNo, seed, daily || endless ? 0 : attempt, after);
     dealt.replay = replay;
     if (!replay) applyCarry(dealt, carryover({ residue: s.residue, maintDone: s.maintDone, shuffleDone: s.shuffleDone, ended: s.ended, weekLog: s.weekLog }, nightNo));
     night.current = dealt;
@@ -109,6 +121,8 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
   const [juice, setJuice] = useState("");
   const [note, setNote] = useState("");
   const [bestNights, setBestNights] = useState<number | null>(null);
+  /** The rotation's ledger before and after this night, for the turnover. */
+  const [ledger, setLedger] = useState<{ was: Ledger | null; now: Ledger } | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const resumeRef = useRef<HTMLButtonElement | null>(null);
   const callsRef = useRef<HTMLDivElement | null>(null);
@@ -328,6 +342,10 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
     if (daily) recordDaily(g.points, g.letter);
     if (!replay) {
       if (g.trust) bumpTrust(s, "elena", g.trust);
+      const was = readLedger(plantOf(s.flags));
+      const now = noteNight(was, weekOf(s.flags), n);
+      writeLedger(plantOf(s.flags), now);
+      setLedger({ was, now });
       pushMsg(s, g.done ? `Night ${nightNo} watched. Grade ${g.letter}.` : `Night ${nightNo} is a ${g.letter}. Elena sends you back.`);
       writeSave(s, true);
     }
@@ -407,6 +425,11 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
                   <i aria-hidden>●</i> CAM {camNo} {cam.name}
                 </span>
                 <span className="nw-osd nw-osd-r">{normal ? "NORMAL PICTURE" : clock(n.minute)}</span>
+                {n.camera === n.after.closed ? (
+                  <span className="nw-shut" data-testid="nw-shut">
+                    ROPED OFF. The cleanup crew has this one.
+                  </span>
+                ) : null}
               </div>
               <div className="nw-cams" data-testid="nw-cams">
                 {n.watch.cameras.map((c, k) => (
@@ -418,6 +441,7 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
                     data-testid={`nw-cam-${c.id}`}
                     data-on={c.id === n.camera ? "1" : "0"}
                     data-alarm={flashCams.has(c.id) ? "1" : "0"}
+                    data-shut={c.id === n.after.closed ? "1" : "0"}
                     aria-pressed={c.id === n.camera}
                     aria-label={flashCams.has(c.id) ? `${c.name}, alarm` : c.name}
                   >
@@ -446,8 +470,8 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
                 <button type="button" className="nw-btn" data-testid="nw-compare" aria-pressed={normal} data-on={normal ? "1" : "0"} onClick={() => setNormal((v) => !v)}>
                   {normal ? "Back to live" : "Compare with normal"}
                 </button>
-                <button type="button" className="nw-btn" data-testid="nw-send" disabled={!!n.jordan} onClick={send}>
-                  {n.jordan ? "Jordan is walking" : "Send Jordan to look"}
+                <button type="button" className="nw-btn" data-testid="nw-send" disabled={!!n.jordan || n.after.alone || n.camera === n.after.closed} onClick={send}>
+                  {n.after.alone ? "Jordan is off tonight" : n.jordan ? "Jordan is walking" : "Send Jordan to look"}
                 </button>
               </div>
               <p className="nw-h" role="heading" aria-level={2}>
@@ -626,12 +650,12 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
         </div>
       ) : null}
 
-      {n.over ? <Summary n={n} nightNo={nightNo} onLeave={onLeave} onStay={onStay} endless={endless} best={bestNights} /> : null}
+      {n.over ? <Summary n={n} nightNo={nightNo} onLeave={onLeave} onStay={onStay} endless={endless} best={bestNights} ledger={ledger} /> : null}
     </div>
   );
 }
 
-function Summary({ n, nightNo, onLeave, onStay, endless, best }: { n: Night; nightNo: number; onLeave: () => void; onStay?: () => void; endless?: boolean; best: number | null }) {
+function Summary({ n, nightNo, onLeave, onStay, endless, best, ledger }: { n: Night; nightNo: number; onLeave: () => void; onStay?: () => void; endless?: boolean; best: number | null; ledger: { was: Ledger | null; now: Ledger } | null }) {
   const sc = score(n);
   const g = recordNight({}, n, nightNo, true);
   const rows = turnoverRows(n);
@@ -654,6 +678,8 @@ function Summary({ n, nightNo, onLeave, onStay, endless, best }: { n: Night; nig
         <p data-testid="nw-counts">
           Caught {sc.caught}, {sc.early} before the board knew. Missed {sc.missed}. False reports {sc.falseReports}.
         </p>
+        <GradeSum n={n} letter={g.letter} />
+        {ledger ? <LeftForDays n={n} was={ledger.was} passed={passed} nightNo={nightNo} /> : null}
         {endless ? (
           <p data-testid="endless-best">
             Best: {best ?? 0} night{best === 1 ? "" : "s"}.
@@ -669,7 +695,7 @@ function Summary({ n, nightNo, onLeave, onStay, endless, best }: { n: Night; nig
                 </h3>
                 <p>{row.why}</p>
                 <p>
-                  {row.camera}, camera {row.camIndex + 1}, from {row.time}.{row.fromDays ? " It came from your days." : ""} {row.how}
+                  {row.camera}, camera {row.camIndex + 1}, from {row.time}.{row.fromDays ? ` ${row.day}` : ""} {row.how}
                 </p>
                 {row.missed ? (
                   <p>
@@ -704,6 +730,72 @@ function Summary({ n, nightNo, onLeave, onStay, endless, best }: { n: Night; nig
         </button>
       </div>
     </div>
+  );
+}
+
+/** The arithmetic behind the letter, and the scale it is read on. */
+function GradeSum({ n, letter }: { n: Night; letter: string }) {
+  const rows = gradeSum(n);
+  const early = n.over?.why !== "dawn";
+  const points = Math.max(0, rows.reduce((sum, r) => sum + r.points, 100));
+  const capped = !early && letter === "B" && points >= GRADE_AT[0].from;
+  return (
+    <section className="nw-sum" data-testid="nw-sum" aria-label="How the grade was worked out">
+      {early ? (
+        <p>{n.over?.why === "trip" ? "A reactor trip is an F, whatever the points say." : "Elena took the chair, so the night is an F."}</p>
+      ) : (
+        <>
+          <table>
+            <tbody>
+              <tr>
+                <td>Start</td>
+                <td>100</td>
+              </tr>
+              {rows.map((r, i) => (
+                <tr key={i}>
+                  <td>
+                    {r.harm ? <b data-harm={r.harm}>{HARM_WORD[r.harm]}</b> : null} {r.what}
+                  </td>
+                  <td>{`\u2212${Math.abs(r.points)}`}</td>
+                </tr>
+              ))}
+              <tr>
+                <td>Points</td>
+                <td data-testid="nw-points">{points}</td>
+              </tr>
+            </tbody>
+          </table>
+          {capped ? <p>An A also needs one problem called before the board alarms. That makes this a B.</p> : null}
+        </>
+      )}
+      <ul className="nw-scale" aria-label="Grade scale">
+        {GRADE_AT.map((x) => (
+          <li key={x.letter} data-on={x.letter === letter ? "1" : "0"}>
+            <b>{x.letter}</b> {x.from ? `${x.from}+` : "<60"}
+          </li>
+        ))}
+      </ul>
+      <p className="nw-small">
+        A miss costs {-HARM_POINTS.small} if it&apos;s small, {-HARM_POINTS.serious} if it&apos;s serious, {-HARM_POINTS.accident} if it&apos;s an accident. A false report costs {-GRADE_POINTS.falseReport}. C or better passes the night.
+      </p>
+    </section>
+  );
+}
+
+const HARM_WORD = { small: "Small.", serious: "Serious.", accident: "Accident." } as const;
+
+/** What the day crew walks into because of tonight. */
+function LeftForDays({ n, was, passed, nightNo }: { n: Night; was: Ledger | null; passed: boolean; nightNo: number }) {
+  const rows = leftRows(n, was, passed, nightNo);
+  return (
+    <section className="nw-left" data-testid="nw-left" data-accident={accidentsIn(n)[0]?.kind ?? ""}>
+      <h3>What the day crew walks into</h3>
+      {rows.map((r) => (
+        <p key={r.text} data-kind={r.kind}>
+          {r.text}
+        </p>
+      ))}
+    </section>
   );
 }
 

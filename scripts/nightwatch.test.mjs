@@ -346,14 +346,18 @@ test("bug 9: the radio reads in order, whoever is talking", () => {
 });
 
 test("bug 12: a problem that runs its course at night is not found by the day shift until six", () => {
-  const n = nightOf("pwr", [live(event("pwr", "lhra-door"), 5)]);
-  for (let m = 0; m < 90; m++) W.tick(n, 1);
+  const n = nightOf("pwr", [live(event("pwr", "boots"), 5)]);
+  for (let m = 0; m < 110; m++) W.tick(n, 1);
   assert.equal(n.findings, 1);
   assert.ok(!n.log.join().includes("day shift"));
   assert.ok(n.log.at(-1).includes("never called"));
-  n.over = { why: "trip", at: 95 };
+  n.over = { why: "trip", at: 111 };
   assert.ok(!W.turnoverRows(n)[0].how.includes("six"));
   assert.ok(W.turnoverRows(dawn(n))[0].how.includes("at six"));
+  // The radiation door is different: Jordan finds that one himself (aftermath).
+  const d = nightOf("pwr", [live(event("pwr", "lhra-door"), 5)]);
+  for (let m = 0; m < 110; m++) W.tick(d, 1);
+  assert.ok(W.turnoverRows(dawn(d))[0].how.includes("Jordan"));
 });
 
 test("leaving the watch is an F, and anything open is a miss", () => {

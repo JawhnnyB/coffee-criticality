@@ -22,6 +22,10 @@ import { daysOffScene, openerScene, vanScene, type RotationScene, type WeekMood 
 import { NPCS } from "./content";
 import { RETURNING_FLAG } from "./crewCarry";
 import { plantOf, plantScene, plantSpeaker } from "./coltVoice";
+import { weekOf } from "./campaign";
+import { overTonight, readLedger } from "./aftermath/model";
+import { dawnLeft, HEADLINE, TOMMY_OPENER } from "./aftermath/words";
+import { handoverRows } from "./nightwatch/handover";
 
 const SITE_LABEL = { pwr: "PWR", bwr: "BWR", pebble: "Pebble bed", msr: "Salt" } as const;
 
@@ -232,6 +236,17 @@ export function NightRotation({
         : "The lot is empty. A night like that has to be stood again, and you knew it before anyone said so.";
   const last = (bestLetter(s.flags, 4) || "C") as "A";
   const letters = [1, 2, 3, 4].map((k) => bestLetter(s.flags, k));
+  // What these nights have done so far, and what an earlier one did to this one.
+  const book = readLedger(plantOf(s.flags));
+  const left = book && book.felt === undefined && book.week === weekOf(s.flags) ? book : null;
+  const over = overTonight(book, weekOf(s.flags));
+  const camera = over ? siteWatch(siteKind(s.plant)).cameras.find((c) => c.id === over.camera)?.name ?? "" : "";
+  const rows = handoverRows(
+    { residue: s.residue, maintDone: s.maintDone, shuffleDone: s.shuffleDone, ended: s.ended },
+    next,
+    over ? { accident: over, camera } : null,
+  );
+  const leftLine = left ? dawnLeft(left.accident, !!left.trip, !left.accident && !left.trip && left.small === 0) : "";
   const paper = paperLines({
     grades: letters,
     hides: s.hides,
@@ -243,6 +258,7 @@ export function NightRotation({
     tag: s.residue.tag,
     dose: s.residue.dose,
     log: s.residue.log,
+    shut: left?.accident ? HEADLINE[left.accident.kind] : undefined,
   });
   const [crewHeard, setCrewHeard] = useState(true);
   const mood: WeekMood = { held: s.ended === "a", hides: s.hides, trust: s.trust, returning: !!s.flags[RETURNING_FLAG] };
@@ -313,7 +329,17 @@ export function NightRotation({
       ) : null}
       {phase === "opener" ? (
         <div className="mx-auto w-full" style={{ maxWidth: 560 }} data-testid="night-opener">
-          <SceneCard scene={openerScene(next, again, mood)} testId={`opener-${next}`} calm={calm} plant={plantOf(s.flags)}>
+          <SceneCard scene={next === 2 && over?.kind === "exposure" ? TOMMY_OPENER : openerScene(next, again, mood)} testId={`opener-${next}`} calm={calm} plant={plantOf(s.flags)}>
+            {rows.length ? (
+              <section className="nw-hand mt-4" data-testid="night-handover" aria-label="What comes with you tonight">
+                <p className="font-mono text-[13px] text-[#6a4a32]">What comes with you tonight</p>
+                {rows.map((r) => (
+                  <p key={r.text} data-good={r.good ? "1" : "0"}>
+                    <b>{r.from}</b> {r.text}
+                  </p>
+                ))}
+              </section>
+            ) : null}
             {onWalk ? (
               <button type="button" className="paper-btn-primary mt-5 w-full" style={{ minHeight: 44 }} data-testid="walk-in" onClick={() => { writeSave(s, true); onWalk(next); }}>
                 Walk in through the café
@@ -331,6 +357,11 @@ export function NightRotation({
           <h2 className="font-display mt-2 text-3xl">The lot at dawn</h2>
           <p className="mt-3 text-sm leading-relaxed">{dawnLine}</p>
           <p className="mt-2 text-sm leading-relaxed">Elena: {elenaLine(last, !!s.flags["log:curt"] || s.residue.log === "hid")}</p>
+          {leftLine ? (
+            <p className="mt-2 text-sm leading-relaxed" data-testid="dawn-left">
+              {leftLine}
+            </p>
+          ) : null}
           {dawnCrewLine(letters, crewHeard) ? (
             <p className="mt-2 text-sm leading-relaxed" data-testid="dawn-crew">
               {dawnCrewLine(letters, crewHeard)}

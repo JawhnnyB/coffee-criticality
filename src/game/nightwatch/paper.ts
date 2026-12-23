@@ -16,10 +16,13 @@ export interface PaperInput {
   tag: ResidueHow;
   dose: ResidueHow;
   log: ResidueHow;
+  /** What the nights shut (aftermath/words.ts HEADLINE). */
+  shut?: string;
 }
 
 export function paperLines(p: PaperInput): string[] {
   const lines: string[] = [];
+  if (p.shut) lines.push(p.shut);
   const grades = p.grades.filter(Boolean);
   if (grades.length) lines.push(`Nights ${grades.join(" ")}.`);
   if (grades.length === 4 && grades.every((g) => g === "A")) lines.push("Four quiet nights.");

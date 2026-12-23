@@ -35,6 +35,8 @@ export function openerLine(night: number, again: boolean): string {
 export const ELENA_LATE = "You caught everything. Next time, get one on the first call, before the board knows. You will.";
 /** One false report is still a B. The log is not clean, so she does not say it is. */
 export const ELENA_B_FALSE = "A good night, with one call too many. When you're not sure, send Jordan. He likes the walk.";
+/** A B with one small thing missed: the log is not quite clean. */
+export const ELENA_B_SMALL = "A good night. One small thing got by you, and days will pick it up. Small is where I like them.";
 /** A C with nothing missed: it was the false reports. */
 export const ELENA_C_FALSE = "You made six, and you missed nothing. It was the false calls. When you're not sure, compare the picture first.";
 
@@ -50,6 +52,7 @@ export function elenaLine(letter: GradeLetter, curt: boolean, why?: string, fact
   if (letter === "C" && why != null && why !== "dawn") return curt ? "You didn't make it to six." : "Six is the end of the night. This one ended early. We'll stand it again together.";
   if (facts && !curt) {
     if (letter === "B" && facts.falseReports > 0) return ELENA_B_FALSE;
+    if (letter === "B" && facts.missed > 0) return ELENA_B_SMALL;
     if (letter === "B" && facts.early === 0) return ELENA_LATE;
     if (letter === "C" && facts.missed === 0) return ELENA_C_FALSE;
   }
@@ -96,6 +99,8 @@ export interface TurnRow {
   missed: boolean;
   prevented: boolean;
   fromDays: boolean;
+  /** For one that came from the week: which day, and what you did. */
+  day: string;
   looks: number;
 }
 
@@ -121,7 +126,9 @@ export function turnoverRows(n: Night): TurnRow[] {
           : e.caughtAt !== null
             ? `Caught ${clock(e.caughtAt)}, ${e.early ? "before the board knew" : e.tries ? "not on the first call" : "after the alarm"}: ${who}.`
             : missed
-              ? e.def.consequence === "trip"
+              ? e.def.id === "lhra-door"
+                ? "Missed. Jordan came across it and shut it himself."
+                : e.def.consequence === "trip"
                 ? "Missed. It tripped the reactor."
                 : n.over?.why === "dawn"
                   ? "Missed. The day shift found it at six."
@@ -133,9 +140,19 @@ export function turnoverRows(n: Night): TurnRow[] {
         missed,
         prevented: !!e.prevented,
         fromDays: !!e.fromDays,
+        day: e.fromDays ? dayOf(e.def.id, n.night) : "",
         looks: looksAfter(n, e.def.camera, e.start),
       };
     });
+}
+
+/** Where a problem from the week came from (carryover.ts). */
+function dayOf(id: string, night: number): string {
+  if (id === "valve-14") return "You saw it on Monday and didn't say.";
+  if (id === "tag-sticker") return "You left it up on Tuesday.";
+  if (night === 2) return "Tuesday's lockout was never finished.";
+  if (night === 3) return "It came sooner because nobody corrected Wednesday's dose sticker.";
+  return "It came from your days.";
 }
 
 /** The harmless things: left alone, or called in by mistake. */

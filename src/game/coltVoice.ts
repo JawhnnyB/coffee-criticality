@@ -235,6 +235,32 @@ export const COLT_LINES: Record<string, string> = {
   "Holt: Salt sample's back. Set the feed, the sparge and the cleanup for next week.":
     "Colt: Salt sample's back. Set the feed, the sparge and the cleanup. Ask me anything, it's my favourite desk.",
 
+  // The week after an accident on nights (aftermath/words.ts).
+  "Holt: A waste line let go on nights. Nobody was hurt. Tommy needs to know when it began.":
+    "Colt: A waste line let go on nights. Everyone's fine. Tommy needs a start time. Can you help him?",
+  "Holt: A barrier failed on nights, and the building held it. Elena needs to know when it began.":
+    "Colt: A barrier failed on nights. Everyone's fine. Elena's working out when. Go and give her a hand.",
+  "Holt: The main transformer burned on nights. Nobody was near it. Tommy needs to know when it began.":
+    "Colt: The main transformer burned on nights. Nobody was near it. Help Tommy with when it started?",
+  "Holt: He shut a radiation door himself, and his dosimeter alarmed. He is well. See him before me.":
+    "Colt: He shut a radiation door himself. He's fine, and he's bored. Sit with him first. I can wait.",
+  "Holt: It reached Engineering. I have read last Monday's log. Tommy is at the rope. See him before me.":
+    "Colt: I know you saw it last Monday. Tell Tommy. Then come and tell me what made it hard to say.",
+  "Holt: We tripped on nights. The log has the time and the cause. That is what a log is for.":
+    "Colt: We tripped on nights, and we're back. Your log is how we fixed it so fast. Get some breakfast.",
+  "Holt: You called one on nights before it got out. I expected a closed room today. Thank you.":
+    "Colt: You called one on nights before it got out. I came in ready for a bad Monday. Thank you.",
+  "Holt: I read your night log twice and found nothing to ask you about. That is rare. Thank you.":
+    "Colt: Four nights, and I couldn't find one thing to ask you about. I bought pastries. They're for you.",
+  "Priya needed a desk, so she has mine. I am standing. I am told it is good for me.":
+    "Priya needed a desk, so I gave her mine and I'm working on the stairs. I've met more people this morning than all last month.",
+  "I walked to the rope this morning and stood there. It did not help. I will do it again tomorrow.":
+    "I brought the cleanup crew coffee as far as the rope. Elena took it the rest of the way. She wouldn't let me past, and she was right.",
+  "I have had three calls about the transformer and one about the pinball machine. The pinball call was longer.":
+    "I've had three calls about the transformer and one about the pinball machine. I'll be honest, I miss the pinball too.",
+  "I have read Jordan's badge number more often today than my own. He did right. I would rather he had not needed to.":
+    "I called Jordan's mom before anyone else could. He did right. I'd rather he hadn't had to.",
+
   // End of day.
   "Holt: Times and places, all week. That's a review I can actually fund. Thank you.":
     "Colt: You came and found me every time this week. Thank you. That's what makes this place work.",

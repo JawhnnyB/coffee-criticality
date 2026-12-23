@@ -747,3 +747,19 @@ The owner asked whether the buckling, six-factor and other lessons belong in the
 - **AI-drafted words to read:** `src/game/neutrons/NeutronLife.tsx` (`LANE`, `BACK`, `HILL_TEXT`, `WAITING`, `AROUND`) and `KNOB` and `verdict` in `model.ts`.
 - **`computeKeff` is still used by the frozen `sim.ts`** for the k it saves in the run history, so removing it from the builder does not remove it from there.
 
+## Night Watch, second version (23 December 2026, Claude, on `c/night-watch-2`, not merged)
+
+- **AI-drafted words to read:** problem titles, looks, reasons and log lines in `src/game/nightwatch/sites.ts`, and the coach and turnover lines.
+
+Evidence: `docs/audit/2026-12-23-night-watch/`.
+
+## Days and nights answer each other (23 December 2026, Claude, on `c/aftermath`, not merged)
+
+- **Asked for by the owner, 23 December 2026:** days and nights that change each other's dialogue and daily tasks, with places shut by spills, and "only the worst accidents that spill over".
+- **My choice, say if you want it changed:** which four count (`src/game/nightwatch/harm.ts`). The mildest is the radiation door, and it is also the lesson on the very first night, so a new player can lose Jordan for night 2.
+- **My choice:** a place opens the day after you say when it began, or on Thursday if you never do.
+- **My choice:** the new grade weights (10, 20, 30) and C at 70 instead of 72, so one accident alone is a C.
+- **AI-drafted words to read:** everything in `src/game/aftermath/words.ts` (Holt's briefs, the four talks at the rope, 24 crew lines, the thank-yous, the small events), `src/game/nightwatch/handover.ts`, and Colt's twelve versions in `coltVoice.ts`.
+- **When Tuesday to Friday move to the new flow** (`c/week-one`), the first job and the next step need their place there. Until then they show on every day that still runs the old way, which is every week from 2 on.
+
+Evidence: `docs/audit/2026-12-23-aftermath/`.

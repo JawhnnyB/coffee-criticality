@@ -103,6 +103,8 @@ export function carryover(s: CarryInput, night: number): NightSeed {
 
 /** Give a problem a place tonight: the one on its camera moves out, or else the nearest in time. */
 function place(n: Night, def: EventDef, start: number, window: number) {
+  // Nothing new goes wrong inside the ropes: the crew cleaning up is standing there.
+  if (def.camera === n.after.closed) return;
   const free = n.events.filter((e) => !e.chained && !e.fromDays);
   const swap =
     n.events.find((e) => e.def.id === def.id) ??

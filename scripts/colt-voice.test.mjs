@@ -14,12 +14,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = mkdtempSync(join(tmpdir(), "cc-colt-"));
 const entry = join(dir, "entry.ts");
 const out = join(dir, "colt.mjs");
-const mods = ["campaign", "content", "week", "socialScenes", "crewMoments", "floorTalks", "parlorPrizes", "coltVoice", "nightwatch/rotationScenes"];
+const mods = ["campaign", "content", "week", "socialScenes", "crewMoments", "floorTalks", "parlorPrizes", "coltVoice", "nightwatch/rotationScenes", "aftermath/words"];
 writeFileSync(entry, mods.map((f, i) => `export * as m${i} from ${JSON.stringify(join(root, `src/game/${f}.ts`))};`).join("\n"));
 const b = spawnSync(process.env.ESBUILD ?? "npx", [...(process.env.ESBUILD ? [] : ["esbuild"]), entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`, "--loader:.png=empty", "--external:@tauri-apps/*"], { encoding: "utf8", cwd: root });
 if (b.status !== 0) throw new Error(b.stderr || b.stdout);
 const M = await import(out);
-const [K, C, W, S, CM, FT, PP, V, RS] = mods.map((_, i) => M[`m${i}`]);
+const [K, C, W, S, CM, FT, PP, V, RS, AW] = mods.map((_, i) => M[`m${i}`]);
 
 const HOLT = /Holt|Reggie|Reginald/;
 
@@ -86,6 +86,12 @@ export function collect() {
     const sc = RS.openerScene(n, again, { held, hides: held ? 0 : 3, trust: { holt: 50 }, returning: again });
     if (HOLT.test(sc.title)) about.add(sc.title);
     sc.lines.forEach(line);
+  }
+  // The week after an accident on nights.
+  for (const b of [...Object.values(AW.BRIEF), AW.BRIEF_YOURS, AW.BRIEF_TRIP, AW.BRIEF_SAVED, AW.BRIEF_QUIET]) said.add(b.holt);
+  for (const crew of Object.values(AW.DURING)) for (const [npc, text] of Object.entries(crew)) {
+    if (npc === "holt") said.add(text);
+    else if (HOLT.test(text)) about.add(text);
   }
   about.add(PP.NO_TOY_FOR_HOLT);
   about.add(C.NPCS.holt.name);

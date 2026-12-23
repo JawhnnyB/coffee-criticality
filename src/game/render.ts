@@ -1,7 +1,8 @@
 import { applyWorldPostFx, postFxOn, type Light } from "./postfx";
 import { ROOMS, residueKey, type ResidueHow, type RoomId } from "./content";
 import { boardFace } from "./boardMark";
-import { laptopOpen, paintLocks, paintMarks } from "./flow/world";
+import { paintNewFloor } from "./aftermath/rope";
+import { laptopOpen, paintLocks, ropesHere, paintMarks } from "./flow/world";
 import { LOOKS, PAL, drawChibi, drawEmote, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
 import { A6_ROOMS } from "./roomArt";
@@ -142,6 +143,7 @@ export function drawWorld(
       blitStamp(g, atlas, st);
     }
     if (s.room === "corridor") drawHallRunner(g, room.w, room.h);
+    if (s.room === "engineering") paintNewFloor(g, room.w, room.muralH);
     // Rooms with painted light (cafeLife.ts ROOM_LIGHT) carry their own lamp pools.
     for (const p of room.props) {
       if (p.kind !== "lamp" || ROOM_LIGHT[room.id]) continue;
@@ -268,6 +270,7 @@ export function drawWorld(
       drawChibi(g, s.x, s.y, LOOKS.player, s.facing, s.walkPhase, s.moving && !s.sitting, true, "player", s.playerLook, s.sitting),
   });
 
+  for (const r of ropesHere(s.room)) drawables.push({ y: r.strip.base, draw: () => r.draw(g, now, prefersReducedMotion()) });
   drawables.sort((a, b) => a.y - b.y);
   for (const d of drawables) d.draw();
   for (const p of room.props) {

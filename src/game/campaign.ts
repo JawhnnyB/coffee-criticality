@@ -27,6 +27,8 @@ export { fridayJob, type FridayJob };
 import type { DayDef } from "./week";
 import { COLT_FULL, PLANT_FLAG, plantOf, type PlantId } from "./coltVoice";
 import { profileGet, profileSet } from "./profile";
+import { afterDay } from "./aftermath/brief";
+import { afterFor, readLedger, type After } from "./aftermath/model";
 
 export { PLANT_FLAG, plantOf, type PlantId };
 
@@ -356,11 +358,15 @@ export interface WeekContext {
   standDown: boolean;
   /** The site's reactor type. Missing means a PWR. */
   kind?: PlantType;
+  /** What last week's nights left behind (aftermath/). Missing means nothing. */
+  after?: After | null;
 }
 
 export function contextOf(flags: Record<string, boolean> | undefined, kind: PlantType = "pwr"): WeekContext {
   // Week 0 is the original single week (weekOf).
-  return { week: weekOf(flags), plant: plantOf(flags), standDown: !!flags?.[STANDDOWN_FLAG], kind };
+  const week = weekOf(flags);
+  const plant = plantOf(flags);
+  return { week, plant, standDown: !!flags?.[STANDDOWN_FLAG], kind, after: afterFor(readLedger(plant), week, flags ?? {}) };
 }
 
 const STANDDOWN_TITLE = [
@@ -410,7 +416,7 @@ export function dayVariant(d: DayDef, ctx: WeekContext): DayDef {
       items: out.items.map((item, idx) => idx === 1 ? "Walk the floor. They know you now." : item),
     };
   }
-  return out;
+  return afterDay(out, ctx.after ?? null, ctx.standDown && ctx.plant === "holt");
 }
 
 /** A sim or dialogue line as this week's Friday reads it (refuel/byType.ts). */

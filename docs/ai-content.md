@@ -116,3 +116,6 @@ Physics drawings, overhead sprites, and the computed Academy diagrams are named 
 | Claude | 22 Dec 2026 | pending | Monday on the new flow: lines in `src/game/flow/monday.ts` not marked OWNER, `src/game/flow/Letter.tsx`, the week 10 laptop card and lock lines |
 | Claude | 22 Dec 2026 | requested | Code-drawn close-ups in `src/game/flow/art.ts` (Mabel's wall, the valves, the handwheel, the four plants), the log stand and the shut laptop in `render.ts`. Code, not an image model |
 | Claude | 22 Dec 2026 | pending | The neutron screen's words in `src/game/neutrons/` (a sample, not in the game yet). Its numbers are OpenMC's |
+| Claude | 23 Dec 2026 | pending | Night Watch, second version: problem titles, looks, reasons and log lines in `src/game/nightwatch/sites.ts`, coach and turnover lines |
+| Claude | 23 Dec 2026 | pending | The week after an accident: `src/game/aftermath/words.ts`, `src/game/nightwatch/handover.ts`, Colt's twelve versions in `coltVoice.ts` |
+| Claude | 23 Dec 2026 | requested | The ropes, signs and new floor tiles in `src/game/aftermath/rope.ts`. Code, not an image model |

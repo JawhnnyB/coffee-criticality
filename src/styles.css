@@ -1433,6 +1433,25 @@ video[poster*="/art/gen/stills/"] {
 .nw-row h3 { font-family: var(--font-body); font-size: 15px; font-weight: 400; color: #6a2a14; }
 .nw-row p { margin-top: 3px; }
 .nw-small { font-size: 14px; color: #4a3424; }
+.nw-sum, .nw-left { margin-top: 12px; padding: 10px 12px; border: 2px solid #c9b28d; background: #fff6e2; font-size: 15px; }
+.nw-sum table { width: 100%; border-collapse: collapse; }
+.nw-sum td { padding: 2px 0; vertical-align: top; }
+.nw-sum td:last-child { text-align: right; font-family: var(--font-mono, monospace); white-space: nowrap; padding-left: 12px; }
+.nw-sum tr:last-child td { border-top: 2px solid #c9b28d; padding-top: 5px; }
+.nw-sum b { font-weight: 400; color: #6a2a14; }
+.nw-scale { display: flex; gap: 6px; margin: 10px 0 8px; padding: 0; list-style: none; }
+.nw-scale li { flex: 1; min-width: 0; padding: 4px 2px; text-align: center; font-size: 14px; border: 2px solid #c9b28d; color: #4a3424; }
+.nw-scale li b { display: block; font-size: 17px; color: inherit; }
+.nw-scale li[data-on="1"] { background: #6a2a14; border-color: #6a2a14; color: #fff6e2; }
+.nw-left h3 { font-family: var(--font-body); font-size: 15px; font-weight: 400; color: #6a2a14; margin: 0 0 4px; }
+.nw-left p + p { margin-top: 4px; }
+.nw-left p[data-kind="accident"] { padding: 6px 8px; margin: 4px -4px; background: #f0c22e; color: #16110d; border-left: 6px solid #b01f6e; }
+.nw-hand { padding: 10px 12px; background: #fff6e2; border: 2px solid #c9b28d; font-size: 14px; line-height: 1.45; }
+.nw-hand p + p { margin-top: 6px; }
+.nw-hand b { display: inline-block; margin-right: 4px; font-weight: 400; color: #a3321c; }
+.nw-hand p[data-good="1"] b { color: #3f6b46; }
+.nw-shut { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 10px 12px; text-align: center; background: #f0c22e; color: #16110d; border-block: 6px solid #b01f6e; font-size: 16px; }
+.nw-cam[data-shut="1"] { opacity: 0.6; text-decoration: line-through; }
 
 /* Room for the lamp, the phone and the radio beside the board. */
 @media (min-width: 1100px) {

@@ -5,25 +5,59 @@
  */
 import { ROOMS, type RoomId } from "../content";
 import { text3, textW3 } from "../pxFont";
+import { paintRope, ropeStrip, type RopeLook } from "../aftermath/rope";
 
 type Door = (typeof ROOMS)[RoomId]["doors"][number];
+type Prop = (typeof ROOMS)[RoomId]["props"][number];
 const ALL = new Map<RoomId, Door[]>();
-let locked: { room: RoomId; to: RoomId }[] = [];
+const PROPS = new Map<RoomId, Prop[]>();
+/** `rope`: shut by an accident on nights (aftermath/), not by a badge. */
+export type Lock = { room: RoomId; to: RoomId; rope?: RopeLook };
+let locked: Lock[] = [];
 let key = "";
 
 /** Takes a locked door out of the room, so sim's own walls close the doorway. An empty list opens everything. */
-export function setLocks(list: { room: RoomId; to: RoomId }[]): void {
-  const k = list.map((l) => `${l.room}>${l.to}`).join(" ");
+export function setLocks(list: Lock[]): void {
+  const k = list.map((l) => `${l.room}>${l.to}${l.rope ?? ""}`).join(" ");
   if (k === key) return;
   key = k;
   locked = list;
   for (const [id, doors] of ALL) ROOMS[id].doors = doors;
   ALL.clear();
+  for (const [id, props] of PROPS) ROOMS[id].props = props;
+  PROPS.clear();
   for (const { room } of list) {
     if (ALL.has(room)) continue;
     ALL.set(room, ROOMS[room].doors);
     ROOMS[room].doors = ROOMS[room].doors.filter((d) => !list.some((l) => l.room === room && l.to === d.to));
+    // A rope stands a step out from its door, and it is solid.
+    const strips = ropesHere(room).map((r): Prop => ({ kind: "rope", rect: r.strip.rect, block: true }));
+    if (strips.length) {
+      PROPS.set(room, ROOMS[room].props);
+      ROOMS[room].props = [...ROOMS[room].props, ...strips];
+    }
   }
+}
+
+/** The roped doors in this room: what they lead to, where the rope stands, and how to draw it (render.ts, by depth). */
+export function ropesHere(room: RoomId) {
+  return lockedHere(room).flatMap((d) => {
+    const look = locked.find((l) => l.room === room && l.to === d.to)?.rope;
+    if (!look) return [];
+    const strip = ropeStrip(d.rect, ROOMS[room].muralH);
+    return [{ to: d.to, strip, draw: (g: Pen, t: number, still: boolean) => paintRope(g, d.rect, ROOMS[room].muralH, look, t, still) }];
+  });
+}
+
+/** The rope you are standing at, if you are. */
+export function ropeAt(room: RoomId, x: number, y: number): RoomId | null {
+  for (const { to, strip } of ropesHere(room)) {
+    const r = strip.rect;
+    const nx = Math.max(r.x, Math.min(r.x + r.w, x));
+    const ny = Math.max(r.y, Math.min(r.y + r.h, y));
+    if (Math.hypot(x - nx, y - ny) < 14) return to;
+  }
+  return null;
 }
 
 export function lockedHere(room: RoomId): Door[] {
@@ -64,6 +98,7 @@ const px = (g: Pen, x: number, y: number, w: number, h: number, c: string) => {
 /** The badge reader beside each locked door, and the blue light under the reactor hall's. */
 export function paintLocks(g: Pen, room: RoomId, t: number, still: boolean): void {
   for (const d of lockedHere(room)) {
+    if (locked.some((l) => l.room === room && l.to === d.to && l.rope)) continue;
     const r = d.rect;
     const tall = r.h > r.w;
     if (d.to === "reactor") {
