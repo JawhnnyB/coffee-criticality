@@ -507,8 +507,8 @@
   font-smooth: never;
   text-rendering: optimizeSpeed;
 }
-.art-on .btn-primary:active,
-.art-on .btn-primary:hover {
+.art-on .btn-primary:active:not(:disabled),
+.art-on .btn-primary:hover:not(:disabled) {
   transform: none;
   opacity: 1;
 }

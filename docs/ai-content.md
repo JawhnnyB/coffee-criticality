@@ -115,3 +115,4 @@ Physics drawings, overhead sprites, and the computed Academy diagrams are named 
 | Claude | 23 Dec 2026 | pending | Tuesday to Friday: lines in `src/game/flow/days.ts` not marked OWNER, and the one-night opener and van line in `src/game/nightwatch/rotationScenes.ts` |
 | Claude | 23 Dec 2026 | pending | 23 reactor lessons in `src/game/academy/lessons.ts`, Priya's lines in `src/game/ReactorBuilder.tsx`, and the words under the neutron charts |
 | Claude | 23 Dec 2026 | requested | Code-drawn close-ups in `src/game/flow/art2.ts` (pumps, lock board, meter, lockout, door list), and `scene-control-sat.png`, which moves pixels already in Holt's picture. Code, not an image model |
+| Claude | 23 Dec 2026 | pending | The core loading desk, the flux map and the burned cores: words in `src/game/reload/ReloadDesk.tsx`, `FluxMapDesk.tsx` and `BurnResults.tsx`. The numbers are OpenMC's, or worked out from them by `solver.ts` |

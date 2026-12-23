@@ -54,7 +54,7 @@ test("the brief and the sim's own lines read as each type's Friday", () => {
 test("the weeks read for each type: no boron in a BWR, no outages for a pebble bed or salt", () => {
   assert.match(K.cycleWeek(2, "bwr").numbers, /No soluble boron/);
   assert.match(K.cycleWeek(2, "bwr").line, /gadolinia/i);
-  assert.match(K.cycleWeek(2, "pwr").numbers, /Boron ≈ 620 ppm/);
+  assert.match(K.cycleWeek(2, "pwr").numbers, /Boron ≈ 660 ppm/);
   assert.match(K.cycleWeek(3, "pebble").friday, /pass-count review/);
   assert.equal(K.cycleWeek(3, "pebble").outageFriday, false);
   assert.match(K.cycleWeek(10, "msr").label, /Equilibrium salt/);

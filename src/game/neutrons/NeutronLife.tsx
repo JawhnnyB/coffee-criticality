@@ -161,7 +161,7 @@ function FateWords({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
   return (
     <>
       <p className="ps-p" data-testid="fate-made">
-        {runs.length > 1 ? `In the ${setText(kind, x)}, ` : ""}{Math.round(s.split)} splits free {s.perSplit.toFixed(2)} new neutrons each. That makes {Math.round(s.made).toLocaleString("en-US")} for the next round, so k = {(s.made / 1000).toFixed(3)}.
+        {runs.length > 1 ? `${WITH[kind](x)}, ` : ""}{Math.round(s.split)} splits free {s.perSplit.toFixed(2)} new neutrons each. That makes {Math.round(s.made).toLocaleString("en-US")} for the next round, so k = {(s.made / 1000).toFixed(3)}.
       </p>
       {s.back > 1 ? (
         <p className="ps-p text-muted">
@@ -228,6 +228,8 @@ function SixTable({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
   );
 }
 
+/** The same setting at the start of a sentence. */
+const WITH: Record<Kind, (x: string) => string> = { pwr: (x) => `At ${x} ppm`, bwr: (x) => (x === "0" ? "With the blades out" : `With the blades ${x}% in`), msr: (x) => (x === "0" ? "With the rods out" : `With the rods ${x}% in`), pebble: (x) => `In the ${x} cm bed` };
 const setText = (kind: Kind, x: string) => (kind === "pebble" ? `${x} cm bed` : `${x} ${KNOB[kind].unit}`);
 
 function Follow({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
@@ -323,8 +325,8 @@ const PACE: Record<string, string> = { f: ARC.steel, m: ARC.outline, s: "#a98bff
 const AROUND: Record<Kind, string> = {
   pebble: "The blue block is the pebble bed. Graphite is all around it, and the black gap above is helium.",
   msr: "The blue block is the graphite and salt.",
-  pwr: "The small picture is the whole core. The big one is zoomed in, and each square is one assembly, 21.5 cm wide.",
-  bwr: "The small picture is the whole core. The big one is zoomed in, and each square is one bundle, 15.2 cm wide.",
+  pwr: "The small picture is the whole core. The big one is zoomed in, and each strip is one assembly, 21.5 cm wide.",
+  bwr: "The small picture is the whole core. The big one is zoomed in, and each strip is one bundle, 15.2 cm wide.",
 };
 
 /** What the drawing shows, in cm: the core and what is round it, or a window close in where neutrons hardly travel. */
@@ -424,7 +426,7 @@ function PathPart({ life, kind, x, picker }: { life: Life; kind: Kind; x: string
   const end = p.end === "left" ? `It left through the outside of the ${kind === "pebble" ? "graphite" : "vessel"}` : `It was caught by ${p.end}`;
   return (
     <Section title="Real ones" testId="paths">
-      <p className="ps-p text-muted">One neutron from the {kind === "pebble" ? `${x} cm bed` : "run"}, seen from the side. These are the first twenty recorded, not picked. {AROUND[kind]}</p>
+      <p className="ps-p text-muted">One neutron from {kind === "pebble" ? `the ${x} cm bed` : "this core"}, seen from the side. These are the first twenty recorded, not picked. {AROUND[kind]}</p>
       {picker}
       <div ref={box} className="mt-2">
         <canvas ref={canvas} data-testid="path-canvas" style={{ width: size, height: tall }} role="img" aria-label="The path of one neutron" className="mx-auto block" />
