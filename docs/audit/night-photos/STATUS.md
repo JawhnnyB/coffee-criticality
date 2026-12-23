@@ -137,3 +137,20 @@ Story pictures redone brighter, except plant-pwr, plant-bwr, plant-pebble and pl
 Fourteen corrections, same names: pwr-2-pressurizer surge turns up into the vessel; pebble-2-blower is f-moisture with the water removed; f-dump, f-porv, f-tunnel-rad, f-tube-weep, f-trace-out, f-boots, f-valve14; mem-priya-reading, mem-jordan-log, mem-mabel-tank, mem-tommy-rag, title-night.
 The eight loops were made again from the same stills after the fourteen corrections. Still on g/image-originals in public/nightwatch/loops/.
 Part 1, redone and pushed as its own commit: pwr-2-pressurizer, pebble-2-blower (from f-moisture, water removed), f-dump, f-porv, f-tunnel-rad, f-tube-weep, f-trace-out, f-boots, f-valve14, mem-priya-reading, mem-jordan-log, mem-mabel-tank, mem-tommy-rag, title-night.
+
+Part 2 outage pictures:
+
+| out-1-containment | done | public/nightwatch/plates/out-1-containment.webp | public/nightwatch/originals/out-1-containment.jpg |
+| out-2-cavity | done | public/nightwatch/plates/out-2-cavity.webp | public/nightwatch/originals/out-2-cavity.jpg |
+| out-3-msiv | done | public/nightwatch/plates/out-3-msiv.webp | public/nightwatch/originals/out-3-msiv.jpg |
+| out-4-turbine | done | public/nightwatch/plates/out-4-turbine.webp | public/nightwatch/originals/out-4-turbine.jpg |
+| out-5-corridor | done | public/nightwatch/plates/out-5-corridor.webp | public/nightwatch/originals/out-5-corridor.jpg |
+| out-6-pool | done | public/nightwatch/plates/out-6-pool.webp | public/nightwatch/originals/out-6-pool.jpg |
+| out-7-yard | done | public/nightwatch/plates/out-7-yard.webp | public/nightwatch/originals/out-7-yard.jpg |
+| out-8-intake | done | public/nightwatch/plates/out-8-intake.webp | public/nightwatch/originals/out-8-intake.jpg |
+| out-f-level | done | public/nightwatch/plates/out-f-level.webp | public/nightwatch/originals/out-f-level.jpg |
+| out-f-tilt | done | public/nightwatch/plates/out-f-tilt.webp | public/nightwatch/originals/out-f-tilt.jpg |
+| out-f-wrench | done | public/nightwatch/plates/out-f-wrench.webp | public/nightwatch/originals/out-f-wrench.jpg |
+| out-f-rag | done | public/nightwatch/plates/out-f-rag.webp | public/nightwatch/originals/out-f-rag.jpg |
+| out-f-door | done | public/nightwatch/plates/out-f-door.webp | public/nightwatch/originals/out-f-door.jpg |
+
