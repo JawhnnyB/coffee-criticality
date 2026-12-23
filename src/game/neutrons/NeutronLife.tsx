@@ -8,31 +8,19 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ARC } from "../arcadePalette";
 import { LineChart, Tabs, useWidth } from "../screens";
 import { LIFE } from "./life";
-import { criticalSetting, hillFits, hillOf, KNOB, lanes, SIX, summary, verdict, type Hill, type Kind, type Lane, type LaneId, type Life } from "./model";
+import { criticalSetting, fates, hillFits, hillOf, KNOB, SIX, summary, verdict, type FateId, type Hill, type Kind, type Life } from "./model";
 
 const PLANTS: readonly (readonly [Kind, string])[] = [["pebble", "Pebble bed"], ["pwr", "PWR"], ["bwr", "BWR"], ["msr", "Molten salt"]];
 
-/** What catches the slow neutrons that miss the fuel, by plant. */
-const WASTE: Record<Kind, string> = { pwr: "Caught by water, boron or metal", bwr: "Caught by water, metal or a blade", msr: "Caught by graphite, salt or metal", pebble: "Caught by the graphite" };
 const EDGE: Record<Kind, string> = { pwr: "into the water and steel around the core", bwr: "into the water around the core", msr: "through the thin wall of a small core", pebble: "into the graphite around the bed" };
+/** What catches the neutrons that the fuel misses, by plant. */
+const OTHER: Record<Kind, string> = { pwr: "Caught by water, boron or metal", bwr: "Caught by water, metal or a blade", msr: "Caught by graphite, salt or metal", pebble: "Caught by the graphite" };
 
-const BACK: Record<Kind, string> = {
-  pwr: "They left fast, slowed down in the water outside, and drifted back.",
-  bwr: "They left fast, slowed down in the water outside, and drifted back.",
-  msr: "They left fast, slowed down outside, and drifted back.",
-  pebble: "They left fast, slowed down in the graphite around the bed, and drifted back. That is what a reflector is for.",
-};
-
-const LANE: Record<LaneId, (k: Kind) => [string, string]> = {
-  edgeFast: (k) => ["Out the edge, still fast", `They fly out ${EDGE[k]} before anything slows them. Some slow down out there and drift back in, further down this list.`],
-  u238: () => ["Caught by U-238 on the way down", "While it slows, a neutron passes speeds where U-238 grabs it. Hotter fuel grabs more."],
-  splitFast: () => ["Split an atom early", "A few neutrons split fuel before they have slowed all the way."],
-  otherFast: () => ["Caught by something else, still fast", "Mostly U-235 that kept the neutron and did not split."],
-  edgeSlow: (k) => ["Out the edge, slow", `Slow neutrons drift. Near the edge, some drift out ${EDGE[k]}.`],
-  backSlow: (k) => ["Came back in, slow", BACK[k]],
-  wasteSlow: (k) => [WASTE[k], "Slow at last, and caught by the wrong thing."],
-  dudSlow: () => ["Caught by fuel, no split", "The fuel caught it and kept it."],
-  splitSlow: () => ["Split an atom", "This is the one that runs the plant."],
+const FATE: Record<FateId, (k: Kind) => [string, string]> = {
+  split: () => ["Split an atom", "These run the plant, and each one frees two or three new neutrons."],
+  edge: (k) => ["Left through the edge", `They flew out ${EDGE[k]} and did not come back.`],
+  fuel: () => ["Caught by fuel, no split", "The fuel took the neutron and kept it. Hot U-238 is the biggest taker while neutrons slow down."],
+  other: (k) => [OTHER[k], "Caught by something that cannot split."],
 };
 
 const TONE = { good: "text-good", warn: "text-warn", bad: "text-bad" } as const;
@@ -79,61 +67,92 @@ function HoldIt({ kind, at, onAt }: { kind: Kind; at: number; onAt: (i: number) 
 
 /* ------------------------------------------------------------------ 2. follow 1,000 neutrons */
 
-const INK: Record<Lane["kind"], string> = { edge: ARC.outline, lost: ARC.graphite, split: "#7dffa0", back: "#a98bff" };
-const BEAM = { fast: ARC.steelDim, slow: "#a98bff" } as const;
+/** One colour for each run, in this order, wherever it appears. Checked for colour blindness and contrast on the panel. */
+const RUN = ["#3f6dff", "#c58a2e"] as const;
 
-function Trunk({ kind, life }: { kind: Kind; life: Life }) {
+/** Where 1,000 neutrons end up: one bar for each run under each fate, on one scale that starts at zero. */
+function FateChart({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
   const [box, w] = useWidth<HTMLDivElement>();
-  const [open, setOpen] = useState<LaneId | null>(null);
-  const all = lanes(life);
-  const sum = summary(life);
-  const beam = Math.min(w * 0.36, 240); // the width of 1,000 neutrons
-  const per = beam / sum.total;
-  const left = beam + 26;
-  let still = sum.total;
+  const [open, setOpen] = useState<FateId | null>(null);
+  const all = runs.map(([x, l]) => ({ x, fates: fates(l) }));
+  const max = Math.ceil(Math.max(...all.flatMap((r) => r.fates.map((f) => f.n))) / 100) * 100;
+  const wide = w >= 520;
+  const names = wide ? 210 : 0;
+  const R = 34; // room for the number at the end of the longest bar
+  const X = (n: number) => names + (Math.max(0, n) / max) * (w - names - R);
+  const bar = 16, gap = 2, title = wide ? 0 : 20, pad = 14;
+  const row = title + runs.length * (bar + gap) + pad;
+  const H = 4 * row + 22;
+  const ticks = Array.from({ length: max / 100 + 1 }, (_, i) => i * 100).filter((t) => max <= 300 || t % 200 === 0 || max === 500);
+  const text = { fontFamily: "var(--font-body)", fontSize: 13 } as const;
   return (
-    <div ref={box} data-testid="trunk">
+    <div ref={box} className="mt-3" data-testid="fates">
+      {runs.length > 1 ? (
+        <p className="flex flex-wrap gap-x-4 text-[13px] text-fg" data-testid="fates-key">
+          {runs.map(([x], i) => (
+            <span key={x} className="inline-flex items-center gap-2">
+              <span aria-hidden style={{ width: 12, height: 12, background: RUN[i] }} />
+              {setText(kind, x)}
+            </span>
+          ))}
+        </p>
+      ) : null}
       {w > 0 ? (
-        <>
-          <p className="mt-3 text-fg">1,000 born, all fast</p>
-          <div className="relative" style={{ height: 14 }}>
-            <span className="absolute left-0 top-0 h-full" style={{ width: beam, background: BEAM.fast }} />
-          </div>
-          {all.map((l) => {
-            const before = still;
-            still -= l.n;
-            const size = Math.abs(l.n);
-            const thick = Math.max(2, size * per);
-            const inner = Math.max(0, Math.min(still, before) * per); // where the branch meets the beam
-            const [name, why] = LANE[l.id](kind);
-            const color = BEAM[l.speed];
+        <svg width={w} height={H} className="mt-2 block" role="group" aria-label="Where 1,000 neutrons end up">
+          {ticks.map((t) => (
+            <g key={t} aria-hidden>
+              <line x1={X(t)} x2={X(t)} y1={0} y2={H - 20} stroke={t ? ARC.graphiteDeep : ARC.graphite} />
+              <text x={X(t)} y={H - 5} textAnchor={t ? "middle" : "start"} fill={ARC.steelDim} style={text}>{t}</text>
+            </g>
+          ))}
+          {all[0].fates.map((f, i) => {
+            const [name] = FATE[f.id](kind);
+            const y = i * row;
+            const mid = wide ? y + (runs.length * (bar + gap)) / 2 + 4 : y + 14;
+            const pick = () => setOpen(open === f.id ? null : f.id);
             return (
-              <button key={l.id} type="button" className="relative flex w-full flex-col justify-start text-left" style={{ minHeight: Math.max(46, thick + 14) }} aria-expanded={open === l.id} data-testid={`lane-${l.id}`} onClick={() => setOpen(open === l.id ? null : l.id)}>
-                {still * per > 0.5 ? <span aria-hidden className="absolute bottom-0 left-0 top-0" style={{ width: still * per, background: color }} /> : null}
-                <span aria-hidden className="absolute top-0" style={{ left: inner, width: left - inner - 8, height: thick, background: INK[l.kind] }} />
-                <span className="block" style={{ paddingLeft: left }}>
-                  <span className="flex items-baseline gap-2">
-                    <span className={"ps-num " + (l.kind === "split" ? "text-good" : "text-fg")} style={{ fontSize: 18, lineHeight: 1.1 }}>{l.kind === "back" ? "+" : ""}{size < 10 ? size.toFixed(1) : Math.round(size)}</span>
-                    <span className="min-w-0 text-[13px] leading-snug text-muted">{name}</span>
-                  </span>
-                  {open === l.id ? <span className="block pb-2 text-[13px] leading-snug text-fg">{why} <span className="text-subtle">± {l.s < 1 ? l.s.toFixed(1) : Math.round(l.s)}</span></span> : null}
-                </span>
-                <span className="sr-only">{Math.round(before)} left before this</span>
-              </button>
+              <g key={f.id} role="button" tabIndex={0} aria-expanded={open === f.id} data-testid={`fate-${f.id}`} style={{ cursor: "pointer" }} onClick={pick} onKeyDown={(e) => (e.key === "Enter" || e.key === " " ? (e.preventDefault(), pick()) : null)}
+                aria-label={`${name}: ${all.map((r) => `${Math.round(r.fates[i].n)}${runs.length > 1 ? ` in the ${setText(kind, r.x)}` : ""}`).join(", ")}`}>
+                <rect x={0} y={y} width={w} height={row} fill={open === f.id ? ARC.grid : "transparent"} />
+                <text x={0} y={mid} fill={ARC.steel} style={text}>{name}</text>
+                {all.map((r, j) => {
+                  const top = y + title + j * (bar + gap) + (wide ? 2 : 2);
+                  return (
+                    <g key={r.x}>
+                      <rect x={X(0)} y={top} width={Math.max(1.5, X(r.fates[i].n) - X(0))} height={bar} fill={RUN[j]} />
+                      <text x={X(r.fates[i].n) + 6} y={top + 12.5} fill={ARC.steel} style={text}>{Math.round(r.fates[i].n)}</text>
+                    </g>
+                  );
+                })}
+              </g>
             );
           })}
-          <div className="mt-2 border-t border-border pt-3">
-            <p className="text-good" data-testid="trunk-made">
-              {Math.round(sum.split)} atoms split × {sum.perSplit.toFixed(2)} new neutrons each = {Math.round(sum.made).toLocaleString("en-US")}
-            </p>
-            <p className="ps-note">
-              In all, the edge took {Math.round(sum.edge)} of every 1,000. Tap a line to see why it goes there.
-              {sum.total - 1000 > 1 ? ` The lines add to ${Math.round(sum.total).toLocaleString("en-US")}, because a few fast hits knock a neutron loose.` : ""}
-            </p>
-          </div>
-        </>
+        </svg>
       ) : null}
+      <p className="ps-note" aria-live="polite" data-testid="fate-why" style={{ minHeight: "3.2em" }}>
+        {open
+          ? `${FATE[open](kind)[1]} Good to ± ${Math.max(1, Math.round(Math.max(...all.map((r) => r.fates.find((f) => f.id === open)!.s))))}.`
+          : `Out of every 1,000 born.${runs.length > 1 ? " Each color adds up to 1,000." : ""} Tap a bar to see why.`}
+      </p>
     </div>
+  );
+}
+
+/** The chart in words: how the splits become the next thousand, and what the reflector gave back. */
+function FateWords({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
+  const [x, l] = runs[0];
+  const s = summary(l);
+  return (
+    <>
+      <p className="ps-p" data-testid="fate-made">
+        {runs.length > 1 ? `In the ${setText(kind, x)}, ` : ""}{Math.round(s.split)} splits free {s.perSplit.toFixed(2)} new neutrons each. That makes {Math.round(s.made).toLocaleString("en-US")} for the next round, so k = {(s.made / 1000).toFixed(3)}.
+      </p>
+      {s.back > 1 ? (
+        <p className="ps-p text-muted">
+          {Math.round(s.outFast)} fly out while fast. Around the core some slow down and drift home, so the edge keeps {Math.round(s.edge)}. That is what a reflector is for.
+        </p>
+      ) : null}
+    </>
   );
 }
 
@@ -197,26 +216,18 @@ const WAITING: Partial<Record<Kind, string>> = {
 
 const setText = (kind: Kind, x: string) => (kind === "pebble" ? `${x} cm bed` : `${x} ${KNOB[kind].unit}`);
 
-function Follow({ kind, runs, pick, onPick }: { kind: Kind; runs: [string, Life][]; pick: number; onPick: (i: number) => void }) {
+function Follow({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
   if (!runs.length)
     return (
-      <Section title="Follow a thousand neutrons" testId="follow">
+      <Section title="Where 1000 neutrons go" testId="follow">
         <p className="ps-p">{WAITING[kind]}</p>
-        <p className="ps-note">This core runs hot, and the hot nuclear data is on your PC. Nothing is drawn here until that run is in.</p>
+        <p className="ps-note">Nothing is drawn here until that run is in.</p>
       </Section>
     );
-  const [x, life] = runs[pick];
   return (
-    <Section title="Follow a thousand neutrons" testId="follow">
-      <p className="ps-p text-muted">The beam is as wide as the neutrons still flying. Grey is fast. Purple is slow. Green split an atom.</p>
-      {runs.length > 1 ? (
-        <div className="mt-2">
-          <Tabs value={x} options={runs.map(([v]) => [v, setText(kind, v)] as const)} onPick={(v) => onPick(runs.findIndex(([h]) => h === v))} label="Which run" testId="life" />
-        </div>
-      ) : (
-        <p className="ps-note">Counted with {setText(kind, x)}{kind === "pebble" ? "" : ` (${KNOB[kind].name.toLowerCase()})`}.</p>
-      )}
-      <Trunk kind={kind} life={life} />
+    <Section title="Where 1000 neutrons go" testId="follow">
+      <FateChart kind={kind} runs={runs} />
+      <FateWords kind={kind} runs={runs} />
       <SixTable kind={kind} runs={runs} />
     </Section>
   );
@@ -306,7 +317,7 @@ const AROUND: Record<Kind, string> = {
   bwr: "The blue block is the fuel.",
 };
 
-function PathPart({ life, kind, x }: { life: Life; kind: Kind; x: string }) {
+function PathPart({ life, kind, x, picker }: { life: Life; kind: Kind; x: string; picker?: ReactNode }) {
   const [box, w] = useWidth<HTMLDivElement>();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [n, setN] = useState(0);
@@ -357,6 +368,7 @@ function PathPart({ life, kind, x }: { life: Life; kind: Kind; x: string }) {
   return (
     <Section title="Real ones" testId="paths">
       <p className="ps-p text-muted">One neutron from the {kind === "pebble" ? `${x} cm bed` : "run"}, seen from the side. These are the first twenty recorded, not picked. {AROUND[kind]}</p>
+      {picker}
       <div ref={box} className="mt-2">
         <canvas ref={canvas} data-testid="path-canvas" style={{ width: size, height: tall }} role="img" aria-label="The path of one neutron" className="mx-auto block" />
       </div>
@@ -395,8 +407,14 @@ export function NeutronLife({ start = "pebble" }: { start?: Kind }) {
             <HillPart kind={kind} />
           </div>
           <div className="nl-col min-w-0">
-            <Follow kind={kind} runs={runs} pick={Math.min(pick, runs.length - 1)} onPick={setPick} />
-            {run?.[1].paths.length ? <PathPart key={kind + run[0]} kind={kind} life={run[1]} x={run[0]} /> : null}
+            <Follow kind={kind} runs={runs} />
+            {run?.[1].paths.length ? <PathPart
+                key={kind + run[0]}
+                kind={kind}
+                life={run[1]}
+                x={run[0]}
+                picker={runs.length > 1 ? <div className="mt-2"><Tabs value={run[0]} options={runs.map(([v]) => [v, setText(kind, v)] as const)} onPick={(v) => setPick(runs.findIndex(([h]) => h === v))} label="Which run" testId="life" /></div> : null}
+              /> : null}
           </div>
         </div>
       </div>

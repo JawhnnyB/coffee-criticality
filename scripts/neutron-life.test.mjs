@@ -50,12 +50,13 @@ test("the six factors multiply back to the k OpenMC counted", () => {
   }
 });
 
-test("every neutron is accounted for: the lines add to 1,000 plus the few knocked loose", () => {
+test("every neutron is accounted for: the bars add to 1,000 plus the few knocked loose", () => {
   for (const { l } of lives) {
     const s = M.summary(l);
     assert.ok(Math.abs(s.total - 1000 * l.factors.extra[0]) < 1.5, `${l.deck}: ${s.total}`);
     assert.ok(s.perSplit > 2.4 && s.perSplit < 2.6, `${l.deck}: ${s.perSplit} per split`);
-    for (const lane of M.lanes(l)) assert.ok(lane.kind === "back" ? lane.n < 0 : lane.n > -1, `${l.deck} ${lane.id} ${lane.n}`);
+    for (const fate of M.fates(l)) assert.ok(fate.n > 0 && fate.s < 5, `${l.deck} ${fate.id} ${fate.n}`);
+    assert.ok(Math.abs(s.outFast - s.back - s.edge) < 0.5, "what flew out less what came back is what the edge kept");
   }
 });
 

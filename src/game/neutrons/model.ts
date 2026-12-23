@@ -58,37 +58,40 @@ export function verdict(k: number): { word: string; line: string; tone: "good" |
 
 /* ------------------------------------------------------------------ follow 1,000 neutrons */
 
-export type LaneId = "edgeFast" | "u238" | "splitFast" | "otherFast" | "edgeSlow" | "backSlow" | "wasteSlow" | "dudSlow" | "splitSlow";
-export type Lane = { id: LaneId; n: number; s: number; kind: "edge" | "lost" | "split" | "back"; speed: "fast" | "slow" };
+export type FateId = "split" | "edge" | "fuel" | "other";
+export type Fate = { id: FateId; n: number; s: number };
 
 /**
- * One generation, per 1,000 neutrons born, in the order a neutron meets each way out. The counts add up to 1,000 plus the
- * handful of extra neutrons knocked loose by (n,2n), so nothing is hidden.
+ * Where each neutron of one generation ends up, per 1,000 born. Every neutron has one fate, so the four add up to 1,000
+ * plus the handful of extra ones knocked loose by (n,2n). "edge" is net: neutrons that come back are not counted as lost.
  */
-export function lanes(l: Life): Lane[] {
+export function fates(l: Life): Fate[] {
   const f = (k: string) => l.factors[k]?.[0] ?? 0;
-  const s = (k: string) => l.factors[k]?.[1] ?? 0;
-  const lane = (id: LaneId, n: number, sd: number, kind: Lane["kind"], speed: Lane["speed"]): Lane => ({ id, n: 1000 * n, s: 1000 * sd, kind, speed });
-  const capFast = f("absfast") - f("fis_fast") - (f("u238abs_fast") - f("u238fis"));
+  const s = (...k: string[]) => 1000 * Math.hypot(...k.map((x) => l.factors[x]?.[1] ?? 0));
+  const splits = f("fis_fast") + f("fis_th");
+  const fuel = f("absfuel_fast") + f("absfuel_th");
   return [
-    lane("edgeFast", f("L1"), s("L1"), "edge", "fast"),
-    lane("u238", f("u238abs_fast") - f("u238fis"), s("u238abs_fast"), "lost", "fast"),
-    lane("splitFast", f("fis_fast"), s("fis_fast"), "split", "fast"),
-    lane("otherFast", capFast, s("absfast"), "lost", "fast"),
-    // Around some cores more slow neutrons drift in than out: a net gain, shown as one (its count is negative here).
-    f("L2") < 0 ? lane("backSlow", f("L2"), s("L2"), "back", "slow") : lane("edgeSlow", f("L2"), s("L2"), "edge", "slow"),
-    lane("wasteSlow", f("absth") - f("absfuel_th"), s("absth"), "lost", "slow"),
-    lane("dudSlow", f("absfuel_th") - f("fis_th"), s("absfuel_th"), "lost", "slow"),
-    lane("splitSlow", f("fis_th"), s("fis_th"), "split", "slow"),
+    { id: "split", n: 1000 * splits, s: s("fis_fast", "fis_th") },
+    { id: "edge", n: 1000 * (f("L1") + f("L2")), s: s("L1", "L2") },
+    { id: "fuel", n: 1000 * (fuel - splits), s: s("absfuel_fast", "absfuel_th") },
+    { id: "other", n: 1000 * (f("absfast") + f("absth") - fuel), s: s("absfast", "absth") },
   ];
 }
 
 export function summary(l: Life) {
-  const all = lanes(l);
-  const sum = (p: (x: Lane) => boolean) => all.filter(p).reduce((n, x) => n + x.n, 0);
-  const split = sum((x) => x.kind === "split");
+  const all = fates(l);
+  const split = all[0].n;
   const made = 1000 * l.factors.nufis[0];
-  return { total: sum(() => true), edge: sum((x) => x.kind === "edge" || x.kind === "back"), split, made, perSplit: made / split };
+  return {
+    total: all.reduce((n, x) => n + x.n, 0),
+    split,
+    made,
+    perSplit: made / split,
+    edge: all[1].n,
+    /** Left while fast, and how many more slow ones drifted back in than out. Zero where the edge only takes. */
+    outFast: 1000 * l.factors.L1[0],
+    back: Math.max(0, -1000 * l.factors.L2[0]),
+  };
 }
 
 /** The six factors in the order a neutron meets them. They multiply back to k (with the small (n,2n) extra). */
