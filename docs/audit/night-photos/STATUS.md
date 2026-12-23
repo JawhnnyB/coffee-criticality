@@ -154,3 +154,12 @@ Part 2 outage pictures:
 | out-f-rag | done | public/nightwatch/plates/out-f-rag.webp | public/nightwatch/originals/out-f-rag.jpg |
 | out-f-door | done | public/nightwatch/plates/out-f-door.webp | public/nightwatch/originals/out-f-door.jpg |
 
+
+Part 3 endings:
+
+| end-tables | done | public/nightwatch/plates/end-tables.webp | public/nightwatch/originals/end-tables.jpg |
+| end-cup | done | public/nightwatch/plates/end-cup.webp | public/nightwatch/originals/end-cup.jpg |
+| end-laptop | done | public/nightwatch/plates/end-laptop.webp | public/nightwatch/originals/end-laptop.jpg |
+| end-alone | done | public/nightwatch/plates/end-alone.webp | public/nightwatch/originals/end-alone.jpg |
+| end-newdoor | done | public/nightwatch/plates/end-newdoor.webp | public/nightwatch/originals/end-newdoor.jpg |
+| end-chalk | done | public/nightwatch/plates/end-chalk.webp | public/nightwatch/originals/end-chalk.jpg |
