@@ -1,0 +1,5 @@
+out/
+data/
+burn_results.zip
+check_failed.log
+__pycache__/

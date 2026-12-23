@@ -728,8 +728,9 @@ Evidence: `docs/audit/2026-12-22-monday/`.
 
 The owner asked whether the buckling, six-factor and other lessons belong in the reactor builder, whether their pictures match the physics, and for real numbers only. The part-by-part answer is `docs/audit/2026-12-22-builder-physics/README.md`.
 
-- **Not wired in.** `src/game/neutrons/` is a sample. The builder, the lessons and the k formula are unchanged until the owner approves.
-- **To decide:** (1) the sample replaces the lesson buttons, the equation, the code listing and the switches in the builder; (2) the k formula goes, and each plant's control offers only settings that have a finished run; (3) the lessons stay in the Academy, with the mistakes fixed.
+- **Approved by the owner, 23 December 2026:** (1) the sample replaces the lesson buttons, the equation, the code listing and the switches in the builder; (2) the k formula goes, and each plant's control offers only settings that have a finished run; (3) the lessons stay in the Academy, with the mistakes fixed and the wrong pictures redrawn from our runs. Not built into the game yet: the PWR, BWR and salt screens need the PC run first.
+- **Asked for by the owner, 23 December 2026:** burn the fuel, shuffle it and burn it again in OpenMC, so the fuel shuffle has real numbers. The run is `tools/openmc/burn/`.
+- **`shuffleModel.ts` is frozen.** Its scoring is a teaching formula, not physics. Giving the shuffle real teeth means a new solver beside it, fed by the burn results, and the owner's word on whether it replaces the frozen one.
 - **Needs a run on the owner's PC:** `tools/openmc/neutron_life/run_all.py`, about two hours, 19 cases. Three are new: the PWR assembly at 3.5, 4.5 and 5.0 %, because the builder offers those and nothing was ever run for them. Until then only the pebble bed has a neutron count. The other three say so on screen.
 - **AI-drafted words to read:** `src/game/neutrons/NeutronLife.tsx` (`LANE`, `BACK`, `HILL_TEXT`, `WAITING`, `AROUND`) and `KNOB` and `verdict` in `model.ts`.
 - **`computeKeff` is still used by the frozen `sim.ts`** for the k it saves in the run history, so removing it from the builder does not remove it from there.
