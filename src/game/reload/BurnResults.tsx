@@ -81,8 +81,8 @@ export function BurnResults() {
             <div className="min-w-0 flex-1 basis-32">
               <div className="text-[13px] text-muted">Hottest assembly</div>
               <div className="ps-num text-fg" style={{ fontSize: 24 }} data-testid="burn-hot">{s.hottest.toFixed(2)}×</div>
-              <div className="mt-2 text-[13px] text-muted">Boron</div>
-              <div className="ps-num text-fg" style={{ fontSize: 24 }}>{s.boron.toLocaleString("en-US")} ppm</div>
+              <div className="mt-2 text-[13px] text-muted">Boron, ppm</div>
+              <div className="ps-num text-fg" style={{ fontSize: 24 }}>{s.boron.toLocaleString("en-US")}</div>
             </div>
           </div>
           <HeatScale />

@@ -287,7 +287,7 @@ function OpenmcResults({ own }: { own: OmcPlant }) {
           <Panel title="From one piece to the whole core" testId="omc-ladder">
             <Ladder p={p} />
           </Panel>
-          <div className="grid grid-cols-2 gap-2" data-testid="omc-facts">
+          <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(11rem, 1fr))" }} data-testid="omc-facts">
             {facts(p).map(([k, v, note]) => (
               <Figure key={k} k={k} v={v} note={note} />
             ))}
