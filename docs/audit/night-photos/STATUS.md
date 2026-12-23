@@ -118,5 +118,19 @@ Not made, called out: f-heaterlost, f-rcphot. They wait until the normal picture
 The first desk-items picture had words on the can and the radio. It was not kept. The file on the branch is the second try, with blank objects.
 Corrected in place, same file names: pwr-2-pressurizer, pwr-6-pool, pwr-7-yard, pwr-8-intake, bwr-1-drywell, pebble-1-cavity, pebble-2-blower, salt-2-freeze.
 Step 3 faults were edited from the corrected normals, not from the older fault pictures.
-Video loops in batch 4 were not made.
+Eight 6-second loops are on `g/image-originals` in `public/nightwatch/loops/`, started from the named stills. The camera does not move. `f-boots`, `f-door` and `o-chair` were skipped: the prompt says nothing moves but grain.
+
+| Loop | Status | File |
+| --- | --- | --- |
+| pwr-6-pool | done | public/nightwatch/loops/pwr-6-pool.mp4 |
+| pwr-8-intake | done | public/nightwatch/loops/pwr-8-intake.mp4 |
+| bwr-2-torus | done | public/nightwatch/loops/bwr-2-torus.mp4 |
+| pwr-5-corridor | done | public/nightwatch/loops/pwr-5-corridor.mp4 |
+| f-arc | done | public/nightwatch/loops/f-arc.mp4 |
+| f-poolhaze | done | public/nightwatch/loops/f-poolhaze.mp4 |
+| f-rcphot | done | public/nightwatch/loops/f-rcphot.mp4 |
+| f-packing | done | public/nightwatch/loops/f-packing.mp4 |
+| f-boots | skipped | |
+| f-door | skipped | |
+| o-chair | skipped | |
 Story pictures redone brighter, except plant-pwr, plant-bwr, plant-pebble and plant-salt, which were kept. pwr-7-yard now has a gravel access road along the fence. New names: f-valve14, pwr-5-corridor-valve, f-tag, f-sticker.
