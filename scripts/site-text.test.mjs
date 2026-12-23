@@ -35,7 +35,7 @@ const dir = mkdtempSync(join(tmpdir(), "cc-text-"));
 const entry = join(dir, "entry.ts");
 writeFileSync(
   entry,
-  `export { TERM_LESSONS } from ${JSON.stringify(join(root, "src/game/nuclearLab.ts"))};\nexport { speak, SITE_TEXT as TEXT } from ${JSON.stringify(join(root, "src/game/siteText.ts"))};\n`,
+  `export { TERM_LESSONS } from ${JSON.stringify(join(root, "src/game/academy/lessons.ts"))};\nexport { speak, SITE_TEXT as TEXT } from ${JSON.stringify(join(root, "src/game/siteText.ts"))};\n`,
 );
 const out = join(dir, "text.mjs");
 const built = spawnSync(
@@ -52,7 +52,7 @@ test("no lesson tells a BWR, pebble or salt site that it is a PWR", () => {
   let checked = 0;
   for (const kind of ["bwr", "pebble", "msr"]) {
     for (const [id, lesson] of Object.entries(L.TERM_LESSONS)) {
-      for (const text of [lesson.plain, ...lesson.steps, lesson.what, lesson.where, lesson.why]) {
+      for (const text of [lesson.plain, ...lesson.steps, lesson.what]) {
         checked++;
         assert.doesNotMatch(L.speak(kind, text), PWR_SITE, `${kind} · ${id}: ${text.slice(0, 60)}`);
       }
@@ -63,14 +63,14 @@ test("no lesson tells a BWR, pebble or salt site that it is a PWR", () => {
 
 test("on a PWR site the lessons read exactly as written", () => {
   for (const lesson of Object.values(L.TERM_LESSONS)) {
-    for (const text of [lesson.plain, ...lesson.steps, lesson.what, lesson.where, lesson.why]) {
+    for (const text of [lesson.plain, ...lesson.steps, lesson.what]) {
       assert.equal(L.speak("pwr", text), text);
     }
   }
 });
 
 test("every PWR line that speak() swaps is a real sentence in the lessons or the stills", () => {
-  const lessons = Object.values(L.TERM_LESSONS).flatMap((l) => [l.plain, ...l.steps, l.what, l.where, l.why]);
+  const lessons = Object.values(L.TERM_LESSONS).flatMap((l) => [l.plain, ...l.steps, l.what]);
   for (const key of ["coolantStepPwr", "steamPath", "vesselPlain", "whyThermal", "voidStep"]) {
     assert.ok(lessons.includes(L.TEXT.pwr[key]), `${key} must match a lesson sentence word for word, or the swap never fires`);
   }

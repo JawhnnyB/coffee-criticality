@@ -108,7 +108,7 @@ export function coreHealth(input: {
     { id: "band", label: "Time in band", weight: 0.4, value: clamp01(input.inBandFrac) },
     { id: "incident", label: "No open incident", weight: 0.2, value: input.incidentOpen ? 0 : 1 },
     { id: "residue", label: "Residue clean", weight: 0.2, value: residueClean(input.residue) },
-    { id: "k", label: "Classroom k", weight: 0.2, value: kScore(input.k) },
+    { id: "k", label: "k from OpenMC", weight: 0.2, value: kScore(input.k) },
   ];
   const score = Math.round(parts.reduce((n, p) => n + p.weight * p.value, 0) * 100);
   return { score, parts };
@@ -121,7 +121,7 @@ export function lookLine(stance: string | null | undefined, parts: readonly Heal
     if (worst.id === "band") return "Time in band is low. Watch the hold band in Reactor Control.";
     if (worst.id === "incident") return "An incident is open. Close it before the board is read as clean.";
     if (worst.id === "residue") return "A hide is still on the board. That is not a grade. It is still there.";
-    return "Classroom k is outside 0.98 to 1.04. This is a proxy, not a measurement.";
+    return "The core was signed away from k = 1. Rebuild it at the setting that holds.";
   }
   if (stance === "cautious") return "Nothing is loud. Keep the hold band, and keep the board honest.";
   if (stance === "bold") return "The band is held. Output is the next thing to watch. This is not a grade.";

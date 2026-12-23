@@ -20,10 +20,10 @@ const LEGEND: Record<PlantType, string[]> = {
 
 /** The plant on this panel is the one the player picked, so it is always this site. */
 const SITE: Record<PlantType, string> = {
-  pwr: "PWR — this site",
-  bwr: "BWR — this site",
-  pebble: "Pebble / TRISO — this site",
-  msr: "MSR / salt — this site",
+  pwr: "PWR",
+  bwr: "BWR",
+  pebble: "Pebble bed",
+  msr: "Molten salt",
 };
 
 /** Classroom: ΔT in the hold band means the core is making heat. */
@@ -66,7 +66,7 @@ export function PlantHud({ plant, brief = false }: { plant: PlantDesign; brief?:
   const hot = coreIsHot(plant);
   return (
     <div className="teach-ink" data-testid="plant-hud">
-      <p className="teach-kicker">This site · {SITE[plant.type]} · teaching only</p>
+      <p className="teach-kicker">Your plant · {SITE[plant.type]}</p>
       <CutawayLoop type={plant.type} hot={hot} className="mt-2 w-full" />
       <div className="mt-3 grid grid-cols-4 gap-2 max-[520px]:grid-cols-2">
         <TeachReadout k="ΔT" v={`${plant.dT} °C`} />

@@ -1,11 +1,12 @@
 "use client";
 
 import { lazy, Suspense, useRef, useState } from "react";
-import { NuclearDesk, OpenMCPane } from "./NuclearDesk";
-import { computeKeff } from "./nuclearLab";
+import { CoreScreen } from "./neutrons/NeutronLife";
+import { holdIndex, KNOB, START } from "./neutrons/model";
+import { downloadOpenMC } from "./openmcExport";
 import { PlantHud } from "./PlantHud";
 import { TeachMeta, TeachPriya, TYPE_PICTURE } from "./TeachFrame";
-import { typeLine, dtHoldLine, fuelPriyaLine, scalePriyaLine } from "./siteText";
+import { typeLine, dtHoldLine } from "./siteText";
 import {
   DEFAULT_PLANT,
   plantTitle,
@@ -26,36 +27,16 @@ export function DesignCore({ type, className }: { type: PlantType; className: st
   );
 }
 
+/**
+ * Four pages (23 December 2026; it was seven): which plant, its heat, its core, your name.
+ * The core page is fed only by finished OpenMC runs. Priya's lines on pages 1, 3 and 4 are AI-drafted: docs/decisions-pending.md.
+ */
 const STEPS = [
-  {
-    title: "This is Unit 1. It is yours.",
-    priya: "Dr. Priya Sharma. Reactor engineering. Before you walk the floor, you design the core you will be responsible for. Teaching model only — not a license. Heat still has to leave.",
-  },
-  {
-    title: "Plant type",
-    priya: "", // typeLine in siteText.ts: she names the reactor that is picked
-  },
-  {
-    title: "Power",
-    priya: "More megawatts is not more virtue. It is more heat that still has to leave. Pick a rating you can hold with two hands.",
-  },
-  {
-    title: "ΔT and flow",
-    priya: "Q = ṁ × cp × ΔT. High flow is polite. High ΔT is loud. Hold twenty-eight to thirty-six unless you like the scram bell.",
-  },
-  {
-    title: "Fuel",
-    priya: "Enrichment is not courage. It is how hard the flux will lean on the cladding. We will shuffle this in a week. Watch k at rod, assembly, and core.",
-  },
-  {
-    title: "Scale, depletion, lattice",
-    priya: "Same equation, three boundaries. Full-core unlocks Friday shuffle. Depletion poisons k∞ and stamps OpenMC stubs. Teaching proxies — not OpenMC.",
-  },
-  {
-    title: "Your unit",
-    priya: "Look at it. The k ladder will follow you onto the floor. When you are sure, we walk to the lake and then to Mabel.",
-  },
-];
+  { id: "plant", title: "This is Unit 1", priya: "" }, // typeLine in siteText.ts: she names the reactor that is picked
+  { id: "heat", title: "Heat", priya: "" }, // dtHoldLine: only the range changes with the reactor
+  { id: "core", title: "The core", priya: "Every point here is a finished run. A computer followed neutrons one at a time and counted. Move the slider until the core holds, and I'll sign it with you." },
+  { id: "sign", title: "Your unit", priya: "Look at it. Every neutron leaves about one behind, and the heat has somewhere to go. That's a core. When you're sure, put your name under mine." },
+] as const;
 
 export function ReactorBuilder({
   onDone,
@@ -70,6 +51,7 @@ export function ReactorBuilder({
 }) {
   const [i, setI] = useState(0);
   const [plant, setPlant] = useState<PlantDesign>(withTypeDefaults(DEFAULT_PLANT, lockType ?? "pwr"));
+  const [at, setAt] = useState<Partial<Record<PlantType, number>>>({});
   const sheet = useRef<HTMLDivElement>(null);
   const go = (n: number) => {
     setI(n);
@@ -77,194 +59,136 @@ export function ReactorBuilder({
   };
 
   const step = STEPS[i];
-  const last = i === STEPS.length - 1;
-  const line = i === 1 ? typeLine(plant.type) : i === 3 ? dtHoldLine(plant.type) : i === 4 ? fuelPriyaLine(plant.type) : i === 5 ? scalePriyaLine() : step.priya;
+  const kind = plant.type;
+  const set = at[kind] ?? START[kind];
+  const holds = set === holdIndex(kind);
+  const design = { ...plant, setting: KNOB[kind].pts[set][0] };
+  const line = step.id === "plant" ? typeLine(kind) : step.id === "heat" ? dtHoldLine(kind) : step.priya;
+  const [dtLo, dtHi] = kind === "bwr" ? [6, 16] : kind === "pebble" ? [400, 550] : kind === "msr" ? [30, 90] : [24, 40];
 
   const lead = (
     <>
-              <h2 className="teach-title">{step.title}</h2>
-              <div className="mt-3">
-                <TeachPriya line={line} size={64} />
-              </div>
-
-              {i === 1 && (
-                <>
-                  <p className="teach-kicker mt-4">Pick the plant. Each card shows its whole loop.</p>
-                  <Picker
-                    value={plant.type}
-                    locked={Boolean(lockType)}
-                    onChange={(type) => {
-                      if (!lockType) setPlant(withTypeDefaults(plant, type as PlantType));
-                    }}
-                    options={[
-                      { id: "pwr", label: "PWR", note: "CRDMs on top. Liquid primary ~16 MPa. Steam generator. Pressurizer." },
-                      { id: "bwr", label: "BWR", note: "Boils in the vessel. Rods from below. Steam to turbine. No SG. ~7 MPa." },
-                      { id: "pebble", label: "Pebble / TRISO", note: "Helium courier ~7 MPa. Packed pebbles, graphite reflector, TRISO onion." },
-                      { id: "msr", label: "MSR / salt", note: "Fuel dissolved in salt. Graphite channels. Freeze plug / drain tank. Near-atm." },
-                    ].map((o) => (o.id === plant.type ? { ...o, label: `${o.label} — this site` } : o))}
-                  />
-                  {lockType ? (
-                    <p className="mt-3 text-fg" data-testid="type-locked">
-                      Unit 1 is built. The type stays.
-                    </p>
-                  ) : null}
-                </>
-              )}
-              {i === 2 && (
-                <Picker
-                  value={String(plant.powerMW)}
-                  onChange={(v) => setPlant({ ...plant, powerMW: Number(v) })}
-                  options={[
-                    { id: "900", label: "900 MWe", note: "Quieter core. More margin." },
-                    { id: "1100", label: plant.type === "pebble" ? "1,100 MWe" : "1,100 MWe — this site", note: "The number on the stack." },
-                    { id: "1300", label: "1,300 MWe", note: "More heat. Same law." },
-                  ]}
-                />
-              )}
-              {i === 3 && (
-                <div className="ps-panel mt-4 space-y-4">
-                  <label className="block text-muted">
-                    Core ΔT {plant.dT} °C
-                    <input
-                      type="range"
-                      min={plant.type === "bwr" ? 6 : plant.type === "pebble" ? 400 : plant.type === "msr" ? 30 : 24}
-                      max={plant.type === "bwr" ? 16 : plant.type === "pebble" ? 550 : plant.type === "msr" ? 90 : 40}
-                      value={plant.dT}
-                      onChange={(e) => setPlant({ ...plant, dT: Number(e.target.value) })}
-                      className="mt-1 block w-full"
-                    />
-                  </label>
-                  <label className="block text-muted">
-                    Primary flow {plant.flow}%
-                    <input
-                      type="range"
-                      min={70}
-                      max={120}
-                      value={plant.flow}
-                      onChange={(e) => setPlant({ ...plant, flow: Number(e.target.value) })}
-                      className="mt-1 block w-full"
-                    />
-                  </label>
-                </div>
-              )}
-              {i === 4 && (
-                <Picker
-                  value={String(plant.enrich)}
-                  onChange={(v) => setPlant({ ...plant, enrich: Number(v) })}
-                  options={[
-                    { id: "3.5", label: "3.5% U-235", note: "Softer flux. Longer shuffle later." },
-                    { id: "4.5", label: plant.type === "pebble" ? "4.5%" : "4.5% — this site", note: "The number Priya already loves." },
-                    { id: "5", label: "5.0%", note: "Peak will shout if you stack it in the middle." },
-                    { id: "8.5", label: plant.type === "pebble" ? "8.5% — this site" : "8.5% — pebble typical", note: "TRISO teaching default." },
-                  ]}
-                />
-              )}
-              {i === 5 && (
-                <label className="ps-panel mt-4 block text-muted">
-                  Classroom burnup {plant.burnupMWd_kg} MWd/kgU
-                  <input
-                    type="range"
-                    min={0}
-                    max={60}
-                    value={plant.burnupMWd_kg}
-                    onChange={(e) => setPlant({ ...plant, burnupMWd_kg: Number(e.target.value) })}
-                    className="mt-1 block w-full"
-                  />
-                </label>
-              )}
-              {i === 6 && <p className="mt-4 text-good">{plantTitle(plant)}</p>}
-    </>
-  );
-  const side = (
-    <>
-      <DesignCore type={plant.type} className="h-64" />
+      <h2 className="teach-title">{step.title}</h2>
       <div className="mt-3">
-        <PlantHud plant={plant} brief={i > 1} />
+        <TeachPriya line={line} size={64} />
       </div>
+      {step.id === "plant" && (
+        <>
+          {lockType ? (
+            <p className="mt-3 text-fg" data-testid="type-locked">
+              Unit 1 is built. The type stays.
+            </p>
+          ) : (
+            <p className="teach-kicker mt-4">Pick the plant. Each card shows its whole loop.</p>
+          )}
+          <Picker
+            value={kind}
+            locked={Boolean(lockType)}
+            onChange={(type) => {
+              if (!lockType) setPlant(withTypeDefaults(plant, type as PlantType));
+            }}
+            options={[
+              { id: "pwr", label: "PWR", note: "Water under high pressure, so it never boils. Rods from the top." },
+              { id: "bwr", label: "BWR", note: "The water boils right in the vessel. Blades from below." },
+              { id: "pebble", label: "Pebble bed", note: "Fuel in graphite balls. Helium carries the heat." },
+              { id: "msr", label: "Molten salt", note: "The fuel is dissolved in the salt. It drains if a plug melts." },
+            ]}
+          />
+        </>
+      )}
+      {step.id === "heat" && (
+        <div className="ps-panel mt-4 space-y-4">
+          <div>
+            <p className="text-muted">Power to the grid</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {[900, 1100, 1300].map((mw) => (
+                <button key={mw} type="button" className="ps-tab" aria-pressed={plant.powerMW === mw} data-testid={`power-${mw}`} onClick={() => setPlant({ ...plant, powerMW: mw })}>
+                  {mw.toLocaleString("en-US")} MWe
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="block text-muted">
+            Core ΔT <span className="text-fg">{plant.dT} °C</span>
+            <input type="range" min={dtLo} max={dtHi} value={plant.dT} onChange={(e) => setPlant({ ...plant, dT: Number(e.target.value) })} className="mt-1 block w-full" />
+          </label>
+          <label className="block text-muted">
+            Coolant flow <span className="text-fg">{plant.flow}%</span>
+            <input type="range" min={70} max={120} value={plant.flow} onChange={(e) => setPlant({ ...plant, flow: Number(e.target.value) })} className="mt-1 block w-full" />
+          </label>
+        </div>
+      )}
+      {step.id === "sign" && (
+        <>
+          <p className="mt-4 text-good">{plantTitle(plant)}</p>
+          <p className="ps-p" data-testid="signed-k">
+            {KNOB[kind].name}: {KNOB[kind].pts[set][0]} {KNOB[kind].unit}. k = {KNOB[kind].pts[set][1].toFixed(3)}, from OpenMC.
+          </p>
+          <button type="button" className="btn-ghost mt-3" data-testid="openmc-download" onClick={() => downloadOpenMC(design)}>
+            Download an OpenMC starter file
+          </button>
+          <p className="ps-note">A small teaching model you can run yourself. The charts here come from bigger ones, so its k will differ.</p>
+        </>
+      )}
     </>
   );
 
   return (
     <div className="plant-screen ps-cq absolute inset-0 z-30 flex flex-col" data-testid="reactor-builder">
       <div ref={sheet} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-6 pt-4">
-        <div className="mx-auto w-full max-w-[88rem]">
+        <div className={"mx-auto w-full " + (step.id === "core" ? "max-w-[72rem]" : "max-w-[88rem]")}>
           <TeachMeta>
-            UNIT 1 · PRIYA · {i + 1}/{STEPS.length} · teaching only
+            UNIT 1 · PRIYA · {i + 1}/{STEPS.length}
           </TeachMeta>
           <div className="mt-2 flex gap-1" aria-hidden>
             {STEPS.map((_, n) => (
               <span key={n} className={"h-2 w-6 " + (n <= i ? "bg-good" : "bg-border")} />
             ))}
           </div>
-
-          {i >= 2 ? (
-            <NuclearDesk plant={plant} onChange={setPlant} compact={i < 5} showExport={i >= 5} hideCode lead={lead} side={side} />
+          {step.id === "core" ? (
+            <div className="mt-4">
+              {lead}
+              <CoreScreen key={kind} kind={kind} at={set} onAt={(n) => setAt({ ...at, [kind]: n })} />
+            </div>
           ) : (
             <div className="ps-grid ps-main mt-4">
               <div className="min-w-0">{lead}</div>
-              <div className="min-w-0">{side}</div>
+              <div className="min-w-0">
+                <DesignCore type={kind} className="h-64" />
+                <div className="mt-3">
+                  <PlantHud plant={plant} brief />
+                </div>
+              </div>
             </div>
           )}
-          {i >= 5 ? <OpenMCPane plant={plant} tall /> : null}
         </div>
       </div>
       <div className="shrink-0 border-t border-border bg-bg-elevated px-4 py-2" data-testid="builder-foot">
-        <div className="mx-auto w-full max-w-[88rem]">
-          <Nav i={i} last={last} plant={plant} onBack={() => go(i - 1)} onNext={() => go(i + 1)} onDone={onDone} onKeep={onKeep} />
+        <div className="mx-auto flex w-full max-w-[88rem] flex-wrap items-center gap-2">
+          {i > 0 && (
+            <button type="button" className="btn-ghost" onClick={() => go(i - 1)}>
+              Back
+            </button>
+          )}
+          {step.id === "sign" ? (
+            <button type="button" className="btn-primary" data-testid="builder-sign" onClick={() => onDone(design)}>
+              Sign the unit
+            </button>
+          ) : (
+            <button type="button" className="btn-primary" data-testid="builder-continue" disabled={step.id === "core" && !holds} onClick={() => go(i + 1)}>
+              Continue
+            </button>
+          )}
+          {step.id === "core" && !holds ? (
+            <span className="min-w-0 flex-1 basis-40 text-[13px] leading-snug text-muted" data-testid="builder-why">Find the stop closest to k = 1.</span>
+          ) : null}
+          {onKeep ? (
+            <button type="button" className="btn-ghost ml-auto" data-testid="design-keep" onClick={onKeep}>
+              Keep the design
+            </button>
+          ) : null}
         </div>
       </div>
-    </div>
-  );
-}
-
-function Nav({
-  i,
-  last,
-  plant,
-  onBack,
-  onNext,
-  onDone,
-  onKeep,
-}: {
-  i: number;
-  last: boolean;
-  plant: PlantDesign;
-  onBack: () => void;
-  onNext: () => void;
-  onDone: (plant: PlantDesign) => void;
-  onKeep?: () => void;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {i > 0 && (
-        <button type="button" className="btn-ghost" onClick={onBack}>
-          Back
-        </button>
-      )}
-      {last ? (
-        <>
-          <button
-            type="button"
-            className="btn-primary"
-            disabled={(() => { const k = computeKeff(plant).kCore; return k > 1.05 || k < 0.95; })()}
-            onClick={() => onDone(plant)}
-          >
-            Sign the unit
-          </button>
-          {(() => { const k = computeKeff(plant).kCore; return k > 1.05 || k < 0.95; })() && (
-            <span className="text-muted">The desk does not sign this yet. Go back and change the fuel or the reflector.</span>
-          )}
-        </>
-      ) : (
-        <button type="button" className="btn-primary" data-testid="builder-continue" onClick={onNext}>
-          Continue
-        </button>
-      )}
-      {onKeep ? (
-        <button type="button" className="btn-ghost ml-auto" data-testid="design-keep" onClick={onKeep}>
-          Keep the design
-        </button>
-      ) : null}
     </div>
   );
 }

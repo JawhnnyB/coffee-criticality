@@ -172,18 +172,6 @@ export function dtHoldLine(kind: SiteKind): string {
   return `Q = ṁ × cp × ΔT. High flow is polite. High ΔT is loud. Hold ${range} unless you like the scram bell.`;
 }
 
-/** Priya on the fuel step. */
-export function fuelPriyaLine(kind: SiteKind): string {
-  if (kind === "pebble") return "Enrichment is not courage. It is how hard the flux will lean on the coatings. These pebbles move while we run. Watch k at each scale.";
-  if (kind === "msr") return "Enrichment is not courage. It is how easily the uranium in the salt will split. Nothing here gets shuffled. Watch k at each scale.";
-  return "Enrichment is not courage. It is how hard the flux will lean on the cladding. We will shuffle this at the outage. Watch k at rod, assembly, and core.";
-}
-
-/** Priya on the scale step, all four reactors. */
-export function scalePriyaLine(): string {
-  return "Same equation, three boundaries. Depletion poisons k∞. Teaching proxies, not OpenMC.";
-}
-
 /** Cold-open line. Pebble and salt have no loading sheet. */
 export function coldOpenLine(kind: SiteKind): string {
   if (kind === "pebble" || kind === "msr") return "Your design is signed. Unit 1's core, on paper, with your name at the bottom.";

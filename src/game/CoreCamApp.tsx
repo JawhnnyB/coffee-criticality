@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { CAM_H, CAM_W, COL, drawCamScene } from "./camDraw";
 import { CORES, type CoreKind } from "./core3dModel";
 import type { CoreScene } from "./core3dScene";
-import { computeKeff } from "./nuclearLab";
+import { KNOB, runOf } from "./neutrons/model";
 import { DEFAULT_PLANT, DT_BAND, plantTitle, type PlantDesign } from "./plant";
 import { bubbleCount, camFrame, cellCount, easeScram, glowColor, particleCount, stepFlow, type FlowDot } from "./reactorReadout";
 import { healthOf } from "./ResultsApp";
@@ -175,7 +175,7 @@ export function CoreCamApp({ s }: { s: GameState }) {
             <p className="ps-note">
               Teaching view. The pattern is the OpenMC case nearest your rods ({caseName}). How bright it is follows your power. {FLOW[plant.type]}
             </p>
-            <p className="ps-note">Classroom proxy k {computeKeff(plant).kCore.toFixed(3)}.</p>
+            <p className="ps-note">Your signed core: k {runOf(plant).k.toFixed(3)} at {runOf(plant).x} {KNOB[plant.type].unit} ({KNOB[plant.type].name.toLowerCase()}), from OpenMC.</p>
           </div>
         </div>
       </div>

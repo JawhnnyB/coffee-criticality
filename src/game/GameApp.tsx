@@ -57,8 +57,8 @@ import { prefersReducedMotion, usePrefersReducedMotion } from "./reducedMotion";
 import { bootSettings, frameChoice, setFrameChoice, type FrameChoice } from "./frameRate";
 import { hasSave, hydrateSave, peekSave, wipeSave, writeSave } from "./save";
 import { setNextNightSeed } from "./nightwatch/model";
-import { computeKeff } from "./nuclearLab";
-import { NuclearDesk } from "./NuclearDesk";
+import { NeutronLife } from "./neutrons/NeutronLife";
+import { runOf as coreRun } from "./neutrons/model";
 import { anatomyLines, hallBlurb, siteLine, coldOpenLine, priyaHonestLine } from "./siteText";
 import { LoopSchematic } from "./LoopSchematic";
 import { readFace } from "./siteFace";
@@ -2093,12 +2093,7 @@ export function GameApp() {
             }}
             canShuffle={s.day >= 5 || !!s.plant?.fullCore}
             hasPlant={!!s.plant}
-            extra={(id) =>
-              academyExtra(id, s.plant, (p) => {
-                s.plant = p;
-                refresh();
-              })
-            }
+            extra={(id) => academyExtra(id, s.plant)}
           />
         )}
 
@@ -3839,7 +3834,7 @@ function PauseStage({
   const here = npcsHere(s);
   const ties = floorTies(s.residue, s.flags);
   const pv = (t: string) => plantText(t, plantOf(s.flags));
-  const k = s.plant ? computeKeff(s.plant) : null;
+  const k = s.plant ? coreRun(s.plant).k : null;
   const visited = !!s.flags[`seen:${focus}`];
   // On a shift the flow runs, the day has one thread: no arcade, no Academy, no closing early.
   const flow = flowOn(s);
@@ -3891,7 +3886,7 @@ function PauseStage({
           </p>
           {k && s.plant ? (
             <p className="mt-2 font-mono text-xs text-good">
-              {plantTitle(s.plant)} · k∞ {k.kInf.toFixed(3)} · core {k.kCore.toFixed(3)} · teaching proxy
+              {plantTitle(s.plant)} · core k {k.toFixed(3)}, from OpenMC
             </p>
           ) : null}
         </div>
@@ -4673,7 +4668,18 @@ declare global {
 }
 
 /** Plant-specific pieces the Academy borrows: your site's loop lines, the four types, and Priya's design desk. */
-function academyExtra(id: TopicId, plant: PlantDesign | null, onPlant: (p: PlantDesign) => void): { left?: ReactNode; right?: ReactNode } {
+/** The four cores on one page. It loads when it is opened. */
+function AcademyLab({ start }: { start: PlantDesign["type"] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="mt-3 border border-border p-2" data-testid="academy-lab" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="cursor-pointer text-sm text-fg">All four cores, from the finished runs</summary>
+      {open ? <NeutronLife start={start} /> : null}
+    </details>
+  );
+}
+
+function academyExtra(id: TopicId, plant: PlantDesign | null): { left?: ReactNode; right?: ReactNode } {
   const kind = siteKind(plant);
   if (id === "heat") {
     return {
@@ -4722,14 +4728,7 @@ function academyExtra(id: TopicId, plant: PlantDesign | null, onPlant: (p: Plant
   }
   if (id === "methods") {
     return {
-      left: plant ? (
-        <details className="mt-3 border border-border p-2" data-testid="academy-lab">
-          <summary className="cursor-pointer text-sm text-fg">Priya&apos;s design desk: the diffusion ladder and the OpenMC export</summary>
-          <NuclearDesk plant={plant} onChange={onPlant} showExport />
-        </details>
-      ) : (
-        <p className="mt-3 text-sm text-muted">Sign a unit with Priya first. The desk needs a design.</p>
-      ),
+      left: <AcademyLab start={plant?.type ?? "pwr"} />,
     };
   }
   return {};

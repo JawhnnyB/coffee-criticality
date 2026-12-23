@@ -2,11 +2,14 @@
 
 /**
  * One screen for a core: hold it, see where its neutrons go, see why its size matters, and follow real ones.
- * A sample for the owner (22 December 2026). It is not wired into the reactor builder yet: docs/decisions-pending.md.
+ * The reactor builder's core page. The Academy borrows its charts. Every number is a finished OpenMC run.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { OPENMC } from "../academy/openmcResults";
 import { ARC } from "../arcadePalette";
+import type { DesignScale } from "../plant";
 import { LineChart, Tabs, useWidth } from "../screens";
+import { useScale3D } from "../useScale3D";
 import { LIFE } from "./life";
 import { criticalSetting, fates, hillFits, hillOf, KNOB, SIX, summary, verdict, type FateId, type Hill, type Kind, type Life } from "./model";
 
@@ -35,6 +38,12 @@ function Section({ title, children, testId }: { title: string; children: ReactNo
 
 /* ------------------------------------------------------------------ 1. hold it */
 
+/** k against the plant's own control, with the level that holds. */
+export function HoldChart({ kind, testId = "hold-chart" }: { kind: Kind; testId?: string }) {
+  const knob = KNOB[kind];
+  return <LineChart pts={knob.pts} xLabel={`${knob.name}, ${knob.unit}`} yLabel="k" mark={{ v: 1, text: "k = 1 holds" }} values={false} digits={3} height={190} label={`k against ${knob.name}`} testId={testId} />;
+}
+
 function HoldIt({ kind, at, onAt }: { kind: Kind; at: number; onAt: (i: number) => void }) {
   const knob = KNOB[kind];
   const [x, k, s] = knob.pts[at];
@@ -53,7 +62,7 @@ function HoldIt({ kind, at, onAt }: { kind: Kind; at: number; onAt: (i: number) 
       </p>
       <p className="ps-p">{v.line} {at === 0 ? knob.less : knob.more}</p>
       <div className="mt-3">
-        <LineChart pts={knob.pts} xLabel={`${knob.name}, ${knob.unit}`} yLabel="k" mark={{ v: 1, text: "k = 1 holds" }} values={false} digits={3} height={190} label={`k against ${knob.name}`} testId="hold-chart" />
+        <HoldChart kind={kind} />
       </div>
       {crit ? (
         <p className="ps-note" data-testid="hold-crit">
@@ -71,7 +80,7 @@ function HoldIt({ kind, at, onAt }: { kind: Kind; at: number; onAt: (i: number) 
 const RUN = ["#3f6dff", "#c58a2e"] as const;
 
 /** Where 1,000 neutrons end up: one bar for each run under each fate, on one scale that starts at zero. */
-function FateChart({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
+export function FateChart({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
   const [box, w] = useWidth<HTMLDivElement>();
   const [open, setOpen] = useState<FateId | null>(null);
   const all = runs.map(([x, l]) => ({ x, fates: fates(l) }));
@@ -207,11 +216,11 @@ function SixTable({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
   );
 }
 
-/** What the finished runs already say about plants whose neutron count has not been run yet. */
-const WAITING: Partial<Record<Kind, string>> = {
-  pwr: "Your finished runs already give the total: 36 of every 1,000 neutrons leave through the edge (3.55% ± 0.04%). Where the other 964 go needs one more run.",
-  bwr: "Your finished runs say this core loses very little through the edge, about 1% (13 of every 1,000). Where the rest go needs one more run.",
-  msr: "This core is small, so it loses a lot. Its k falls from 1.465 with no edge to 1.000 with one. Where each neutron goes needs one more run.",
+/** What the finished runs already say about plants whose neutrons have not been counted one by one yet. */
+export const WAITING: Partial<Record<Kind, string>> = {
+  pwr: "OpenMC has the total for this core: 36 of every 1,000 neutrons leave through the edge (3.55% ± 0.04%). Where the other 964 go has not been counted yet.",
+  bwr: "OpenMC has the total for this core: about 13 of every 1,000 neutrons leave through the edge. Where the rest go has not been counted yet.",
+  msr: "This core is small, so it loses a lot. Its k falls from 1.465 with no edge to 1.000 with one. Where each neutron goes has not been counted yet.",
 };
 
 const setText = (kind: Kind, x: string) => (kind === "pebble" ? `${x} cm bed` : `${x} ${KNOB[kind].unit}`);
@@ -221,7 +230,7 @@ function Follow({ kind, runs }: { kind: Kind; runs: [string, Life][] }) {
     return (
       <Section title="Where 1000 neutrons go" testId="follow">
         <p className="ps-p">{WAITING[kind]}</p>
-        <p className="ps-note">Nothing is drawn here until that run is in.</p>
+        <p className="ps-note">No chart is drawn here until that count is finished.</p>
       </Section>
     );
   return (
@@ -248,7 +257,7 @@ const SPAN: readonly [number, number] = [-40, 406];
 /** What the textbook predicts for a core this tall with nothing around it: zero at both ends of the fuel. */
 const bare = (h: Hill): Hill => ({ ...h, B: Math.PI / h.H, peakAt: h.H / 2, amp: 1 });
 
-function HillChart({ kind }: { kind: Kind }) {
+export function HillChart({ kind }: { kind: Kind }) {
   const [box, w] = useWidth<HTMLDivElement>();
   const h = useMemo(() => hillOf(kind), [kind]);
   const big = useMemo(() => hillOf("pwr"), []);
@@ -293,6 +302,8 @@ function HillPart({ kind }: { kind: Kind }) {
   const reach = Math.PI / h.B;
   return (
     <Section title="Why size matters" testId="size">
+      <p className="ps-p">A piece of fuel with mirrors around it loses nothing. A real core has an edge, so its k is lower.</p>
+      <Pieces kind={kind} />
       <p className="ps-p">{HILL_TEXT[kind]}</p>
       <HillChart kind={kind} />
       {hillFits(h) ? (
@@ -383,40 +394,93 @@ function PathPart({ life, kind, x, picker }: { life: Life; kind: Kind; x: string
   );
 }
 
+/* ------------------------------------------------------------------ piece by piece */
+
+const PIECES: Record<Kind, readonly (readonly [DesignScale, string])[]> = {
+  pwr: [["rod", "One rod"], ["assembly", "One assembly"], ["core", "Whole core"]],
+  bwr: [["rod", "One rod"], ["assembly", "One bundle"], ["core", "Whole core"]],
+  msr: [["rod", "One channel"], ["core", "Whole core"]],
+  pebble: [["rod", "One pebble"], ["core", "Whole core"]],
+};
+/** k of each piece with mirrors around it, and of the core with a real edge. A piece nobody has run says so. */
+const PIECE_K: Record<Kind, Partial<Record<DesignScale, number>>> = {
+  pwr: { rod: OPENMC.pwr.pinKinf.v, assembly: OPENMC.pwr.assemblyKinf31.v, core: OPENMC.pwr.coreKeff.v },
+  bwr: { assembly: OPENMC.bwr.assemblyKinfHot40.v, core: OPENMC.bwr.coreKeff.v },
+  msr: { rod: OPENMC.msr.cellKinf.v, core: OPENMC.msr.coreKeff.v },
+  pebble: { rod: OPENMC.pebble.cellKinf.v, core: OPENMC.pebble.coreKeff175.v },
+};
+const PIECE_NOTE: Record<Kind, string> = {
+  pwr: "Fuel at 3.1%, 975 ppm of boron, rods out. The rod and the assembly have mirrors around them.",
+  bwr: "Blades out. The bundle has mirrors around it and is 40% steam. One rod alone has not been run.",
+  msr: "The channel has mirrors around it. The core has its rods out.",
+  pebble: "The pebble has mirrors around it. The core is a 175 cm bed with its rods out.",
+};
+
+/** The same fuel at growing sizes. k falls as soon as there is an edge to leave by. */
+export function Pieces({ kind }: { kind: Kind }) {
+  const [on, setOn] = useState<DesignScale>("core");
+  const { ready, picture } = useScale3D(kind, on);
+  return (
+    <div data-testid="pieces">
+      <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: `repeat(${PIECES[kind].length}, minmax(0, 1fr))` }}>
+        {PIECES[kind].map(([id, name]) => (
+          <button key={id} type="button" aria-pressed={on === id} onClick={() => setOn(id)} className={"min-w-0 border p-2 text-left " + (on === id ? "border-accent" : "border-border")} data-testid={`piece-${id}`}>
+            <canvas ref={picture(id)} data-testid={`scale3d-${id}`} aria-hidden="true" className={ready ? "block h-[130px] w-full" : "hidden"} />
+            <span className="mt-1 block text-[13px] leading-snug text-muted">{name}</span>
+            <span className="ps-num block text-fg" data-testid={`k-${id}`}>{PIECE_K[kind][id] ? `k ${PIECE_K[kind][id]!.toFixed(3)}` : "not run"}</span>
+          </button>
+        ))}
+      </div>
+      <p className="ps-note">{PIECE_NOTE[kind]}</p>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ the screen */
 
-export function NeutronLife({ start = "pebble" }: { start?: Kind }) {
-  const [kind, setKind] = useState<Kind>(start);
-  const [at, setAt] = useState<Record<Kind, number>>({ pwr: 2, bwr: 0, msr: 0, pebble: 2 });
+/** The four parts for one plant. `at` is which finished run its control sits on. */
+export function CoreScreen({ kind, at, onAt }: { kind: Kind; at: number; onAt: (i: number) => void }) {
   const [pick, setPick] = useState(0);
   const runs = Object.entries(LIFE[kind] ?? {});
   const run = runs[Math.min(pick, runs.length - 1)];
   // Moving the slider to a setting that has been counted shows that count. The tabs still choose freely.
   const move = (i: number) => {
-    setAt({ ...at, [kind]: i });
+    onAt(i);
     const same = runs.findIndex(([x]) => Number(x) === KNOB[kind].pts[i][0]);
     if (same >= 0) setPick(same);
   };
   return (
+    <div className="ps-grid ps-two nl-cols" data-testid="core-screen">
+      <div className="nl-col min-w-0">
+        <HoldIt kind={kind} at={at} onAt={move} />
+        {runs.length ? <HillPart kind={kind} /> : null}
+      </div>
+      <div className="nl-col min-w-0">
+        <Follow kind={kind} runs={runs} />
+        {runs.length ? null : <HillPart kind={kind} />}
+        {run?.[1].paths.length ? (
+          <PathPart
+            key={kind + run[0]}
+            kind={kind}
+            life={run[1]}
+            x={run[0]}
+            picker={runs.length > 1 ? <div className="mt-2"><Tabs value={run[0]} options={runs.map(([v]) => [v, setText(kind, v)] as const)} onPick={(v) => setPick(runs.findIndex(([h]) => h === v))} label="Which run" testId="life" /></div> : null}
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** All four plants behind tabs: the sample page, and the Academy's open desk. */
+export function NeutronLife({ start = "pebble" }: { start?: Kind }) {
+  const [kind, setKind] = useState<Kind>(start);
+  const [at, setAt] = useState<Record<Kind, number>>({ pwr: 2, bwr: 0, msr: 0, pebble: 2 });
+  return (
     <div className="plant-screen ps-cq w-full" data-testid="neutron-life">
       <div className="mx-auto w-full max-w-[72rem] p-4">
-        <Tabs value={kind} options={PLANTS} onPick={(k) => { setKind(k); setPick(0); }} label="Plant" testId="plant" />
-        <div className="ps-grid ps-two nl-cols">
-          <div className="nl-col min-w-0">
-            <HoldIt kind={kind} at={at[kind]} onAt={move} />
-            <HillPart kind={kind} />
-          </div>
-          <div className="nl-col min-w-0">
-            <Follow kind={kind} runs={runs} />
-            {run?.[1].paths.length ? <PathPart
-                key={kind + run[0]}
-                kind={kind}
-                life={run[1]}
-                x={run[0]}
-                picker={runs.length > 1 ? <div className="mt-2"><Tabs value={run[0]} options={runs.map(([v]) => [v, setText(kind, v)] as const)} onPick={(v) => setPick(runs.findIndex(([h]) => h === v))} label="Which run" testId="life" /></div> : null}
-              /> : null}
-          </div>
-        </div>
+        <Tabs value={kind} options={PLANTS} onPick={setKind} label="Plant" testId="plant" />
+        <CoreScreen key={kind} kind={kind} at={at[kind]} onAt={(i) => setAt({ ...at, [kind]: i })} />
       </div>
     </div>
   );

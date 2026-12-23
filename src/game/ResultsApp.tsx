@@ -13,7 +13,7 @@ import { Cites } from "./browser/BrowserApp";
 import { CORES, kWord } from "./core3dModel";
 import { DEFAULT_PLANT, plantTitle, type PlantDesign } from "./plant";
 import { coreHealth, fuelUseLine, inBandFraction, lookLine, partPercent } from "./reactorReadout";
-import { computeKeff } from "./nuclearLab";
+import { runOf } from "./neutrons/model";
 import { Bar, Figure, HeatScale, hex, LineChart, mapCells, PowerMap, Tabs, type Pt } from "./screens";
 import type { GameState } from "./sim";
 
@@ -21,7 +21,7 @@ const RUN_CITE: Cite[] = [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.cs
 const NAMES: Record<OmcPlant, string> = { pwr: "Pressurized water", bwr: "Boiling water", msr: "Molten salt", pebble: "Pebble bed" };
 
 export function healthOf(s: GameState, plant: PlantDesign) {
-  return coreHealth({ inBandFrac: inBandFraction(s.run.history), incidentOpen: s.incidentOpen, residue: s.residue, k: computeKeff(plant).kCore });
+  return coreHealth({ inBandFrac: inBandFraction(s.run.history), incidentOpen: s.incidentOpen, residue: s.residue, k: runOf(plant).k });
 }
 
 export function ResultsApp({ s }: { s: GameState }) {

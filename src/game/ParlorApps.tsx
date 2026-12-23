@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, lazy, Suspense, type CSSProperties, type ReactNode } from "react";
 import { PAL } from "./palette";
 import { DesignCore, ReactorBuilder } from "./ReactorBuilder";
-import { NuclearDesk } from "./NuclearDesk";
+import { CoreScreen } from "./neutrons/NeutronLife";
+import { KNOB, runOf } from "./neutrons/model";
 import { TRACKS, musicPlayer, onMusic } from "./parlorMusic";
 import { BAR_OFF_FLAG } from "./barRules";
 import { setMuted, isMuted, unlockAudio } from "./audio";
@@ -550,13 +551,14 @@ function DesignApp({ ctx }: { ctx: AppCtx }) {
             Rebuild with the builder
           </button>
         </div>
-        <NuclearDesk
-          plant={plant}
-          lead={<DesignCore type={plant.type} className="h-[340px]" />}
-          side={<PlantHud plant={plant} brief />}
-          onChange={(p) => {
-            ctx.onDesign(p);
-          }}
+        <div className="ps-grid ps-two mt-4">
+          <DesignCore type={plant.type} className="h-[340px]" />
+          <PlantHud plant={plant} brief />
+        </div>
+        <CoreScreen
+          kind={plant.type}
+          at={Math.max(0, KNOB[plant.type].pts.findIndex(([x]) => x === runOf(plant).x))}
+          onAt={(i) => ctx.onDesign({ ...plant, setting: KNOB[plant.type].pts[i][0] })}
         />
       </div>
     </div>

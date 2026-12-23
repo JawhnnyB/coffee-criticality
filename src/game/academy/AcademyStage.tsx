@@ -5,7 +5,9 @@
  * index, arrow-key paging and marking a page read on close.
  */
 import { useEffect, useState, type ReactNode } from "react";
-import { TERM_LESSONS } from "../nuclearLab";
+import { speak } from "../siteText";
+import { LessonChartView } from "./LessonChartView";
+import { TERM_LESSONS } from "./lessons";
 import { TeachMeta, TeachPriya } from "../TeachFrame";
 import { CURRICULUM, mastery, readFlag, rightFlag, type Bench, type Question, type Topic, type TopicId } from "./curriculum";
 import { BarriersDiagram, DIAGRAMS, PebbleCriticalDiagram, RadialPowerDiagram, SpectraDiagram } from "./Diagrams";
@@ -64,23 +66,23 @@ export function PredictQuestion({ q, onRight, done }: { q: Question; onRight: (i
   );
 }
 
-function DeskLesson({ k }: { k: string }) {
+function DeskLesson({ k, kind }: { k: string; kind: "pwr" | "bwr" | "pebble" | "msr" }) {
+  const [open, setOpen] = useState(false); // the chart loads only when the lesson is opened
   const l = TERM_LESSONS[k];
   if (!l) return null;
   return (
-    <details className="border-b border-border py-1" data-testid={`desk-${k}`}>
+    <details className="border-b border-border py-1" data-testid={`desk-${k}`} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary className="cursor-pointer text-sm text-fg">
-        <span className="font-mono">{l.title}</span> <span className="text-muted">· {l.what}</span>
+        {l.title} <span className="text-muted">· {l.what}</span>
       </summary>
-      <p className="mt-1 text-[13px] leading-relaxed text-muted">{l.plain}</p>
-      {l.steps.length > 0 && (
-        <ol className="mt-1 list-decimal pl-5 text-[12px] text-muted">
-          {l.steps.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ol>
-      )}
-      <pre className="mt-1 whitespace-pre-wrap font-mono text-[11px] text-good">{l.equation}</pre>
+      <p className="mt-1 text-[13px] leading-relaxed text-fg">{speak(kind, l.plain)}</p>
+      {open && l.chart ? <div className="mt-2" data-testid={`lesson-chart-${k}`}><LessonChartView chart={l.chart} kind={kind} /></div> : null}
+      <ul className="mt-1 list-disc pl-5 text-[13px] leading-relaxed text-muted">
+        {l.steps.map((x) => (
+          <li key={x}>{speak(kind, x)}</li>
+        ))}
+      </ul>
+      <pre className="mt-1 whitespace-pre-wrap font-mono text-[13px] text-good">{l.equation}</pre>
     </details>
   );
 }
@@ -202,7 +204,7 @@ export function AcademyStage({
             <div className="mt-4" data-testid="academy-desk">
               <h3 className="font-mono text-[11px] tracking-widest text-muted">DESK · THE EQUATIONS</h3>
               {t.desk.map((k) => (
-                <DeskLesson key={k} k={k} />
+                <DeskLesson key={k} k={k} kind={kind} />
               ))}
             </div>
           )}

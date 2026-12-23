@@ -25,6 +25,8 @@ export interface PlantDesign {
   burnupMWd_kg: number;
   sizeClass: 0 | 1 | 2;
   shuffleMap?: ShuffleCell[];
+  /** Where the core's own control was left: ppm of boron, % of blades or rods in, or cm of pebble bed. Always a finished OpenMC run. */
+  setting?: number;
 }
 
 /** One source for the Builder and the Trainer. ΔT at power/flow = 1 (°C), the hold band, cold leg at flow 100. */

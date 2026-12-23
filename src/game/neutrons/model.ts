@@ -48,6 +48,21 @@ export function criticalSetting(pts: readonly CurvePoint[]): Critical | null {
   return null;
 }
 
+/** The finished run whose k is closest to 1. Priya signs a core here. */
+export function holdIndex(kind: Kind): number {
+  const pts = KNOB[kind].pts;
+  return pts.reduce((best, p, i) => (Math.abs(p[1] - 1) < Math.abs(pts[best][1] - 1) ? i : best), 0);
+}
+/** Where the builder's slider starts: well away from holding, so there is something to find. */
+export const START: Record<Kind, number> = { pwr: 0, bwr: 0, msr: 2, pebble: 0 };
+
+/** The run a signed plant sits on: its own setting, or the one that holds if none was saved. */
+export function runOf(plant: { type: Kind; setting?: number }): { x: number; k: number; s: number } {
+  const pts = KNOB[plant.type].pts;
+  const [x, k, s] = pts.find(([v]) => v === plant.setting) ?? pts[holdIndex(plant.type)];
+  return { x, k, s };
+}
+
 /** What the crowd of neutrons does at this k. Within half a percent counts as holding. */
 export function verdict(k: number): { word: string; line: string; tone: "good" | "warn" | "bad" } {
   const next = Math.round(k * 1000).toLocaleString("en-US");

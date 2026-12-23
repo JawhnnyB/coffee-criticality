@@ -1,7 +1,7 @@
 /**
  * The Academy, rebuilt as one path in the order a reactor works. Every topic has three depths:
  *   floor: plain words, one diagram, a "predict this" question with the reason behind every answer;
- *   desk:  the term lessons on Priya's design desk (nuclearLab.ts), linked rather than rewritten;
+ *   desk:  the term lessons (lessons.ts), linked rather than rewritten;
  *   bench: a cabinet or calculator that lets you feel it.
  * Culture skills sit inside the topics where the physics makes them matter ("On the floor").
  *
@@ -164,9 +164,9 @@ export const CURRICULUM: Topic[] = [
         ],
       },
     ],
-    desk: ["six", "k∞", "Σ_a", "νΣ_f"],
+    desk: ["six", "k∞", "Σ_a", "Σ_s1→2", "νΣ_f"],
     bench: ["phys"],
-    seen: "Priya's designer ladder (k∞ → k_eff) and PHYS.CAB's pin board.",
+    seen: "The core page in Priya's designer, and PHYS.CAB's pin board.",
     refs: ["DOE2", "OPENMC_RUN"],
   },
   {
@@ -204,7 +204,7 @@ export const CURRICULUM: Topic[] = [
     ],
     desk: ["PNL", "B²", "D", "∇²φ", "reflector"],
     bench: ["phys"],
-    seen: "The rod → assembly → core ladder in Priya's designer.",
+    seen: "One rod, one assembly, whole core: the size part of Priya's designer.",
     refs: ["DOE2", "NRCDIFF"],
   },
   {
