@@ -707,3 +707,19 @@ The owner asked for all of this on 22 December. Still to be read by the owner:
 - **Grok's `g/arcade-look`** is merged in, except FISH and HORDE, which had lost their drawings to plain blocks. LOTOTO says "red tag" now, because the tag is red.
 
 Evidence: `docs/audit/2026-12-22-fill-out/`.
+
+## Monday on the new flow, and the computer comes last (22 December 2026, Claude, on `c/monday`, not merged)
+
+- **Decided by the owner, 22 December 2026:** the flow in `docs/GAME-FLOW.md`, all six decisions. And: "Let's make the computer screen be either a first to open or last to unlock kind of feature... I think that's the best system to build into, after the rest of the game is experienced." Built as last to unlock: it opens when week 10 ends.
+- **My choice, say if you'd rather not have it:** a switch in Settings that opens the computer early. Weeks 2 to 10 are not on the new flow yet, so without it nobody could reach the reactor tools, you included.
+
+Still to be read by the owner (AI-drafted, counts toward the Steam AI disclosure). Lines marked OWNER in the file are the owner's or were approved before:
+
+- **Monday's lines** (`src/game/flow/monday.ts`): Mabel's "one thing on my wall is wrong", Elena's and Holt's last lines, the three looks, the note and its three choices, the valve job, the four evenings, what the floor writes back.
+- **The letter** (`src/game/flow/Letter.tsx`): the welcome and one line for each plant.
+- **The laptop** (`LAPTOP_LOCKED` in `monday.ts`, and the week 10 card in `GameApp.tsx`): "It's yours now, love. Everyone's put something on it for you."
+- **Valve 14's story, made exact:** the order was to shut 14-B, the night crew shut 14-R, and Elena signed the log. Once it is put right, the board and the paper both say 14-B CLOSED (they said 14-R before).
+- **Priya's last scene** now counts a reload signed on the floor on an outage Friday, because the computer it used to need is shut.
+- **Until Friday is built**, the reactor builder can only be reached from the computer.
+
+Evidence: `docs/audit/2026-12-22-monday/`.

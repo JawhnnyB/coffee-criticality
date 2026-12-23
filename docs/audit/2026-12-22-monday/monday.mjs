@@ -1,0 +1,43 @@
+/** Monday, start to finish, with real keys and clicks (SIZE=1280x720 or 390x844, CALL=elena|holt|leave). */
+import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
+import { mkdirSync, writeFileSync } from "node:fs";
+const [W, H] = (process.env.SIZE || "1280x720").split("x").map(Number); const CALL = process.env.CALL || "elena"; const OUT = process.env.OUT || `/tmp/flow/mon-${W}-${CALL}`; mkdirSync(OUT, { recursive: true });
+const b = await chromium.launch({ args: ["--no-sandbox"] }); const phone = W < 720;
+const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: phone, isMobile: phone }); const page = await ctx.newPage(); const errs = [];
+page.on("pageerror", (e) => { errs.push(e.message); console.log("PAGEERROR", e.message); }); page.on("console", (m) => { if (m.type() === "error" && !/404|Failed to load/.test(m.text())) { errs.push(m.text()); console.log("CONSOLE", m.text().slice(0, 300)); } });
+const id = (t) => page.getByTestId(t); let n = 0; const t0 = Date.now();
+const st = () => page.evaluate(() => { const t = window.__controlsTest; return { mode: t.getMode(), room: t.getRoom(), x: t.getX(), y: t.getY(), min: Math.round(t.getMinutes()), day: t.getDay(), intro: !!t.getRoomIntro() }; });
+const shot = async (l) => { n++; await page.screenshot({ path: `${OUT}/${String(n).padStart(2, "0")}-${l}.png` }); const s = await st(); console.log(`${String(n).padStart(2)} ${((Date.now() - t0) / 1000).toFixed(0)}s ${l} [${s.mode} ${s.room} ${Math.floor(s.min / 60)}:${String(s.min % 60).padStart(2, "0")}]`); };
+const tap = async (t) => { await id(t).waitFor({ timeout: 8000 }); if (phone) await id(t).tap(); else await id(t).click(); await page.waitForTimeout(250); };
+const overlay = () => page.evaluate(() => !!document.querySelector("[role=dialog]"));
+let taps = 0; const read = async (label) => { let k = 0; for (let i = 0; i < 60; i++) { const s = await st(); if (await overlay()) break; if (!s.intro && s.mode !== "dialogue") break; if (phone) { const c = id("intro-continue"); if (await c.count()) await c.tap(); else await page.getByTestId("paper-talk").tap({ position: { x: 20, y: 10 } }); } else await page.keyboard.press("Space"); k++; await page.waitForTimeout(380); } console.log(`     ${label}: ${k} presses`); };
+const hold = async (k, ms) => { await page.keyboard.down(k); await page.waitForTimeout(ms); await page.keyboard.up(k); };
+const steer = async (tx, ty, tol = 6) => { const r0 = (await st()).room; let stuck = 0; for (let i = 0; i < 140; i++) { const s = await st(); if (s.intro) { await read("beat"); continue; } if (s.room !== r0 || s.mode !== "play" || (await overlay())) return; const dx = tx - s.x, dy = ty - s.y; if (Math.abs(dx) < tol && Math.abs(dy) < tol) return; let h = Math.abs(dx) > Math.abs(dy); if (stuck >= 2) h = !h; const d = h ? dx : dy; const k = h ? (d > 0 ? "ArrowRight" : "ArrowLeft") : d > 0 ? "ArrowDown" : "ArrowUp"; if (stuck >= 4) { await hold(h ? (i % 2 ? "ArrowUp" : "ArrowDown") : i % 2 ? "ArrowLeft" : "ArrowRight", 260); stuck = 0; } await hold(k, Math.min(260, 50 + Math.abs(d) * 10)); const m = await st(); stuck = Math.hypot(m.x - s.x, m.y - s.y) < 1.5 ? stuck + 1 : 0; } };
+const through = async (k) => { const r = (await st()).room; for (let i = 0; i < 25 && (await st()).room === r; i++) await hold(k, 200); await page.waitForTimeout(700); };
+await page.goto("http://127.0.0.1:8131/"); await page.waitForTimeout(1300); await tap("boot-log"); await page.waitForTimeout(500); await shot("title");
+await tap("new-shift"); await page.waitForTimeout(700); await shot("letter"); if (process.env.TYPE) await tap("letter-" + process.env.TYPE); await tap("letter-begin"); await page.waitForTimeout(1200); await shot("mabel-1");
+await read("Mabel"); await page.waitForTimeout(400); await shot("cafe-look");
+// a wrong tap first, then every object until it is right
+await tap("look-chalk"); await tap("look-confirm"); await shot("cafe-miss");
+for (const p of ["clock", "calendar", "cake"]) { if (!(await id("look-" + p).count())) break; await tap("look-" + p); const say = await id("look-say").innerText(); if (/nine|Friday|chocolate/.test(say)) { await shot("cafe-right"); await tap("look-confirm"); break; } }
+await page.waitForTimeout(1100); await shot("mabel-after"); await read("Mabel after"); await page.waitForTimeout(300); await shot("cafe-play");
+await steer(150, 190); await shot("cafe-parlor-door"); await steer(160, 236, 5); await page.waitForTimeout(300); await shot("parlor-locked");
+await steer(152, 128); await steer(290, 128); await through("ArrowRight"); await shot("elena"); await read("Elena"); await shot("lot");
+await steer(812, 176); await through("ArrowRight"); await shot("hall"); await steer(192, 70); await through("ArrowUp"); await shot("holt"); await read("Holt"); await page.waitForTimeout(400); await shot("rounds");
+await steer(318, 128, 8); await page.waitForTimeout(400); await shot("reactor-door");
+const look = async (x, y, name) => { await steer(x, y, 4); await page.keyboard.press("KeyE"); await page.waitForTimeout(500); if (!(await overlay())) { console.log("  !! no look at", name, JSON.stringify(await st())); await shot("nolook-" + name); } };
+await steer(318, 200, 8); await steer(200, 176, 8); await look(170, 132, "board"); await shot("look-board"); await tap("look-copy"); await page.waitForTimeout(400); await shot("after-board");
+await look(192, 116, "log"); await shot("look-log"); await tap("look-clean"); await shot("log-allsame"); const rows = await page.locator("[data-testid^=row-]").evaluateAll((e) => e.map((x) => x.dataset.testid)); await tap(rows.find((r) => r !== "row-14")); await tap("look-confirm"); await shot("log-miss"); await tap("row-14"); await tap("look-confirm"); await shot("log-found"); await tap("look-next"); await page.waitForTimeout(400);
+await steer(176, 200, 8); await look(66, 196, "valves"); await shot("look-valves"); await tap("look-14-R"); await tap("look-confirm"); await shot("valves-miss"); await tap("look-14-B"); await tap("look-confirm"); await shot("valves-right"); await tap("look-next"); await page.waitForTimeout(400); await shot("note");
+await tap("call-" + CALL); await page.waitForTimeout(500); await shot("call-chosen");
+if (CALL === "elena") { await steer(176, 226, 8); await through("ArrowDown"); await steer(40, 128, 8); await through("ArrowLeft"); await shot("lot-to-elena"); await steer(774, 196, 6); await hold("ArrowLeft", 60); await page.waitForTimeout(200); await shot("at-elena"); await page.keyboard.press("KeyE"); await page.waitForTimeout(500); }
+if (CALL === "holt") { await steer(170, 140, 5); await steer(146, 134, 4); await hold("ArrowLeft", 60); await page.waitForTimeout(200); await shot("at-holt"); await page.keyboard.press("KeyE"); await page.waitForTimeout(500); }
+await shot("scene"); await read("the call"); await page.waitForTimeout(600);
+if (CALL !== "leave") { await shot("job-hand"); await tap("hand-14-R"); await shot("job-wrong"); await tap("hand-14-B"); await page.waitForTimeout(700); await shot("job-turn");
+  const btn = id("job-turn"); const bx = await btn.boundingBox(); await page.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await page.mouse.down(); await page.waitForTimeout(1500); await shot("job-turning"); await page.waitForTimeout(Number(process.env.HOLD || 1000)); await page.mouse.up(); await page.waitForTimeout(900);
+  for (let i = 0; i < 40 && (await id("job-turn").count()); i++) { await page.mouse.down(); await page.waitForTimeout(120); await page.mouse.up(); await page.waitForTimeout(700); }
+  await shot("job-done"); await tap("job-done"); await page.waitForTimeout(500); }
+await shot("later"); await tap("later-next"); await page.waitForTimeout(700); await shot("evening"); const eve = process.env.EVE || (CALL === "elena" ? "elena" : "mabel"); await tap("eve-" + eve); await page.waitForTimeout(500); await shot("eve-scene");
+for (let i = 0; i < 14 && (await id("eve-next").count()); i++) await tap("eve-next"); await page.waitForTimeout(400); await shot("eve-end");
+if (process.env.PLAY && (await id("eve-play").count())) { await tap("eve-play"); await page.waitForTimeout(1200); await shot("eve-game"); await page.keyboard.press("Escape"); await page.waitForTimeout(500); await shot("eve-game-pause"); const lv = page.getByRole("button", { name: /leave/i }); if (await lv.count()) await lv.first().click(); await page.waitForTimeout(700); } else await tap("eve-end");
+await page.waitForTimeout(1300); await shot("dusk"); console.log("k:", await id("dusk-k").innerText()); await tap("eod-next"); await page.waitForTimeout(900); await shot("tuesday"); console.log("errors", errs.length, JSON.stringify(await st())); await b.close();

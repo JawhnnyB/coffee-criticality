@@ -1,0 +1,3 @@
+msr 1280x720: 0 faults
+13 pictures, 0 faults
+exit 0
