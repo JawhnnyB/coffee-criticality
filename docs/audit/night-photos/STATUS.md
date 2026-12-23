@@ -78,16 +78,16 @@ Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after
 | f-bed-plug | done | public/nightwatch/plates/f-bed-plug.webp | public/nightwatch/originals/f-bed-plug.jpg |
 | o-chair | done | public/nightwatch/plates/o-chair.webp | public/nightwatch/originals/o-chair.jpg |
 | o-hat | done | public/nightwatch/plates/o-hat.webp | public/nightwatch/originals/o-hat.jpg |
-| o-cat | not done | | |
-| o-figure | not done | | |
-| o-lampout | not done | | |
-| o-cup | not done | | |
-| o-fog | not done | | |
-| o-deer | not done | | |
-| o-gull | not done | | |
-| o-moon | not done | | |
-| o-glove | not done | | |
-| o-moth | not done | | |
+| o-cat | done | public/nightwatch/plates/o-cat.webp | public/nightwatch/originals/o-cat.jpg |
+| o-figure | done | public/nightwatch/plates/o-figure.webp | public/nightwatch/originals/o-figure.jpg |
+| o-lampout | done | public/nightwatch/plates/o-lampout.webp | public/nightwatch/originals/o-lampout.jpg |
+| o-cup | done | public/nightwatch/plates/o-cup.webp | public/nightwatch/originals/o-cup.jpg |
+| o-fog | done | public/nightwatch/plates/o-fog.webp | public/nightwatch/originals/o-fog.jpg |
+| o-deer | done | public/nightwatch/plates/o-deer.webp | public/nightwatch/originals/o-deer.jpg |
+| o-gull | done | public/nightwatch/plates/o-gull.webp | public/nightwatch/originals/o-gull.jpg |
+| o-moon | done | public/nightwatch/plates/o-moon.webp | public/nightwatch/originals/o-moon.jpg |
+| o-glove | done | public/nightwatch/plates/o-glove.webp | public/nightwatch/originals/o-glove.jpg |
+| o-moth | done | public/nightwatch/plates/o-moth.webp | public/nightwatch/originals/o-moth.jpg |
 | desk-night | done | public/nightwatch/plates/desk-night.webp | public/nightwatch/originals/desk-night.jpg |
 | desk-dawn | done | public/nightwatch/plates/desk-dawn.webp | public/nightwatch/originals/desk-dawn.jpg |
 | desk-trip | done | public/nightwatch/plates/desk-trip.webp | public/nightwatch/originals/desk-trip.jpg |
@@ -108,9 +108,10 @@ Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after
 | lake-walk | done | public/nightwatch/plates/lake-walk.webp | public/nightwatch/originals/lake-walk.jpg |
 | dawn-lot | done | public/nightwatch/plates/dawn-lot.webp | public/nightwatch/originals/dawn-lot.jpg |
 
-92 done, 10 not done, 0 rejected.
+102 done, 0 not done, 0 rejected.
 
 Not made, called out: f-heaterlost, f-rcphot. They wait until the normal picture they start from is approved.
 The first desk-items picture had words on the can and the radio. It was not kept. The file on the branch is the second try, with blank objects.
 Corrected in place, same file names: pwr-2-pressurizer, pwr-6-pool, pwr-7-yard, pwr-8-intake, bwr-1-drywell, pebble-1-cavity, pebble-2-blower, salt-2-freeze.
 Step 3 faults were edited from the corrected normals, not from the older fault pictures.
+Video loops in batch 4 were not made.
