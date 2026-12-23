@@ -1,7 +1,7 @@
 # Night photo pack
 
 Pictures only. The game code is unchanged. Claude adds the camera slots.
-Game size is 960×540 webp on this branch. Full size, untouched, is on `g/image-originals` at `c50a0ce`.
+Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after it). Full size, untouched, is on `g/image-originals` at `cd8493d`.
 
 | Name | Status | Game file | Full size |
 | --- | --- | --- | --- |
@@ -88,26 +88,27 @@ Game size is 960×540 webp on this branch. Full size, untouched, is on `g/image-
 | o-moon | not done | | |
 | o-glove | not done | | |
 | o-moth | not done | | |
-| desk-night | not done | | |
-| desk-dawn | not done | | |
-| desk-trip | not done | | |
-| desk-items | not done | | |
-| plant-pwr | not done | | |
-| plant-bwr | not done | | |
-| plant-pebble | not done | | |
-| plant-salt | not done | | |
-| title-night | not done | | |
-| mem-mabel-tank | not done | | |
-| mem-elena-valves | not done | | |
-| mem-tommy-rag | not done | | |
-| mem-marcus-meeting | not done | | |
-| mem-priya-reading | not done | | |
-| mem-jordan-log | not done | | |
-| mem-holt-log | not done | | |
-| home-holt | not done | | |
-| lake-walk | not done | | |
-| dawn-lot | not done | | |
+| desk-night | done | public/nightwatch/plates/desk-night.webp | public/nightwatch/originals/desk-night.jpg |
+| desk-dawn | done | public/nightwatch/plates/desk-dawn.webp | public/nightwatch/originals/desk-dawn.jpg |
+| desk-trip | done | public/nightwatch/plates/desk-trip.webp | public/nightwatch/originals/desk-trip.jpg |
+| desk-items | done | public/nightwatch/plates/desk-items.webp | public/nightwatch/originals/desk-items.jpg |
+| plant-pwr | done | public/nightwatch/plates/plant-pwr.webp | public/nightwatch/originals/plant-pwr.jpg |
+| plant-bwr | done | public/nightwatch/plates/plant-bwr.webp | public/nightwatch/originals/plant-bwr.jpg |
+| plant-pebble | done | public/nightwatch/plates/plant-pebble.webp | public/nightwatch/originals/plant-pebble.jpg |
+| plant-salt | done | public/nightwatch/plates/plant-salt.webp | public/nightwatch/originals/plant-salt.jpg |
+| title-night | done | public/nightwatch/plates/title-night.webp | public/nightwatch/originals/title-night.jpg |
+| mem-mabel-tank | done | public/nightwatch/plates/mem-mabel-tank.webp | public/nightwatch/originals/mem-mabel-tank.jpg |
+| mem-elena-valves | done | public/nightwatch/plates/mem-elena-valves.webp | public/nightwatch/originals/mem-elena-valves.jpg |
+| mem-tommy-rag | done | public/nightwatch/plates/mem-tommy-rag.webp | public/nightwatch/originals/mem-tommy-rag.jpg |
+| mem-marcus-meeting | done | public/nightwatch/plates/mem-marcus-meeting.webp | public/nightwatch/originals/mem-marcus-meeting.jpg |
+| mem-priya-reading | done | public/nightwatch/plates/mem-priya-reading.webp | public/nightwatch/originals/mem-priya-reading.jpg |
+| mem-jordan-log | done | public/nightwatch/plates/mem-jordan-log.webp | public/nightwatch/originals/mem-jordan-log.jpg |
+| mem-holt-log | done | public/nightwatch/plates/mem-holt-log.webp | public/nightwatch/originals/mem-holt-log.jpg |
+| home-holt | done | public/nightwatch/plates/home-holt.webp | public/nightwatch/originals/home-holt.jpg |
+| lake-walk | done | public/nightwatch/plates/lake-walk.webp | public/nightwatch/originals/lake-walk.jpg |
+| dawn-lot | done | public/nightwatch/plates/dawn-lot.webp | public/nightwatch/originals/dawn-lot.jpg |
 
-33 done, 69 not done, 0 rejected.
+52 done, 50 not done, 0 rejected.
 
 Not made, called out: f-heaterlost, f-rcphot. They wait until the normal picture they start from is approved.
+The first desk-items picture had words on the can and the radio. It was not kept. The file on the branch is the second try, with blank objects.
