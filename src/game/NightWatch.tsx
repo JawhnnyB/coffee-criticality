@@ -24,7 +24,9 @@ import { RETURNING_FLAG } from "./crewCarry";
 import { plantOf, plantScene, plantSpeaker } from "./coltVoice";
 import { weekOf } from "./campaign";
 import { overTonight, readLedger } from "./aftermath/model";
-import { dawnLeft, HEADLINE, TOMMY_OPENER } from "./aftermath/words";
+import { firstHalf } from "./aftermath/pairs";
+import { pairWords } from "./aftermath/pairWords";
+import { dawnLeft } from "./aftermath/words";
 import { handoverRows } from "./nightwatch/handover";
 
 const SITE_LABEL = { pwr: "PWR", bwr: "BWR", pebble: "Pebble bed", msr: "Salt" } as const;
@@ -238,15 +240,17 @@ export function NightRotation({
   const letters = [1, 2, 3, 4].map((k) => bestLetter(s.flags, k));
   // What these nights have done so far, and what an earlier one did to this one.
   const book = readLedger(plantOf(s.flags));
+  const week = weekOf(s.flags);
+  const words = pairWords(week, siteKind(s.plant));
   const left = book && book.felt === undefined && book.week === weekOf(s.flags) ? book : null;
   const over = overTonight(book, weekOf(s.flags));
   const camera = over ? siteWatch(siteKind(s.plant)).cameras.find((c) => c.id === over.camera)?.name ?? "" : "";
   const rows = handoverRows(
     { residue: s.residue, maintDone: s.maintDone, shuffleDone: s.shuffleDone, ended: s.ended },
     next,
-    over ? { accident: over, camera } : null,
+    { week, site: siteKind(s.plant), first: firstHalf(week, s.flags, s.residue.valve), settled: next === 4 && !!left?.second, over: over ? camera : null },
   );
-  const leftLine = left ? dawnLeft(left.accident, !!left.trip, !left.accident && !left.trip && left.small === 0) : "";
+  const leftLine = left ? dawnLeft(left.accident ? words : null, !!left.trip, !left.accident && !left.trip && left.small === 0) : "";
   const paper = paperLines({
     grades: letters,
     hides: s.hides,
@@ -258,7 +262,7 @@ export function NightRotation({
     tag: s.residue.tag,
     dose: s.residue.dose,
     log: s.residue.log,
-    shut: left?.accident ? HEADLINE[left.accident.kind] : undefined,
+    shut: left?.accident ? words.headline : undefined,
   });
   const [crewHeard, setCrewHeard] = useState(true);
   const mood: WeekMood = { held: s.ended === "a", hides: s.hides, trust: s.trust, returning: !!s.flags[RETURNING_FLAG] };
@@ -329,7 +333,7 @@ export function NightRotation({
       ) : null}
       {phase === "opener" ? (
         <div className="mx-auto w-full" style={{ maxWidth: 560 }} data-testid="night-opener">
-          <SceneCard scene={next === 2 && over?.kind === "exposure" ? TOMMY_OPENER : openerScene(next, again, mood)} testId={`opener-${next}`} calm={calm} plant={plantOf(s.flags)}>
+          <SceneCard scene={openerScene(next, again, mood)} testId={`opener-${next}`} calm={calm} plant={plantOf(s.flags)}>
             {rows.length ? (
               <section className="nw-hand mt-4" data-testid="night-handover" aria-label="What comes with you tonight">
                 <p className="font-mono text-[13px] text-[#6a4a32]">What comes with you tonight</p>

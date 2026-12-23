@@ -28,7 +28,7 @@ function webpSize(buf) {
 }
 
 const residue = { valve: "hid", tag: "hid", dose: "open", log: "open" };
-const carried = [1, 2, 3, 4].flatMap((k) => W.carryover({ residue, maintDone: true, shuffleDone: false, ended: null }, k).extras.map((x) => x.def));
+const carried = [1, 2, 3, 4].flatMap((k) => W.carryover({ residue, maintDone: true, shuffleDone: false, ended: null }, k, 2).extras.map((x) => x.def));
 const wanted = new Set(["pwr-5-corridor-valve", W.YOUR_TAG.visual, ...carried.map((e) => e.visual)]);
 for (const site of SITES) {
   const w = W.siteWatch(site);

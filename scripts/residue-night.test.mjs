@@ -21,7 +21,8 @@ const week = (r, more = {}) => ({ ...open, ...more, residue: { ...open.residue, 
 const ids = (n) => n.events.map((e) => e.def.id).sort();
 const stand = (input, night, site = "pwr", attempt = 0) => {
   const n = W.newNight(site, night, undefined, attempt);
-  W.applyCarry(n, W.carryover(input, night));
+  // Week 2 on: in week 1 valve 14 is the week's pair and waits for the last night (aftermath.test.mjs).
+  W.applyCarry(n, W.carryover(input, night, 2));
   return n;
 };
 const heard = (n, text) => n.carriedRadio.some((r) => r.text.includes(text));

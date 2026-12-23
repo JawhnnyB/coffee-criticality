@@ -14,12 +14,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = mkdtempSync(join(tmpdir(), "cc-colt-"));
 const entry = join(dir, "entry.ts");
 const out = join(dir, "colt.mjs");
-const mods = ["campaign", "content", "week", "socialScenes", "crewMoments", "floorTalks", "parlorPrizes", "coltVoice", "nightwatch/rotationScenes", "aftermath/words"];
+const mods = ["campaign", "content", "week", "socialScenes", "crewMoments", "floorTalks", "parlorPrizes", "coltVoice", "nightwatch/rotationScenes", "aftermath/words", "aftermath/pairWords", "aftermath/pairs"];
 writeFileSync(entry, mods.map((f, i) => `export * as m${i} from ${JSON.stringify(join(root, `src/game/${f}.ts`))};`).join("\n"));
 const b = spawnSync(process.env.ESBUILD ?? "npx", [...(process.env.ESBUILD ? [] : ["esbuild"]), entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`, "--loader:.png=empty", "--external:@tauri-apps/*"], { encoding: "utf8", cwd: root });
 if (b.status !== 0) throw new Error(b.stderr || b.stdout);
 const M = await import(out);
-const [K, C, W, S, CM, FT, PP, V, RS, AW] = mods.map((_, i) => M[`m${i}`]);
+const [K, C, W, S, CM, FT, PP, V, RS, AW, PW, PR] = mods.map((_, i) => M[`m${i}`]);
 
 const HOLT = /Holt|Reggie|Reginald/;
 
@@ -87,11 +87,22 @@ export function collect() {
     if (HOLT.test(sc.title)) about.add(sc.title);
     sc.lines.forEach(line);
   }
-  // The week after an accident on nights.
-  for (const b of [...Object.values(AW.BRIEF), AW.BRIEF_YOURS, AW.BRIEF_TRIP, AW.BRIEF_SAVED, AW.BRIEF_QUIET]) said.add(b.holt);
-  for (const crew of Object.values(AW.DURING)) for (const [npc, text] of Object.entries(crew)) {
-    if (npc === "holt") said.add(text);
-    else if (HOLT.test(text)) about.add(text);
+  // The weekly pairs. Whoever is speaking, what Holt says has a Colt version.
+  for (const b of [AW.BRIEF_TRIP, AW.BRIEF_FIXED, AW.BRIEF_CAUGHT, AW.BRIEF_QUIET]) said.add(b.holt);
+  for (let week = 1; week <= 10; week++) for (const site of ["pwr", "bwr", "pebble", "msr"]) {
+    const w = PW.pairWords(week, site);
+    const p = PR.pairOf(week);
+    said.add(w.brief.holt);
+    for (const crew of [w.during, ...["owned", "slow"].map((k) => Object.fromEntries(Object.entries(w.mended).map(([n, v]) => [n, v[k]])))])
+      for (const [npc, text] of Object.entries(crew)) if (npc === "holt") said.add(text);
+    if (p.host.npc === "holt") {
+      for (const [t] of w.rope.lines) said.add(t);
+      for (const t of [w.rope.owned, w.rope.dodged, w.rope.again, w.rope.late, w.rope.after.owned, w.rope.after.dodged]) said.add(t);
+    }
+    if (p.who === "holt") {
+      for (const [t, , who] of w.seed.lines) if (!who) said.add(t);
+      for (const t of [w.seed.speak.reply, w.seed.let.reply, ...w.thanks.fixed, ...w.thanks.caught]) said.add(t);
+    }
   }
   about.add(PP.NO_TOY_FOR_HOLT);
   about.add(C.NPCS.holt.name);

@@ -126,7 +126,7 @@ export function turnoverRows(n: Night): TurnRow[] {
           : e.caughtAt !== null
             ? `Caught ${clock(e.caughtAt)}, ${e.early ? "before the board knew" : e.tries ? "not on the first call" : "after the alarm"}: ${who}.`
             : missed
-              ? e.def.id === "lhra-door"
+              ? e.def.id === "lhra-door" && e.spill
                 ? "Missed. Jordan came across it and shut it himself."
                 : e.def.consequence === "trip"
                 ? "Missed. It tripped the reactor."
@@ -139,8 +139,9 @@ export function turnoverRows(n: Night): TurnRow[] {
         picture: e.def.visual,
         missed,
         prevented: !!e.prevented,
-        fromDays: !!e.fromDays,
-        day: e.fromDays ? dayOf(e.def.id, n.night) : "",
+        // The week's pair is told as two halves above the list (aftermath/left.ts).
+        fromDays: !!e.fromDays && !e.spill,
+        day: e.fromDays && !e.spill ? dayOf(e.def.id, n.night) : "",
         looks: looksAfter(n, e.def.camera, e.start),
       };
     });

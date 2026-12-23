@@ -29,7 +29,7 @@ export interface NightSeed {
   tag: boolean;
 }
 
-const valve: EventDef = {
+export const VALVE_14: EventDef = {
   id: "valve-14",
   title: "Valve 14 leaking again",
   camera: "aux",
@@ -61,8 +61,11 @@ const sticker: EventDef = {
   log: "IN SERVICE sticker found on feed pump B, which is out. Peeled off, tag hung.",
 };
 
-/** What this night inherits. Deterministic for the same save. */
-export function carryover(s: CarryInput, night: number): NightSeed {
+/**
+ * What this night inherits. Deterministic for the same save. In week 1 valve 14 is the week's pair (aftermath/pairs.ts),
+ * so it waits for the last night. In a later week it is an ordinary weep on the first.
+ */
+export function carryover(s: CarryInput, night: number, week = 1): NightSeed {
   const seed: NightSeed = { extras: [], pin: [], dose: false, radios: [], voice: "plain", curt: false, firstPot: 0, tag: false };
   const jordan = (at: number, text: string) => seed.radios.push({ at, who: "jordan", text });
   if (s.ended === "a") seed.voice = "warm";
@@ -78,8 +81,8 @@ export function carryover(s: CarryInput, night: number): NightSeed {
     seed.radios.push({ at: 5, who: "elena", text: `From your day log. ${short}` });
     seed.radios.push({ at: 28, who: "elena", text: "I kept the line you wrote. Thank you for writing it straight." });
   }
-  if (night === 1 && s.residue.valve === "hid") {
-    seed.extras.push({ def: valve, start: 100 });
+  if (night === 1 && week > 1 && s.residue.valve === "hid") {
+    seed.extras.push({ def: VALVE_14, start: 100 });
     jordan(106, "That weep's back on the floor by Valve 14. Can you get a camera on it?");
   }
   if (night === 1 && s.residue.valve === "caught") {
@@ -116,7 +119,7 @@ function place(n: Night, def: EventDef, start: number, window: number) {
 }
 
 /** Apply a seed to a night that was just dealt. Same save, same night. */
-export function applyCarry(n: Night, seed: NightSeed): void {
+export function applyCarry(n: Night, seed: NightSeed, reserve: readonly string[] = []): void {
   const window = n.events[0] ? n.events[0].def.escalate - (Object.keys(n.events[0].def.effect).length ? 0 : 12) : n.plan.window;
   n.voice = seed.voice;
   n.curt = seed.curt;
@@ -134,7 +137,7 @@ export function applyCarry(n: Night, seed: NightSeed): void {
       hit.fromDays = true;
       hit.def = timed(hit.def, window * 0.8);
     } else {
-      const def = n.watch.events.find((e) => e.id === "radwaste-leak");
+      const def = n.watch.events.find((e) => e.id === (reserve.includes("boots") ? "lhra-door" : "boots"));
       if (def) place(n, def, 60, window * 0.8);
     }
   }

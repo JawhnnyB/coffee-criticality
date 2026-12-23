@@ -1,39 +1,40 @@
-/** How a day reads the week after an accident: the brief, the list and the jobs. campaign.ts dayVariant calls this last. */
+/** How a day reads: last week's pair in the brief, the list and the jobs, and this week's first half among the jobs. */
 import type { DayDef } from "../week";
+import type { SiteKind } from "../plantLoops";
 import { closedRoom, mendedOn, openOn, type After } from "./model";
-import {
-  ACADEMY_ONLY,
-  BACK_GOAL,
-  BENCH_ROPED,
-  BRIEF,
-  BRIEF_QUIET,
-  BRIEF_SAVED,
-  BRIEF_TRIP,
-  BRIEF_YOURS,
-  OPEN_ITEM,
-  SHUT_ITEM,
-  STILL_ITEM,
-  TELL_GOAL,
-  type BriefWords,
-} from "./words";
+import { pairOf } from "./pairs";
+import { pairWords } from "./pairWords";
+import { ACADEMY_ONLY, afterWords, BENCH_ROPED, BRIEF_CAUGHT, BRIEF_FIXED, BRIEF_QUIET, BRIEF_TRIP, type BriefWords } from "./words";
 
 /** Monday's title and Holt's line. Null when the nights left nothing worth his minute. */
 export function mondayWords(a: After | null): BriefWords | null {
   if (!a) return null;
-  if (a.accident) return a.accident.event === "valve-14" ? BRIEF_YOURS : BRIEF[a.accident.kind];
+  if (a.accident) return afterWords(a).brief;
   if (a.trip) return BRIEF_TRIP;
+  if (a.second === "never") return BRIEF_FIXED;
+  if (a.second === "caught") return BRIEF_CAUGHT;
   if (a.quiet) return BRIEF_QUIET;
-  if (a.saves.length) return BRIEF_SAVED;
   return null;
 }
 
+type Goal = { id: string; label: string };
 /** First on the list, except that a Monday still starts with Mabel. */
-function first(goal: { id: string; label: string }, goals: DayDef["goals"]): DayDef["goals"] {
+function first(goal: Goal, goals: DayDef["goals"]): DayDef["goals"] {
   return goals[0]?.id === "mabel" ? [goals[0], goal, ...goals.slice(1)] : [goal, ...goals];
 }
 
 export const TELL = "after";
 export const BACK = "after-back";
+export const PAIR = "pair";
+
+/** This week's first half, on its day. Week 1's is Monday's own job. */
+export function pairDay(d: DayDef, week: number, site: SiteKind): DayDef {
+  if (week < 2 || pairOf(week).day !== d.n) return d;
+  const seed = pairWords(week, site).seed;
+  if (!seed) return d;
+  // Second: the day's own job still leads.
+  return { ...d, goals: [...d.goals.slice(0, 1), { id: PAIR, label: seed.goal }, ...d.goals.slice(1)] };
+}
 
 /** `keepBrief`: a stand-down has its own title and its own words from Holt. The rope is still there. */
 export function afterDay(d: DayDef, a: After | null, keepBrief: boolean): DayDef {
@@ -42,19 +43,22 @@ export function afterDay(d: DayDef, a: After | null, keepBrief: boolean): DayDef
   const words = d.n === 1 && !keepBrief ? mondayWords(a) : null;
   if (words) out = { ...out, title: words.title, holt: words.holt };
   if (!a.accident) return out;
-  const kind = a.accident.kind;
+  const w = afterWords(a);
   if (openOn(a, d.n)) {
     // It takes the place of the list's second line on Monday (the painted brief has four), and leads it after that.
-    const line = d.n === 1 || a.owned ? SHUT_ITEM[kind] : STILL_ITEM[kind];
-    const roped = closedRoom(a, d.n) === "engineering";
+    const line = d.n === 1 || a.owned ? w.shut : w.still;
+    const room = closedRoom(a, d.n);
+    const roped = room === "engineering";
     const items = out.items.map((i) => (roped && i.includes("ΔT bench") ? BENCH_ROPED : i)).filter((i) => !(roped && i.startsWith("Marcus is in Engineering")));
     out = {
       ...out,
+      // A stand-down calls everybody to the break room. Not this week.
+      holt: room === "breakroom" ? out.holt.replace("Everyone to the break room.", "Everyone to Mabel's.") : out.holt,
       items: d.n === 1 ? items.map((i, k) => (k === 1 ? line : i)) : [line, ...items].slice(0, 4),
-      goals: first({ id: TELL, label: TELL_GOAL[kind] }, out.goals).map((g) => (roped && g.label.includes("ΔT") ? { ...g, label: ACADEMY_ONLY } : g)),
+      goals: first({ id: TELL, label: w.tell }, out.goals).map((g) => (roped && g.label.includes("ΔT") ? { ...g, label: ACADEMY_ONLY } : g)),
     };
   } else if (d.n === mendedOn(a)) {
-    out = { ...out, items: [OPEN_ITEM[kind], ...out.items].slice(0, 4), goals: first({ id: BACK, label: BACK_GOAL[kind] }, out.goals) };
+    out = { ...out, items: [w.open, ...out.items].slice(0, 4), goals: first({ id: BACK, label: w.back }, out.goals) };
   }
   return out;
 }

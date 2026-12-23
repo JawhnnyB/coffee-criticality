@@ -27,7 +27,7 @@ export { fridayJob, type FridayJob };
 import type { DayDef } from "./week";
 import { COLT_FULL, PLANT_FLAG, plantOf, type PlantId } from "./coltVoice";
 import { profileGet, profileSet } from "./profile";
-import { afterDay } from "./aftermath/brief";
+import { afterDay, pairDay } from "./aftermath/brief";
 import { afterFor, readLedger, type After } from "./aftermath/model";
 
 export { PLANT_FLAG, plantOf, type PlantId };
@@ -416,6 +416,7 @@ export function dayVariant(d: DayDef, ctx: WeekContext): DayDef {
       items: out.items.map((item, idx) => idx === 1 ? "Walk the floor. They know you now." : item),
     };
   }
+  out = pairDay(out, ctx.week, ctx.kind ?? "pwr");
   return afterDay(out, ctx.after ?? null, ctx.standDown && ctx.plant === "holt");
 }
 

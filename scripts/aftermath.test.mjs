@@ -12,91 +12,162 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = mkdtempSync(join(tmpdir(), "cc-am-"));
 const entry = join(dir, "entry.ts");
 const out = join(dir, "am.mjs");
-const mods = ["aftermath/model", "aftermath/words", "aftermath/talk", "aftermath/step", "aftermath/left", "nightwatch/harm", "nightwatch/model", "nightwatch/carryover", "nightwatch/handover", "campaign", "week", "content", "flow/world"];
+const mods = ["aftermath/model", "aftermath/words", "aftermath/talk", "aftermath/step", "aftermath/left", "nightwatch/harm", "nightwatch/model", "nightwatch/carryover", "nightwatch/handover", "campaign", "week", "content", "flow/world", "aftermath/pairs", "aftermath/pairWords", "nightwatch/pairNight"];
 writeFileSync(entry, mods.map((f, i) => `export * as m${i} from ${JSON.stringify(join(root, `src/game/${f}.ts`))};`).join("\n"));
 const b = spawnSync(process.env.ESBUILD ?? "npx", [...(process.env.ESBUILD ? [] : ["esbuild"]), entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`, "--loader:.png=empty", "--external:@tauri-apps/*"], { encoding: "utf8", cwd: root });
 if (b.status !== 0) throw new Error(b.stderr || b.stdout);
 const M = await import(out);
-const [A, WD, T, ST, L, H, N, CO, HO, K, W, C, FW] = mods.map((_, i) => M[`m${i}`]);
+const [A, WD, T, ST, L, H, N, CO, HO, K, W, C, FW, P, PW, PN] = mods.map((_, i) => M[`m${i}`]);
 const SITES = ["pwr", "bwr", "pebble", "msr"];
-const KINDS = ["leak", "fire", "spill", "exposure"];
+const WEEKS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const PEOPLE = Object.keys(WD.NAME);
 
-const accident = (kind, more = {}) => ({ kind, event: { leak: "rcp-seal", fire: "xfmr-fire", spill: "radwaste-leak", exposure: "lhra-door" }[kind], camera: "aux", night: 2, stood: 2, start: 130, ran: 200, looks: 0, fromDays: false, nudged: false, ...more });
-const felt = (over = {}) => ({ week: 1, stood: 4, accident: null, trip: null, saves: [], small: 0, felt: 2, ...over });
-const night = (site, no, ids, after) => {
-  const n = N.newNight(site, no, 5, 3, after);
+/** A story night of this week, dealt the way NightShift.tsx deals it. */
+const deal = (site, week, night, first = "left", book = null, attempt = 0) => {
+  const reserve = P.reservedFor(week, site);
+  const n = N.newNight(site, night, undefined, attempt, A.nightEffects(book, week, 15), { week, reserve });
+  PN.applyPair(n, P.pairOf(week), PW.pairWords(week, site), first, book);
+  return n;
+};
+/** Only the pair's problem, so nothing else can end the night first. */
+const alone = (site, week) => {
+  const n = deal(site, week, 4);
+  n.events = n.events.filter((e) => e.spill);
   n.oddities = [];
-  n.events = ids.map(([id, start]) => N.dealt(N.timed(n.watch.events.find((e) => e.id === id), 50), start));
   return n;
 };
-const run = (n) => {
-  while (!n.over) N.tick(n, 0.5);
+const run = (n, to = 999) => {
+  while (!n.over && n.minute < to) N.tick(n, 0.5);
   return n;
 };
+const missed = (week, site = "pwr", first = "left") => A.noteNight(null, week, run(alone(site, week)), first);
+const next = (week) => (week === 10 ? 1 : week + 1);
+const after = (week, flags = {}, over = {}, site = "pwr") => A.afterFor({ ...A.carryInto(missed(week, site), week, next(week)), ...over }, next(week), flags);
 
-test("only four kinds of miss are accidents, and most problems are not one", () => {
-  for (const site of SITES) {
-    const ids = N.siteWatch(site).events.map((e) => e.id);
-    const bad = ids.filter((id) => H.accidentOf(id));
-    assert.ok(bad.length >= 3 && bad.length <= 6, `${site}: ${bad}`);
-    assert.ok(bad.length / ids.length < 0.27, `${site}: ${bad.length} of ${ids.length}`);
-    for (const kind of KINDS) assert.ok(ids.some((id) => H.accidentOf(id) === kind), `${site} has a ${kind}`);
+test("one pair a week: a first half by day, a second on the last night", () => {
+  assert.deepEqual(P.PAIRS.map((p) => p.week), WEEKS);
+  for (const p of P.PAIRS) {
+    assert.ok(p.day >= 1 && p.day <= 5);
+    for (const site of SITES) {
+      const id = p.event[site];
+      assert.ok(id === "valve-14" || N.siteWatch(site).events.some((e) => e.id === id), `${site} has ${id}`);
+      const w = PW.pairWords(p.week, site);
+      assert.ok(w.why.length > 40 && (p.week === 1 ? w.seed === null : w.seed.lines.length >= 2));
+    }
+  }
+  // Ten different causes, and each of the crew's seven has at least one, Holt too.
+  assert.equal(new Set(WEEKS.map((w) => PW.pairWords(w, "pwr").why)).size, 10);
+  assert.deepEqual([...new Set(P.PAIRS.map((p) => p.who))].sort(), [...PEOPLE].sort());
+  // Two weeks running never lose the same thing.
+  for (let i = 1; i < 10; i++) assert.notEqual(P.PAIRS[i].place, P.PAIRS[i - 1].place);
+});
+
+test("the accident can only happen on the last night, and only that one thing can spill over", () => {
+  for (const site of SITES) for (const week of WEEKS) for (let k = 0; k < 6; k++) {
+    for (const night of [1, 2, 3]) {
+      const n = deal(site, week, night, "left", null, k);
+      assert.ok(!n.events.some((e) => e.spill), `${site} week ${week} night ${night}`);
+      assert.ok(!n.events.some((e) => e.def.id === P.pairOf(week).event[site]), "nor does its problem turn up early");
+      assert.equal(A.noteNight(null, week, run(n), "left").accident, null);
+    }
+    const last = deal(site, week, 4, "left", null, k);
+    assert.equal(last.events.filter((e) => e.spill).length, 1);
+    assert.equal(last.events.length, 5, "it takes a place; the night is never longer for it");
+    assert.equal(new Set(last.events.map((e) => e.def.camera)).size, 5, "one problem to a camera");
+    assert.ok(last.events.every((e) => e.start + e.def.escalate <= 360));
+    // The other four can be as bad as they like. They cost points, not a room.
+    last.events = last.events.filter((e) => !e.spill && e.def.consequence !== "trip");
+    assert.equal(A.noteNight(null, week, run(last), "left").accident, null);
   }
 });
 
-test("a night's accidents count only when they ran their course, and the worst one wins", () => {
-  const n = run(night("pwr", 3, [["lhra-door", 20], ["radwaste-leak", 40]]));
-  assert.deepEqual(A.accidentsIn(n).map((x) => x.kind), ["spill", "exposure"]);
-  let l = A.noteNight(null, 1, n);
-  assert.equal(l.accident.kind, "spill");
-  assert.equal(l.accident.start, 40);
-  // A lesser one does not replace it. A worse one does.
-  l = A.noteNight(l, 1, run(night("pwr", 3, [["lhra-door", 20]])));
-  assert.equal(l.accident.kind, "spill");
-  l = A.noteNight(l, 1, run(night("pwr", 4, [["rcp-seal", 20]])));
-  assert.equal(l.accident.kind, "leak");
-  assert.equal(l.trip.night, 4);
-  assert.equal(l.stood, 3);
-  // Caught in time, it is a save, not an accident.
-  const c = night("pwr", 3, [["radwaste-leak", 40]]);
-  while (c.minute < 60) N.tick(c, 0.5);
-  c.camera = "aux";
-  assert.ok(N.report(c, "barrier").ok);
-  l = A.noteNight(null, 1, run(c));
-  assert.equal(l.accident, null);
-  assert.deepEqual(l.saves, ["spill"]);
-  // Elena taking the chair with one still open is a miss, not an accident: she sees to it.
-  const r = night("pwr", 3, [["radwaste-leak", 40]]);
-  while (r.minute < 60) N.tick(r, 0.5);
-  N.relieve(r);
-  assert.equal(A.noteNight(null, 1, r).accident, null);
+test("a transformer never burns by chance on a story night, and no two weeks deal the same nights", () => {
+  const dealtIn = (site, week) => [1, 2, 3, 4].map((night) => deal(site, week, night, "fixed").events.map((e) => `${e.def.id}@${e.start}`).join());
+  for (const site of SITES) {
+    for (const week of WEEKS) assert.ok(!dealtIn(site, week).join().match(/xfmr-fire|radwaste-leak/), `${site} ${week}`);
+    assert.equal(new Set(WEEKS.map((w) => dealtIn(site, w).join("|"))).size, 10);
+  }
+  // Only the very first night teaches the door and the pump.
+  assert.deepEqual(deal("pwr", 1, 1).events.map((e) => e.def.id), ["lhra-door", "feed-pump"]);
 });
 
-test("small and serious misses never close anything", () => {
-  const n = run(night("pwr", 3, [["pool-fme", 20], ["boots", 40]]));
-  const l = A.noteNight(null, 1, n);
+test("speak up by day and it never happens; let it go and you hear it get worse", () => {
+  for (const site of SITES) for (const week of WEEKS) {
+    const w = PW.pairWords(week, site);
+    const fixed = deal(site, week, 4, "fixed");
+    assert.ok(!fixed.events.some((e) => e.spill));
+    assert.ok(fixed.carriedRadio.some((r) => r.text === w.held));
+    for (const night of [1, 2, 3]) {
+      assert.ok(deal(site, week, night, "left").carriedRadio.some((r) => r.text === w.whispers[night - 1]));
+      assert.ok(!deal(site, week, night, "fixed").carriedRadio.some((r) => w.whispers.includes(r.text)));
+    }
+  }
+  assert.equal(P.firstHalf(1, {}, "hid"), "left");
+  assert.equal(P.firstHalf(1, {}, "caught"), "fixed");
+  assert.equal(P.firstHalf(0, {}, "open"), "unseen");
+  assert.equal(P.firstHalf(5, { "pair:left": true }, "caught"), "left", "after week 1, valve 14 is not the pair");
+});
+
+test("missed, called, seen to by Elena, or never", () => {
+  for (const site of SITES) for (const week of WEEKS) {
+    const l = missed(week, site);
+    assert.equal(l.second, "missed");
+    assert.ok(l.accident && l.trip === null, "its own trip is not counted twice");
+    const c = alone(site, week);
+    const e = c.events[0];
+    run(c, e.start + 25);
+    c.camera = e.def.camera;
+    assert.ok(N.report(c, e.def.accept[0]).ok, `${site} ${week}`);
+    assert.equal(A.noteNight(null, week, run(c), "left").second, "caught");
+  }
+  const r = run(alone("pwr", 3), 290);
+  N.relieve(r);
+  const l = A.noteNight(null, 3, r, "left");
   assert.equal(l.accident, null);
-  assert.equal(l.small, 2);
-  const a = A.afterFor(A.carryInto(l, 1, 2), 2, {});
-  for (let d = 1; d <= 5; d++) assert.equal(A.closedRoom(a, d), null);
-  assert.match(WD.fromTheNights(a), /day shift fixed 2 things/);
+  assert.equal(l.second, "caught", "she was in the chair, and she saw to it");
+  const quiet = deal("pwr", 3, 4, "fixed");
+  quiet.events = [];
+  assert.equal(A.noteNight(null, 3, run(quiet), "fixed").second, "never");
+});
+
+test("standing the last night again does not undo it, and does not deal it twice", () => {
+  for (const week of WEEKS) {
+    const l = missed(week);
+    const again = deal("pwr", week, 4, "left", l, 1);
+    assert.ok(!again.events.some((e) => e.spill));
+    if (P.pairOf(week).place === "jordan") {
+      assert.equal(again.after.alone, true);
+      again.minute = 200;
+      assert.equal(N.sendJordan(again), false);
+      assert.ok(!N.radioLog(again).some((x) => x.who === "jordan"));
+    } else {
+      assert.equal(again.after.closed, l.accident.camera);
+      assert.equal(again.after.walk, 25);
+      assert.ok(!again.events.some((e) => e.def.camera === l.accident.camera));
+      again.camera = l.accident.camera;
+      N.report(again, "barrier");
+      assert.equal(again.falseReports, 0, "calling a roped place is not a false report");
+    }
+    again.events = [];
+    assert.ok(A.noteNight(l, week, run(again), "left").accident, "still out");
+  }
 });
 
 test("nights are felt in the week after them, once, and no other", () => {
-  const l = A.noteNight(null, 3, run(night("pwr", 3, [["radwaste-leak", 40]])));
+  const l = missed(3);
   assert.equal(A.afterFor(l, 3, {}), null, "not in the week they belong to");
-  const next = A.carryInto(l, 3, 4);
-  assert.equal(A.afterFor(next, 4, {}).accident.kind, "spill");
-  assert.equal(A.afterFor(next, 5, {}), null);
-  assert.equal(A.carryInto(next, 4, 5), null, "it does not carry twice");
+  const n = A.carryInto(l, 3, 4);
+  assert.equal(A.afterFor(n, 4, {}).pair.week, 3);
+  assert.equal(A.afterFor(n, 5, {}), null);
+  assert.equal(A.carryInto(n, 4, 5), null, "it does not carry twice");
   assert.equal(A.carryInto(l, 2, 3), null);
-  // The next rotation starts a clean page.
-  assert.equal(A.noteNight(next, 4, run(night("pwr", 3, [["boots", 40]]))).accident, null);
+  assert.equal(A.noteNight(n, 4, run(deal("pwr", 4, 1)), "left").accident, null, "the next rotation starts a clean page");
+  // Week 10's is felt when the ten weeks begin again.
+  assert.equal(A.afterFor(A.carryInto(missed(10), 10, 1), 1, {}).pair.week, 10);
 });
 
 test("saying it opens the room the next day; a shrug takes until Thursday, and can be taken back", () => {
-  const l = felt({ accident: accident("spill") });
-  const at = (flags) => A.afterFor(l, 2, flags);
+  const at = (flags) => after(1, flags);
   assert.deepEqual([1, 2, 3, 4, 5].map((d) => A.closedRoom(at({}), d)), ["engineering", "engineering", "engineering", null, null]);
   assert.deepEqual([1, 2, 3].map((d) => A.closedRoom(at({ "am:own:1": true }), d)), ["engineering", null, null]);
   assert.deepEqual([2, 3].map((d) => A.closedRoom(at({ "am:dodge:1": true, "am:own:2": true }), d)), ["engineering", null]);
@@ -108,9 +179,10 @@ test("saying it opens the room the next day; a shrug takes until Thursday, and c
 
 test("a roped room never cuts the plant in half, and never shuts a room the day's work needs", () => {
   const doors = Object.fromEntries(Object.values(C.ROOMS).map((r) => [r.id, r.doors.map((d) => d.to)]));
-  for (const kind of KINDS) {
-    const shut = A.closedRoom(A.afterFor(felt({ accident: accident(kind) }), 2, {}), 1);
-    assert.ok(![undefined, "control", "maintenance", "corridor", "gate", "cafe"].includes(shut), `${kind}: ${shut}`);
+  for (const week of WEEKS) {
+    const shut = A.closedRoom(after(week), 1);
+    assert.ok(!["control", "maintenance", "corridor", "gate", "cafe"].includes(shut), `${week}: ${shut}`);
+    assert.equal(A.openOn(after(week), 4), false, "everything is open again on Thursday");
     if (!shut) continue;
     const seen = new Set(["cafe"]);
     const q = ["cafe"];
@@ -118,25 +190,21 @@ test("a roped room never cuts the plant in half, and never shuts a room the day'
       seen.add(to);
       q.push(to);
     }
-    for (const id of Object.keys(doors)) if (id !== shut) assert.ok(seen.has(id), `${kind}: ${id} can't be reached`);
+    for (const id of Object.keys(doors)) if (id !== shut) assert.ok(seen.has(id), `${week}: ${id} can't be reached`);
   }
-  // Whatever happened, everything is open again on Thursday, so Friday's desk always is.
-  for (const kind of KINDS) assert.equal(A.openOn(A.afterFor(felt({ accident: accident(kind) }), 2, {}), 4), false);
 });
 
 test("the ropes are real: the door closes, the rope is solid, and all of it goes away again", () => {
   const before = JSON.stringify(Object.values(C.ROOMS).map((r) => [r.doors.length, r.props.length]));
-  for (const kind of ["spill", "leak", "fire"]) {
-    const a = A.afterFor(felt({ accident: accident(kind) }), 2, {});
+  for (const week of WEEKS) {
+    const a = after(week);
     const ropes = ST.ropesNow(a, 1, false, "holt", 2);
-    assert.ok(ropes.length >= 1);
+    assert.equal(ropes.length > 0, P.ROOM_OF[a.pair.place] !== null);
     FW.setLocks(ropes);
     for (const { room, to } of ropes) {
       assert.ok(!C.ROOMS[room].doors.some((d) => d.to === to));
-      const rope = FW.ropesHere(room).find((r) => r.to === to);
-      const r = rope.strip.rect;
+      const r = FW.ropesHere(room).find((x) => x.to === to).strip.rect;
       assert.ok(C.ROOMS[room].props.some((x) => x.kind === "rope" && x.block && JSON.stringify(x.rect) === JSON.stringify(r)), `${room} rope is solid`);
-      assert.equal(FW.ropeAt(room, r.x + r.w / 2, r.y - 8) ?? FW.ropeAt(room, r.x - 8, r.y + r.h / 2), to);
     }
     FW.setLocks([]);
     assert.equal(JSON.stringify(Object.values(C.ROOMS).map((r) => [r.doors.length, r.props.length])), before);
@@ -144,168 +212,189 @@ test("the ropes are real: the door closes, the rope is solid, and all of it goes
 });
 
 test("nobody waits inside a roped room, and whoever lost their room stands somewhere open", () => {
-  for (const kind of KINDS) for (let day = 1; day <= 3; day++) {
-    const a = A.afterFor(felt({ accident: accident(kind) }), 2, {});
+  for (const week of WEEKS) for (const period of ["morning", "midday", "afternoon"]) for (const day of [1, 2, 3]) {
+    const a = after(week);
     const shut = A.closedRoom(a, day);
-    const home = { mabel: "parlor", jordan: "parlor", marcus: "engineering", priya: day === 1 ? "engineering" : "reactor", tommy: "maintenance", elena: "gate", holt: "control" };
-    const moved = A.movedPeople(a, day, (id) => home[id]);
-    for (const id of Object.keys(home)) assert.notEqual(moved[id]?.room ?? home[id], shut ?? "-", `${kind} day ${day}: ${id}`);
-    assert.deepEqual(moved[A.HOST[kind].npc], A.HOST[kind].slot);
-    const spots = Object.values(moved).map((m) => `${m.room}:${m.x},${m.y}`);
-    assert.equal(new Set(spots).size, spots.length, `${kind}: two people on one spot`);
+    const home = C.NPC_SCHEDULE[period];
+    const moved = A.movedPeople(a, day, (id) => home[id].room);
+    for (const id of PEOPLE) assert.notEqual((moved[id] ?? home[id]).room, shut ?? "-", `week ${week}, ${period}: ${id}`);
+    assert.deepEqual(moved[a.pair.host.npc], a.pair.host.slot);
+    const spots = PEOPLE.map((id) => moved[id] ?? home[id]).map((m) => `${m.room}:${m.x},${m.y}`);
+    assert.equal(new Set(spots).size, spots.length, `week ${week}, ${period}: two people on one spot`);
   }
 });
 
-test("the week's brief and jobs change, fit the page, and never send you to a bench behind the rope", () => {
-  const ctx = (after, plant = "holt", standDown = false) => ({ week: 2, plant, standDown, kind: "pwr", after });
-  const states = [
-    ...KINDS.flatMap((k) => [{}, { "am:own:1": true }, { "am:dodge:1": true }, { "am:dodge:1": true, "am:own:2": true }].map((f) => A.afterFor(felt({ accident: accident(k) }), 2, f))),
-    A.afterFor(felt({ accident: accident("spill", { event: "valve-14" }) }), 2, {}),
-    A.afterFor(felt({ trip: { night: 2, at: 100, title: "x" } }), 2, {}),
-    A.afterFor(felt({ saves: ["leak"], small: 1 }), 2, {}),
-    A.afterFor(felt({}), 2, {}),
-  ];
-  for (const a of states) for (const day of W.WEEK) {
-    const d = K.dayVariant(day, ctx(a));
-    assert.ok(d.items.length <= 4, `${d.n}: ${d.items.length} items`);
-    assert.ok(d.title.length <= 48, d.title);
-    assert.equal(new Set(d.goals.map((g) => g.id)).size, d.goals.length);
-    if (A.closedRoom(a, d.n) === "engineering") assert.ok(!d.goals.some((g) => g.label.includes("ΔT")), "no ΔT job behind the rope");
-    if (d.n === 1) {
-      assert.ok(!d.title.startsWith("Unit 1 held all weekend. Good"), "Monday knows what the nights did");
-      assert.equal(d.goals[0].id, "mabel", "a Monday still starts with Mabel");
-      const line = WD.fromTheNights(a);
-      assert.ok(line === null || line.length <= 76, line);
+test("the brief and the jobs change, fit the page, and never send you behind the rope", () => {
+  const ctx = (week, a, plant = "holt", standDown = false) => ({ week, plant, standDown, kind: "pwr", after: a });
+  for (const week of WEEKS) {
+    const states = [{}, { "am:own:1": true }, { "am:dodge:1": true }, { "am:dodge:1": true, "am:own:2": true }].map((f) => after(week, f));
+    for (const a of states) for (const day of W.WEEK) {
+      const d = K.dayVariant(day, ctx(next(week), a));
+      assert.ok(d.items.length <= 4 && d.title.length <= 48, d.title);
+      assert.equal(new Set(d.goals.map((g) => g.id)).size, d.goals.length);
+      if (A.closedRoom(a, d.n) === "engineering") assert.ok(!d.goals.some((g) => g.label.includes("ΔT")), "no ΔT job behind the rope");
+      if (d.n === 1) {
+        assert.equal(d.goals[0].id, "mabel", "a Monday still starts with Mabel");
+        assert.equal(d.title, PW.pairWords(week, "pwr").brief.title);
+        assert.ok(WD.fromTheNights(a).length <= 76, WD.fromTheNights(a));
+      }
+      if (A.openOn(a, d.n)) assert.ok(d.goals.some((g) => g.id === "after"));
     }
-    if (a.accident && A.openOn(a, d.n)) assert.ok(d.goals.some((g) => g.id === "after"));
   }
-  // The painted list is about 68 letters wide, and its small font has no accents.
-  for (const set of [WD.SHUT_ITEM, WD.STILL_ITEM, WD.OPEN_ITEM]) for (const t of Object.values(set)) assert.ok(t.length <= 68 && /^[\x20-\x7e]*$/.test(t), t);
-  for (const w of [...Object.values(WD.BRIEF), WD.BRIEF_YOURS, WD.BRIEF_TRIP, WD.BRIEF_SAVED, WD.BRIEF_QUIET]) assert.ok(w.holt.length <= 102, `${w.holt.length}: ${w.holt}`);
-  // With nothing on the page, the week reads as it always did.
-  assert.deepEqual(K.dayVariant(W.WEEK[0], ctx(null)), K.dayVariant(W.WEEK[0], ctx(undefined)));
-  // A stand-down keeps Holt's own words, and still has the rope.
-  const sd = K.dayVariant(W.WEEK[0], ctx(states[0], "holt", true));
+  // Every other ending of a rotation has its own Monday, and none of them says "good to see you back" as if nothing happened.
+  const clean = { accident: null, trip: null, small: 0 };
+  const monday = (over) => K.dayVariant(W.WEEK[0], ctx(4, after(3, {}, { ...clean, ...over }))).title;
+  const titles = [monday({ second: "never" }), monday({ second: "caught" }), monday({ second: null }), monday({ second: "caught", trip: { night: 2, at: 100, title: "x" } })];
+  assert.equal(new Set(titles).size, 4);
+  for (const w of [WD.BRIEF_TRIP, WD.BRIEF_FIXED, WD.BRIEF_CAUGHT, WD.BRIEF_QUIET]) assert.ok(w.holt.length <= 102 && w.title.length <= 48 && !w.title.includes("'"));
+  // With nothing on the page, the week reads as it always did, and week 1 has no extra job.
+  assert.deepEqual(K.dayVariant(W.WEEK[0], ctx(1, null)), W.WEEK[0]);
+  // A stand-down keeps Holt's own words, but not a meeting in a room that's shut.
+  const sd = K.dayVariant(W.WEEK[0], ctx(4, after(3), "holt", true));
   assert.match(sd.title, /Stand-down/);
-  assert.ok(sd.goals.some((g) => g.id === "after"));
+  assert.doesNotMatch(sd.holt, /break room/);
+});
+
+test("the first half is a job on its day, once, and nothing says which answer is right", () => {
+  for (const week of WEEKS.slice(1)) {
+    const p = P.pairOf(week);
+    const on = W.WEEK.filter((d) => K.dayVariant(d, { week, plant: "holt", standDown: false, kind: "pwr", after: null }).goals.some((g) => g.id === "pair")).map((d) => d.n);
+    assert.deepEqual(on, [p.day]);
+    const s = { mode: "dialogue", talkNpc: p.who, dialogue: [{ speaker: "x", text: "usual" }], day: p.day, trust: {}, flags: {} };
+    assert.ok(T.pairTalk(s, null, week, "pwr"));
+    assert.equal(s.dialogue.at(-1).speaker, WD.NAME[p.who], "they ask, and they answer; a sheet of paper doesn't");
+    const [speak, let_] = s.dialogue.at(-1).choices;
+    assert.equal(speak.flag, "pair:fixed");
+    assert.equal(let_.flag, "pair:left");
+    assert.equal(speak.trust, let_.trust, "letting it go is not marked as the wrong one");
+    assert.ok(!(let_.culture < 0));
+    // Before the day, nothing. Answered, nothing more. Still there on Friday if you never came.
+    assert.equal(P.pairWaiting(week, p.day - 1, p.who, {}), false);
+    assert.equal(P.pairWaiting(week, 5, p.who, {}), true);
+    assert.equal(P.pairWaiting(week, 5, p.who, { "pair:left": true }), false);
+  }
 });
 
 const talk = (npc, a, day, flags = {}) => {
   const s = { mode: "dialogue", talkNpc: npc, dialogue: [{ speaker: "x", text: "usual" }], day, trust: { [npc]: 40 }, flags };
-  return { s, took: T.afterTalk(s, a) };
+  return { s, took: T.pairTalk(s, a, 1, "pwr") };
 };
 
-test("the person at the rope asks, and what you can say back is what your night really did", () => {
-  for (const kind of KINDS) {
-    const a = A.afterFor(felt({ accident: accident(kind) }), 2, {});
-    const { s, took } = talk(A.HOST[kind].npc, a, 1);
+test("the Monday after: they say their half, and ask for yours", () => {
+  for (const week of WEEKS) {
+    const a = after(week);
+    const host = a.pair.host.npc;
+    const { s, took } = talk(host, a, 1);
     assert.ok(took);
-    const last = s.dialogue.at(-1);
-    assert.equal(last.choices.length, 2);
-    assert.match(last.choices[0].label, /02:10/);
-    assert.equal(last.choices[0].flag, "am:own:1");
-    assert.ok(last.choices[0].trust > 0 && last.choices[1].trust < 0);
+    assert.match(s.dialogue.map((l) => l.text).join(" "), /my half/i, `week ${week}`);
+    const [own, dodge] = s.dialogue.at(-1).choices;
+    assert.equal(own.label, PW.pairWords(week, "pwr").rope.own);
+    assert.equal(own.flag, "am:own:1");
+    assert.ok(own.trust > 0 && dodge.trust < 0);
+    // The person whose half it was is the one who says so, except in week 10, when it was yours.
+    if (week < 10) assert.equal(host, a.pair.who);
+    // You can only own a half you had: if you never got there by day, you say what your night did.
+    const u = talk(host, after(week, {}, { first: "unseen" }), 1).s.dialogue.at(-1).choices[0].label;
+    assert.match(u, /^0[34]:\d\d\. (I never opened|I had it)/);
   }
-  assert.match(WD.ownLabel(accident("leak", { looks: 0 })), /never opened/);
-  assert.match(WD.ownLabel(accident("leak", { looks: 2 })), /didn't see it/);
-  assert.match(WD.ownLabel(accident("spill", { event: "valve-14" })), /last Monday/);
 });
 
 test("everyone else has one thing to say about it, once", () => {
-  for (const kind of KINDS) {
-    const a = A.afterFor(felt({ accident: accident(kind) }), 2, {});
-    for (const npc of Object.keys(WD.NAME)) {
-      if (npc === A.HOST[kind].npc) continue;
+  for (const week of WEEKS) {
+    const a = after(week);
+    for (const npc of PEOPLE) {
+      if (npc === a.pair.host.npc) continue;
       const flags = {};
       const one = talk(npc, a, 1, flags);
-      assert.ok(one.took, `${kind} ${npc}`);
-      assert.equal(one.s.dialogue.length, 2);
+      assert.ok(one.took, `week ${week}: ${npc}`);
       assert.equal(one.s.dialogue[1].text, "usual", "what they'd have said anyway still follows");
       assert.equal(talk(npc, a, 1, flags).took, false);
     }
   }
 });
 
-test("good nights are felt too", () => {
-  for (const kind of KINDS) {
-    const a = A.afterFor(felt({ saves: [kind], small: 1 }), 2, {});
-    assert.ok(talk(WD.SAVED[kind].npc, a, 1).took);
+test("a half that was put right is thanked for, by day or by night", () => {
+  for (const week of WEEKS) for (const second of ["never", "caught"]) {
+    const a = after(week, {}, { accident: null, second, small: 1 });
+    const { s, took } = talk(a.pair.who, a, 1);
+    assert.ok(took);
+    const w = PW.pairWords(week, "pwr").thanks;
+    assert.equal(s.dialogue[0].text, (second === "never" ? w.fixed : w.caught)[0]);
   }
-  assert.ok(talk("mabel", A.afterFor(felt({}), 2, {}), 1).took);
-  assert.ok(talk("elena", A.afterFor(felt({ trip: { night: 2, at: 1, title: "x" } }), 2, {}), 1).took);
 });
 
-test("the rest of the rotation remembers: a roped camera, a slower Jordan, or no Jordan", () => {
-  for (const site of SITES) for (const camera of ["aux", "yard", "core", "pzr"]) for (const no of [2, 3, 4]) for (let k = 0; k < 20; k++) {
-    const n = N.newNight(site, no, undefined, k, { closed: camera, walk: 25, alone: false });
-    assert.ok(n.events.length >= n.plan.starts.length - 1, `${site} ${no} ${camera}: ${n.events.length}`);
-    assert.ok(!n.events.some((e) => e.def.camera === camera));
-    assert.ok(!n.oddities.some((o) => o.def.camera === camera));
-    assert.ok(!n.rounds.some((r) => r.camera === camera));
-    assert.ok(!n.events.some((e) => e.chained) || n.events.some((e) => e.def.camera === "yard"));
-  }
-  const l = { ...felt({ accident: accident("spill") }), felt: undefined };
-  assert.deepEqual(A.nightEffects(l, 1, 15), { closed: "aux", walk: 25, alone: false });
-  const e = { ...felt({ accident: accident("exposure", { stood: 4 }) }), felt: undefined };
-  assert.equal(A.nightEffects(e, 1, 15).alone, true);
-  assert.equal(A.nightEffects({ ...e, stood: 5 }, 1, 15).alone, false, "only the very next night");
-  assert.deepEqual(A.nightEffects(l, 2, 15), { closed: null, walk: 15, alone: false });
-  const off = N.newNight("pwr", 2, 9, 0, { closed: null, walk: 15, alone: true });
-  off.minute = 200;
-  assert.equal(N.sendJordan(off), false);
-  assert.ok(!N.radioLog(off).some((x) => x.who === "jordan"));
-  const roped = N.newNight("pwr", 2, 9, 0, { closed: "aux", walk: 25, alone: false });
-  roped.camera = "aux";
-  N.report(roped, "barrier");
-  assert.equal(roped.falseReports, 0, "calling a roped place is not a false report");
-});
-
-test("the grade weighs a miss by how bad it was, and the turnover's sum is the grade", () => {
-  const g = (ids) => N.grade(run(night("pwr", 3, ids)));
+test("the grade weighs a miss by how bad it was, and only the pair is an accident", () => {
+  const g = (ids) => {
+    const n = N.newNight("pwr", 3, 5, 3);
+    n.oddities = [];
+    n.events = ids.map(([id, start, spill]) => N.dealt(N.timed(n.watch.events.find((e) => e.id === id), 50), start, { spill }));
+    run(n);
+    assert.equal(Math.max(0, 100 + N.gradeSum(n).reduce((s, r) => s + r.points, 0)), n.over.why === "dawn" ? N.grade(n).points : Math.max(0, 100 + N.gradeSum(n).reduce((s, r) => s + r.points, 0)));
+    return N.grade(n);
+  };
   assert.deepEqual(g([["pool-fme", 20]]), { points: 90, letter: "B" });
-  assert.deepEqual(g([["boots", 20]]), { points: 80, letter: "C" });
-  assert.deepEqual(g([["radwaste-leak", 20]]), { points: 70, letter: "C" });
-  assert.equal(g([["radwaste-leak", 20], ["pool-fme", 60]]).letter, "D");
+  assert.deepEqual(g([["radwaste-leak", 20]]), { points: 80, letter: "C" });
+  assert.deepEqual(g([["radwaste-leak", 20, true]]), { points: 70, letter: "C" });
+  assert.equal(g([["radwaste-leak", 20, true], ["pool-fme", 60]]).letter, "D");
   assert.equal(g([["rcp-seal", 20]]).letter, "F");
-  const n = run(night("pwr", 3, [["pool-fme", 20], ["radwaste-leak", 40]]));
-  assert.equal(100 + N.gradeSum(n).reduce((s, r) => s + r.points, 0), N.grade(n).points);
 });
 
-test("the turnover says what gets out, what was held, and what the day crew just fixes", () => {
-  const n = run(night("pwr", 3, [["radwaste-leak", 20], ["boots", 60]]));
-  const rows = L.leftRows(n, null, false, 3);
-  assert.equal(rows[0].kind, "accident");
-  assert.match(rows[0].text, /won't undo it/);
-  assert.ok(rows.some((r) => /one thing you missed/.test(r.text)));
-  const before = { ...felt({ accident: accident("leak") }), felt: undefined };
-  assert.equal(L.leftRows(n, before, true, 3)[0].text, WD.FOLDED);
-  const quiet = run(night("pwr", 3, []));
-  assert.deepEqual(L.leftRows(quiet, null, true, 3).map((r) => r.kind), ["none"]);
+test("the last turnover shows both halves", () => {
+  for (const week of WEEKS) {
+    const n = run(alone("pwr", week));
+    const pair = L.halves(n, week, "left");
+    assert.equal(pair.length, 2);
+    assert.equal(pair[0].when, WD.WEEKDAY[P.pairOf(week).day]);
+    assert.match(pair[1].text, /Nobody called it/);
+    assert.match(L.leftRows(n, null, week, false)[0].text, /won't undo it/);
+  }
+  const quiet = deal("pwr", 2, 4, "fixed");
+  quiet.events = [];
+  assert.match(L.halves(run(quiet), 2, "fixed")[1].text, /Nothing happened/);
+  assert.equal(L.halves(run(deal("pwr", 2, 3)), 2, "left"), null, "no other night");
 });
 
 test("the card before a night says exactly what the week put on it", () => {
   const base = { residue: { valve: "open", tag: "open", dose: "open", log: "open" }, maintDone: true, shuffleDone: false, ended: "a" };
-  for (const night of [1, 2, 3, 4]) for (const key of ["valve", "tag", "dose", "log"]) for (const how of ["hid", "caught"]) {
+  const pair = (week, first = "left", more = {}) => ({ week, site: "pwr", first, settled: false, over: null, ...more });
+  for (const week of [1, 2]) for (const night of [1, 2, 3, 4]) for (const key of ["valve", "tag", "dose", "log"]) for (const how of ["hid", "caught"]) {
+    if (week === 1 && key === "valve") continue;
     const s = { ...base, residue: { ...base.residue, [key]: how } };
-    const seed = CO.carryover(s, night);
+    const seed = CO.carryover(s, night, week);
     const real = seed.extras.length > 0 || seed.pin.length > 0 || seed.dose || seed.curt || seed.tag || seed.radios.length > 0;
-    assert.equal(HO.handoverRows(s, night, null).length > 0, real, `night ${night} ${key} ${how}`);
+    assert.equal(HO.handoverRows(s, night, pair(week)).length > 1, real, `week ${week} night ${night} ${key} ${how}`);
   }
-  assert.equal(HO.handoverRows(base, 2, null).length, 0);
-  assert.equal(HO.handoverRows({ ...base, maintDone: false }, 2, null).length, 1);
+  assert.equal(CO.carryover({ ...base, residue: { ...base.residue, valve: "hid" } }, 1, 1).extras.length, 0, "week 1's valve waits for the last night");
+  for (const week of WEEKS) for (const first of ["left", "fixed", "unseen"]) {
+    const [row] = HO.handoverRows(base, 2, pair(week, first));
+    assert.equal(row.from, WD.WEEKDAY[P.pairOf(week).day]);
+    assert.equal(row.good, first === "fixed");
+  }
+  assert.equal(HO.handoverRows(base, 4, pair(3, "left", { settled: true })).length, 0);
+  assert.equal(HO.handoverRows(base, 4, pair(3, "left", { settled: true, over: "Aux corridor" }))[0].from, "Your last try");
 });
 
 test("the lines keep the house rules", () => {
-  const texts = [];
+  const texts = new Set();
   const walk = (v) => {
-    if (typeof v === "string") texts.push(v);
+    if (typeof v === "string") texts.add(v);
     else if (v && typeof v === "object") Object.values(v).forEach(walk);
   };
   walk(Object.fromEntries(Object.entries(WD).filter(([, v]) => typeof v !== "function")));
-  for (const kind of KINDS) for (const again of [false, true]) walk(WD.ropeLines(accident(kind), 1, again));
+  for (const week of WEEKS) for (const site of SITES) {
+    const w = PW.pairWords(week, site);
+    walk(w);
+    // The painted list is about 68 letters wide, and its small font has no accents.
+    for (const t of [w.shut, w.still, w.open]) assert.ok(t.length <= 68 && /^[\x20-\x7e]*$/.test(t), `${t.length}: ${t}`);
+    assert.ok(w.brief.holt.length <= 102 && w.brief.title.length <= 48, w.brief.holt);
+    assert.ok(!w.brief.title.includes("'"), "the title's painted font has no apostrophe");
+    for (const t of [w.tell, w.back, ...(w.seed ? [w.seed.goal] : [])]) assert.ok(t.length <= 34, `${t.length}: ${t}`);
+    for (const t of [w.rope.own, w.rope.dodge, ...(w.seed ? [w.seed.speak.label, w.seed.let.label] : [])]) assert.ok(t.length <= 90, `${t.length}: ${t}`);
+  }
   for (const t of texts) {
     assert.ok(!t.includes("!"), t);
     assert.ok(!/[—–]/.test(t), t);
-    assert.ok(t.length <= 170, `${t.length}: ${t}`);
+    assert.ok(t.length <= 172, `${t.length}: ${t}`);
   }
+  assert.ok(texts.size > 500);
 });

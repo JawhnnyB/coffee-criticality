@@ -70,6 +70,8 @@ export interface Choice {
 }
 
 export interface Line {
+  /** Written on the thing you are looking at, when it isn't a person speaking (aftermath/pairWords.ts). */
+  note?: string;
   speaker: string;
   text: string;
   mood?: Mood;

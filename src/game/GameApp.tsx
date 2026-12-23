@@ -180,7 +180,7 @@ import { nightWalkDirection, setNightWalk } from "./week";
 import { afterFor, carryInto, readLedger, writeLedger } from "./aftermath/model";
 import { setNewFloor } from "./aftermath/rope";
 import { floorStep, newFloor, nextStep, pinPeople, ropeLine, ropesNow, travelShut } from "./aftermath/step";
-import { afterTalk } from "./aftermath/talk";
+import { pairTalk } from "./aftermath/talk";
 import { fromTheNights } from "./aftermath/words";
 import { fridayLog } from "./refuel/byType";
 import { validBundle, referenceBundle } from "./refuel/bwrBundle";
@@ -1085,16 +1085,15 @@ export function GameApp() {
       const ropes = ropesNow(after, s.day, !!nightWalkRef.current, plantOf(s.flags), weekOf(s.flags));
       setLocks([...lockedDoors(s), ...ropes]);
       setNewFloor(newFloor(after, s.day));
-      const news = nightWalkRef.current || s.flags["rot:nights"] || s.flags.endingWalk ? {} : floorStep(s, after);
+      const news = nightWalkRef.current || s.flags["rot:nights"] || s.flags.endingWalk ? {} : floorStep(s, after, weekOf(s.flags));
       if (news.toast) pushMsg(s, news.toast);
       if (news.log) pushLog(s, "note", news.log);
       // Walking up to a rope (aftermath/): the sim has already closed the doorway.
       const roped = s.mode === "play" && ropes.length ? ropeAt(s.room, s.x, s.y) : null;
       const rope = roped ? ropes.find((r) => r.room === s.room && r.to === roped) : null;
-      const kindOf = after?.accident ?? readLedger(plantOf(s.flags))?.accident;
-      if (rope && kindOf && performance.now() - lockToastRef.current > 6000) {
+      if (rope && performance.now() - lockToastRef.current > 6000) {
         lockToastRef.current = performance.now();
-        pushMsg(s, ropeLine(after, s.day, !!nightWalkRef.current, kindOf.kind));
+        pushMsg(s, ropeLine(after, s.day, !!nightWalkRef.current, weekOf(s.flags)));
       }
       const on = flowOn(s);
       const beat = on ? beatOf(s) : null;
@@ -1405,7 +1404,7 @@ export function GameApp() {
           const first = !s.flags[`social:met:${npc}`];
           s.flags[`social:met:${npc}`] = true;
           // What the nights left comes first (aftermath/talk.ts). One thing in a conversation, never two.
-          if (first || !afterTalk(s, contextOf(s.flags).after ?? null)) addScene(s, first);
+          if (first || !pairTalk(s, contextOf(s.flags).after ?? null, weekOf(s.flags), siteKind(s.plant))) addScene(s, first);
         }
         const voiced = voiceFor(s, s.dialogue);
         if (voiced !== s.dialogue) {
@@ -2517,9 +2516,9 @@ export function GameApp() {
           <DialogueStage
             line={line}
             item={backdropAt(s.dialogue, s.dialogueI)?.kind === "memory" ? undefined : heldItem(s.dialogue, s.dialogueI)}
-            npc={speakerNpc(line.speaker) ?? s.talkNpc}
-            role={(speakerNpc(line.speaker) ?? s.talkNpc) ? NPCS[(speakerNpc(line.speaker) ?? s.talkNpc)!].role : ""}
-            beat={s.talkNpc && (speakerNpc(line.speaker) ?? s.talkNpc) === s.talkNpc ? say(NPC_INTRO[s.talkNpc].beat) : undefined}
+            npc={line.note ? null : (speakerNpc(line.speaker) ?? s.talkNpc)}
+            role={line.note ? "" : (speakerNpc(line.speaker) ?? s.talkNpc) ? NPCS[(speakerNpc(line.speaker) ?? s.talkNpc)!].role : ""}
+            beat={!line.note && s.talkNpc && (speakerNpc(line.speaker) ?? s.talkNpc) === s.talkNpc ? say(NPC_INTRO[s.talkNpc].beat) : undefined}
             who={s.talkNpc && s.dialogueI === 0 && line.speaker && !introTalkRef.current.on ? say(NPC_INTRO[s.talkNpc].who) : undefined}
             time={s.timeLabel}
             room={backdropAt(s.dialogue, s.dialogueI)?.caption ?? ROOMS[s.room].name}
@@ -3396,6 +3395,17 @@ function PixelPortrait({ npc, mood }: { npc: NpcId; mood?: Mood }) {
   return <CastFace id={npc} zoom={4} live />;
 }
 
+/** Not a face: the sheet, the printout or the log you are looking at, with what it says. */
+function SheetCard({ text }: { text: string }) {
+  return (
+    <div className="cc-sheet" data-testid="talk-sheet" aria-hidden>
+      {text.split("\n").map((l, i) => (
+        <span key={i}>{l || "\u00a0"}</span>
+      ))}
+    </div>
+  );
+}
+
 function HeartRow({ n }: { n: number }) {
   return (
     <div className="flex gap-0.5" aria-label={`${n} of 5 hearts`}>
@@ -3467,6 +3477,7 @@ function DialogueStage({
           </div>
         ) : null}
         {npc ? <PixelPortrait npc={npc} mood={line.mood} /> : null}
+        {line.note ? <SheetCard text={line.note} /> : null}
         <div className="min-w-0 flex-1">
           <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">
             {time} · {room} · clock frozen
@@ -3479,7 +3490,7 @@ function DialogueStage({
               {role ? <p className="text-[11px] text-[#6a4a32]">{role}</p> : null}
               {beat ? <p className="text-[11px] leading-snug text-[#6a4a32]">{beat}</p> : null}
             </div>
-            <HeartRow n={hearts} />
+            {line.note ? null : <HeartRow n={hearts} />}
           </div>
           {who ? <p className="mt-2 text-[12px] leading-relaxed text-[#6a4a32]">{who}</p> : null}
           <Chatter

@@ -1,11 +1,13 @@
 /**
  * The card before each night: what your own week put on this watch. The owner, 23 December 2026: "Is it clear how the
  * errors made during the day affect the night?" It wasn't. Every line here is one that carryover.ts really applies
- * tonight, or one that the ledger (aftermath/model.ts) does.
+ * tonight, or the week's pair (aftermath/pairs.ts), which is there every night until the last one settles it.
  */
 import type { CarryInput } from "./carryover";
-import { overLine } from "../aftermath/words";
-import type { Accident } from "../aftermath/model";
+import type { SiteKind } from "../plantLoops";
+import { pairOf, type FirstHalf } from "../aftermath/pairs";
+import { pairWords } from "../aftermath/pairWords";
+import { overLine, WEEKDAY } from "../aftermath/words";
 
 export interface HandoverRow {
   /** When it was: a weekday, or an earlier night. */
@@ -15,14 +17,27 @@ export interface HandoverRow {
   good: boolean;
 }
 
-export function handoverRows(s: CarryInput, night: number, over: { accident: Accident; camera: string } | null): HandoverRow[] {
+/** The week's pair, as the card tells it: which week, which reactor, what was done by day, and whether it is over. */
+export interface PairNote {
+  week: number;
+  site: SiteKind;
+  first: FirstHalf;
+  /** The last night already settled it, on an earlier try. */
+  settled: boolean;
+  /** Its camera is roped off tonight (the name of it), or Jordan is off. */
+  over: string | null;
+}
+
+export function handoverRows(s: CarryInput, night: number, pair: PairNote): HandoverRow[] {
   const out: HandoverRow[] = [];
   const add = (from: string, good: boolean, text: string) => out.push({ from, good, text });
-  // The cleanup crew is standing at valve 14 already, so it can't be tonight's surprise.
-  const shut = over && over.accident.kind !== "exposure" ? over.accident.camera : null;
-  if (over) add(over.accident.night === night ? "Your last try" : `Night ${over.accident.night}`, false, overLine(over.accident, over.camera));
-  if (night === 1 && s.residue.valve === "hid" && shut !== "aux") add("Monday", false, "You saw valve 14 and said nothing. It's still leaking, and tonight it gets worse.");
-  if (night === 1 && s.residue.valve === "caught") add("Monday", true, "You spoke up about valve 14. Tommy repacked it, and it's dry.");
+  const p = pairOf(pair.week);
+  if (pair.over !== null) add("Your last try", false, overLine(p.place, pair.over));
+  else if (!pair.settled) add(WEEKDAY[p.day], pair.first === "fixed", pairWords(pair.week, pair.site).hand[pair.first]);
+  if (pair.week > 1) {
+    if (night === 1 && s.residue.valve === "hid") add("Monday", false, "You saw valve 14 weeping and said nothing. It's on your cameras tonight.");
+    if (night === 1 && s.residue.valve === "caught") add("Monday", true, "You spoke up about valve 14. Tommy repacked it, and it's dry.");
+  }
   if (night === 2 && s.residue.tag === "hid") add("Tuesday", false, "You left the wrong tag up. Somebody is going to trust that pump tonight.");
   if (night === 2 && s.residue.tag === "caught") add("Tuesday", true, "Your tag is on pump B, so nobody will count on it tonight.");
   if (night === 2 && !s.maintDone && s.residue.tag === "open") add("Tuesday", false, "The lockout was never finished. That feed pump will give trouble tonight.");

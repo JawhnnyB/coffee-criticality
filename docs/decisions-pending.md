@@ -763,3 +763,12 @@ Evidence: `docs/audit/2026-12-23-night-watch/`.
 - **When Tuesday to Friday move to the new flow** (`c/week-one`), the first job and the next step need their place there. Until then they show on every day that still runs the old way, which is every week from 2 on.
 
 Evidence: `docs/audit/2026-12-23-aftermath/`.
+
+## One pair a week (23 December 2026, Claude, on `c/pairs`, not merged)
+
+- **Asked for by the owner, 23 December 2026:** one possible spill-over a week, each with its own reason, told as a pair, and only ever on the last night of the watch. This replaces the four kinds of accident above.
+- **My choice, say if you want any changed:** the ten pairs. The people and most of the mistakes are the ones approved in `docs/GAME-FLOW.md`. The causes, the days and what each one costs are mine.
+- **Changed from the plan:** week 5 is two digits in a temperature, not two valve numbers, because Elena already tells the valve story in her tier 3 scene.
+- **AI-drafted words to read:** all of `src/game/aftermath/pairWords.ts` and `words.ts`, and Colt's versions in `coltVoice.ts`.
+
+Evidence: `docs/audit/2026-12-23-pairs/`.

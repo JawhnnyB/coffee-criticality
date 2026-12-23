@@ -354,8 +354,8 @@ test("bug 12: a problem that runs its course at night is not found by the day sh
   n.over = { why: "trip", at: 111 };
   assert.ok(!W.turnoverRows(n)[0].how.includes("six"));
   assert.ok(W.turnoverRows(dawn(n))[0].how.includes("at six"));
-  // The radiation door is different: Jordan finds that one himself (aftermath).
-  const d = nightOf("pwr", [live(event("pwr", "lhra-door"), 5)]);
+  // The radiation door is different when it is week 4's pair: Jordan finds that one himself (aftermath/pairs.ts).
+  const d = nightOf("pwr", [{ ...live(event("pwr", "lhra-door"), 5), spill: true }]);
   for (let m = 0; m < 110; m++) W.tick(d, 1);
   assert.ok(W.turnoverRows(dawn(d))[0].how.includes("Jordan"));
 });
