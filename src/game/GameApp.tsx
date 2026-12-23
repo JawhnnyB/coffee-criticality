@@ -1160,6 +1160,8 @@ export function GameApp() {
           }
           return;
         }
+        // Every talk on these days is this file's. Left alone, the press would go on to sim.ts, which starts its own.
+        a.interact = false;
         if (performance.now() < hushUntil) return;
         met(s, who);
         const line = Days.SMALL[day][who];
@@ -1511,7 +1513,7 @@ export function GameApp() {
         introTalkRef.current.on = introTalkRef.current.pending;
         introTalkRef.current.pending = false;
         const npc = s.talkNpc;
-        if (npc) {
+        if (npc && !talkAlone.has(s.dialogue)) {
           const first = !s.flags[`social:met:${npc}`];
           s.flags[`social:met:${npc}`] = true;
           addScene(s, first);
@@ -2348,7 +2350,7 @@ export function GameApp() {
           />
         )}
 
-        {mode === "play" && !flowOn(s) && s.announceT > 0.15 && (
+        {mode === "play" && !flowOn(s) && !(s.flags[F.on] && s.flags.endingWalk) && s.announceT > 0.15 && (
           <div className="pointer-events-none absolute inset-x-0 top-2 z-20 flex justify-center px-4">
             <p className={ART.hud ? "cc-title" : "font-display text-xl text-fg sm:text-2xl"} style={{ background: "#16110d", padding: "4px 8px" }}>{s.announce}</p>
           </div>
@@ -2833,7 +2835,7 @@ export function GameApp() {
 
         {mode === "ending" && (
           <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/55">
-            <div className="flex min-h-full items-start justify-center p-3 pb-28 sm:items-center sm:p-6">
+            <div className="flex min-h-full items-start justify-center p-3 pb-28 pt-16 sm:items-center sm:p-6">
             <div
               className={"paper cc-paper-in mx-auto w-full max-w-xl p-4 sm:p-5" + (verdict && weekOf(s.flags) >= 1 && verdictCard(verdict, weekOf(s.flags), plantNow, kindNow).plate ? " md:max-w-[688px]" : "")}
               data-testid="paper-ending"
@@ -2841,7 +2843,7 @@ export function GameApp() {
               <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">
                 Dusk · {s.timeLabel} · Lot · Lake north
               </p>
-              <h2 className="font-display mt-2 text-3xl">{s.ended === "a" ? "The floor holds" : "The week didn't hold"}</h2>
+              <h2 className="font-display mt-2 text-3xl">{s.ended === "a" && !(verdict && ["standdown", "transfer", "regroup"].includes(verdict)) ? "The floor holds" : "The week didn't hold"}</h2>
               <p className="mt-3 text-sm leading-relaxed">
                 {s.ended === "a"
                   ? say(shoreLine(s.ended, s.residue, s.shuffleDone, !!s.flags.elenaSecondEyes))
@@ -2942,7 +2944,7 @@ export function GameApp() {
         ) : null}
 
         {mode === "play" && s.closePrompt && !nightWalkNo && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-20 z-20 flex justify-center px-4 sm:bottom-12">
+          <div className={"pointer-events-none absolute inset-x-0 z-20 flex justify-center px-4 sm:bottom-12 " + (touch ? "bottom-56" : "bottom-20")}>
             <button
               type="button"
               className="pointer-events-auto paper px-4 py-2 font-display text-sm text-[#16110d]"
@@ -2960,7 +2962,7 @@ export function GameApp() {
 
         {/* Not over a conversation or a decision: those are tapped themselves, and the pad sat on top of the words. */}
         {touch && (!s.flags["rot:nights"] || nightWalkNo > 0) && mode === "play" && !flowUi && !roomBeat && (
-          <TouchPad stickRef={stickRef} edges={edgesRef} talkOnly={flowOn(s) || nightWalkNo > 0} />
+          <TouchPad stickRef={stickRef} edges={edgesRef} talkOnly={!!s.flags[F.on] || nightWalkNo > 0} />
         )}
       </div>
 
@@ -3114,6 +3116,8 @@ function openFlowDay(s: GameState) {
   s.flags[`flow:k:${floorK(s).k.toFixed(2)}`] = true;
   unstick(s);
 }
+/** A talk that is the whole scene: nothing from the relationship scenes (social.ts) is added after it. */
+const talkAlone = new WeakSet<Line[]>();
 const kAtDawn = (flags: Record<string, boolean>): number | null => {
   const k = Object.keys(flags).find((x) => x.startsWith("flow:k:") && flags[x]);
   return k ? Number(k.slice(7)) : null;
@@ -3397,6 +3401,7 @@ function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui
             s.toastT = 0;
             s.messages = [];
             s.dialogue = copyLines(Days.SIGNED);
+            talkAlone.add(s.dialogue);
             s.dialogueI = 0;
             s.talkNpc = "priya";
             s.mode = "dialogue";
@@ -4666,7 +4671,7 @@ function Hud({
     );
   return (
     <>
-      <div className={"pixel-panel pointer-events-none absolute left-3 z-10 " + (notebook ? "top-3" : "bottom-14")} data-testid="instrument">
+      <div className={"pixel-panel pointer-events-none absolute left-3 z-10 " + (notebook ? "notebook-panel top-3" : "bottom-14")} data-testid="instrument">
         {notebook ?? (
         <>
         <div className="flex items-start justify-between gap-2">

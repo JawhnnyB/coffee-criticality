@@ -5,6 +5,7 @@
  * Controls: Space or the tablet button lifts and lowers the camera tablet; 1 to 8 switch cameras;
  * R opens the report; B brews coffee. Every control is also a button, sized for a thumb.
  */
+import { cultureOf } from "./floorCulture";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PAL } from "./palette";
 import { bumpTrust, pushMsg, type GameState } from "./sim";
@@ -849,7 +850,7 @@ export function NightRotation({
     log: s.residue.log,
   });
   const [crewHeard, setCrewHeard] = useState(true);
-  const mood: WeekMood = { held: s.ended === "a", hides: s.hides, trust: s.trust, returning: !!s.flags[RETURNING_FLAG], nights: plan.length };
+  const mood: WeekMood = { held: s.ended === "a" && cultureOf(s) !== "fear", hides: s.hides, trust: s.trust, returning: !!s.flags[RETURNING_FLAG], nights: plan.length };
   const calm = !!s.desktop.reducedMotion || prefersReducedMotion();
   useEffect(() => {
     if (phase !== "dawn") return;

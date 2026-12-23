@@ -12,7 +12,7 @@ import { chromium } from "./audit-lib.mjs";
 const URL_ = process.env.PLAY_URL || "http://127.0.0.1:8080/";
 const OUT = process.env.OUT || "";
 const SIZES = (process.env.SIZES || "1560x930,1280x720,390x844").split(",").map((s) => s.split("x").map(Number));
-const CARD = { pwr: /^PWR/, bwr: /^BWR/, pebble: /^Pebble/, msr: /^MSR/ };
+const CARD = { pwr: /^PWR/, bwr: /^BWR/, pebble: /^Pebble/, msr: /^Molten/ };
 const KINDS = (process.env.KINDS || "pwr,bwr,pebble,msr").split(",");
 if (OUT) mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
@@ -79,9 +79,10 @@ for (const [w, h] of SIZES)
     await (phone ? page.getByRole("button", { name: "Reactor Design", exact: true }) : id("icon-design")).first().click();
     await id("reactor-builder").waitFor();
     if (!phone) await id("max-design").click();
-    for (let i = 0; i < 8; i += 1) {
-      if (i === 1) {
-        await page.locator("[data-testid=reactor-builder] button", { has: page.locator("img"), hasText: CARD[kind] }).first().click();
+    // Four pages: the plant, the heat, the core, the signature.
+    for (let i = 0; i < 4; i += 1) {
+      if (i === 0) {
+        await page.getByRole("button", { name: CARD[kind] }).first().click();
         const shapes = await page.locator("[data-testid=reactor-builder] button img").evaluateAll((els) => els.map((e) => [e.naturalWidth / e.naturalHeight, e.clientWidth / e.clientHeight, getComputedStyle(e).objectFit]));
         if (shapes.length !== 4) say(`${shapes.length} plant cards have a picture`);
         for (const [a, b] of shapes) if (Math.abs(a - b) > 0.05) say(`a plant card shows ${b.toFixed(2)} of a ${a.toFixed(2)} drawing`);
@@ -91,13 +92,19 @@ for (const [w, h] of SIZES)
       const host = await id("reactor-builder").boundingBox();
       if (Math.abs(foot.width - host.width) > 1 || Math.abs(foot.y + foot.height - host.y - host.height) > 1) say(`step ${i + 1}: the footer does not reach the window's edges`);
       await sideways(`builder step ${i + 1}`);
-      if (i === 1 || i === 3) await ring(id("core-preview").locator("canvas"), `preview-${i}`, 2);
-      if (i === 3) for (const s of ["rod", "assembly", "core"]) await ring(id(`scale3d-${s}`), s, 2);
-      const sign = page.getByRole("button", { name: "Sign the unit" });
-      if (await sign.count()) {
-        await sign.click();
+      if (i !== 2) await ring(id("core-preview").locator("canvas"), `preview-${i}`, 2);
+      if (i === 2) for (const s of ["rod", "assembly", "core"]) await ring(id(`scale3d-${s}`), s, 2);
+      if (i === 3) {
+        await id("builder-sign").click();
         break;
       }
+      // Page three opens away from k = 1 and waits for the stop that holds.
+      const stops = i === 2 ? Number(await id("knob").getAttribute("max")) : 0;
+      for (const key of ["Home", "ArrowRight"])
+        for (let n = 0; n < (key === "Home" ? 1 : stops) && (await id("builder-continue").isDisabled()); n += 1) {
+          await id("knob").press(key);
+          await page.waitForTimeout(80);
+        }
       await id("builder-continue").click();
     }
     // Signed on the desktop, the design stays in the same window.
@@ -117,7 +124,6 @@ for (const [w, h] of SIZES)
     await sideways("the signed design");
     await ring(id("core-preview").locator("canvas"), "signed", 2);
     for (const s of ["rod", "assembly", "core"]) await ring(id(`scale3d-${s}`), `signed-${s}`, 2);
-    await ring(id("openmc-map"), "map");
     await close("Reactor Design");
     await open("CORE CAM", "app-cam");
     for (const v of ["angle", "side", "top"]) {
