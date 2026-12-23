@@ -44,13 +44,14 @@ import {
   type Night,
 } from "./nightwatch/model";
 import { nightCoachLine } from "./nightwatch/nightCoach";
-import { applyCarry, carryover } from "./nightwatch/carryover";
+import { weekOf } from "./campaign";
+import { applyCarry, applyRepairs, carryAll, carryover } from "./nightwatch/carryover";
 import { noteEndless, readEndless } from "./nightwatch/endless";
 import { dawnCrewLine, noteARotation, readCrew } from "./nightwatch/crewUnlock";
 import { paperLines, writePaper } from "./nightwatch/paper";
 import { gazeReplay } from "./nightwatch/gazeReplay";
 import { readDaily, recordDaily } from "./nightwatch/daily";
-import { nightsDone } from "./nightwatch/progress";
+import { nextNight, nightsOf } from "./nightwatch/progress";
 import { noteCodexCamera, noteCodexCatch } from "./codex";
 import { elenaLine, oddityNotes, recordNight, turnoverRows } from "./nightwatch/turnover";
 import { daysOffScene, openerScene, vanScene, type RotationScene, type WeekMood } from "./nightwatch/rotationScenes";
@@ -195,7 +196,11 @@ function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false, endles
   if (!carried.current) {
     carried.current = true;
     n.replay = replay;
-    if (!replay) applyCarry(n, carryover({ residue: s.residue, maintDone: s.maintDone, shuffleDone: s.shuffleDone, ended: s.ended, weekLog: s.weekLog }, nightNo));
+    if (!replay) {
+      const week = { residue: s.residue, maintDone: s.maintDone, shuffleDone: s.shuffleDone, ended: s.ended, weekLog: s.weekLog };
+      applyCarry(n, nightsOf(weekOf(s.flags)).length === 1 ? carryAll(week) : carryover(week, nightNo));
+      applyRepairs(n, s.flags);
+    }
   }
   const [, setFrame] = useState(0);
   const [reporting, setReporting] = useState(false);
@@ -807,7 +812,8 @@ export function NightRotation({
   /** Walk in to the watch desk first (GameApp): from the café, across the lot, through the hall, at night. */
   onWalk?: (night: number) => void;
 }) {
-  const next = Math.min(4, nightsDone(s.flags) + 1);
+  const plan = nightsOf(weekOf(s.flags));
+  const next = nextNight(s.flags, weekOf(s.flags)) ?? plan[plan.length - 1];
   const [phase, setPhase] = useState<"off" | "opener" | "shift" | "dawn">(() => {
     if (s.flags["rot:atDesk"]) {
       // Just walked in: straight to the watch.
@@ -820,7 +826,7 @@ export function NightRotation({
   });
   const [endless, setEndless] = useState(0);
   const again = bestLetter(s.flags, next) === "D" || bestLetter(s.flags, next) === "F";
-  const grades = [1, 2, 3, 4].map((k) => bestLetter(s.flags, k)).filter(Boolean);
+  const grades = plan.map((k) => bestLetter(s.flags, k)).filter(Boolean);
   const avg = grades.length ? grades.reduce((sum, letter) => sum + { A: 4, B: 3, C: 2, D: 1, F: 0 }[letter as "A"], 0) / grades.length : 2;
   const dawnLine =
     avg >= 3.2
@@ -828,8 +834,8 @@ export function NightRotation({
       : avg >= 2
         ? "Dawn on the lot. The log says what it says, and you wrote it straight."
         : "The lot is empty. A night like that has to be stood again, and you knew it before anyone said so.";
-  const last = (bestLetter(s.flags, 4) || "C") as "A";
-  const letters = [1, 2, 3, 4].map((k) => bestLetter(s.flags, k));
+  const last = (bestLetter(s.flags, plan[plan.length - 1]) || "C") as "A";
+  const letters = plan.map((k) => bestLetter(s.flags, k));
   const paper = paperLines({
     grades: letters,
     hides: s.hides,
@@ -843,7 +849,7 @@ export function NightRotation({
     log: s.residue.log,
   });
   const [crewHeard, setCrewHeard] = useState(true);
-  const mood: WeekMood = { held: s.ended === "a", hides: s.hides, trust: s.trust, returning: !!s.flags[RETURNING_FLAG] };
+  const mood: WeekMood = { held: s.ended === "a", hides: s.hides, trust: s.trust, returning: !!s.flags[RETURNING_FLAG], nights: plan.length };
   const calm = !!s.desktop.reducedMotion || prefersReducedMotion();
   useEffect(() => {
     if (phase !== "dawn") return;
@@ -871,7 +877,7 @@ export function NightRotation({
         s={s}
         nightNo={next}
         onLeave={() => {
-          if (s.flags["night:4:done"]) {
+          if (nextNight(s.flags, weekOf(s.flags)) === null) {
             s.flags["rot:dawn"] = true;
             s.flags["rot:complete"] = true;
             writeSave(s, true);

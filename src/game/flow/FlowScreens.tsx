@@ -15,6 +15,7 @@ import type { Line, NpcId } from "../content";
 import { CAFE_BOX, paintCafe, paintRing, paintValves, paintWheel, VALVE_BOX, VH, VW, WHEEL, type Box } from "./art";
 import {
   BEATS,
+  beatName,
   cafeRight,
   evenings,
   seatOf,
@@ -28,6 +29,7 @@ import {
   type FloorScore,
   type Row,
 } from "./model";
+import { DAY_NAME, EVE, GONE, laterEvening, TOMORROW as LATER_TOMORROW } from "./days";
 import {
   CAFE_NO,
   cafeParts,
@@ -49,22 +51,23 @@ import {
   type Part,
 } from "./monday";
 
-const INK = "#16110d";
-const BROWN = "#6a4a32";
-const EDGE = "#3b2318";
-const PAPER = "#f3e6d0";
-const body: CSSProperties = { fontFamily: "var(--font-body)", fontSize: 15, lineHeight: 1.5, color: INK, margin: 0 };
-const small: CSSProperties = { ...body, fontSize: 13, color: BROWN };
-const title: CSSProperties = { fontFamily: "var(--font-title)", fontSize: 24, lineHeight: 1.2, color: INK, margin: 0, fontWeight: 400 };
+export const INK = "#16110d";
+export const BROWN = "#6a4a32";
+export const EDGE = "#3b2318";
+export const PAPER = "#f3e6d0";
+export const body: CSSProperties = { fontFamily: "var(--font-body)", fontSize: 15, lineHeight: 1.5, color: INK, margin: 0 };
+export const small: CSSProperties = { ...body, fontSize: 13, color: BROWN };
+export const title: CSSProperties = { fontFamily: "var(--font-title)", fontSize: 24, lineHeight: 1.2, color: INK, margin: 0, fontWeight: 400 };
 
 /** At Colt's plant, Holt's lines are Colt's (coltVoice.ts). GameApp hands over the same voice the dialogue uses. */
 let V = (t: string): string => t;
 export function setFlowVoice(fn: (t: string) => string): void {
   V = fn;
 }
+export const voice = (t: string): string => V(t);
 
 /** Dims the world and holds one panel. E does what Enter does, on whatever button has the focus. */
-function Shade({ children, testId, dark = false, lake = false, label }: { children: ReactNode; testId: string; dark?: boolean; /** The evening: the lake stays in view behind it. */ lake?: boolean; label: string }) {
+export function Shade({ children, testId, dark = false, lake = false, label }: { children: ReactNode; testId: string; dark?: boolean; /** The evening: the lake stays in view behind it. */ lake?: boolean; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const focus = () => {
@@ -105,7 +108,7 @@ function Shade({ children, testId, dark = false, lake = false, label }: { childr
   );
 }
 
-function Btn({ children, onClick, primary, first, testId, disabled, style }: { children: ReactNode; onClick: () => void; primary?: boolean; first?: boolean; testId?: string; disabled?: boolean; style?: CSSProperties }) {
+export function Btn({ children, onClick, primary, first, testId, disabled, style }: { children: ReactNode; onClick: () => void; primary?: boolean; first?: boolean; testId?: string; disabled?: boolean; style?: CSSProperties }) {
   return (
     <button
       type="button"
@@ -122,7 +125,7 @@ function Btn({ children, onClick, primary, first, testId, disabled, style }: { c
 }
 
 /** A 320 x 180 picture at the largest whole-number size that leaves room for the words under it. */
-function Picture({ paint, still, children, reserve = 230 }: { paint: (g: CanvasRenderingContext2D, t: number) => void; still: boolean; children?: (zoom: number) => ReactNode; reserve?: number }) {
+export function Picture({ paint, still, children, reserve = 230 }: { paint: (g: CanvasRenderingContext2D, t: number) => void; still: boolean; children?: (zoom: number) => ReactNode; reserve?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [zoom, setZoom] = useState(1);
   const fn = useRef(paint);
@@ -155,7 +158,7 @@ function Picture({ paint, still, children, reserve = 230 }: { paint: (g: CanvasR
   );
 }
 
-const spot = (b: Box, zoom: number): CSSProperties => ({
+export const spot = (b: Box, zoom: number): CSSProperties => ({
   position: "absolute",
   left: b.x * zoom,
   top: b.y * zoom,
@@ -167,7 +170,7 @@ const spot = (b: Box, zoom: number): CSSProperties => ({
   cursor: "pointer",
 });
 
-function Head({ place, name }: { place: string; name: string }) {
+export function Head({ place, name }: { place: string; name: string }) {
   return (
     <div className="mb-2 flex w-full max-w-[640px] flex-wrap items-baseline justify-between gap-x-4">
       <h2 style={{ ...title, color: PAPER }}>{name}</h2>
@@ -177,7 +180,7 @@ function Head({ place, name }: { place: string; name: string }) {
 }
 
 /** One line of answer under a look. A miss is said plainly, and you look again. */
-function Say({ text, tone }: { text: string; tone?: "no" | "yes" }) {
+export function Say({ text, tone }: { text: string; tone?: "no" | "yes" }) {
   return (
     <p data-testid="look-say" aria-live="polite" style={{ ...body, minHeight: 46, color: tone === "no" ? "#9c3c2c" : tone === "yes" ? "#3d5c44" : INK }}>
       {text}
@@ -185,7 +188,7 @@ function Say({ text, tone }: { text: string; tone?: "no" | "yes" }) {
   );
 }
 
-function PictureLook({
+export function PictureLook({
   name,
   place,
   ask,
@@ -582,9 +585,9 @@ export function ValveJob({ call, onDone }: { call: "told" | "wrote"; onDone: (ti
   );
 }
 
-const WHO: Record<string, NpcId> = { Elena: "elena", Mabel: "mabel", Holt: "holt" };
+const WHO: Record<string, NpcId> = { Elena: "elena", Mabel: "mabel", Holt: "holt", Tommy: "tommy", Marcus: "marcus", Jordan: "jordan", Priya: "priya" };
 /** "Elena: Hand on fourteen-B." with her face beside it. */
-function Spoken({ line }: { line: string }) {
+export function Spoken({ line }: { line: string }) {
   const m = /^(\w+): (.+)$/.exec(V(line));
   const who = m ? WHO[m[1]] : undefined;
   return (
@@ -609,9 +612,13 @@ export function LaterCard({ time, line, onDone }: { time: string; line: string; 
   );
 }
 
+const EVE_WHO: Record<Exclude<Evening, "home">, string> = { mabel: "Mabel", elena: "Elena", holt: "Holt", tommy: "Tommy", marcus: "Marcus", jordan: "Jordan" };
+const eveName = (id: Evening) => EVE[id]?.name ?? EVE_NAME[id] ?? "";
+
 /** Where the evening goes. One choice; the others stay closed. */
-export function EveningCard({ call, onPick }: { call: Call; onPick: (id: Evening) => void }) {
-  const list = evenings(call);
+export function EveningCard({ call, day = 1, onPick }: { call: Call; day?: number; onPick: (id: Evening) => void }) {
+  const list = evenings(call, day);
+  const words = day === 1 ? { spent: EVENING.spent, gone: EVENING.gone } : GONE[day as 2];
   return (
     <Shade lake testId="flow-evening" label={EVENING.title}>
       <div className="paper cc-paper-in w-full max-w-[560px] p-4 sm:p-6">
@@ -619,12 +626,12 @@ export function EveningCard({ call, onPick }: { call: Call; onPick: (id: Evening
         <p style={{ ...body, margin: "6px 0 14px" }}>{EVENING.ask}</p>
         <div className="flex flex-col gap-2">
           {list.map((o, i) => {
-            const why = o.open ? "" : call === "told" ? EVENING.spent : EVENING.gone;
+            const why = o.open ? "" : call === "told" ? words.spent : words.gone;
             return (
               <button key={o.id} type="button" className="paper-btn flow-btn" data-testid={`eve-${o.id}`} data-first={o.open && list.findIndex((x) => x.open) === i ? "" : undefined} disabled={!o.open} onClick={() => onPick(o.id)} style={{ fontFamily: "var(--font-body)", fontSize: 15, display: "flex", alignItems: "center", gap: 12 }}>
                 {o.id === "home" ? <span aria-hidden style={{ width: 48, height: 48, flexShrink: 0 }} /> : <AnimeFace id={o.id} size={48} />}
                 <span>
-                  <span style={{ ...body, display: "block" }}>{V(EVE_NAME[o.id])}</span>
+                  <span style={{ ...body, display: "block" }}>{V(eveName(o.id))}</span>
                   {why ? <span style={{ ...small, display: "block" }}>{why}</span> : null}
                 </span>
               </button>
@@ -637,24 +644,25 @@ export function EveningCard({ call, onPick }: { call: Call; onPick: (id: Evening
 }
 
 /** A few lines with someone, then their game or goodnight. */
-export function EveningScene({ who, call, onPlay, onEnd }: { who: Evening; call: Call; onPlay?: () => void; onEnd: () => void }) {
-  const lines = eveningScene(who, call);
+export function EveningScene({ who, call, day = 1, onPlay, onEnd }: { who: Evening; call: Call; day?: number; onPlay?: () => void; onEnd: () => void }) {
+  const lines = day === 1 ? eveningScene(who, call) : laterEvening(day as 2, who, call);
   const [i, setI] = useState(0);
   const l = lines[Math.min(i, lines.length - 1)];
   const lastLine = i >= lines.length - 1;
+  const play = EVE[who]?.play ?? PLAY_LABEL[who];
   return (
-    <Shade lake testId="flow-evening-scene" label={V(EVE_NAME[who])}>
+    <Shade lake testId="flow-evening-scene" label={V(eveName(who))}>
       <div className="paper cc-paper-in flex w-full max-w-[600px] flex-col gap-4 p-4 sm:flex-row sm:p-5">
         {who !== "home" ? <div className="shrink-0"><AnimeFace id={who} mood={(l.mood ?? "even") as Line["mood"] & string} live={!!l.who} size={144} /></div> : null}
         <div className="min-w-0 flex-1">
-          <p style={{ ...small, color: "#8a4820", minHeight: 20 }}>{l.who ? V({ mabel: "Mabel", elena: "Elena", holt: "Holt" }[l.who as "mabel"]) : ""}</p>
+          <p style={{ ...small, color: "#8a4820", minHeight: 20 }}>{l.who ? V(EVE_WHO[l.who as "mabel"]) : ""}</p>
           <div style={{ minHeight: 96 }}>
             <Chatter key={`${who}-${i}`} text={V(l.text)} voice={l.who ? l.who : "narrator"} className="flow-line" />
           </div>
           {lastLine ? (
             <div className="mt-2 flex flex-col gap-2">
-              {onPlay && PLAY_LABEL[who] ? <Btn primary first testId="eve-play" onClick={onPlay}>{PLAY_LABEL[who]}</Btn> : null}
-              <Btn first={!onPlay} primary={!onPlay} testId="eve-end" style={{ textAlign: "center" }} onClick={onEnd}>{STAY_LABEL[who]}</Btn>
+              {onPlay && play ? <Btn primary first testId="eve-play" onClick={onPlay}>{play}</Btn> : null}
+              <Btn first={!onPlay} primary={!onPlay} testId="eve-end" style={{ textAlign: "center" }} onClick={onEnd}>{EVE[who]?.stay ?? STAY_LABEL[who]}</Btn>
             </div>
           ) : (
             <Btn primary first testId="eve-next" onClick={() => (isRevealing() ? requestSkip() : setI(i + 1))}>Go on</Btn>
@@ -682,12 +690,12 @@ function Pips({ name, n, note }: { name: string; n: number; note: string }) {
 }
 
 /** The day in three lines: the plant, the person, the floor. Then a chalk mark, if you earned one. */
-export function DuskCard({ plant, person, score, before, marks, call, onNext }: { plant: string; person: string; score: FloorScore; before: number; marks: number; call: Call; onNext: () => void }) {
+export function DuskCard({ plant, person, score, before, marks, call, day = 1, onNext }: { day?: number; plant: string; person: string; score: FloorScore; before: number; marks: number; call: Call; onNext: () => void }) {
   const mood = score.k > before ? "Up" : score.k < before ? "Down" : "No change";
   return (
     <Shade lake testId="flow-dusk" label="The floor writes back">
       <div className="paper cc-paper-in w-full max-w-[600px] p-4 sm:p-6">
-        <p style={small}>Monday · Day 1</p>
+        <p style={small}>{DAY_NAME[day]} · Day {day}</p>
         <h2 style={{ ...title, margin: "4px 0 12px" }}>The floor writes back</h2>
         <p style={{ ...body, marginBottom: 8 }} data-testid="dusk-plant">{V(plant)}</p>
         <p style={{ ...body, marginBottom: 14 }} data-testid="dusk-person">{V(person)}</p>
@@ -705,15 +713,15 @@ export function DuskCard({ plant, person, score, before, marks, call, onNext }: 
           The floor's k: <strong style={{ fontSize: 20 }}>{score.k.toFixed(2)}</strong> <span style={small}>{mood === "No change" ? mood : `${mood} from ${before.toFixed(2)}`}. The lower of the two sets it.</span>
         </p>
         <p style={{ ...small, margin: "6px 0 14px" }}>{K_LINE}</p>
-        <p style={{ ...body, marginBottom: 12 }}>{TOMORROW}</p>
-        <Btn primary first testId="eod-next" onClick={onNext}>Clock out</Btn>
+        <p style={{ ...body, marginBottom: 12 }}>{day === 1 ? TOMORROW : LATER_TOMORROW[day]}</p>
+        <Btn primary first testId="eod-next" onClick={onNext}>{day === 5 ? "Walk out to the lake" : "Clock out"}</Btn>
       </div>
     </Shade>
   );
 }
 
 /** What replaces the task list: the time, where you are, one line, and how far through the shift you are. */
-export function Notebook({ time, room, beat, line, k, seen, onNote }: { time: string; room: string; beat: Beat; line: string; k: number; seen?: string; onNote?: () => void }) {
+export function Notebook({ time, room, beat, line, k, seen, day = 1, onNote }: { day?: number; time: string; room: string; beat: Beat; line: string; k: number; seen?: string; onNote?: () => void }) {
   const at = BEATS.findIndex((b) => b.id === beat);
   return (
     <div data-testid="notebook">
@@ -721,12 +729,12 @@ export function Notebook({ time, room, beat, line, k, seen, onNote }: { time: st
         <span className="cc-label">{time}</span>
         <span className="cc-label-sm">{room}</span>
       </div>
-      <div className="mt-2 flex items-center gap-1" role="img" aria-label={`${BEATS[at].name}, part ${at + 1} of ${BEATS.length}`}>
+      <div className="mt-2 flex items-center gap-1" role="img" aria-label={`${beatName(beat, day)}, part ${at + 1} of ${BEATS.length}`}>
         {BEATS.map((b, i) => (
           <span key={b.id} style={{ height: 6, flex: 1, border: `1px solid ${EDGE}`, background: i < at ? "#6b8f71" : i === at ? "#e8a860" : "#e8d5b8" }} />
         ))}
       </div>
-      <p style={{ ...small, marginTop: 4 }}>{BEATS[at].name}{seen ? ` · ${seen}` : ""}</p>
+      <p style={{ ...small, marginTop: 4 }}>{beatName(beat, day)}{seen ? ` · ${seen}` : ""}</p>
       <p style={{ ...body, fontSize: 14, marginTop: 4 }} data-testid="notebook-line">{V(line)}</p>
       {onNote ? (
         <button type="button" className="paper-btn pointer-events-auto flow-btn" data-testid="open-note" onClick={(e) => { onNote(); (e.target as HTMLElement).blur(); }} style={{ fontFamily: "var(--font-body)", fontSize: 13, minHeight: 36, padding: "4px 8px", marginTop: 6, textAlign: "center" }}>

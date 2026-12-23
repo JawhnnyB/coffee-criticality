@@ -464,6 +464,8 @@ export interface Night {
   curt: boolean;
   /** Jordan's radio voice, from how the week ended. */
   voice: "plain" | "warm" | "terse";
+  /** New screens (a Friday repair): the picture no longer fades when you stare at it. */
+  steady?: boolean;
   /** "trip" or "relieved" ends early; "dawn" is a survived night. */
   over: null | { why: "dawn" | "trip" | "relieved"; at: number; cause?: string };
 }
@@ -829,6 +831,7 @@ export function setTablet(n: Night, up: boolean): boolean {
 
 /** 0 before four minutes on one feed, 1 after ten. The picture loses at most 15% contrast. */
 export function fatigueOf(n: Night): number {
+  if (n.steady) return 0;
   if (n.streak <= 4) return 0;
   return Math.min(1, (n.streak - 4) / 6);
 }

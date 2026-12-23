@@ -33,6 +33,8 @@ export interface WeekMood {
   trust: Partial<Record<NpcId, number>>;
   /** A week after the first: they've done a rotation with you before. */
   returning: boolean;
+  /** How many nights this week ends on (progress.ts). Four unless it says one. */
+  nights?: number;
 }
 
 /** Elena at her van at dusk, the evening the week ends. */
@@ -46,7 +48,7 @@ export function vanScene(m: WeekMood): RotationScene {
     lines.push({ who: "elena", text: m.returning ? "Another good week. Thank you. You know what comes next." : "Good week. I mean that. Now the part nobody likes." });
   }
   lines.push(
-    { who: "elena", text: "Three days off, then four nights in Control. Eighteen hundred to six. Jordan roves; you watch the cameras and the board." },
+    { who: "elena", text: `Three days off, then ${m.nights === 1 ? "one night" : "four nights"} in Control. Eighteen hundred to six. Jordan roves; you watch the cameras and the board.` },
     { who: "elena", text: "Sleep on your days off. Properly. Tired eyes are how a night goes wrong. I'll do your first turnover myself." },
   );
   return { where: "Dusk · Lot", title: "Elena's van", face: "elena", lines };
@@ -66,6 +68,19 @@ export function daysOffScene(m: WeekMood): RotationScene {
 /** Each night opens with someone. Night 1 Elena, 2 Jordan, 3 Mabel (a note), 4 Holt (the phone). */
 export function openerScene(night: number, again: boolean, m: WeekMood): RotationScene {
   const n = Math.min(4, Math.max(1, night));
+  if (m.nights === 1) {
+    return {
+      where: "18:00 · Control",
+      title: again ? "The same night, again" : "One night",
+      face: "elena",
+      lines: again
+        ? [{ who: "elena", text: "We're standing it again. It isn't a punishment. The plant doesn't grade on a curve, and neither do I." }]
+        : [
+            { who: "elena", text: "Only the one this week. One is enough to miss something, so please don't coast." },
+            { who: "elena", text: "Cameras first, then the board. I'll be back at six." },
+          ],
+    };
+  }
   if (n === 1) {
     return {
       where: "18:00 · Control",

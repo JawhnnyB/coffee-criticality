@@ -3,7 +3,7 @@
  * extra or moved events the night already knows how to draw.
  */
 import type { Residue } from "../content";
-import { siteWatch, type EventDef, type Night } from "./model";
+import { clock, siteWatch, type EventDef, type Night } from "./model";
 
 export interface CarryInput {
   residue: Residue;
@@ -108,6 +108,36 @@ export function carryover(s: CarryInput, night: number): NightSeed {
   if (night === 3 && s.residue.dose === "caught") seed.radios.push({ at: 36, text: "00:36 Jordan: Dosimeter agrees with the board. Glad somebody said something about that sticker." });
   if (night === 4 && s.shuffleDone) seed.radios.push({ at: 5, text: "00:05 Plant Monitor: First nights on the new core." });
   return seed;
+}
+
+/** A short week has one night, so everything you left behind turns up on it. */
+export function carryAll(s: CarryInput): NightSeed {
+  const all = [1, 2, 3, 4].map((n) => carryover(s, n));
+  return {
+    extras: all.flatMap((x) => x.extras),
+    pin: all.flatMap((x) => x.pin),
+    earlier: all.flatMap((x) => x.earlier),
+    radios: all.flatMap((x) => x.radios).sort((a, b) => a.at - b.at),
+    voice: all[0].voice,
+    curt: all.some((x) => x.curt),
+    brewDelta: Math.min(...all.map((x) => x.brewDelta)),
+    cut: all.find((x) => x.cut)?.cut ?? null,
+  };
+}
+
+/** Friday's repair (flow/days.ts REPAIR), paid for by three write-ups. It lasts all of that week's nights. */
+export function applyRepairs(n: Night, flags: Record<string, boolean>): void {
+  if (flags["repair:coffee"]) n.brewsLeft += 1;
+  if (flags["repair:camera"]) n.steady = true;
+  if (flags["repair:rover"]) {
+    // Two eyes more: she calls in the first two things that are wrong, by camera, a while after they start.
+    for (const e of n.events.slice(0, 2)) {
+      const at = Math.round(e.start + 10);
+      const camera = n.watch.cameras.find((c) => c.id === e.def.camera)?.name ?? e.def.camera;
+      n.carriedRadio.push({ at, text: `${clock(at)} Rover two: ${camera}. Something here looks wrong to me.` });
+    }
+    n.carriedRadio.sort((a, b) => a.at - b.at);
+  }
 }
 
 /** Apply a seed to a night that was just dealt. Same save, same night. */
