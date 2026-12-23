@@ -108,10 +108,15 @@ Game size is 960×540 webp on this branch (`eabcf5b` and the status commit after
 | lake-walk | done | public/nightwatch/plates/lake-walk.webp | public/nightwatch/originals/lake-walk.jpg |
 | dawn-lot | done | public/nightwatch/plates/dawn-lot.webp | public/nightwatch/originals/dawn-lot.jpg |
 
-102 done, 0 not done, 0 rejected.
+| f-valve14 | done | public/nightwatch/plates/f-valve14.webp | public/nightwatch/originals/f-valve14.jpg |
+| pwr-5-corridor-valve | done | public/nightwatch/plates/pwr-5-corridor-valve.webp | public/nightwatch/originals/pwr-5-corridor-valve.jpg |
+| f-tag | done | public/nightwatch/plates/f-tag.webp | public/nightwatch/originals/f-tag.jpg |
+| f-sticker | done | public/nightwatch/plates/f-sticker.webp | public/nightwatch/originals/f-sticker.jpg |
+106 done, 0 not done, 0 rejected.
 
 Not made, called out: f-heaterlost, f-rcphot. They wait until the normal picture they start from is approved.
 The first desk-items picture had words on the can and the radio. It was not kept. The file on the branch is the second try, with blank objects.
 Corrected in place, same file names: pwr-2-pressurizer, pwr-6-pool, pwr-7-yard, pwr-8-intake, bwr-1-drywell, pebble-1-cavity, pebble-2-blower, salt-2-freeze.
 Step 3 faults were edited from the corrected normals, not from the older fault pictures.
 Video loops in batch 4 were not made.
+Story pictures redone brighter, except plant-pwr, plant-bwr, plant-pebble and plant-salt, which were kept. pwr-7-yard now has a gravel access road along the fence. New names: f-valve14, pwr-5-corridor-valve, f-tag, f-sticker.
