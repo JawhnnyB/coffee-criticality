@@ -341,6 +341,8 @@ export const COLT_LINES: Record<string, string> = {
     "Colt: You're skilled. My job is making the floor safe enough for you to use it. Tell me where I fell short.",
 
   // Night 4.
+  "It should be a lighter night. I have seen more go wrong on the light ones. Keep looking until six.":
+    "It should be a lighter night. That's when we all start thinking about breakfast. Keep looking for me, right up to six.",
   "Holt. Last night of the rotation. I won't keep you.": "Colt here. Last night of the rotation. Just ringing to say thanks. How are you holding up?",
   "Whatever the board says at six, I want the log honest more than I want it clean. Thank you for standing these.":
     "Whatever the board says at six, write it the way it happened. And get some sleep after. That's an order, kindly meant.",

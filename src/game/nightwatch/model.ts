@@ -49,18 +49,33 @@ export interface NightPlan {
   chain?: number;
 }
 
-/** The rotation climbs by overlap, faint pictures and less time, not only by count. */
-export const NIGHTS: NightPlan[] = [
-  { name: "Quiet", starts: [60, 215], window: 80, blind: 1, oddities: 1, level: 1 },
-  { name: "Busy", starts: [50, 145, 255], window: 72, blind: 1, oddities: 2, level: 2 },
-  { name: "Stacked", starts: [45, 135, 160, 275], window: 58, blind: 2, oddities: 2, level: 3 },
-  { name: "The long one", starts: [40, 125, 200, 226, 244], window: 50, blind: 2, oddities: 3, level: 3, chain: 2 },
-];
+/** The kinds of night. They climb by overlap, faint pictures and less time, not only by count. */
+const QUIET: NightPlan = { name: "Quiet", starts: [60, 215], window: 80, blind: 1, oddities: 1, level: 1 };
+const BUSY: NightPlan = { name: "Busy", starts: [50, 145, 255], window: 72, blind: 1, oddities: 2, level: 2 };
+const STACKED: NightPlan = { name: "Stacked", starts: [45, 135, 160, 275], window: 58, blind: 2, oddities: 2, level: 3 };
+const LONG: NightPlan = { name: "The long one", starts: [40, 125, 200, 226, 244], window: 50, blind: 2, oddities: 3, level: 3, chain: 2 };
+/** The accident takes the last place (pairNight.ts), so there is room around it, and time for all of it to end by six. */
+const LAST: NightPlan = { name: "The last one", starts: [55, 150, 250], window: 62, blind: 1, oddities: 2, level: 2 };
+
+/**
+ * Four nights in every night week, and the hardest is never the last.
+ *
+ * The owner, 23 December 2026: "every week should be 4 nights, with the 2nd or 3rd night being the hardest of the week."
+ * It is the third in odd parts of the campaign, and the second in even ones, with a busy night after it. Your first week
+ * of nights has a gentler hard one: four problems, not five. The last night has fewer and more time for each, because it
+ * has the week's accident.
+ */
+export const hardestNight = (week: number): 2 | 3 => ((Math.max(1, Math.floor(week) || 1) - 1) % 2 === 0 ? 3 : 2);
+export const weekOfNights = (week: number): NightPlan[] => (hardestNight(week) === 2 ? [QUIET, LONG, BUSY, LAST] : [QUIET, BUSY, week <= 1 ? STACKED : LONG, LAST]);
+export const NIGHTS_A_WEEK = 4;
+
+/** Every kind of night, easiest first. */
+export const NIGHTS: NightPlan[] = [QUIET, BUSY, STACKED, LONG];
 
 /** After the rotation: six at once and more, with less and less time. */
-export function nightPlan(night: number): NightPlan {
-  if (night <= NIGHTS.length) return NIGHTS[Math.max(0, night - 1)];
-  const deep = night - NIGHTS.length - 1;
+export function nightPlan(night: number, week = 1): NightPlan {
+  if (night <= NIGHTS_A_WEEK) return weekOfNights(week)[Math.max(0, night - 1)];
+  const deep = night - NIGHTS_A_WEEK - 1;
   return {
     name: "Endless",
     starts: deep >= 2 ? [30, 82, 134, 150, 204, 222, 262] : [35, 95, 150, 166, 222, 246],
@@ -136,7 +151,7 @@ export interface ActiveEvent {
   fromDays?: boolean;
   /** The second half of the week's pair: the one thing that can spill over into the days (aftermath/pairs.ts). */
   spill?: boolean;
-  /** Night 4: follows from the grid problem unless that is called first. */
+  /** On the hardest night: follows from the grid problem unless that is called first. */
   chained?: boolean;
   /** The chain was broken, so this one never happened. */
   prevented?: boolean;
@@ -404,7 +419,7 @@ export function setNextNightSeed(seed: number | null) {
 function dealtBefore(watch: SiteWatch, site: SiteKind, night: number, week: number, reserve: readonly string[]): string[] {
   let seen: string[] = [];
   for (let k = Math.max(1, night - 4); k < night; k++) {
-    const plan = nightPlan(k);
+    const plan = nightPlan(k, week);
     const ids = k === 1 && week <= 1 ? ["lhra-door", "feed-pump"] : deal(watch, plan, plan.window, rng(seedFor(site, k, 0, week)), seen, null, reserve).map((e) => e.def.id);
     seen = [...ids, ...seen].slice(0, 12);
   }
@@ -426,7 +441,7 @@ export function newNight(
   const use = pendingSeed ?? seed ?? seedFor(site, night, attempt, story.week);
   pendingSeed = null;
   const watch = siteWatch(site);
-  const plan = nightPlan(night);
+  const plan = nightPlan(night, story.week);
   const pace = paceMods();
   const window = plan.window * pace.time;
   const r = rng(use);
@@ -472,7 +487,7 @@ export function newNight(
     carriedRadio: [],
     curt: false,
     voice: "plain",
-    lastNight: NIGHTS.length,
+    lastNight: NIGHTS_A_WEEK,
     over: null,
   };
 }

@@ -1,9 +1,10 @@
 /**
  * The long game: ten parts, two plants, the stand-down and the transfer.
  *
- * Changed by the owner, 23 December 2026: day weeks and night weeks take turns, so each of the ten parts below is two
- * weeks on the wall, days then nights, and the game is twenty weeks long (calendar.ts). "Week" in this file's code still
- * means the part, 1 to 10, because the fuel cycle and every save count in those. What a player reads uses the wall.
+ * Changed by the owner, 23 December 2026: day weeks and night weeks take turns, so each part below is two weeks on the
+ * wall, days then nights (calendar.ts). The story is ten weeks on the wall, which is parts 1 to 5: all three outages,
+ * the core that is entirely yours, and the ending. Parts 6 to 10 are for carrying on afterwards. "Week" in this file's
+ * code means the part, because every save counts in those. What a player reads uses the wall.
  *
  * The owner, 25 November 2026:
  *   - Ten weeks, with fuel shuffles at weeks 3, 6 and 9. Each three-week block is one fuel cycle in miniature:
@@ -24,21 +25,21 @@
  * real plant's. Teaching model, not a license.
  */
 import type { PlantType, ShuffleCell } from "./plant";
-import { FRIDAY, fridayJob, fridayText, hasOutages, type FridayJob } from "./refuel/byType";
+import { FRIDAY, fridayJob, fridayText, hasOutages, OUTAGES, type FridayJob } from "./refuel/byType";
 import { weekStart as saltWeekStart } from "./refuel/saltLoop";
 
 export { fridayJob, type FridayJob };
 import type { DayDef } from "./week";
 import { COLT_FULL, PLANT_FLAG, plantOf, type PlantId } from "./coltVoice";
 import { profileGet, profileSet } from "./profile";
-import { dayWeek, weekName, weekOnWall } from "./calendar";
+import { dayWeek, inWords, nightWeek, STORY_PARTS, weekName, weekOnWall } from "./calendar";
 import { afterDay, pairDay } from "./aftermath/brief";
 import { afterFor, readLedger, type After } from "./aftermath/model";
 
 export { PLANT_FLAG, plantOf, type PlantId };
 
 export const CAMPAIGN_WEEKS = 10;
-export const OUTAGE_WEEKS: readonly number[] = [3, 6, 9];
+export const OUTAGE_WEEKS: readonly number[] = OUTAGES;
 export const STANDDOWN_FLAG = "standdown:active";
 
 export type Verdict = "held" | "regroup" | "standdown" | "lifted" | "transfer" | "finale";
@@ -52,6 +53,8 @@ export interface PlantRun {
   lastMap: ShuffleCell[] | null;
   /** The other types' last signed Friday (refuel/): a BWR bundle, a pebble pass plan, a salt plan. */
   lastDesk?: { bundle?: string[][]; passes?: { passes: number; burnup: number }; salt?: { feed: number; sparge: number; cleanup: number } };
+  /** The story has ended here, and they carried on. It ends once. */
+  finished?: boolean;
   /** The verdict for the week that reached its ending. A week that's abandoned part-way replays. */
   decided: { week: number; verdict: Verdict } | null;
 }
@@ -83,6 +86,7 @@ function validRun(o: unknown): PlantRun {
     lastMap: Array.isArray(r.lastMap) ? (r.lastMap as ShuffleCell[]) : null,
     lastDesk: r.lastDesk && typeof r.lastDesk === "object" ? r.lastDesk : undefined,
     decided: d && typeof d.week === "number" && typeof d.verdict === "string" ? d : null,
+    ...(r.finished ? { finished: true } : {}),
   };
 }
 
@@ -145,11 +149,12 @@ export function stampShift(flags: Record<string, boolean>, c: Campaign): void {
 // ---------------------------------------------------------------------------------------------------------------
 // The verdict at the end of a week
 
-export function weekVerdict(a: { plant: PlantId; fear: boolean; standDown: boolean; week: number }): Verdict {
-  if (a.plant === "holt" && a.standDown) return a.fear ? "transfer" : a.week >= CAMPAIGN_WEEKS ? "finale" : "lifted";
+export function weekVerdict(a: { plant: PlantId; fear: boolean; standDown: boolean; week: number; finished?: boolean }): Verdict {
+  // The story ends at the first week from week 9 on that doesn't end in fear, and only once.
+  const ends = a.week >= STORY_PARTS && !a.finished;
+  if (a.plant === "holt" && a.standDown) return a.fear ? "transfer" : ends ? "finale" : "lifted";
   if (a.fear) return a.plant === "holt" ? "standdown" : "regroup";
-  if (a.week >= CAMPAIGN_WEEKS) return "finale";
-  return "held";
+  return ends ? "finale" : "held";
 }
 
 /** Record the verdict once, when the week's ending is shown. Returns the (possibly unchanged) campaign. */
@@ -158,14 +163,14 @@ export function decideWeek(c: Campaign, flags: Record<string, boolean>, fear: bo
   const run = runOf(c, plant);
   const week = Math.max(1, weekOf(flags));
   if (run.decided && run.decided.week === week) return { c, verdict: run.decided.verdict };
-  const verdict = weekVerdict({ plant, fear, standDown: !!flags[STANDDOWN_FLAG], week });
+  const verdict = weekVerdict({ plant, fear, standDown: !!flags[STANDDOWN_FLAG], week, finished: run.finished });
   const next: PlantRun = { ...run, week, decided: { week, verdict } };
   return { c: plant === "colt" ? { ...c, colt: next } : { ...c, holt: next }, verdict };
 }
 
 /**
- * A new day week. If the last one reached its ending and its nights were stood, move on (part 10 rolls round to a new
- * campaign, the crew still remembering you); a stand-down verdict makes the next one a stand-down. One abandoned
+ * A new day week. If the last one reached its ending and its nights were stood, move on (after part 10 a new campaign
+ * starts, the crew still remembering you); a stand-down verdict makes the next one a stand-down. One abandoned
  * part-way replays, and so does one whose nights were never stood: `stood` is about `plant`, the shift being left.
  */
 export function advanceWeek(c: Campaign, stood = true, plant: PlantId = c.plant): Campaign {
@@ -177,14 +182,15 @@ function advanceRun(run: PlantRun, stood: boolean): PlantRun {
   const v = run.decided.verdict;
   if (v === "transfer") return run; // transferTo() handles it.
   if (!stood) return { ...run, decided: null };
+  // A stand-down in the very last part is stood there. Otherwise week 1 comes round again, with a new core.
+  if (run.week >= CAMPAIGN_WEEKS && v !== "standdown") return { ...freshRun(), standDowns: run.standDowns };
   return {
     ...run,
-    week: v === "finale" ? 1 : Math.min(CAMPAIGN_WEEKS, run.week + 1),
+    week: Math.min(CAMPAIGN_WEEKS, run.week + 1),
     standDown: v === "standdown",
     standDowns: run.standDowns + (v === "standdown" ? 1 : 0),
-    lastMap: v === "finale" ? null : run.lastMap,
-    lastDesk: v === "finale" ? undefined : run.lastDesk,
     decided: null,
+    ...(v === "finale" ? { finished: true } : {}),
   };
 }
 
@@ -267,12 +273,12 @@ function bwrWeek(b: CycleWeek): Pick<CycleWeek, "line" | "numbers"> {
 
 /** A pebble bed refuels every day at full power: the weeks are the core running in toward its equilibrium mix. */
 function pebbleWeek(week: number): Pick<CycleWeek, "line" | "numbers" | "label" | "phase"> {
-  const eq = week >= CAMPAIGN_WEEKS;
+  const eq = week > STORY_PARTS;
   const line = eq
     ? "Equilibrium. The pebbles in the core are the mix your pass count makes, and it stays that way as long as the settings hold."
-    : week <= 3
+    : week <= 2
       ? "Running in. The core started on its first load of pebbles. Each week more of them are on their second, third or fourth trip through."
-      : week <= 6
+      : week <= 4
         ? "Half the pebbles have been round more than once. At the bottom, the burnup meter decides one pebble at a time which go back in."
         : "Nearly at equilibrium: fresh pebbles in at the top, spent ones out at the bottom, every day, at full power.";
   return {
@@ -285,32 +291,47 @@ function pebbleWeek(week: number): Pick<CycleWeek, "line" | "numbers" | "label" 
 
 /** A molten-salt core has no fuel elements: the weeks are the salt ageing toward its equilibrium. */
 function saltWeek(week: number): Pick<CycleWeek, "line" | "numbers" | "label" | "phase"> {
-  const eq = week >= CAMPAIGN_WEEKS;
+  const eq = week > STORY_PARTS;
   const line = eq
     ? "Equilibrium salt. What you feed in, what the pump bowl strips out and what cleanup removes now balance, week after week."
-    : week <= 3
+    : week <= 2
       ? "Fresh salt. Fission products are only starting to build. Xenon leaves as a gas in the pump bowl, so it matters far less than in a solid-fuel core."
-      : week <= 6
+      : week <= 4
         ? "The salt is ageing. Lanthanides, fission products that soak up neutrons and don't leave as gas, are building. Cleanup is how they come out."
         : "Old salt. Without cleanup, the lanthanides now take more fresh fuel every day just to stand still.";
   return {
     line,
     phase: eq ? "eq" : "moc",
     label: `${weekOnWall(week, false)} · ${eq ? "Equilibrium salt" : "The salt is ageing"}`,
-    numbers: `Salt outlet ≈ 650 °C · Lanthanides ≈ ${Math.round(saltWeekStart(week).lanth)} pcm · No outages`,
+    numbers: `Salt outlet ≈ 650 °C · Lanthanides ≈ ${Math.round(saltWeekStart(dayWeek(week)).lanth)} pcm · No outages`,
   };
 }
 
+/**
+ * Where each part finds the core. Three fuel cycles in the ten weeks, each ending in a reload on a Friday (OUTAGES), so
+ * the restarts fall in the night weeks. By week 11 none of the starting fuel is left: the equilibrium core.
+ */
+const CORE: readonly { cycle: number; phase: Phase; restart?: boolean }[] = [
+  { cycle: 1, phase: "boc" },
+  { cycle: 1, phase: "eoc" },
+  { cycle: 2, phase: "moc" },
+  { cycle: 2, phase: "eoc" },
+  { cycle: 3, phase: "eoc" },
+  { cycle: 4, phase: "eq", restart: true },
+  { cycle: 4, phase: "moc" },
+  { cycle: 4, phase: "eoc" },
+  { cycle: 5, phase: "boc", restart: true },
+  { cycle: 5, phase: "moc" },
+];
+
 function pwrWeek(week: number): CycleWeek {
   const w = Math.max(1, Math.min(CAMPAIGN_WEEKS, Math.floor(week)));
-  const cycle = Math.min(4, Math.ceil(w / 3));
-  const pos = w === CAMPAIGN_WEEKS ? 0 : (w - 1) % 3;
-  const phase: Phase = w === CAMPAIGN_WEEKS ? "eq" : (["boc", "moc", "eoc"] as const)[pos];
+  const { cycle, phase, restart = false } = CORE[w - 1];
+  const pos = phase === "moc" ? 1 : phase === "eoc" ? 2 : 0;
   const boronPpm = [1200, 620, 40][pos];
   const efpd = [15, 250, 480][pos];
   const mtcPcmPerF = [-8, -20, -34][pos];
   const startingFuelThirds = Math.max(0, 3 - (cycle - 1));
-  const restart = w > 1 && pos === 0;
   const outageFriday = isOutageWeek(w);
   const line =
     phase === "eq"
@@ -444,7 +465,13 @@ export interface VerdictCard {
   plate?: "standdown" | "regroup" | "transfer" | "finale" | "finale-colt";
 }
 
-export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: PlantType = "pwr"): VerdictCard {
+/** The day week that follows. After the last one there is, week 1 comes round again. */
+export function nextDays(week: number): string {
+  return week >= CAMPAIGN_WEEKS ? "Begin again from week 1" : weekName(week + 1, false);
+}
+
+/** `hallShut`: the last night's accident has the reactor hall roped off (aftermath/model.ts), so nobody walks it. */
+export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: PlantType = "pwr", hallShut = false): VerdictCard {
   const boss = plant === "colt" ? "Colt" : "Holt";
   switch (v) {
     case "standdown":
@@ -455,7 +482,7 @@ export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: Plan
           "Holt: I've read the week. People stopped saying things out loud, and that's how plants get hurt. That starts with me. This week we rebuild it, or we stop pretending.",
           "One week. If the floor is still afraid when it ends, you can ask to go somewhere it isn't.",
         ],
-        next: `Week ${dayWeek(week + 1)} · Stand-down`,
+        next: `Week ${dayWeek(Math.min(CAMPAIGN_WEEKS, week + 1))} · Stand-down`,
         plate: "standdown",
       };
     case "lifted":
@@ -465,7 +492,7 @@ export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: Plan
           "Holt takes the notice off the board himself. He doesn't make a speech.",
           "Holt: Thank you. I mean all of you, and I mean you. It's not fixed. It's moving the right way, and that's the only way it ever gets fixed.",
         ],
-        next: weekName(Math.min(CAMPAIGN_WEEKS, week + 1), false),
+        next: nextDays(week),
       };
     case "transfer":
       return {
@@ -486,15 +513,17 @@ export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: Plan
           "Colt doesn't call it a stand-down. He calls it coffee, and he buys it.",
           "Colt: Heads went down this week. When that happens here, it's usually something I did or didn't do. So, tell me. Then we go again.",
         ],
-        next: weekName(Math.min(CAMPAIGN_WEEKS, week + 1), false),
+        next: nextDays(week),
         plate: "regroup",
       };
     case "finale": {
+      const weeks = `${inWords(nightWeek(week))} weeks`;
+      const outages = `${inWords(OUTAGES.filter((n) => n <= Math.max(week, STORY_PARTS)).length)} outages`;
       const first: Record<PlantType, string> = {
-        pwr: "Twenty weeks. Three outages. Every assembly in the core now is one you placed, and the loading pattern has settled into the same shape it'll keep, cycle after cycle.",
-        bwr: "Twenty weeks. Three outages. Every bundle in the core now is one you designed, and the loading has settled into the shape it'll keep, cycle after cycle.",
-        pebble: "Twenty weeks, and not one outage. The running-in is over: the pebbles in the core are the equilibrium mix your pass count makes.",
-        msr: "Twenty weeks. The salt has reached equilibrium: what you feed in balances what the pump bowl strips and what cleanup takes out.",
+        pwr: `${weeks}. ${outages}. Every assembly in the core now is one you placed, and the loading pattern has settled into the same shape it'll keep, cycle after cycle.`,
+        bwr: `${weeks}. ${outages}. Every bundle in the core now is one you designed, and the loading has settled into the shape it'll keep, cycle after cycle.`,
+        pebble: `${weeks}, and not one outage. The running-in is over: the pebbles in the core are the equilibrium mix your pass count makes.`,
+        msr: `${weeks}. The salt has reached equilibrium: what you feed in balances what the pump bowl strips and what cleanup takes out.`,
       };
       const sign: Record<PlantType, string> = {
         pwr: "The flux map is flat enough to sign.",
@@ -506,26 +535,32 @@ export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: Plan
         title: kind === "msr" ? "The equilibrium salt" : "The equilibrium core",
         body: [
           first[kind],
-          `${boss} walks the reactor hall with you and Priya one last time this rotation. Nobody says much. ${sign[kind]}`,
+          hallShut
+            ? `The reactor hall is roped off, so ${boss} stands at the rail with you and Priya, and the three of you look in from there. Nobody says much. Nobody goes home yet, either.`
+            : `${boss} walks the reactor hall with you and Priya one last time this rotation. Nobody says much. ${sign[kind]}`,
           `The ${kind === "msr" ? "salt" : "core"} repeats now. So does the floor: whatever you built with these people is what the next engineer walks into.`,
+          "You could stop here, and it would be finished. Or you could come in on Monday.",
         ],
-        next: "Begin again from week 1",
+        next: nextDays(week),
         plate: plant === "colt" ? "finale-colt" : "finale",
       };
     }
     default:
-      return { title: "", body: [], next: weekName(Math.min(CAMPAIGN_WEEKS, week + 1), false) };
+      return { title: "", body: [], next: nextDays(week) };
   }
 }
 
 /**
- * Friday of the last day week. The ending proper waits for the last night, because the calendar ends on nights.
+ * Friday of the last day week of the story. The ending proper waits for the last night, because the calendar ends on
+ * nights.
  */
-export const LAST_FRIDAY: VerdictCard = {
-  title: "One week left",
-  body: ["That was the last of the day shifts. Four nights to stand, and then it's finished. Everybody seems to be walking a little slower to their cars."],
-  next: weekName(CAMPAIGN_WEEKS, true),
-};
+export function lastFriday(week: number): VerdictCard {
+  return {
+    title: "One week left",
+    body: [`That was the last day shift of the ${inWords(nightWeek(week)).toLowerCase()} weeks. Four nights to stand, and then it's finished. Everybody seems to be walking a little slower to their cars.`],
+    next: weekName(week, true),
+  };
+}
 
 /** Who sits in the director's chair, for the title screen. */
 export const PLANTS: { id: PlantId; title: string; line: string; boss: string }[] = [

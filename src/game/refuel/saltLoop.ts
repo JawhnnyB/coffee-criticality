@@ -43,7 +43,7 @@ export interface WeekStart {
   lanth: number;
 }
 
-/** The salt ages: each campaign week starts with more lanthanides in it. Week 0 or 1 is a fresh salt. */
+/** The salt ages: each week on the wall starts with more lanthanides in it, up to week 10. Week 0 or 1 is a fresh salt. */
 export function weekStart(week: number): WeekStart {
   const w = Math.max(1, Math.min(10, week));
   const lanth = 120 + 70 * (w - 1);

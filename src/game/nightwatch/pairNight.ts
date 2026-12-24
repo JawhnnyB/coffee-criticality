@@ -33,16 +33,15 @@ export function applyPair(n: Night, week: number, first: FirstHalf, book: Ledger
   if (!def) return;
   const blind = Object.keys(n.events[0]?.def.effect ?? { x: 1 }).length === 0;
   const window = n.events[0] ? n.events[0].def.escalate - (blind ? 12 : 0) : n.plan.window;
-  const there = n.events.find((e) => e.def.camera === def.camera);
-  const grid = there?.def.camera === "yard" && n.events.some((e) => e.chained);
-  // In the switchyard it is the grid problem, and takes the feed pump with it. Anywhere else it comes last.
-  const start = grid ? there!.start : PAIR_START;
-  const free = n.events.filter((e) => !e.chained && e.def.camera !== "yard").sort((a, b) => b.start - a.start)[0];
-  const out = there ?? free;
-  if (out) n.events.splice(n.events.indexOf(out), 1);
-  // The pump only follows the grid if both are still there.
-  if (!n.events.some((e) => e.def.camera === "yard") && !grid) for (const e of n.events) delete e.chained;
-  n.events.push(dealt(timed(def, window), start, { fromDays: true, spill: true }));
+  // It takes the last place tonight. If its camera already has something on it, that goes instead, and the last problem
+  // moves up into the gap, so two never start together.
+  const last = [...n.events].sort((a, b) => b.start - a.start)[0];
+  const there = n.events.find((e) => e.def.camera === def.camera) ?? last;
+  if (last && there) {
+    last.start = there.start;
+    n.events.splice(n.events.indexOf(there), 1);
+  }
+  n.events.push(dealt(timed(def, window), PAIR_START, { fromDays: true, spill: true }));
   n.events.sort((a, b) => a.start - b.start);
   n.oddities = n.oddities.filter((o) => o.def.camera !== def.camera);
   // Valve 14's pipe is in the picture all night when it is tonight's problem, or Compare would give it away.

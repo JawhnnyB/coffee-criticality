@@ -17,7 +17,7 @@ const R = await import(out);
 const held = { held: true, hides: 0, trust: { jordan: 60 }, returning: false };
 const bad = { held: false, hides: 3, trust: { jordan: 20 }, returning: false };
 const all = [];
-for (const m of [held, bad, { ...held, returning: true }, { ...bad, hides: 1 }]) {
+for (const m of [held, bad, { ...held, returning: true }, { ...bad, hides: 1 }, { ...held, hardest: 2 }, { ...bad, hardest: 2 }]) {
   all.push(R.vanScene(m), R.daysOffScene(m));
   for (let n = 1; n <= 4; n++) for (const again of [false, true]) all.push(R.openerScene(n, again, m));
 }
@@ -42,4 +42,13 @@ test("the week colours the van, the days off and Jordan's radio", () => {
   assert.ok(R.daysOffScene(held).lines.some((l) => l.who === "jordan"), "Jordan texts after a good week");
   assert.ok(!R.daysOffScene(bad).lines.some((l) => l.who === "jordan"), "not after three hides");
   assert.ok(R.openerScene(2, false, bad).lines[0].text.length < R.openerScene(2, false, held).lines[0].text.length, "a cooler radio check");
+});
+
+test("they tell you which night is the hard one, and they are right about it", () => {
+  const said = (night, hardest) => R.openerScene(night, false, { ...held, hardest }).lines.map((l) => l.text).join(" ");
+  assert.match(said(3, 3), /Night three is the hard one/);
+  assert.doesNotMatch(said(2, 3), /long one/);
+  assert.match(said(2, 2), /Tonight's the long one/);
+  assert.match(said(3, 2), /The hard one's behind you/);
+  for (const h of [2, 3]) assert.match(said(4, h), /lighter night/);
 });

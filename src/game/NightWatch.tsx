@@ -7,7 +7,7 @@ import { PAL } from "./palette";
 import type { GameState } from "./sim";
 import { writeSave } from "./save";
 import { siteKind } from "./plantLoops";
-import { siteWatch } from "./nightwatch/model";
+import { hardestNight, siteWatch } from "./nightwatch/model";
 import { NightShift } from "./nightwatch/NightShift";
 import { plateUrl } from "./nightwatch/plates";
 import { clockText } from "./parlorOS";
@@ -221,7 +221,7 @@ export function NightRotation({
   issues: Issues;
   /** What comes after the last night: "Week 5 · Day shift". */
   next: string;
-  /** The last card of all, at the end of the last night of week 20. */
+  /** The last card of all, at the end of the last night of week 10. */
   close?: ReactNode;
   onDawn: () => void;
   onNewWeek: () => void;
@@ -284,7 +284,7 @@ export function NightRotation({
   });
   const [crewHeard, setCrewHeard] = useState(true);
   // Nobody who isn't speaking to you texts you a photo of lane two.
-  const mood: WeekMood = { held: s.ended === "a", hides: s.hides, trust: issues.jordan ? { ...s.trust, jordan: 0 } : s.trust, returning: !!s.flags[RETURNING_FLAG] };
+  const mood: WeekMood = { held: s.ended === "a", hides: s.hides, trust: issues.jordan ? { ...s.trust, jordan: 0 } : s.trust, returning: !!s.flags[RETURNING_FLAG], hardest: hardestNight(week) };
   const calm = !!s.desktop.reducedMotion || prefersReducedMotion();
   // The first turnover of the week opens on Elena's weekend, or on her not mentioning it.
   const told = next === 1 && !again ? turnoverWeekend(week, issues, s.flags) : null;

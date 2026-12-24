@@ -215,7 +215,9 @@ Tommy’s lockout, as the example:
 
 ## Ten weeks and the ending
 
-> **Changed by the owner, 23 December 2026:** "The game should run week 1 be day shift, week 2 is night shift only. Then week 3 is day shift only." Built on `c/swing-weeks`. Each row of the table below is now two weeks on the wall, five days and then a night week, so the game is twenty weeks long and the outages fall in weeks 5, 11 and 17. Nobody can skip the nights. Every last night has one accident that reaches the next workday. The number of nights in the short weeks (one or four) is still the owner's to confirm: see `docs/decisions-pending.md`.
+> **Changed by the owner, 23 December 2026:** "The game should run week 1 be day shift, week 2 is night shift only. Then week 3 is day shift only." Built on `c/swing-weeks`. Nobody can skip the nights. Every last night has one accident that reaches the next workday.
+>
+> **And later the same evening:** "I am fine with 10 weeks just to add extra headspace. It allows people to continue playing the game. Also every week should be 4 nights, with the 2nd or 3rd night being the hardest of the week." So the story is ten weeks on the wall, five of days and five of nights, and it ends at dawn after the last night of week 10. The outages are the Fridays of weeks 3, 7 and 9. Your own mistake is still the last one. The same save then carries on into week 11, and that is where the mistakes that don't fit in ten weeks are now: Jordan's, Elena's, Priya's, Tommy's second one and Holt's. Every night week has four nights, so the table's shift and night counts are out of date.
 
 Your ten weeks, the outages at 3, 6 and 9, and the storylines you approved in November all stay. The change is that each week from 4 to 9 belongs to one person’s mistake, and week 10 belongs to yours.
 

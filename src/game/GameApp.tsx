@@ -164,7 +164,8 @@ import {
   runOf,
   stampShift,
   transferTo,
-  LAST_FRIDAY,
+  lastFriday,
+  nextDays,
   verdictCard,
   weekOf,
   weekText,
@@ -178,7 +179,7 @@ import { setBossArt } from "./bossArt";
 import { NIGHT_WALK_MINUTES, setSkyOverride } from "./daylight";
 import { type Mission, missionBoard, nightMissions, withReading } from "./missionBoard";
 import { nightWalkDirection, setNightWalk } from "./week";
-import { afterFor, carryInto, pageFor, readLedger, writeLedger } from "./aftermath/model";
+import { afterFor, carryInto, hallShutAtDawn, pageFor, readLedger, writeLedger } from "./aftermath/model";
 import { dayWeek, nightsUnfinished, nightWeek, NIGHTS_STOOD, restartNights, weekName, weekOnWall } from "./calendar";
 import { setNewFloor } from "./aftermath/rope";
 import { floorStep, newFloor, nextStep, pinPeople, ropeLine, ropesNow, travelShut } from "./aftermath/step";
@@ -2862,10 +2863,10 @@ export function GameApp() {
             s={s}
             onWalk={startNightWalk}
             issues={heldIssues(s.flags)}
-            next={dawnVerdict ? verdictCard(dawnVerdict, weekOf(s.flags), plantNow, kindNow).next : weekName(weekOf(s.flags) + 1, false)}
+            next={dawnVerdict ? verdictCard(dawnVerdict, weekOf(s.flags), plantNow, kindNow).next : nextDays(Math.max(1, weekOf(s.flags)))}
             close={dawnVerdict === "finale" ? (
               <>
-                <VerdictBlock verdict="finale" week={weekOf(s.flags)} plant={plantNow} kind={kindNow} />
+                <VerdictBlock verdict="finale" week={weekOf(s.flags)} plant={plantNow} kind={kindNow} hallShut={hallShutAtDawn(readLedger(plantNow), weekOf(s.flags))} />
                 <div className="mt-4 border border-[#6a4a32] bg-[#f8f0de] p-3" data-testid="desk-earned">
                   <p style={{ fontFamily: "var(--font-body)", fontSize: 15, lineHeight: 1.5, margin: 0 }}>
                     Mabel slides her laptop across the counter and opens the lid. "It's yours now, love. Everyone's put something on it for you."
@@ -2877,7 +2878,7 @@ export function GameApp() {
               </>
             ) : null}
             onDawn={() => {
-              // Twenty weeks done: the computer opens (deskLock.ts), and stays open. The calendar ends on nights.
+              // Ten weeks done: the computer opens (deskLock.ts), and stays open. The calendar ends on nights.
               if (dawnVerdict === "finale") earnDesk();
             }}
             onNewWeek={() => {
@@ -3309,7 +3310,7 @@ function FridayDesk({
   if (job === "salt" || (practice && !academy && kind === "msr")) {
     return (
       <SaltDesk
-        week={Math.max(1, week)}
+        week={dayWeek(week)}
         start={run.lastDesk?.salt ?? null}
         practice={practice}
         onAbort={abort}
@@ -3418,8 +3419,8 @@ function WeekStrip({ s }: { s: GameState }) {
 }
 
 /** The week's verdict on the ending card: stand-down, lifted, transfer, Colt's regroup or the finale. */
-function VerdictBlock({ verdict, week, plant, kind, friday = false }: { verdict: Verdict; week: number; plant: PlantId; kind: PlantType; friday?: boolean }) {
-  const card = friday && verdict === "finale" ? LAST_FRIDAY : verdictCard(verdict, week, plant, kind);
+function VerdictBlock({ verdict, week, plant, kind, friday = false, hallShut = false }: { verdict: Verdict; week: number; plant: PlantId; kind: PlantType; friday?: boolean; hallShut?: boolean }) {
+  const card = friday && verdict === "finale" ? lastFriday(week) : verdictCard(verdict, week, plant, kind, hallShut);
   if (!card.title) return null;
   return (
     <div className="mt-4 border-t-2 border-[#16110d] pt-3" data-testid={`verdict-${verdict}`}>

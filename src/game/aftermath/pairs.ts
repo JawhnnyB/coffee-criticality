@@ -38,7 +38,7 @@ export interface Spill {
 }
 
 export interface Pair extends Spill {
-  /** Whose half it is. In week 10 it is yours, and Priya brings you the sheet. */
+  /** Whose half it is. In part 5, the last of the story, it is yours, and Priya brings you the sheet. */
   who: NpcId;
   /** The day of the week it happens, 1 to 5. */
   day: number;
@@ -46,8 +46,8 @@ export interface Pair extends Spill {
 
 /** The last night of the rotation, and the only one an accident can happen on. */
 export const LAST_NIGHT = 4;
-/** When it starts, in minutes after midnight. A problem in the switchyard is the grid problem, so it keeps that time. */
-export const PAIR_START = 270;
+/** When it starts, in game minutes into the night. Late enough to be the last thing, early enough to end before six. */
+export const PAIR_START = 255;
 
 const same = (id: string): Record<SiteKind, string> => ({ pwr: id, bwr: id, pebble: id, msr: id });
 
@@ -57,17 +57,22 @@ const AT_PARLOR: NpcSlot = { room: "cafe", x: 108, y: 206, face: "right", radius
 const AT_COUNTER: NpcSlot = { room: "cafe", x: 210, y: 150, face: "down", radius: 6 };
 const AT_WINDOW: NpcSlot = { room: "cafe", x: 276, y: 162, face: "left", radius: 4 };
 
+/**
+ * In parts of the campaign (calendar.ts). The first five are the story, so the ones that need the ending are there:
+ * Marcus the day before his board and with fuel coming out that Friday, and your own number in the last one. Parts 6 to
+ * 10 are the weeks after it.
+ */
 export const PAIRS: readonly Pair[] = [
   { week: 1, who: "tommy", day: 1, event: same("valve-14"), place: "engineering", look: "rad", host: { npc: "tommy", slot: AT_ENGINEERING } },
   { week: 2, who: "tommy", day: 3, event: same("xfmr-fire"), place: "parlor", look: "power", host: { npc: "tommy", slot: AT_PARLOR } },
   { week: 3, who: "mabel", day: 2, event: same("radwaste-leak"), place: "breakroom", look: "rad", host: { npc: "mabel", slot: AT_COUNTER } },
-  { week: 4, who: "jordan", day: 3, event: same("lhra-door"), place: "jordan", look: "rad", host: { npc: "jordan", slot: AT_PARLOR } },
-  { week: 5, who: "elena", day: 2, event: { pwr: "rcp-seal", bwr: "recirc-seal", pebble: "moisture", msr: "freeze-air" }, place: "reactor", look: "rad", host: { npc: "elena", slot: AT_HALL } },
-  { week: 6, who: "marcus", day: 4, event: same("pool-cooling"), place: "engineering", look: "rad", host: { npc: "marcus", slot: AT_ENGINEERING } },
+  { week: 4, who: "marcus", day: 4, event: same("pool-cooling"), place: "engineering", look: "rad", host: { npc: "marcus", slot: AT_ENGINEERING } },
+  { week: 5, who: "priya", day: 4, event: { pwr: "boron-dilution", bwr: "feed-heating", pebble: "blower-hot", msr: "cell-heater" }, place: "reactor", look: "rad", host: { npc: "holt", slot: AT_HALL } },
+  { week: 6, who: "jordan", day: 3, event: same("lhra-door"), place: "jordan", look: "rad", host: { npc: "jordan", slot: AT_PARLOR } },
   { week: 7, who: "priya", day: 3, event: { pwr: "sg-tube", bwr: "msl-rad", pebble: "cavity-rad", msr: "bed-rad" }, place: "reactor", look: "rad", host: { npc: "priya", slot: AT_HALL } },
   { week: 8, who: "tommy", day: 2, event: same("boots"), place: "tommy", look: "rad", host: { npc: "tommy", slot: AT_PARLOR } },
   { week: 9, who: "holt", day: 3, event: same("bus-lost"), place: "parlor", look: "power", host: { npc: "holt", slot: AT_PARLOR } },
-  { week: 10, who: "priya", day: 4, event: { pwr: "boron-dilution", bwr: "feed-heating", pebble: "blower-hot", msr: "cell-heater" }, place: "reactor", look: "rad", host: { npc: "holt", slot: AT_HALL } },
+  { week: 10, who: "elena", day: 2, event: { pwr: "rcp-seal", bwr: "recirc-seal", pebble: "moisture", msr: "freeze-air" }, place: "reactor", look: "rad", host: { npc: "elena", slot: AT_HALL } },
 ];
 
 /**
@@ -76,13 +81,13 @@ export const PAIRS: readonly Pair[] = [
  */
 export const OWN: readonly Spill[] = [
   { week: 1, event: same("feed-pump"), place: "breakroom", look: "work", host: { npc: "tommy", slot: AT_WINDOW } },
-  { week: 2, event: same("line-down"), place: "elena", look: "power", host: { npc: "elena", slot: AT_PARLOR } },
-  { week: 3, event: same("pool-fme"), place: "reactor", look: "work", host: { npc: "jordan", slot: AT_HALL } },
+  { week: 2, event: same("pool-fme"), place: "reactor", look: "work", host: { npc: "jordan", slot: AT_HALL } },
+  { week: 3, event: same("line-down"), place: "elena", look: "power", host: { npc: "elena", slot: AT_PARLOR } },
   { week: 4, event: { pwr: "steam-dump", bwr: "srv-seat", pebble: "discharge-bridge", msr: "offgas-press" }, place: "priya", look: "work", host: { npc: "priya", slot: AT_PARLOR } },
   { week: 5, event: same("yard-arc"), place: "parlor", look: "power", host: { npc: "marcus", slot: AT_PARLOR } },
-  { week: 6, event: same("intake-debris"), place: "jordan", look: "work", host: { npc: "jordan", slot: AT_PARLOR } },
+  { week: 6, event: same("pool-level"), place: "engineering", look: "rad", host: { npc: "priya", slot: AT_ENGINEERING } },
   { week: 7, event: same("pool-sheet"), place: "parlor", look: "work", host: { npc: "mabel", slot: AT_COUNTER } },
-  { week: 8, event: same("pool-level"), place: "engineering", look: "rad", host: { npc: "priya", slot: AT_ENGINEERING } },
+  { week: 8, event: same("intake-debris"), place: "jordan", look: "work", host: { npc: "jordan", slot: AT_PARLOR } },
   { week: 9, event: { pwr: "rcp-hot", bwr: "recirc-oil", pebble: "blower-vib", msr: "fan-down" }, place: "breakroom", look: "work", host: { npc: "tommy", slot: AT_WINDOW } },
   { week: 10, event: { pwr: "msiv-drift", bwr: "tunnel-flow", pebble: "cavity-hot", msr: "plug-warm" }, place: "holt", look: "work", host: { npc: "holt", slot: AT_PARLOR } },
 ];

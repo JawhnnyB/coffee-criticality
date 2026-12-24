@@ -123,6 +123,22 @@ const MARCUS: Weekend[] = [
     ],
   },
   {
+    open: ["I practised my answers in the mirror. The mirror wasn't impressed.", "wry"],
+    more: [["What's your biggest weakness. I had a list. I'd put it in order. I'd made a chart."], ["Then I binned the chart and went for a walk. I think that might have been the answer.", "soft"]],
+    ask: [
+      ["Tell them about the walk.", "That's either brave or terrible. I can't tell which, and that's also on the list."],
+      ["You'll be fine.", "People keep saying that as though they've checked."],
+    ],
+  },
+  {
+    open: ["I celebrated. Quietly. By myself. With a very good cheese.", "wry"],
+    more: [["I rang my mother. She thinks I'm an accountant. She's told the whole street I'm the head accountant.", "warm"], ["And the nine-year-old sent a card. It says, well done, don't rush.", "soft"]],
+    ask: [
+      ["Frame the card.", "It's already up. It's the first thing that's ever been allowed to hang next to slide nine."],
+      ["Does it feel different?", "I keep waiting for somebody to ask for it back."],
+    ],
+  },
+  {
     open: ["I rang my mother. She asked me what I do. Again.", "wry"],
     more: [["I said I make sure the numbers are right. She said, so you're an accountant."], ["I've got two degrees, and I've decided I'm fine with it. An accountant, for heat.", "warm"]],
     ask: [
@@ -136,22 +152,6 @@ const MARCUS: Weekend[] = [
     ask: [
       ["Ouch.", "I know. I pay her in candy. She negotiated."],
       ["Is it working?", "I drew. Against a retired postman. I've never been so proud of half a point."],
-    ],
-  },
-  {
-    open: ["I practised my answers in the mirror. The mirror wasn't impressed.", "wry"],
-    more: [["What's your biggest weakness. I had a list. I'd put it in order. I'd made a chart."], ["Then I binned the chart and went for a walk. I think that might have been the answer.", "soft"]],
-    ask: [
-      ["Tell them about the walk.", "That's either brave or terrible. I can't tell which, and that's also on the list."],
-      ["You'll be fine.", "People keep saying that as though they've checked."],
-    ],
-  },
-  {
-    open: ["I celebrated. Quietly. By myself. With a very good cheese.", "wry"],
-    more: [["I rang my mother. She's told the whole street I'm the head accountant.", "warm"], ["And the nine-year-old sent a card. It says, well done, don't rush.", "soft"]],
-    ask: [
-      ["Frame the card.", "It's already up. It's the first thing that's ever been allowed to hang next to slide nine."],
-      ["Does it feel different?", "I keep waiting for somebody to ask for it back."],
     ],
   },
   {
@@ -651,43 +651,46 @@ export const THATS_ALL: Record<Teller, string> = {
 
 export type OnNights = "elena" | "jordan" | "mabel";
 
-/** The first night of each night week, parts 1 to 10: one line each, from the three who are on site. */
+/**
+ * The first night of each night week, parts 1 to 10: one line each, from the three who are on site. The fifth is week
+ * 10, the last week of the story, and they know it.
+ */
 export const NIGHT_WEEKENDS: Record<OnNights, string[]> = {
   elena: [
     "My daughter lost a tooth on Saturday. She's written to ask what the fairy does with them. I'm to report back.",
     "We went to the pool this weekend. She won't put her face in. She says the water isn't ready.",
     "My sister's away, so I've had bedtime every night. I can do all the voices now. The bear sounds a bit like Tommy.",
     "I burned the pancakes, and we ate them anyway. She gave me a six. She says there's room to grow.",
-    "We did nothing this weekend. I'd put it on the board in the kitchen. NOTHING, in green. We both ticked it.",
+    "It's your last week of nights. My daughter's drawn everybody at their desks. You've got very big eyes. She says it's because you look at things.",
     "She's asked me for a flashlight. A proper one. She wants to read in the van, like me.",
     "My sister's met somebody. He came to lunch and washed up without being asked. I'm keeping an open mind, and a list.",
     "I wrote her that letter from the owl, and I forgot to change my handwriting. She's investigating.",
     "I've got a letter in my coat from a fairy. It's in crayon. It says I've been very good, and I should go to bed.",
-    "It's your last week of nights. My daughter's drawn everybody at their desks. You've got very big eyes. She says it's because you look at things.",
+    "We did nothing this weekend. I'd put it on the board in the kitchen. NOTHING, in green. We both ticked it.",
   ],
   jordan: [
     "Good weekend? I bowled by myself for two hours, and I talked the whole time. Don't tell the lanes.",
     "I went to the market and bought a plant. Like, a green one. It's called Unit 2.",
     "Unit 2's got two new leaves. I leave the light on for it. I know it's a plant.",
     "I still haven't texted Sam back. I told Unit 2 about it. Unit 2 thinks I should wait.",
-    "We came ninth on Saturday. Ninth. Tommy did a little dance, and then he pretended he'd dropped something.",
+    "Last week of nights. I brought you half of everything I packed. Don't tell me you ate already.",
     "I said yes to the coffee, with Sam. Saturday. I've told three people so I can't back out. You're the fourth.",
     "I slept, like, ten hours after that coffee with Sam. I didn't dream about the log once.",
     "Unit 2 needs a bigger pot. I said, don't we all.",
     "The new rover asked me how I stay awake. I said, you find something to look forward to. Then I had to think about what I'd said.",
-    "Last week of nights. I brought you half of everything I packed. Don't tell me you ate already.",
+    "We came ninth on Saturday. Ninth. Tommy did a little dance, and then he pretended he'd dropped something.",
   ],
   mabel: [
     "My husband's bought a piano, love. A piano. Neither of us plays.",
     "He got to five notes this weekend. We had the neighbors in to celebrate.",
     "He's hired a piano teacher, love. She's fourteen. She makes him do his scales.",
     "It was quiet all weekend. He says he's resting his hands. I found I'd left the door open to listen.",
-    "Dum, dum, da dee. It's no use, love. I've asked the whole café, and nobody knows it.",
+    "Last week of nights, love. I've left the big thermos out. And a cake. And a note about the cake.",
     "He's bought a suit. He says it was on sale. It wasn't on sale, love. I know that shop.",
     "Forty years, soon. I know what he's planning, and he knows I know. We're both being very careful.",
     "I've had my hair done, love. For no reason. If anybody asks, for no reason at all.",
     "He's started on a second tune. He won't tell me what it is. Here we go again, love.",
-    "Last week of nights, love. I've left the big thermos out. And a cake. And a note about the cake.",
+    "That second tune of his is a waltz as well, love. My feet told me.",
   ],
 };
 

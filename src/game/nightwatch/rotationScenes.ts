@@ -33,6 +33,8 @@ export interface WeekMood {
   trust: Partial<Record<NpcId, number>>;
   /** A week after the first: they've done a rotation with you before. */
   returning: boolean;
+  /** Which night is the hardest this week (model.ts hardestNight). They know, and they tell you. Third if not given. */
+  hardest?: 2 | 3;
 }
 
 /** Elena at her van at dusk, the evening the week ends. */
@@ -66,6 +68,7 @@ export function daysOffScene(m: WeekMood): RotationScene {
 /** Each night opens with someone. Night 1 Elena, 2 Jordan, 3 Mabel (a note), 4 Holt (the phone). */
 export function openerScene(night: number, again: boolean, m: WeekMood): RotationScene {
   const n = Math.min(4, Math.max(1, night));
+  const second = m.hardest === 2;
   if (n === 1) {
     return {
       where: "18:00 · Control",
@@ -94,11 +97,14 @@ export function openerScene(night: number, again: boolean, m: WeekMood): Rotatio
         : cold
           ? [
               { who: "jordan", text: "Radio check." },
+              ...(second ? [{ who: "jordan" as const, text: "There's a lot on the sheet tonight." }] : []),
               { who: "jordan", text: "Loud and clear. Rounds start at the turbine. Call if you need me." },
             ]
           : [
               { who: "jordan", text: "Radio check from the turbine deck. Loud and clear? Great. I'm your legs tonight. You're my eyes." },
-              { who: "jordan", text: "If a camera looks weird, call it. I'd rather walk for nothing than walk past something." },
+              second
+                ? { who: "jordan", text: "Tonight's the long one. If a camera looks weird, call it. It gets easier after this, I promise." }
+                : { who: "jordan", text: "If a camera looks weird, call it. I'd rather walk for nothing than walk past something." },
             ],
     };
   }
@@ -114,7 +120,12 @@ export function openerScene(night: number, again: boolean, m: WeekMood): Rotatio
           ]
         : [
             { who: null, text: "There's a thermos on the watch desk, and a note taped to it." },
-            { who: "mabel", text: "\"Night three is the hard one. Your body thinks it's morning. Drink this and keep looking. M.\"" },
+            {
+              who: "mabel",
+              text: second
+                ? "\"The hard one's behind you, love. That's when people stop looking. Drink this and keep looking. M.\""
+                : "\"Night three is the hard one. Your body thinks it's morning. Drink this and keep looking. M.\"",
+            },
           ],
     };
   }
@@ -126,6 +137,7 @@ export function openerScene(night: number, again: boolean, m: WeekMood): Rotatio
       ? [{ who: "holt", text: "Holt. We're standing it again. That's the system working, not failing. Thank you for standing it." }]
       : [
           { who: "holt", text: "Holt. Last night of the rotation. I won't keep you." },
+          { who: "holt", text: "It should be a lighter night. I have seen more go wrong on the light ones. Keep looking until six." },
           { who: "holt", text: "Whatever the board says at six, I want the log honest more than I want it clean. Thank you for standing these." },
         ],
   };

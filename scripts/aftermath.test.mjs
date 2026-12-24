@@ -95,10 +95,11 @@ test("every last night has exactly one accident, no other night has any, and not
     }
     const last = deal(site, week, 4, first, null, k);
     assert.deepEqual(last.events.filter((e) => e.spill).map((e) => e.def.id), [P.spillOf(week, first).event[site]]);
-    assert.equal(last.events.length, 5, "it takes a place; the night is never longer for it");
-    assert.equal(new Set(last.events.map((e) => e.def.camera)).size, 5, "one problem to a camera");
+    assert.equal(last.events.length, 3, "it takes a place; the night is never longer for it");
+    assert.equal(new Set(last.events.map((e) => e.def.camera)).size, 3, "one problem to a camera");
+    assert.ok(last.events.at(-1).spill && last.events.every((e, i) => !i || e.start - last.events[i - 1].start > 60), "it comes last, with room around it");
     assert.ok(last.events.every((e) => e.start + e.def.escalate <= 360));
-    // The other four can be as bad as they like. They cost points, not a room.
+    // The other two can be as bad as they like. They cost points, not a room.
     last.events = last.events.filter((e) => !e.spill && e.def.consequence !== "trip");
     assert.equal(A.noteNight(null, week, run(last), first).accident, null);
   }
@@ -354,8 +355,9 @@ test("the Monday after: they say their half, and ask for yours", () => {
     assert.equal(own.label, PW.pairWords(week, "pwr").rope.own);
     assert.equal(own.flag, "am:own:1");
     assert.ok(own.trust > 0 && dodge.trust < 0);
-    // The person whose half it was is the one who says so, except in week 10, when it was yours.
-    if (week < 10) assert.equal(host, a.pair.who);
+    // The person whose half it was is the one who says so, except in the story's last part, when it was yours.
+    if (week !== 5) assert.equal(host, a.pair.who);
+    else assert.deepEqual([host, a.pair.who], ["holt", "priya"]);
     // You can only own a half you had: if you never got there by day, you say what your night did.
     const u = talk(host, after(week, {}, { first: "unseen" }), 1).s.dialogue.at(-1).choices[0].label;
     assert.match(u, /^0[34]:\d\d\. (I never opened|I had it)/);

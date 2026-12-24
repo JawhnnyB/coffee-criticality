@@ -604,25 +604,25 @@ const WET: OwnWords = {
   },
 };
 
-/** Week 1 to 10. Two of them depend on which reactor the site runs. */
+/** Parts 1 to 10 of the campaign (calendar.ts). Two of them depend on which reactor the site runs. */
 export function ownWords(week: number, site: SiteKind): OwnWords {
   switch (Math.min(10, Math.max(1, Math.floor(week) || 1))) {
     case 1:
       return MOUSE;
     case 2:
-      return OAK;
-    case 3:
       return BAG;
+    case 3:
+      return OAK;
     case 4:
       return RESTART(site);
     case 5:
       return SALT;
     case 6:
-      return LEAVES;
+      return SEAL;
     case 7:
       return ROOF;
     case 8:
-      return SEAL;
+      return LEAVES;
     case 9:
       return OLD(site);
     default:

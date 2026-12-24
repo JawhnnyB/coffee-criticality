@@ -170,12 +170,12 @@ test("each fuel cycle has its own fourteen exchanges, built to the same rules", 
 
 test("the week picks the cycle's exchanges; old saves keep the first set", () => {
   assert.equal(F.talksForWeek(0), F.FLOOR_TALKS);
-  assert.equal(F.talksForWeek(3), F.FLOOR_TALKS);
-  assert.equal(F.talksForWeek(4)[0].id.startsWith("c2-"), true);
-  assert.equal(F.talksForWeek(6)[0].id.startsWith("c2-"), true);
-  assert.equal(F.talksForWeek(7)[0].id.startsWith("c3-"), true);
+  assert.equal(F.talksForWeek(2), F.FLOOR_TALKS);
+  assert.equal(F.talksForWeek(3)[0].id.startsWith("c2-"), true, "after the first outage");
+  assert.equal(F.talksForWeek(4)[0].id.startsWith("c2-"), true, "up to the promotion board");
+  assert.equal(F.talksForWeek(5)[0].id.startsWith("c3-"), true, "he has it by now");
   assert.equal(F.talksForWeek(10)[0].id.startsWith("c3-"), true);
-  const due = F.dueFloorTalk({ "cw:5": true }, "tommy", 2);
+  const due = F.dueFloorTalk({ "cw:4": true }, "tommy", 2);
   assert.equal(due.id, "c2-tommy-jordan");
   assert.equal(F.dueFloorTalk({}, "tommy", 2).id.startsWith("c2-"), false);
 });

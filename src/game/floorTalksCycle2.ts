@@ -1,5 +1,5 @@
 /**
- * Floor talk, cycle 2 (weeks 4–6): after the first outage.
+ * Floor talk, cycle 2 (weeks 5 to 8): after the first outage.
  *
  * The owner, 25 November 2026: across ten weeks the same fourteen situations got repetitive. Each fuel cycle now has
  * its own. Cycle 2 is the stretch after the first reload: everyone is tired from the outage, the core is restarting,

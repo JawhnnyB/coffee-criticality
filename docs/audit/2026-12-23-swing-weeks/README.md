@@ -54,4 +54,4 @@ What it can be about comes only from what you did: the thing you hid from that p
 - Scripted players on the last night: a new one misses the accident about 1 time in 6, a practised one almost never, and it makes no difference which accident it is. A new player still passes night 4 first time only about 1 time in 4.
 - Played with real keys in Chrome from Friday's card through the last night to the Monday after: parts 1 (desktop and phone), 2, 3, 5, 8 (salt reactor) and 10 (Colt's plant, pebble bed). No page errors. Nights 2 and 3 were marked done rather than stood.
 
-Jellyfish are still among the Night Watch problems, and Lake Master is a lake in Pennsylvania. Not changed: the picture was approved.
+Later the same evening the owner chose ten weeks and took the jellyfish out: `docs/audit/2026-12-23-ten-weeks/`. The week numbers above are the twenty-week ones.

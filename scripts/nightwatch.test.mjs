@@ -27,7 +27,9 @@ test("every site: eight cameras, a quiet board at rest, every problem on a real 
     const w = W.siteWatch(site);
     assert.equal(w.cameras.length, 8, site);
     for (let m = 0; m < 360; m += 7) assert.deepEqual(W.alarms({ ...nightOf(site, []), minute: m }), [], `${site} at ${m}`);
-    assert.ok(w.events.length >= 23, `${site} has ${w.events.length} problems`);
+    assert.ok(w.events.length >= 22, `${site} has ${w.events.length} problems`);
+    // The owner, 23 December 2026: "The jelly fish problem should leave." The plant is on a lake.
+    assert.doesNotMatch(JSON.stringify(w), /jelly/i);
     assert.equal(new Set(w.events.map((e) => e.id)).size, w.events.length);
     for (const e of w.events) {
       assert.ok(w.cameras.some((c) => c.id === e.camera), e.id);
@@ -167,14 +169,34 @@ test("Jordan is always right, takes fifteen minutes, and goes one place at a tim
   assert.equal(n.falseReports, 0);
 });
 
-test("night 4: the grid problem takes a feed pump with it, unless it is called first", () => {
+test("the hardest night is the second or the third, never the last, and no night week is longer than four", () => {
+  assert.equal(W.NIGHTS_A_WEEK, 4);
+  for (let week = 1; week <= 10; week++) {
+    const nights = W.weekOfNights(week);
+    assert.equal(nights.length, 4);
+    const hard = W.hardestNight(week);
+    assert.ok(hard === 2 || hard === 3);
+    nights.forEach((p, i) => {
+      assert.equal(W.nightPlan(i + 1, week), p);
+      if (i + 1 === hard) return;
+      // More to find, and less time for each, than on any other night of the week.
+      assert.ok(p.starts.length < nights[hard - 1].starts.length && p.window > nights[hard - 1].window, `week ${week} night ${i + 1}`);
+    });
+    for (const site of SITES) for (let night = 1; night <= 4; night++) assert.equal(W.newNight(site, night, undefined, 1, undefined, { week, reserve: [] }).lastNight, 4);
+  }
+  assert.deepEqual([1, 2, 3, 4].map((w) => W.hardestNight(w)), [3, 2, 3, 2]);
+  assert.equal(W.weekOfNights(1)[2].starts.length, 4, "your first hard night is a gentler one");
+});
+
+test("the hardest night: the grid problem takes a feed pump with it, unless it is called first", () => {
+  const hard = (site) => W.newNight(site, 3, undefined, 0, undefined, { week: 3, reserve: [] });
   for (const site of SITES) {
-    const n = W.newNight(site, 4);
+    const n = hard(site);
     const grid = n.events.find((e) => e.def.camera === "yard");
     const pump = n.events.find((e) => e.chained);
     assert.equal(pump.def.id, "feed-pump");
     assert.equal(grid.start, 200);
-    const left = W.newNight(site, 4);
+    const left = hard(site);
     left.minute = pump.start + 5;
     assert.ok(W.isLive(left, left.events.find((e) => e.chained)));
     n.minute = grid.start + 2;

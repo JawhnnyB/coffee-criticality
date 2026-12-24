@@ -32,7 +32,7 @@ CAMERAS = {
     "pwr-5-corridor": ["pwr-5-corridor-valve", "f-valve14", "f-door", "f-boots", "f-dilution", "f-radwaste", "f-bus", "o-chair", "o-hat", "o-cat", "o-figure"],
     "pwr-6-pool": ["f-bag", "f-sheet", "f-level", "f-poolhaze", "o-glove"],
     "pwr-7-yard": ["f-arc", "f-linedown", "f-xfmr", "o-fog", "o-deer"],
-    "pwr-8-intake": ["f-leaves", "f-jelly", "o-gull"],
+    "pwr-8-intake": ["f-leaves", "o-gull"],
     "bwr-1-drywell": ["f-recirc-seal", "f-dw-floor", "f-recirc-oil"],
     "bwr-2-torus": ["f-srv-weep", "f-srv-seat", "f-torus-warm"],
     "bwr-3-tunnel": ["f-msl-rad", "f-tunnel-rad", "f-tunnel-flow", "o-moth"],

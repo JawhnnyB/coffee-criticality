@@ -893,10 +893,10 @@ const TIDIED: PairWords = {
 /** Your own number: what the sheet says, what it should say, and what the plant did to match it. */
 const SHEET: Record<SiteKind, { line: string; note: string; found: string; why: string }> = {
   pwr: {
-    line: "Boron in the coolant: 1,020 parts per million.",
+    line: "Boron for the restart: 1,020 parts per million.",
     note: "Boron\n1,020 ppm",
     found: "...Twelve hundred. You wrote ten-twenty. Nobody else was going to find that, because it had your name on it. Including me.",
-    why: "Your sheet said 1,020. The core needed 1,200. The crew watered the boron down to match your number.",
+    why: "Your sheet said 1,020. The new core needed 1,200. The crew watered the boron down to match your number.",
   },
   bwr: {
     line: "Feedwater temperature: 128 °C.",
@@ -923,12 +923,12 @@ const YOURS = (site: SiteKind): PairWords => ({
   seed: {
     goal: "Sign your sheet for Priya",
     lines: [
-      ["The last signature of the twenty weeks. It's your sheet and your numbers. All I did was type it up.", "warm"],
+      ["The last signature of the ten weeks. It's your sheet and your numbers. All I did was type it up.", "warm"],
       [SHEET[site].line, "even", "On your sheet", SHEET[site].note],
       ["You don't have to read it again. It's yours.", "warm"],
     ],
     speak: { label: "It's mine. That's why I'm reading it again.", reply: SHEET[site].found },
-    let: { label: "It's my sheet. Signed.", reply: "Twenty weeks. I'm getting you a coffee." },
+    let: { label: "It's my sheet. Signed.", reply: "Ten weeks. I'm getting you a coffee." },
   },
   whispers: [
     "They've got your sheet up on the wall in here. Priya drew a star on it.",
@@ -975,10 +975,10 @@ const YOURS = (site: SiteKind): PairWords => ({
   thanks: {
     fixed: [
       "I've told eleven people about your sheet. You read your own number back, and it was wrong, and you said so to my face.",
-      "It would have shut us down on the last night of the twenty weeks. Nobody else was ever going to look.",
+      "It would have shut us down on the last night of the ten weeks. Nobody else was ever going to look.",
     ],
     caught: [
-      "It was your own number, and you caught it on your own camera, on the last night of the twenty weeks.",
+      "It was your own number, and you caught it on your own camera, on the last night of the ten weeks.",
       "I typed it up and didn't check it, because it was yours. That isn't trust. That's laziness with a nice name. Thank you.",
     ],
   },
@@ -1002,7 +1002,7 @@ const YOURS = (site: SiteKind): PairWords => ({
   dawn: "Past the gate, two people are carrying rope toward the reactor hall.",
 });
 
-/** The ten parts of the campaign (calendar.ts). Four of them depend on which reactor the site runs. */
+/** The ten parts of the campaign (calendar.ts), the first five of them the story. Three depend on the reactor. */
 export function pairWords(week: number, site: SiteKind): PairWords {
   switch (Math.min(10, Math.max(1, Math.floor(week) || 1))) {
     case 1:
@@ -1012,11 +1012,11 @@ export function pairWords(week: number, site: SiteKind): PairWords {
     case 3:
       return GAUGE;
     case 4:
-      return DOOR;
-    case 5:
-      return SWAPPED(site);
-    case 6:
       return THIRTY;
+    case 5:
+      return YOURS(site);
+    case 6:
+      return DOOR;
     case 7:
       return DRIFT(site);
     case 8:
@@ -1024,6 +1024,6 @@ export function pairWords(week: number, site: SiteKind): PairWords {
     case 9:
       return TIDIED;
     default:
-      return YOURS(site);
+      return SWAPPED(site);
   }
 }

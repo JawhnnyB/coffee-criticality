@@ -22,25 +22,25 @@ const { B, P, S, T, K, W, V } = await import(out);
 const failing = (list) => list.filter((c) => !c.ok).map((c) => c.id).sort();
 
 test("each type's Friday, week by week; week 0 stays the original shuffle", () => {
-  const row = (kind) => [0, 1, 2, 3, 4, 6, 9, 10].map((w) => T.fridayJob(w, kind)).join(" ");
-  assert.equal(row("pwr"), "legacy fluxmap fluxmap shuffle fluxmap shuffle shuffle fluxmap");
-  assert.equal(row("bwr"), "legacy tip tip bundle tip bundle bundle tip");
-  assert.equal(row("pebble"), "legacy passes passes passes passes passes passes passes");
-  assert.equal(row("msr"), "legacy salt salt salt salt salt salt salt");
-  assert.equal(K.isOutageWeek(3, "pebble"), false);
-  assert.equal(K.isOutageWeek(3, "msr"), false);
-  assert.equal(K.isOutageWeek(3, "bwr"), true);
+  const row = (kind) => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((w) => T.fridayJob(w, kind)).join(" ");
+  assert.equal(row("pwr"), "legacy fluxmap shuffle fluxmap shuffle shuffle fluxmap fluxmap shuffle fluxmap fluxmap");
+  assert.equal(row("bwr"), "legacy tip bundle tip bundle bundle tip tip bundle tip tip");
+  assert.equal(row("pebble"), `legacy${" passes".repeat(10)}`);
+  assert.equal(row("msr"), `legacy${" salt".repeat(10)}`);
+  assert.equal(K.isOutageWeek(2, "pebble"), false);
+  assert.equal(K.isOutageWeek(2, "msr"), false);
+  assert.equal(K.isOutageWeek(2, "bwr"), true);
 });
 
 test("the brief and the sim's own lines read as each type's Friday", () => {
   const day5 = W.WEEK[4];
   const day4 = W.WEEK[3];
   const at = (week, kind) => K.dayVariant(day5, { week, plant: "holt", standDown: false, kind });
-  assert.equal(at(3, "bwr").name, "Day 5 · Bundle bench");
-  assert.equal(at(2, "bwr").name, "Day 5 · TIP traces");
+  assert.equal(at(2, "bwr").name, "Day 5 · Bundle bench");
+  assert.equal(at(3, "bwr").name, "Day 5 · TIP traces");
   assert.equal(at(3, "pebble").name, "Day 5 · Pass count");
   assert.equal(at(3, "msr").name, "Day 5 · Salt loop");
-  assert.equal(at(3, "pwr").name, day5.name);
+  assert.equal(at(2, "pwr").name, day5.name);
   assert.equal(at(0, "msr"), day5, "week 0 is the original");
   assert.ok(K.dayVariant(day4, { week: 5, plant: "holt", standDown: false, kind: "msr" }).items.some((i) => i.startsWith("Tomorrow is the salt review")));
   const ctx = { week: 4, plant: "holt", standDown: false, kind: "pebble" };
@@ -53,14 +53,14 @@ test("the brief and the sim's own lines read as each type's Friday", () => {
 
 test("the weeks read for each type: no boron in a BWR, no outages for a pebble bed or salt", () => {
   assert.match(K.cycleWeek(2, "bwr").numbers, /No soluble boron/);
-  assert.match(K.cycleWeek(2, "bwr").line, /gadolinia/i);
-  assert.match(K.cycleWeek(2, "pwr").numbers, /Boron ≈ 620 ppm/);
+  assert.match(K.cycleWeek(3, "bwr").line, /gadolinia/i);
+  assert.match(K.cycleWeek(3, "pwr").numbers, /Boron ≈ 620 ppm/);
   assert.match(K.cycleWeek(3, "pebble").friday, /pass-count review/);
-  assert.equal(K.cycleWeek(3, "pebble").outageFriday, false);
-  assert.match(K.cycleWeek(10, "msr").label, /Equilibrium salt/);
-  assert.match(K.fuelLine(10, "bwr"), /one you designed/);
+  assert.equal(K.cycleWeek(2, "pebble").outageFriday, false);
+  assert.match(K.cycleWeek(6, "msr").label, /Equilibrium salt/);
+  assert.match(K.fuelLine(6, "bwr"), /one you designed/);
   assert.match(K.fuelLine(4, "msr"), /fuel is in the salt/);
-  assert.match(K.verdictCard("finale", 10, "holt", "pebble").body[0], /not one outage/);
+  assert.match(K.verdictCard("finale", 5, "holt", "pebble").body[0], /^Ten weeks, and not one outage/);
   assert.equal(K.verdictCard("finale", 10, "colt", "msr").title, "The equilibrium salt");
 });
 

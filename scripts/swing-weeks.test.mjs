@@ -23,11 +23,13 @@ const PARTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const PEOPLE = Object.keys(C.NPCS);
 const app = readFileSync(join(root, "src/game/GameApp.tsx"), "utf8");
 
-test("week 1 is days, week 2 is nights, week 3 is days, and so on to week 20", () => {
+test("week 1 is days, week 2 is nights, and the story is ten weeks; after it the count goes on", () => {
   const wall = PARTS.flatMap((n) => [CAL.weekName(n, false), CAL.weekName(n, true)]);
   assert.equal(wall.length, CAL.LAST_WEEK);
   wall.forEach((name, i) => assert.equal(name, `Week ${i + 1} · ${i % 2 ? "Night" : "Day"} shift`));
-  for (const kind of ["pwr", "bwr", "pebble", "msr"]) for (const n of PARTS) assert.ok(K.cycleWeek(n, kind).label.startsWith(`Week ${2 * n - 1} of 20 · Day shift · `), K.cycleWeek(n, kind).label);
+  for (const kind of ["pwr", "bwr", "pebble", "msr"]) for (const n of PARTS) assert.ok(K.cycleWeek(n, kind).label.startsWith(`Week ${2 * n - 1}${n <= 5 ? " of 10" : ""} · Day shift · `), K.cycleWeek(n, kind).label);
+  assert.equal(CAL.nightWeek(CAL.STORY_PARTS), CAL.STORY_WEEKS);
+  assert.deepEqual([CAL.weekOnWall(5, true), CAL.weekOnWall(6, false)], ["Week 10 of 10 · Night shift", "Week 11 · Day shift"]);
 });
 
 test("there is no way round the nights", () => {
@@ -55,10 +57,22 @@ test("the buttons name the week that comes next, and the end waits for the last 
   assert.equal(K.verdictCard("held", 1, "holt").next, "Week 3 · Day shift");
   assert.equal(K.verdictCard("standdown", 4, "holt").next, "Week 9 · Stand-down");
   assert.equal(K.verdictCard("lifted", 5, "holt").next, "Week 11 · Day shift");
-  assert.equal(K.verdictCard("finale", 10, "holt").next, "Begin again from week 1");
-  assert.equal(K.LAST_FRIDAY.next, "Week 20 · Night shift");
+  assert.equal(K.verdictCard("finale", 5, "holt").next, "Week 11 · Day shift", "the ending is not the end of the save");
+  assert.equal(K.verdictCard("held", 10, "holt").next, "Begin again from week 1");
+  assert.equal(K.lastFriday(5).next, "Week 10 · Night shift");
+  assert.match(K.lastFriday(5).body[0], /of the ten weeks\. Four nights/);
   assert.match(K.verdictCard("standdown", 4, "holt").body[0], /nights stand/);
-  assert.match(K.verdictCard("finale", 10, "holt").body[0], /^Twenty weeks/);
+  assert.match(K.verdictCard("finale", 5, "holt").body[0], /^Ten weeks\. Three outages/);
+  // Nobody walks through a rope, not even for the last page.
+  const book = { week: 5, site: "pwr", first: "left", second: "missed", accident: { camera: "core", stood: 4, start: 255, looks: 0 } };
+  assert.ok(A.hallShutAtDawn(book, 5) && !A.hallShutAtDawn({ ...book, first: "fixed" }, 5) && !A.hallShutAtDawn({ ...book, accident: null }, 5) && !A.hallShutAtDawn(null, 5));
+  assert.doesNotMatch(K.verdictCard("finale", 5, "holt", "pwr", true).body.join(" "), /walks the reactor hall/);
+  // Your own mistake is the last pair of the story, and Marcus's comes on an outage week, the day before his board.
+  assert.equal(PW.pairWords(5, "pwr").tell, "Tell Holt whose number it was");
+  assert.match(PW.pairWords(4, "pwr").seed.goal, /Marcus before his board/);
+  assert.ok(K.cycleWeek(4).outageFriday && P.pairOf(4).day === 4);
+  // The three who see you on nights know which week is the last one.
+  for (const who of ["elena", "jordan", "mabel"]) assert.deepEqual(WE.NIGHT_WEEKENDS[who].map((x, i) => (/last week of nights/i.test(x) ? i + 1 : 0)).filter(Boolean), [5], who);
 });
 
 // ---------------------------------------------------------------------------------------------------------------

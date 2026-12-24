@@ -284,3 +284,8 @@ export function nightEffects(l: Ledger | null, week: number, walk: number): Nigh
 export function closedTonight(l: Ledger | null, week: number): RoomId | null {
   return overTonight(l, week) ? ROOM_OF[spillOf(week, l!.first).place] : null;
 }
+
+/** At dawn after the last night: the accident has just put a rope across the reactor hall. */
+export function hallShutAtDawn(l: Ledger | null, week: number): boolean {
+  return !!l && l.week === week && !!l.accident && spillOf(week, l.first).place === "reactor";
+}

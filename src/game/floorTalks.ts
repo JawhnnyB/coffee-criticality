@@ -633,12 +633,13 @@ export function saysAbout(flags: Record<string, boolean>, npc: NpcId): string[] 
 
 /**
  * Each fuel cycle has its own exchanges (the owner, 25 November 2026: ten weeks of the same fourteen got repetitive).
- * Weeks 1–3 (and saves from before the campaign) use the first set; weeks 4–6 cycle 2's; weeks 7–10 cycle 3's.
+ * In parts of the campaign (calendar.ts): 1 and 2 (and saves from before it) use the first set; 3 and 4, after the first
+ * outage and up to the promotion board, cycle 2's; from 5 on, when he has it and the core is starting to repeat, cycle 3's.
  */
 export const FLOOR_TALK_SETS: { weeks: [number, number]; talks: FloorTalk[] }[] = [
-  { weeks: [0, 3], talks: FLOOR_TALKS },
-  { weeks: [4, 6], talks: FLOOR_TALKS_CYCLE2 },
-  { weeks: [7, 10], talks: FLOOR_TALKS_CYCLE3 },
+  { weeks: [0, 2], talks: FLOOR_TALKS },
+  { weeks: [3, 4], talks: FLOOR_TALKS_CYCLE2 },
+  { weeks: [5, 10], talks: FLOOR_TALKS_CYCLE3 },
 ];
 
 export const ALL_FLOOR_TALKS: FloorTalk[] = FLOOR_TALK_SETS.flatMap((x) => x.talks);
