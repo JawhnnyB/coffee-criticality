@@ -254,38 +254,46 @@ def porch():
         s.box(x, y, w, 6.2, '#caa06a' if i == 2 else '#96744f'); s.rect(x - 1.2, y - 1.1, w + 2.4, 1.9, '#e0bc84' if i == 2 else '#b28a62')
     # the truck, backed up, with the piano under a quilt
     s.grass(126, 180, ['#8aa04c', '#66853c', '#a4b45c', '#50702e'], 1500)
-    s.poly([(196, 136), (322, 130), (322, 160), (180, 164)], '#a89a84', 0, .8)
-    pickup(s, 214, 164, 100, '#4a7078', flip=False)
-    s.poly([(288, 137), (308, 137), (308, 102), (290, 102)], '#6a3a24'); s.poly([(276, 137), (311, 137), (312, 116), (308, 100), (286, 99), (275, 108)], '#8a9ab8', .5)
+    s.poly([(116, 134), (178, 134), (212, 170), (104, 176)], '#a89a84', 0, .8); s.poly([(186, 152), (322, 146), (322, 170), (182, 174)], '#a89a84', 0, .8)
+    pickup(s, 196, 164, 100, '#4a7078', flip=True)
+    s.poly([(222, 141), (202, 141), (202, 102), (220, 102)], '#6a3a24'); s.poly([(234, 141), (199, 141), (198, 116), (202, 100), (224, 99), (235, 108)], '#8a9ab8', .5)
     for i in range(6):
-        for j in range(5): s.rect(279 + i * 5.2, 105 + j * 6.3, 4.4, 5.4, ['#c87058', '#e8d8b0', '#5a7a9a', '#d8a850', '#7a9a70'][(i * 2 + j) % 5], .15, .8)
-    s.line(276, 118, 312, 114, 1.1, '#e0b030'); s.line(276, 129, 312, 126, 1.1, '#e0b030')
+        for j in range(5): s.rect(226.6 - i * 5.2, 105 + j * 6.3, 4.4, 5.4, ['#c87058', '#e8d8b0', '#5a7a9a', '#d8a850', '#7a9a70'][(i * 2 + j) % 5], .15, .8)
+    s.line(234, 118, 198, 114, 1.1, '#e0b030'); s.line(234, 129, 198, 126, 1.1, '#e0b030')
     s.glow(250, 0, 190, '#ffe0a0', .32); s.fade(150, 180, '#2a2a18', 0, .45)
     return s.picture(.36)
 
 def league():
     s = Art(12); s.sky(['#2a1a24', '#3a2230', '#5a3a30'])
-    vx, vy = 160, 46
-    s.rect(0, 0, W, 34, '#1e141c', 0)
-    for i in range(12): s.rect(6 + i * 26.4, 20, 22, 11, '#3e6f6b' if i % 2 else '#a03a40'); s.words(9 + i * 26.4, 23, f'{i + 5}', '#f8e6c4', 1); s.words(19 + i * 26.4, 23, str(97 + i * 31 % 88), '#f8e6c4', 1)
-    s.rect(0, 33, W, 13, '#120c10', 0)
-    for i in range(12):
-        cx = 13 + i * 26.8
-        s.glow(cx + 4, 41, 12, '#fff0c8', .5); [s.oval(cx + dx, 42.5, .95, 2.6, '#f8f0e0', .2) for dx in (0, 2.4, 4.8, 7.2, 9.6)]
-    for i in range(-9, 10):
-        xb0, xb1 = vx + i * 74 - 30, vx + i * 74 + 30; t0 = .36
-        a0, a1 = vx + (xb0 - vx) * t0, vx + (xb1 - vx) * t0
-        s.poly([(a0, 46), (a1, 46), (xb1, H), (xb0, H)], '#c8894e', .3)
-        for q in range(1, 9): u = q / 9; s.line(a0 + (a1 - a0) * u, 46, xb0 + (xb1 - xb0) * u, H, .22, '#7a4a28', .55)
-        s.poly([(a1, 46), (a1 + 4.6, 46), (xb1 + 14, H), (xb1, H)], '#3a2a30', .3)
-        s.poly([((a0 + a1) / 2 - 3, 46), ((a0 + a1) / 2 + 3, 46), (vx + i * 74 + 12, H), (vx + i * 74 - 12, H)], '#fff0c8', 0, .16)
-        for q in range(-3, 4):
-            yy = 118 + abs(q) * 4; u = (yy - vy) / (H - vy); x = vx + (i * 74 + q * 8) * (.36 + .64 * (yy - 46) / (H - 46)); s.poly([(x, yy - 4), (x + 1.4, yy), (x - 1.4, yy)], '#6a2a20', 0)
+    # One ruler for everything on a lane: `at` is where a point on lane n is, u across it (-1 to 1 is the wood) at height y.
+    top, foul, pitch, half, far = 46, 146, 74, 28, .36
+    wide = lambda y: far + (1 - far) * (y - top) / (H - top)
+    at = lambda n, u, y: W / 2 + ((n - 9.5) * pitch + u * half) * wide(y)
+    lanes = range(2, 18)
+    s.rect(0, 0, W, 34, '#1e141c', 0); s.rect(0, 33, W, 15, '#120c10', 0)
+    for n in lanes:
+        strip = lambda u0, u1, col, ol=0, a=1.0: s.poly([(at(n, u0, top), top), (at(n, u1, top), top), (at(n, u1, H), H), (at(n, u0, H), H)], col, ol, a)
+        edge = pitch / half - 1                       # where the next lane's wood starts
+        strip(1, edge, '#2a1e26'); strip(1 + (edge - 1) * .36, 1 + (edge - 1) * .64, '#7a5a48')       # a gutter, the cap between, a gutter
+        strip(-1, 1, '#c8894e', .3); strip(-.42, .42, '#fff0c8', 0, .15)
+        for q in range(1, 9): u = q / 4.5 - 1; s.line(at(n, u, top), top, at(n, u, H), H, .22, '#7a4a28', .55)
+        for q in range(-3, 4): yy = 118 + abs(q) * 4; x = at(n, q * .27, yy); s.poly([(x, yy - 4), (x + 1.4, yy), (x - 1.4, yy)], '#6a2a20', 0)
+    # the far end: a wall between each pair of pits, ten pins standing on their own lane, and its number over them
+    for n in range(4, 16):
+        c, w = at(n, 0, top), half * far; g0, g1 = at(n, 1, top), at(n + 1, -1, top)
+        s.rect(g0, 33, g1 - g0, 14, '#4a343c', .2)
+        s.glow(c, 41, 13, '#fff0c8', .5)
+        for row in (4, 3, 2, 1):                      # the back row first, so the head pin is in front
+            for k in range(row):
+                x, y = c + (k - (row - 1) / 2) * w * .56, 45 + (4 - row) * .9
+                s.poly([(x - .5, y - 5.4), (x + .5, y - 5.4), (x + 1.05, y - 2), (x + .7, y), (x - .7, y), (x - 1.05, y - 2)], '#f8f0e0', .2); s.oval(x, y - 6.1, .72, .95, '#f8f0e0', .2); s.line(x - .4, y - 5, x + .4, y - 5, .5, '#c84040')
+        s.rect(c - 12.4, 20, 24.8, 11, '#3e6f6b' if n % 2 else '#a03a40'); left = c - (21 if n > 9 else 17) / 2
+        s.words(left, 23, str(n), '#f8e6c4', 1); s.words(left + (10 if n > 9 else 6), 23, str(97 + (n - 4) * 31 % 88), '#f8e6c4', 1)
     # the approach, the ball return, a tray of fries
-    s.poly([(0, 146), (W, 146), (W, H), (0, H)], '#a86a3c', .4); [s.line(x, 146, x + (x - 160) * .5, H, .3, '#6a4024', .6) for x in range(-60, 390, 11)]
-    s.box(116, 142, 90, 13, '#5a3a48', 3)
+    s.poly([(0, foul), (W, foul), (W, H), (0, H)], '#a86a3c', .4); s.line(0, foul + .6, W, foul + .6, 1.3, '#2a1a14'); [s.line(x, foul, x + (x - 160) * .5, H, .3, '#6a4024', .6) for x in range(-60, 390, 11)]
+    s.box(115, 142, 90, 13, '#5a3a48', 3)          # between nine and ten, where a ball return goes
     for i, c in enumerate(['#3e6a9a', '#c84040', '#3a7a5a', '#7a4a8a', '#e0902a', '#2a2a34']):
-        x = 126 + i * 14; s.oval(x, 137, 6.4, 6.4, c); s.oval(x - 2, 134.8, 1.9, 1.5, '#fff8e8', 0, .75); [s.oval(x + 1.5 + dx, 134.5 + dy, .7, .7, INK, 0) for dx, dy in ((0, 0), (2, .4), (1, 2))]
+        x = 125 + i * 14; s.oval(x, 137, 6.4, 6.4, c); s.oval(x - 2, 134.8, 1.9, 1.5, '#fff8e8', 0, .75); [s.oval(x + 1.5 + dx, 134.5 + dy, .7, .7, INK, 0) for dx, dy in ((0, 0), (2, .4), (1, 2))]
     s.box(20, 154, 58, 8, '#8a5a38', 6); s.poly([(34, 150), (54, 150), (52, 155), (36, 155)], '#e8dcc0'); [s.line(38 + i * 1.6, 151, 37 + i * 1.7, 144 + i % 3, 1.1, '#e8b850') for i in range(9)]
     s.rect(236, 150, 26, 17, '#f4ead4'); [s.line(238, 153 + i * 2.6, 260, 153 + i * 2.6, .3, '#8a7a60') for i in range(5)]; s.line(258, 147, 268, 160, 1, '#c84040')
     s.glow(160, 40, 150, '#f0b060', .28, .5); s.fade(0, 40, '#120c14', .35, 0)
@@ -305,14 +313,18 @@ def field(soccer=False):
     for t, c in ((0, '#8a9a4c'), (.4, '#7a9044'), (1, '#4e6e34')) if soccer else ((0, '#b8a04c'), (.35, '#8e8e40'), (1, '#56682c')): p.add_color_stop_rgb(t, *rgb(c))
     g.set_source(p); g.rectangle(0, 84, W, H); g.fill()
     if soccer:
-        for i in range(8): s.poly([(i * 46 - 20, 84), (i * 46 + 3, 84), (i * 92 - 150, H), (i * 92 - 205, H)], '#9ab050', 0, .35)
+        away = lambda x, y0, y: 200 + (x - 200) * (y - 74) / (y0 - 74)      # a line running away from you, toward the school
+        for i in range(-13, 12, 2): s.poly([(200 + i * 4.3, 84), (204.3 + i * 4.3, 84), (200 + (i + 1) * 45.6, H), (200 + i * 45.6, H)], '#9ab050', 0, .35)
         s.grass(88, 180, ['#90a84c', '#6a8a3c', '#a8bc60', '#52722e'], 1500)
-        s.line(0, 112, W, 98, .9, '#f4f0e0', .85); s.line(26, 180, 214, 99, 1.4, '#f4f0e0', .8)
-        # a small goal, its net, a corner flag, a bag of oranges and a whistle
-        for (x0, y0, x1, y1) in ((206, 104, 206, 78), (262, 100, 262, 75), (206, 78, 262, 75)): s.line(x0, y0, x1, y1, 1.7, '#f8f4e8')
-        for i in range(13): s.line(206 + i * 4.3, 78 - i * .23, 214 + i * 4.2, 97 - i * .23, .22, '#f0ece0', .7)
-        for i in range(7): s.line(207 + i * 1.2, 80 + i * 2.8, 263 + i, 77 + i * 2.8, .22, '#f0ece0', .7)
-        s.line(58, 166, 58, 132, 1.1, '#e8dcc0'); s.poly([(58, 132), (72, 136), (58, 141)], '#e0902a')
+        white = lambda x0, y0, x1, y1, w=.9: s.line(x0, y0, x1, y1, w, '#f4f0e0', .85)
+        white(58, 104, 322, 104); white(58, 104, away(58, 104, 118), 118, 1); white(150, 104, away(150, 104, 128), 128); white(away(150, 104, 128), 128, 322, 128, 1.1)
+        white(190, 104, away(190, 104, 112), 112); white(away(190, 104, 112), 112, away(278, 104, 112), 112); white(away(278, 104, 112), 112, 278, 104)
+        # a small goal with its net behind it, the corner flag, a bag of oranges and a ball
+        for i in range(12): s.line(206 + i * 5.1, 79, 212 + i * 4, 99, .22, '#f0ece0', .7)
+        for i in range(7): s.line(206.6 + i * .9, 80 + i * 3.1, 261.4 - i * .9, 80 + i * 3.1, .22, '#f0ece0', .7)
+        for (x0, y0, x1, y1) in ((206, 78, 212, 99), (262, 78, 256, 99)): s.line(x0, y0, x1, y1, .7, '#d8d4c8')
+        for (x0, y0, x1, y1) in ((206, 104, 206, 78), (262, 104, 262, 78), (206, 78, 262, 78)): s.line(x0, y0, x1, y1, 1.7, '#f8f4e8')
+        s.line(58, 104, 58, 87, 1, '#e8dcc0'); s.poly([(58, 87), (68, 89.6), (58, 92.6)], '#e0902a')
         s.poly([(92, 172), (96, 154), (120, 153), (125, 172)], '#c8a070'); s.oval(108, 154, 12, 3.4, '#6a4a34'); [s.oval(x, y, 4, 3.8, c) for x, y, c in ((100, 152, '#e8902a'), (107, 150, '#f0a040'), (115, 152, '#e8902a'), (111, 154, '#f0a040'), (134, 171, '#e8902a'), (141, 174, '#f0a040'))]
         s.oval(172, 158, 5.2, 5, '#f4f0e4'); [s.poly([(172 + math.cos(a) * 2, 158 + math.sin(a) * 2) for a in [k * 1.256 + .3 for k in range(5)]], '#2a2a34', 0)]; s.oval(172, 163.5, 5.6, 1.1, INK, 0, .35)
         s.glow(300, 6, 170, '#fff0c0', .42)
@@ -324,19 +336,22 @@ def field(soccer=False):
     for y in (86, 91.5, 97): s.line(0, y, W, y, .4, '#c8c4b0')
     for x in np.arange(0, W, 2.6): s.line(x, 86, x + 5, 97, .12, '#d8d4c0', .6); s.line(x, 97, x + 5, 86, .12, '#d8d4c0', .6)
     s.grass(98, 180, ['#b0a04c', '#8a8c3c', '#c8b45c', '#5e702c'], 1500)
-    # the infield
-    s.poly([(160, 98), (330, 134), (210, 190), (-10, 190), (20, 134)], '#b87a4c', 0); s.poly([(160, 105), (262, 134), (160, 172), (62, 134)], '#7e8c3c', 0)
-    s.grass(106, 168, ['#a8a04a', '#7a8638', '#667430'], 260, .4, 1.6)
-    s.poly([(150, 134), (160, 131), (170, 134), (160, 138)], '#c88a58', 0); s.rect(157.5, 133.4, 5, 1, '#f8f0e0', .2)
-    for x, y in ((160, 104), (264, 134), (56, 134)): s.poly([(x - 4, y), (x, y - 1.6), (x + 4, y), (x, y + 1.6)], '#f8f0e0', .3)
-    s.line(160, 180, 330, 126, .9, '#f8f0e0', .8); s.line(130, 180, -10, 124, .9, '#f8f0e0', .8)
-    # bleachers on the right, with hard hats left on them
-    for i in range(5): s.box(236 + i * 9, 148 - i * 9, 90, 3, '#b8bcb4', 3); s.line(240 + i * 9, 150 - i * 9, 240 + i * 9, 178, .9, '#7a8084')
-    for x, y, c in ((250, 143, '#f0e8d0'), (262, 143, '#e0b030'), (276, 134, '#e0b030'), (291, 125, '#c85848'), (304, 125, '#f0e8d0'), (300, 107, '#e0b030')): s.oval(x, y, 4.4, 2, c); s.g.arc(x, y - .6, 3, math.pi, 0); s.ink(c); s.g.fill_preserve(); s.ink(INK); s.g.set_line_width(.35); s.g.stroke()
+    # the infield: home, first, second, third, and the foul lines run through first and third
+    home, first, second, third = (160, 171), (254, 136), (160, 107), (66, 136)
+    s.poly([(160, 182), (300, 126), (246, 107), (160, 99), (74, 107), (20, 126)], '#b87a4c', 0)
+    inner = [(160, 163), (243, 136), (160, 110), (77, 136)]; s.poly(inner, '#7e8c3c', 0)
+    g.save(); g.move_to(*inner[0]); [g.line_to(*q) for q in inner[1:]]; g.close_path(); g.clip(); s.grass(108, 166, ['#a8a04a', '#7a8638', '#667430'], 420, .4, 1.6); g.restore()
+    s.oval(160, 136, 10, 3.4, '#c88a58', 0); s.rect(157.5, 135, 5, 1, '#f8f0e0', .2); s.oval(160, 172, 17, 5.6, '#b87a4c', 0)
+    for (bx, by) in (first, third): k = (bx - home[0]) / (by - home[1]); s.line(*home, home[0] + k * (100 - home[1]), 100, .9, '#f8f0e0', .8)
+    for x, y in (first, second, third): s.poly([(x - 4, y), (x, y - 1.6), (x + 4, y), (x, y + 1.6)], '#f8f0e0', .3)
+    s.poly([(156, 169.4), (164, 169.4), (164, 171.4), (160, 173.4), (156, 171.4)], '#f8f0e0', .3)
+    # bleachers in foul ground, with hard hats left on them
+    for i in range(4): s.box(262 + i * 8, 172 - i * 8, 90, 2.8, '#b8bcb4', 3); s.line(266 + i * 8, 174 - i * 8, 266 + i * 8, H, .9, '#7a8084')
+    for x, y, c in ((274, 167.4, '#f0e8d0'), (286, 167.4, '#e0b030'), (296, 159.4, '#e0b030'), (309, 151.4, '#c85848'), (290, 151.4, '#f0e8d0'), (306, 143.4, '#e0b030')): s.oval(x, y, 4.4, 1.8, c); s.g.arc(x, y - .6, 3, math.pi, 0); s.ink(c); s.g.fill_preserve(); s.ink(INK); s.g.set_line_width(.35); s.g.stroke()
     # the backstop, close
     for x in (6, 40, 74): s.line(x, 180, x, 104 + abs(x - 40) * .1, 1.7, '#8a9094')
     s.line(4, 104, 76, 104, 1.5, '#8a9094'); [s.line(6 + i * 3.4, 105, 24 + i * 3.4, 180, .16, '#d8dcd4', .8) for i in range(16)]; [s.line(24 + i * 3.4, 105, 6 + i * 3.4, 180, .16, '#d8dcd4', .8) for i in range(16)]
-    s.line(92, 176, 118, 165, 2.4, '#d8a868'); s.line(88, 177.6, 97, 174, 1.4, '#a87a48'); s.oval(130, 172, 5, 3.6, '#9a5a30'); s.oval(126.6, 170.6, 1.7, 1.7, '#f8f4e8')
+    s.line(92, 176, 118, 165, 2.4, '#d8a868'); s.line(88, 177.6, 97, 174, 1.4, '#a87a48'); s.oval(128, 174, 5, 3.6, '#9a5a30'); s.oval(124.6, 172.6, 1.7, 1.7, '#f8f4e8')
     s.glow(20, 50, 200, '#ffc060', .5, .7); s.fade(140, 180, '#2a1c14', 0, .4)
     return s.picture(.38)
 
@@ -379,7 +394,7 @@ def firehall(name='firehall'):
     s.ridge(92, 6, '#4a3a58', 5, 1, 4); plant_far(s, 262, 98, .72, '#2e2844', True, '#e8b0a0', .34); s.water(98, 104, ['#f0a868', '#8a5a70'], 90)
     # the hall, doors up, lit inside
     s.boards(-6, 34, 118, 84, '#d8ccb0', 4); s.poly([(-12, 36), (118, 36), (104, 18), (-12, 18)], '#6a3a34'); s.box(84, 6, 14, 30, '#d8ccb0'); s.poly([(82, 7), (100, 7), (91, -4)], '#6a3a34'); s.oval(91, 14, 3, 3, '#f8f0d8')
-    s.rect(10, 42, 88, 9, '#8a2e28'); s.words(16, 44, 'FIRE CO NO 2', '#f8e6c4', 1); s.words(66, 44, 'EST 1911', '#f8e6c4', 1)
+    s.rect(10, 42, 88, 9, '#8a2e28'); s.words(16, 44, 'FIRE CO NO 2', '#f8e6c4', 1); s.words(78, 44, '1911', '#f8e6c4', 1)
     for x in (6, 57):
         s.rect(x, 58, 46, 60, '#f0b860'); s.fade(58, 118, '#8a4a28', 0, 0); s.rect(x, 58, 46, 6, '#b03a2c'); s.glow(x + 23, 82, 40, '#ffd080', .5); s.rect(x + 3, 72, 4, 22, '#a86a34', .2); [s.rect(x + 9 + i * 7, 74, 5, 9, c, .2) for i, c in enumerate(['#c84040', '#e0b030', '#c84040', '#e0b030', '#c84040'])]
     s.ridge(116, .8, '#56603a', 5); s.grass(118, 180, ['#6a7440', '#4a5a34', '#8a8a4c', '#3a4a30'], 1300)
@@ -443,7 +458,7 @@ def reeds():
     hx_, hy = 222, 136; b = '#6a7a90'
     s.line(hx_ - 1, hy + 2, hx_ - 1.4, hy - 13, .7, '#4a4640'); s.line(hx_ + 2.4, hy + 2, hx_ + 2, hy - 13, .7, '#4a4640')
     s.poly([(hx_ - 9, hy - 10), (hx_ - 3, hy - 17), (hx_ + 4, hy - 21), (hx_ + 6, hy - 16), (hx_ + 2, hy - 11)], b, .4); s.poly([(hx_ - 10, hy - 9), (hx_ - 2, hy - 15), (hx_ + 1, hy - 12)], '#4a566e', 0)
-    s.curve([(hx_ + 4, hy - 19), (hx_ + 11, hy - 25), (hx_ + 1, hy - 30), (hx_ + 6, hy - 37)], 2.1, '#8a96a8'); s.oval(hx_ + 7, hy - 37.6, 2.5, 1.6, '#c8d0d8', .3); s.poly([(hx_ + 9, hy - 38.4), (hx_ + 17.5, hy - 36.6), (hx_ + 9, hy - 36.6)], '#e0a850', .2); s.line(hx_ + 6, hy - 38.6, hx_ - 1, hy - 36.6, .7, '#2e3448'); s.oval(hx_ + 7.8, hy - 38, .4, .4, INK, 0)
+    s.curve([(hx_ + 4, hy - 19), (hx_ + 11, hy - 25), (hx_ + 1, hy - 30), (hx_ + 6, hy - 37)], 2.5, '#56647e'); s.oval(hx_ + 7, hy - 37.6, 2.6, 1.8, '#56647e', .3); s.poly([(hx_ + 9, hy - 38.4), (hx_ + 17.5, hy - 36.6), (hx_ + 9, hy - 36.6)], '#e0a850', .2); s.line(hx_ + 6, hy - 38.6, hx_ - 1, hy - 36.6, .7, '#2e3448'); s.oval(hx_ + 7.8, hy - 38, .4, .4, INK, 0)
     s.line(hx_, hy + 4, hx_ + 2, hy + 24, 2.4, '#6a7a90', .3)
     # mist
     for i in range(46): s.oval(s.rnd.uniform(-20, W + 20), s.rnd.uniform(92, 150), s.rnd.uniform(24, 62), s.rnd.uniform(1.4, 4), '#f0dcd0', 0, .075)
@@ -489,7 +504,7 @@ def holt_table():
     s.oval(170, 152, 158, 24, '#6a2e34', 0, .55); s.oval(170, 152, 146, 20, '#7e4040', 0, .5)
     for x in (40, 292): s.box(x, 142, 7, 34, '#6a4028')
     for x in (64, 262): s.box(x, 126, 5, 24, '#4a2a1c')
-    for x in (150, 206, 262):
+    for x in (80, 158, 236):
         s.box(x, 88, 24, 40, '#5a3422'); [s.rect(x + 4 + i * 6, 92, 3.4, 26, '#2e1a12', .2) for i in range(3)]
     s.poly([(28, 142), (306, 142), (282, 116), (56, 116)], '#a86a38'); s.box(28, 142, 278, 6, '#8a5228'); [s.line(56 + i * 28, 116, 28 + i * 34.6, 142, .25, '#7a4622', .7) for i in range(9)]; s.poly([(100, 141), (220, 141), (208, 117), (112, 117)], '#ffd890', 0, .13)
     for x, y, f in ((78, 134, 1), (92, 121, -1)):
@@ -547,7 +562,8 @@ def bucket():
         c = '#d8d4c4'; h = w * .3
         s.box(x + w * .28, y - h * .62, w * .72, h * .5, c, 1.4); s.poly([(x, y - h * .12), (x, y - h * .62), (x + w * .05, y - h * 1.12), (x + w * .25, y - h * 1.12), (x + w * .25, y - h * .12)], c); s.poly([(x + w * .03, y - h * .64), (x + w * .065, y - h * 1.02), (x + w * .15, y - h * 1.02), (x + w * .15, y - h * .64)], '#3a4a60', .25)
         s.rect(x, y - h * .4, w, h * .09, '#e0902a', .2); [s.rect(x + w * (.32 + k * .165), y - h * .56, w * .14, h * .36, '#c0bcac', .25) for k in range(4)]
-        s.line(x + w * .72, y - h * .7, x + w * .3, y - h * 1.5, w * .035, '#e0a030'); s.line(x + w * .3, y - h * 1.5, x + w * .88, y - h * 1.62, w * .028, '#e8b850'); s.box(x + w * .84, y - h * 1.72, w * .1, h * .36, '#f0ecdc'); s.oval(x + w * .72, y - h * .7, w * .035, w * .035, '#4a4a50')
+        s.line(x + w * .84, y - h * .62, x + w * .84, y - h * .84, w * .016, '#4a4a50'); s.box(x + w * .45, y - h * .86, w * .07, h * .26, '#e0a030')
+        s.line(x + w * .485, y - h * .84, x + w * .96, y - h * .84, w * .034, '#e0a030'); s.line(x + w * .96, y - h * .98, x + w * .4, y - h * 1.02, w * .028, '#e8b850'); s.oval(x + w * .96, y - h * .91, w * .026, w * .036, '#4a4a50'); s.box(x + w * .31, y - h * 1.1, w * .1, h * .42, '#f0ecdc')
         for k in (.13, .72, .88): s.wheel(x + w * k, y - h * .06, h * .2)
         s.oval(x + w * .012, y - h * .34, 1, 1.4, '#fff0c0', .2); s.glow(x + w * .01, y - h * .34, 12, '#ffe0a0', .4); s.glow(x + w * .15, y - h * 1.16, 9, '#f0a030', .6)
     s.glow(270, 96, 150, '#c87a78', .22, .5)
@@ -564,17 +580,27 @@ def track():
     s.poly([(236, 68), (290, 68), (300, 78), (226, 78)], '#f0e4c8'); [s.poly([(226 + i * 9.2, 78), (235.2 + i * 9.2, 78), (230.6 + i * 9.2, 83)], '#c84040' if i % 2 else '#f0e4c8', .2) for i in range(8)]; s.line(231, 78, 231, 100, 1.1, '#8a6a4a'); s.line(295, 78, 295, 100, 1.1, '#8a6a4a'); s.box(230, 92, 66, 9, '#e8dcc0', 2.6); [s.oval(238 + i * 10, 90.2, 4, 1.6, '#c88a48', .3) for i in range(6)]
     g = s.g; p = cairo.LinearGradient(0, 90, 0, H); p.add_color_stop_rgb(0, *rgb('#a8a854')); p.add_color_stop_rgb(1, *rgb('#6a8238')); g.set_source(p); g.rectangle(0, 92, W, H); g.fill(); s.grass(94, 180, ['#a0a850', '#7a9040', '#c0b860', '#5c7430'], 1100)
     # the turn
-    g.move_to(-10, 118); g.curve_to(120, 100, 260, 98, 262, 122); g.curve_to(264, 146, 130, 146, -10, 172); g.line_to(-10, 192); g.line_to(180, 192); g.curve_to(300, 176, 344, 150, 330, 116); g.curve_to(310, 82, 130, 86, -10, 102); g.close_path(); s.ink('#b88a60'); g.fill()
-    for _ in range(260): t = s.rnd.random(); a = -2.6 + t * 4.3; x = 176 + math.cos(a) * s.rnd.uniform(96, 150); y = 134 + math.sin(a) * s.rnd.uniform(22, 48); s.line(x, y, x + s.rnd.uniform(3, 9), y + s.rnd.uniform(-1, 1), .4, s.rnd.choice(['#d8b088', '#8e6844']), .5)
-    for k in (0, 5): s.curve([(-6, 180 - k), (150, 164 - k), (292, 158 - k), (296, 124 - k * .5)], 1, '#8a6442', .7); 
+    def edge(t, cx, cy, rx, ry):                      # 0 to 1 the far straight, 1 to 2 the turn, 2 to 3 back along the near one
+        if t < 1: return -12 + (cx + 12) * t, cy - ry
+        if t < 2: a = (t - 1.5) * math.pi; return cx + math.cos(a) * rx, cy + math.sin(a) * ry
+        return cx - (cx + 12) * (t - 2), cy + ry
+    outer = lambda t: edge(t, 208, 134, 92, 33); inside = lambda t: edge(t, 196, 126, 50, 14)
+    path = [k / 40 for k in range(121)]; pts = [outer(t) for t in path] + [inside(t) for t in reversed(path)]
+    s.poly(pts, '#a87850', 0)
+    for _ in range(420): t, q = s.rnd.uniform(0, 3), s.rnd.uniform(.08, .92); (x0, y0), (x1, y1) = outer(t), inside(t); x, y = x0 + (x1 - x0) * q, y0 + (y1 - y0) * q; s.line(x, y, x + s.rnd.uniform(2, 7), y + s.rnd.uniform(-.6, .6), .4, s.rnd.choice(['#d0a47c', '#8a6040']), .55)
+    for q in (.36, .46, .6):                          # where everybody's wheels have been
+        run = [((lambda a, b: (a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q))(outer(t), inside(t))) for t in path]
+        for a, b in zip(run, run[1:]): s.line(*a, *b, .5 + (a[1] - 100) * .008, '#7a5438', .6)
     def bale(x, y, w=17):
         s.poly([(x, y), (x + w, y - 1), (x + w + 4, y - 4.6), (x + 4, y - 3.8)], '#f0d488'); s.box(x, y, w, w * .5, '#d8ac50'); s.poly([(x + w, y - 1), (x + w + 4, y - 4.6), (x + w + 4, y + w * .5 - 4), (x + w, y + w * .5)], '#a87e34'); [s.line(x + q, y, x + q, y + w * .5, .5, '#8a5a2c') for q in (w * .3, w * .7)]
         for _ in range(12): q = x + s.rnd.uniform(0, w); r = y + s.rnd.uniform(1, w * .45); s.line(q, r, q + s.rnd.uniform(-2, 2), r + 1, .25, '#f8e4a0', .8)
-    for a in np.linspace(-1.5, .55, 9): bale(174 + math.cos(a) * 158, 128 + math.sin(a) * 40, 16)
-    for a in np.linspace(-1.2, 1.9, 7): bale(150 + math.cos(a) * 80, 126 + math.sin(a) * 15, 13)
+    row = [(*outer(t), 1) for t in list(np.linspace(.42, 1, 7)) + list(np.linspace(1.12, 1.84, 9)) if not 1.62 < t < 1.72] + [(*inside(t), .8) for t in list(np.linspace(.5, 1, 6)) + list(np.linspace(1.2, 1.8, 4)) + list(np.linspace(2, 2.5, 5))]
+    for x, y, k in sorted(row, key=lambda q: q[1]): w = (7 + (y - 100) * .17) * k; bale(x - w / 2, y - w * .42, w)
     # a kart nose first in the bales, straw everywhere, and a yellow flag
     s.box(256, 146, 30, 7, '#3e6a9a', 3); s.poly([(262, 143), (268, 132), (274, 132), (274, 143)], '#2a3a4a'); s.oval(281, 141, 1, 4, '#2a2a2a'); [s.wheel(x, 154, 4.6) for x in (262, 283)]; bale(282, 142, 17); [s.line(x := s.rnd.uniform(250, 316), y := s.rnd.uniform(132, 164), x + s.rnd.uniform(-4, 4), y + s.rnd.uniform(-2, 2), .4, '#f0d488') for _ in range(60)]
-    s.line(52, 178, 66, 112, 1.8, '#c89a60'); s.poly([(65, 114), (92, 108), (98, 118), (108, 116), (104, 132), (90, 130), (80, 138), (61, 134)], '#f0c030'); s.poly([(72, 121), (88, 116), (90, 124), (76, 131)], '#f8dc70', 0, .7); [s.line(66 + i * 7, 115 - i * 1.4, 63 + i * 7, 133 - i * .3, .4, '#c8902a', .6) for i in range(1, 6)]
+    s.line(52, 178, 67, 106, 1.8, '#c89a60'); s.poly([(66.4, 109), (78, 107), (90, 110), (102, 107), (99, 131), (87, 134), (75, 131), (61.6, 133)], '#f0c030')
+    for q in (.14, .86): s.curve([(66.4 - 4.8 * q, 109 + 24 * q), (78 - 3 * q, 107 + 24 * q), (90 - 3 * q, 110 + 24 * q), (102 - 3 * q, 107 + 24 * q)], 1.1, '#f8f0d8', .9)
+    for (x0, y0, x1, y1) in ((78, 108, 75, 130), (90, 111, 87, 133)): s.line(x0, y0, x1, y1, .5, '#c8902a', .7)
     s.glow(280, 10, 180, '#fff0b8', .35)
     return s.picture(.34)
 
@@ -597,7 +623,7 @@ def library():
         for _ in range(17):
             c, r = s.rnd.randrange(8), s.rnd.choice([0, 0, 1, 1, 2, 5, 6, 6, 7, 7]); u, v = (c + .5) / 8, (r + .4) / 8; px, py = x + 2 + (w - 4) * u + (d * v * (1 - 2 * u)) * .8, y - .4 - d * .78 * v; col = '#f8f0dc' if r < 4 else '#2a1c18'; h = s.rnd.choice([2.2, 2.6, 3.4])
             s.poly([(px - .9, py), (px + .9, py), (px + .4, py - h * .7), (px - .4, py - h * .7)], col, .16); s.oval(px, py - h * .85, .75, .75, col, .16)
-    for x, y, w in ((92, 116, 30), (145, 113, 30), (198, 116, 30), (42, 128, 34), (244, 128, 34), (14, 150, 42), (264, 150, 42), (139, 160, 42)): board(x, y, w)
+    for x, y, w in ((74, 115, 28), (122, 113, 28), (170, 113, 28), (218, 115, 28), (30, 130, 34), (256, 130, 34), (12, 154, 42), (266, 154, 42)): board(x, y, w)
     for i in range(3): x = 58 + i * 78; s.poly([(x, 41), (x + 42, 41), (x + 14, 180), (x - 62, 180)], '#fff0c0', 0, .1)
     s.glow(140, 20, 170, '#fff0c0', .32); s.dim('#c8a890', .25)
     return s.picture(.42)
@@ -619,7 +645,7 @@ def boatyard():
     for _ in range(12): x = s.rnd.uniform(90, 250); s.line(x, 98, x + s.rnd.uniform(-1, 1), 98 + s.rnd.uniform(6, 26), .9, '#a0603a', .4)
     g.restore(); s.curve([(61, 85), (110, 99.4), (200, 99.4), (263, 77)], 2.4, '#8a5a34')
     s.poly([(142, 96), (146, 66), (200, 63), (214, 95)], '#e0d8c4'); s.poly([(140, 67), (206, 61.4), (204, 58), (142, 63)], '#8a5a34'); [s.poly([(150 + i * 17, 71 - i * .7), (162 + i * 17, 70 - i * .7), (163 + i * 17, 82 - i * .7), (150 + i * 17, 83 - i * .7)], '#3a4a50', .4) for i in range(3)]; s.line(150, 80, 160, 72, .5, '#a8b8b8')
-    s.line(232, 88, 236, 54, 1.4, '#a87a4a'); s.oval(248, 128, 3, 8, '#b08a40'); s.line(236, 126, 248, 128, 1.6, '#6a6a68')
+    s.line(232, 88, 236, 54, 1.4, '#a87a4a'); s.poly([(255, 104), (262, 102), (262, 138), (253, 140)], '#7a3a2c', .5); s.oval(248, 128, 2.6, 8, '#b08a40'); s.line(236, 126, 248, 128, 1.6, '#6a6a68')
     for x, y in ((96, 128), (134, 145), (196, 146), (232, 134)): s.line(x, y, x - 7, 164, 2.2, '#7a5636'); s.line(x, y, x + 7, 164, 2.2, '#7a5636'); s.box(x - 9, 163, 18, 3.4, '#8a6442')
     s.line(108, 168, 124, 104, 1.6, '#c89a60'); s.line(119, 170, 134, 105, 1.6, '#c89a60'); [s.line(110.6 + i * 2.6, 158 - i * 10, 121 + i * 2.5, 160 - i * 10, 1.1, '#c89a60') for i in range(6)]
     s.rect(212, 152, 26, 14, '#f0e4c8'); s.words(216, 156, 'SALE', '#a03a30', 1); s.box(276, 152, 18, 16, '#3a5a6a'); s.poly([(16, 172), (44, 170), (52, 176), (20, 178)], '#8a5a34'); s.oval(296, 152, 3, 2, '#c8ccc8') if False else None

@@ -31,3 +31,13 @@ The rest of the terms are from general knowledge. They were not checked one by o
 
 - `places.jpg`: the nineteen new places.
 - `phone.jpg`: a weekend on a phone.
+
+Redrawn after JawhnnyB saw the bowling pins out of line with the lanes:
+
+- Bowling: the lanes, gutters, arrows, pins and score signs now share one ruler, so each set of ten pins stands on its own lane under its own sign.
+- Ball field: the foul lines run from home plate through first and third, and the bleachers are in foul ground.
+- Soccer field: the lines meet at the corner flag, and the goal stands on the goal line.
+- Track: the bales follow both edges of the turn, and the caution flag is a square dish towel.
+- Library: the tables make a horseshoe that opens toward you, as the story says.
+- Bucket trucks: the booms are folded down over their own trucks.
+- Smaller: the firehouse sign, the load in the truck at the porch, a rudder on the boat, the heron's neck and the chairs at Holt's table.
