@@ -1,10 +1,10 @@
 # Paint the weekend places (24 December 2026)
 
 - **Owner:** JawhnnyB. **Written by:** Claude.
-- **Start from:** `c/weekend-art-brief`. **Work on:** `g/weekend-places`.
-- **Image model:** approved by the owner's message for these 19 pictures only. If you have no `imagine_*` tools, stop and say so. Don't draw them with code; that's what is there now.
+- **Work on:** `g/weekend-places`, with the newest `c/weekend-art-brief` merged into it.
+- **Image model:** approved by the owner's message for these 19 pictures and the six second pictures at the end, and nothing else. If you have no `imagine_*` tools, stop and say so. Don't draw them with code; that's what is there now.
 
-> **Changed on 24 December, 12:30.** The first `out-porch` came back as my layout with better color, and the grass had turned gold. Both were the brief's fault. The layouts are now a plan to read, not a picture to paint over, and the color step has outdoor colors. **Do `out-porch` again.**
+> **Changed after your first picture.** The first `out-porch` came back as my layout with better color, and the grass had turned gold. Both were the brief's fault. The layouts are now a plan to read, not a picture to paint over, and the color step has outdoor colors. **Do `out-porch` again.**
 
 ## What these are for
 
