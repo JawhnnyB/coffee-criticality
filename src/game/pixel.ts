@@ -15,6 +15,7 @@ import {
   type PlayerLook,
 } from "./artSpec";
 import type { NpcId } from "./content";
+import type { Pose } from "./gait";
 import { CAST_HAIR, CAST_SKIN, PAL } from "./palette";
 
 export { PAL };
@@ -72,9 +73,11 @@ function blitBody(
   moving: boolean,
   playerLook?: PlayerLook,
   sitting = false,
+  pose?: Pose,
 ) {
-  const walk = loadArt(`/art/gen/sprites/${artId(who)}_walk4.png`);
-  const a6 = !!(walk && walk.naturalWidth === 128 && walk.naturalHeight === 192);
+  const all = pose && !sitting ? loadArt(`/art/gen/sprites/${artId(who)}_move.png`) : null;
+  const walk = all ?? loadArt(`/art/gen/sprites/${artId(who)}_walk4.png`);
+  const a6 = !!(walk && (all ? walk.naturalWidth === 256 && walk.naturalHeight === 256 : walk.naturalWidth === 128 && walk.naturalHeight === 192));
   if (!a6) return false;
   pix(ctx);
   const frame = moving && !sitting ? Math.floor(phase) % 4 : 0;
@@ -89,8 +92,8 @@ function blitBody(
   ctx.restore();
 
   let src: CanvasImageSource = walk;
-  const sx = frame * WALK_W;
-  const sy = facing === "up" ? WALK_H * 2 : facing === "down" ? 0 : WALK_H;
+  const sx = (all && pose ? pose.col : frame) * WALK_W;
+  const sy = all && pose ? pose.row * WALK_H : facing === "up" ? WALK_H * 2 : facing === "down" ? 0 : WALK_H;
   if (who === "player" && playerLook) src = tintA6(walk, playerLook);
 
   ctx.save();
@@ -514,8 +517,9 @@ export function drawChibi(
   _who: NpcId | "player" = isPlayer ? "player" : "player",
   playerLook?: PlayerLook,
   sitting = false,
+  pose?: Pose,
 ) {
-  if (blitBody(ctx, _who, look, x, y, facing, phase, moving, playerLook, sitting)) return;
+  if (blitBody(ctx, _who, look, x, y, facing, phase, moving, playerLook, sitting, pose)) return;
   pix(ctx);
   const fx = Math.round(x);
   const fy = Math.round(y);
@@ -845,17 +849,25 @@ export function drawWindow(
   }
 }
 
+/** Steam: puffs that swell, thin out and drift. Two shades and gaps in it, no outline: it's air. */
 export function steam(ctx: CanvasRenderingContext2D, x: number, y: number, now: number, big = false) {
   pix(ctx);
-  const im = loadArt("/art/gen/fx/steam.png?v=feel");
-  const n = big ? 2 : 1;
+  const n = big ? 7 : 4, high = big ? 34 : 20;
+  ctx.save();
   for (let i = 0; i < n; i++) {
-    const t = (now * (big ? 1.1 : 0.7) + i * 0.45) % 1.8;
-    const px = Math.round(x + Math.sin(now * 2 + i) * (big ? 4 : 2) - 8);
-    const py = Math.round(y - t * 18);
-    if (im) ctx.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight, px, py, 16, 16);
-    else fill(ctx, px, py, 3, 3, "rgba(243,230,208,0.4)");
+    const u = (now * (big ? 0.55 : 0.4) + i / n) % 1;
+    const r = (big ? 1.5 : 1) + u * (big ? 5.5 : 3), cx = x + Math.sin(now * 1.3 + i * 2.1) * (1 + 3 * u) + u * (big ? 5 : 2), cy = y - u * high;
+    ctx.globalAlpha = 0.62 * Math.min(1, u * 6) * (1 - u);
+    for (let q = Math.floor(-r); q <= r; q++) {
+      const w = Math.sqrt(Math.max(0, r * r - q * q));
+      if (w < 0.5) continue;
+      ctx.fillStyle = q < -r * 0.15 ? "#fbf6ea" : "#d8dcd8";
+      // It comes apart as it goes up.
+      if (u > 0.55 && (q + i) % 3 === 0) continue;
+      ctx.fillRect(Math.round(cx - w), Math.round(cy + q), Math.max(1, Math.round(w * 2)), 1);
+    }
   }
+  ctx.restore();
 }
 
 export function windMotes(ctx: CanvasRenderingContext2D, w: number, h: number, now: number, wall: number) {
