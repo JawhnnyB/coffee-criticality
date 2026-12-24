@@ -1,0 +1,206 @@
+{
+ "k_ladder": {
+  "pwr": {
+   "pin_kinf": 1.2220573644504287,
+   "assembly_kinf_3.1": 1.2175365687367237,
+   "core_keff": 1.0700513466664723
+  },
+  "bwr": {
+   "assembly_kinf_hot_40void": 1.1383535181186037,
+   "core_keff_hot": 1.1324232619068328
+  },
+  "msr": {
+   "cell_kinf": 1.464824844168206,
+   "core_keff": 1.0001047120755826
+  },
+  "pebble": {
+   "cell_kinf_half_fuel": 1.771565115237154,
+   "core_keff_h175": 1.212171713050839
+  }
+ },
+ "pwr": {
+  "boron_worth_pcm_per_ppm": -13.304,
+  "critical_boron_ppm_hzp": 1483.2854504532966,
+  "bankD_integral_worth_pcm": {
+   "0.25": {
+    "value": 87.01,
+    "sigma": 34.02
+   },
+   "0.5": {
+    "value": 154.31,
+    "sigma": 32.67
+   },
+   "0.75": {
+    "value": 350.57,
+    "sigma": 35.97
+   },
+   "1.0": {
+    "value": 422.23,
+    "sigma": 34.19
+   }
+  },
+  "all_rods_in_worth_pcm": {
+   "value": 7007.64,
+   "sigma": 37.65
+  },
+  "doppler_pcm_per_K": {
+   "value": -2.26,
+   "sigma": 0.1
+  },
+  "moderator_temp_coeff_pcm_per_K": {
+   "value": 8.16,
+   "sigma": 1.93
+  },
+  "power_defect_pcm": {
+   "value": -656.37,
+   "sigma": 36.52
+  },
+  "rodded_assembly_worth_pcm": {
+   "value": 33813.45,
+   "sigma": 71.02
+  },
+  "assembly_kinf_by_enrichment": {
+   "16": 0.9923880176606428,
+   "24": 1.1369366444743576,
+   "31": 1.2175365687367237
+  }
+ },
+ "bwr": {
+  "void_coeff_0_40_pcm_per_pct": {
+   "value": -33.51,
+   "sigma": 1.3
+  },
+  "void_coeff_40_70_pcm_per_pct": {
+   "value": -79.37,
+   "sigma": 1.84
+  },
+  "blade_worth_assembly_hot_pcm": {
+   "value": 38310.71,
+   "sigma": 86.19
+  },
+  "blade_worth_assembly_cold_pcm": {
+   "value": 20868.04,
+   "sigma": 73.23
+  },
+  "blades_integral_worth_pcm": {
+   "0.25": {
+    "value": 1532.82,
+    "sigma": 32.25
+   },
+   "0.5": {
+    "value": 4025.16,
+    "sigma": 33.06
+   },
+   "0.75": {
+    "value": 10235.84,
+    "sigma": 34.88
+   },
+   "1.0": {
+    "value": 31076.78,
+    "sigma": 43.08
+   }
+  },
+  "one_central_blade_worth_pcm": {
+   "value": 175.88,
+   "sigma": 32.08
+  },
+  "cold_minus_hot_pcm": {
+   "value": 2270.63,
+   "sigma": 30.94
+  },
+  "shutdown_margin_strongest_rod_out_pct_dk_k": 1.413
+ },
+ "msr": {
+  "rods_integral_worth_pcm": {
+   "0.25": {
+    "value": 610.4,
+    "sigma": 50.98
+   },
+   "0.5": {
+    "value": 1875.55,
+    "sigma": 54.93
+   },
+   "0.75": {
+    "value": 3792.03,
+    "sigma": 51.67
+   },
+   "1.0": {
+    "value": 5484.49,
+    "sigma": 55.1
+   }
+  },
+  "salt_temp_coeff_pcm_per_K": {
+   "value": -7.95,
+   "sigma": 0.18
+  },
+  "graphite_temp_coeff_pcm_per_K": {
+   "value": -3.64,
+   "sigma": 0.18
+  },
+  "isothermal_temp_coeff_pcm_per_K": {
+   "value": -11.62,
+   "sigma": 0.19
+  },
+  "critical_uf4_mol_frac": 0.019958706497392207
+ },
+ "pebble": {
+  "critical_bed_height_cm": 97.1188312880611,
+  "k_by_height": {
+   "60": 0.7950359775300857,
+   "80": 0.922397080925098,
+   "100": 1.014363099130165,
+   "125": 1.1025196754138447,
+   "150": 1.1625239898115154,
+   "175": 1.212171713050839,
+   "195": 1.2449046930703411
+  },
+  "rods_worth_h175_pcm": {
+   "0.5": {
+    "value": 6052.41,
+    "sigma": 36.72
+   },
+   "1.0": {
+    "value": 16596.98,
+    "sigma": 40.2
+   }
+  },
+  "fuel_fraction_effect_pcm": {
+   "value": -2782.95,
+   "sigma": 23.54
+  }
+ },
+ "kinetics": {
+  "bwr/bwr_core_hot_aro": {
+   "beta_eff": 0.006746526833798992,
+   "beta_eff_sigma": 0.0003473140567631564,
+   "beta_unweighted": 0.007075033057773897,
+   "beta_unweighted_sigma": 3.5073327480501952e-06,
+   "gen_time": 3.374454168306626e-05,
+   "gen_time_sigma": 2.0886298942270617e-08
+  },
+  "msr/msr_core_base": {
+   "beta_eff": 0.007714135509847822,
+   "beta_eff_sigma": 0.0005077827345143356,
+   "beta_unweighted": 0.006557113884763945,
+   "beta_unweighted_sigma": 5.492872183156345e-06,
+   "gen_time": 9.911198523469725e-05,
+   "gen_time_sigma": 8.716670136084943e-08
+  },
+  "pebble/pebble_core_h175": {
+   "beta_eff": 0.006634158638731721,
+   "beta_eff_sigma": 0.00038835964982393307,
+   "beta_unweighted": 0.00653379921391809,
+   "beta_unweighted_sigma": 4.17698988675669e-06,
+   "gen_time": 0.002670772195405722,
+   "gen_time_sigma": 1.6876111592628456e-06
+  },
+  "pwr/pwr_core_hzp_aro": {
+   "beta_eff": 0.00686040253262955,
+   "beta_eff_sigma": 0.00035926412891316685,
+   "beta_unweighted": 0.0071139825185826434,
+   "beta_unweighted_sigma": 3.678797011118641e-06,
+   "gen_time": 2.630343746567166e-05,
+   "gen_time_sigma": 1.4780139425090248e-08
+  }
+ }
+}

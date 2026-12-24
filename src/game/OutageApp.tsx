@@ -12,7 +12,7 @@
  * Saved in its own browser key, not in the game save.
  */
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { PAL } from "./palette";
+import { PAL, readableOn } from "./palette";
 import type { GameState } from "./sim";
 import {
   ASSEMBLY_LIMIT,
@@ -59,7 +59,7 @@ function Btn({ on, primary, disabled, onClick, testId, children }: { on?: boolea
       data-testid={testId}
       style={{
         background: fill ? PAL.copper : PAL.cream,
-        color: fill ? PAL.cream : PAL.ink,
+        color: PAL.ink,
         border: `2px solid ${PAL.outline}`,
         padding: "4px 10px",
         minHeight: 32,
@@ -155,13 +155,13 @@ function Letdown({ runs }: { runs: { label: string; color: string; result: Cycle
       {[0, 500, 1000].map((b) => (
         <g key={b}>
           <line x1={28} x2={W - 8} y1={y(b)} y2={y(b)} stroke={PAL.ash} strokeWidth={0.5} />
-          <text x={2} y={y(b) + 3} fontSize={7} fill={PAL.ink}>
+          <text x={1} y={y(b) + 3} fontSize={10} fill={PAL.ink}>
             {b}
           </text>
         </g>
       ))}
       {[0, 100, 200, 300].map((e) => (
-        <text key={e} x={x(e) - 6} y={H - 4} fontSize={7} fill={PAL.ink}>
+        <text key={e} x={x(e) - 9} y={H - 3} fontSize={10} fill={PAL.ink}>
           {e}
         </text>
       ))}
@@ -177,11 +177,11 @@ function Letdown({ runs }: { runs: { label: string; color: string; result: Cycle
       {measured.map(([e, b]) => (
         <rect key={e} x={x(e) - 1.5} y={y(b) - 1.5} width={3} height={3} fill={PAL.ink} />
       ))}
-      <text x={W - 120} y={14} fontSize={7} fill={PAL.ink}>
+      <text x={W - 172} y={14} fontSize={10} fill={PAL.ink}>
         ■ measured, plant (Cycle 2)
       </text>
       {runs.map((r, k) => (
-        <text key={r.label} x={W - 120} y={24 + k * 9} fontSize={7} fill={r.color}>
+        <text key={r.label} x={W - 172} y={26 + k * 12} fontSize={10} fill={r.color}>
           — {r.label}
         </text>
       ))}
@@ -202,7 +202,7 @@ function DischargePick({ eoc, onConfirm }: { eoc: Core; onConfirm: (ids: number[
   return (
     <div data-testid="outage-discharge" style={SPLIT}>
       <div
-        style={{ display: "grid", gridTemplateColumns: "repeat(15, minmax(0, 1fr))", gap: 1, width: "min(100%, 420px)", background: PAL.cream, padding: 4, border: `2px solid ${PAL.steel}` }}
+        style={{ display: "grid", gridTemplateColumns: "repeat(15, minmax(0, 1fr))", gap: 1, width: "min(100%, 520px)", background: PAL.cream, padding: 4, border: `2px solid ${PAL.steel}` }}
         data-testid="outage-discharge-grid"
       >
         {eoc.map((a, i) => {
@@ -220,10 +220,11 @@ function DischargePick({ eoc, onConfirm }: { eoc: Core; onConfirm: (ids: number[
                 aspectRatio: "1",
                 minWidth: 0,
                 padding: 0,
-                fontSize: 8,
+                fontSize: 13,
+                letterSpacing: "-1px",
                 fontFamily: "var(--font-mono, monospace)",
                 background: marked ? PAL.copper : a.e <= 1.6 ? PAL.steelD : a.e <= 2.4 ? PAL.steel : PAL.gold,
-                color: marked || a.e <= 2.4 ? PAL.cream : PAL.ink,
+                color: readableOn(marked ? PAL.copper : a.e <= 1.6 ? PAL.steelD : a.e <= 2.4 ? PAL.steel : PAL.gold),
                 border: marked ? `1px solid ${PAL.white}` : `1px solid ${PAL.outline}`,
                 cursor: "pointer",
               }}
@@ -394,23 +395,23 @@ export function OutageApp({ s }: { s: GameState }) {
           ))}
         </ul>
         <div
-          style={{ display: "grid", gridTemplateColumns: "repeat(8, 38px)", gap: 2, padding: 6, background: PAL.cream, border: `2px solid ${PAL.steel}`, width: "fit-content" }}
+          style={{ display: "grid", gridTemplateColumns: "repeat(8, minmax(0, 58px))", gap: 2, padding: 6, background: PAL.cream, border: `2px solid ${PAL.steel}`, width: "fit-content" }}
           data-testid="outage-tutorial-grid"
         >
           {QUARTER_ROWS.flat().map((i, k) => {
-            if (i === null) return <div key={`x${k}`} style={{ width: 38, height: 30 }} />;
+            if (i === null) return <div key={`x${k}`} style={{ height: 34 }} />;
             const a = cycle1[i];
             return (
               <div
                 key={i}
                 data-testid={`tutorial-cell-${posName(i)}`}
                 style={{
-                  width: 38,
-                  height: 30,
+                  height: 34,
                   background: cellColor(a),
-                  color: PAL.ink,
+                  color: readableOn(cellColor(a)),
                   border: `1px solid ${PAL.outline}`,
-                  fontSize: 10,
+                  fontSize: 13,
+                  letterSpacing: "-0.5px",
                   fontFamily: "var(--font-mono, monospace)",
                   display: "flex",
                   alignItems: "center",
@@ -555,11 +556,11 @@ export function OutageApp({ s }: { s: GameState }) {
             <Btn on={view === "power"} onClick={() => setView("power")} disabled={!power} testId="outage-view-power">Power</Btn>
           </div>
           <div
-            style={{ display: "grid", gridTemplateColumns: "repeat(8, 38px)", gap: 2, padding: 6, background: PAL.cream, border: `2px solid ${PAL.steel}`, width: "fit-content" }}
+            style={{ display: "grid", gridTemplateColumns: "repeat(8, minmax(0, 58px))", gap: 2, padding: 6, background: PAL.cream, border: `2px solid ${PAL.steel}`, width: "fit-content" }}
             data-testid="outage-grid"
           >
             {QUARTER_ROWS.flat().map((i, k) => {
-              if (i === null) return <div key={`x${k}`} style={{ width: 38, height: 30 }} />;
+              if (i === null) return <div key={`x${k}`} style={{ height: 34 }} />;
               const a = draft[i];
               const shown = view === "power" && power ? power[i] : null;
               return (
@@ -570,13 +571,12 @@ export function OutageApp({ s }: { s: GameState }) {
                   data-testid={`outage-cell-${posName(i)}`}
                   aria-label={`${posName(i)}: ${a ? (a.cycles === 0 ? `fresh ${a.e}% with ${a.ba} absorber rods` : `burned, ${a.burnup.toFixed(1)} GWd per tonne`) : "empty"}${shown ? `, power ${shown.toFixed(2)}` : ""}`}
                   style={{
-                    width: 38,
-                    height: 30,
+                    height: 34,
                     background: shown !== null ? powerColor(shown) : cellColor(a),
-                    // Light text on the two darker greys (burned past 12 GWd/t), dark text elsewhere.
-                    color: shown === null && a && a.cycles > 0 && a.burnup >= 12 ? PAL.cream : PAL.ink,
+                    color: readableOn(shown !== null ? powerColor(shown) : cellColor(a)),
                     border: pick !== null && orbit(pick).includes(i) ? `2px solid ${PAL.white}` : `1px solid ${PAL.outline}`,
-                    fontSize: 10,
+                    fontSize: 13,
+                    letterSpacing: "-0.5px",
                     fontFamily: "var(--font-mono, monospace)",
                     padding: 0,
                     cursor: busy ? "wait" : "pointer",
@@ -677,7 +677,7 @@ export function OutageApp({ s }: { s: GameState }) {
           value={paste}
           onChange={(e) => setPaste(e.target.value)}
           rows={4}
-          style={{ width: "100%", fontFamily: "monospace", fontSize: 11 }}
+          style={{ width: "100%", fontFamily: "var(--font-body)", fontSize: 13 }}
           placeholder='{"version": 1, "name": "...", "curves": [...]}'
           data-testid="outage-paste"
         />

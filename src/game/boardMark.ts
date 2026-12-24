@@ -14,15 +14,28 @@ export interface BoardFace {
   leaf: boolean;
 }
 
+/**
+ * Until the day's problem is put right (flow/model.ts), the signs over the board and the log say nothing about it: you find
+ * it by looking (docs/GAME-FLOW.md, rule 1). A side channel set by GameApp, because the paint code only knows the day.
+ */
+let hush = false;
+export function setBoardHush(on: boolean): void {
+  hush = on;
+}
+
 export function boardFace(day: number, mark: ResidueHow): BoardFace {
+  if (hush && day >= 1 && day < 5) {
+    return { line: "ALL QUIET", paperMid: "NIGHT LOG", paperFoot: "SIGNED", leaf: true };
+  }
   if (day >= 5 || day < 1) {
     return { line: "SHUFFLE DAY", paperMid: "SHUFFLE", paperFoot: "DAY", leaf: false };
   }
   const caught = mark === "caught";
   if (day === 1) {
     return {
-      line: caught ? "14-R CLOSED" : "14-B OPEN",
-      paperMid: "14-R CLOSED",
+      // The order was to shut 14-B. The night crew shut 14-R. Put right, both say so.
+      line: caught ? "14-B CLOSED" : "14-B OPEN",
+      paperMid: caught ? "14-B CLOSED" : "14-R CLOSED",
       paperFoot: caught ? "CAUGHT" : mark === "hid" ? "HID" : "!= 14-B",
       leaf: caught,
     };

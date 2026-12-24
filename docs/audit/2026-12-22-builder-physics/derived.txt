@@ -1,0 +1,4 @@
+PWR: 193 assemblies, k with no edge 1.10949, k of the core 1.07005: 3.55 % leave, +/- 0.04
+BWR: k with no edge 1.1472, k of the core 1.1324: about 1.3 % leave; power by third, bottom up: [0.6, 0.35, 0.05]
+pwr/pwr_core_hzp_aro: B_z = 0.00792 /cm, zero to zero 397 cm for 366 cm of fuel, peak at 180 cm, fits to 1.02 %
+msr/msr_core_base: B_z = 0.01593 /cm, zero to zero 197 cm for 163 cm of fuel, peak at 82 cm, fits to 0.15 %

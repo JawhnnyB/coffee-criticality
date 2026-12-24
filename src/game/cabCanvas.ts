@@ -71,5 +71,5 @@ export function cabContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D 
 
 /** The cabinet text face at a drawing size. Sizes 6, 8, 10 and 12 land on the face's own pixel grid. */
 export function cabFont(px: number): string {
-  return `${px}px "Pixelify Sans", monospace`;
+  return `${px}px "Departure Mono", monospace`;
 }

@@ -8,6 +8,7 @@ import { Bezel } from "./Arcade";
 import { hostOwnsKey, readHeld } from "./keyGate";
 import { actHeld } from "./binds";
 import { shiftHeld } from "./hold";
+import { ARC, arcFade } from "./arcadePalette";
 
 const W = 320;
 const H = 180;
@@ -258,46 +259,46 @@ export function GolfGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
         }
       }
 
-      ctx.fillStyle = "#1a3a24";
+      ctx.fillStyle = ARC.ground;
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#2a4a30";
+      ctx.fillStyle = ARC.green;
       ctx.fillRect(12, 28, 296, 124);
       if (hole.water) {
-        ctx.fillStyle = "#3d5c66";
+        ctx.fillStyle = ARC.blue;
         ctx.fillRect(hole.water.x, hole.water.y, hole.water.w, hole.water.h);
       }
-      ctx.fillStyle = "#1a1410";
+      ctx.fillStyle = ARC.graphiteDeep;
       for (const w of hole.walls) ctx.fillRect(w.x, w.y, w.w, w.h);
-      ctx.fillStyle = "#16110d";
+      ctx.fillStyle = ARC.ground;
       ctx.beginPath();
       ctx.arc(hole.cup.x, hole.cup.y, 5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#c4783a";
+      ctx.fillStyle = ARC.steel;
       ctx.fillRect(hole.cup.x + 4, hole.cup.y - 18, 2, 18);
-      ctx.fillStyle = "#c9a227";
+      ctx.fillStyle = ARC.red;
       ctx.fillRect(hole.cup.x + 6, hole.cup.y - 18, 8, 6);
 
       if (Math.hypot(vx, vy) < 6 && sunkT <= 0) {
-        ctx.strokeStyle = "rgba(243,230,208,0.5)";
+        ctx.strokeStyle = arcFade(ARC.light, 0.7);
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(x + Math.cos(aim) * (20 + power * 50), y + Math.sin(aim) * (20 + power * 50));
         ctx.stroke();
       }
-      ctx.fillStyle = "#f3e6d0";
+      ctx.fillStyle = ARC.steel;
       ctx.beginPath();
       ctx.arc(x, y, 3, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#f3e6d0";
+      ctx.fillStyle = ARC.light;
       ctx.font = cabFont(8);
       const tot = cardStrokes.reduce((a, b) => a + b, 0) + strokes;
       const par = HOLES.reduce((a, h) => a + h.par, 0);
       ctx.fillText(`${holeI + 1}/5  ${hole.name}  par ${hole.par}  this ${strokes}  card ${tot}/${par}`, 8, 14);
-      ctx.fillStyle = "#e8d8b8";
+      ctx.fillStyle = ARC.steelDim;
       ctx.fillText("Aim mouse · hold click/space for power", 8, H - 8);
       if (charging) {
-        ctx.fillStyle = "#c4783a";
+        ctx.fillStyle = ARC.blue;
         ctx.fillRect(200, H - 12, power * 100, 4);
       }
 
@@ -344,8 +345,8 @@ export function GolfGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
         ref={canvasRef}
         width={W}
         height={H}
-        className="mt-2 w-full cursor-crosshair border border-[#3d5c66] touch-none"
-        style={{ imageRendering: "pixelated" }}
+        className="mt-2 w-full cursor-crosshair border touch-none"
+        style={{ imageRendering: "pixelated", borderColor: ARC.outline }}
       />
       <button type="button" className="btn-ghost mt-2" onClick={onAbort}>
         Leave green
@@ -460,48 +461,49 @@ export function RodsGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
       }
 
       // draw
-      ctx.fillStyle = "#2a1c14";
+      ctx.fillStyle = ARC.ground;
       ctx.fillRect(0, 0, W, H);
       ctx.font = cabFont(8);
       const names = ["A", "B", "C", "D"];
       for (let i = 0; i < 4; i++) {
         const x = 16 + i * 52;
-        ctx.fillStyle = "#1a1410";
+        ctx.fillStyle = ARC.graphiteDeep;
         ctx.fillRect(x, 22, 40, 132);
-        ctx.fillStyle = "rgba(201,162,39,0.28)";
+        ctx.fillStyle = arcFade(ARC.purple, 0.45);
         ctx.fillRect(x + 4, 36, 32, 114); // fuel height
         const inFrac = (STEPS_OUT - steps[i]) / STEPS_OUT;
         const len = Math.round(114 * inFrac);
         const hot = differentialWorth(steps[i], STARTUP_BANKS[i]) / ((2 * STARTUP_BANKS[i]) / STEPS_OUT);
-        ctx.fillStyle = "#8a7864";
+        ctx.fillStyle = ARC.steel;
         ctx.fillRect(x + 16, 26, 8, 10 + len); // drive line + rod from the top
-        ctx.fillStyle = hot > 0.7 ? "#e8a860" : "#c4783a";
+        ctx.fillStyle = hot > 0.7 ? ARC.red : ARC.blue;
         ctx.fillRect(x + 14, 34 + len, 12, 3); // rod tip, brighter where a step is worth most
-        ctx.fillStyle = "#f3e6d0";
+        ctx.fillStyle = ARC.light;
         ctx.fillText(names[i], x + 17, 18);
         ctx.fillText(String(Math.round(steps[i])).padStart(3, " "), x + 10, 166);
       }
       const rx = 228;
-      ctx.fillStyle = "#f3e6d0";
+      ctx.fillStyle = ARC.light;
       ctx.fillText(`ρ ${rho >= 0 ? "+" : ""}${Math.round(rho)} pcm`, rx, 34);
       ctx.fillText(`τ ${Math.abs(tau) > 999 ? "∞" : Math.round(tau) + " s"}`, rx, 48);
-      ctx.fillStyle = sur > 0.8 ? "#b85c4a" : "#f3e6d0";
+      ctx.fillStyle = sur > 0.8 ? ARC.red : ARC.light;
       ctx.fillText(`SUR ${sur.toFixed(2)} DPM`, rx, 62);
-      ctx.fillStyle = "#f3e6d0";
+      ctx.fillStyle = ARC.light;
       if (startup) ctx.fillText(`counts ×${n < 1000 ? n.toFixed(1) : n.toExponential(1)}`, rx, 76);
       else ctx.fillText(`band ±${band} pcm`, rx, 76);
       ctx.fillText(`hold ${hold.toFixed(1)}/${startup ? 10 : 12}`, rx, 90);
       // SUR meter: 0..1 DPM, green window
-      ctx.fillStyle = "#1a1410";
+      ctx.fillStyle = ARC.graphiteDeep;
       ctx.fillRect(rx, 100, 84, 8);
       if (startup) {
-        ctx.fillStyle = "#3d5c44";
+        ctx.fillStyle = ARC.green;
         ctx.fillRect(rx + 17, 100, 67, 8);
       }
-      ctx.fillStyle = sur > 0.8 ? "#b85c4a" : "#c9a227";
+      ctx.fillStyle = sur > 0.8 ? ARC.red : ARC.steel;
       ctx.fillRect(rx + Math.round(84 * Math.max(0, Math.min(1, startup ? sur : 0.5 + rho / (4 * band)))), 98, 2, 12);
-      ctx.fillStyle = "#e8d8b8";
+      ctx.fillStyle = blocked > 0 ? ARC.red : good ? ARC.green : ARC.light;
       ctx.fillText(blocked > 0 ? "out of sequence" : good ? "steady" : startup ? "pull, wait, count" : "chase the drift", rx, 124);
+      ctx.fillStyle = ARC.steelDim;
       ctx.fillText("0 = all in · 228 = all out", 16, H - 4);
       setHud(`rho ${Math.round(rho)} sur ${sur.toFixed(2)} steps ${steps.map((v) => Math.round(v)).join(" ")} hold ${hold.toFixed(1)}`);
 
@@ -538,7 +540,7 @@ export function RodsGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
   return (
     <Bezel>
       <p className="font-mono text-xs tracking-widest text-good">ROD.BANK · {startup ? "startup" : "at power"} · steps withdrawn</p>
-      <canvas ref={canvasRef} width={W} height={H} className="mt-2 w-full border border-[#3d5c66] touch-none" style={{ imageRendering: "pixelated" }} />
+      <canvas ref={canvasRef} width={W} height={H} className="mt-2 w-full border touch-none" style={{ imageRendering: "pixelated", borderColor: ARC.outline }} />
       <div className="mt-2 grid grid-cols-4 gap-1">
         {["A", "B", "C", "D"].map((b, i) => (
           <div key={b} className="grid gap-1">
@@ -699,31 +701,31 @@ export function PebbleGame({ onDone, onAbort, level = 1 }: { onDone: (score: num
         return;
       }
 
-      ctx.fillStyle = "#1a1410";
+      ctx.fillStyle = ARC.ground;
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#2a221b";
+      ctx.fillStyle = ARC.grid;
       ctx.fillRect(12, 12, W - 24, 156);
-      ctx.fillStyle = "#c4783a";
+      ctx.fillStyle = ARC.steel;
       for (const p of pegs) ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
-      ctx.fillStyle = "#3a2818";
+      ctx.fillStyle = ARC.graphite;
       ctx.fillRect(12, 20, Math.max(0, gateX - 12), 8);
       ctx.fillRect(gateX + GATE_W, 20, Math.max(0, W - 12 - (gateX + GATE_W)), 8);
-      ctx.fillStyle = "#6b8f71";
+      ctx.fillStyle = ARC.green;
       ctx.fillRect(gateX, 20, GATE_W, 8);
       const labels = ["out", "C", "fuel", "CORE", "fuel", "C", "out"];
       for (let i = 0; i < 7; i++) {
-        ctx.fillStyle = i === 3 ? "#6b8f71" : i === 0 || i === 6 ? "#3a2818" : "#c4783a";
+        ctx.fillStyle = i === 3 ? ARC.green : i === 0 || i === 6 ? ARC.graphiteDeep : ARC.purple;
         ctx.fillRect(i * (W / 7) + 2, 160, W / 7 - 4, 16);
-        ctx.fillStyle = "#f3e6d0";
+        ctx.fillStyle = i === 0 || i === 6 ? ARC.light : ARC.ground;
         ctx.font = cabFont(8);
         ctx.fillText(labels[i], i * (W / 7) + 6, 172);
       }
       for (const b of balls) {
         if (!b.live && b.y > 170) continue;
-        ctx.fillStyle = "#c9a227";
+        ctx.fillStyle = ARC.steel;
         ctx.fillRect(b.x - 3, b.y - 3, 6, 6);
       }
-      ctx.fillStyle = "#f3e6d0";
+      ctx.fillStyle = ARC.light;
       ctx.fillRect(dropX - 4, 8, 8, 6);
       ctx.font = cabFont(8);
       ctx.fillText(`TRISO  left ${left}  score ${score}  passes ${totalPasses}  hopper gate  click to drop`, 8, 10);
@@ -949,37 +951,38 @@ export function BowlGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
         }
       }
 
-      ctx.fillStyle = "#2a221b";
+      ctx.fillStyle = ARC.ground;
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#c9a227";
+      ctx.fillStyle = ARC.grid;
       ctx.fillRect(70, 30, 180, 138);
-      ctx.fillStyle = "#b89040";
+      ctx.fillStyle = ARC.graphite;
       ctx.fillRect(70, 30, 8, 138);
       ctx.fillRect(242, 30, 8, 138);
       for (const p of pins) {
-        ctx.fillStyle = p.up ? "#f3e6d0" : "#8a7864";
+        ctx.fillStyle = p.up ? ARC.steel : ARC.graphiteMid;
         ctx.fillRect(p.x - 3, p.y - 6, 6, 10);
-        ctx.fillStyle = "#b85c4a";
+        ctx.fillStyle = p.up ? ARC.light : ARC.outline;
         ctx.fillRect(p.x - 3, p.y - 6, 6, 2);
       }
-      ctx.fillStyle = "#16110d";
+      ctx.fillStyle = ARC.purple;
       ctx.beginPath();
       ctx.arc(bx, by, 5, 0, Math.PI * 2);
       ctx.fill();
       if (!rolling) {
-        ctx.strokeStyle = "#f3e6d0";
+        ctx.strokeStyle = ARC.light;
         ctx.beginPath();
         ctx.moveTo(bx, by);
         ctx.lineTo(bx + Math.sin(aim) * 40, by - Math.cos(aim) * 40);
         ctx.stroke();
-        ctx.fillStyle = "#c4783a";
+        ctx.fillStyle = ARC.blue;
         ctx.fillRect(12, H - 14, power * 80, 4);
       }
-      ctx.fillStyle = "#f3e6d0";
+      ctx.fillStyle = ARC.light;
       ctx.font = cabFont(8);
       ctx.fillText(`frame ${frame + 1}/3  ball ${balls + (rolling ? 0 : 1)}  score ${score}  A/D aim  hold fire`, 8, 12);
       const kText = kLive === null ? "k —" : `k ${kLive.toFixed(2)}`;
       const kWord = kLive === null ? "first generation" : kLive > 1.05 ? "the falls multiply" : kLive < 0.95 ? "the falls die out" : "holding steady";
+      ctx.fillStyle = kLive !== null && kLive > 1.05 ? ARC.green : kLive !== null && kLive < 0.95 ? ARC.red : ARC.light;
       ctx.fillText(`${kText}  ${kWord}  (teaching proxy)`, 8, 24);
 
       raf = requestAnimationFrame(loop);
@@ -1024,8 +1027,8 @@ export function BowlGame({ onDone, onAbort, level = 1 }: { onDone: (score: numbe
         ref={canvasRef}
         width={W}
         height={H}
-        className="mt-2 w-full cursor-pointer border border-[#3d5c66] touch-none"
-        style={{ imageRendering: "pixelated" }}
+        className="mt-2 w-full cursor-pointer border touch-none"
+        style={{ imageRendering: "pixelated", borderColor: ARC.outline }}
       />
       <button type="button" className="btn-ghost mt-2" onClick={onAbort}>
         Leave lane

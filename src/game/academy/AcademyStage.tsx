@@ -5,11 +5,14 @@
  * index, arrow-key paging and marking a page read on close.
  */
 import { useEffect, useState, type ReactNode } from "react";
-import { TERM_LESSONS } from "../nuclearLab";
+import { speak } from "../siteText";
+import { LessonChartView } from "./LessonChartView";
+import { TERM_LESSONS } from "./lessons";
 import { TeachMeta, TeachPriya } from "../TeachFrame";
 import { CURRICULUM, mastery, readFlag, rightFlag, type Bench, type Question, type Topic, type TopicId } from "./curriculum";
-import { BarriersDiagram, DIAGRAMS } from "./Diagrams";
+import { BarriersDiagram, DIAGRAMS, PebbleCriticalDiagram, RadialPowerDiagram, SpectraDiagram } from "./Diagrams";
 import { REFS } from "./refs";
+import { Cites, InLink } from "../browser/BrowserApp";
 
 const BENCH_LABEL: Record<Bench, string> = {
   delay: "Play DELAY.CAB",
@@ -29,7 +32,7 @@ export function PredictQuestion({ q, onRight, done }: { q: Question; onRight: (i
   return (
     <div className="mt-3 border border-border p-3" data-testid={`q-${q.id}`}>
       <p className="text-sm text-fg">
-        {done && <span className="mr-1 text-[#8cb094]" aria-label="answered right before">★</span>}
+        {done && <span className="mr-1 text-good" aria-label="answered right before">★</span>}
         {q.ask}
       </p>
       <div className="mt-2 grid gap-1">
@@ -55,7 +58,7 @@ export function PredictQuestion({ q, onRight, done }: { q: Question; onRight: (i
         })}
       </div>
       {answered && (
-        <p className={"mt-2 text-[12px] " + (q.choices[pick].ok ? "text-[#8cb094]" : "text-bad")} data-testid={`q-${q.id}-verdict`}>
+        <p className={"mt-2 text-[12px] " + (q.choices[pick].ok ? "text-good" : "text-bad")} data-testid={`q-${q.id}-verdict`}>
           {q.choices[pick].ok ? "Right." : "Not quite. The right answer is marked, with why."}
         </p>
       )}
@@ -63,23 +66,23 @@ export function PredictQuestion({ q, onRight, done }: { q: Question; onRight: (i
   );
 }
 
-function DeskLesson({ k }: { k: string }) {
+function DeskLesson({ k, kind }: { k: string; kind: "pwr" | "bwr" | "pebble" | "msr" }) {
+  const [open, setOpen] = useState(false); // the chart loads only when the lesson is opened
   const l = TERM_LESSONS[k];
   if (!l) return null;
   return (
-    <details className="border-b border-border py-1" data-testid={`desk-${k}`}>
+    <details className="border-b border-border py-1" data-testid={`desk-${k}`} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary className="cursor-pointer text-sm text-fg">
-        <span className="font-mono">{l.title}</span> <span className="text-muted">· {l.what}</span>
+        {l.title} <span className="text-muted">· {l.what}</span>
       </summary>
-      <p className="mt-1 text-[13px] leading-relaxed text-muted">{l.plain}</p>
-      {l.steps.length > 0 && (
-        <ol className="mt-1 list-decimal pl-5 text-[12px] text-muted">
-          {l.steps.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ol>
-      )}
-      <pre className="mt-1 whitespace-pre-wrap font-mono text-[11px] text-[#8cb094]">{l.equation}</pre>
+      <p className="mt-1 text-[13px] leading-relaxed text-fg">{speak(kind, l.plain)}</p>
+      {open && l.chart ? <div className="mt-2" data-testid={`lesson-chart-${k}`}><LessonChartView chart={l.chart} kind={kind} /></div> : null}
+      <ul className="mt-1 list-disc pl-5 text-[13px] leading-relaxed text-muted">
+        {l.steps.map((x) => (
+          <li key={x}>{speak(kind, x)}</li>
+        ))}
+      </ul>
+      <pre className="mt-1 whitespace-pre-wrap font-mono text-[13px] text-good">{l.equation}</pre>
     </details>
   );
 }
@@ -132,7 +135,7 @@ export function AcademyStage({
   const ex = extra(t.id);
   const right = (id: string) => onFlag(rightFlag(id));
   return (
-    <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/90 px-4 pb-28 pt-16 sm:px-8" data-testid="academy-stage">
+    <div className="teach-cq absolute inset-0 z-30 overflow-y-auto bg-bg/90 px-4 pb-28 pt-16 sm:px-8" data-testid="academy-stage">
       <div className="teach-grid">
         <div className="teach-span-12">
           <TeachMeta>
@@ -153,7 +156,7 @@ export function AcademyStage({
                     aria-current={on ? "step" : undefined}
                     title={x.title}
                     onClick={() => onJump(i)}
-                    className={"min-w-[2rem] px-2 py-1 font-mono text-[11px] " + (on ? "instrument text-fg" : mx.done ? "border border-good text-[#8cb094]" : mx.read ? "border border-border text-fg" : "border border-border text-muted")}
+                    className={"min-w-[2rem] px-2 py-1 font-mono text-[11px] " + (on ? "instrument text-fg" : mx.done ? "border border-good text-good" : mx.read ? "border border-border text-fg" : "border border-border text-muted")}
                   >
                     {i + 1}
                     {mx.done ? "★" : ""}
@@ -201,7 +204,7 @@ export function AcademyStage({
             <div className="mt-4" data-testid="academy-desk">
               <h3 className="font-mono text-[11px] tracking-widest text-muted">DESK · THE EQUATIONS</h3>
               {t.desk.map((k) => (
-                <DeskLesson key={k} k={k} />
+                <DeskLesson key={k} k={k} kind={kind} />
               ))}
             </div>
           )}
@@ -238,15 +241,33 @@ export function AcademyStage({
         <div className="teach-span-5">
           <div className="teach-ink" data-testid="academy-diagram">
             <p className="teach-kicker">{t.title}</p>
-            <p className="mt-1 text-[12px] leading-snug text-[#b5a48c]">{t.diagramNote}</p>
+            <p className="mt-1 text-[12px] leading-snug text-muted">{t.diagramNote}</p>
             <div className="mt-2">
               <TopicDiagram t={t} kind={kind} typesPanel={ex.right} />
             </div>
+            {t.id === "types" && (
+              <div className="mt-4 border-t border-border pt-2">
+                <p className="teach-kicker">From this game's OpenMC run</p>
+                <SpectraDiagram />
+              </div>
+            )}
+            {t.id === "limits" && (
+              <div className="mt-4 border-t border-border pt-2">
+                <p className="teach-kicker">From this game's OpenMC run</p>
+                <RadialPowerDiagram />
+              </div>
+            )}
+            {t.id === "criticality" && (
+              <div className="mt-4 border-t border-border pt-2">
+                <p className="teach-kicker">From this game's OpenMC run</p>
+                <PebbleCriticalDiagram />
+              </div>
+            )}
             {t.approx.length > 0 && (
-              <div className="mt-2 border-t border-[#3a2e24] pt-2" data-testid="academy-approx">
-                <p className="font-mono text-[10px] tracking-widest text-[#e8c450]">≈ APPROXIMATIONS IN THIS PICTURE</p>
+              <div className="mt-2 border-t border-border pt-2" data-testid="academy-approx">
+                <p className="font-mono text-[10px] tracking-widest text-warn">≈ APPROXIMATIONS IN THIS PICTURE</p>
                 {t.approx.map((a) => (
-                  <p key={a.slice(0, 24)} className="mt-1 text-[12px] leading-snug text-[#b5a48c]">
+                  <p key={a.slice(0, 24)} className="mt-1 text-[12px] leading-snug text-muted">
                     {a}
                   </p>
                 ))}
@@ -259,21 +280,19 @@ export function AcademyStage({
               <tbody>
                 {t.numbers.map((n) => (
                   <tr key={n.label} className="border-b border-border align-top" data-approx={n.approx ? "yes" : undefined}>
-                    <td className="py-1 pr-2 text-muted">{n.label}</td>
-                    <td className="py-1 pr-2 text-fg">
+                    <td className="w-[42%] py-1.5 pr-3 text-muted">{n.label}</td>
+                    <td className="py-1.5 text-fg">
                       {n.value}
-                      {n.approx && <span className="mt-0.5 block text-[11px] text-muted">{n.approx}</span>}
-                    </td>
-                    <td className="py-1 text-right">
                       {n.approx && (
-                        <span className="block font-mono text-[10px] text-[#c9a227]" title="Close to the expected value, not exact">
+                        <span className="block text-warn" title="Close to the expected value, not exact">
                           ≈ approx.
                         </span>
                       )}
-                      {n.ref && (
-                        <a href={REFS[n.ref].url} target="_blank" rel="noreferrer" className="font-mono text-[10px] text-muted underline" title={REFS[n.ref].title}>
-                          {n.ref}
-                        </a>
+                      {(n.approx || n.prints) && <span className="block text-muted">{n.approx ?? n.prints}</span>}
+                      {n.cites && (
+                        <span className="block">
+                          <Cites cites={n.cites} color="#8cb094" />
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -282,12 +301,12 @@ export function AcademyStage({
             </table>
             <details className="mt-2" data-testid="academy-sources">
               <summary className="cursor-pointer font-mono text-[11px] tracking-widest text-muted">SOURCES</summary>
-              <ul className="mt-1 space-y-1 text-[12px]">
+              <ul className="mt-1 space-y-2 text-[12px]">
                 {t.refs.map((r) => (
                   <li key={r}>
-                    <a href={REFS[r].url} target="_blank" rel="noreferrer" className="text-muted underline">
+                    <InLink to={`cc://source/${r}`} style={{ color: "#8cb094" }}>
                       {REFS[r].title}
-                    </a>
+                    </InLink>
                   </li>
                 ))}
               </ul>

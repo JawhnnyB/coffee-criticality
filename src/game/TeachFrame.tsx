@@ -14,7 +14,7 @@ export function TeachPriya({ line, size = 96 }: { line: string; size?: 64 | 96 |
   const [talk, setTalk] = useState(isRevealing);
   useEffect(() => subscribeReveal(setTalk), []);
   if (ART.menu) {
-    const zoom = 3;
+    const zoom = size === 64 ? 2 : 3;
     return (
       <div className="teach-paper flex flex-wrap items-start gap-3">
         <img
@@ -47,16 +47,17 @@ export function TeachPriya({ line, size = 96 }: { line: string; size?: 64 | 96 |
 
 export function TeachReadout({ k, v }: { k: string; v: string }) {
   return (
-    <div className="border border-[#3a2818] bg-[#16110d] px-2 py-2">
+    <div className="border border-border bg-bg px-2 py-2">
       <div className="teach-kicker">{k}</div>
       <div className="teach-value mt-1">{v}</div>
     </div>
   );
 }
 
-export const TYPE_THUMB: Record<string, string> = {
-  pwr: "/art/gen/stills/thumb_pwr.png?v=loops",
-  bwr: "/art/gen/stills/thumb_bwr.png?v=loops",
-  pebble: "/art/gen/stills/thumb_pebble.png?v=loops",
-  msr: "/art/gen/stills/thumb_msr.png?v=loops",
+/** Each plant's whole drawing, 320 x 180, for the builder's cards. */
+export const TYPE_PICTURE: Record<string, string> = {
+  pwr: "/art/gen/stills/plate_pwr.png?v=loops",
+  bwr: "/art/gen/stills/plate_bwr.png?v=loops",
+  pebble: "/art/gen/stills/plate_pebble.png?v=loops",
+  msr: "/art/gen/stills/plate_msr.png?v=loops",
 };

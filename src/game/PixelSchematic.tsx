@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ARC } from "./arcadePalette";
+import { strongestOn } from "./palette";
 import {
   BANDS,
   BAND_TICK,
@@ -13,6 +15,7 @@ import {
   PWR_SHAPES,
   SCALES,
   bandColor,
+  bandIndex,
   type Label,
   type PlantKey,
   type Rect,
@@ -24,19 +27,26 @@ import {
  * temperatures and the heat exit are labelled. The footer is required. Teaching drawing only.
  */
 
-const OUTLINE = "#3b2318";
-const CREAM = "#f3e6d0";
-const STEEL = "#3d5c66";
-const PANEL = "#2a261e";
-const BG = "#1c1410";
-const PUMP = "#2a3238";
-const ORANGE = "#e8963a";
-// Fixed colours from STYLE-STANDARD §4.
-const STEAM = "#f4ecd8";
-const COOLANT = "#d8b050";
-const HELIUM = "#d4cce6";
-const GRAPHITE = "#4e5560";
-const FROZEN = "#b8e0f0";
+const OUTLINE: string = ARC.outline;
+const CREAM: string = ARC.steel;
+const STEEL: string = ARC.graphite;
+const PANEL: string = ARC.graphiteDeep;
+const BG: string = ARC.ground;
+const PUMP: string = ARC.graphiteMid;
+const ORANGE = "#ff8a7a"; // heat leaving: the light end of the hot red, so small letters can be read
+// The rest, from the screens table in docs/STYLE-RULES.md.
+const STEAM: string = ARC.steel;
+const COOLANT = "#7a8dff"; // clean coolant salt
+const HELIUM: string = ARC.light;
+const GRAPHITE: string = ARC.graphiteMid;
+const FROZEN: string = ARC.steel;
+
+/**
+ * Temperature, on the bar and in the pipes, when colour-safe is off.
+ * Cold at the bottom to hot at the top: blue, pipe blue, purple, pipe red, red.
+ * Colour-safe keeps BANDS and BAND_TICK exactly.
+ */
+const BAR = [ARC.blue, ARC.pipe, ARC.pipe, ARC.purple, ARC.purple, ARC.pipeHot, ARC.red] as const;
 
 /** Outlined box: 1 px outline, flat fill. Vessels, pipes and objects are all boxes. */
 function box(g: CanvasRenderingContext2D, r: Rect, fill: string) {
@@ -92,7 +102,7 @@ function scaleBar(g: CanvasRenderingContext2D, r: Rect, safe: boolean) {
   const h = r.h / 7;
   for (let i = 0; i < 7; i++) {
     const band = 6 - i;
-    g.fillStyle = BANDS[band];
+    g.fillStyle = safe ? BANDS[band] : BAR[band];
     g.fillRect(r.x, r.y + i * h, r.w, h);
     if (safe) {
       g.fillStyle = BAND_TICK[band];
@@ -210,14 +220,19 @@ function drawMsr(g: CanvasRenderingContext2D, hot: string, cold: string) {
   box(g, S.drain, PANEL);
 }
 
+/** The colour of the hot side at a temperature: the bar's colours, or the seven colour-safe bands. */
+function plantTone(plant: PlantKey, t: number, safe: boolean): string {
+  const s = SCALES[plant];
+  return safe ? bandColor(t, s.lo, s.hi) : BAR[bandIndex(t, s.lo, s.hi)];
+}
+
 /** Draws one plant on the native grid. Colours come from that plant's scale. */
 export function drawPlant(plant: PlantKey, g: CanvasRenderingContext2D, tHot: number, tCold: number, safe = false) {
   g.imageSmoothingEnabled = false;
   g.fillStyle = BG;
   g.fillRect(0, 0, NATIVE_W, NATIVE_H);
-  const s = SCALES[plant];
-  const hot = bandColor(tHot, s.lo, s.hi);
-  const cold = bandColor(tCold, s.lo, s.hi);
+  const hot = plantTone(plant, tHot, safe);
+  const cold = plantTone(plant, tCold, safe);
   if (plant === "pwr") drawPwr(g, hot, cold);
   else if (plant === "bwr") drawBwr(g, hot, cold);
   else if (plant === "pebble") drawPebble(g, hot, cold);
@@ -238,7 +253,7 @@ export function PixelSchematic({ plant = "pwr", tHot, tCold, colorSafe = false }
   }, [plant, tHot, tCold, colorSafe]);
 
   const labels: Label[] = DRAWINGS[plant].labels(tHot, tCold);
-  const tone: Record<Label["color"], string> = { cream: CREAM, dim: "#b5a48c", outline: OUTLINE, gold: "#c9a227", orange: ORANGE };
+  const tone: Record<Label["color"], string> = { cream: CREAM, dim: ARC.steelDim, outline: strongestOn(plantTone(plant, tHot, colorSafe)), gold: ARC.light, orange: ORANGE };
   return (
     <div
       className="relative mx-auto mt-4 h-[160px] w-[320px] sm:h-[240px] sm:w-[480px]"

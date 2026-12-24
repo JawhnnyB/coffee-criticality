@@ -22,8 +22,8 @@ import { cToF } from "./plantModel/steam";
 
 const PANELS: ChartPanel[] = [
   { kind: "log" },
-  { kind: "lines", unit: "", minSpan: 40, series: [{ key: "dome", color: "#d9a441" }], marks: [{ v: SETPOINT.scramPsig, label: "scram 1043" }, { v: 1105, label: "SRVs 1105" }] },
-  { kind: "lines", unit: "″", minSpan: 30, series: [{ key: "level", color: "#6b8f71" }], marks: [{ v: SETPOINT.L8, label: "L8" }, { v: SETPOINT.L3, label: "L3" }, { v: SETPOINT.L2, label: "L2" }] },
+  { kind: "lines", unit: "", minSpan: 40, series: [{ key: "dome", color: "#ff8a7a" }], marks: [{ v: SETPOINT.scramPsig, label: "scram 1043" }, { v: 1105, label: "SRVs 1105" }] },
+  { kind: "lines", unit: "″", minSpan: 30, series: [{ key: "level", color: "#7f9dff" }], marks: [{ v: SETPOINT.L8, label: "L8" }, { v: SETPOINT.L3, label: "L3" }, { v: SETPOINT.L2, label: "L2" }] },
 ];
 
 /** The boiling water reactor's board: same clock and chart as the PWR's, its own controls and its own map. */
@@ -330,24 +330,24 @@ function PowerFlowMap({ power, flow, line }: { power: number; flow: number; line
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
-    const L = 30;
-    const B = 18;
+    const L = 42;
+    const B = 20;
     const X = (f: number) => L + ((w - L - 6) * f) / 110;
     const Y = (p: number) => h - B - ((h - B - 6) * p) / 125;
-    g.font = "9px ui-monospace, monospace";
-    g.strokeStyle = "rgba(107,143,113,0.18)";
-    g.fillStyle = "rgba(107,143,113,0.7)";
+    g.font = '13px "Departure Mono", monospace';
+    g.strokeStyle = "rgba(141,133,148,0.3)";
+    g.fillStyle = "#e2dacd";
     for (const p of [0, 25, 50, 75, 100, 120]) {
       g.beginPath();
       g.moveTo(L, Y(p));
       g.lineTo(w, Y(p));
       g.stroke();
-      g.fillText(`${p}%`, 2, Y(p) + 3);
+      g.fillText(`${p}%`, 2, Y(p) + 4);
     }
-    for (const f of [0, 25, 50, 75, 100]) g.fillText(`${f}%`, X(f) - 8, h - 5);
+    for (const f of [0, 25, 50, 75, 100]) g.fillText(`${f}%`, X(f) - (f === 100 ? 22 : 10), h - 4);
     const m = mapLines();
     // the corner that can oscillate
-    g.fillStyle = "rgba(196,120,58,0.12)";
+    g.fillStyle = "rgba(255,90,95,0.14)";
     g.beginPath();
     g.moveTo(X(0), Y(20));
     g.lineTo(X(45), Y(20 + 0.75 * 45));
@@ -365,10 +365,10 @@ function PowerFlowMap({ power, flow, line }: { power: number; flow: number; line
       g.stroke();
       g.setLineDash([]);
     };
-    poly(m.scram, "rgba(200,80,60,0.8)", [4, 3]);
-    poly(m.block, "rgba(217,164,65,0.8)", [2, 3]);
-    poly(m.natural, "rgba(107,143,113,0.6)", [1, 3]);
-    g.strokeStyle = "rgba(107,143,113,0.5)";
+    poly(m.scram, "rgba(255,90,95,0.9)", [4, 3]);
+    poly(m.block, "rgba(201,138,255,0.9)", [2, 3]);
+    poly(m.natural, "rgba(141,133,148,0.7)", [1, 3]);
+    g.strokeStyle = "rgba(141,133,148,0.6)";
     g.setLineDash([1, 3]);
     g.beginPath();
     g.moveTo(X(m.minPump), Y(0));
@@ -377,12 +377,12 @@ function PowerFlowMap({ power, flow, line }: { power: number; flow: number; line
     g.setLineDash([]);
     poly(
       line.map((p) => ({ flow: p.flow * 100, power: p.power * 100 })),
-      "#6b8f71",
+      "#7f9dff",
       [],
       1.6,
     );
     // where the plant is
-    g.fillStyle = "#c4783a";
+    g.fillStyle = "#ff8a7a";
     g.beginPath();
     g.arc(X(Math.min(110, flow)), Y(Math.min(125, power)), 4, 0, Math.PI * 2);
     g.fill();
@@ -391,8 +391,8 @@ function PowerFlowMap({ power, flow, line }: { power: number; flow: number; line
   return (
     <figure className="mt-3 border border-good/30 bg-black/20 p-1">
       <canvas ref={ref} data-testid="lp-map" className="block h-44 w-full" role="img" aria-label={`Power–flow map: ${power.toFixed(0)} % power at ${flow.toFixed(0)} % core flow${stab ? ", inside the region marked for oscillations" : ""}`} />
-      <figcaption className="px-1 pb-0.5 text-[10px] text-good/60">
-        Power against core flow: <span className="text-accent">● plant</span> · <span className="text-good">━ rod line now</span> · <span className="text-bad">┅ APRM scram</span> · <span className="text-warn">┅ rod block</span> · shaded: oscillations possible (not modeled)
+      <figcaption className="live-key px-1 pb-0.5 text-[10px] text-good/60">
+        Power against core flow: <span className="text-warn">● plant</span> · <span className="text-good">━ rod line now</span> · <span className="text-bad">┅ APRM scram</span> · <span className="text-accent">┅ rod block</span> · shaded: oscillations possible (not modeled)
       </figcaption>
     </figure>
   );

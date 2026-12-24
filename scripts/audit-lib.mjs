@@ -12,7 +12,7 @@ export const VIEWPORTS = [
   [390, 844],
 ];
 
-const APPROVED = ["Pixelify Sans", "CCPixel3x5", "CCPixel5x7"];
+const APPROVED = ["Departure Mono", "CCPixel3x5", "CCPixel5x7"];
 
 function lin(c) {
   const x = c / 255;
@@ -89,7 +89,7 @@ export function judgeFamily(family, size) {
     .replace(/["']/g, "")
     .trim();
   const pixel = primary === "CCPixel3x5" || primary === "CCPixel5x7";
-  const readable = primary === "Pixelify Sans";
+  const readable = primary === "Departure Mono";
   const approved = APPROVED.includes(primary);
   const onGrid = pixel && [10, 20, 30].some((n) => Math.abs(size - n) < 0.6);
   const reasons = [];

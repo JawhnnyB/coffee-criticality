@@ -27,7 +27,7 @@ export const UI = {
   motionOff: "Reduced motion off",
   shakeOn: "Screen shake on",
   shakeOff: "Screen shake off",
-  facesAnime: "Talk faces: anime",
+  facesAnime: "Talk faces: crew",
   facesDs: "Talk faces: DS trainer",
   master: "Master",
   music: "Music",
@@ -38,7 +38,7 @@ export const UI = {
   paceRelaxed: "Relaxed",
   paceStandard: "Standard",
   paceNuke: "Nuke",
-  paceNote: "Relaxed is slower, with one more pot. Nuke is faster, with one fewer.",
+  paceNote: "Relaxed gives you more time and a quicker pot. Nuke gives you less of both.",
   howTitle: "How to play",
   knownIssues: "Known issues",
   keys: "Keys",
@@ -47,6 +47,10 @@ export const UI = {
   windowed: "Windowed",
   fullscreen: "Fullscreen",
   borderless: "Borderless",
+  deskEarlyOff: "The computer: opens after week 10",
+  deskEarlyOn: "The computer: open now",
+  deskNote: "It holds every reactor tool. The story is meant to come first.",
+  deskOpen: "The computer",
 } as const;
 
 export const CONTROL_LINES = [
@@ -56,7 +60,7 @@ export const CONTROL_LINES = [
   "P peer-checks. R reports. H hides. Three hides end the week.",
   "Esc or Start pauses. B is back.",
   "Menus: arrows or the stick, then Enter or A.",
-  "Night: Space is the tablet. 1 to 8 pick cameras. B brews.",
+  "Night: Space is the tablet. 1 to 8 pick cameras. B pours coffee.",
   "Cabinets: arrows aim. Space or Enter acts. Mouse still works.",
   "Keys can be changed in Settings. Esc still pauses.",
 ] as const;

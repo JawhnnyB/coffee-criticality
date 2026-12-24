@@ -6,6 +6,7 @@ import { Bezel } from "./Arcade";
 import { playBlip, playCatch, playHuntMiss } from "./audio";
 import { hostOwnsKey } from "./keyGate";
 import { shiftHeld } from "./hold";
+import { ARC, arcFade } from "./arcadePalette";
 import {
   CH,
   CW,
@@ -68,12 +69,12 @@ export function LoadGame({ onDone, onAbort }: { onDone: (score: number) => void;
     let resolving = 0;
 
     const paint = () => {
-      ctx.fillStyle = "#2a2218";
+      ctx.fillStyle = ARC.ground;
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#f3e6d0";
+      ctx.fillStyle = ARC.light;
       ctx.font = cabFont(8);
       ctx.fillText(`turn ${turn + 1}/${TURNS}  catch ${caughtN}  Σp ${powerOf(cells)}`, 8, 12);
-      ctx.fillStyle = "#c9a227";
+      ctx.fillStyle = ARC.steel;
       const who = telegraph.axis === "row" ? `ROW ${telegraph.i + 1}` : `COL ${String.fromCharCode(65 + telegraph.i)}`;
       ctx.fillText(`pulse → ${who}`, 200, 12);
 
@@ -81,17 +82,19 @@ export function LoadGame({ onDone, onAbort }: { onDone: (score: number) => void;
       for (let c = 0; c < N; c++) {
         const x = OX + c * CW;
         const hotCol = hover?.kind === "col" && hover.a === c;
-        ctx.fillStyle = telegraph.axis === "col" && telegraph.i === c ? "#c9a227" : hotCol ? "#6b8f71" : "#8a7864";
+        const telCol = telegraph.axis === "col" && telegraph.i === c;
+        ctx.fillStyle = telCol ? ARC.light : hotCol ? ARC.blue : ARC.graphite;
         ctx.fillRect(x, OY - 16, CW - 4, 12);
-        ctx.fillStyle = "#2a2218";
+        ctx.fillStyle = telCol || hotCol ? ARC.ground : ARC.light;
         ctx.fillText(names[c], x + 20, OY - 7);
       }
       for (let r = 0; r < N; r++) {
         const y = OY + r * CH;
         const hotRow = hover?.kind === "row" && hover.a === r;
-        ctx.fillStyle = telegraph.axis === "row" && telegraph.i === r ? "#c9a227" : hotRow ? "#6b8f71" : "#8a7864";
+        const telRow = telegraph.axis === "row" && telegraph.i === r;
+        ctx.fillStyle = telRow ? ARC.light : hotRow ? ARC.blue : ARC.graphite;
         ctx.fillRect(OX - 22, y, 18, CH - 4);
-        ctx.fillStyle = "#2a2218";
+        ctx.fillStyle = telRow || hotRow ? ARC.ground : ARC.light;
         ctx.fillText(String(r + 1), OX - 15, y + 18);
       }
 
@@ -102,52 +105,52 @@ export function LoadGame({ onDone, onAbort }: { onDone: (score: number) => void;
           const y = OY + r * CH;
           const tel = onLine(r, c, telegraph);
           const hov = hover?.kind === "cell" && hover.a === r && hover.b === c;
-          const pal = cell.p >= 3 ? "#b85c4a" : cell.p === 2 ? "#c4783a" : cell.p === 1 ? "#3d5c66" : "#1a1410";
+          const pal = cell.p >= 3 ? ARC.red : cell.p === 2 ? ARC.purple : cell.p === 1 ? ARC.blue : ARC.grid;
           ctx.fillStyle = pal;
           ctx.fillRect(x, y, CW - 4, CH - 4);
           if (tel) {
-            ctx.strokeStyle = "#c9a227";
+            ctx.strokeStyle = ARC.light;
             ctx.lineWidth = 1;
             ctx.strokeRect(x + 0.5, y + 0.5, CW - 5, CH - 5);
           }
           if (hov) {
-            ctx.strokeStyle = "#6b8f71";
+            ctx.strokeStyle = ARC.green;
             ctx.strokeRect(x + 1.5, y + 1.5, CW - 7, CH - 7);
           }
           if (cell.xe > 0) {
-            ctx.fillStyle = "#6b8f71";
+            ctx.fillStyle = ARC.green;
             ctx.fillRect(x + 4, y + 4, 6, 6);
             if (cell.xe > 1) ctx.fillRect(x + 12, y + 4, 6, 6);
           }
           if (cell.leak > 0) {
-            ctx.fillStyle = "#b85c4a";
+            ctx.fillStyle = ARC.red;
             ctx.fillRect(x + CW - 16, y + 4, 8, 8);
-            ctx.fillStyle = "#f3e6d0";
+            ctx.fillStyle = ARC.ground;
             ctx.fillText("L", x + CW - 14, y + 11);
           }
           if (lastAct?.kind === "rod" && flash > 0 && onLine(r, c, lastAct.line)) {
-            ctx.fillStyle = `rgba(107,143,113,${Math.min(0.4, flash)})`;
+            ctx.fillStyle = arcFade(ARC.green, Math.min(0.4, flash));
             ctx.fillRect(x, y, CW - 4, CH - 4);
           }
           if (lastAct?.kind === "catch" && flash > 0 && lastAct.r === r && lastAct.c === c) {
-            ctx.fillStyle = `rgba(201,162,39,${Math.min(0.45, flash)})`;
+            ctx.fillStyle = arcFade(ARC.steel, Math.min(0.45, flash));
             ctx.fillRect(x, y, CW - 4, CH - 4);
           }
-          ctx.fillStyle = "#f3e6d0";
+          ctx.fillStyle = cell.p === 0 ? ARC.light : ARC.ground;
           ctx.fillText(String(cell.p), x + 20, y + 20);
         }
       }
 
       if (flash > 0) {
-        ctx.fillStyle = `rgba(201,162,39,${Math.min(0.35, flash)})`;
+        ctx.fillStyle = arcFade(ARC.steel, Math.min(0.35, flash));
         ctx.fillRect(OX, OY, N * CW, N * CH);
       }
       const f = forecast(cells, PULSE, turn);
-      ctx.fillStyle = f.fail ? "#b85c4a" : "#6b8f71";
+      ctx.fillStyle = f.fail ? ARC.red : ARC.green;
       ctx.fillText(`idle 2 turns: ${f.fail ? "FAILS" : "holds"} · xenon ${f.xe}`, 8, H - 20);
-      ctx.fillStyle = "#8a7864";
+      ctx.fillStyle = ARC.steelDim;
       if (failRef.current) {
-        ctx.fillStyle = "#c9a227";
+        ctx.fillStyle = ARC.light;
         ctx.fillText(`Z undo (${undoRef.current} left) · Enter accept the fail`, 8, H - 8);
       } else {
         ctx.fillText(`1–4 row · A–D col · click L catch · Z undo (${undoRef.current} left)`, 8, H - 8);
@@ -377,8 +380,8 @@ export function LoadGame({ onDone, onAbort }: { onDone: (score: number) => void;
         ref={canvasRef}
         width={W}
         height={H}
-        className="mt-2 w-full cursor-pointer border border-[#3d5c66] touch-none"
-        style={{ imageRendering: "pixelated" }}
+        className="mt-2 w-full cursor-pointer border touch-none"
+        style={{ imageRendering: "pixelated", borderColor: ARC.outline }}
         data-testid="load-canvas"
       />
       <p data-testid="load-hud" className="mt-2 font-mono text-[10px] text-good/70">

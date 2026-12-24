@@ -26,8 +26,7 @@ test("the turnover replay is the gaze log at 10×, and an empty log stays empty"
   assert.equal(frames[0].holdMs, (10 * M.SECONDS_PER_MINUTE * 1000) / 10);
   assert.equal(frames[1].holdMs, (2 * M.SECONDS_PER_MINUTE * 1000) / 10);
   assert.equal(M.gazeReplay([{ camera: "aux", from: 5, to: 5 }])[0].holdMs, 0);
-  const ui = readFileSync(join(root, "src/game/NightWatch.tsx"), "utf8");
+  const ui = readFileSync(join(root, "src/game/nightwatch/NightShift.tsx"), "utf8");
   assert.ok(ui.includes('data-testid="nw-replay"'));
   assert.ok(ui.includes("gazeReplay(n.gaze)"));
-  assert.equal("Replay at 10×".includes("!"), false);
 });

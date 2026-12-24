@@ -1,13 +1,19 @@
 /** Draws a core with three.js. Loaded only when the 3D view opens. One scene unit is a metre; the core's z is up. */
 import * as T from "three";
 import { CORES, heat, pieces, power, type CoreKind, type Piece } from "./core3dModel";
+import { fitCam } from "./fit3d";
 
 export type Axis = "x" | "y" | "z";
 export type Turn = Record<Axis, number>;
 export type CoreScene = {
   show: (kind: CoreKind, si: number) => void;
   shape: (o: { cut: number; hot: number; top: number; vessel: boolean }) => void;
-  pose: (turn: Turn, tilt: number, zoom: number) => void;
+  /** `snug` fits the camera to an upright core. Without it the core has room to tumble any way round. */
+  pose: (turn: Turn, tilt: number, zoom: number, snug?: boolean) => void;
+  /** Live plant: how bright the power is (1 is full power) and how far the rods are in, or null for the run's own. */
+  live: (level: number, rods: number | null) => void;
+  /** Coolant specks: moves them on by `dt` seconds. `steam` is the share of the way up that is steam (BWR). */
+  flow: (dt: number, speed: number, count: number, steam: number) => void;
   pick: (px: number, py: number) => Piece | null;
   resize: () => void;
   dispose: () => void;
@@ -16,6 +22,15 @@ export type CoreScene = {
 const RADIUS: Record<CoreKind, number> = { pwr: 2.195, bwr: 2.75, msr: 0.75, pebble: 0.9 };
 const PHI = Math.PI / 4;
 const RAD = Math.PI / 180;
+
+/** How far each core reaches with its rods and vessel: [radius, height] rings, metres, up from the bottom of the fuel. */
+function reach(kind: CoreKind): [number, number][] {
+  const H = CORES[kind].h / 100;
+  const r = RADIUS[kind];
+  if (kind === "pebble") return [[1.32, -0.04], [1.16, 2.3]];
+  if (kind === "bwr") return [[r, -0.95], [r * 1.05, -0.35], [r * 1.05, H + 0.35]];
+  return [[r * 1.05, -0.35], [r * 1.05, H + 0.35], [r * 0.75, H + (kind === "msr" ? 0.35 : 0.95)]];
+}
 
 export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreScene {
   const ren = new T.WebGLRenderer({ canvas, antialias: true });
@@ -42,6 +57,10 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
   let rodNow = 0;
   let zoomNow = 1;
   let tiltNow = 24;
+  let snugNow = false;
+  let glow = 1;
+  let rodLive: number | null = null;
+  let specks: { m: T.InstancedMesh; at: Float32Array } | null = null;
   let raf = 0;
   let morph = 0;
   const m4 = new T.Matrix4();
@@ -89,7 +108,7 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
       if (y > top || inCut(x, z) || c.v < look.hot || (look.hot > 0 && !c.fuel)) return;
       if (!c.edge && !look.hot && y < top - 0.09 && !nearCut(x, z)) return; // buried pebbles
       mesh!.setMatrixAt(n, m4.makeTranslation(x, y, z));
-      if (c.fuel) col.setRGB(...heat(c.v));
+      if (c.fuel) col.setRGB(...heat(c.v * glow));
       else col.setRGB(0.26, 0.23, 0.28);
       mesh!.setColorAt(n, col);
       ids[n] = i;
@@ -146,7 +165,7 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
         shell.push(m);
         return m;
       };
-      if (kind === "pebble") add(new T.RingGeometry(0.9, 1.9, 64, 1, start - Math.PI / 2, len), -0.04, 0.25, T.DoubleSide).rotation.x = -Math.PI / 2;
+      if (kind === "pebble") add(new T.RingGeometry(0.9, 1.3, 64, 1, start - Math.PI / 2, len), -0.04, 0.25, T.DoubleSide).rotation.x = -Math.PI / 2;
       else {
         const H = CORES[kind].h / 100 + 0.7;
         for (const [r, o] of [[1, 0.2], [1.05, 0.13]]) add(new T.CylinderGeometry(RADIUS[kind] * r, RADIUS[kind] * r, H, 72, 1, true, start, len), H / 2 - 0.35, o);
@@ -183,25 +202,82 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
         core.add(m);
       }
     }
-    core.position.y = -fuelH() / 2;
+    if (specks) free(specks.m);
+    specks = null;
+    // The middle of everything drawn, rods included, sits on the turning point.
+    const ys = reach(kind).map(([, y]) => y);
+    core.position.y = -(Math.min(...ys) + Math.max(...ys)) / 2;
     placeShell();
-    placeRods(p.states[si].rod);
+    placeRods(rodLive ?? p.states[si].rod);
     fill();
   }
 
-  const pose = (turn: Turn, tilt: number, zoom: number) => {
+  /** Specks of coolant in the open wedge, where they can be seen. Helium goes down through the pebbles, the rest go up. */
+  function flow(dt: number, speed: number, count: number, steam: number) {
+    const H = kind === "pebble" ? 1.75 : CORES[kind].h / 100;
+    const R = RADIUS[kind];
+    const N = 160;
+    if (!specks) {
+      const size = R * 0.013;
+      const m = new T.InstancedMesh(new T.BoxGeometry(size, size, size), new T.MeshBasicMaterial(), N);
+      m.frustumCulled = false;
+      const at = new Float32Array(N * 3);
+      for (let i = 0; i < N; i += 1) {
+        // Spread evenly over the wedge; the golden ratio keeps any two apart.
+        const r = R * 0.97 * Math.sqrt(((i * 0.618034) % 1) * 0.9 + 0.08);
+        const a = PHI + (((i * 0.754878) % 1) - 0.5) * half() * 1.7;
+        at.set([r * Math.cos(a), ((i * 0.569841) % 1) * H, r * Math.sin(a)], i * 3);
+      }
+      specks = { m, at };
+      core.add(m);
+    }
+    const { m, at } = specks;
+    const dir = kind === "pebble" ? -1 : 1;
+    const n = Math.max(0, Math.min(N, Math.round(count)));
+    for (let i = 0; i < n; i += 1) {
+      let y = at[i * 3 + 1] + dir * speed * dt * H;
+      if (y > H) y -= H;
+      if (y < 0) y += H;
+      at[i * 3 + 1] = y;
+      const up = kind === "pebble" ? 1 - y / H : y / H;
+      const gas = kind === "bwr" && up > 1 - steam;
+      const s = gas ? 1.6 + 1.6 * ((up - 1 + steam) / Math.max(steam, 0.01)) : 1;
+      m4.makeScale(s, s, s);
+      m4.setPosition(at[i * 3], y, at[i * 3 + 2]);
+      m.setMatrixAt(i, m4);
+      // Steam is white. Everything else warms on the way through, blue to purple to red.
+      if (gas) col.setHex(0xf6efe2);
+      else col.setRGB(...heat(0.8 + up * 0.9 * Math.min(1, glow + 0.15)));
+      m.setColorAt(i, col);
+    }
+    m.count = n;
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    draw();
+  }
+
+  const pose = (turn: Turn, tilt: number, zoom: number, snug = false) => {
     const q = (x: number, y: number, z: number, a: number) => new T.Quaternion().setFromAxisAngle(new T.Vector3(x, y, z), a * RAD);
     // The core spins about its own z first; x (left to right) and y (front to back) then tip it over.
     turner.quaternion.copy(q(0, 0, -1, turn.y)).multiply(q(1, 0, 0, turn.x)).multiply(q(0, 1, 0, turn.z));
     tiltNow = tilt;
     zoomNow = zoom;
-    const H = (kind === "pebble" ? 1.75 : CORES[kind].h / 100) / 2;
-    const size = kind === "pebble" ? 1.35 : Math.hypot(RADIUS[kind], H + 0.35);
-    const d = (size / Math.sin(Math.atan(Math.tan((cam.fov * RAD) / 2) * Math.min(1, cam.aspect)))) * zoom * 0.95;
-    const e = tilt * RAD;
-    cam.up.set(0, Math.cos(e), -Math.sin(e));
-    cam.position.set(0, d * Math.sin(e), d * Math.cos(e));
-    cam.lookAt(0, 0, 0);
+    snugNow = snug;
+    const rings = reach(kind);
+    const pts: T.Vector3[] = [];
+    if (snug) {
+      for (const [r, y] of rings)
+        for (let i = 0; i < 24; i += 1) pts.push(new T.Vector3(r * Math.cos((i * Math.PI) / 12), y + core.position.y, r * Math.sin((i * Math.PI) / 12)));
+    } else {
+      // Room to tumble: a ball round the whole thing.
+      const ball = Math.max(...rings.map(([r, y]) => Math.hypot(r, y + core.position.y)));
+      const e = tilt * RAD;
+      for (let i = 0; i < 24; i += 1) {
+        const a = (i * Math.PI) / 12;
+        pts.push(new T.Vector3(ball * Math.cos(a), ball * Math.sin(a) * Math.cos(e), -ball * Math.sin(a) * Math.sin(e)));
+      }
+    }
+    fitCam(cam, pts, tilt, 1.08, zoom);
     sun.position.copy(cam.position).add(new T.Vector3(-2, 4, 1));
     draw();
     last = turn;
@@ -215,7 +291,7 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
       si = i;
       if (!same) {
         build();
-        pose(last, tiltNow, zoomNow);
+        pose(last, tiltNow, zoomNow, snugNow);
         return;
       }
       cancelAnimationFrame(morph);
@@ -228,7 +304,7 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
         const u = calm ? 1 : Math.min(1, (performance.now() - t0) / 600);
         const e = u * u * (3 - 2 * u);
         list.forEach((c, j) => (c.v = from[j] + (to[j] - from[j]) * e));
-        placeRods(rod0 + (s.rod - rod0) * e);
+        placeRods(rod0 + ((rodLive ?? s.rod) - rod0) * e);
         fill();
         if (u < 1) morph = requestAnimationFrame(step);
       };
@@ -243,6 +319,17 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
       fill();
     },
     pose,
+    live(level, rods) {
+      const moved = rods !== rodLive && rods !== null && Math.abs(rods - rodNow) > 0.004;
+      rodLive = rods;
+      if (!mesh) return;
+      if (moved) placeRods(rods as number);
+      if (Math.abs(level - glow) > 0.004) {
+        glow = level;
+        fill();
+      }
+    },
+    flow,
     pick(px, py) {
       if (!mesh) return null;
       const r = canvas.getBoundingClientRect();
@@ -258,7 +345,7 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
       ren.setSize(w, h, false);
       cam.aspect = w / h;
       cam.updateProjectionMatrix();
-      pose(last, tiltNow, zoomNow);
+      pose(last, tiltNow, zoomNow, snugNow);
     },
     dispose() {
       cancelAnimationFrame(raf);

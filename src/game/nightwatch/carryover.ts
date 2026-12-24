@@ -1,9 +1,12 @@
 /**
- * The day week follows onto nights. Reads existing state only. No new rules:
- * extra or moved events the night already knows how to draw.
+ * The day week follows onto nights. Reads existing state only. A problem you left by day takes the place of one of
+ * tonight's, so a night is never longer for it, only more yours.
  */
 import type { Residue } from "../content";
-import { siteWatch, type EventDef, type Night } from "./model";
+import { threadOn } from "../flow/nights";
+import { weekText } from "../flow/plan";
+import type { SiteKind } from "../plantLoops";
+import { cameraName, dealt, timed, type EventDef, type Night, type RadioLine, YOUR_TAG } from "./model";
 
 export interface CarryInput {
   residue: Residue;
@@ -14,135 +17,165 @@ export interface CarryInput {
 }
 
 export interface NightSeed {
-  extras: { def: EventDef; start: number }[];
-  /** Force an existing event id to this start minute. */
-  pin: { id: string; start: number }[];
-  /** Shift a matching event earlier, in minutes. */
-  earlier: { match: (e: EventDef) => boolean; minutes: number }[];
-  radios: { at: number; text: string }[];
+  /** Problems that take a place tonight. `window` overrides how long they stay open. */
+  extras: { def: EventDef; start: number; window?: number }[];
+  /** A problem this plant already knows, placed at this minute. */
+  pin: { id: string; start: number; note?: string }[];
+  /** Jordan has something else to do tonight. */
+  slow?: boolean;
+  /** The dose sticker nobody corrected: the first radiation barrier problem comes sooner and leaves less time. */
+  dose: boolean;
+  radios: RadioLine[];
   voice: Night["voice"];
   curt: boolean;
-  /** Added to the pots when the night is dealt. Never takes the last one. */
-  brewDelta: number;
-  /** Shorten the first matching event. Hid only. */
-  cut: null | "radiation";
+  /** Nobody made the first pot. It is ready at this minute. */
+  firstPot: number;
+  /** Your tag from the day, still on the pump. */
+  tag: boolean;
 }
 
-const valve = (scale: number): EventDef => ({
+export const VALVE_14: EventDef = {
   id: "valve-14",
-  title: "Valve 14 packing weeping",
+  title: "Valve 14 leaking again",
   camera: "aux",
-  accept: ["leak"],
+  accept: ["barrier"],
   effect: { gAux: 3 },
   develop: 18,
-  escalate: Math.round(50 / 1.3 * scale),
+  escalate: 60,
   consequence: "finding",
-  visual: "flangeWeep",
-  log: "Valve 14 packing weeping on the aux header. Packing nuts tightened on the night shift.",
-});
-
-const missingTag: EventDef = {
-  id: "tag-missing",
-  title: "Clearance tag missing on feed pump B",
-  camera: "turbine",
-  accept: ["access"],
-  effect: {},
-  develop: 1,
-  escalate: 50,
-  consequence: "finding",
-  visual: "missingTag",
-  log: "Clearance tag missing on feed pump B. Tag hung, pump left tagged out.",
+  level: 1,
+  visual: "f-valve14",
+  look: "white crust on valve 14 and a drip into a tray",
+  why: "It's the valve from the day log. What drips out of it belongs inside the pipe.",
+  log: "Valve 14 leaking at the packing. Nuts tightened, floor surveyed.",
 };
 
-const tagSticker: EventDef = {
+const sticker: EventDef = {
   id: "tag-sticker",
-  title: "IN SERVICE sticker still on pump B",
+  title: "Wrong sticker on feed pump B",
   camera: "turbine",
-  accept: ["access"],
+  accept: ["heat"],
   effect: {},
   develop: 1,
-  escalate: 28,
+  escalate: 60,
   consequence: "finding",
-  visual: "stickerOn",
-  log: "IN SERVICE sticker still on feed pump B. Peeled off, and the tag checked.",
+  level: 2,
+  visual: "f-sticker",
+  look: "a green IN SERVICE sticker on the right-hand pump",
+  why: "That pump is out. If the other one trips, everyone will count on feedwater that isn't there.",
+  log: "IN SERVICE sticker found on feed pump B, which is out. Peeled off, tag hung.",
 };
 
-function isRadiation(e: EventDef): boolean {
-  return e.accept.includes("radiation") || Object.keys(e.effect).some((id) => id.startsWith("g"));
-}
-
-/** What this night inherits. Deterministic for the same save. */
-export function carryover(s: CarryInput, night: number): NightSeed {
-  const seed: NightSeed = { extras: [], pin: [], earlier: [], radios: [], voice: "plain", curt: false, brewDelta: 0, cut: null };
+/**
+ * What this night inherits. Deterministic for the same save. Week 1's valve 14 is not here: it is the week's pair
+ * (aftermath/pairs.ts), so it waits for the last night. Every later week has problems of its own (flow/nights.ts).
+ */
+export function carryover(s: CarryInput, night: number, week = 1, site: SiteKind = "pwr"): NightSeed {
+  const seed: NightSeed = { extras: [], pin: [], dose: false, radios: [], voice: "plain", curt: false, firstPot: 0, tag: false };
+  const jordan = (at: number, text: string) => seed.radios.push({ at, who: "jordan", text });
   if (s.ended === "a") seed.voice = "warm";
   else if (s.ended === "c") seed.voice = "terse";
+  if (weekText(week)) {
+    // A later week has problems of its own, and each has its night (flow/nights.ts).
+    const t = threadOn(week, site, night, s.residue);
+    const n = t?.kit.night;
+    if (t?.left && n) {
+      if (t.event) seed.pin.push({ id: t.event, start: 120, note: n.left });
+      if (n.slow) seed.slow = true;
+      if (n.pot) seed.firstPot = 60;
+      jordan(48, n.radio);
+    }
+    if (night === 4 && s.shuffleDone && s.ended) seed.radios.push({ at: 5, who: "monitor", text: "Core map matches the one you signed." });
+    return seed;
+  }
   if (s.residue.log === "hid") {
     seed.curt = true;
-    seed.brewDelta = -1;
+    seed.firstPot = 60;
+    seed.radios.push({ at: 2, who: "elena", text: "The pot's empty. I had other things on my mind. Give it an hour." });
   }
   if (night === 1 && s.residue.log === "caught") {
     const line = s.weekLog?.slice().reverse().find((e) => e.text)?.text ?? "the day log";
     const short = line.length > 80 ? `${line.slice(0, 77)}...` : line;
-    seed.radios.push({ at: 12, text: `00:12 Elena: From your day log. ${short}` });
-    seed.radios.push({ at: 28, text: "00:28 Elena: I kept the line you wrote. Thank you for writing it straight." });
-  }
-  if (night === 1 && s.residue.valve === "hid") {
-    seed.extras.push({ def: valve(1), start: 100 });
-    seed.radios.push({ at: 100, text: "01:40 Jordan: That weep's back on the floor by Valve 14. Can you get a camera on it?" });
+    seed.radios.push({ at: 5, who: "elena", text: `From your day log. ${short}` });
+    seed.radios.push({ at: 28, who: "elena", text: "I kept the line you wrote. Thank you for writing it straight." });
   }
   if (night === 1 && s.residue.valve === "caught") {
-    seed.radios.push({ at: 20, text: "00:20 Jordan: Valve 14 repack is holding. Tommy did a nice job." });
-    seed.radios.push({ at: 130, text: "02:10 Jordan: Repack's still dry. That was your catch, right? Nice." });
+    jordan(20, "Valve 14 repack is holding. Tommy did a nice job.");
+    jordan(130, "Repack's still dry. That was your catch, right? Nice.");
   }
-  if (night === 2 && s.residue.tag === "hid") {
-    seed.extras.push({ def: missingTag, start: 95 });
-    seed.extras.push({ def: tagSticker, start: 110 });
+  if (night === 2 && s.residue.tag === "hid") seed.extras.push({ def: sticker, start: 110 });
+  if (night === 2 && s.residue.tag === "caught") {
+    seed.tag = true;
+    jordan(40, "Your tag's still on pump B. Nobody's touched it. Good.");
   }
-  if (night === 2 && s.residue.tag === "caught") seed.radios.push({ at: 40, text: "00:40 Jordan: Your tag's still on pump B. Nobody's touched it. Good." });
-  if (night === 2 && !s.maintDone) seed.pin.push({ id: "feed-pump", start: 150 });
+  if (night === 2 && !s.maintDone && s.residue.tag === "open") seed.pin.push({ id: "feed-pump", start: 150 });
   if (night === 3 && s.residue.dose === "hid") {
-    seed.earlier.push({ match: isRadiation, minutes: 45 });
-    seed.cut = "radiation";
-    seed.radios.push({ at: 30, text: "00:30 Jordan: Dosimeter's been chirping near the aux stairs. Is that sticker right? Kind of worried." });
+    seed.dose = true;
+    jordan(30, "Dosimeter's been chirping near the aux stairs. Is that sticker right? Kind of worried.");
   }
-  if (night === 3 && s.residue.dose === "caught") seed.radios.push({ at: 36, text: "00:36 Jordan: Dosimeter agrees with the board. Glad somebody said something about that sticker." });
-  if (night === 4 && s.shuffleDone) seed.radios.push({ at: 5, text: "00:05 Plant Monitor: First nights on the new core." });
+  if (night === 3 && s.residue.dose === "caught") jordan(36, "Dosimeter agrees with the board. Glad somebody said something about that sticker.");
+  if (night === 4 && s.shuffleDone) seed.radios.push({ at: 5, who: "monitor", text: "First nights on the new core." });
   return seed;
 }
 
+/** Give a problem a place tonight: the one on its camera moves out, or else the nearest in time. */
+function place(n: Night, def: EventDef, start: number, window: number, note?: string) {
+  // Nothing new goes wrong inside the ropes: the crew cleaning up is standing there.
+  if (def.camera === n.after.closed) return;
+  const free = n.events.filter((e) => !e.chained && !e.fromDays);
+  const swap =
+    n.events.find((e) => e.def.id === def.id) ??
+    n.events.find((e) => e.def.camera === def.camera) ??
+    free.sort((a, b) => Math.abs(a.start - start) - Math.abs(b.start - start))[0];
+  if (swap) n.events.splice(n.events.indexOf(swap), 1);
+  n.events.push(dealt(timed(def, window), start, { fromDays: true, ...(note ? { note } : {}) }));
+  n.oddities = n.oddities.filter((o) => o.def.camera !== def.camera);
+}
+
+/** Friday's repair (flow/days.ts REPAIR), paid for by three write-ups. It lasts all of that week's nights. */
+export function applyRepairs(n: Night, flags: Record<string, boolean>): void {
+  // Two pots take turns, so the next one is ready sooner.
+  if (flags["repair:coffee"]) n.brewEvery = Math.round(n.brewEvery * 0.65);
+  // A picture you don't have to squint at.
+  if (flags["repair:camera"]) n.drain *= 0.75;
+  if (flags["repair:rover"]) {
+    // Two eyes more: she calls in the first two things that are wrong, by camera, a while after they start.
+    for (const e of [...n.events].sort((a, b) => a.start - b.start).slice(0, 2)) {
+      n.carriedRadio.push({ at: Math.round(e.start + 10), who: "rover", text: `${cameraName(n, e.def.camera)}. Something here looks wrong to me.` });
+    }
+  }
+}
+
 /** Apply a seed to a night that was just dealt. Same save, same night. */
-export function applyCarry(n: Night, seed: NightSeed): void {
+export function applyCarry(n: Night, seed: NightSeed, reserve: readonly string[] = []): void {
+  const window = n.events[0] ? n.events[0].def.escalate - (Object.keys(n.events[0].def.effect).length ? 0 : 12) : n.plan.window;
   n.voice = seed.voice;
   n.curt = seed.curt;
   n.carriedRadio.push(...seed.radios);
+  n.nextPot = Math.max(n.nextPot, seed.firstPot);
+  if (seed.slow) n.after = { ...n.after, walk: n.after.walk + 9 };
   for (const pin of seed.pin) {
-    let hit = n.events.find((e) => e.def.id === pin.id);
-    if (!hit) {
-      const def = n.watch.events.find((e) => e.id === pin.id) ?? siteWatch(n.site).events.find((e) => e.id === pin.id);
-      if (def) {
-        hit = { def: { ...def }, start: pin.start, caughtAt: null, early: false, doneAt: null, fromDays: true };
-        n.events.push(hit);
-      }
-    }
+    const def = n.watch.events.find((e) => e.id === pin.id);
+    if (def) place(n, def, pin.start, window, pin.note);
+  }
+  for (const x of seed.extras) place(n, x.def, x.start, x.window ?? window);
+  if (seed.dose) {
+    const hit = [...n.events].sort((a, b) => a.start - b.start).find((e) => e.def.accept[0] === "barrier" && !e.chained);
     if (hit) {
-      hit.start = pin.start;
+      hit.start = Math.max(20, hit.start - 45);
       hit.fromDays = true;
+      hit.def = timed(hit.def, window * 0.8);
+    } else {
+      const def = n.watch.events.find((e) => e.id === (reserve.includes("boots") ? "lhra-door" : "boots"));
+      if (def) place(n, def, 60, window * 0.8);
     }
   }
-  for (const shift of seed.earlier) {
-    const hit = n.events.find((e) => shift.match(e.def));
-    if (hit) {
-      hit.start = Math.max(15, hit.start - shift.minutes);
-      hit.fromDays = true;
-    }
+  if (seed.tag && !n.events.some((e) => e.def.camera === YOUR_TAG.camera)) {
+    n.oddities = [...n.oddities.filter((o) => o.def.camera !== YOUR_TAG.camera), { def: YOUR_TAG, start: 30, end: 330 }];
   }
-  for (const extra of seed.extras) {
-    n.events.push({ def: extra.def, start: extra.start, caughtAt: null, early: false, doneAt: null, fromDays: true });
+  // Valve 14's pipe is in the picture all night when it is tonight's problem, or Compare would give it away.
+  if (n.events.some((e) => e.def.id === "valve-14")) {
+    n.watch = { ...n.watch, cameras: n.watch.cameras.map((c) => (c.id === "aux" ? { ...c, scene: "pwr-5-corridor-valve" } : c)) };
   }
-  if (seed.cut === "radiation") {
-    const hit = n.events.find((e) => e.def.accept.includes("radiation") || Object.keys(e.def.effect).some((id) => id.startsWith("g")));
-    if (hit) hit.def = { ...hit.def, escalate: Math.max(hit.def.develop + 1, Math.round(hit.def.escalate * 0.75)) };
-  }
-  if (seed.brewDelta) n.brewsLeft = Math.max(1, n.brewsLeft + seed.brewDelta);
   n.events.sort((a, b) => a.start - b.start);
 }

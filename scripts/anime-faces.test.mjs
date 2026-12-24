@@ -28,6 +28,17 @@ test("the sheet's rows are the moods the dialogue uses, in content.ts order", ()
   for (const [k, v] of Object.entries(rows)) assert.equal(order[v], k, `row ${v} is ${k} in the painter too`);
 });
 
+test("the crew's faces: the default set, 48px a frame, drawn from the sprites, and the opening's stills match", () => {
+  const at = (f) => { const b = readFileSync(join(root, "public/art/ui", f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  for (const who of CREW) assert.deepEqual(at(`faces-crew/${who}.png`), [144, 288], who);
+  for (const who of [...CREW, "player"]) for (const m of ["smile", "talk"]) assert.deepEqual(at(`portraits/portrait-${who}-${m}.png`), [48, 48], who);
+  const face = readFileSync(join(root, "src/game/AnimeFace.tsx"), "utf8");
+  assert.match(face, /anime: \{ dir: "faces-crew", px: 48 \}/);
+  const r = spawnSync("python3", ["tools/artkit/crew_faces.py", "--check"], { encoding: "utf8", cwd: root });
+  if (r.status !== 0 && /No module named/.test(r.stderr)) return;
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
 test("the emotes are there", () => {
   const files = readdirSync(dir);
   for (const e of ["sparkle", "heart", "vein", "sweat"]) {
@@ -60,6 +71,12 @@ for who in ${JSON.stringify(CREW)}:
             n = len(np.unique(f[f[..., 3] > 0][:, :3], axis=0))
             if n > 15: print(who, ry, cx, n); sys.exit(1)
 `], { encoding: "utf8", cwd: root });
+  if (r.status !== 0 && /No module named/.test(r.stderr)) return;
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test("no cream teaching picture is left: they are dark plant screens", () => {
+  const r = spawnSync("python3", ["tools/artkit/dark_screens.py", "--check"], { encoding: "utf8", cwd: root });
   if (r.status !== 0 && /No module named/.test(r.stderr)) return;
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });

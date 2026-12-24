@@ -47,13 +47,22 @@ export function tierOf(s: { trust: Record<NpcId, number>; day: number; flags?: R
 
 const seenKey = (npc: NpcId, n: number) => `social:${npc}:${n}`;
 
+/**
+ * Priya's last scene asks for your reload, which used to mean the Refuelling Outage on the computer. The computer opens
+ * last now (deskLock.ts), so a reload signed on the floor on an outage Friday counts too, or nobody could reach it.
+ */
+export const RELOAD_SIGNED = "outage:signed";
+export function needMet(flags: Record<string, boolean>, need: string): boolean {
+  return !!flags[need] || (need === "outage:c2:done" && !!flags[RELOAD_SIGNED]);
+}
+
 /** The scene that should play now for this person, if any: the lowest unseen one at or below their tier. */
 export function dueScene(s: { trust: Record<NpcId, number>; day: number; flags: Record<string, boolean> }, npc: NpcId): Scene | null {
   const tier = tierOf(s, npc);
   for (const scene of SCENES[npc]) {
     if (scene.tier > tier) break;
     if (s.flags[seenKey(npc, scene.tier)]) continue;
-    if (scene.needs && !scene.needs.every((f) => s.flags[f])) continue;
+    if (scene.needs && !scene.needs.every((f) => needMet(s.flags, f))) continue;
     return scene;
   }
   return null;
@@ -186,7 +195,7 @@ export function nextHint(s: { trust: Record<NpcId, number>; day: number; flags: 
     return "You have heard what they have to say this week.";
   }
   if (next.tier <= tier) {
-    if (next.needs && !next.needs.every((f) => s.flags[f])) return next.needsHint ?? "Something else has to happen first.";
+    if (next.needs && !next.needs.every((f) => needMet(s.flags, f))) return next.needsHint ?? "Something else has to happen first.";
     return "They have something to tell you. Go and talk.";
   }
   const rule = TIER_RULE[next.tier];

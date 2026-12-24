@@ -59,8 +59,8 @@ export function StripChart({ samples, panels, legend, tall = false }: { samples:
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
-    const left = 38;
-    g.font = "9px ui-monospace, monospace";
+    const left = 50;
+    g.font = '13px "Departure Mono", monospace';
     // the log panel gets about half the height; line panels share the rest
     const logShare = panels.length > 2 ? 0.42 : 0.55;
     let y0 = 6;
@@ -79,8 +79,8 @@ export function StripChart({ samples, panels, legend, tall = false }: { samples:
     const rest = panels.length - 1;
     for (const p of panels) {
       const ph = p.kind === "log" ? h * logShare - 14 : (h * (1 - logShare) - 6 - 12 * rest) / Math.max(1, rest);
-      g.fillStyle = "rgba(107,143,113,0.7)";
-      g.strokeStyle = "rgba(107,143,113,0.18)";
+      g.fillStyle = "#e2dacd";
+      g.strokeStyle = "rgba(141,133,148,0.3)";
       g.lineWidth = 1;
       if (p.kind === "log") {
         for (let d = LOG_MIN; d <= 0; d += 2) {
@@ -89,9 +89,9 @@ export function StripChart({ samples, panels, legend, tall = false }: { samples:
           g.moveTo(left, y);
           g.lineTo(w, y);
           g.stroke();
-          g.fillText(decadeLabel(d), 2, y + 3);
+          g.fillText(decadeLabel(d), 2, y + 4);
         }
-        draw("#c4783a", (s) => yLog(s.logN, y0, ph));
+        draw("#c98aff", (s) => yLog(s.logN, y0, ph));
         void LOG_MAX;
       } else {
         let lo = Infinity;
@@ -115,21 +115,21 @@ export function StripChart({ samples, panels, legend, tall = false }: { samples:
           g.moveTo(left, yv(v));
           g.lineTo(w, yv(v));
           g.stroke();
-          g.fillText(`${v.toFixed(0)}${p.unit}`, 2, yv(v) + 3);
+          g.fillText(`${v.toFixed(0)}${p.unit}`, 2, yv(v) + 4);
         }
         for (const m of p.marks ?? []) {
           if (m.v < lo || m.v > hi) continue;
-          g.strokeStyle = "rgba(196,120,58,0.45)";
+          g.strokeStyle = "rgba(205,196,184,0.5)";
           g.setLineDash([2, 3]);
           g.beginPath();
           g.moveTo(left, yv(m.v));
           g.lineTo(w, yv(m.v));
           g.stroke();
           g.setLineDash([]);
-          g.fillStyle = "rgba(196,120,58,0.8)";
+          g.fillStyle = "#cdc4b8";
           g.fillText(m.label, w - 4 - g.measureText(m.label).width, yv(m.v) - 2);
-          g.fillStyle = "rgba(107,143,113,0.7)";
-          g.strokeStyle = "rgba(107,143,113,0.18)";
+          g.fillStyle = "#e2dacd";
+          g.strokeStyle = "rgba(141,133,148,0.3)";
         }
         for (const se of p.series) draw(se.color, (s) => yv(s[se.key]), se.dash);
       }
@@ -139,7 +139,7 @@ export function StripChart({ samples, panels, legend, tall = false }: { samples:
   return (
     <figure className="mt-3 border border-good/30 bg-black/20 p-1">
       <canvas ref={ref} data-testid="lp-chart" className={"block w-full " + (tall ? "h-52" : "h-40")} aria-label="Strip chart: power on a log scale on top, plant variables below" role="img" />
-      <figcaption className="px-1 pb-0.5 text-[10px] text-good/60">{legend} · last minute of your time</figcaption>
+      <figcaption className="live-key px-1 pb-0.5 text-[10px] text-good/60">{legend} · last minute of your time</figcaption>
     </figure>
   );
 }

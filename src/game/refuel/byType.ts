@@ -1,8 +1,8 @@
 /**
  * Each reactor type's Friday, and how its weeks read.
  *
- * The owner, 26 November 2026, approved docs/reactor-refuelling-by-type.md: the PWR keeps its fuel shuffle (weeks
- * 3, 6, 9) and flux maps; a BWR designs its reload bundle at each outage and reads TIP traces in between; a pebble
+ * The owner, 26 November 2026, approved docs/reactor-refuelling-by-type.md: the PWR keeps its fuel shuffle (three
+ * outages in the ten weeks) and flux maps; a BWR designs its reload bundle at each outage and reads TIP traces in between; a pebble
  * bed never shuts down to refuel, so every Friday is the pass-count review; a molten-salt site has no fuel elements
  * at all, so every Friday is the salt review.
  *
@@ -13,7 +13,12 @@ import type { PlantType } from "../plant";
 
 export type FridayJob = "legacy" | "shuffle" | "fluxmap" | "bundle" | "tip" | "passes" | "salt";
 
-export const OUTAGES: readonly number[] = [3, 6, 9];
+/**
+ * Outages, in parts of the campaign (calendar.ts): the Fridays of weeks 3, 7 and 9, so all three reloads come before the
+ * ending and the core that repeats is yours by week 10. The owner's plan said 3, 6 and 9, and week 6 is a night week.
+ * One more, in week 15, for anyone who carries on.
+ */
+export const OUTAGES: readonly number[] = [2, 4, 5, 8];
 
 /** Reactor types that shut down to refuel. */
 export function hasOutages(kind: PlantType) {

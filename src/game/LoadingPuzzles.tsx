@@ -133,7 +133,7 @@ export function LoadingPuzzles({ onClose }: { enrich?: number; onClose: () => vo
             </button>
           </>
         )}
-        <p className="mt-3 text-[10px] text-[#8a7864]">36 assemblies, same flux model as the shuffle, enrichment 4.5%. F fresh, 1 once, 2 twice. Teaching model only.</p>
+        <p className="mt-3 text-[10px] text-[#6a4a32]">36 assemblies, same flux model as the shuffle, enrichment 4.5%. F fresh, 1 once, 2 twice. Teaching model only.</p>
       </div>
     </div>
   );

@@ -1,12 +1,16 @@
 import { applyWorldPostFx, postFxOn, type Light } from "./postfx";
 import { ROOMS, residueKey, type ResidueHow, type RoomId } from "./content";
 import { boardFace } from "./boardMark";
+import { paintNewFloor } from "./aftermath/rope";
+import { laptopOpen, paintLocks, ropesHere, paintMarks } from "./flow/world";
 import { LOOKS, PAL, drawChibi, drawEmote, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
+import { partOf } from "./calendar";
 import { A6_ROOMS } from "./roomArt";
 import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
 import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass, drawLotLife, drawMaintenanceLife, drawParlorLife, drawReactorLife } from "./roomLife";
 import { daylightAt, skyMinutes, skyOverridden } from "./daylight";
+import { SEASON_PA } from "./region";
 import { prefersReducedMotion } from "./reducedMotion";
 import { ROOM_ATLAS, type AtlasStamp } from "./roomAtlas";
 import { HALL_PIPES, drawHallReactor, drawLaggedPipe, drawLotRoof, drawMimic, type HallState } from "./hallPlant";
@@ -140,12 +144,13 @@ export function drawWorld(
       blitStamp(g, atlas, st);
     }
     if (s.room === "corridor") drawHallRunner(g, room.w, room.h);
+    if (s.room === "engineering") paintNewFloor(g, room.w, room.muralH);
     // Rooms with painted light (cafeLife.ts ROOM_LIGHT) carry their own lamp pools.
     for (const p of room.props) {
       if (p.kind !== "lamp" || ROOM_LIGHT[room.id]) continue;
       lampPool(g, p.rect.x + p.rect.w / 2, p.rect.y + p.rect.h);
     }
-    if (s.room === "cafe") drawCafeBack(g, now, skyMinutes(s.minutes), prefersReducedMotion());
+    if (s.room === "cafe") drawCafeBack(g, now, skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]), prefersReducedMotion());
   }
 
   fillEdge(g, room);
@@ -213,23 +218,24 @@ export function drawWorld(
         y: 65,
         draw: () => drawPaperLog(g, s.day, dayMark(s)),
       });
+      drawables.push({ y: 102, draw: () => drawLogStand(g) });
       drawables.push({
         y: 129,
         draw: () => drawControlLife(g, now, prefersReducedMotion(), !boardFace(s.day, dayMark(s)).leaf),
       });
     }
     if (s.room === "corridor") {
-      drawables.push({ y: 50, draw: () => drawCorridorLife(g, now, skyMinutes(s.minutes), prefersReducedMotion()) });
+      drawables.push({ y: 50, draw: () => drawCorridorLife(g, now, skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]), prefersReducedMotion()) });
     }
     if (s.room === "engineering") {
       const still = prefersReducedMotion();
-      const minutes = skyMinutes(s.minutes);
+      const minutes = skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]);
       drawables.push({ y: 20, draw: () => drawLakeGlass(g, { x: 56, y: 12, w: 68, h: 18 }, minutes, now, still) });
       drawables.push({ y: 144.5, draw: () => drawEngineeringLife(g, now, still) });
     }
     if (s.room === "breakroom") {
       const still = prefersReducedMotion();
-      const minutes = skyMinutes(s.minutes);
+      const minutes = skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]);
       drawables.push({ y: 20, draw: () => drawLakeGlass(g, { x: 100, y: 12, w: 60, h: 16 }, minutes, now, still) });
       drawables.push({ y: 128.5, draw: () => drawBreakLife(g, now, still) });
     }
@@ -265,19 +271,22 @@ export function drawWorld(
       drawChibi(g, s.x, s.y, LOOKS.player, s.facing, s.walkPhase, s.moving && !s.sitting, true, "player", s.playerLook, s.sitting),
   });
 
+  for (const r of ropesHere(s.room)) drawables.push({ y: r.strip.base, draw: () => r.draw(g, now, prefersReducedMotion()) });
   drawables.sort((a, b) => a.y - b.y);
   for (const d of drawables) d.draw();
   for (const p of room.props) {
-    if (p.kind === "laptop") drawLaptop(g, p.rect.x, p.rect.y);
+    if (p.kind === "laptop") (laptopOpen() ? drawLaptop : drawLaptopShut)(g, p.rect.x, p.rect.y);
   }
-  if (usingA6 && s.room === "cafe") drawCafeFront(g, now, prefersReducedMotion(), skyMinutes(s.minutes));
+  paintLocks(g, s.room, now, prefersReducedMotion());
+  paintMarks(g, now, prefersReducedMotion());
+  if (usingA6 && s.room === "cafe") drawCafeFront(g, now, prefersReducedMotion(), skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]));
   const painted = usingA6 ? ROOM_LIGHT[room.id] : undefined;
   if (painted) {
     // Light that falls on people too, in room pixels, by the hour (daylight.ts). First a light map, multiplied over
     // the room: the hour's ambient everywhere but the window, plus the lamps' warm light and the light through the
     // window added on top, so after dark the lamp pools stay warm and bright while the rest goes blue. Then a gentle
     // glow screened over it, which is all the light there is to see by day.
-    const day = daylightAt(skyMinutes(s.minutes));
+    const day = daylightAt(skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]));
     const shade = img(painted.shade);
     const lamps = img(painted.lamps);
     const glow = img(painted.window);
@@ -318,11 +327,11 @@ export function drawWorld(
       g.drawImage(tinted, 0, 0);
     }
     g.restore();
-    if (s.room === "cafe") drawCafeLights(g, now, skyMinutes(s.minutes), prefersReducedMotion());
+    if (s.room === "cafe") drawCafeLights(g, now, skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]), prefersReducedMotion());
   } else if (skyOverridden()) {
     // Rooms without painted light, at night (the walk in to a night watch): the hour's ambient over everything,
     // then warm pools round their lamps, in stepped rings.
-    const day = daylightAt(skyMinutes(s.minutes));
+    const day = daylightAt(skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]));
     g.save();
     g.globalCompositeOperation = "multiply";
     g.fillStyle = day.ambient;
@@ -345,7 +354,7 @@ export function drawWorld(
     }
     g.restore();
   }
-  if (s.room === "maintenance" && maintenanceSteamOn(s.day, s.residue.valve)) {
+  if (s.room === "maintenance" && maintenanceSteamOn(s.day, s.residue.valve, partOf(s.flags))) {
     const valve = room.props.find((p) => p.kind === "valve");
     const vx = valve ? valve.rect.x + Math.round(valve.rect.w / 2) : 120;
     const vy = valve ? valve.rect.y : 120;
@@ -464,6 +473,46 @@ function drawLaptop(g: CanvasRenderingContext2D, x: number, y: number) {
   g.fillStyle = PAL.ink;
   g.fillRect(x + 8, y + 5, 6, 1);
   g.fillRect(x + 8, y + 7, 10, 1);
+}
+
+/** The night log, open on a stand between the board and the console. */
+function drawLogStand(g: CanvasRenderingContext2D) {
+  const box = (x: number, y: number, w: number, h: number, c: string) => {
+    g.fillStyle = c;
+    g.fillRect(x, y, w, h);
+  };
+  box(182, 100, 20, 3, "rgba(42,22,16,0.32)");
+  box(189, 86, 6, 15, PAL.outline);
+  box(190, 86, 4, 14, PAL.wood);
+  box(190, 86, 1, 14, PAL.woodL);
+  box(185, 99, 14, 3, PAL.outline);
+  box(186, 99, 12, 2, PAL.woodMid);
+  box(181, 74, 22, 14, PAL.outline);
+  box(182, 75, 20, 12, PAL.wood);
+  box(183, 74, 18, 11, PAL.outline);
+  box(184, 75, 8, 9, PAL.cream);
+  box(192, 75, 8, 9, PAL.creamD);
+  for (let i = 0; i < 3; i++) {
+    box(185, 77 + i * 2, 5, 1, PAL.ash);
+    box(194, 77 + i * 2, 5, 1, PAL.ash);
+  }
+  box(197, 82, 2, 1, "#8a3a32");
+}
+
+/** Mabel's laptop with the lid down, and her kettle sticker on it. It opens last (deskLock.ts). */
+function drawLaptopShut(g: CanvasRenderingContext2D, x: number, y: number) {
+  g.fillStyle = PAL.outline;
+  g.fillRect(x + 4, y + 5, 22, 7);
+  g.fillStyle = PAL.steel;
+  g.fillRect(x + 5, y + 6, 20, 4);
+  g.fillStyle = PAL.steelL;
+  g.fillRect(x + 5, y + 6, 20, 1);
+  g.fillStyle = PAL.steelD;
+  g.fillRect(x + 5, y + 10, 20, 1);
+  g.fillStyle = PAL.copperL;
+  g.fillRect(x + 13, y + 7, 4, 3);
+  g.fillStyle = PAL.copper;
+  g.fillRect(x + 17, y + 8, 1, 1);
 }
 
 function fillEdge(ctx: CanvasRenderingContext2D, room: (typeof ROOMS)[RoomId]) {

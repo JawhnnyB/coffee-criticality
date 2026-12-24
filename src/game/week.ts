@@ -246,15 +246,26 @@ export function eodNpcLine(args: {
 }
 
 /** Who comes down to the shore after the last shift, and what it feels like. Voice: docs/characters.md. */
-export function shoreLine(ended: "a" | "c" | null, residue: Residue, shuffleDone: boolean, elenaSecondEyes: boolean) {
+export function shoreLine(ended: "a" | "c" | null, residue: Residue, shuffleDone: boolean, elenaSecondEyes: boolean, whose?: NpcId[]) {
   if (ended !== "a") return NOT_HELD_SHORE;
   const names = ["Mabel"];
+  // After week 1 the four days belong to different people each week (flow/plan.ts).
+  if (whose) {
+    const add = (n: string) => { if (!names.includes(n)) names.push(n); };
+    (["valve", "tag", "dose", "log"] as const).forEach((k, i) => { if (residue[k] === "caught") add(whose[i][0].toUpperCase() + whose[i].slice(1)); });
+    if (!anyHid(residue)) add("Jordan");
+    if (shuffleDone && !anyHid(residue)) add("Priya");
+    return shoreWith(names);
+  }
   if (residue.log === "caught") names.push("Holt");
   if (residue.valve === "caught" || elenaSecondEyes) names.push("Elena");
   if (!anyHid(residue)) names.push("Jordan");
   if (residue.tag === "caught") names.push("Tommy");
   if (residue.dose === "caught") names.push("Marcus");
   if (shuffleDone && !anyHid(residue)) names.push("Priya");
+  return shoreWith(names);
+}
+function shoreWith(names: string[]) {
   const who = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
   if (names.length >= 6) return `${who} came down to the shore after shift. Nobody makes a speech. Mabel hands you a cup anyway.`;
   if (names.length >= 3) return `${who} came down to the shore after shift. Nobody makes a speech. Somebody saved you a spot on the rail.`;
@@ -311,7 +322,7 @@ export function setIntroPins(pins: Partial<Record<NpcId, NpcSlot>>) {
   introPins = pins;
 }
 export function nightPost(id: NpcId): NpcSlot {
-  if (id === "mabel") return { room: "cafe", x: 92, y: 90, face: "down", radius: 8 };
+  if (id === "mabel") return { room: "cafe", x: 210, y: 150, face: "down", radius: 8 };
   if (id === "jordan") return { room: "gate", x: 790, y: 236, face: "left", radius: 8 };
   return { room: "parlor", x: -400, y: -400, face: "down", radius: 0 };
 }

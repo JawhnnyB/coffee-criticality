@@ -5,6 +5,8 @@
  */
 import { useMemo, useState, type ReactNode } from "react";
 import { BEAVRS } from "../outage/beavrs";
+import { OPENMC } from "./openmcResults";
+import { pebbleOneM, quarterFold, thermalPeak } from "./openmcDiagrams";
 import {
   BANK_TOTAL_STEPS,
   BETA_U235,
@@ -39,24 +41,27 @@ import {
   startupRate,
   xenonAfterTrip,
 } from "./physics";
+import { heat } from "../core3dModel";
 
 /* ----------------------------------------------------------------- kit */
 
+/** The screens table in docs/STYLE-RULES.md. The names are from the first drawings. Lighter reds and purples are for
+ *  words and thin lines, which need more contrast than a filled block. */
 const C = {
-  bg: "#16110d",
-  panel: "#221c16",
-  grid: "#2e261e",
-  axis: "#8a7864",
-  text: "#b5a48c",
-  hi: "#f3e6d0",
-  copper: "#e8a860",
-  copperD: "#c4783a",
-  sky: "#8cd2fa",
-  steel: "#5a7a84",
-  leaf: "#8cb094",
-  gold: "#e8c450",
-  bad: "#d0705c",
-  fuel: "#c9a227",
+  bg: "#100c14",
+  panel: "#1d1724",
+  grid: "#2b2630",
+  axis: "#8d8594",
+  text: "#cdc4b8",
+  hi: "#f6efe2",
+  copper: "#ff8a7a",
+  copperD: "#e8283c",
+  sky: "#7f9dff",
+  steel: "#6f6878",
+  leaf: "#5dff85",
+  gold: "#c98aff",
+  bad: "#ff5a5f",
+  fuel: "#a032ff",
 };
 const W = 200;
 const H = 120;
@@ -91,18 +96,23 @@ function Trace({ pts, color, dashed = false }: { pts: Pt[]; color: string; dashe
   }
   return <path d={pixD(p)} fill={color} />;
 }
-function T({ x, y, children, color = C.text, anchor = "start", size = 6 }: { x: number; y: number; children: ReactNode; color?: string; anchor?: "start" | "middle" | "end"; size?: number }) {
+/** A label. At 8 units it draws at 13 px or more wherever a diagram fits, which is the smallest a word may be; a line
+ *  holds about 38 letters. Longer sentences go in the frame's caption, which is ordinary text. */
+function T({ x, y, children, color = C.text, anchor = "start", size = 8 }: { x: number; y: number; children: ReactNode; color?: string; anchor?: "start" | "middle" | "end"; size?: number }) {
   return (
-    <text x={x} y={y} fill={color} fontSize={size} textAnchor={anchor} style={{ fontFamily: size >= 7 ? "CCPixel5x7, monospace" : "CCPixel3x5, monospace" }}>
+    <text x={x} y={y} fill={color} fontSize={size} textAnchor={anchor} style={{ fontFamily: "var(--font-body)" }}>
       {children}
     </text>
   );
 }
-function Frame({ label, children, h = H, testId }: { label: string; children: ReactNode; h?: number; testId?: string }) {
+function Frame({ label, children, h = H, testId, caption }: { label: string; children: ReactNode; h?: number; testId?: string; caption?: ReactNode }) {
   return (
-    <svg viewBox={`0 0 ${W} ${h}`} role="img" aria-label={label} className="block w-full" shapeRendering="crispEdges" style={{ background: C.bg }} data-testid={testId}>
-      {children}
-    </svg>
+    <>
+      <svg viewBox={`0 0 ${W} ${h}`} role="img" aria-label={label} className="mx-auto block w-full" shapeRendering="crispEdges" style={{ background: C.bg, maxWidth: 640 }} data-testid={testId}>
+        {children}
+      </svg>
+      {caption && <p className="mt-1 text-[12px] leading-snug text-muted">{caption}</p>}
+    </>
   );
 }
 const lin = (v: number, a: number, b: number, p0: number, p1: number) => p0 + ((v - a) / (b - a)) * (p1 - p0);
@@ -115,7 +125,7 @@ function Box({ x0 = 24, y0 = 10, x1 = 192, y1 = 96, xl, yl, xt = [], yt = [] }: 
       {yt.map((t) => (
         <g key={`y${t.s}`}>
           <rect x={x0 + 1} y={Math.round(t.at)} width={x1 - x0 - 1} height={1} fill={C.grid} />
-          <T x={x0 - 2} y={Math.round(t.at) + 2} anchor="end">
+          <T x={x0 - 2} y={Math.round(t.at) + 3} anchor="end">
             {t.s}
           </T>
         </g>
@@ -123,17 +133,17 @@ function Box({ x0 = 24, y0 = 10, x1 = 192, y1 = 96, xl, yl, xt = [], yt = [] }: 
       {xt.map((t) => (
         <g key={`x${t.s}`}>
           <rect x={Math.round(t.at)} y={y0} width={1} height={y1 - y0} fill={C.grid} />
-          <T x={Math.round(t.at)} y={y1 + 7} anchor="middle">
+          <T x={Math.round(t.at)} y={y1 + 9} anchor="middle">
             {t.s}
           </T>
         </g>
       ))}
       <rect x={x0} y={y0} width={1} height={y1 - y0 + 1} fill={C.axis} />
       <rect x={x0} y={y1} width={x1 - x0 + 1} height={1} fill={C.axis} />
-      <T x={(x0 + x1) / 2} y={y1 + 14} anchor="middle" color={C.hi}>
+      <T x={(x0 + x1) / 2} y={y1 + 19} anchor="middle" color={C.hi}>
         {xl}
       </T>
-      <T x={2} y={y0 - 3} color={C.hi}>
+      <T x={x0 + 3} y={y0 - 3} color={C.hi}>
         {yl}
       </T>
     </g>
@@ -151,9 +161,9 @@ function HLine({ y, x0, x1, color }: { y: number; x0: number; x1: number; color:
 
 export function Slider({ label, min, max, step, value, onChange, fmt, testId }: { label: string; min: number; max: number; step: number; value: number; onChange: (v: number) => void; fmt: (v: number) => string; testId: string }) {
   return (
-    <label className="mt-2 block font-mono text-[11px] text-[#b5a48c]">
+    <label className="mt-2 block font-mono text-[11px] text-muted">
       <span>{label}: </span>
-      <b className="text-[#f3e6d0]" data-testid={`${testId}-value`}>
+      <b className="text-fg" data-testid={`${testId}-value`}>
         {fmt(value)}
       </b>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-1 block w-full accent-[#e8a860]" data-testid={testId} aria-label={label} />
@@ -164,9 +174,9 @@ export function Readouts({ items }: { items: [string, string][] }) {
   return (
     <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[11px]">
       {items.map(([k, v]) => (
-        <div key={k} className="flex justify-between gap-2 border-b border-[#2e261e] pb-0.5">
-          <dt className="text-[#8a7864]">{k}</dt>
-          <dd className="text-[#f3e6d0]">{v}</dd>
+        <div key={k} className="flex justify-between gap-2 border-b border-border pb-0.5">
+          <dt className="text-subtle">{k}</dt>
+          <dd className="text-fg">{v}</dd>
         </div>
       ))}
     </dl>
@@ -191,8 +201,8 @@ export function FissionEnergyDiagram() {
   let x = x0;
   const colors = [C.copper, C.gold, C.sky, C.steel, C.leaf, "#5e8a66", C.axis];
   return (
-    <Frame label="Where the 200 MeV of one fission goes" testId="diagram-fission">
-      <T x={6} y={10} color={C.hi} size={7}>
+    <Frame label="Where the 200 MeV of one fission goes" testId="diagram-fission" h={142} caption="13 MeV (6.5%) comes later. That is decay heat.">
+      <T x={6} y={10} color={C.hi}>
         One U-235 fission ≈ 200 MeV of heat
       </T>
       {FISSION_ENERGY.map((e, i) => {
@@ -202,23 +212,20 @@ export function FissionEnergyDiagram() {
         return r;
       })}
       <VLine x={x0 + ((167 + 5 + 5 + 10) / total) * span} y0={16} y1={46} color={C.hi} />
-      <T x={x0} y={52}>
-        at the split (187 MeV)
+      <T x={x0} y={54}>
+        at once: 187 MeV
       </T>
-      <T x={194} y={52} anchor="end">
+      <T x={194} y={54} anchor="end">
         later, by decay
       </T>
       {FISSION_ENERGY.map((e, i) => (
         <g key={e.part}>
-          <rect x={6 + (i % 2) * 96} y={60 + Math.floor(i / 2) * 11} width={6} height={6} fill={colors[i]} />
-          <T x={15 + (i % 2) * 96} y={65 + Math.floor(i / 2) * 11} color={e.heat ? C.text : C.axis}>
+          <rect x={6} y={64 + i * 11} width={6} height={6} fill={colors[i]} />
+          <T x={16} y={70 + i * 11}>
             {`${e.part} ${e.mev}${e.heat ? "" : " · escapes"}`}
           </T>
         </g>
       ))}
-      <T x={6} y={113} color={C.copper}>
-        13 MeV (6.5%) comes later: that is decay heat.
-      </T>
     </Frame>
   );
 }
@@ -235,8 +242,8 @@ export function LifeCycleDiagram() {
   const bw = 22;
   return (
     <div>
-      <Frame label="A thousand neutrons through one generation" testId="diagram-lifecycle">
-        <Box x0={22} y0={8} x1={194} y1={84} xl="" yl="neutrons" yt={[0, 500, 1000].map((v) => ({ at: lin(v, 0, max, 84, 8), s: String(v) }))} />
+      <Frame label="A thousand neutrons through one generation" testId="diagram-lifecycle" h={100} caption="born: 1,000 fast neutrons · ε fast fission · fast: some leak out while fast · p escapes the resonances · slow: some leak out while slow · f absorbed in fuel · η new neutrons">
+        <Box x0={24} y0={9} x1={194} y1={84} xl="" yl="neutrons" yt={[0, 500, 1000].map((v) => ({ at: lin(v, 0, max, 84, 8), s: String(v) }))} />
         {stages.map((st, i) => {
           const x = 26 + i * 24;
           const top = lin(st.n, 0, max, 84, 8);
@@ -245,20 +252,17 @@ export function LifeCycleDiagram() {
             <g key={st.label}>
               <rect x={x} y={Math.round(top)} width={bw - 4} height={84 - Math.round(top)} fill={last ? (st.n >= 1000 ? C.leaf : C.bad) : i === 0 ? C.hi : C.copperD} />
               <T x={x + 9} y={Math.round(top) - 2} anchor="middle" color={C.hi}>
-                {fmt0(st.n)}
+                {Math.round(st.n)}
               </T>
-              <T x={x + 9} y={92} anchor="middle">
-                {["start", "ε", "fast", "p", "therm", "f", "η"][i]}
+              <T x={x + 9} y={94} anchor="middle">
+                {["born", "ε", "fast", "p", "slow", "f", "η"][i]}
               </T>
             </g>
           );
         })}
         <HLine y={lin(1000, 0, max, 84, 8)} x0={23} x1={193} color={C.gold} />
-        <T x={190} y={lin(1000, 0, max, 84, 8) - 2} anchor="end" color={C.gold}>
-          1000 = critical
-        </T>
-        <T x={6} y={108} color={C.text}>
-          leak fast · p resonances · leak thermal · f fuel share · η new neutrons
+        <T x={194} y={6} anchor="end" color={C.gold}>
+          line: 1000 = critical
         </T>
       </Frame>
       <Toggle on={boron} onClick={() => setBoron(!boron)} testId="lifecycle-boron">
@@ -284,16 +288,16 @@ export function LifeCycleDiagram() {
 export function LeakageDiagram() {
   const [r, setR] = useState(170);
   const pts: Pt[] = [];
-  for (let x = 10; x <= 200; x += 2) pts.push([lin(x, 10, 200, 24, 192), lin(nonLeakage(x), 0.4, 1, 96, 10)]);
+  for (let x = 10; x <= 200; x += 2) if (nonLeakage(x) >= 0.4) pts.push([lin(x, 10, 200, 24, 192), lin(nonLeakage(x), 0.4, 1, 96, 10)]);
   const pnl = nonLeakage(r);
   return (
     <div>
-      <Frame label="Non-leakage probability against core size" testId="diagram-leakage">
-        <Box xl="core radius (cm), height = 2.15 × radius" yl="P_NL" xt={[30, 100, 170].map((v) => ({ at: lin(v, 10, 200, 24, 192), s: String(v) }))} yt={[0.4, 0.6, 0.8, 1].map((v) => ({ at: lin(v, 0.4, 1, 96, 10), s: v.toFixed(1) }))} />
+      <Frame label="Non-leakage probability against core size" testId="diagram-leakage" caption="A bare cylinder, 2.15 times as tall as its radius.">
+        <Box xl="core radius, cm" yl="P_NL" xt={[30, 100, 170].map((v) => ({ at: lin(v, 10, 200, 24, 192), s: String(v) }))} yt={[0.4, 0.6, 0.8, 1].map((v) => ({ at: lin(v, 0.4, 1, 96, 10), s: v.toFixed(1) }))} />
         <Trace pts={pts} color={C.copper} />
         <VLine x={lin(r, 10, 200, 24, 192)} y0={10} y1={96} color={C.steel} />
         <Dot x={lin(r, 10, 200, 24, 192)} y={lin(pnl, 0.4, 1, 96, 10)} />
-        <T x={lin(170, 10, 200, 24, 192)} y={30} anchor="end" color={C.text}>
+        <T x={lin(170, 10, 200, 24, 192)} y={36} anchor="end" color={C.text}>
           large PWR
         </T>
       </Frame>
@@ -332,7 +336,7 @@ export function StartupDiagram() {
   return (
     <div>
       <Frame label="Inverse count rate ratio while pulling rods" testId="diagram-startup">
-        <Box xl="bank demand (steps, A→D with overlap)" yl="1/M = CR₀/CR" xt={[0, 200, 400, 600].map((v) => ({ at: lin(v, 0, BANK_TOTAL_STEPS, 24, 192), s: String(v) }))} yt={[0, 0.5, 1].map((v) => ({ at: lin(v, 0, 1, 96, 10), s: v.toFixed(1) }))} />
+        <Box xl="bank demand, steps (A→D)" yl="1/M = CR₀/CR" xt={[0, 200, 400, 600].map((v) => ({ at: lin(v, 0, BANK_TOTAL_STEPS, 24, 192), s: String(v) }))} yt={[0, 0.5, 1].map((v) => ({ at: lin(v, 0, 1, 96, 10), s: v.toFixed(1) }))} />
         <VLine x={lin(crit, 0, BANK_TOTAL_STEPS, 24, 192)} y0={12} y1={96} color={C.grid} />
         {Number.isFinite(predicted) && (
           <>
@@ -388,9 +392,9 @@ export function PeriodDiagram() {
         <Trace pts={pts} color={C.copper} />
         <Dot x={lin(pcm, 0, 900, 24, 192)} y={logs(Math.min(Math.max(tau, 0.001), 1000), 0.001, 1000, 96, 10)} />
         <T x={30} y={90} color={C.text}>
-          delayed neutrons set the pace
+          delayed set the pace
         </T>
-        <T x={190} y={50} anchor="end" color={C.text}>
+        <T x={192} y={32} anchor="end" color={C.text}>
           prompt: τ ≈ Λ/(ρ−β)
         </T>
       </Frame>
@@ -428,39 +432,36 @@ export function RodWorthDiagram() {
   const inserted = (STEPS_OUT - steps) / STEPS_OUT;
   return (
     <div>
-      <Frame label="Rod position, integral and differential worth" testId="diagram-rods">
+      <Frame label="Rod position, integral and differential worth" testId="diagram-rods" caption="Left: the core, with the rod coming in from the top. Integral worth is the pcm still inserted.">
         {/* core column, rod from the top */}
         <rect x={12} y={12} width={30} height={92} fill={C.panel} />
         <rect x={14} y={14} width={26} height={88} fill={C.fuel} opacity={0.35} />
         <rect x={24} y={14} width={6} height={Math.round(88 * inserted)} fill={C.axis} />
         <rect x={22} y={6} width={10} height={8} fill={C.axis} />
-        <T x={27} y={112} anchor="middle">
-          core
+        <T x={27} y={114} anchor="middle">
+          bottom
         </T>
         <T x={46} y={18}>
           top
         </T>
-        <T x={46} y={104}>
-          bottom
-        </T>
         <rect x={70} y={10} width={1} height={45} fill={C.axis} />
         <rect x={70} y={54} width={123} height={1} fill={C.axis} />
         <T x={72} y={8} color={C.hi}>
-          integral worth inserted (S)
+          integral worth (S curve)
         </T>
         <Trace pts={sPts} color={C.copper} />
         <Dot x={lin(steps, 0, STEPS_OUT, 70, 192)} y={lin(integralWorthInserted(steps, bank), 0, bank, 54, 10)} />
         <rect x={70} y={64} width={1} height={41} fill={C.axis} />
         <rect x={70} y={104} width={123} height={1} fill={C.axis} />
         <T x={72} y={62} color={C.hi}>
-          differential, pcm per step (bell)
+          pcm per step (the bell)
         </T>
         <Trace pts={bPts} color={C.sky} />
         <Dot x={lin(steps, 0, STEPS_OUT, 70, 192)} y={lin(differentialWorth(steps, bank), 0, dMax * 1.1, 104, 64)} />
-        <T x={70} y={112}>
+        <T x={70} y={114}>
           0 = all in
         </T>
-        <T x={192} y={112} anchor="end">
+        <T x={194} y={114} anchor="end">
           228 = all out
         </T>
       </Frame>
@@ -486,7 +487,7 @@ export function BoronDiagram() {
   return (
     <div>
       <Frame label="Measured critical boron letdown, BEAVRS cycles 1 and 2" testId="diagram-boron">
-        <Box xl="effective full-power days" yl="critical boron (ppm, HFP)" xt={[0, 100, 200, 300].map((v) => ({ at: lin(v, 0, 340, 24, 192), s: String(v) }))} yt={[0, 500, 1000].map((v) => ({ at: lin(v, 0, 1000, 96, 10), s: String(v) }))} />
+        <Box xl="effective full-power days" yl="critical boron, ppm (HFP)" xt={[0, 100, 200, 300].map((v) => ({ at: lin(v, 0, 340, 24, 192), s: String(v) }))} yt={[0, 500, 1000].map((v) => ({ at: lin(v, 0, 1000, 96, 10), s: String(v) }))} />
         <Trace pts={c1.map(pt)} color={C.copper} />
         <Trace pts={c2.map(pt)} color={C.sky} />
         {c1.map((p, i) => (
@@ -496,10 +497,10 @@ export function BoronDiagram() {
           <Dot key={`b${i}`} x={pt(p)[0]} y={pt(p)[1]} color={C.sky} />
         ))}
         <T x={120} y={30} color={C.sky}>
-          cycle 2 (measured)
+          cycle 2
         </T>
         <T x={120} y={60} color={C.copper}>
-          cycle 1 (measured)
+          cycle 1
         </T>
       </Frame>
       <Slider label="Reactivity you need" min={20} max={600} step={10} value={need} onChange={setNeed} fmt={(v) => `+${v} pcm`} testId="boron-need" />
@@ -524,18 +525,15 @@ export function DopplerDiagram() {
   const gain = effectiveCapture(temp) / effectiveCapture(293) - 1;
   return (
     <div>
-      <Frame label="A U-238 capture resonance broadening with fuel temperature" testId="diagram-doppler">
+      <Frame label="A U-238 capture resonance broadening with fuel temperature" testId="diagram-doppler" caption="Both curves have the same area. Heat makes the peak lower and the wings wider.">
         <Box xl="neutron energy (eV)" yl="capture cross section" xt={[6.4, 6.67, 6.9].map((v) => ({ at: lin(v, 6.17, 7.17, 24, 192), s: String(v) }))} />
-        <Trace pts={map(cold)} color={C.steel} dashed />
+        <Trace pts={map(cold)} color={C.text} dashed />
         <Trace pts={map(hot)} color={C.copper} />
-        <T x={190} y={20} anchor="end" color={C.steel}>
+        <T x={190} y={20} anchor="end" color={C.text}>
           cold 293 K
         </T>
-        <T x={190} y={30} anchor="end" color={C.copper}>
+        <T x={190} y={31} anchor="end" color={C.copper}>
           {`fuel ${temp} K`}
-        </T>
-        <T x={28} y={88} color={C.text}>
-          same area, lower peak, wider wings
         </T>
       </Frame>
       <Slider label="Fuel temperature" min={300} max={1500} step={50} value={temp} onChange={setTemp} fmt={(v) => `${v} K (${v - 273} °C)`} testId="doppler-temp" />
@@ -610,7 +608,7 @@ export function HeatDiagram() {
   return (
     <div>
       <Frame label="Energy balance across the core" testId="diagram-heat">
-        <T x={6} y={10} color={C.hi} size={7}>
+        <T x={6} y={10} color={C.hi}>
           Q = ṁ · c_p · ΔT
         </T>
         <rect x={80} y={22} width={40} height={70} fill={C.panel} />
@@ -624,7 +622,7 @@ export function HeatDiagram() {
         <T x={180} y={20} anchor="end" color={C.copper}>
           {`hot leg ${tHot.toFixed(1)} °C`}
         </T>
-        <T x={6} y={113}>{`${fmt0(mw)} MW · ${fmt0(kg)} kg/s · c_p ${PWR4.cpKJ} kJ/kg·K`}</T>
+        <T x={6} y={115}>{`${fmt0(mw)} MW · ${fmt0(kg)} kg/s`}</T>
       </Frame>
       <Slider label="Power" min={10} max={110} step={5} value={power} onChange={setPower} fmt={(v) => `${v}%`} testId="heat-power" />
       <Slider label="Coolant flow" min={50} max={110} step={5} value={flow} onChange={setFlow} fmt={(v) => `${v}%`} testId="heat-flow" />
@@ -633,6 +631,7 @@ export function HeatDiagram() {
           ["ΔT across the vessel", `${dT.toFixed(1)} °C`],
           ["T_hot (T_cold held)", `${tHot.toFixed(1)} °C`],
           ["pressure", `${PWR4.pressureMPa} MPa`],
+          ["heat capacity c_p", `${PWR4.cpKJ} kJ/kg·K`],
           ["avg linear heat", `${((PWR4.linearHeatKWm * power) / 100).toFixed(1)} kW/m`],
         ]}
       />
@@ -644,11 +643,11 @@ export function HeatDiagram() {
 
 export function DecayHeatDiagram() {
   const marks = [
-    { t: 60, s: "1 min" },
-    { t: HOUR, s: "1 h" },
-    { t: DAY, s: "1 d" },
-    { t: 7 * DAY, s: "1 wk" },
-    { t: 30 * DAY, s: "1 mo" },
+    { t: 60, s: "1 min", a: "1 min" },
+    { t: HOUR, s: "1 hour", a: "1 h" },
+    { t: DAY, s: "1 day", a: "1 d" },
+    { t: 7 * DAY, s: "1 week", a: "1wk" },
+    { t: 30 * DAY, s: "1 month", a: "1mo" },
   ];
   const [i, setI] = useState(1);
   const t = marks[i].t;
@@ -660,13 +659,10 @@ export function DecayHeatDiagram() {
   const f = decayHeatFraction(t);
   return (
     <div>
-      <Frame label="Decay heat after shutdown, Way–Wigner" testId="diagram-decay">
-        <Box xl="time after shutdown (log)" yl="% of full power (log)" xt={marks.map((m) => ({ at: logs(m.t, 10, 10 ** 6.5, 24, 192), s: m.s }))} yt={[0.1, 1, 10].map((v) => ({ at: logs(v, 0.05, 10, 96, 10), s: `${v}` }))} />
+      <Frame label="Decay heat after shutdown, Way–Wigner" testId="diagram-decay" caption="Rods stop fission. They do not stop decay.">
+        <Box xl="time after shutdown (log)" yl="% of full power (log)" xt={marks.map((m) => ({ at: logs(m.t, 10, 10 ** 6.5, 24, 192), s: m.a }))} yt={[0.1, 1, 10].map((v) => ({ at: logs(v, 0.05, 10, 96, 10), s: `${v}` }))} />
         <Trace pts={pts} color={C.copper} />
         <Dot x={logs(t, 10, 10 ** 6.5, 24, 192)} y={logs(f * 100, 0.05, 10, 96, 10)} />
-        <T x={190} y={20} anchor="end" color={C.text}>
-          rods stop fission, not decay
-        </T>
       </Frame>
       <Slider label="After shutdown" min={0} max={marks.length - 1} step={1} value={i} onChange={setI} fmt={(v) => marks[v].s} testId="decay-time" />
       <Readouts
@@ -686,26 +682,26 @@ export function AxialShapeDiagram() {
   const base = useMemo(() => axialShape(0), []);
   const r = useMemo(() => axialShape(depth / 100), [depth]);
   const n = r.shape.length;
-  const map = (shape: number[]): Pt[] => shape.map((v, i) => [lin(v, 0, 2.2, 30, 190), lin((i + 0.5) / n, 0, 1, 100, 10)]);
+  const map = (shape: number[]): Pt[] => shape.map((v, i) => [lin(v, 0, 2.2, 40, 192), lin((i + 0.5) / n, 0, 1, 100, 10)]);
   return (
     <div>
       <Frame label="Axial power shape with a bank inserted from the top" testId="diagram-axial">
-        <rect x={30} y={10} width={1} height={91} fill={C.axis} />
-        <rect x={30} y={100} width={161} height={1} fill={C.axis} />
-        <VLine x={lin(1, 0, 2.2, 30, 190)} y0={10} y1={100} color={C.grid} />
-        <T x={lin(1, 0, 2.2, 30, 190)} y={108} anchor="middle">
+        <rect x={40} y={10} width={1} height={91} fill={C.axis} />
+        <rect x={40} y={100} width={153} height={1} fill={C.axis} />
+        <VLine x={lin(1, 0, 2.2, 40, 192)} y0={10} y1={100} color={C.grid} />
+        <T x={lin(1, 0, 2.2, 40, 192)} y={109} anchor="middle">
           average
         </T>
-        <T x={4} y={14}>
+        <T x={4} y={8}>
           top
         </T>
-        <T x={4} y={100}>
+        <T x={4} y={110}>
           bottom
         </T>
         {depth > 0 && <rect x={12} y={10} width={6} height={Math.round(90 * (depth / 100))} fill={C.axis} />}
         <Trace pts={map(base.shape)} color={C.steel} dashed />
         <Trace pts={map(r.shape)} color={C.copper} />
-        <T x={190} y={116} anchor="end" color={C.hi}>
+        <T x={192} y={118} anchor="end" color={C.hi}>
           relative power
         </T>
       </Frame>
@@ -750,28 +746,21 @@ export function BarriersDiagram({ kind }: { kind: "pwr" | "bwr" | "pebble" | "ms
     <div>
       <Frame label="Barriers between the fuel and the public" testId="diagram-barriers">
         {[...set].reverse().map((b, i) => {
-          const r = 50 - i * 11;
-          return <rect key={b.name} x={50 - r} y={58 - r} width={2 * r} height={2 * r} fill={i % 2 ? C.panel : C.bg} stroke={b.ring} strokeWidth={2} strokeDasharray={b.credited ? undefined : "3 2"} />;
+          const r = 54 - i * 12;
+          return <rect key={b.name} x={100 - r} y={60 - r} width={2 * r} height={2 * r} fill={i % 2 ? C.panel : C.bg} stroke={b.ring} strokeWidth={2} strokeDasharray={b.credited ? undefined : "3 2"} />;
         })}
-        {set.map((b, i) => (
-          <g key={b.name}>
-            <rect x={108} y={18 + i * 16} width={6} height={6} fill={b.ring} />
-            <T x={118} y={23 + i * 16} color={b.credited ? C.hi : C.text}>
-              {b.name}
-            </T>
-          </g>
-        ))}
-        {k === "msr" && (
-          <T x={108} y={96} color={C.text}>
-            off-gas traps Xe/Kr · graphite moderates, not a barrier
-          </T>
-        )}
-        {k === "pwr" && (
-          <T x={108} y={96} color={C.text}>
-            NRC counts 3 · IAEA adds the pellet
-          </T>
-        )}
       </Frame>
+      <ul className="mt-2 space-y-1 text-[12px] text-fg" data-testid="barriers-key">
+        {set.map((b) => (
+          <li key={b.name} className="flex items-center gap-2">
+            <span aria-hidden className="shrink-0" style={{ width: 12, height: 12, background: b.ring }} />
+            {b.name}
+          </li>
+        ))}
+      </ul>
+      {k !== "pebble" && (
+        <p className="mt-1 text-[12px] text-muted">{k === "msr" ? "Off-gas traps hold xenon and krypton. The graphite moderates; it is not a barrier." : "The NRC counts three. The IAEA adds the pellet."}</p>
+      )}
       {(["pwr", "pebble", "msr"] as const).map((id) => (
         <Toggle key={id} on={k === id} onClick={() => setK(id)} testId={`barriers-${id}`}>
           {id === "pwr" ? "PWR / BWR" : id === "pebble" ? "Pebble (TRISO)" : "Molten salt"}
@@ -787,7 +776,7 @@ export function MonteCarloDiagram() {
   const mc = useMemo(() => monteCarloK(400), []);
   const [n, setN] = useState(50);
   const shown = mc.run.slice(1, n);
-  const yr = (v: number) => lin(v, mc.exact - 0.12, mc.exact + 0.12, 96, 10);
+  const yr = (v: number) => Math.max(10, Math.min(95, lin(v, mc.exact - 0.12, mc.exact + 0.12, 96, 10)));
   const xr = (i: number) => logs(i, 2, 400, 24, 192);
   const mean: Pt[] = shown.map((r) => [xr(r.n), yr(r.mean)]);
   const up: Pt[] = shown.map((r) => [xr(r.n), yr(r.mean + 2 * r.se)]);
@@ -818,6 +807,137 @@ export function MonteCarloDiagram() {
   );
 }
 
+/* ---------------------------------------------------------- OpenMC: shared */
+const OMC_PLANTS = ["pwr", "bwr", "msr", "pebble"] as const;
+type OmcPlant = (typeof OMC_PLANTS)[number];
+const OMC_NAME: Record<OmcPlant, string> = { pwr: "PWR", bwr: "BWR", msr: "MSR", pebble: "PEBBLE" };
+const OMC_COLOR: Record<OmcPlant, string> = { pwr: C.copper, bwr: C.sky, msr: C.leaf, pebble: C.gold };
+
+/** The core's own heat colours (core3dModel.ts), for power maps. t is 0 to 1, for 0 to twice the average. */
+function rampColor(t: number) {
+  return `rgb(${heat(t * 2).map((c) => Math.round(c * 255)).join(" ")})`;
+}
+
+function PlantChips({ value, onPick, testId, swatch = false }: { value: OmcPlant; onPick: (p: OmcPlant) => void; testId: string; swatch?: boolean }) {
+  return (
+    <div>
+      {OMC_PLANTS.map((p) => (
+        <Toggle key={p} on={value === p} onClick={() => onPick(p)} testId={`${testId}-${p}`}>
+          {swatch && <span aria-hidden className="mr-1 inline-block h-2 w-2 align-middle" style={{ background: OMC_COLOR[p] }} />}
+          {OMC_NAME[p]}
+        </Toggle>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- OpenMC spectra */
+export function SpectraDiagram() {
+  const [front, setFront] = useState<OmcPlant>("pwr");
+  const xr = (e: number) => logs(e, 1e-3, 2e7, 24, 192);
+  const yr = (f: number) => lin(f, 0, 1.05, 96, 10);
+  // the picked plant is drawn last so it sits on top; the others stay in their own colours, dimmed
+  const order = [...OMC_PLANTS.filter((p) => p !== front), front];
+  const [pe, pf] = thermalPeak(OPENMC.spectra[front]);
+  return (
+    <div>
+      <Frame label="Fuel-region neutron spectra per unit lethargy, peak 1, for this game's four plants (OpenMC)" testId="diagram-spectra" caption="Left band: neutrons that have slowed down. Right band: neutrons just born.">
+        <rect x={xr(1e-3)} y={10} width={xr(1) - xr(1e-3)} height={86} fill={C.steel} opacity={0.15} />
+        <rect x={xr(1e5)} y={10} width={xr(2e7) - xr(1e5)} height={86} fill={C.copper} opacity={0.12} />
+        <Box
+          xl="neutron energy (eV)"
+          yl="flux per lethargy"
+          xt={[
+            [1e-3, "0.001"],
+            [1, "1"],
+            [1e3, "1k"],
+            [1e6, "1M"],
+          ].map(([v, s]) => ({ at: xr(v as number), s: s as string }))}
+          yt={[0, 0.5, 1].map((v) => ({ at: yr(v), s: String(v) }))}
+        />
+        {order.map((p) => (
+          <g key={p} opacity={p === front ? 1 : 0.4}>
+            <Trace pts={OPENMC.spectra[p].filter(([e]) => e >= 1e-3).map(([e, f]) => [xr(e), yr(f)] as Pt)} color={OMC_COLOR[p]} />
+          </g>
+        ))}
+        <T x={xr(pe)} y={yr(pf) - 3} anchor="middle" color={OMC_COLOR[front]}>
+          {OMC_NAME[front]}
+        </T>
+      </Frame>
+      <PlantChips value={front} onPick={setFront} testId="spectra-plant" swatch />
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- OpenMC radial power */
+export function RadialPowerDiagram() {
+  const [plant, setPlant] = useState<OmcPlant>("pwr");
+  const { q, peak, peakAt } = quarterFold(OPENMC.radialPower[plant].grid);
+  const n = q.length;
+  const size = 96; // the quarter map fills a 96-px square whatever the mesh
+  const cell = Math.floor(size / n);
+  const x0 = 24;
+  const y0 = 8;
+  const top = 2; // ramp runs 0 → 2 × average
+  const barX = x0 + n * cell + 16;
+  return (
+    <div>
+      <Frame label="Quarter-core radial fission rate, average 1 over the fuel, for this game's plants (OpenMC)" testId="diagram-radial" caption="A quarter of the core, averaged over all four. The center of the core is at the top left. The hottest spot is outlined.">
+        {q.map((row, r) =>
+          row.map((v, c) => (v > 0 ? <rect key={`${r}-${c}`} x={x0 + c * cell} y={y0 + r * cell} width={cell - 1} height={cell - 1} fill={rampColor(v / top)} /> : null)),
+        )}
+        <rect x={x0 + peakAt[1] * cell - 1} y={y0 + peakAt[0] * cell - 1} width={cell + 1} height={cell + 1} fill="none" stroke={C.hi} strokeWidth={1} />
+        {Array.from({ length: 60 }, (_, i) => (
+          <rect key={i} x={barX} y={y0 + 59 - i} width={6} height={1} fill={rampColor(i / 59)} />
+        ))}
+        <T x={barX + 9} y={y0 + 4}>{top}</T>
+        <T x={barX + 9} y={y0 + 33}>1</T>
+        <T x={barX + 9} y={y0 + 61}>0</T>
+        <T x={barX} y={y0 + 74} color={C.hi}>hottest {peak.toFixed(2)}</T>
+      </Frame>
+      <PlantChips value={plant} onPick={setPlant} testId="radial-plant" />
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------- OpenMC pebble 1/M */
+export function PebbleCriticalDiagram() {
+  const { oneM, hCrit } = pebbleOneM(OPENMC.pebble.kByHeightCm);
+  const real = OPENMC.pebble.criticalHeightCm.v;
+  const xr = (h: number) => lin(h, 40, 140, 24, 192);
+  const yr = (m: number) => lin(m, 0, 0.25, 96, 10);
+  const last = oneM[oneM.length - 1];
+  const ext: Pt[] =
+    hCrit === null ? [] : Array.from({ length: 31 }, (_, i) => {
+      const h = last[0] + ((hCrit - last[0]) * i) / 30;
+      return [xr(h), yr(last[1] * (1 - i / 30))] as Pt;
+    });
+  return (
+    <div>
+      <Frame label="1/M approach to critical by loading pebbles, this game's pebble bed (OpenMC)" testId="diagram-pebble1m" caption="Points past critical (k above 1) are left off.">
+        <Box xl="bed height (cm)" yl="1 - k" xt={[60, 80, 100, 120].map((v) => ({ at: xr(v), s: String(v) }))} yt={[0, 0.1, 0.2].map((v) => ({ at: yr(v), s: v.toFixed(1) }))} />
+        <Trace pts={oneM.map(([h, m]) => [xr(h), yr(m)] as Pt)} color={C.copper} />
+        <Trace pts={ext} color={C.copper} dashed />
+        {oneM.map(([h, m]) => (
+          <Dot key={h} x={xr(h)} y={yr(m)} color={C.copper} />
+        ))}
+        {hCrit !== null && (
+          <>
+            <Dot x={xr(hCrit)} y={yr(0)} color={C.copper} />
+            <T x={xr(hCrit) - 10} y={yr(0) - 3} anchor="end" color={C.copper}>
+              line: {Math.round(hCrit)} cm
+            </T>
+          </>
+        )}
+        <VLine x={xr(real)} y0={yr(0)} y1={yr(0.12)} color={C.gold} />
+        <T x={xr(real) + 3} y={yr(0.12) + 4} color={C.gold}>
+          OpenMC {Math.round(real)} cm
+        </T>
+      </Frame>
+    </div>
+  );
+}
+
 export const DIAGRAMS = {
   fission: FissionEnergyDiagram,
   lifecycle: LifeCycleDiagram,
@@ -832,5 +952,8 @@ export const DIAGRAMS = {
   decay: DecayHeatDiagram,
   axial: AxialShapeDiagram,
   mc: MonteCarloDiagram,
+  spectra: SpectraDiagram,
+  radial: RadialPowerDiagram,
+  pebble1m: PebbleCriticalDiagram,
 } as const;
 export type DiagramId = keyof typeof DIAGRAMS | "barriers" | "types";

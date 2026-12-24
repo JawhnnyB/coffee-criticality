@@ -67,9 +67,13 @@ export interface Choice {
   trust?: number;
   culture?: number;
   flag?: string;
+  /** Their face while they answer. Without it, warm: most answers are. */
+  mood?: Mood;
 }
 
 export interface Line {
+  /** Written on the thing you are looking at, when it isn't a person speaking (aftermath/pairWords.ts). */
+  note?: string;
   speaker: string;
   text: string;
   mood?: Mood;
@@ -1642,6 +1646,8 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { rect: t(18, 9, 2, 3), kind: "cabinet", hit: [{ x: 288, y: 144, w: 34, h: 50 }] },
       { rect: t(1, 1, 2, 2), kind: "prints", block: false },
       { rect: t(18, 3, 1, 2), kind: "lamp", block: false },
+      // The night log on its stand (render.ts drawLogStand). It used to be a place on the floor with nothing there.
+      { rect: { x: 183, y: 90, w: 18, h: 12 }, kind: "table" },
     ],
     interacts: [
       { id: "academy", rect: t(14, 5, 3, 3), label: "Academy terminal", kind: "academy" },

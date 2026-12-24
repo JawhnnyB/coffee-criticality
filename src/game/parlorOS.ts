@@ -142,6 +142,7 @@ export const APP_IDS = [
   "news",
   "radiation",
   "nrc",
+  "browser",
   "results",
   "coremap",
   "cam",
@@ -174,6 +175,7 @@ export const APPS: Record<AppId, AppDef> = {
   news: { id: "news", title: "News", short: "NEW", kind: "static" },
   radiation: { id: "radiation", title: "Radiation", short: "RAD", kind: "static" },
   nrc: { id: "nrc", title: "NRC Regulations", short: "NRC", kind: "static" },
+  browser: { id: "browser", title: "Browser", short: "WEB", kind: "static" },
   results: { id: "results", title: "Results", short: "RES", kind: "static", needsDesign: true },
   coremap: { id: "coremap", title: "Core Map", short: "MAP", kind: "static", needsDesign: true },
   cam: { id: "cam", title: "CORE CAM", short: "CAM", kind: "static", needsDesign: true },
@@ -192,7 +194,7 @@ export const APPS: Record<AppId, AppDef> = {
 };
 
 /** The desktop's first icons, before the player pins anything. */
-export const DEFAULT_PINNED: AppId[] = ["design", "academy", "music", "settings"];
+export const DEFAULT_PINNED: AppId[] = ["design", "academy", "browser", "music", "settings"];
 
 /** The room flag that means "the parlor, and its cabinets, have been found". Same flag the world already sets. */
 export const CABINET_FOUND_FLAG = "seen:parlor";
@@ -256,5 +258,3 @@ export function clockText(minutes: number, clock24: boolean): string {
   return `${h12}:${mm} ${h < 12 ? "AM" : "PM"}`;
 }
 
-/** Region is not chosen in this build. Every region line says this. */
-export const REGION_PENDING = "Pending verification";

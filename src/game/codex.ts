@@ -1,3 +1,5 @@
+import { NO_PAGES, type Cite } from "./academy/refs";
+
 /**
  * "How real is this?" Draft notes for the owner. Not regulations, and not a procedure.
  */
@@ -8,33 +10,35 @@ export interface CodexEntry {
   body: string;
   /** What opens it, in plain words, for the owner. */
   opens: string;
+  /** Where its facts are printed, when it states one. */
+  cites?: Cite[];
 }
 
 export const CODEX: CodexEntry[] = [
   { id: "teaching-model", title: "Teaching model", opens: "Open from the start.", body: "The plant is a classroom. Numbers are rounded so a shift can be played. Nothing here is a license, a procedure, or a setpoint to take to work." },
-  { id: "cherenkov", title: "Cherenkov light", opens: "Look at the fuel pool camera.", body: "The blue in a pool is light from charged particles moving faster than light does in water. DOE describes it that way. The picture in the game is a drawing." },
+  { id: "cherenkov", title: "Cherenkov light", opens: "Look at the fuel pool camera.", body: "The blue in a pool is light from charged particles moving faster than light does in water. DOE describes it that way. The picture in the game is a drawing.", cites: [{ ref: "CHERENKOV", page: NO_PAGES }] },
   { id: "freeze-valve", title: "Freeze valves", opens: "Look at the freeze-valve camera, or catch that event.", body: "MSRE held a plug of salt frozen with cooling air. Stop the air and add heat, and the plug thaws. The fan, the timer, and the trip in the game are not that plant." },
-  { id: "beavrs", title: "BEAVRS", opens: "Open the refuelling outage.", body: "BEAVRS is a public benchmark of a 4-loop Westinghouse core, with two cycles of measured data from MIT. The outage uses that map. The cycle runner is this game's own model." },
+  { id: "beavrs", title: "BEAVRS", opens: "Open the refuelling outage.", body: "BEAVRS is a public benchmark of a 4-loop Westinghouse core, with two cycles of measured data from MIT. The outage uses that map. The cycle runner is this game's own model.", cites: [{ ref: "BEAVRS", page: "Table 25, p. 73" }] },
   { id: "rounds", title: "Rounds", opens: "Take a night watch.", body: "Real plants are walked. People look, and they write down what they saw. The cameras, the tablet, and the timer are the game's way of playing that idea." },
   { id: "turnover", title: "Turnover", opens: "Finish a night and read the sheet.", body: "A real watch ends with a turnover: what happened, what is still open, what the next person needs. Elena's sheet is a story version of that, not a form from a plant." },
   { id: "relief-valve", title: "Relief valve", opens: "Catch the steam leak, on the day or on the night board.", body: "A relief valve that weeps can drop pressure. The day hiss and the night pressurizer event are that kind of story. The words to say, and the valve to touch, are not in this game." },
-  { id: "primary-pressure", title: "Primary pressure", opens: "Design a plant.", body: "The PWR board sits near 15.5 MPa, about 2250 psia, so the water stays liquid. That matches the public band. It is not one unit's setpoint." },
+  { id: "primary-pressure", title: "Primary pressure", opens: "Design a plant.", body: "The PWR board sits near 15.5 MPa, about 2250 psia, so the water stays liquid. That matches the public band. It is not one unit's setpoint.", cites: [{ ref: "USEPR", page: "PDF p. 8", pdf: 8 }, { ref: "INL", page: "p. 27", pdf: 39 }] },
   { id: "steam-pressure", title: "Steam pressure", opens: "Design a plant.", body: "The steam-generator gauge sits near 6.9 MPa, about 1000 psi. A public 4-loop example uses that steam pressure. The alarm band around it is the game's." },
-  { id: "bwr-pressure", title: "A boiling core", opens: "Design a BWR, or stand that night.", body: "A BWR boils in the vessel near 7 MPa, about 1,000 psi, on this board and in the builder alike. It is a classroom rounding, not a dome pressure to use." },
+  { id: "bwr-pressure", title: "A boiling core", opens: "Design a BWR, or stand that night.", body: "A BWR boils in the vessel near 7 MPa, about 1,000 psi, on this board and in the builder alike. It is a classroom rounding, not a dome pressure to use.", cites: [{ ref: "INL", page: "p. 34", pdf: 46 }] },
   { id: "pebble-helium", title: "Helium and pebbles", opens: "Design a pebble plant, or stand that night.", body: "Published HTR-PM tables use about 7 MPa helium and an outlet near 750 °C. The night board and the builder both follow that. It is not an NRC plant." },
   { id: "cover-gas", title: "Cover gas", opens: "Design a salt plant, or stand that night.", body: "An ORNL drain note uses 5 psig of helium to move salt. The night gauge says 5 psig. The freeze-plug temperature on that board was not found in the notes that were opened." },
   { id: "pool-depth", title: "Pool depth", opens: "Look at the fuel pool camera.", body: "DOE describes a typical spent-fuel pool as at least 40 feet deep. The night gauge reads 7 metres. That gauge is not a pool depth." },
   { id: "pressurizer", title: "Pressurizer", opens: "Catch the day leak, or look at the pressurizer camera.", body: "A PWR pressurizer is the surge tank that keeps primary pressure. The level on the board starts at 55 percent because the game needed a middle. That is not a program band." },
-  { id: "sump", title: "Sump", opens: "File a leak on a night.", body: "Water that does not belong on a floor shows up in a sump. The centimetres on the board are a teaching scale, not an instrument reading." },
-  { id: "false-report", title: "A wrong report", opens: "Take a night watch.", body: "Calling a flicker a leak is how the night fails you. Three wrong reports and Elena takes the chair. That count is a rule of the game." },
-  { id: "coffee", title: "Coffee", opens: "Take a night watch.", body: "The pot is the game's stand-in for attention. A real watch does not run on six cups and a tablet. Brewing here only keeps the cameras up." },
-  { id: "peaking", title: "The peak", opens: "Finish a fuel shuffle.", body: "The shuffle scores assembly peaking: the hottest assembly divided by the average. Plants limit finer things: F_Q(Z), the hottest local spot (tech spec 3.2.1, about 2.3–2.5), and F_ΔH, the hottest whole rod (3.2.2, about 1.5–1.65). The puzzle's line is chosen so the search has a shape; it is not a tech spec limit." },
+  { id: "sump", title: "Sump", opens: "Call a radiation barrier problem on a night.", body: "Water that does not belong on a floor shows up in a sump. The centimetres on the board are a teaching scale, not an instrument reading." },
+  { id: "false-report", title: "A wrong report", opens: "Take a night watch.", body: "Calling in a camera with nothing at risk on it is a false report. Three and Elena takes the chair. That count is a rule of the game." },
+  { id: "coffee", title: "Coffee", opens: "Take a night watch.", body: "The pot is the game's stand-in for attention. A real watch does not run on six cups and a tablet. A fresh pot here takes over an hour, and it only keeps the cameras up." },
+  { id: "peaking", title: "The peak", opens: "Finish a fuel shuffle.", body: "The shuffle scores assembly peaking: the hottest assembly divided by the average. Plants limit finer things: F_Q(Z), the hottest local spot (tech spec 3.2.1, about 2.3–2.5), and F_ΔH, the hottest whole rod (3.2.2, about 1.5–1.65). The puzzle's line is chosen so the search has a shape; it is not a tech spec limit.", cites: [{ ref: "WTSM22", page: "p. 2.2-11" }, { ref: "WTSM22", page: "p. 2.2-15" }, { ref: "SALEM", page: "Table 4.3-2, page 1 of 2" }, { ref: "TS_FQ", page: "pp. 3/4 2-3 and 3/4 2-9" }] },
   { id: "rim", title: "Rim share", opens: "Finish a fuel shuffle.", body: "The rim share is how much of the power sits on the outside of this 36-cell map. Holding it under a half is a rule of the puzzle, not of a core." },
-  { id: "boron", title: "Boron letdown", opens: "Run a cycle in the outage.", body: "A real PWR lets boron fall as the fuel burns, so the core stays critical. The curve in the outage is this simulator beside the plant's measured points. It is not a prediction to operate on." },
+  { id: "boron", title: "Boron letdown", opens: "Run a cycle in the outage.", body: "A real PWR lets boron fall as the fuel burns, so the core stays critical. The curve in the outage is this simulator beside the plant's measured points. It is not a prediction to operate on.", cites: [{ ref: "BEAVRS", page: "Table 25, p. 73" }] },
   { id: "discharge", title: "What leaves the core", opens: "Choose a discharge in the outage.", body: "BEAVRS cycle 1 loaded 1.6 percent fuel with no absorbers in a known pattern. The game asks you to pick the once-burned assemblies of that batch. The score is overlap with that pattern." },
   { id: "rods", title: "Control rods", opens: "Play a rod cabinet.", body: "A rod is absorber you can move. In goes down, out goes up, for a thermal water core. Banks, steps, and cooldowns in the cabinet are a toy of that idea." },
-  { id: "delayed", title: "Delayed neutrons", opens: "Play the delay cabinet.", body: "A few neutrons arrive late, from fission products. That delay is why a core has a slope instead of a step. The cabinet speeds the groups so you can feel them." },
-  { id: "xenon", title: "Xenon", opens: "Play the load cabinet.", body: "Xenon-135 eats neutrons and follows power with a lag. The load cabinet's pulses are a sketch of that lag. They are not a xenon-worth calculation." },
+  { id: "delayed", title: "Delayed neutrons", opens: "Play the delay cabinet.", body: "A few neutrons arrive late, from fission products. That delay is why a core has a slope instead of a step. The cabinet speeds the groups so you can feel them.", cites: [{ ref: "DOE2", page: "NP-04 p. 12", pdf: 104 }] },
+  { id: "xenon", title: "Xenon", opens: "Play the load cabinet.", body: "Xenon-135 eats neutrons and follows power with a lag. The load cabinet's pulses are a sketch of that lag. They are not a xenon-worth calculation.", cites: [{ ref: "DOE2", page: "NP-03 p. 35", pdf: 59 }] },
   { id: "alara", title: "Time, distance, shielding", opens: "Catch the dose story, or open Radiation.", body: "Those three words are the public idea of keeping dose low. The game does not show dose numbers. Standing closer is not a method." },
   { id: "lockout", title: "A tag on a pump", opens: "Catch the tag on day 2.", body: "A tag that says a machine is in service, hung on a machine that is not, is a story about reading the field. The cabinet is a hunt, not a lockout course." },
   { id: "culture", title: "Catch it cheap", opens: "Report something, or hide something.", body: "The week cares whether you say what you saw. That is the game's culture meter. It is not a plant program and it does not score a real crew." },
@@ -136,9 +140,9 @@ export function noteCodexCamera(flags: Record<string, boolean>, scene: string, s
 
 /** A logged night report. A pressurizer relief opens the same note as the day steam leak. */
 export function noteCodexCatch(flags: Record<string, boolean>, eventId: string, accept: readonly string[]) {
-  if (eventId === "porv" || eventId === "spray-by") flags["codex:porv"] = true;
+  if (eventId === "porv") flags["codex:porv"] = true;
   if (eventId === "freeze-air") flags["codex:freeze"] = true;
-  if (accept.includes("leak")) flags["codex:leak"] = true;
+  if (accept.includes("barrier")) flags["codex:leak"] = true;
 }
 /** Optional commentary. Off unless the player turns it on. Draft for the owner. */
 export const WATCHSTANDER: Record<string, string> = {

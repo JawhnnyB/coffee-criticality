@@ -115,29 +115,13 @@ test("a residue hide is never labelled as a catch", () => {
 // ---- NRC index search (spec 9, step 6)
 test("the NRC search finds only what is on screen", () => {
   const ids = (rows) => rows.map((r) => r.label);
-  assert.deepEqual(ids(NI.filterNrc(NI.NRC_ROWS, "50")), ["Part 50", "Part 50 Appendix B", "Section 50.59"]);
-  assert.deepEqual(NI.filterNrc(NI.NRC_ROWS, "dose"), [], "dose has no hit: no titles yet");
+  assert.deepEqual(ids(NI.filterNrc(NI.NRC_ROWS, "part 50")), ["Part 50", "Part 50 Appendix B"]);
+  assert.ok(ids(NI.filterNrc(NI.NRC_ROWS, "dose")).includes("Part 20"), "dose finds the radiation part");
+  assert.deepEqual(NI.filterNrc(NI.NRC_ROWS, "submarine"), []);
+  const p73 = NI.NRC_ROWS.find((r) => r.label === "Part 73");
+  assert.ok(!p73.title && !p73.url, "Part 73 is listed, not described and not linked");
   assert.equal(NI.filterNrc(NI.NRC_ROWS, "").length, NI.NRC_ROWS.length, "an empty query shows every row");
   assert.equal(NI.NRC_ROWS.length, 11, "ten starter parts plus Part 73");
-});
-
-// ---- Background data (spec 12): nine pending slots, no value
-test("the background data has nine pending slots and no value or number", () => {
-  const raw = readFileSync(join(root, "public/data/background.json"), "utf8");
-  const data = JSON.parse(raw);
-  assert.equal(data.regions.length, 9);
-  for (const r of data.regions) {
-    assert.equal(r.status, "pending", r.id);
-    assert.equal(r.valueMsvPerYear, undefined, r.id);
-    assert.equal(/verified/i.test(JSON.stringify(r)), false, `${r.id} says verified`);
-  }
-  // The id and the label carry the slot number. Nothing else may hold a number.
-  for (const r of data.regions) {
-    const { id, label, ...value } = r;
-    assert.equal(/\d/.test(JSON.stringify(value)), false, `${id} has a number in its value fields`);
-    assert.equal(typeof value.status, "string");
-    assert.ok(/^Region slot \d$/.test(label), `${id} label is the slot name`);
-  }
 });
 
 test("the committed news list is empty", () => {

@@ -15,6 +15,8 @@
  * AI-drafted: owner approval pending, and it counts toward the Steam AI disclosure.
  */
 import { COLT_LINES_CYCLES } from "./coltVoiceCycles";
+import { COLT_FLOW } from "./flow/two";
+import { COLT_LINES_SPILLS, SPILL_NAME_SWAPS, SPILL_TITLES } from "./coltSpills";
 
 export type PlantId = "holt" | "colt";
 
@@ -235,6 +237,104 @@ export const COLT_LINES: Record<string, string> = {
   "Holt: Salt sample's back. Set the feed, the sparge and the cleanup for next week.":
     "Colt: Salt sample's back. Set the feed, the sparge and the cleanup. Ask me anything, it's my favourite desk.",
 
+  // The weekly pairs (aftermath/pairWords.ts, words.ts).
+  "Holt: He shut a radiation door himself, and his dosimeter alarmed. He is well. See him before me.":
+    "Colt: He shut a radiation door himself. He's fine, and he's bored. Sit with him first. I can wait.",
+  "Holt: It reached Engineering. I have read that Monday's log. Tommy is at the rope. See him before me.":
+    "Colt: It got into Engineering. Tommy's at the rope, and he could use the company. See him first.",
+  "Holt: We tripped on nights. The log has the time and the cause. That is what a log is for.":
+    "Colt: We tripped on nights, and we're back. Your log is how we fixed it so fast. Get some breakfast.",
+  "Holt: I read your night log twice and found nothing to ask you about. That is rare. Thank you.":
+    "Colt: Four nights, and I couldn't find one thing to ask you about. I bought pastries. They're for you.",
+  "Priya needed a desk, so she has mine. I am standing. I am told it is good for me.":
+    "Priya needed a desk, so I gave her mine and I'm working on the stairs. I've met more people this morning than all last month.",
+  "I walked to the rope this morning and stood there. It did not help. I will do it again tomorrow.":
+    "I brought the cleanup crew coffee as far as the rope. Elena took it the rest of the way. She wouldn't let me past, and she was right.",
+  "I have had three calls about the transformer and one about the pinball machine. The pinball call was longer.":
+    "I've had three calls about the transformer and one about the pinball machine. I'll be honest, I miss the pinball too.",
+  "I have read Jordan's badge number more often today than my own. He did right. I would rather he had not needed to.":
+    "I called Jordan's mom before anyone else could. He did right. I'd rather he hadn't had to.",
+  "Holt: The main transformer burned on nights. Nobody was near it. Tommy needs to hear from you.":
+    "Colt: The main transformer burned on nights. Nobody was hurt. Tommy's taking it hard. See him first.",
+  "Holt: The waste tank ran over and came up through the drains. Mabel had known. She wants to see you.":
+    "Colt: The waste tank ran over and came up the drains. Mabel's upset with herself. Have a cup with her.",
+  "I was asked where people would eat. I had not known they were eating in there. I should have.":
+    "I've moved lunch to my office. Bring a chair. Bring two, if you've got them.",
+  "Holt: A barrier failed on nights, and the building held it. Elena is at the hall door. See her first.":
+    "Colt: A barrier failed on nights, and the building held it. Everyone's fine. Go and give Elena a hand.",
+  "Holt: The fuel pool steamed on nights, and the vents carried it here. Marcus needs to hear from you.":
+    "Colt: The fuel pool steamed on nights, and it got in here. Marcus is hard on himself. Sit with him.",
+  "I asked Marcus why it said thirty. He said he was in a hurry to look unhurried. I have been in that hurry.":
+    "I told Marcus about the time I ordered three thousand hard hats instead of thirty. We still have most of them.",
+  "Holt: It leaked on nights, and the reactor hall is shut. Priya is at the hall door. She asked for you.":
+    "Colt: It leaked on nights, and the hall's shut. Everyone's fine. Priya's at the door, asking for you.",
+  "An instrument told us the truth for a week, and we ordered a new one. I signed the order.":
+    "That monitor tried to tell us all week, and I signed the form to replace it. I've apologised to it. I mean that.",
+  "Holt: He walked through a leak he had hidden, and he told me so himself. He is well. See him first.":
+    "Colt: He hid a leak, then he walked through it. He told me himself. He's fine. Go and sit with him.",
+  "He came to me before I had heard. He stood in my office in paper slippers and said it plainly. I thought very highly of him.":
+    "He came and told me before anyone else could. In paper slippers. I got him a coffee and told him I'd want him on my crew any day.",
+  "Holt: The emergency bus went dead, and the cause was a line I left out of a log. I am at Mabel's.":
+    "Colt: The emergency bus went dead, and that's on me. I left a line out of a log. I'm at Mabel's.",
+  "The diesel starts on the first try. I went and listened to it.":
+    "First try, every time. I've been down there twice just to hear it.",
+  "The diesel starts on the first try. It took us three days to trust it.":
+    "First try, every time. Three days, though. I owe Mabel three days of pinball.",
+  "Thank you for coming up. I am closing the log on last night's diesel test.":
+    "Hey, come in, grab a chair. I'm just closing the log on last night's diesel test.",
+  "Is there something wrong with it? It did start.":
+    "Something wrong with it? It did start. I didn't want anybody fretting over the weekend.",
+  "Yes. It is. I have corrected that for other people for twenty years. I will write it back in. Both tries, and my initials.":
+    "You're right. I was being nice, and nice isn't the job. Both tries go back in, with my name next to them. Thank you.",
+  "It did. Thank you.":
+    "It did. Thanks. Get yourself home.",
+  "The second try went back in the log, and somebody read it. The fuel pump was nearly finished. It would have been dead when we needed it.":
+    "You had me put that second try back in, and somebody read it. The fuel pump was nearly gone. It would've been dead when we needed it.",
+  "I have tidied lines like that before, and I was thanked for it. Thank you for not thanking me.":
+    "I left it out so people wouldn't worry. Turns out worrying was the useful part. Thank you for telling me.",
+  "You called a dead bus while it was still a short one. The diesel needed three tries. I had known about the second.":
+    "You called that dead bus fast. The diesel took three tries. I knew about the second one, and I didn't write it down.",
+  "I have written that down, with the date. Thank you for the time and the place.":
+    "It's written down now, and so is your name. Thank you for having my back when I didn't have yours.",
+  "I have been looking at a dark room for some time. Mabel says that is allowed.":
+    "Sit down a minute. I've been apologising to the pinball machine.",
+  "The diesel took two tries. I wrote that it started. I tidied it. That is my half.":
+    "The diesel took two tries, and I only wrote that it started. I didn't want anybody worrying. That's my half.",
+  "The people rebuilding it need to know how long the bus was dead. What did you see?":
+    "The crew needs to know how long the bus was dead. No trouble in it for you. What did you see?",
+  "Thank you. That is exact, it is not flattering, and I can use it. The lights will be back tomorrow.":
+    "Thank you. That can't have been fun to say to your boss. We'll have the lights back tomorrow.",
+  "Yes. That is what I said.":
+    "Yeah. That's what I said, too. My door's open if you think of anything.",
+  "They are testing it as if the bus was dead all night. It would help to know.":
+    "They're testing it as if the bus was dead all night. If you've got anything at all, it helps.",
+  "Thank you for coming back. I know how long that walk is. I made it on Monday.":
+    "Thank you for coming back. I made the same walk on Monday, and it felt about a mile long.",
+  "I gave them your time, and I gave them your name. It was a good line in a log.":
+    "I passed your time on, with your name on it. They said to say thanks.",
+  "I am still here. The room is still dark.":
+    "Still dark in there. Still my fault. Have you eaten?",
+  "Holt: The hall is shut while they look for it. I think you already know. I am at the hall door.":
+    "Colt: The hall's shut while they look for it. I'm at the hall door, and I've got two coffees.",
+  "They have been through every sheet but one. Nobody wanted to be the person who checked yours.":
+    "They've been through every sheet but yours. Nobody wanted to be the one. That's how much they like you.",
+  "I let them not check it, because it had your name on it. That is my half.":
+    "I let it slide, because it had your name on it. That's my half. It should've been checked, same as anybody's.",
+  "What do you have for me?":
+    "So. What've you got for me?",
+  "Thank you. A time, a place, and what you saw. I asked you for that on your first morning. The hall opens tomorrow.":
+    "Thank you. That's the hardest one there is, and you just did it. We'll open the hall tomorrow. Here, this one's yours.",
+  "Maybe. Then we will check every copy. That is Thursday.":
+    "Could be. We'll check every copy, then. That's Thursday. The coffee's still yours.",
+  "They are on the last stack of sheets. Yours is at the bottom. Nobody has said so out loud.":
+    "They're on the last stack, and yours is at the bottom. I haven't said anything. I'd rather you got to.",
+  "Thank you. I know what that cost. It costs less the sooner you do it. I learned that late.":
+    "Thank you. I know that one cost you. I've made that walk, and I was a lot slower than you.",
+  "I told the floor what you told me. Nobody laughed. Two people went back and read their own sheets.":
+    "I told the floor what you told me. Two people went straight back and read their own sheets. That's you, that is.",
+  "They are still reading.":
+    "They're still reading. Come and find me if you want to talk.",
+
   // End of day.
   "Holt: Times and places, all week. That's a review I can actually fund. Thank you.":
     "Colt: You came and found me every time this week. Thank you. That's what makes this place work.",
@@ -242,6 +342,8 @@ export const COLT_LINES: Record<string, string> = {
     "Colt: You're skilled. My job is making the floor safe enough for you to use it. Tell me where I fell short.",
 
   // Night 4.
+  "It should be a lighter night. I have seen more go wrong on the light ones. Keep looking until six.":
+    "It should be a lighter night. That's when we all start thinking about breakfast. Keep looking for me, right up to six.",
   "Holt. Last night of the rotation. I won't keep you.": "Colt here. Last night of the rotation. Just ringing to say thanks. How are you holding up?",
   "Whatever the board says at six, I want the log honest more than I want it clean. Thank you for standing these.":
     "Whatever the board says at six, write it the way it happened. And get some sleep after. That's an order, kindly meant.",
@@ -349,7 +451,7 @@ export const COLT_LINES: Record<string, string> = {
   "Holt hasn't handed you Board A yet. He's in Control.": "Colt wants to show you Board A himself. He's in Control.",
 };
 
-Object.assign(COLT_LINES, COLT_LINES_CYCLES);
+Object.assign(COLT_LINES, COLT_LINES_CYCLES, COLT_LINES_SPILLS);
 
 /** Lines built from numbers. */
 export const COLT_PATTERNS: [RegExp, string][] = [
@@ -369,6 +471,7 @@ export const NAME_SWAP_OK: string[] = [
   "Close the week with Holt",
   "The board  ·  Holt",
   "Write it up for Holt.",
+  ...SPILL_NAME_SWAPS,
 ];
 
 /** Keys for lines the content scan can't reach (sim.ts strings, variant asks). */
@@ -377,10 +480,11 @@ export const EXTRA_KEYS: string[] = [
   "Find Holt. Afternoon check-in.",
   "Afternoon. The stack's shadow is long. Holt will want a real answer.",
   "Your seat on the review board is still yours. Last vote, as before.",
+  ...Object.keys(SPILL_TITLES),
 ];
 
 export function coltWritten(t: string): boolean {
-  return Object.prototype.hasOwnProperty.call(COLT_LINES, t) || COLT_PATTERNS.some(([r]) => r.test(t));
+  return Object.prototype.hasOwnProperty.call(COLT_LINES, t) || Object.prototype.hasOwnProperty.call(COLT_FLOW, t) || COLT_PATTERNS.some(([r]) => r.test(t));
 }
 
 function swapName(t: string): string {
@@ -395,6 +499,7 @@ function swapName(t: string): string {
 export function plantText(t: string, plant: PlantId | string): string {
   if (plant !== "colt" || !t) return t;
   if (Object.prototype.hasOwnProperty.call(COLT_LINES, t)) return COLT_LINES[t];
+  if (Object.prototype.hasOwnProperty.call(COLT_FLOW, t)) return COLT_FLOW[t];
   for (const [r, rep] of COLT_PATTERNS) if (r.test(t)) return t.replace(r, rep);
   return swapName(t);
 }

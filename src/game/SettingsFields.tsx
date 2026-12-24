@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { refreshMix, unlockAudio } from "./audio";
 import { ACTS, binds, keyLabel, resetBinds, setBind, type Act } from "./binds";
 import { UI } from "./uiStrings";
+import { deskEarly, deskEarned, setDeskEarly } from "./deskLock";
 import { applyWindow, isDesktop, readWindow, type WindowMode } from "./windowMode";
 import {
   mixLevels,
@@ -60,6 +61,7 @@ export function SettingsFields() {
   const [listen, setListen] = useState<Act | null>(null);
   const [desk, setDesk] = useState(() => isDesktop());
   const [win, setWin] = useState(() => readWindow().mode);
+  const [early, setEarly] = useState(() => deskEarly());
 
   useEffect(() => {
     if (!listen) return;
@@ -226,6 +228,23 @@ export function SettingsFields() {
         {UI.resetKeys}
       </button>
       <p className="text-[11px] text-subtle">{UI.keysNote}</p>
+      {deskEarned() ? null : (
+        <>
+          <button
+            type="button"
+            className={early ? "btn-primary" : "btn-ghost"}
+            data-testid="desk-early"
+            aria-pressed={early}
+            onClick={() => {
+              setDeskEarly(!early);
+              setEarly(!early);
+            }}
+          >
+            {early ? UI.deskEarlyOn : UI.deskEarlyOff}
+          </button>
+          <p className="text-[13px] text-subtle">{UI.deskNote}</p>
+        </>
+      )}
     </div>
   );
 }

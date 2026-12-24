@@ -2,6 +2,7 @@
  * The in-game codex. A note stays locked until play opens it.
  * Watchstander notes are optional and off until the player asks. Drafts for the owner.
  */
+import { Cites } from "./browser/BrowserApp";
 import { useState } from "react";
 import { CODEX, WATCHSTANDER, codexUnlocked, type CodexPlay } from "./codex";
 import { PAL } from "./palette";
@@ -50,6 +51,11 @@ export function CodexPanel({ play }: { play: CodexPlay }) {
               <p style={{ margin: 0, fontSize: "var(--text-small)" }}>
                 <b>{entry.title}.</b> {unlocked ? entry.body : `Still locked. ${entry.opens}`}
               </p>
+              {unlocked && entry.cites ? (
+                <p style={{ margin: "2px 0 0", fontSize: "var(--text-small)" }}>
+                  <Cites cites={entry.cites} />
+                </p>
+              ) : null}
               {extra ? (
                 <p style={{ margin: "2px 0 0", fontSize: "var(--text-small)", color: PAL.copperD }} data-testid={`codex-note-${entry.id}`}>
                   Watchstander note, draft: {extra}

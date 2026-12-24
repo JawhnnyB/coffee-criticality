@@ -47,6 +47,18 @@ Other options: leave the card saying chloride and change the drawing, or show bo
 - `PlantHud.tsx` already had a line list per type. It was not copied into `siteText.ts`.
 - The Academy page "The vessel has names" still has the PWR sentence in `content.ts`. The screen reads `siteText` instead, so a non-PWR site does not show the PWR sentence. The content.ts sentence was not rewritten, so the PWR words stay the source.
 
+## Night Watch, second version (23 December, Claude)
+
+Evidence: `docs/audit/2026-12-23-night-watch/`. The owner asked for the calls, the wider problem list, the coffee rule, the mechanical check of the pictures and the bug fixes, and approved putting them in on 23 December. Still to read:
+
+- **Words.** Every problem's title, what Jordan sees and why it matters (`src/game/nightwatch/sites.ts`), the coach and pause lines, and four new Elena lines in `turnover.ts` (`ELENA_LATE`, `ELENA_B_FALSE`, `ELENA_C_FALSE`, `ELENA_RELIEVED`). They replace lines that could contradict the log. All drafted by Claude.
+- **"Main transformer fire."** Grok drew it fully on fire, so the problem is named for the picture.
+- **The locked high radiation door is a radiation barrier.** The NRC files it under worker radiation safety, apart from the fuel, coolant and containment barriers. Simplified on purpose.
+- **Problems left by day take a place in the night** instead of adding to it, so a hard week is not also a longer night. The hidden tag is now one problem, the IN SERVICE sticker; "tag missing" had no picture of its own.
+- **A hidden day log** leaves the first pot empty for an hour. It used to take a pot away.
+- **An hour of the night is a real minute,** down from 75 seconds.
+- **The Friday repair "an extra pot of coffee for nights"** (GAME-FLOW.md) needs a new meaning now that cups have no limit. Suggested: the next pot is ready sooner.
+
 ## Controls
 
 Chosen: `siteControls.ts` maps operator input onto the power, flow, and rods the bench already writes. The sim files were not edited.
@@ -651,3 +663,181 @@ Owner-approved wording from the tonight brief applied on `g/demo-b`:
 - Cold open drops “loading sheet” for pebble and salt
 - Friday desk prompt follows the job
 - Week 2 Day 1 and Jordan greet for returning players
+
+## Art samples: two looks for the whole game (22 December 2026, Claude, on `c/art-samples`, not merged)
+
+Owner direction, 22 December: the art styles clash; make samples, wait for approval, then overhaul. The proposal is two looks: warm pixel art for the world, and dark screens in the 3D core's colours for the plant's own displays. The night cameras and the painted memories stay as they are.
+
+- **Sample 1:** Elena's talk face redrawn in the walking sprites' style, six moods (`tools/artkit/crew_faces.py`, `public/art/ui/faces-crew/`). The rest of the crew still have the old faces.
+- **Sample 2:** the PWR's fuel rod, assembly and full-core cards in 3D (`src/game/scale3dScene.ts`, `useScale3D.ts`). The other three reactors still have the flat drawings.
+- **New line to approve:** "Color is power by height, from OpenMC, in the hottest assembly. Pins in one slice are drawn alike. Not to scale."
+
+Evidence: `docs/audit/2026-12-22-art-samples/`.
+
+## The art overhaul (22 December 2026, Claude, on `c/art-overhaul`, not merged)
+
+The owner approved the samples and the overhaul on 22 December. New words that went in with it, still to be read by the owner:
+
+- Card names: "One pebble", "Pebble pack", "Salt channels", "Graphite blocks".
+- Pebble: "Color is power, from OpenMC. The first card is the hottest pebble, with one coated speck enlarged. Not to scale."
+- Salt: "Color is power by height, from OpenMC, in the hottest channel. Not to scale."
+- Settings: "Talk faces: anime" is now "Talk faces: crew".
+
+Rules: `docs/STYLE-RULES.md`. Evidence: `docs/audit/2026-12-22-art-overhaul/`.
+
+## Page numbers, readable words, in-game browser (22 December 2026, Claude, on `c/sources-browser`, not merged)
+
+The owner asked for all three on 22 December. Words and numbers in it that are AI-drafted and still need a yes:
+
+- **Regulation notes:** the one-line "about" and the main points for ten parts of 10 CFR (`src/game/nrcIndex.ts`). The titles were read on eCFR and nrc.gov and match. The points were read from eCFR, some from copies dated October 2026. This replaces the old rule that no title shows until the owner checks it.
+- **ALARA:** the Part 20 page says the NRC proposed replacing the ALARA rule in July 2026 and that no final rule was out in early December. Re-check before any release.
+- **Notes beside numbers:** the short "what the page prints" lines in the Academy (`prints` in `curriculum.ts`).
+- **Four numbers changed** to match their page: listed in `docs/audit/2026-12-22-sources-browser/pages.md`.
+- **Short diagram labels and captions** in the Academy, cut or moved so they can be read.
+- **Browser wording** (`src/game/browser/BrowserApp.tsx`).
+- **New font:** Departure Mono replaces Pixelify Sans everywhere.
+
+Evidence: `docs/audit/2026-12-22-sources-browser/`.
+## OpenMC results plates (20 December 2026)
+
+- **Decided by the owner, 20 December 2026 (in chat):** "prepare Grok to design the images for the results due to Grok's high fidelity imagination generation tool". C narrowed this to pictures with nothing readable in them: every chart, map and number is drawn in code from the data.
+- **Applied:** four header plates for the "This plant in OpenMC" card on Priya's desk, made with Grok Imagine from OpenMC's geometry slices in `docs/grok/openmc-results/ref/`, box-sampled, snapped to the game palette and written at 320×180 with hard edges and no vignette. No numbers, letters, labels, axes or chart shapes. Paintings kept in `reference/painted/openmc/`.
+  - `public/art/plates/plate_openmc_pwr.png`, `plate_openmc_bwr.png`, `plate_openmc_msr.png`, `plate_openmc_pebble.png`
+- **Waiting on the owner:** whether to keep the PWR, molten salt and pebble plates as they are. They follow OpenMC's geometry less closely than the BWR plate (round fuel rings instead of square assemblies; a triangular web instead of square graphite stringers; one large cut pebble instead of the bed). See `docs/audit/2026-12-20-openmc/README.md`.
+
+## One look for the plant's screens, Radiation filled in, Pennsylvania (22 December 2026, Claude, on `c/fill-out`, not merged)
+
+The owner asked for all of this on 22 December. Still to be read by the owner:
+
+- **Radiation app wording** (`src/game/radiation.ts`, `RadiationApp.tsx`): AI-drafted lines around sourced figures. Every figure names its source, and the source opens in the Browser.
+- **Results and Core Map wording** (`ResultsApp.tsx`, `CoreMapApp.tsx`): AI-drafted lines that say what each OpenMC curve shows.
+- **Core Cam wording** (`CoreCamApp.tsx`), and the "PREVIEW" it shows before Unit 1 has ever run.
+- **Region:** Pennsylvania, fixed, not a choice. Unit 1 and Lake Master stay made up. `region.ts` holds the weather, daylight, background dose and plants. The save file is unchanged.
+- **Daylight:** the painted sky now follows Harrisburg's sunrise and sunset for the season. A winter shift ends in the sunset, a fall one in golden light, a summer one in the afternoon. The room is never painted darker than dawn during a shift.
+- **The four painted OpenMC plates are out of the game.** The owner had asked Grok for them on 20 December, then on 22 December pointed at them as clashing. Real power maps drawn from the runs stand in their place. The paintings are still in `reference/painted/openmc/`.
+- **Burnup:** the PWR line now has a sourced fuel mass (BEAVRS Table 1, p. 3). The boiling water core still has none, and says so.
+- **Grok's `g/arcade-look`** is merged in, except FISH and HORDE, which had lost their drawings to plain blocks. LOTOTO says "red tag" now, because the tag is red.
+
+Evidence: `docs/audit/2026-12-22-fill-out/`.
+
+## Monday on the new flow, and the computer comes last (22 December 2026, Claude, on `c/monday`, not merged)
+
+- **Decided by the owner, 22 December 2026:** the flow in `docs/GAME-FLOW.md`, all six decisions. And: "Let's make the computer screen be either a first to open or last to unlock kind of feature... I think that's the best system to build into, after the rest of the game is experienced." Built as last to unlock: it opens when week 10 ends.
+- **My choice, say if you'd rather not have it:** a switch in Settings that opens the computer early. Weeks 2 to 10 are not on the new flow yet, so without it nobody could reach the reactor tools, you included.
+
+Still to be read by the owner (AI-drafted, counts toward the Steam AI disclosure). Lines marked OWNER in the file are the owner's or were approved before:
+
+- **Monday's lines** (`src/game/flow/monday.ts`): Mabel's "one thing on my wall is wrong", Elena's and Holt's last lines, the three looks, the note and its three choices, the valve job, the four evenings, what the floor writes back.
+- **The letter** (`src/game/flow/Letter.tsx`): the welcome and one line for each plant.
+- **The laptop** (`LAPTOP_LOCKED` in `monday.ts`, and the week 10 card in `GameApp.tsx`): "It's yours now, love. Everyone's put something on it for you."
+- **Valve 14's story, made exact:** the order was to shut 14-B, the night crew shut 14-R, and Elena signed the log. Once it is put right, the board and the paper both say 14-B CLOSED (they said 14-R before).
+- **Priya's last scene** now counts a reload signed on the floor on an outage Friday, because the computer it used to need is shut.
+- **Until Friday is built**, the reactor builder can only be reached from the computer.
+
+Evidence: `docs/audit/2026-12-22-monday/`.
+
+## Where the neutrons go: a sample to replace the builder's extra detail (22 December 2026, Claude, on `c/neutron-life`, not merged)
+
+The owner asked whether the buckling, six-factor and other lessons belong in the reactor builder, whether their pictures match the physics, and for real numbers only. The part-by-part answer is `docs/audit/2026-12-22-builder-physics/README.md`.
+
+- **Approved by the owner, 23 December 2026:** (1) the sample replaces the lesson buttons, the equation, the code listing and the switches in the builder; (2) the k formula goes, and each plant's control offers only settings that have a finished run; (3) the lessons stay in the Academy, with the mistakes fixed and the wrong pictures redrawn from our runs. Built into the game on 23 December (next entry). The neutron counts for the PWR, BWR and salt still need the PC run.
+- **Asked for by the owner, 23 December 2026:** burn the fuel, shuffle it and burn it again in OpenMC, so the fuel shuffle has real numbers. The run is `tools/openmc/burn/`.
+- **`shuffleModel.ts` is frozen.** Its scoring is a teaching formula, not physics. Giving the shuffle real teeth means a new solver beside it, fed by the burn results, and the owner's word on whether it replaces the frozen one.
+- **Needs a run on the owner's PC:** `tools/openmc/neutron_life/run_all.py`, about two hours, 19 cases. Three are new: the PWR assembly at 3.5, 4.5 and 5.0 %, because the builder offers those and nothing was ever run for them. Until then only the pebble bed has a neutron count. The other three say so on screen.
+- **AI-drafted words to read:** `src/game/neutrons/NeutronLife.tsx` (`FateWords`, `BACK`, `HILL_TEXT`, `WAITING`, `AROUND`) and `KNOB` and `verdict` in `model.ts`.
+- **`computeKeff` is still used by the frozen `sim.ts`** for the k it saves in the run history, so removing it from the builder does not remove it from there.
+
+## Night Watch, second version (23 December 2026, Claude, on `c/night-watch-2`, not merged)
+
+- **AI-drafted words to read:** problem titles, looks, reasons and log lines in `src/game/nightwatch/sites.ts`, and the coach and turnover lines.
+
+Evidence: `docs/audit/2026-12-23-night-watch/`.
+
+## Days and nights answer each other (23 December 2026, Claude, on `c/aftermath`, not merged)
+
+- **Asked for by the owner, 23 December 2026:** days and nights that change each other's dialogue and daily tasks, with places shut by spills, and "only the worst accidents that spill over".
+- **My choice, say if you want it changed:** which four count (`src/game/nightwatch/harm.ts`). The mildest is the radiation door, and it is also the lesson on the very first night, so a new player can lose Jordan for night 2.
+- **My choice:** a place opens the day after you say when it began, or on Thursday if you never do.
+- **My choice:** the new grade weights (10, 20, 30) and C at 70 instead of 72, so one accident alone is a C.
+- **AI-drafted words to read:** everything in `src/game/aftermath/words.ts` (Holt's briefs, the four talks at the rope, 24 crew lines, the thank-yous, the small events), `src/game/nightwatch/handover.ts`, and Colt's twelve versions in `coltVoice.ts`.
+- **When Tuesday to Friday move to the new flow** (`c/week-one`), the first job and the next step need their place there. Until then they show on every day that still runs the old way, which is every week from 2 on.
+
+Evidence: `docs/audit/2026-12-23-aftermath/`.
+
+## One pair a week (23 December 2026, Claude, on `c/pairs`, not merged)
+
+- **Asked for by the owner, 23 December 2026:** one possible spill-over a week, each with its own reason, told as a pair, and only ever on the last night of the watch. This replaces the four kinds of accident above.
+- **My choice, say if you want any changed:** the ten pairs. The people and most of the mistakes are the ones approved in `docs/GAME-FLOW.md`. The causes, the days and what each one costs are mine.
+- **Changed from the plan:** week 5 is two digits in a temperature, not two valve numbers, because Elena already tells the valve story in her tier 3 scene.
+- **AI-drafted words to read:** all of `src/game/aftermath/pairWords.ts` and `words.ts`, and Colt's versions in `coltVoice.ts`.
+
+Evidence: `docs/audit/2026-12-23-pairs/`.
+
+## Day weeks and night weeks take turns, and people have weekends (23 December 2026, Claude, on `c/swing-weeks`, not merged)
+
+- **Asked for by the owner, 23 December 2026:** week 1 is days, week 2 is nights only, week 3 is days only. On the first day of each week everybody tells you about their weekend if you are on good terms, and somebody with a problem with you doesn't talk to you. Every final night has one accident that spills into the next workday, with more accidents written if there weren't enough.
+- **Decided by the owner, 23 December 2026:** ten weeks, four nights every night week, and no jellyfish. See the next section.
+- **My choice:** how far an accident spills. Called in time: Monday morning, and you decide whether it opens now or tomorrow. Missed, and nobody's fault: until you say when it began, or Wednesday. Missed, and yours: the same, or Thursday.
+- **My choice:** what makes somebody stop talking to you (`src/game/weekend/issues.ts`). Elena for the valve, Tommy for the tag, Marcus for the sticker, Holt for the log, Jordan for two things hidden, Mabel for three, anybody for a question you never answered, and anybody who lost 5 trust in a week. It lasts until you say it.
+- **My choice:** at night only Elena, Jordan and Mabel are on site, so only those three talk about their weekend on the first night.
+- **Moved:** the finale and Mabel's laptop now come at dawn after the last night, not on the Friday before it.
+- **AI-drafted words to read:** `src/game/weekend/weekends.ts` (everybody's weekends), `src/game/weekend/coldWords.ts` (when they aren't speaking to you), `src/game/aftermath/ownWords.ts` (ten new accidents), the `clean` parts of `src/game/aftermath/pairWords.ts`, and Colt's versions in `src/game/coltSpills.ts`.
+
+Evidence: `docs/audit/2026-12-23-swing-weeks/`.
+
+## Ten weeks, four nights, and a hard night in the middle (23 December 2026, Claude, on `c/swing-weeks`, not merged)
+
+- **Asked for by the owner, 23 December 2026:** "I am fine with 10 weeks just to add extra headspace. It allows people to continue playing the game. Also every week should be 4 nights, with the 2nd or 3rd night being the hardest of the week. The jelly fish problem should leave."
+- **How I read it, say if it's wrong:** the story is ten weeks and ends at dawn after week 10, and the same save can carry on into week 11 and up to week 20. After that, week 1 comes round again.
+- **My choice: which mistakes are in the ten weeks.** Five fit: Tommy's valve, Tommy's fan, Mabel's gauge, Marcus's thirty days, and yours. Jordan's, Priya's, Tommy's rag, Holt's and Elena's are in weeks 11 to 20.
+- **My choice: the outages** are the Fridays of weeks 3, 7 and 9. Your plan said 3, 6 and 9, and week 6 is nights. All three are before the ending, so the core that is entirely yours is still true at the end. One more comes in week 15.
+- **My choice: which night is hard.** The third in weeks 2, 6, 10 (and 14, 18), the second in weeks 4 and 8 (and 12, 16, 20). Week 2's has four problems, and the later ones have five. The last night has three, counting the accident.
+- **Changed to fit:** in a PWR, the number you get wrong in week 9 is now the boron for the restart, because the old core has almost none left by then. Marcus's weekends moved so that his answers in the mirror come before his board and the cheese comes after it.
+- **AI-drafted words to read:** `rotationScenes.ts` (Jordan, Mabel and Holt on which night is hard), Colt's version in `coltVoice.ts`, the ending card in `campaign.ts` ("You could stop here...", and the one for when the reactor hall is roped off), and one line of Mabel's in `weekends.ts` about the second tune.
+
+Evidence: `docs/audit/2026-12-23-ten-weeks/`.
+
+## Every later day week, written like week 1 (23 December 2026, Claude, on `c/ten-weeks`, not merged)
+
+- **Decided by the owner, 23 December 2026:** the five mistakes in the ten weeks are the right ones, "if made to continue on the next day". Combine the ten weeks with week 1. "Perfect the future weeks like the first week we have honed a ton of detail on. Make sure its applied."
+- **Done:** `c/week-one` is merged into this branch, and weeks 3, 5, 7, 9, 11, 13, 15, 17 and 19 each have five days of their own. The old days (valve, tag, sticker, log) are only in week 1 now.
+- **My choice, say if you want any changed: the 27 other mistakes.** Only the ten pairs were approved. The rest are mine:
+  - Week 3: Elena's schedule takes both cooling trains apart at once. Jordan's missing socket. Marcus's old page in Control.
+  - Week 5: Priya's meter that never got set. Elena's hours. Jordan's rope, moved for a cart.
+  - Week 7: Tommy's wrong rubber ring. Priya's slot that is already full. Jordan's round he didn't walk.
+  - Week 9: Holt's slide that says two. Elena's alarm that was switched off. The apprentice's skipped button.
+  - Week 11: Marcus's average. Elena's phone off its hook. Priya's number from the laptop.
+  - Week 13: Elena's missing painter. Tommy's loose bolt. Holt's forty signatures.
+  - Week 15: Marcus's row five. Priya's gauge that only she can read. The plastic that two people each thought the other had.
+  - Week 17: Priya's missing dot. Marcus's clean page. Tommy's tidy shop.
+  - Week 19: Tommy's step two. Marcus marking the right answer wrong. Jordan's joke that wasn't one.
+- **My choice: a new engineer arrives in week 19.** They have no name, and Mabel gives them a cup. `docs/GAME-FLOW.md` has somebody new walking in at the ending. I put them in the last written week, so the ending card stays as it was.
+- **My choice: small people.** Dale the night supervisor was already in Week 1. Colin the painter, Pete with the boat, Tommy's apprentice, a second Jordan who bowls and a heron are new. None is on screen.
+- **My choice: week 1 has "Give them an hour" left out,** as your plan says. It starts in week 3. It works if you have made a friend of that person, and the note tells you whether you have.
+- **My choice: Holt's Friday repair** can fix the mistake that is waiting for the last night. It used to fix whichever came first.
+- **Changed to fit:** a few of the last-night lines in `pairWords.ts`, which took for granted that you had told somebody to their face.
+- **Fixed on the way:** `package.json` says that no file has side effects, so the first way I filed the weeks would have left them out of the published game. They are a plain list now, and I checked the build for them. After a bad last night, whoever the day needs is at their post, not at the rope. A job's button no longer moves when somebody says a longer line.
+- **AI-drafted words to read:** all nine files in `src/game/flow/weeks/` (about 4,500 pieces of text, long and short, with Colt's versions beside Holt's), the mornings after week 1 in `flow/plan.ts`, and the four endings in `ownNumberLine` in `campaign.ts`.
+
+Evidence: `docs/audit/2026-12-23-later-weeks/`.
+
+## Week 1 on the new flow, the builder and the lessons (23 December 2026, Claude, on `c/week-one`, not merged)
+
+The owner asked for all three on 23 December: fix the reactor lessons, put the new screen in the builder, and build Tuesday to Friday. He also asked for the neutron screen to be a real chart. Evidence: `docs/audit/2026-12-23-week-one/`.
+
+**AI-drafted words to read:**
+
+- `src/game/flow/days.ts`: every line not marked OWNER. Tuesday's lockout, Wednesday's bench, Thursday's night with Jordan, Friday's door, the notes, the evenings, the repair card, and one line of small talk for each person each day.
+- `src/game/academy/lessons.ts`: 23 lessons, reworded where they were wrong.
+- `src/game/ReactorBuilder.tsx` and `src/game/neutrons/NeutronLife.tsx`: Priya's lines and the words under the charts.
+- `src/game/nightwatch/rotationScenes.ts`: the opener for a week with a single night, and the line about Elena's van.
+
+**Choices made so the work could go on:**
+
+- **The floor's k** is 1.00 when trust and candor are both 4 or more, which is where `floorCulture.ts` already said a floor becomes Respect. Someone who handles every day well gets there by Tuesday or Wednesday, and it starts again each week. That is too early for the number week 10 turns on. Recommended: carry it from week to week, and make each step smaller. Not changed yet, because it belongs with weeks 2 and 3.
+- **Telling someone** pays trust and costs the evening. **Writing it up** pays candor and counts toward Friday's repair, and costs a little trust. **Leaving it** keeps your evening, costs both, and puts the problem on the cameras.
+- **Friday's repair** needs three write-ups. "Fix what you left" shows only when something was left.
+- **Single nights** are gone since the ten weeks: every night week has four.
+- **The BWR and the pebble bed** sign at the finished run closest to k = 1 (1.015 and 1.014). A pebble run near 97 cm and a BWR run near 77 % blades would let both sign closer to 1.
+- **Holt in his chair on Thursday** is `scene-control-sat.png`, made by moving pixels that were already in his picture (`tools/artkit/scene_holt_sits.py`). No image model.
+- **No Navy or plant procedure was used.** The four steps follow OSHA's public lockout rule (29 CFR 1910.147: isolate, lock or tag, then check), and Tommy's four words were already in the game.

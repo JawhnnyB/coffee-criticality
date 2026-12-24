@@ -3,7 +3,7 @@
 import { artId, sceneArt } from "./bossArt";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PHONE_VIEW_W, integerScale } from "./artScale";
-import { DEFAULT_PLAYER_LOOK, type HairId, type HoodieId, type PlayerLook } from "./artSpec";
+import { type HairId, type HoodieId, type PlayerLook } from "./artSpec";
 import { Chatter } from "./ChatterLine";
 import { AnimeFace, FACE_SIZE, hasAnimeFace } from "./AnimeFace";
 import { isRevealing, subscribeReveal } from "./chatter";
@@ -21,7 +21,9 @@ import {
   paintBrief,
   paintWipe,
   watchImages,
+  ROLES as BADGES,
 } from "./introPaint";
+import { liftText3, type Run } from "./pxFont";
 import { tintA6 } from "./pixel";
 
 const HOODS: HoodieId[] = ["copper", "leaf", "steel", "gold"];
@@ -57,7 +59,8 @@ function Stage({
         style={{
           position: "absolute",
           left: scale.ox,
-          top: scale.oy,
+          // A phone's picture is small and its words go under it, so it sits near the top.
+          top: scale.zoom < LIFT_ZOOM ? Math.min(scale.oy, 40) : scale.oy,
           width: scale.dw,
           height: scale.dh,
         }}
@@ -92,9 +95,30 @@ function hit(
   };
 }
 
-function isDefault(look: PlayerLook) {
-  return look.hoodie === DEFAULT_PLAYER_LOOK.hoodie && look.hair === DEFAULT_PLAYER_LOOK.hair && look.glasses === DEFAULT_PLAYER_LOOK.glasses;
+/** The picture's small lettering as real text, letter for letter in the same place. A phone's picture is too small for
+ *  that (zoom 1), so there the words go under it instead and the painted ones stay. */
+const LIFT_ZOOM = 2;
+function Lettering({ runs, zoom }: { runs: Run[]; zoom: number }) {
+  return (
+    <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      {runs.map((r) => (
+        <span key={`${r.x},${r.y}`} style={{ position: "absolute", left: r.x * zoom, top: (r.y - 1) * zoom, height: 7 * zoom, lineHeight: `${7 * zoom}px`, fontFamily: "var(--font-body)", fontSize: 6.25 * zoom, whiteSpace: "pre", color: r.color }}>
+          {r.s}
+        </span>
+      ))}
+    </div>
+  );
 }
+/** Draws a screen, and says which of its words are left to be set as text. */
+const paintWith = (zoom: number, paint: () => void): Run[] => {
+  if (zoom >= LIFT_ZOOM) return liftText3(paint);
+  paint();
+  return [];
+};
+/** The zoom a Stage will use right now, for painters that run in an effect. */
+const stageZoom = (canvas: HTMLCanvasElement) => canvas.clientWidth / NW;
+/** Under the picture on a phone, where there is room. */
+const underPicture = (zoom: number): CSSProperties => ({ position: "absolute", top: NH * zoom + 10, left: 8, width: NW * zoom - 16, color: "#f3e6d0", fontFamily: "var(--font-body)", fontSize: 14, lineHeight: 1.4 });
 
 export function PixelBadge({
   look,
@@ -110,12 +134,11 @@ export function PixelBadge({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [cursor, setCursor] = useState(0);
   const [tick, setTick] = useState(0);
-  const showPng = isDefault(look) && cursor === 0;
+  const [runs, setRuns] = useState<Run[]>([]);
 
   useEffect(() => {
     return watchImages(
       [
-        "/art/intro/badge.png",
         "/art/ui/portraits/portrait-player-smile.png",
         "/art/ui/portraits/portrait-player-smile-noglasses.png",
         "/art/gen/sprites/player_walk4.png",
@@ -125,7 +148,6 @@ export function PixelBadge({
   }, [look.glasses]);
 
   useEffect(() => {
-    if (showPng) return;
     const c = canvasRef.current;
     if (!c) return;
     const ctx = c.getContext("2d");
@@ -135,12 +157,12 @@ export function PixelBadge({
     const paint = () => {
       if (!walk.complete || walk.naturalWidth < 32) return;
       ctx.imageSmoothingEnabled = false;
-      paintBadge(ctx, { look, cursor, sprites: tintA6(walk, look) });
+      setRuns(paintWith(stageZoom(c), () => paintBadge(ctx, { look, cursor, sprites: tintA6(walk, look) })));
     };
     paint();
     walk.addEventListener("load", paint);
     return () => walk.removeEventListener("load", paint);
-  }, [showPng, look, cursor, tick]);
+  }, [look, cursor, tick]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -162,21 +184,22 @@ export function PixelBadge({
     <Stage testId="pixel-badge">
       {(scale) => (
         <>
-          {showPng ? (
-            <img
-              src="/art/intro/badge.png"
-              alt=""
-              width={NW}
-              height={NH}
-              style={{ width: scale.dw, height: scale.dh, imageRendering: "pixelated", display: "block" }}
-            />
-          ) : (
-            <canvas
-              ref={canvasRef}
-              width={NW}
-              height={NH}
-              style={{ width: scale.dw, height: scale.dh, imageRendering: "pixelated", display: "block" }}
-            />
+          <canvas
+            ref={canvasRef}
+            width={NW}
+            height={NH}
+            style={{ width: scale.dw, height: scale.dh, imageRendering: "pixelated", display: "block" }}
+          />
+          <Lettering runs={runs} zoom={scale.zoom} />
+          {scale.zoom < LIFT_ZOOM && (
+            <div style={underPicture(scale.zoom)} data-testid="badge-list">
+              {BADGES.map((r, i) => (
+                <button key={r.title} type="button" onClick={() => onRole(ROLES[i].id)} style={{ display: "block", width: "100%", minHeight: 44, marginBottom: 6, padding: "6px 8px", textAlign: "left", background: "#2a1c14", border: "1px solid #c4783a", color: "#f3e6d0", font: "inherit" }}>
+                  <span style={{ display: "block", color: "#e0a850" }}>{r.title}</span>
+                  {r.line}
+                </button>
+              ))}
+            </div>
           )}
           {HOODS.map((id, i) => (
             <button
@@ -225,24 +248,22 @@ function useTalking() {
   return talking;
 }
 
-function lineBox(zoom: number, y: number, phoneY = y - 12): CSSProperties {
+/** Where a spoken line goes: on the panel, or on a phone on its own paper under the picture (phoneY). */
+function lineBox(zoom: number, y: number, phoneY: number): CSSProperties {
   const phone = 10 * zoom < 12;
-  const fs = Math.max(12, 10 * zoom);
-  // A phone keeps the 12 px floor; 13 px rows let three of them sit inside the panel.
-  const lh = phone ? 13 : Math.max(14, 11 * zoom);
+  const fs = phone ? 14 : 8 * zoom;
+  const lh = phone ? 20 : 11 * zoom;
   return {
     position: "absolute",
-    left: 78 * zoom,
-    // On a phone the name leads the speech, so the box starts higher. A line that still needs more rows runs on below
-    // the panel on its own paper, never under the panel's edge.
+    left: phone ? 8 : 78 * zoom,
     top: (phone ? phoneY : y) * zoom,
-    width: 282 * zoom,
+    width: phone ? NW * zoom - 16 : 282 * zoom,
     margin: 0,
     pointerEvents: "none",
     ["--intro-fs" as string]: `${fs}px`,
     ["--intro-lh" as string]: `${lh}px`,
     background: phone ? "#f3e6d0" : undefined,
-    padding: phone ? "2px 4px" : undefined,
+    padding: phone ? "6px 8px" : undefined,
   };
 }
 
@@ -275,6 +296,7 @@ export function PixelBeat({
   const [oy, setOy] = useState(() => focusOy(beat.exchanges[exchange]?.focus ?? "0% 0%"));
   const oyRef = useRef(oy);
   const [wipe, setWipe] = useState(0);
+  const [runs, setRuns] = useState<Run[]>([]);
   const [tick, setTick] = useState(0);
   const ex = beat.exchanges[Math.min(exchange, beat.exchanges.length - 1)];
   const target = focusOy(ex?.focus ?? "0% 0%");
@@ -368,7 +390,7 @@ export function PixelBeat({
     const ctx = c.getContext("2d");
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
-    paintBeat(ctx, {
+    const run = paintWith(stageZoom(c), () => paintBeat(ctx, {
       scene,
       oy: typeof window.__ccOy === "number" ? window.__ccOy : oy,
       who,
@@ -380,7 +402,8 @@ export function PixelBeat({
       pip,
       // Phones tap to continue, so the SPACE hint is dropped there; it would sit under the longer speech lines.
       hint: window.innerWidth >= PHONE_VIEW_W,
-    });
+    }));
+    setRuns(run);
     paintWipe(ctx, wipe);
   }, [scene, oy, who, you, look, talking, beat.kicker, beat.title, index, wipe, tick, pip]);
 
@@ -394,12 +417,14 @@ export function PixelBeat({
             height={NH}
             style={{ width: scale.dw, height: scale.dh, imageRendering: "pixelated", display: "block" }}
           />
-          {/* Starts five rows under the title so a three-row line (name first) ends inside the panel (bottom 208). */}
-          <div className="intro-line" style={lineBox(scale.zoom, 169, 161)}>
+          {wipe === 0 && <Lettering runs={runs} zoom={scale.zoom} />}
+          {/* Starts five rows under the title so a three-row line (name first) ends inside the panel (bottom 208). On a
+              phone the line sits on its own paper under the picture, clear of the title. */}
+          <div className="intro-line" style={lineBox(scale.zoom, 169, NH + 4)}>
             {/* The speaker's name leads the speech line: same element, same size (12 px minimum), same colour and background. */}
             <Chatter key={index + ":" + exchange + ":" + line} lead={who === "player" ? "" : `${speaker}: `} text={line} voice={you ? "player" : who} className="intro-line" />
           </div>
-          <button type="button" aria-label="Continue" data-testid="intro-continue" style={hit(scale.zoom, 0, 0, NW, NH)} onClick={onContinue} />
+          <button type="button" aria-label="Continue" data-testid="intro-continue" style={hit(scale.zoom, 0, 0, NW, scale.zoom < LIFT_ZOOM ? NH + 120 : NH)} onClick={onContinue} />
         </>
       )}
     </Stage>
@@ -426,6 +451,7 @@ export function PixelBrief({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const talking = useTalking();
   const [tick, setTick] = useState(0);
+  const [runs, setRuns] = useState<Run[]>([]);
   useEffect(() => {
     return watchImages(
       [`/art/intro/scene-${sceneArt("control")}.png`, `/art/ui/portraits/portrait-${artId("holt")}-smile.png`, `/art/ui/portraits/portrait-${artId("holt")}-talk.png`],
@@ -437,7 +463,7 @@ export function PixelBrief({
     if (!c) return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
-    paintBrief(ctx, { day, kicker, title, items, yesterday, mouth: talking ? "talk" : "smile" });
+    setRuns(paintWith(stageZoom(c), () => paintBrief(ctx, { day, kicker, title, items, yesterday, mouth: talking ? "talk" : "smile" })));
   }, [day, kicker, title, items, yesterday, talking, tick]);
 
   return (
@@ -450,11 +476,28 @@ export function PixelBrief({
             height={NH}
             style={{ width: scale.dw, height: scale.dh, imageRendering: "pixelated", display: "block" }}
           />
+          <Lettering runs={runs} zoom={scale.zoom} />
           {/* Two rows fit between the title and the list. On a phone the 12 px floor needs three, so the line sits on
               its own paper under the picture. */}
-          <div className="intro-line" style={lineBox(scale.zoom, 131, NH + 4)}>
-            <Chatter key={day + holt} text={holt} voice="holt" className="intro-line" />
-          </div>
+          {scale.zoom >= LIFT_ZOOM && (
+            <div className="intro-line" style={lineBox(scale.zoom, 131, 0)}>
+              <Chatter key={day + holt} text={holt} voice="holt" className="intro-line" />
+            </div>
+          )}
+          {scale.zoom < LIFT_ZOOM && (
+            <div style={underPicture(scale.zoom)} data-testid="brief-list">
+              <div className="intro-line" style={{ ...lineBox(scale.zoom, 0, 0), position: "static", width: "auto" }}>
+                <Chatter key={day + holt} text={holt} voice="holt" className="intro-line" />
+              </div>
+              <ul style={{ margin: "10px 0 0", padding: 0, listStyle: "none" }}>
+                {[...(yesterday ? [yesterday] : []), ...items].map((t) => (
+                  <li key={t} style={{ marginBottom: 6 }}>
+                    □ {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <button type="button" data-testid="brief-walk" aria-label="Walk in" style={hit(scale.zoom, 270, 186, 90, 22)} onClick={onWalk} />
         </>
       )}

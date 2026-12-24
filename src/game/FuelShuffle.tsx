@@ -1,5 +1,6 @@
 "use client";
 
+import { deskOpen } from "./deskLock";
 import { useMemo, useState } from "react";
 import type { PlantDesign, ShuffleCell } from "./plant";
 import { type Burn, FQ_MAX, N, RIM_MAX, fluxOf, passes, startMap } from "./shuffleModel";
@@ -84,8 +85,11 @@ function ShuffleDesk({
         </p>
         {!practice ? (
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#3a2818]" data-testid="shuffle-plan-note">
-            This small core is where you work out the plan. Once you sign it, the Refuelling Outage on the desk lays the
-            real 193-assembly core out the same way, and runs the cycle to see if your plan holds.
+            This small core is where you work out the plan.
+            {/* The full core is on the computer, which opens last (deskLock.ts). */}
+            {deskOpen()
+              ? " Once you sign it, the Refuelling Outage on the computer lays the real 193-assembly core out the same way, and runs the cycle to see if your plan holds."
+              : " Priya checks it against the real one before anything moves."}
           </p>
         ) : null}
         <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_11rem]">
@@ -98,7 +102,8 @@ function ShuffleDesk({
                 className="relative aspect-square overflow-hidden rounded-sm border text-[10px] font-mono"
                 style={{
                   borderColor: sel === i ? "#f3e6d0" : "#1a1410",
-                  color: "#f3e6d0",
+                  // The letter sits on the cream centre of the tile.
+                  color: "#16110d",
                   backgroundColor: heat(flux.power[i], flux.max, 0.6),
                   backgroundImage: `url(/art/gen/ui/fuel_${b === 0 ? "F" : b}.png?v=art101)`,
                   backgroundSize: "32px 32px",
@@ -118,7 +123,7 @@ function ShuffleDesk({
             <p className="mt-3 text-[#6a4a32]">F fresh · 1 once · 2 twice</p>
             <p className="mt-3 text-[#6a4a32]">Color is flux. Red is a peak you will have to explain.</p>
             {ok ? <p className="mt-3 text-[#1a1410]">Band held. Priya can sign this.</p> : <p className="mt-3">Not yet.</p>}
-            <p className="mt-3 text-[10px] text-[#8a7864]">Teaching model only — not a license. Fq is a classroom proxy.</p>
+            <p className="mt-3 text-[10px] text-[#6a4a32]">Teaching model only — not a license. Fq is a classroom proxy.</p>
           </div>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
@@ -204,7 +209,8 @@ function FluxMap({
                 style={{
                   borderColor: shown && i === peak ? "#f3e6d0" : "#1a1410",
                   borderWidth: shown && i === peak ? 3 : 1,
-                  color: "#f3e6d0",
+                  // The letter sits on the cream centre of the tile.
+                  color: "#16110d",
                   backgroundColor: shown ? heat(flux.power[i], flux.max, 0.6) : reads[i] != null ? heat(flux.power[i], flux.max, 0.45) : "#3a2818",
                   backgroundImage: `url(/art/gen/ui/fuel_${b === 0 ? "F" : b}.png?v=art101)`,
                   backgroundSize: "32px 32px",
@@ -246,7 +252,7 @@ function FluxMap({
                 Above the {FQ_MAX.toFixed(2)} band. Nothing moves today, but this is what the next reload has to fix.
               </div>
             ) : null}
-            <div className="mt-3 text-[10px] text-[#8a7864]">Teaching model only — not a license. Fq is a classroom proxy.</div>
+            <div className="mt-3 text-[10px] text-[#6a4a32]">Teaching model only — not a license. Fq is a classroom proxy.</div>
           </div>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">

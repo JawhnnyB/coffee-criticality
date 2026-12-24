@@ -90,6 +90,10 @@ export const G5: Record<string, string> = {
   'Z': '11111000010001000100010001000011111',
   '&': '01100100101010001000101011001001101',
   '.': '0000001',
+  ',': '00000000000110',
+  '\'': '1100000',
+  '?': '01110100010000100110001000000000100',
+  '!': '1111101',
   '-': '00000000000000011111000000000000000',
   ' ': '000000000000000000000',
   '0': '01110100011001110101110011000101110',
@@ -135,6 +139,10 @@ export const G5W: Record<string, number> = {
   'Z': 5,
   '&': 5,
   '.': 1,
+  ',': 2,
+  '\'': 1,
+  '?': 5,
+  '!': 1,
   '-': 5,
   ' ': 3,
   '0': 5,
@@ -205,9 +213,31 @@ export function textW3(s: string) {
 }
 
 /** 3×5 caps. Unknown glyphs become '?'. */
+/** One line of small lettering: where it goes on the drawing, what it says, its colour. */
+export type Run = { x: number; y: number; s: string; color: string };
+let lifted: Run[] | null = null;
+/**
+ * Runs a painter but hands its 3x5 lettering back instead of drawing it, so the screen can lay it over the picture as
+ * real text. Those letters are three pixels wide: fine for a sign, hard work for a sentence.
+ */
+export function liftText3(paint: () => void): Run[] {
+  const out: Run[] = [];
+  lifted = out;
+  try {
+    paint();
+  } finally {
+    lifted = null;
+  }
+  return out;
+}
+
 export function text3(ctx: CanvasRenderingContext2D, x: number, y: number, s: string, color: string, shadow?: string) {
   const col = color;
   const up = fontSafe(s).toUpperCase();
+  if (lifted) {
+    lifted.push({ x, y, s: up, color });
+    return;
+  }
   const draw = (ox: number, oy: number, c: string) => {
     ctx.fillStyle = c;
     let cx = x + ox;

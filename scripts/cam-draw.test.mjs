@@ -31,8 +31,8 @@ function bundle(name) {
 const D = await bundle("camDraw");
 const R = await bundle("reactorReadout");
 
-// The listed palette (STYLE-STANDARD §3–4, GROK_PHASES 2.2). Nothing else may be drawn, except the glow ramp.
-const LISTED = new Set(["#1c1410", "#16110d", "#3d5c66", "#4e5560", "#c9a227", "#c4783a", "#f3e6d0", "#f4ecd8", "#d4cce6", "#6a4a32"]);
+// The listed palette (the screens table in docs/STYLE-RULES.md). Nothing else may be drawn, except the glow ramp.
+const LISTED = new Set(["#100c14", "#1d1724", "#8d8594", "#5b5560", "#3f6dff", "#e8283c", "#f6efe2", "#e2dacd", "#b8b0a4", "#443d49"]);
 
 const base = {
   powerMW: 1100,
@@ -70,7 +70,7 @@ function build(type, kind, opts = {}) {
     kind: kind === "rod" ? "rod" : kind === "assembly" ? "assembly" : "core",
     cells: R.cellCount(plant.scale, sizeClass, fullCore),
     glow: R.glowColor(frame.glow),
-    edge: frame.scram ? "#3d5c66" : frame.band === "in" ? "#c9a227" : frame.band === "low" ? "#3d5c66" : "#c4783a",
+    edge: frame.scram ? D.COL.steel : frame.band === "in" ? D.COL.gold : frame.band === "low" ? D.COL.steel : D.COL.copper,
     dots,
     bubbles,
   };

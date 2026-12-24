@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { CUTAWAY_H, CUTAWAY_W, paintCutaway, type LiveRun } from "./cutawayPaint";
 import { prefersReducedMotion } from "./reducedMotion";
+import { screenPen } from "./screenPalette";
 import { sitePower, type CutawayKind } from "./plantLoops";
 
 export { sitePower };
@@ -55,8 +56,9 @@ export function PlantCutaway({
     if (!c || !host) return;
     c.width = CUTAWAY_W;
     c.height = CUTAWAY_H;
-    const g = c.getContext("2d");
-    if (!g) return;
+    const ctx = c.getContext("2d");
+    if (!ctx) return;
+    const g = screenPen(ctx);
     const size = () => {
       const byW = host.clientWidth / CUTAWAY_W;
       const byH = fit === "contain" ? host.clientHeight / CUTAWAY_H : byW;

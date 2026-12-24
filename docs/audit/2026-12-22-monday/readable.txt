@@ -1,0 +1,5 @@
+1440x900: 27 apps, 0 findings, 0 page errors 
+1920x1080: 27 apps, 0 findings, 0 page errors 
+1280x720: 27 apps, 0 findings, 0 page errors 
+390x844: 27 apps, 0 findings, 0 page errors 
+exit 0

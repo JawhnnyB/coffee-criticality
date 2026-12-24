@@ -12,6 +12,9 @@ Source: `docs/decisions-pending.md` on this branch, plus the git history of the 
 
 | Entry in `docs/decisions-pending.md` | Rows |
 |---|---|
+| Night Watch, second version (23 Dec) | camera pictures and loops (Grok Imagine), repairs and words (Claude) |
+| One look for the plant's screens, Radiation, Pennsylvania (22 Dec) | radiation, results, core map, core cam and region wording (Claude, pending); power maps and charts drawn in code from our own OpenMC runs |
+| Page numbers, readable words, in-game browser (22 Dec) | regulation notes, source notes, diagram labels, browser wording (Claude, pending) |
 | Day 1, met room by room (13 Dec) | room-intro lines, valve call and endings, Colt's versions |
 | Look crops (6 Dec) | look stills |
 | Engineering fixes, Look stills, quiet lot (6 Dec) | engineering desk, lot, intro rebake |
@@ -48,6 +51,11 @@ Source: `docs/decisions-pending.md` on this branch, plus the git history of the 
 
 | Asset | What it is | Tool | Date | Owner |
 |---|---|---|---|---|
+| `public/nightwatch/plates/`, `public/nightwatch/loops/` | Night camera pictures (17 rooms, every problem and oddity), three desk paintings, ten short loops. Generated images and video; cut to size, brightened and looped by `tools/artkit/night_plates.py`. They replace the 20 and 21 Nov plates. | Grok Imagine | 23 Dec 2026 | normal pictures approved 23 Dec; the rest requested |
+| `reference/night-cameras/repairs/` | Generated pictures corrected in code: heaters, freeze valve, clearance tag, two blowers, cup, glove, and five outage pictures not in the game yet. | Grok Imagine, then Claude | 23 Dec 2026 | pending |
+| `src/game/nightwatch/sites.ts`, `turnover.ts`, `carryover.ts`, `nightCoach.ts`, `NightShift.tsx` | Names, descriptions and explanations of every night problem, Jordan's and Elena's new lines, the pause and coach text. | Claude | 23 Dec 2026 | rules requested 23 Dec; wording pending |
+| `tools/artkit/crew_faces.py`, `public/art/ui/faces-crew/`, `public/art/ui/portraits/` | The crew's and player's faces, drawn by code from the walking sprites. No image model. | Claude | 22 Dec 2026 | look approved 22 Dec |
+| `src/game/NuclearDesk.tsx` card names and colour notes | Four card names and the two notes for pebble and salt; the rod note was approved with the samples. | Claude | 22 Dec 2026 | wording pending |
 | `src/game/siteText.ts` `typeLine` | Priya's plant-type line for the BWR, pebble and salt picks (her PWR line with the names swapped). | Claude | 21 Dec 2026 | approved 21 Dec (owner asked for the change) |
 | `src/game/Core3D.tsx`, `kWord` in `src/game/core3dModel.ts` | Labels, one-line reactor descriptions and notes in the 3D core view on the reactor design screens. The pictures are drawn by code from OpenMC results; no image model. | Claude | 21 Dec 2026 | pending |
 | `UI.jobsDoneEarly` in `src/game/uiStrings.ts` | One line of interface text: the next step once the morning's jobs are done. | Claude | 14 Dec 2026 | pending |
@@ -105,3 +113,16 @@ Source: `docs/decisions-pending.md` on this branch, plus the git history of the 
 Physics drawings, overhead sprites, and the computed Academy diagrams are named in the story-plate entry as not touched by the image model. They are not rows.
 
 | Claude | 21 Dec 2026 | approved 21 Dec | ΔT hold range, fuel Priya line, scale line, this-site labels, pebble ~7 MPa, loading-sheet cold open, Friday desk prompt, week-2 Day 1 and Jordan greet |
+| Claude | 22 Dec 2026 | pending | Monday on the new flow: lines in `src/game/flow/monday.ts` not marked OWNER, `src/game/flow/Letter.tsx`, the week 10 laptop card and lock lines |
+| Claude | 22 Dec 2026 | requested | Code-drawn close-ups in `src/game/flow/art.ts` (Mabel's wall, the valves, the handwheel, the four plants), the log stand and the shut laptop in `render.ts`. Code, not an image model |
+| Claude | 22 Dec 2026 | pending | The neutron screen's words in `src/game/neutrons/` (in the game since 23 December). Its numbers are OpenMC's |
+| Claude | 23 Dec 2026 | pending | Night Watch, second version: problem titles, looks, reasons and log lines in `src/game/nightwatch/sites.ts`, coach and turnover lines |
+| Claude | 23 Dec 2026 | pending | The ten weekly pairs: `src/game/aftermath/pairWords.ts`, `src/game/aftermath/words.ts`, `src/game/nightwatch/handover.ts`, Colt's versions in `coltVoice.ts` |
+| Claude | 23 Dec 2026 | pending | Weekends, silences and ten more accidents: `src/game/weekend/weekends.ts`, `src/game/weekend/coldWords.ts`, `src/game/aftermath/ownWords.ts`, the Monday morning lines in `pairWords.ts`, Colt's versions in `src/game/coltSpills.ts` |
+| Claude | 23 Dec 2026 | requested | The ropes, signs and new floor tiles in `src/game/aftermath/rope.ts`. Code, not an image model |
+| Claude | 23 Dec 2026 | pending | Ten weeks and the hard night: openers in `src/game/nightwatch/rotationScenes.ts` and Colt's version, the ending card in `src/game/campaign.ts`, one of Mabel's lines in `weekends.ts`. The jellyfish problem and its picture (`f-jelly.webp`, Grok) are gone at the owner's request |
+| Claude | 23 Dec 2026 | pending | Tuesday to Friday: lines in `src/game/flow/days.ts` not marked OWNER, and the one-night opener and van line in `src/game/nightwatch/rotationScenes.ts` |
+| Claude | 23 Dec 2026 | pending | 23 reactor lessons in `src/game/academy/lessons.ts`, Priya's lines in `src/game/ReactorBuilder.tsx`, and the words under the neutron charts |
+| Claude | 23 Dec 2026 | requested | Code-drawn close-ups in `src/game/flow/art2.ts` (pumps, lock board, meter, lockout, door list), and `scene-control-sat.png`, which moves pixels already in Holt's picture. Code, not an image model |
+| Claude | 23 Dec 2026 | pending | Weeks 3 to 19 by day: every line in `src/game/flow/weeks/`, the mornings after in `src/game/flow/plan.ts`, week 9's own-number endings in `src/game/campaign.ts`, Colt's versions beside each line |
+| Claude | 23 Dec 2026 | requested | Code-drawn close-ups and job pictures in `src/game/flow/art3.ts`, and six meeting paintings (`scene-control-elena`, `scene-control-jordan`, `scene-bench-priya`, `scene-core-jordan`, `scene-threshold-holt`, `scene-threshold-colt`) that put the crew's own sprites in rooms already painted (`tools/artkit/scene_meets.py`). Code, not an image model |

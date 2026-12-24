@@ -1,5 +1,5 @@
 /**
- * Floor talk, cycle 3 and the equilibrium week (weeks 7–10): the floor you've built.
+ * Floor talk, cycle 3 and after (from week 9): the floor you've built.
  *
  * By now the player has been here two months. People are passing things on: Tommy is counting down to retirement,
  * Jordan is asked to train someone, Elena is offered a day job, Mabel's thirty years on the wall come round, and

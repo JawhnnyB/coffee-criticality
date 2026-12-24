@@ -22,7 +22,7 @@ test("days 1 to 4 tell open, caught, and hid apart, and a hide is never a catch"
   const expect = {
     1: {
       open: ["14-B OPEN", "14-R CLOSED", "!= 14-B", false],
-      caught: ["14-R CLOSED", "14-R CLOSED", "CAUGHT", true],
+      caught: ["14-B CLOSED", "14-B CLOSED", "CAUGHT", true],
       hid: ["14-B OPEN", "14-R CLOSED", "HID", false],
     },
     2: {

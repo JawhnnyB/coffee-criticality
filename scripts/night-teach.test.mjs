@@ -7,78 +7,54 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dir = mkdtempSync(join(tmpdir(), "cc-teach-"));
+const dir = mkdtempSync(join(tmpdir(), "cc-nw-"));
 const entry = join(dir, "entry.ts");
-writeFileSync(
-  entry,
-  `export * from ${JSON.stringify(join(root, "src/game/nightwatch/model.ts"))};\nexport { nightCoachLine } from ${JSON.stringify(join(root, "src/game/nightwatch/nightCoach.ts"))};\n`,
-);
-const out = join(dir, "teach.mjs");
-const built = spawnSync(process.env.ESBUILD ?? "npx", [...(process.env.ESBUILD ? [] : ["esbuild"]), entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`], {
-  encoding: "utf8",
-  cwd: root,
-});
+writeFileSync(entry, ["nightwatch/model.ts", "nightwatch/nightCoach.ts"].map((f) => `export * from ${JSON.stringify(join(root, "src/game", f))};`).join("\n"));
+const out = join(dir, "nw.mjs");
+const built = spawnSync(process.env.ESBUILD ?? "npx", [...(process.env.ESBUILD ? [] : ["esbuild"]), entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`], { encoding: "utf8", cwd: root });
 if (built.status !== 0) throw new Error(built.stderr || built.stdout);
 const W = await import(out);
+const SITES = ["pwr", "bwr", "pebble", "msr"];
 
-function coach(n, extra = {}) {
-  const lit = new Set(W.alarms(n));
+const coach = (n) => {
+  const open = n.events.filter((e) => W.isLive(n, e));
   return W.nightCoachLine({
     night: n.night,
     minute: n.minute,
     tablet: n.tablet,
-    camera: n.camera,
-    falseReports: n.falseReports,
     oddityHere: W.oddityOn(n, n.camera) !== null,
     liveHere: W.liveOn(n, n.camera) !== null,
-    events: n.events.map((e) => ({
-      id: e.def.id,
-      camera: e.def.camera,
-      start: e.start,
-      open: e.caughtAt === null && e.doneAt === null,
-      flashing: e.caughtAt === null && e.doneAt === null && n.minute >= e.start && Object.keys(e.def.effect).some((id) => lit.has(id)),
-    })),
-    ...extra,
+    named: open.some((e) => W.isBlind(e.def) && n.minute >= e.start + 6),
+    flashing: open.some((e) => W.onBoard(n, e)),
+    falseReports: n.falseReports,
   });
-}
+};
 
-test("night 1 is a silent door, a gull, and one camera that can flash", () => {
-  const n = W.newNight("pwr", 1, 3);
-  assert.equal(n.events.length, 3);
-  const door = n.events.find((e) => e.def.id === "lhra-door");
-  assert.ok(door);
-  assert.equal(door.start, 70);
-  assert.equal(Object.keys(door.def.effect).length, 0);
-  const pump = n.events.find((e) => e.def.id === "feed-pump");
-  assert.ok(pump);
-  assert.equal(pump.start, 150);
-  assert.ok(Object.keys(pump.def.effect).length > 0);
-  const gull = n.oddities.find((o) => o.def.visual === "gull");
-  assert.ok(gull);
-  assert.equal(gull.start, 45);
-  assert.equal(gull.end, 110);
-  n.minute = 76;
-  assert.ok(W.radio(n).some((l) => l.includes("aux corridor door")));
-  n.minute = 0;
-  n.tablet = false;
-  assert.equal(coach(n), "Space opens the tablet.");
-  n.minute = 50;
-  n.tablet = true;
-  n.camera = "intake";
-  assert.equal(coach(n), "That is an oddity. Leave it.");
-  n.minute = 80;
-  n.camera = "turbine";
-  assert.equal(coach(n), "Jordan named a camera. Check it.");
-  n.minute = 156;
-  n.camera = "yard";
-  assert.equal(coach(n), "A flash is an alarm. Open that camera.");
-  n.camera = "turbine";
-  assert.equal(coach(n), "Report the kind that fits.");
-  const later = W.newNight("pwr", 2, 3);
-  later.minute = 10;
-  assert.equal(coach(later), null);
-  for (const line of ["Space opens the tablet.", "That is an oddity. Leave it.", "Jordan named a camera. Check it.", "A flash is an alarm. Open that camera.", "Report the kind that fits."]) {
-    assert.equal(line.includes("!"), false);
-    assert.ok(line.length <= 78, line);
+test("night 1 is a gull, a door only a camera sees, and a pump the board feels; it teaches one thing at a time", () => {
+  for (const site of SITES) {
+    const n = W.newNight(site, 1);
+    assert.deepEqual(n.events.map((e) => [e.def.id, e.start]), [["lhra-door", 60], ["feed-pump", 215]]);
+    assert.equal(n.oddities[0].def.id, "gull");
+    const at = (minute, tablet, camera) => coach(Object.assign(n, { minute, tablet, camera }));
+    const said = [];
+    const see = (line, want) => {
+      assert.ok(line && line.toLowerCase().includes(want), `${want}: ${line}`);
+      said.push(line);
+    };
+    see(at(2, false, "turbine"), "pick up the tablet");
+    see(at(20, true, "intake"), "leave it");
+    assert.ok(!W.radio(n).some((l) => l.includes("looked wrong")));
+    see(at(67, false, "turbine"), "jordan named");
+    assert.ok(W.radio(n).some((l) => l.includes("aux corridor looked wrong")));
+    see(at(68, true, "aux"), "at risk");
+    n.events[0].caughtAt = 69;
+    assert.equal(at(120, false, "turbine"), null);
+    see(at(225, false, "turbine"), "red window");
+    see(at(225, true, "yard"), "flashes");
+    for (const line of said) assert.ok(line.length <= 80 && !line.includes("!"), line);
+    const later = W.newNight(site, 2);
+    later.minute = 10;
+    assert.equal(coach(later), null);
+    assert.ok(W.newNight(site, 1, undefined, 1).events.map((e) => e.def.id).join() !== "lhra-door,feed-pump", "stood again, it is a different night");
   }
 });

@@ -127,3 +127,31 @@ test("a new window cascades and always opens on the screen", () => {
     list = [...list, win(`w${i}`)];
   }
 });
+
+test("pulling an edge resizes the window and leaves the opposite edge where it was", () => {
+  const a = win("a", { x: 100, y: 50 });
+  const e = W.resizeWin(a, "se", 60, 40, screen);
+  assert.deepEqual([e.x, e.y, e.w, e.h], [100, 50, 360, 240]);
+  const l = W.resizeWin(a, "w", -40, 0, screen);
+  assert.deepEqual([l.x, l.w], [60, 340]);
+  assert.equal(l.x + l.w, a.x + a.w, "the right edge does not move");
+});
+
+test("a window can't be pulled below its minimum, off the screen, or over the taskbar", () => {
+  const a = win("a", { x: 100, y: 50 });
+  const tiny = W.resizeWin(a, "se", -900, -900, screen);
+  assert.deepEqual([tiny.w, tiny.h], [W.MIN_W, W.MIN_H]);
+  const left = W.resizeWin(a, "w", 900, 0, screen);
+  assert.equal(left.w, W.MIN_W);
+  assert.equal(left.x + left.w, a.x + a.w);
+  const big = W.resizeWin(a, "se", 5000, 5000, screen);
+  assert.equal(big.x + big.w, screen.w);
+  assert.equal(big.y + big.h, screen.h - W.TASKBAR_H);
+});
+
+test("maximize fills the desk above the taskbar, and restore goes back to the same place", () => {
+  const list = W.toggleMax([win("a", { x: 100, y: 50 })], "a");
+  assert.deepEqual(W.frameOf(list[0], screen), { x: 0, y: 0, w: 800, h: 600 - W.TASKBAR_H });
+  const again = W.toggleMax(list, "a")[0];
+  assert.deepEqual([again.max, again.x, again.y, again.w, again.h], [false, 100, 50, 300, 200]);
+});

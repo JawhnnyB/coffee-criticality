@@ -193,29 +193,29 @@ async function run(w, h) {
     6: async () => {
       await reset();
       await openApp("nrc");
-      const link = await p.locator("[data-testid=app-nrc] a").first().getAttribute("href").catch(() => null);
-      const target = await p.locator("[data-testid=app-nrc] a").first().getAttribute("target").catch(() => null);
+      // Links open in the game's own browser, so the page must hold no link that leaves the game.
+      const leaves = await p.locator("[data-testid=app-nrc] a").count();
       const search = p.locator("[data-testid=nrc-search]");
       const hasSearch = (await search.count()) > 0;
       let hit = "";
       let fifty = [];
       if (hasSearch) {
-        await search.fill("50");
+        await search.fill("part 50");
         await wait(150);
         fifty = await p.locator("[data-testid=app-nrc] tbody tr td:first-child").allInnerTexts();
-        await search.fill("dose");
+        await search.fill("submarine");
         await wait(200);
         hit = await txt("[data-testid=app-nrc]");
       }
       await shot(6);
       await closeApp("nrc");
-      const linkOk = link === "https://www.ecfr.gov/current/title-10" && target === "_blank";
+      const linkOk = leaves === 0;
       if (!hasSearch) return { result: "fail", screen: `No search box. Link ok: ${linkOk}.` };
-      const noHit = /No match\. Titles are not in this build\./.test(hit);
-      const fiftyOk = ["Part 50", "Part 50 Appendix B", "Section 50.59"].every((x) => fifty.includes(x)) && fifty.length === 3;
+      const noHit = /No match\./.test(hit);
+      const fiftyOk = ["Part 50", "Part 50 Appendix B"].every((x) => fifty.includes(x)) && fifty.length === 2;
       return {
         result: linkOk && noHit && fiftyOk ? "pending-owner" : "fail",
-        screen: `Search "50" returns ${fifty.join(", ")}. Search "dose": ${noHit ? "No match. Titles are not in this build." : "no pending line"}. Link ${link} target=${target}.`,
+        screen: `Search "part 50" returns ${fifty.join(", ")}. Search "submarine": ${noHit ? "No match." : "no such line"}. Links that leave the game: ${leaves}.`,
       };
     },
     7: async () => {
@@ -304,7 +304,7 @@ async function run(w, h) {
         health: /Results 60\b|Results \d+/.test(text) || /\b60\b/.test(text),
         coreLabel: /Core health/.test(text),
         look: /What to look at/.test(text),
-        burnup: /Pending verification/.test(text),
+        burnup: /Fuel used/.test(text),
         k997: /99\.7/.test(text),
       };
       const ok = Object.values(checks).every(Boolean);

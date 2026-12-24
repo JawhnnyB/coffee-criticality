@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, lazy, Suspense, type CSSProperties, type ReactNode } from "react";
 import { PAL } from "./palette";
 import { DesignCore, ReactorBuilder } from "./ReactorBuilder";
-import { NuclearDesk } from "./NuclearDesk";
+import { CoreScreen } from "./neutrons/NeutronLife";
+import { KNOB, runOf } from "./neutrons/model";
 import { TRACKS, musicPlayer, onMusic } from "./parlorMusic";
 import { BAR_OFF_FLAG } from "./barRules";
 import { setMuted, isMuted, unlockAudio } from "./audio";
@@ -11,16 +12,18 @@ import { hostOwnsKey } from "./keyGate";
 import { CoreCamApp, CoreMapApp, ResultsApp } from "./ReactorApps";
 import { PlantMonitorApp } from "./PlantMonitorApp";
 import { NewsApp } from "./NewsApp";
-import { ACADEMY } from "./content";
-import { NRC_ROWS, filterNrc } from "./nrcIndex";
+import { RadiationApp } from "./RadiationApp";
+import { PlantHud } from "./PlantHud";
+import { REGION, seasonLine } from "./region";
+import { NRC_ROWS, TITLE_10_URL, filterNrc } from "./nrcIndex";
+import { BrowserApp, InLink } from "./browser/BrowserApp";
 import { CodexPanel } from "./CodexPanel";
-import type { PlantDesign } from "./plant";
+import { plantTitle, type PlantDesign } from "./plant";
 import type { DesktopSave, GameState, ResultsSave } from "./sim";
 import {
   ACCENTS,
   APPS,
   NOT_BUILT,
-  REGION_PENDING,
   SEASONS,
   SEASON_INFO,
   STANCES,
@@ -130,112 +133,6 @@ export function BootLog({ reduced, onDone }: { reduced: boolean; onDone: () => v
   );
 }
 
-/* ---------------------------------------------------------------- setup */
-
-/** New shift only. Season and stance, one sentence each. Region is shown as pending, never chosen. */
-export function SetupScreen({
-  season: initialSeason,
-  stance: initialStance,
-  onBack,
-  onDone,
-}: {
-  season: string | null;
-  stance: string | null;
-  onBack: () => void;
-  onDone: (season: Season, stance: Stance) => void;
-}) {
-  const [season, setSeason] = useState<Season>(seasonOrDefault(initialSeason ?? DEFAULT_SEASON));
-  const [stance, setStance] = useState<Stance>(stanceOrDefault(initialStance ?? DEFAULT_STANCE));
-  return (
-    <div className="absolute inset-0 z-30 overflow-y-auto bg-[#16110d] px-4 pb-10 pt-16 sm:px-10" data-testid="setup-screen">
-      <div className="mx-auto max-w-xl" style={{ fontFamily: "var(--font-body)", color: PAL.cream }}>
-        <p style={{ color: PAL.muted, fontSize: "var(--text-small)", letterSpacing: 2 }}>NEW SHIFT · SETUP</p>
-        <h2 style={{ fontFamily: "var(--font-title)", fontSize: "var(--text-title)", margin: "8px 0 16px" }}>Set the shift</h2>
-
-        <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-          <legend style={{ fontSize: "var(--text-small)", color: PAL.muted, marginBottom: 8 }}>Season</legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {SEASONS.map((id) => (
-              <Pick key={id} selected={season === id} testId={`season-${id}`} onClick={() => setSeason(id)}>
-                {SEASON_INFO[id].label}
-              </Pick>
-            ))}
-          </div>
-          <p data-testid="season-change" style={{ fontSize: "var(--text-small)", color: PAL.muted, margin: "8px 0 0", minHeight: 36 }}>
-            {SEASON_INFO[season].change}
-          </p>
-        </fieldset>
-
-        <fieldset style={{ border: 0, padding: 0, margin: "18px 0 0" }}>
-          <legend style={{ fontSize: "var(--text-small)", color: PAL.muted, marginBottom: 8 }}>Starting stance</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {STANCES.map((id) => (
-              <Pick key={id} selected={stance === id} testId={`stance-${id}`} onClick={() => setStance(id)}>
-                {STANCE_INFO[id].label}
-              </Pick>
-            ))}
-          </div>
-          <p data-testid="stance-change" style={{ fontSize: "var(--text-small)", color: PAL.muted, margin: "8px 0 0", minHeight: 36 }}>
-            {STANCE_INFO[stance].change}
-          </p>
-        </fieldset>
-
-        <div style={{ marginTop: 18, borderTop: `1px solid ${PAL.wood}`, paddingTop: 12 }}>
-          <p style={{ fontSize: "var(--text-small)", margin: 0 }}>
-            Region: <span data-testid="region-pending" style={{ color: PAL.gold }}>{REGION_PENDING}</span>
-          </p>
-          <p style={{ fontSize: "var(--text-small)", color: PAL.muted, margin: "4px 0 0" }}>
-            No region is chosen in this build. Every region line says it is pending.
-          </p>
-        </div>
-
-        <div className="sticky bottom-0 z-10 mt-6 flex flex-wrap gap-2 py-3" style={{ background: "#16110d" }}>
-          <button type="button" className="btn-primary" data-testid="setup-continue" onClick={() => onDone(season, stance)}>
-            Continue to the desktop
-          </button>
-          <button type="button" className="btn-ghost" onClick={onBack}>
-            Back
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Pick({
-  selected,
-  onClick,
-  children,
-  testId,
-}: {
-  selected: boolean;
-  onClick: () => void;
-  children: ReactNode;
-  testId?: string;
-}) {
-  return (
-    <button
-      type="button"
-      data-testid={testId}
-      aria-pressed={selected}
-      onClick={onClick}
-      style={{
-        fontFamily: "var(--font-body)",
-        fontSize: "var(--text-body)",
-        lineHeight: 1.4,
-        minHeight: 44,
-        padding: "8px 6px",
-        background: selected ? PAL.copper : PAL.surface,
-        color: selected ? PAL.ink : PAL.cream,
-        border: `2px solid ${selected ? PAL.copperL : PAL.wood}`,
-        cursor: "pointer",
-      }}
-    >
-      {children}
-    </button>
-  );
-}
-
 /* ---------------------------------------------------------------- apps */
 
 const FIELD: CSSProperties = { fontFamily: "var(--font-body)", fontSize: "var(--text-body)", color: PAL.ink, lineHeight: 1.5 };
@@ -306,8 +203,12 @@ export function AppBody({ app, ctx }: { app: AppDef; ctx: AppCtx }) {
   if (app.id === "results") return <ResultsApp s={ctx.s} />;
   if (app.id === "coremap") return <CoreMapApp s={ctx.s} onResults={ctx.onResults} />;
   if (app.id === "news") return <NewsApp s={ctx.s} />;
-  if (app.id === "radiation") return <RadiationApp ctx={ctx} />;
+  if (app.id === "radiation") {
+    ctx.s.flags["codex:rad"] = true;
+    return <RadiationApp onAcademy={ctx.onAcademy} />;
+  }
   if (app.id === "nrc") return <NrcApp s={ctx.s} />;
+  if (app.id === "browser") return <BrowserApp />;
   if (app.kind === "placeholder") return <PlaceholderApp app={app} />;
   return null;
 }
@@ -317,58 +218,6 @@ export function PlaceholderApp({ app }: { app: AppDef }) {
     <div className="app-pad" style={{ ...FIELD, color: PAL.ink }} data-testid={`placeholder-${app.id}`}>
       <p style={{ fontFamily: "var(--font-title)", fontSize: "var(--text-title-sm)", margin: 0 }}>{app.title}</p>
       <p style={{ marginTop: 10, fontSize: "var(--text-small)" }}>{app.note ?? NOT_BUILT}</p>
-    </div>
-  );
-}
-
-/** Labels only (spec 8.2). Every value is pending verification. No unit numbers, no half-life, no essay. */
-const RAD_ROWS: { label: string }[] = [
-  { label: "Units: becquerel (Bq), gray (Gy), sievert (Sv)" },
-  { label: "Half-life" },
-  { label: "Shielding, by material and thickness" },
-  { label: "Time, distance, shielding" },
-  { label: "Dose" },
-  { label: "Contamination" },
-];
-
-/** Region slots (spec 12). None is selectable, and none has a value. Data: public/data/background.json. */
-const REGION_SLOTS = Array.from({ length: 9 }, (_, i) => `Region slot ${i + 1}`);
-
-export function RadiationApp({ ctx }: { ctx: AppCtx }) {
-  const alara = ACADEMY.findIndex((p) => p.extra === "barriers");
-  if (!ctx.s.flags["codex:rad"]) ctx.s.flags["codex:rad"] = true;
-  return (
-    <div className="app-pad" style={{ ...FIELD, color: PAL.ink }} data-testid="app-radiation">
-      <p style={{ fontFamily: "var(--font-title)", fontSize: "var(--text-title-sm)", margin: 0 }}>Radiation</p>
-      <table className="app-table" style={{ fontSize: "var(--text-small)", marginTop: 10, borderCollapse: "collapse" }}>
-        <tbody>
-          {RAD_ROWS.map((r) => (
-            <tr key={r.label}>
-              <td style={{ paddingRight: 12, paddingBottom: 6 }}>{r.label}</td>
-              <td style={{ paddingBottom: 6 }}>Pending verification</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p style={{ fontSize: "var(--text-small)", marginTop: 10, margin: "10px 0 0" }}>Your region</p>
-      <p style={{ fontSize: "var(--text-small)", margin: "2px 0 6px" }} data-testid="radiation-region">
-        {REGION_PENDING}
-      </p>
-      <ul style={{ fontSize: "var(--text-small)", margin: 0, paddingLeft: 0, listStyle: "none" }} data-testid="region-slots">
-        {REGION_SLOTS.map((name) => (
-          <li key={name} style={{ paddingBottom: 2 }}>
-            {name}: Pending verification
-          </li>
-        ))}
-      </ul>
-      <button
-        type="button"
-        data-testid="radiation-alara"
-        onClick={() => ctx.onAcademy(alara)}
-        style={{ fontFamily: "inherit", fontSize: "var(--text-small)", marginTop: 10, textDecoration: "underline", background: "transparent", border: 0, color: PAL.copperD, padding: 0 }}
-      >
-        Academy: barriers, the pool and ALARA
-      </button>
     </div>
   );
 }
@@ -389,10 +238,10 @@ export function NrcApp({ s }: { s: GameState }) {
     <div className="app-pad" style={{ ...FIELD, color: PAL.ink }} data-testid="app-nrc">
       <p style={{ fontFamily: "var(--font-title)", fontSize: "var(--text-title-sm)", margin: 0 }}>NRC Regulations</p>
       <p style={{ fontSize: "var(--text-small)", marginTop: 10 }}>
-        <a href="https://www.ecfr.gov/current/title-10" target="_blank" rel="noopener noreferrer" style={{ color: PAL.copperD, textDecoration: "underline" }}>
-          Title 10 (Energy), eCFR
-        </a>{" "}
-        · official text, opens in a new tab
+        <InLink to={TITLE_10_URL} testId="nrc-title10">
+          Title 10 (Energy) on eCFR
+        </InLink>{" "}
+        · the official text, in the Browser
       </p>
       <label style={{ display: "block", fontSize: "var(--text-small)", marginTop: 10 }}>
         Search
@@ -408,15 +257,15 @@ export function NrcApp({ s }: { s: GameState }) {
         <tbody>
           {rows.map((r) => (
             <tr key={r.label}>
-              <td style={{ paddingRight: 12, paddingBottom: 6 }}>{r.label}</td>
-              <td style={{ paddingBottom: 6 }}>{r.status}</td>
+              <td style={{ paddingRight: 12, whiteSpace: "nowrap" }}>{r.url ? <InLink to={`cc://nrc/${r.id}`}>{r.label}</InLink> : r.label}</td>
+              <td>{r.title || r.about}</td>
             </tr>
           ))}
         </tbody>
       </table>
       {needle !== "" && rows.length === 0 ? (
         <p style={{ fontSize: "var(--text-small)", marginTop: 8 }} data-testid="nrc-no-match">
-          No match. Titles are not in this build.
+          No match.
         </p>
       ) : null}
       <CodexPanel play={play} />
@@ -573,7 +422,7 @@ function SettingsApp({ ctx }: { ctx: AppCtx }) {
           Hide
         </Chip>
       </Row>
-      <Row label="Season" note={`Set at setup: ${SEASON_INFO[seasonOrDefault(setup.season)].label}. Region: ${REGION_PENDING}.`}>
+      <Row label="Season" note={`Set at setup: ${SEASON_INFO[seasonOrDefault(setup.season)].label}. ${seasonLine(seasonOrDefault(setup.season))}`}>
         <span />
       </Row>
       {import.meta.env.DEV ? (
@@ -684,33 +533,34 @@ function DesignApp({ ctx }: { ctx: AppCtx }) {
       <div data-testid="design-builder" className="relative h-full w-full overflow-hidden">
         <ReactorBuilder
           lockType={plant?.type}
+          onKeep={plant ? () => setRebuild(false) : undefined}
           onDone={(p) => {
             ctx.onDesign(p);
             setRebuild(false);
           }}
         />
-        {plant ? (
-          <button type="button" className="btn-ghost" style={{ position: "absolute", right: 8, top: 8 }} onClick={() => setRebuild(false)}>
-            Keep the design
-          </button>
-        ) : null}
       </div>
     );
   }
   return (
-    <div className="desk-paper relative h-full w-full overflow-auto p-2" data-testid="design-edit">
-      <div className="mb-2 flex flex-wrap gap-2">
-        <button type="button" className="btn-ghost" onClick={() => setRebuild(true)} data-testid="design-rebuild">
-          Rebuild with the builder
-        </button>
+    <div className="plant-screen ps-cq w-full p-4" data-testid="design-edit">
+      <div className="mx-auto w-full max-w-[88rem]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="ps-title">{plantTitle(plant)}</p>
+          <button type="button" className="btn-ghost" onClick={() => setRebuild(true)} data-testid="design-rebuild">
+            Rebuild with the builder
+          </button>
+        </div>
+        <div className="ps-grid ps-two mt-4">
+          <DesignCore type={plant.type} className="h-[340px]" />
+          <PlantHud plant={plant} brief />
+        </div>
+        <CoreScreen
+          kind={plant.type}
+          at={Math.max(0, KNOB[plant.type].pts.findIndex(([x]) => x === runOf(plant).x))}
+          onAt={(i) => ctx.onDesign({ ...plant, setting: KNOB[plant.type].pts[i][0] })}
+        />
       </div>
-      <DesignCore type={plant.type} className="h-56" />
-      <NuclearDesk
-        plant={plant}
-        onChange={(p) => {
-          ctx.onDesign(p);
-        }}
-      />
     </div>
   );
 }
@@ -725,6 +575,7 @@ export const APP_ICON_TONE: Record<AppId, string> = {
   news: PAL.wood,
   radiation: PAL.wood,
   nrc: PAL.wood,
+  browser: PAL.steel,
   results: PAL.steelD,
   coremap: PAL.steelD,
   cam: PAL.steelD,

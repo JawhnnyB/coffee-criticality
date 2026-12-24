@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// The long game (campaign.ts): ten weeks, outages at 3, 6 and 9, the stand-down, the transfer, Colt's plant.
+// The long game (campaign.ts): ten weeks (five parts), three outages, the ending and what comes after it, the stand-down,
+// the transfer, Colt's plant. "Week" in these calls is the part: a day week and its night week.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
@@ -32,35 +33,54 @@ function week(c, fear) {
   return { verdict: r.verdict, c: r.verdict === "transfer" ? r.c : K.advanceWeek(r.c), flags: f };
 }
 
-test("ten weeks: one cycle per three weeks, outages Friday of weeks 3, 6 and 9, week 10 the equilibrium core", () => {
+test("all three reloads come before the ending, and none of the starting fuel is left after it", () => {
   const phases = [];
   for (let w = 1; w <= 10; w++) phases.push(K.cycleWeek(w).phase);
-  assert.deepEqual(phases, ["boc", "moc", "eoc", "boc", "moc", "eoc", "boc", "moc", "eoc", "eq"]);
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((w) => K.cycleWeek(w).outageFriday), [3, 6, 9]);
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((w) => K.cycleWeek(w).restart), [4, 7, 10]);
+  assert.deepEqual(phases, ["boc", "eoc", "moc", "eoc", "eoc", "eq", "moc", "eoc", "boc", "moc"]);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((w) => K.cycleWeek(w).outageFriday), [2, 4, 5, 8]);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((w) => K.cycleWeek(w).restart), [6, 9]);
+  // What a player reads: the Fridays of weeks 3, 7 and 9, then week 15.
+  assert.deepEqual([2, 4, 5, 8].map((w) => K.cycleWeek(w).label.split(" ·")[0]), ["Week 3 of 10", "Week 7 of 10", "Week 9 of 10", "Week 15"]);
+  // The reactor only comes down at the end of a cycle, and never stays at the end of one without coming down.
+  for (let w = 1; w <= 10; w++) assert.equal(K.cycleWeek(w).phase === "eoc", K.cycleWeek(w).outageFriday, `${w}`);
   // Each assembly lives three cycles: a third of the starting fuel leaves at each outage.
-  assert.deepEqual([1, 3, 4, 6, 7, 9, 10].map((w) => K.cycleWeek(w).startingFuelThirds), [3, 3, 2, 2, 1, 1, 0]);
-  assert.match(K.fuelLine(10), /None of the starting fuel/);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 10].map((w) => K.cycleWeek(w).startingFuelThirds), [3, 3, 2, 2, 1, 0, 0]);
+  assert.match(K.fuelLine(6), /None of the starting fuel/);
   // Boron falls through a cycle and the moderator coefficient gets more negative.
-  for (const c of [0, 3, 6]) {
-    const [a, m, e] = [1, 2, 3].map((i) => K.cycleWeek(c + i));
+  {
+    const [a, m, e] = [6, 7, 8].map((i) => K.cycleWeek(i));
     assert.ok(a.boronPpm > m.boronPpm && m.boronPpm > e.boronPpm);
     assert.ok(a.mtcPcmPerF > m.mtcPcmPerF && m.mtcPcmPerF > e.mtcPcmPerF);
   }
 });
 
-test("a good run at Holt's plant walks weeks 1 to 10, then the finale starts week 1 again", () => {
+test("a good run ends once, after ten weeks on the wall, and the same campaign carries on", () => {
   let c = K.freshCampaign();
   const seen = [];
   for (let i = 0; i < 10; i++) {
     seen.push(K.weekOf(flagsFor(c)));
     const r = week(c, false);
-    if (i < 9) assert.equal(r.verdict, "held");
-    else assert.equal(r.verdict, "finale");
+    assert.equal(r.verdict, i === 4 ? "finale" : "held");
     c = r.c;
+    if (i === 4) assert.deepEqual([c.holt.week, c.holt.finished], [6, true], "week 11, and the ending behind you");
   }
   assert.deepEqual(seen, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-  assert.equal(c.holt.week, 1, "the finale rolls round to a new campaign");
+  assert.deepEqual([c.holt.week, c.holt.finished], [1, undefined], "after everything that was written, a new campaign");
+  // The core you built is still yours when you carry on.
+  const mine = { ...K.freshCampaign(), holt: { ...K.freshRun(), week: 5, lastMap: [1, 2], decided: { week: 5, verdict: "finale" } } };
+  assert.deepEqual(K.advanceWeek(mine).holt.lastMap, [1, 2]);
+});
+
+test("a bad last week doesn't end the story: it ends at the first one after it that holds", () => {
+  let c = { ...K.choosePlant(K.freshCampaign(), "colt") };
+  c = { ...c, colt: { ...c.colt, week: 5 } };
+  const bad = week(c, true);
+  assert.equal(bad.verdict, "regroup");
+  assert.equal(bad.c.colt.finished, undefined);
+  const good = week(bad.c, false);
+  assert.equal(good.verdict, "finale");
+  assert.equal(week(good.c, false).verdict, "held", "and only once");
+  assert.match(K.verdictCard("finale", 6, "colt").body[0], /^Twelve weeks\. Three outages/);
 });
 
 test("a week abandoned before its ending replays: no skipping an outage by quitting", () => {
@@ -130,19 +150,19 @@ test("Fridays: a shuffle in outage weeks, a flux map otherwise; week 0 (old save
   const day5 = K.WEEK[4];
   const day4 = K.WEEK[3];
   assert.equal(K.dayVariant(day5, { week: 0, plant: "holt", standDown: false }), day5);
-  assert.equal(K.dayVariant(day5, { week: 3, plant: "holt", standDown: false }).name, day5.name);
-  const flux = K.dayVariant(day5, { week: 2, plant: "holt", standDown: false });
+  assert.equal(K.dayVariant(day5, { week: 2, plant: "holt", standDown: false }).name, day5.name);
+  const flux = K.dayVariant(day5, { week: 3, plant: "holt", standDown: false });
   assert.equal(flux.name, "Day 5 · Flux map");
   assert.ok(flux.goals.some((g) => g.label === "Read the flux map"));
-  assert.ok(K.dayVariant(day4, { week: 2, plant: "holt", standDown: false }).items.some((i) => i.startsWith("Tomorrow is the flux map")));
-  assert.ok(K.dayVariant(day4, { week: 3, plant: "holt", standDown: false }).items.some((i) => i.startsWith("Tomorrow is the shuffle")));
-  assert.equal(K.weekText("Reactor hall — fuel shuffle desk. Program the core.", { week: 5, plant: "holt", standDown: false }), "Reactor hall — flux map desk. Find where the power peaks.");
-  assert.equal(K.weekText("Reactor hall — fuel shuffle desk. Program the core.", { week: 6, plant: "holt", standDown: false }), "Reactor hall — fuel shuffle desk. Program the core.");
+  assert.ok(K.dayVariant(day4, { week: 3, plant: "holt", standDown: false }).items.some((i) => i.startsWith("Tomorrow is the flux map")));
+  assert.ok(K.dayVariant(day4, { week: 2, plant: "holt", standDown: false }).items.some((i) => i.startsWith("Tomorrow is the shuffle")));
+  assert.equal(K.weekText("Reactor hall — fuel shuffle desk. Program the core.", { week: 6, plant: "holt", standDown: false }), "Reactor hall — flux map desk. Find where the power peaks.");
+  assert.equal(K.weekText("Reactor hall — fuel shuffle desk. Program the core.", { week: 5, plant: "holt", standDown: false }), "Reactor hall — fuel shuffle desk. Program the core.");
 });
 
 test("dayDef follows the week the game sets, and defaults to the original", () => {
   assert.equal(K.dayDef(5).name, "Day 5 · Shuffle");
-  K.setWeekContext({ week: 2, plant: "holt", standDown: true });
+  K.setWeekContext({ week: 3, plant: "holt", standDown: true });
   assert.equal(K.dayDef(5).name, "Day 5 · Flux map");
   assert.match(K.dayDef(1).kicker, /Stand-down/);
   assert.match(K.dayDef(1).holt, /^Holt: Last week ended with heads down/);

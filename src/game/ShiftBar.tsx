@@ -131,7 +131,7 @@ export function ShiftBar({ s, mode, onStart, onMinimize, onOpen }: ShiftBarProps
           aria-disabled={!live}
           title={wait ?? "The plant. Click to minimize it to the desktop."}
           data-testid="shift-task-plant"
-          style={{ ...tab(true), maxWidth: phone ? 96 : 220, overflow: "hidden", textOverflow: "ellipsis" }}
+          style={{ ...tab(true), maxWidth: phone ? 96 : 340, overflow: "hidden", textOverflow: "ellipsis" }}
         >
           {shiftTaskLabel(s.day, dayDef(s.day).name, phone, tiny)}
         </button>

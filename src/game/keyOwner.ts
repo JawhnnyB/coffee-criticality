@@ -14,3 +14,20 @@ export function ownKeys(): () => void {
 }
 
 export const keysOwned = () => owned > 0;
+
+/**
+ * A screen with its own pause card (Night Watch). The arrow keys still move between its buttons, but Escape is its
+ * alone: the game's pause card would open underneath it, and the desktop would close the window it runs in.
+ */
+let pauses = 0;
+
+export function ownPause(): () => void {
+  pauses += 1;
+  let mine = true;
+  return () => {
+    if (mine) pauses -= 1;
+    mine = false;
+  };
+}
+
+export const pauseOwned = () => pauses > 0;

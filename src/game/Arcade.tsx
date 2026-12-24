@@ -8,23 +8,24 @@ import { shakeOn } from "./frameRate";
 import { actHeld } from "./binds";
 import { shiftHeld } from "./hold";
 import { hostOwnsKey } from "./keyGate";
+import { ARC, HALL, arcFade, arcStrip } from "./arcadePalette";
 
 export type CabId = "catch" | "fish" | "plot" | "horde" | "delay" | "golf" | "rods" | "pebble" | "bowl" | "phys" | "load";
 
 export type CabWall = "unit" | "after" | "compare";
 
 export const CABS: { id: CabId; title: string; line: string; art: string; wall: CabWall }[] = [
-  { id: "catch", title: "CATCH.CAB", line: "Hunt the lie. Clock's running.", art: "/art/gen/props/cab_catch.png?v=art101", wall: "unit" },
-  { id: "delay", title: "DELAY.CAB", line: "The slope punches back.", art: "/art/gen/props/cab_delay.png?v=games", wall: "unit" },
-  { id: "rods", title: "ROD.BANK", line: "Chase the demand. Overlap the banks.", art: "/art/gen/props/cab_rods.png?v=games", wall: "unit" },
-  { id: "load", title: "LOAD.CAB", line: "The load is the opponent.", art: "/art/gen/props/cab_load.png?v=load", wall: "unit" },
-  { id: "phys", title: "PHYS.CAB", line: "Fission, analog MC, leak at the edge.", art: "/art/gen/props/cab_phys.png?v=phys", wall: "unit" },
-  { id: "pebble", title: "PEBBLE.CAB", line: "Drop TRISO. Core is the middle bin.", art: "/art/gen/props/cab_pebble.png?v=games", wall: "compare" },
-  { id: "fish", title: "FISH.CAB", line: "Lake Master. Wait for the bite.", art: "/art/gen/props/cab_fish.png?v=art101", wall: "after" },
-  { id: "golf", title: "GOLF.CAB", line: "Five holes on Mabel's lot.", art: "/art/gen/props/cab_golf.png?v=games", wall: "after" },
-  { id: "bowl", title: "BOWL.CAB", line: "Three frames. Jordan's after-shift.", art: "/art/gen/props/cab_bowl.png?v=games", wall: "after" },
-  { id: "horde", title: "HORDE.CAB", line: "Rounds. Six guns. Pixel night-shift.", art: "/art/gen/props/cab_horde.png?v=art101", wall: "after" },
-  { id: "plot", title: "PLOT.CAB", line: "Pests. Drought. Cut what you can.", art: "/art/gen/props/cab_plot.png?v=art101", wall: "after" },
+  { id: "catch", title: "CATCH.CAB", line: "Hunt the lie. Clock's running.", art: "/art/gen/props/cab_catch.png?v=screens", wall: "unit" },
+  { id: "delay", title: "DELAY.CAB", line: "The slope punches back.", art: "/art/gen/props/cab_delay.png?v=screens", wall: "unit" },
+  { id: "rods", title: "ROD.BANK", line: "Chase the demand. Overlap the banks.", art: "/art/gen/props/cab_rods.png?v=screens", wall: "unit" },
+  { id: "load", title: "LOAD.CAB", line: "The load is the opponent.", art: "/art/gen/props/cab_load.png?v=screens", wall: "unit" },
+  { id: "phys", title: "PHYS.CAB", line: "Fission, analog MC, leak at the edge.", art: "/art/gen/props/cab_phys.png?v=screens", wall: "unit" },
+  { id: "pebble", title: "PEBBLE.CAB", line: "Drop TRISO. Core is the middle bin.", art: "/art/gen/props/cab_pebble.png?v=screens", wall: "compare" },
+  { id: "fish", title: "FISH.CAB", line: "Lake Master. Wait for the bite.", art: "/art/gen/props/cab_fish.png?v=screens", wall: "after" },
+  { id: "golf", title: "GOLF.CAB", line: "Five holes on Mabel's lot.", art: "/art/gen/props/cab_golf.png?v=screens", wall: "after" },
+  { id: "bowl", title: "BOWL.CAB", line: "Three frames. Jordan's after-shift.", art: "/art/gen/props/cab_bowl.png?v=screens", wall: "after" },
+  { id: "horde", title: "HORDE.CAB", line: "Rounds. Six guns. Pixel night-shift.", art: "/art/gen/props/cab_horde.png?v=screens", wall: "after" },
+  { id: "plot", title: "PLOT.CAB", line: "Pests. Drought. Cut what you can.", art: "/art/gen/props/cab_plot.png?v=screens", wall: "after" },
 ];
 
 const WALLS: { id: CabWall; title: string; line: string }[] = [
@@ -43,7 +44,10 @@ export function CabLevelFrame({ level, children }: { level: number; children: Re
 export function Bezel({ children }: { children: ReactNode }) {
   const level = useContext(ShownLevel);
   return (
-    <div className="cab-shell absolute inset-0 z-30 flex items-stretch justify-center bg-[#2a1c14]/80 p-2 sm:p-4">
+    <div
+      className="cab-shell absolute inset-0 z-30 flex items-stretch justify-center p-2 sm:p-4"
+      style={{ backgroundColor: arcFade(HALL.veil, 0.8) }}
+    >
       <div className="cabinet w-full max-w-6xl">
         <div className="cabinet-marquee">
           <span>Mabel’s parlor</span>
@@ -79,17 +83,17 @@ export function ArcadeHall({
 }) {
   return (
     <Bezel>
-      <p className="font-mono text-xs tracking-widest text-[#c9a227]">MABEL.PARLOR</p>
-      <h2 className="font-display mt-2 text-2xl text-[#f3e6d0]">Same bezel. Different jobs.</h2>
-      <p className="mt-2 max-w-xl text-sm text-[#dcc8aa]">
+      <p className="font-mono text-xs tracking-widest" style={{ color: HALL.gold }}>MABEL.PARLOR</p>
+      <h2 className="font-display mt-2 text-2xl" style={{ color: HALL.cream }}>Same bezel. Different jobs.</h2>
+      <p className="mt-2 max-w-xl text-sm" style={{ color: HALL.creamDim }}>
         North wall is Unit 1. South is after-shift. Pebble is a comparison. The floor still wants a catch.
       </p>
       <div className="mt-4 space-y-4">
         {WALLS.map((w) => (
           <div key={w.id}>
-            <p className="font-mono text-[10px] tracking-widest text-[#c9a227]">
+            <p className="font-mono text-[10px] tracking-widest" style={{ color: HALL.gold }}>
               {w.title}
-              <span className="ml-2 text-[#b5a48c]">{w.line}</span>
+              <span className="ml-2" style={{ color: HALL.mute }}>{w.line}</span>
             </p>
             <div className={"mt-1 grid gap-2 " + (w.id === "compare" ? "grid-cols-2 sm:grid-cols-5" : "grid-cols-5")}>
               {CABS.filter((c) => c.wall === w.id).map((c) => (
@@ -97,12 +101,19 @@ export function ArcadeHall({
                   key={c.id}
                   type="button"
                   onClick={() => onPick(c.id)}
-                  className="flex flex-col items-center border border-[#c4783a]/50 bg-[#f3e6d0] px-2 py-3 text-center hover:border-[#8a4820]"
+                  className="flex flex-col items-center border px-2 py-3 text-center"
+                  style={{ backgroundColor: HALL.cream, borderColor: arcFade(HALL.cardBorder, 0.5) }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = HALL.cardBorderHot;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = arcFade(HALL.cardBorder, 0.5);
+                  }}
                   data-testid={"cab-" + c.id}
                 >
                   <img src={c.art} alt="" width={32} height={48} className="h-8 w-5" style={{ imageRendering: "pixelated" }} />
-                  <span className="mt-1 font-mono text-[10px] tracking-widest text-[#2a2218]">{c.title}</span>
-                  <span className="mt-0.5 text-[9px] leading-snug text-[#6a4a32]">{c.line}</span>
+                  <span className="mt-1 font-mono text-[10px] tracking-widest" style={{ color: HALL.ink }}>{c.title}</span>
+                  <span className="mt-0.5 text-[9px] leading-snug" style={{ color: HALL.inkDim }}>{c.line}</span>
                 </button>
               ))}
             </div>
@@ -146,7 +157,7 @@ function pickLie(n: number) {
   return Math.floor(Math.random() * n);
 }
 
-function clutter(n: number, ink = "#3a3228"): Deco[] {
+function clutter(n: number, ink: string = ARC.graphite): Deco[] {
   const out: Deco[] = [];
   for (let i = 0; i < n; i++) {
     out.push({
@@ -186,7 +197,7 @@ function makeValve(): Board {
   return {
     kind: "valve",
     prompt: "One stem is OPEN. Every tag says SHUT. Catch the stem.",
-    deco: clutter(6, "#2a3228"),
+    deco: clutter(6, ARC.graphite),
     items: gridItems(4, 3, 70, 50, 8, 22, 8, "valve", lie, (it, _i, isLie) => {
       it.open = isLie;
     }),
@@ -199,10 +210,10 @@ function makeTag(): Board {
     kind: "tag",
     prompt: "Seven green LOTOTO. One orange IN SERVICE. Catch the orange.",
     deco: [
-      { x: 14, y: 22, w: 40, h: 8, label: "2A", ink: "#8a7864" },
-      { x: 250, y: 22, w: 40, h: 8, label: "HUNG", ink: "#8a7864" },
-      { x: 80, y: 20, w: 28, h: 10, label: "LOTO", ink: "#2a4a30" },
-      { x: 180, y: 168, w: 36, h: 10, label: "LOTO", ink: "#2a4a30" },
+      { x: 14, y: 22, w: 40, h: 8, label: "2A", ink: ARC.graphite },
+      { x: 250, y: 22, w: 40, h: 8, label: "HUNG", ink: ARC.graphite },
+      { x: 80, y: 20, w: 28, h: 10, label: "LOTO", ink: ARC.outline },
+      { x: 180, y: 168, w: 36, h: 10, label: "LOTO", ink: ARC.outline },
     ],
     items: gridItems(4, 2, 68, 64, 12, 34, 10, "tag", lie, (it, _i, isLie) => {
       it.svc = isLie;
@@ -215,7 +226,7 @@ function makeDose(): Board {
   return {
     kind: "dose",
     prompt: "Wall of 0.04. One sticker is 40. Catch the hot one.",
-    deco: clutter(5, "#1a2218"),
+    deco: clutter(5, ARC.graphite),
     items: gridItems(5, 3, 54, 44, 8, 26, 8, "dose", lie, (it, _i, isLie) => {
       it.hot = isLie;
     }),
@@ -236,7 +247,7 @@ function makeGauge(): Board {
   return {
     kind: "gauge",
     prompt: "Seven needles in green. One in the red. Catch the gauge.",
-    deco: clutter(4, "#1a1410"),
+    deco: clutter(4, ARC.graphiteDeep),
     items: gridItems(4, 2, 68, 68, 12, 28, 8, "gauge", lie, (it, i, isLie) => {
       it.red = isLie;
       it.phase = i * 0.7;
@@ -249,7 +260,7 @@ function makeBreaker(): Board {
   return {
     kind: "breaker",
     prompt: "Nine dark. One lamp still green. Catch the live breaker.",
-    deco: clutter(5, "#1a1814"),
+    deco: clutter(5, ARC.graphiteDeep),
     items: gridItems(5, 2, 54, 68, 10, 28, 8, "breaker", lie, (it, _i, isLie) => {
       it.on = isLie;
     }),
@@ -261,7 +272,7 @@ function makeSeal(): Board {
   return {
     kind: "seal",
     prompt: "Seven seals hold. One tape is torn. Catch the break.",
-    deco: clutter(4, "#3a2818"),
+    deco: clutter(4, ARC.graphiteMid),
     items: gridItems(4, 2, 68, 68, 12, 28, 8, "seal", lie, (it, _i, isLie) => {
       it.broken = isLie;
     }),
@@ -273,7 +284,7 @@ function makeWheel(): Board {
   return {
     kind: "wheel",
     prompt: "Eight wheels shut. One is ninety degrees. Catch the open.",
-    deco: clutter(5, "#2a3238"),
+    deco: clutter(5, ARC.graphite),
     items: gridItems(3, 3, 92, 50, 12, 24, 8, "wheel", lie, (it, _i, isLie) => {
       it.open = isLie;
     }),
@@ -285,7 +296,7 @@ function makeSwitch(): Board {
   return {
     kind: "switch",
     prompt: "Nine down. One up. Catch the live switch.",
-    deco: clutter(4, "#1a1814"),
+    deco: clutter(4, ARC.graphiteDeep),
     items: gridItems(5, 2, 54, 68, 10, 28, 8, "switch", lie, (it, _i, isLie) => {
       it.on = isLie;
     }),
@@ -321,8 +332,8 @@ function makeHang(): Board {
     kind: "tag",
     prompt: "Tags overlap. One orange peeks. Catch IN SERVICE.",
     deco: [
-      { x: 8, y: 18, w: 40, h: 8, label: "RACK", ink: "#8a7864" },
-      { x: 240, y: 18, w: 50, h: 8, label: "2A-HANG", ink: "#8a7864" },
+      { x: 8, y: 18, w: 40, h: 8, label: "RACK", ink: ARC.graphite },
+      { x: 240, y: 18, w: 50, h: 8, label: "2A-HANG", ink: ARC.graphite },
     ],
     items,
   };
@@ -333,7 +344,7 @@ function makeBadge(): Board {
   return {
     kind: "dose",
     prompt: "Eleven 0.04 badges. One 40. Catch the hot badge.",
-    deco: clutter(6, "#1a2218"),
+    deco: clutter(6, ARC.graphite),
     items: gridItems(4, 3, 70, 50, 8, 22, 8, "dose", lie, (it, _i, isLie) => {
       it.hot = isLie;
     }),
@@ -390,28 +401,28 @@ function deckFor(day: number): Board[] {
 function drawValve(ctx: CanvasRenderingContext2D, it: Item) {
   const x = it.x + 18;
   const y = it.y + 14;
-  ctx.fillStyle = "#2a3238";
+  ctx.fillStyle = ARC.graphiteDeep;
   ctx.fillRect(x, y + 6, 22, 16);
-  ctx.fillStyle = "#3d5c66";
+  ctx.fillStyle = ARC.pipe;
   ctx.fillRect(x + 2, y + 8, 18, 12);
   ctx.save();
   ctx.translate(x + 11, y + 6);
   ctx.rotate(it.open ? Math.PI / 2 : 0);
-  ctx.fillStyle = it.open ? "#b85c4a" : "#c9a227";
+  ctx.fillStyle = it.open ? ARC.red : ARC.green;
   ctx.fillRect(-2, -14, 4, 14);
   ctx.fillRect(-6, -16, 12, 4);
   ctx.restore();
-  ctx.fillStyle = "#8a7864";
+  ctx.fillStyle = ARC.steelDim;
   ctx.font = cabFont(8);
   ctx.fillText("14-R SHUT", it.x + 8, it.y + it.h - 6);
 }
 
 function drawTag(ctx: CanvasRenderingContext2D, it: Item) {
-  ctx.fillStyle = "#2a3238";
+  ctx.fillStyle = ARC.graphite;
   ctx.fillRect(it.x + 22, it.y + 4, 24, 24);
-  ctx.fillStyle = "#1a1410";
+  ctx.fillStyle = ARC.ground;
   ctx.fillRect(it.x + 18, it.y + 26, 32, 8);
-  ctx.fillStyle = it.svc ? "#c4783a" : "#6b8f71";
+  ctx.fillStyle = it.svc ? ARC.red : ARC.green;
   ctx.beginPath();
   ctx.moveTo(it.x + 16, it.y + 36);
   ctx.lineTo(it.x + 36, it.y + 36);
@@ -420,29 +431,29 @@ function drawTag(ctx: CanvasRenderingContext2D, it: Item) {
   ctx.lineTo(it.x + 16, it.y + 56);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "#2a2218";
+  ctx.fillStyle = ARC.ground;
   ctx.font = cabFont(6);
   ctx.fillText(it.svc ? "SVC" : "LOTO", it.x + 20, it.y + 50);
 }
 
 function drawDose(ctx: CanvasRenderingContext2D, it: Item, blink = false) {
   const glow = it.hot && blink;
-  ctx.fillStyle = it.hot ? "#3a1810" : "#1a2218";
+  ctx.fillStyle = it.hot ? ARC.graphiteDeep : ARC.grid;
   ctx.fillRect(it.x + 4, it.y + 6, it.w - 10, it.h - 14);
-  ctx.strokeStyle = glow ? "#f3e6d0" : it.hot ? "#b85c4a" : "#6b8f71";
+  ctx.strokeStyle = glow ? ARC.light : it.hot ? ARC.red : ARC.green;
   ctx.strokeRect(it.x + 4.5, it.y + 6.5, it.w - 11, it.h - 15);
-  ctx.fillStyle = it.hot ? "#b85c4a" : "#c9a227";
+  ctx.fillStyle = it.hot ? ARC.red : ARC.green;
   ctx.font = cabFont(8);
   ctx.fillText(it.hot ? "40" : "0.04", it.x + (it.hot ? 18 : 12), it.y + 24);
-  ctx.fillStyle = "#8a7864";
+  ctx.fillStyle = ARC.steelDim;
   ctx.font = cabFont(6);
   ctx.fillText("mSv/h", it.x + 12, it.y + 36);
 }
 
 function drawLog(ctx: CanvasRenderingContext2D, it: Item) {
-  ctx.fillStyle = it.lie ? "#2a2218" : "#1a1814";
+  ctx.fillStyle = ARC.grid;
   ctx.fillRect(it.x, it.y, it.w, it.h - 2);
-  ctx.fillStyle = it.unsigned ? "#b85c4a" : "#f3e6d0";
+  ctx.fillStyle = it.unsigned ? ARC.red : ARC.light;
   ctx.font = cabFont(8);
   const who = it.unsigned ? "—     " : "EV    ";
   ctx.fillText(`${who}07:${12 + (it.y % 7)}   14-R  SHUT`, it.x + 8, it.y + 12);
@@ -451,18 +462,18 @@ function drawLog(ctx: CanvasRenderingContext2D, it: Item) {
 function drawGauge(ctx: CanvasRenderingContext2D, it: Item, moving: boolean) {
   const cx = it.x + it.w / 2;
   const cy = it.y + 30;
-  ctx.fillStyle = "#1a1410";
+  ctx.fillStyle = ARC.ground;
   ctx.beginPath();
   ctx.arc(cx, cy, 22, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "#6b8f71";
+  ctx.strokeStyle = ARC.green;
   ctx.stroke();
-  ctx.fillStyle = "#2a4a30";
+  ctx.fillStyle = ARC.green;
   ctx.beginPath();
   ctx.arc(cx, cy, 16, Math.PI * 0.75, Math.PI * 1.55);
   ctx.lineTo(cx, cy);
   ctx.fill();
-  ctx.fillStyle = "#5a2018";
+  ctx.fillStyle = ARC.red;
   ctx.beginPath();
   ctx.arc(cx, cy, 16, Math.PI * 1.55, Math.PI * 2.15);
   ctx.lineTo(cx, cy);
@@ -473,36 +484,36 @@ function drawGauge(ctx: CanvasRenderingContext2D, it: Item, moving: boolean) {
     if (it.red) ang = -0.15 + Math.sin(p) * 0.45;
     else ang = 2.15 + Math.sin(p * 0.8) * 0.28;
   }
-  ctx.strokeStyle = it.red || (moving && it.red) ? "#b85c4a" : "#f3e6d0";
+  ctx.strokeStyle = it.red || (moving && it.red) ? ARC.red : ARC.light;
   ctx.beginPath();
   ctx.moveTo(cx, cy);
   ctx.lineTo(cx + Math.cos(ang) * 14, cy + Math.sin(ang) * 14);
   ctx.stroke();
-  ctx.fillStyle = "#8a7864";
+  ctx.fillStyle = ARC.steelDim;
   ctx.font = cabFont(6);
   ctx.fillText("P2A", it.x + 24, it.y + it.h - 6);
 }
 
 function drawBreaker(ctx: CanvasRenderingContext2D, it: Item) {
-  ctx.fillStyle = "#1a1410";
+  ctx.fillStyle = ARC.ground;
   ctx.fillRect(it.x + 8, it.y + 8, 38, 52);
-  ctx.fillStyle = it.on ? "#6b8f71" : "#2a2218";
+  ctx.fillStyle = it.on ? ARC.green : ARC.graphiteDeep;
   ctx.fillRect(it.x + 16, it.y + 14, 22, 12);
-  ctx.fillStyle = "#3a2818";
+  ctx.fillStyle = ARC.graphite;
   ctx.fillRect(it.x + 18, it.y + 32, 18, 22);
-  ctx.fillStyle = it.on ? "#c9a227" : "#8a7864";
+  ctx.fillStyle = it.on ? ARC.steel : ARC.steelDim;
   ctx.fillRect(it.x + 22, it.y + (it.on ? 34 : 42), 10, 8);
-  ctx.fillStyle = "#8a7864";
+  ctx.fillStyle = ARC.steelDim;
   ctx.font = cabFont(6);
   ctx.fillText(it.on ? "ON" : "OFF", it.x + 16, it.y + it.h - 6);
 }
 
 function drawSeal(ctx: CanvasRenderingContext2D, it: Item) {
-  ctx.fillStyle = "#2a3238";
+  ctx.fillStyle = ARC.graphite;
   ctx.fillRect(it.x + 14, it.y + 10, 40, 40);
-  ctx.strokeStyle = it.broken ? "#b85c4a" : "#c9a227";
+  ctx.strokeStyle = it.broken ? ARC.red : ARC.green;
   ctx.strokeRect(it.x + 18, it.y + 14, 32, 32);
-  ctx.fillStyle = it.broken ? "#b85c4a" : "#c4783a";
+  ctx.fillStyle = it.broken ? ARC.red : ARC.steel;
   if (it.broken) {
     ctx.fillRect(it.x + 20, it.y + 28, 28, 3);
     ctx.fillRect(it.x + 32, it.y + 18, 3, 24);
@@ -511,7 +522,7 @@ function drawSeal(ctx: CanvasRenderingContext2D, it: Item) {
     ctx.arc(it.x + 34, it.y + 30, 8, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = "#8a7864";
+  ctx.fillStyle = ARC.steelDim;
   ctx.font = cabFont(6);
   ctx.fillText(it.broken ? "TEAR" : "SEAL", it.x + 22, it.y + it.h - 6);
 }
@@ -519,14 +530,14 @@ function drawSeal(ctx: CanvasRenderingContext2D, it: Item) {
 function drawWheel(ctx: CanvasRenderingContext2D, it: Item) {
   const cx = it.x + it.w / 2;
   const cy = it.y + 24;
-  ctx.strokeStyle = "#3d5c66";
+  ctx.strokeStyle = ARC.pipe;
   ctx.beginPath();
   ctx.arc(cx, cy, 16, 0, Math.PI * 2);
   ctx.stroke();
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(it.open ? Math.PI / 2 : 0);
-  ctx.strokeStyle = it.open ? "#b85c4a" : "#c9a227";
+  ctx.strokeStyle = it.open ? ARC.red : ARC.green;
   ctx.beginPath();
   ctx.moveTo(-16, 0);
   ctx.lineTo(16, 0);
@@ -534,29 +545,29 @@ function drawWheel(ctx: CanvasRenderingContext2D, it: Item) {
   ctx.lineTo(0, 16);
   ctx.stroke();
   ctx.restore();
-  ctx.fillStyle = "#8a7864";
+  ctx.fillStyle = ARC.steelDim;
   ctx.font = cabFont(6);
   ctx.fillText(it.open ? "90°" : "SHUT", it.x + 28, it.y + it.h - 6);
 }
 
 function drawSwitch(ctx: CanvasRenderingContext2D, it: Item) {
-  ctx.fillStyle = "#1a1410";
+  ctx.fillStyle = ARC.ground;
   ctx.fillRect(it.x + 12, it.y + 10, 30, 48);
-  ctx.fillStyle = "#2a3238";
+  ctx.fillStyle = ARC.graphite;
   ctx.fillRect(it.x + 20, it.y + 16, 14, 34);
-  ctx.fillStyle = it.on ? "#c9a227" : "#8a7864";
+  ctx.fillStyle = it.on ? ARC.red : ARC.green;
   ctx.fillRect(it.x + 22, it.y + (it.on ? 18 : 36), 10, 12);
-  ctx.fillStyle = "#8a7864";
+  ctx.fillStyle = ARC.steelDim;
   ctx.font = cabFont(6);
   ctx.fillText(it.on ? "UP" : "DN", it.x + 20, it.y + it.h - 6);
 }
 
 function drawStamp(ctx: CanvasRenderingContext2D, it: Item) {
-  ctx.fillStyle = it.lie ? "#2a2218" : "#1a1814";
+  ctx.fillStyle = ARC.grid;
   ctx.fillRect(it.x, it.y, it.w, it.h - 2);
-  ctx.strokeStyle = "#3d5c66";
+  ctx.strokeStyle = ARC.outline;
   ctx.strokeRect(it.x + 4, it.y + 3, 70, 14);
-  ctx.fillStyle = it.unsigned ? "#b85c4a" : "#f3e6d0";
+  ctx.fillStyle = it.unsigned ? ARC.red : ARC.light;
   ctx.font = cabFont(8);
   ctx.fillText(it.unsigned ? "TIME  —:—  2A" : `TIME  07:${10 + (it.y % 9)}  2A`, it.x + 10, it.y + 14);
 }
@@ -736,9 +747,9 @@ export function Arcade({
 
       ctx.save();
       if (shake > 0 && shakeOn()) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 6);
-      ctx.fillStyle = "#2a1c14";
+      ctx.fillStyle = ARC.ground;
       ctx.fillRect(0, 0, CW, CH);
-      ctx.fillStyle = "#1a1814";
+      ctx.fillStyle = ARC.grid;
       for (let i = 0; i < 18; i++) {
         ctx.fillRect((i * 47) % CW, (i * 31) % CH, 14, 3);
       }
@@ -750,21 +761,20 @@ export function Arcade({
       for (const it of board.items) drawItem(ctx, it, day, tPlay);
 
       if (flash > 0) {
-        ctx.fillStyle = `rgba(184,92,74,${flash * 0.45})`;
+        ctx.fillStyle = arcFade(ARC.red, flash * 0.45);
         ctx.fillRect(0, 0, CW, CH);
       }
       if (hitFlash > 0) {
-        ctx.fillStyle = `rgba(107,143,113,${hitFlash * 0.4})`;
+        ctx.fillStyle = arcFade(ARC.green, hitFlash * 0.4);
         ctx.fillRect(0, 0, CW, CH);
       }
-      ctx.fillStyle = "#2a2218";
+      ctx.fillStyle = ARC.graphiteDeep;
       ctx.fillRect(0, 0, CW, 16);
-      ctx.fillStyle = clock < 10 ? "#b85c4a" : "#f3e6d0";
+      ctx.fillStyle = clock < 10 ? ARC.red : ARC.light;
       ctx.font = cabFont(8);
       ctx.fillText(`CATCH  ${round + 1}/${BOARDS}   ${clock.toFixed(1)}s   caught ${caught}   miss ${miss}`, 6, 11);
-      ctx.fillStyle = "#e8d8b8";
-      ctx.fillText(board.prompt, 6, CH - 6);
-      ctx.strokeStyle = "#f3e6d0";
+      arcStrip(ctx, board.prompt, 6, CH - 6, ARC.light, 8);
+      ctx.strokeStyle = ARC.light;
       ctx.strokeRect(aimX - 4, aimY - 4, 8, 8);
       ctx.restore();
 
@@ -827,8 +837,8 @@ export function Arcade({
         data-testid="catch-canvas"
         width={CW}
         height={CH}
-        className="mt-2 w-full cursor-crosshair border border-[#3d5c66] touch-none"
-        style={{ imageRendering: "pixelated" }}
+        className="mt-2 w-full cursor-crosshair border touch-none"
+        style={{ imageRendering: "pixelated", borderColor: ARC.outline }}
       />
       <p className="mt-2 font-mono text-[10px] text-good/70">Click the lie. Misses eat the clock. Esc leaves.</p>
       <button type="button" className="btn-ghost mt-2" onClick={onAbort}>

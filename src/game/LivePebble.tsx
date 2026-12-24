@@ -1,5 +1,6 @@
 "use client";
 
+import { heat } from "./core3dModel";
 import { useEffect, useRef, useState } from "react";
 import { Annunciators, ClockBar, Hold, Panel, Read, Section, StripChart, usePlantLoop, type ChartPanel, type ChartSample } from "./LiveParts";
 import { fmtPcm, fmtSur, type Speed } from "./plantModel/board";
@@ -14,8 +15,8 @@ const PANELS: ChartPanel[] = [
     unit: "°C",
     minSpan: 40,
     series: [
-      { key: "tOut", color: "#d9a441" },
-      { key: "tIn", color: "#6b8f71" },
+      { key: "tOut", color: "#ff8a7a" },
+      { key: "tIn", color: "#7f9dff" },
     ],
     marks: [{ v: TRIP.outletC, label: "scram 750" }],
   },
@@ -24,7 +25,7 @@ const PANELS: ChartPanel[] = [
     unit: "°C",
     minSpan: 40,
     series: [
-      { key: "maxFuel", color: "#c0504d" },
+      { key: "maxFuel", color: "#ff5a5f" },
       { key: "tMod", color: "rgba(232,226,210,0.85)" },
       { key: "tRefl", color: "rgba(120,160,200,0.9)", dash: [4, 3] },
     ],
@@ -276,19 +277,10 @@ export function PebbleBoard({ colorSafe }: { colorSafe: boolean }) {
 }
 
 /** Colour for a temperature on the map: blue cold, green at the inlet, amber at the outlet, red at the fuel limit. */
+/** The core's own heat colours, from 20 °C to the 1230 °C fuel limit: green, blue, purple, red. */
 function tempColor(tC: number) {
-  const x = Math.max(0, Math.min(1, (tC - MAP_T.lo) / (MAP_T.hi - MAP_T.lo)));
-  const stops = [
-    [61, 107, 143],
-    [107, 143, 113],
-    [217, 164, 65],
-    [192, 80, 77],
-  ];
-  const p = x * (stops.length - 1);
-  const i = Math.min(stops.length - 2, Math.floor(p));
-  const f = p - i;
-  const c = stops[i].map((a, j) => Math.round(a + (stops[i + 1][j] - a) * f));
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
+  const t = Math.max(0, Math.min(1, (tC - MAP_T.lo) / (MAP_T.hi - MAP_T.lo)));
+  return `rgb(${heat(t * 2).map((c) => Math.round(c * 255)).join(",")})`;
 }
 
 /** The core in section: the bed's five layers of pebbles, the reflector wall with the rods in it, the vessel, the panels. */
@@ -310,7 +302,7 @@ function CoreMap({ s }: { s: HtrState }) {
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
-    g.font = "10px ui-monospace, monospace";
+    g.font = '13px "Departure Mono", monospace';
     const panelW = 8;
     const vx0 = 4;
     const vx1 = w - panelW - 10;
@@ -345,7 +337,7 @@ function CoreMap({ s }: { s: HtrState }) {
       // a row of pebbles: graphite colour, fuel zone dot
       // the pebbles sit between the power bar (left) and the gas label (right)
       const px0 = bx0 + 22;
-      const px1 = bx1 - 30;
+      const px1 = bx1 - 40;
       const pr = Math.max(3, Math.min(lh / 2 - 1, 7));
       const n = Math.max(3, Math.floor((px1 - px0) / (2 * pr + 2)));
       const step = (px1 - px0) / n;
@@ -396,10 +388,10 @@ function CoreMap({ s }: { s: HtrState }) {
       g.stroke();
     }
     // labels
-    g.fillStyle = "rgba(232,226,210,0.85)";
+    g.fillStyle = "#f6efe2";
     g.textAlign = "left";
-    g.fillText(cells.flow > 0.01 ? `helium in ${Math.round(cells.tIn)} °C, ${Math.round(100 * cells.flow)} %` : "helium still: conduction and radiation only", vx0, 11);
-    g.fillText(cells.flow > 0.01 ? `out ${Math.round(r.tOut)} °C · rods ${Math.round(100 * cells.rodFrac)} % in` : `rods ${Math.round(100 * cells.rodFrac)} % in`, vx0, h - 3);
+    g.fillText(cells.flow > 0.01 ? `helium in ${Math.round(cells.tIn)} °C, ${Math.round(100 * cells.flow)} %` : "helium still: conduction, radiation", vx0, 11);
+    g.fillText(cells.flow > 0.01 ? `out ${Math.round(r.tOut)} °C · rods ${Math.round(100 * cells.rodFrac)}%` : `rods ${Math.round(100 * cells.rodFrac)} % in`, vx0, h - 3);
     g.textAlign = "right";
     g.fillText(`panels ${Math.round(r.qRccsKW)} kW`, w - 2, h - 3);
     g.textAlign = "left";
@@ -413,7 +405,7 @@ function CoreMap({ s }: { s: HtrState }) {
         className="mt-1 block h-56 w-full"
         aria-label={`Core map: pebbles from ${Math.round(Math.min(...cells.layers.map((l) => l.mod)))} to ${Math.round(Math.max(...cells.layers.map((l) => l.mod)))} °C, reflector ${Math.round(cells.refl)} °C, vessel ${Math.round(cells.vessel)} °C, rods ${Math.round(100 * cells.rodFrac)} % in`}
       />
-      <p className="mt-1 text-[11px] text-good/60">Each pebble shows its graphite (ring) and fuel zone (dot). Colour runs from 20 °C (blue) to the 1230 °C fuel limit (red). The bars at left are each layer&apos;s share of the fission power; the numbers at right, the helium leaving it.</p>
+      <p className="mt-1 text-[11px] text-good/60">Each pebble shows its graphite (ring) and fuel zone (dot). Color runs from 20 °C (green) to the 1230 °C fuel limit (red). The bars at left are each layer&apos;s share of the fission power; the numbers at right, the helium leaving it.</p>
     </div>
   );
 }

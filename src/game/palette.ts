@@ -47,6 +47,23 @@ export const PAL = {
 
 export type PalKey = keyof typeof PAL;
 
+/** Ink or cream, whichever reads better on a painted ground. */
+export function readableOn(hex: string): string {
+  const L = (h: string) => {
+    const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const g = L(hex);
+  return (L(PAL.cream) + 0.05) / (g + 0.05) > (g + 0.05) / (L(PAL.ink) + 0.05) ? PAL.cream : PAL.ink;
+}
+
+/** Pure white or near-black, for words on a heat colour. Mid blues sit where cream and ink both fall just short. */
+export function strongestOn(hex: string): string {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const g = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  return 1.05 / (g + 0.05) > (g + 0.05) / 0.05 ? "#ffffff" : "#000000";
+}
+
 export const CAST_SKIN: Record<string, string> = {
   player: PAL.skin2,
   mabel: PAL.skin,

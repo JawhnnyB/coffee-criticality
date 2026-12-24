@@ -48,7 +48,7 @@ const PWR_PANELS: ChartPanel[] = [
     minSpan: 10,
     series: [
       { key: "trefF", color: "rgba(181,164,140,0.8)", dash: [4, 3] },
-      { key: "tavgF", color: "#6b8f71" },
+      { key: "tavgF", color: "#7f9dff" },
     ],
   },
 ];
