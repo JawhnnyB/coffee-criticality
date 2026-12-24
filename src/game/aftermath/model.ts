@@ -224,7 +224,7 @@ export function hostWaiting(a: After | null, day: number): boolean {
 /** Where people go when their room is shut. */
 const REFUGE: Partial<Record<RoomId, Partial<Record<NpcId, NpcSlot>>>> = {
   engineering: {
-    marcus: { room: "breakroom", x: 112, y: 184, face: "right", radius: 6 },
+    marcus: { room: "breakroom", x: 168, y: 188, face: "up", radius: 6 },
     priya: { room: "breakroom", x: 214, y: 190, face: "left", radius: 6 },
   },
   reactor: { priya: { room: "engineering", x: 240, y: 150, face: "left", radius: 12 } },
@@ -241,15 +241,16 @@ const REFUGE: Partial<Record<RoomId, Partial<Record<NpcId, NpcSlot>>>> = {
 /**
  * Who stands somewhere else today. `home` is where the day would have put them. Whoever is waiting for you waits until
  * you have spoken to them that day, then goes back to work. Somebody who is off the floor stays at Mabel's all day.
+ * `needed` is whoever the day is waiting on this minute (flow/model.ts neededNow): they are at their post, not at a rope.
  */
-export function movedPeople(a: After | null, day: number, home: (id: NpcId) => RoomId): Partial<Record<NpcId, NpcSlot>> {
+export function movedPeople(a: After | null, day: number, home: (id: NpcId) => RoomId, needed: NpcId | null = null): Partial<Record<NpcId, NpcSlot>> {
   const out: Partial<Record<NpcId, NpcSlot>> = {};
   if (!openOn(a, day)) return out;
   const { place } = a!.spill;
   const host = hostOf(a!);
   const room = closedRoom(a, day);
   if (room) for (const [id, slot] of Object.entries(REFUGE[room] ?? {}) as [NpcId, NpcSlot][]) if (home(id) === room) out[id] = slot;
-  if (!room || hostWaiting(a, day)) out[host.npc] = host.slot;
+  if ((!room || hostWaiting(a, day)) && host.npc !== needed) out[host.npc] = host.slot;
   return out;
 }
 

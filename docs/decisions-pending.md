@@ -797,6 +797,30 @@ Evidence: `docs/audit/2026-12-23-swing-weeks/`.
 
 Evidence: `docs/audit/2026-12-23-ten-weeks/`.
 
+## Every later day week, written like week 1 (23 December 2026, Claude, on `c/ten-weeks`, not merged)
+
+- **Decided by the owner, 23 December 2026:** the five mistakes in the ten weeks are the right ones, "if made to continue on the next day". Combine the ten weeks with week 1. "Perfect the future weeks like the first week we have honed a ton of detail on. Make sure its applied."
+- **Done:** `c/week-one` is merged into this branch, and weeks 3, 5, 7, 9, 11, 13, 15, 17 and 19 each have five days of their own. The old days (valve, tag, sticker, log) are only in week 1 now.
+- **My choice, say if you want any changed: the 27 other mistakes.** Only the ten pairs were approved. The rest are mine:
+  - Week 3: Elena's schedule takes both cooling trains apart at once. Jordan's missing socket. Marcus's old page in Control.
+  - Week 5: Priya's meter that never got set. Elena's hours. Jordan's rope, moved for a cart.
+  - Week 7: Tommy's wrong rubber ring. Priya's slot that is already full. Jordan's round he didn't walk.
+  - Week 9: Holt's slide that says two. Elena's alarm that was switched off. The apprentice's skipped button.
+  - Week 11: Marcus's average. Elena's phone off its hook. Priya's number from the laptop.
+  - Week 13: Elena's missing painter. Tommy's loose bolt. Holt's forty signatures.
+  - Week 15: Marcus's row five. Priya's gauge that only she can read. The plastic that two people each thought the other had.
+  - Week 17: Priya's missing dot. Marcus's clean page. Tommy's tidy shop.
+  - Week 19: Tommy's step two. Marcus marking the right answer wrong. Jordan's joke that wasn't one.
+- **My choice: a new engineer arrives in week 19.** They have no name, and Mabel gives them a cup. `docs/GAME-FLOW.md` has somebody new walking in at the ending. I put them in the last written week, so the ending card stays as it was.
+- **My choice: small people.** Dale the night supervisor was already in Week 1. Colin the painter, Pete with the boat, Tommy's apprentice, a second Jordan who bowls and a heron are new. None is on screen.
+- **My choice: week 1 has "Give them an hour" left out,** as your plan says. It starts in week 3. It works if you have made a friend of that person, and the note tells you whether you have.
+- **My choice: Holt's Friday repair** can fix the mistake that is waiting for the last night. It used to fix whichever came first.
+- **Changed to fit:** a few of the last-night lines in `pairWords.ts`, which took for granted that you had told somebody to their face.
+- **Fixed on the way:** `package.json` says that no file has side effects, so the first way I filed the weeks would have left them out of the published game. They are a plain list now, and I checked the build for them.
+- **AI-drafted words to read:** all nine files in `src/game/flow/weeks/` (about 1,000 spoken lines, and Colt's versions beside Holt's), the mornings after week 1 in `flow/plan.ts`, and the four endings in `ownNumberLine` in `campaign.ts`.
+
+Evidence: `docs/audit/2026-12-23-later-weeks/`.
+
 ## Week 1 on the new flow, the builder and the lessons (23 December 2026, Claude, on `c/week-one`, not merged)
 
 The owner asked for all three on 23 December: fix the reactor lessons, put the new screen in the builder, and build Tuesday to Friday. He also asked for the neutron screen to be a real chart. Evidence: `docs/audit/2026-12-23-week-one/`.
@@ -813,7 +837,7 @@ The owner asked for all three on 23 December: fix the reactor lessons, put the n
 - **The floor's k** is 1.00 when trust and candor are both 4 or more, which is where `floorCulture.ts` already said a floor becomes Respect. Someone who handles every day well gets there by Tuesday or Wednesday, and it starts again each week. That is too early for the number week 10 turns on. Recommended: carry it from week to week, and make each step smaller. Not changed yet, because it belongs with weeks 2 and 3.
 - **Telling someone** pays trust and costs the evening. **Writing it up** pays candor and counts toward Friday's repair, and costs a little trust. **Leaving it** keeps your evening, costs both, and puts the problem on the cameras.
 - **Friday's repair** needs three write-ups. "Fix what you left" shows only when something was left.
-- **Single nights** in short weeks are harder each time (`nightsOf` and `nextNight` in `nightwatch/progress.ts`).
+- **Single nights** are gone since the ten weeks: every night week has four.
 - **The BWR and the pebble bed** sign at the finished run closest to k = 1 (1.015 and 1.014). A pebble run near 97 cm and a BWR run near 77 % blades would let both sign closer to 1.
 - **Holt in his chair on Thursday** is `scene-control-sat.png`, made by moving pixels that were already in his picture (`tools/artkit/scene_holt_sits.py`). No image model.
 - **No Navy or plant procedure was used.** The four steps follow OSHA's public lockout rule (29 CFR 1910.147: isolate, lock or tag, then check), and Tommy's four words were already in the game.

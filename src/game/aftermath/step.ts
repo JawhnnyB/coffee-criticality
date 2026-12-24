@@ -30,12 +30,17 @@ export function ropesNow(a: After | null, day: number, night: boolean, plant: Pl
   return a ? ropesInto(closedRoom(a, day), a.spill.look) : [];
 }
 
-/** Pins for today: whoever is waiting for you, and whoever lost their desk. `slot` is where the day puts a person. */
-export function pinPeople(a: After | null, day: number, pins: Partial<Record<NpcId, NpcSlot>>, slot: (id: NpcId) => NpcSlot, posts: Partial<Record<NpcId, NpcSlot>> = {}): void {
+/**
+ * Pins for today: whoever is waiting for you, and whoever lost their desk. `slot` is where the day puts a person, and
+ * `owner` is whose day it is.
+ */
+export function pinPeople(a: After | null, day: number, pins: Partial<Record<NpcId, NpcSlot>>, slot: (id: NpcId) => NpcSlot, posts: Partial<Record<NpcId, NpcSlot>> = {}, owner: NpcId | null = null, needed: NpcId | null = null): void {
   setIntroPins({ ...posts, ...pins });
   if (!openOn(a, day)) return;
   // `posts` are where the day would put people. An accident moves them, and an introduction moves them again.
-  setIntroPins({ ...posts, ...movedPeople(a, day, (id) => slot(id).room), ...pins });
+  // Priya's desk is in Engineering. She works from the reactor hall in the later weeks, but not without her desk.
+  const deskless = closedRoom(a, day) === "engineering" && owner !== "priya";
+  setIntroPins({ ...posts, ...movedPeople(a, day, (id) => (deskless && id === "priya" ? "engineering" : slot(id).room), needed), ...pins });
 }
 
 export interface Floor {

@@ -213,6 +213,7 @@ import {
   floorK,
   flowOn,
   flowPins,
+  neededNow,
   found as flowFound,
   lineup,
   lockedDoors,
@@ -1178,7 +1179,7 @@ export function GameApp() {
         }
       }
       // Holt gives you the morning in the hall or in Control. If an accident has him at Mabel's, he does it from there.
-      const holtAt = later && after && openOn(after, day) && hostOf(after).npc === "holt" && hostOf(after).slot.room === "cafe" ? "cafe" : holtRoomOf(s);
+      const holtAt = later && holtAtMabels(after, day) ? "cafe" : holtRoomOf(s);
       if (beat === "brief" && s.room === holtAt) {
         const scene = holtAt === "cafe" ? "cafe" : s.room === "control" ? (later || plantOf(f) === "colt" ? "control" : "control-sat") : later ? "threshold-holt" : "threshold";
         return dayBeat("holt", scene, later && day === 1 ? mondayBrief(s, words.holt, after, holtAt === "cafe") : words.holt, () => {
@@ -1477,7 +1478,7 @@ export function GameApp() {
       if (stay && s.room === stay.room) pins[stay.id] = stay.post;
       else if (stay && !s.pendingRoom) stayRef.current = null;
       const posts = flowOn(s) ? flowPins(s) : {};
-      if (flowOn(s) && planned(s)) pinPeople(contextOf(s.flags).after ?? null, s.day, pins, (id) => posts[id] ?? slotOf(s, id), posts);
+      if (flowOn(s) && planned(s)) pinPeople(contextOf(s.flags).after ?? null, s.day, pins, (id) => posts[id] ?? slotOf(s, id), posts, whoOf(s), beatOf(s) === "brief" && holtAtMabels(contextOf(s.flags).after ?? null, s.day) ? null : neededNow(s));
       else pinPeople(contextOf(s.flags).after ?? null, s.day, { ...pins, ...posts }, (id) => slotOf(s, id));
       const beat = roomBeatRef.current;
       if (beat) {
@@ -3336,9 +3337,11 @@ const kAtDawn = (flags: Record<string, boolean>): number | null => {
   return k ? Number(k.slice(7)) : null;
 };
 
+/** An accident can have Holt at Mabel's. He gives you the morning from there. */
+const holtAtMabels = (after: ReturnType<typeof afterFor>, day: number) => !!after && openOn(after, day) && hostOf(after).npc === "holt" && hostOf(after).slot.room === "cafe";
 /** Where to go next. After a night week, whoever is waiting to hear about the last night comes first. */
 function flowLine(s: GameState, after: ReturnType<typeof afterFor>): string {
-  if (planned(s) && beatOf(s) === "rounds" && hostWaiting(after, s.day)) return whereTheyWait(after!);
+  if (planned(s) && beatOf(s) === "rounds" && hostWaiting(after, s.day) && neededNow(s) !== hostOf(after!).npc) return whereTheyWait(after!);
   return notebookLine(s, after ? closedRoom(after, s.day) : null);
 }
 /** Monday's brief starts with what the nights did, or with a stand-down (week.ts dayDef has already put those together). */

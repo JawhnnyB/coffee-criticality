@@ -4,6 +4,7 @@
  *   node week.mjs <part 2..10> [dt|ph]
  * Env: CALLS=told,wrote,hour,left  TYPE=pwr|bwr|pebble|msr  COLT=1  TRUST=60  SHOTS=1  OUT=dir  FROM=1..5  UNTIL=1..5
  *      CLEAN=1 (week 9 Thursday: say that every line matches)  BASE=3 (a floor that earlier weeks built)
+ *      AFTER=left|fixed (the last night before it was missed: a room or a person is out until Wednesday or Thursday)
  */
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
@@ -154,7 +155,7 @@ await page.goto(E.PLAY_URL || "http://127.0.0.1:8080/", { timeout: 120000 });
 await page.waitForFunction(() => window.__controlsTest, null, { timeout: 120000 });
 await wait(500);
 const { kits, pins, boxes } = await (await import("./kits.mjs")).default(part, TYPE);
-await page.evaluate(([plant, part, type]) => localStorage.setItem("cc.profile", JSON.stringify({ you: { type, role: "transferred", look: {} }, campaign: { plant, transferred: false, holt: { week: part, decided: null }, colt: { week: part, decided: null } } })), [E.COLT ? "colt" : "holt", part, TYPE]);
+await page.evaluate(([plant, part, type, after]) => localStorage.setItem("cc.profile", JSON.stringify({ you: { type, role: "transferred", look: {} }, campaign: { plant, transferred: false, holt: { week: part, decided: null }, colt: { week: part, decided: null } }, ...(after ? { aftermath: { [plant]: { week: part - 1, site: type, stood: 4, first: after, second: "missed", accident: { camera: "aux", stood: 4, start: 275, looks: 0 }, trip: null, small: 0, felt: part } } } : {}) })), [E.COLT ? "colt" : "holt", part, TYPE, E.AFTER || ""]);
 await page.reload();
 await page.waitForFunction(() => window.__controlsTest, null, { timeout: 120000 });
 await wait(400);

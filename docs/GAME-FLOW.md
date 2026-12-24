@@ -2,7 +2,7 @@
 
 Approved by the owner on 22 December 2026, all six decisions, with one addition the same evening: the computer comes last. This file is the build plan. Where an older document disagrees about the order of play, this one wins. The frozen files stay frozen.
 
-**Built so far:** all of week 1 (`src/game/flow/`), the computer lock (`src/game/deskLock.ts`), the reactor builder on Friday, the repair Holt pays for, and nights that always follow the week. Evidence: `docs/audit/2026-12-22-monday/` and `docs/audit/2026-12-23-week-one/`. Next: weeks 2 and 3 (step 3 of the build order).
+**Built so far:** all of week 1 (`src/game/flow/`), the computer lock (`src/game/deskLock.ts`), the reactor builder on Friday, the repair Holt pays for, and nights that always follow the week. Evidence: `docs/audit/2026-12-22-monday/` and `docs/audit/2026-12-23-week-one/`. And since 23 December, on `c/ten-weeks`, every later day week too: weeks 3, 5, 7 and 9 of the story and weeks 11 to 19 after it (`src/game/flow/weeks/`). Evidence: `docs/audit/2026-12-23-later-weeks/`.
 
 **Where week 1 differs from this plan:**
 
@@ -10,7 +10,16 @@ Approved by the owner on 22 December 2026, all six decisions, with one addition 
 - The core desk stands beside the vessel on Fridays, so the job is in the room you were just shown.
 - “A camera that stops flickering” became “new screens”: nothing flickers in Night Watch, but the picture does blur when you stare at it.
 - Two plants sign slightly above k = 1, at the closest setting that has a finished run: the BWR at 1.015 and the pebble bed at 1.014.
-- The floor’s k starts again each week. The week 10 endings need one that carries over. That gets settled with weeks 2 and 3.
+- The floor’s k carries over now. Half of what a week built is there on the next Monday, and from week 3 each new thing counts for a little less (`keepFloor` and `stampFloor` in `flow/model.ts`).
+
+**How the later weeks are built (23 December 2026):** the owner asked for "the future weeks like the first week we have honed a ton of detail on", with each mistake "made to continue on the next day".
+
+- Every day has its own person, two lists that disagree on one line, a third thing that says why, the four choices ("Give them an hour" is one of them now), a hands-on job, evenings, and lines for every person you walk past.
+- Every mistake has a morning after. Put it right, and the next morning shows what that did. Leave it, and it is worse each morning until Friday, and you can still go and say it, late.
+- Three of each week's mistakes are on nights one, two and three if you left them. The fourth waits for the last night.
+- On the Monday, Mabel asks who isn't right this morning. That is the tell.
+- Week 9's Thursday is your own number. Say that it all matches, and on a floor whose k has reached 1.00 the person you are closest to stops you. On any other floor nobody does, and the game doesn't tell you either. The ending card has a line for each way it can go.
+- No week repeats a kind of job inside the week, and the four words come back harder: three points and a crew on the way in week 3, a breaker that isn't on the drawing in week 7, you leading in week 9, you teaching somebody new in week 19.
 
 ## The short version
 

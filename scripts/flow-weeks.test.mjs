@@ -25,10 +25,13 @@ export * as I from ${g("nightwatch/sites.ts")};
 export * as V from ${g("coltVoice.ts")};
 export * as Q from ${g("campaign.ts")};
 export * as O from ${g("refuel/byType.ts")};
+export * as L from ${g("aftermath/model.ts")};
+export * as K from ${g("aftermath/step.ts")};
+export * as Y from ${g("week.ts")};
 `);
 const out = join(dir, "weeks.mjs");
 await (await loadEsbuild()).build({ entryPoints: [join(dir, "in.ts")], bundle: true, platform: "node", format: "esm", outfile: out, logLevel: "error", define: { "import.meta.env": "{}" } });
-const { M, P, S, T, A, W, C, R, I, V, Q, O } = await import(out);
+const { M, P, S, T, A, W, C, R, I, V, Q, O, L, K, Y } = await import(out);
 
 const KINDS = ["pwr", "bwr", "pebble", "msr"];
 const PARTS = [2, 3, 4, 5, 6, 7, 8, 9, 10].filter((p) => P.weekText(p));
@@ -87,10 +90,37 @@ test("you can stand at every stop, and none of them is in a room the last nights
       const room = R.ROOM_OF[place];
       if (room) assert.ok(!kit.stops.some((s) => s.room === room) && kit.room !== room, `${at}: ${room} may be shut`);
       else assert.ok(kit.who !== place && kit.desk !== place, `${at}: ${place} may be away`);
-      if (!room) assert.ok(!(place in Object.fromEntries(kit.eves.map((e) => [e, 1]))), `${at}: ${place} may be away in the evening`);
+      if (!room) assert.ok(!kit.eves.includes(place), `${at}: ${place} may be away in the evening`);
+      // And there is a way round it to everything the day needs.
+      for (const to of [...kit.stops.map((s) => s.room), kit.room, "corridor", "cafe"]) if (to !== "cafe") assert.ok(M.wayToRoom("cafe", to, room), `${at}: no way to ${to} with ${room} shut`);
     }
   }
   W.setThings({ bench: false, hallDesk: false });
+});
+
+test("after any last night, whoever the day needs is where the notebook says, and nobody stands on anybody", () => {
+  const people = ["mabel", "holt", "elena", "tommy", "marcus", "jordan", "priya"];
+  const stages = [[], ["cup"], ["cup", "brief"], ["cup", "brief", "met"], "found", "to:who", "to:holt"];
+  for (const part of PARTS) for (const day of DAYS) for (const first of ["fixed", "left"]) for (const second of ["missed", "caught"]) for (const dodge of [false, true]) {
+    const after = L.afterFor({ week: part - 1, site: "pwr", stood: 4, first, second, accident: second === "missed" ? { camera: "aux", stood: 4, start: 275, looks: 0 } : null, trip: null, small: 0, felt: part }, part, dodge ? { [`am:dodge:${day}`]: true } : {});
+    const kit = P.dayKit(part, day, "pwr");
+    for (const stage of stages) {
+      const names = Array.isArray(stage) ? stage : ["cup", "brief", "met", "match", ...kit.stops.map((x) => `look:${x.id}`), ...(stage === "found" ? [] : [stage])];
+      const s = { day, room: "cafe", flags: { [`cw:${part}`]: true, ...Object.fromEntries(names.map((x) => [M.dk(day, x), true])) }, residue: {}, incidentResolved: false, plant: { type: "pwr" } };
+      assert.ok(M.planned(s), "the state is read as a later week");
+      const at = `part ${part} day ${day}, ${first} and ${second}${dodge ? ", shrugged off" : ""}, ${stage}`;
+      const posts = M.flowPins(s);
+      const needed = M.neededNow(s);
+      K.pinPeople(after, day, {}, (id) => posts[id], posts, kit.who, needed);
+      const where = Object.fromEntries(people.map((id) => [id, Y.occupancyOverlay(day, id, {}, false, null, false, false)]));
+      const shut = L.closedRoom(after, day);
+      for (const id of people) assert.notEqual(where[id].room, shut ?? "-", `${at}: ${id} is behind the rope`);
+      if (needed) assert.deepEqual(where[needed], posts[needed], `${at}: ${needed} isn't where the notebook sends you`);
+      if (stage === "to:who") assert.equal(where[kit.who].room, kit.room, at);
+      for (const [i, x] of people.entries()) for (const y of people.slice(i + 1)) if (where[x].room === where[y].room) assert.ok(Math.hypot(where[x].x - where[y].x, where[x].y - where[y].y) >= 24, `${at}: ${x} and ${y} are on one spot in ${where[x].room}`);
+    }
+  }
+  Y.setIntroPins({});
 });
 
 test("rule 1: the notebook never says what is wrong, and rule 2: every call costs something", () => {

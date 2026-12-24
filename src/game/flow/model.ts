@@ -562,6 +562,19 @@ export function flowPins(s: FlowShift & { room: RoomId }): Partial<Record<NpcId,
   return { elena: { room: "gate", x: 748, y: 196, face: "right", radius: 12 } };
 }
 
+/**
+ * Who the day itself is waiting on right now. They are where the day says, even if the last night has them at a rope
+ * the rest of the time: Holt for the brief, then the person whose day it is, then whoever your note is going to.
+ */
+export function neededNow(s: FlowShift): NpcId | null {
+  if (!planned(s) || s.day > 4) return null;
+  const beat = beatOf(s);
+  if (beat === "brief") return "holt";
+  if (beat === "rounds") return has(s, "met") ? whoOf(s) : null;
+  if (beat === "call") return has(s, "to:holt") ? (kitFor(s)?.desk ?? "holt") : whoOf(s);
+  return beat === "job" ? whoOf(s) : null;
+}
+
 /** The season outside your window, for a plant in Pennsylvania. */
 export function seasonFor(d: Date): Season {
   const m = d.getMonth();
