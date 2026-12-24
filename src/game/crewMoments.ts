@@ -10,6 +10,7 @@
  * once, a genuine thank-you or a plain apology, and replies that sound like a person. No real names or dose numbers.
  * Lines stay short (about 120 characters, like the tier scenes) so they fit a phone.
  */
+import { partOf } from "./calendar";
 import type { Line, NpcId, Residue } from "./content";
 
 export interface MomentState {
@@ -33,6 +34,9 @@ export interface Moment {
   lines: Line[];
 }
 
+/** These five are about week 1's own problems, so they are only told that week. */
+const first = (s: MomentState) => partOf(s.flags) <= 1;
+
 export const MOMENTS: Moment[] = [
   {
     id: "valve-said",
@@ -40,7 +44,7 @@ export const MOMENTS: Moment[] = [
     title: "The repack",
     known: "Tommy repacked Valve 14. The packing came apart in his hand. He thanked you, properly.",
     day: 2,
-    when: (s) => s.residue.valve === "caught",
+    when: (s) => first(s) && s.residue.valve === "caught",
     lines: [
       { speaker: "Tommy", text: "Got a minute? I repacked Valve 14 this morning.", mood: "even" },
       { speaker: "Tommy", text: "Pulled the old packing and it came apart in my hand. Like wet paper.", mood: "even" },
@@ -64,7 +68,7 @@ export const MOMENTS: Moment[] = [
     title: "The drip tray",
     known: "Tommy found the drip tray under Valve 14 and told you about the flange he once hid.",
     day: 2,
-    when: (s) => s.residue.valve === "hid",
+    when: (s) => first(s) && s.residue.valve === "hid",
     lines: [
       { speaker: "Tommy", text: "Somebody put a drip tray under Valve 14. No work order. No tag.", mood: "even" },
       { speaker: "Tommy", text: "Tray was full when I found it. White crust all down the bonnet.", mood: "even" },
@@ -88,7 +92,7 @@ export const MOMENTS: Moment[] = [
     title: "The tag on 2B",
     known: "Elena asked about the tag on 2B, and told you about the one she moved years ago.",
     day: 3,
-    when: (s) => s.residue.tag === "hid",
+    when: (s) => first(s) && s.residue.tag === "hid",
     lines: [
       { speaker: "Elena", text: "Do you have a minute? Somewhere quieter.", mood: "even" },
       { speaker: "Elena", text: "The clearance tag on 2B is on the wrong breaker. Yesterday it was right.", mood: "even" },
@@ -112,7 +116,7 @@ export const MOMENTS: Moment[] = [
     title: "Next to the wall",
     known: "Priya moved the contractors' scaffold because of the survey you called in.",
     day: 4,
-    when: (s) => s.residue.dose === "caught",
+    when: (s) => first(s) && s.residue.dose === "caught",
     lines: [
       { speaker: "Priya", text: "I walked the aux stairs this morning with the survey you called in.", mood: "even" },
       { speaker: "Priya", text: "The reading was right where you said. Higher than the map. Higher than last month.", mood: "even" },
@@ -136,7 +140,7 @@ export const MOMENTS: Moment[] = [
     title: "Read twice",
     known: "Holt read your log twice, and told you about the log he once rewrote.",
     day: 5,
-    when: (s) => s.residue.log === "caught",
+    when: (s) => first(s) && s.residue.log === "caught",
     lines: [
       { speaker: "Holt", text: "I read your log last night. Twice.", mood: "even" },
       { speaker: "Holt", text: "There's a correction on yesterday's entry. A line through it, your initials, the right number beside it.", mood: "even" },

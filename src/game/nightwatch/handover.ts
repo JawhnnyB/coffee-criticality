@@ -3,6 +3,8 @@
  * errors made during the day affect the night?" It wasn't. Every line here is one that carryover.ts really applies
  * tonight, or the week's pair (aftermath/pairs.ts), which is there every night until the last one settles it.
  */
+import { threadOn } from "../flow/nights";
+import { weekText } from "../flow/plan";
 import type { CarryInput } from "./carryover";
 import type { SiteKind } from "../plantLoops";
 import { pairOf, type FirstHalf } from "../aftermath/pairs";
@@ -38,9 +40,11 @@ export function handoverRows(s: CarryInput, night: number, pair: PairNote): Hand
   const p = pairOf(pair.week);
   if (pair.over !== null) add("Your last try", false, overLine(spillOf(pair.week, pair.first).place, pair.over, pair.first));
   else if (!pair.settled) add(WEEKDAY[p.day], pair.first === "fixed", pair.first === "unseen" && pair.cold && pair.week > 1 ? NEVER_TOLD[p.who] : pairWords(pair.week, pair.site).hand[pair.first]);
-  if (pair.week > 1) {
-    if (night === 1 && s.residue.valve === "hid") add("Monday", false, "You saw valve 14 weeping and said nothing. It's on your cameras tonight.");
-    if (night === 1 && s.residue.valve === "caught") add("Monday", true, "You spoke up about valve 14. Tommy repacked it, and it's dry.");
+  if (weekText(pair.week)) {
+    const t = threadOn(pair.week, pair.site, night, s.residue);
+    if (t?.kit.night) add(WEEKDAY[t.day], !t.left, t.left ? t.kit.night.left : t.kit.night.fixed);
+    if (night === 4 && s.shuffleDone) add("Friday", true, "It's the core you signed for on Friday.");
+    return out;
   }
   if (night === 2 && s.residue.tag === "hid") add("Tuesday", false, "You left the wrong tag up. Somebody is going to trust that pump tonight.");
   if (night === 2 && s.residue.tag === "caught") add("Tuesday", true, "Your tag is on pump B, so nobody will count on it tonight.");

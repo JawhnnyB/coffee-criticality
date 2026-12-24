@@ -96,10 +96,16 @@ export interface CultureInput {
 }
 
 // Tuesday to Thursday on the flow: told and wrote again each day, and an evening counts each night it is spent.
+// Giving somebody an hour that they use is the best there is. Saying it late still counts for something.
+for (const d of [1, 2, 3, 4]) {
+  CHOICE_AXES[`flow-hour-${d}`] = { t: 1, c: 1 };
+  CHOICE_AXES[`flow-late-${d}`] = { c: 1 };
+}
+for (const who of ["tommy", "marcus", "jordan", "priya"]) CHOICE_AXES[`flow-eve-${who}`] = { t: 1 };
 for (const d of [2, 3, 4]) {
   CHOICE_AXES[`flow-told-${d}`] = { t: 1 };
   CHOICE_AXES[`flow-wrote-${d}`] = { t: -1 };
-  for (const who of ["mabel", "elena", "holt", "tommy", "marcus", "jordan"]) CHOICE_AXES[`flow-eve-${who}-${d}`] = { t: 1 };
+  for (const who of ["mabel", "elena", "holt", "tommy", "marcus", "jordan", "priya"]) CHOICE_AXES[`flow-eve-${who}-${d}`] = { t: 1 };
 }
 
 /** Trust and candor, from the week so far. */

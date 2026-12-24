@@ -1,15 +1,20 @@
 "use client";
 
 /**
- * Tuesday to Friday's screens (docs/GAME-FLOW.md): the two lists, the third look, the note, and each day's job. Built
- * from Monday's pieces (FlowScreens.tsx), so the keyboard, a pad and a thumb all work. Words are in days.ts.
+ * The day's screens (docs/GAME-FLOW.md): the two lists, the third look, the note, the morning after, and week 1's jobs.
+ * Built from Monday's pieces (FlowScreens.tsx), so the keyboard, a pad and a thumb all work. Words are in days.ts for
+ * week 1 and in weeks/ after it (plan.ts). The later weeks' jobs are in JobScreens.tsx.
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { playBlip, playCatch, playHuntHit, playHuntMiss } from "../audio";
 import { prefersReducedMotion } from "../reducedMotion";
 import { LOCK_BOX, LOCKOUT_BOX, METER_BOX, paintDoor, paintLockout, paintLocks2, paintMeter, paintPumps, PUMP_BOX, type Point } from "./art2";
+import { AnimeFace } from "../AnimeFace";
+import type { NpcId } from "../content";
 import { paintRing } from "./art";
-import { ALL_SAME, BENCH, LOCKOUT, NIGHT, REPAIR, REVEAL, SAME, THIRD, type DayLists, type ListRow, type ListWords, type NoteWords } from "./days";
+import { paintPic, paintTrend, PIC_BOX } from "./art3";
+import { BENCH, LOCKOUT, NIGHT, REPAIR, REVEAL, SAME, THIRD, type DayLists, type ListRow, type ListWords } from "./days";
+import { NAMES, type CallId, type FridayText, type NoteKit, type PicLook, type PickLook, type TellText, type Third, type TrendLook } from "./plan";
 import { NOTE } from "./monday";
 import { body, BROWN, Btn, EDGE, Head, INK, Picture, PictureLook, Say, Shade, small, Spoken, spot, title, voice } from "./FlowScreens";
 import type { Repair } from "./model";
@@ -19,17 +24,19 @@ type Day = 2 | 3 | 4;
 /** A list on paper. Tap a line to point at it. */
 function Paper({ words, rows, on, onPick, copy, testId }: { words: ListWords; rows: ListRow[]; on?: string | null; onPick?: (id: string) => void; copy?: boolean; testId: string }) {
   return (
-    <div data-testid={testId} style={{ background: "#f8f0de", border: `2px solid ${EDGE}`, padding: "8px 6px", flex: "1 1 0", minWidth: 0 }}>
+    <div data-testid={testId} className="flow-sheet" style={{ background: "#f8f0de", border: `2px solid ${EDGE}`, padding: "8px 6px", minWidth: 0, gridRow: `span ${rows.length + 3}` }}>
       <p style={{ ...small, color: "#8a4820" }}>{words.title}{copy ? " · your copy" : ""}</p>
       <p style={{ ...small, marginBottom: 6 }}>{words.head}</p>
       {rows.map((r) => {
+        // A short name or number never breaks in two on a phone.
+        const whole = (t: string, max: number): CSSProperties => (t.length <= max ? { whiteSpace: "nowrap" } : {});
         const inner = (
           <>
-            <span style={{ flex: "1 1 auto", textAlign: "left" }}>{r.name}</span>
-            <span style={{ textAlign: "right", ...(r.value ? null : { borderBottom: `1px dashed ${BROWN}`, width: 64, height: 18 }) }}>{r.value}</span>
+            <span style={{ flex: "1 1 auto", textAlign: "left", ...whole(r.name, 10) }}>{r.name}</span>
+            <span style={{ textAlign: "right", ...whole(r.value, 8), ...(r.value ? null : { borderBottom: `1px dashed ${BROWN}`, width: 64, height: 18 }) }}>{r.value}</span>
           </>
         );
-        const row: CSSProperties = { ...body, fontSize: 14, display: "flex", alignItems: "center", gap: 8, width: "100%", minHeight: 38, padding: "2px 6px", background: on === r.id ? "#f0d28a" : "transparent", border: 0, borderBottom: "1px solid #dcc8aa" };
+        const row: CSSProperties = { ...body, fontSize: "clamp(13px, 3.35vw, 14px)", display: "flex", alignItems: "center", gap: 6, width: "100%", minHeight: 38, padding: "2px 4px", background: on === r.id ? "#f0d28a" : "transparent", border: 0, borderBottom: "1px solid #dcc8aa" };
         return onPick ? (
           <button key={r.id} type="button" className="flow-spot" data-testid={`row-${r.id}`} aria-pressed={on === r.id} onClick={() => onPick(r.id)} style={{ ...row, cursor: "pointer" }}>{inner}</button>
         ) : (
@@ -42,7 +49,7 @@ function Paper({ words, rows, on, onPick, copy, testId }: { words: ListWords; ro
 }
 
 /** One of the day's two lists. The first one is copied down; the second is read against that copy. */
-export function ListLook({ day, lists, side, other, onDone, onMiss, onBack }: { day: Day; lists: DayLists; side: "a" | "b"; other: boolean; onDone: (matched: boolean) => void; onMiss: (all: boolean) => void; onBack: () => void }) {
+export function ListLook({ pumps: tagged = false, same, button, lists, side, other, onDone, onMiss, onBack, onClean }: { /** Nobody stops you: the sheet is your own (plan.ts YoursText). */ onClean?: () => void; /** Tuesday of week 1: the second list is three pumps. */ pumps?: boolean; same: string; button: string; lists: DayLists; side: "a" | "b"; other: boolean; onDone: (matched: boolean) => void; onMiss: (all: boolean) => void; onBack: () => void }) {
   const still = prefersReducedMotion();
   const [on, setOn] = useState<string | null>(null);
   const [line, setLine] = useState<{ text: string; tone?: "no" | "yes" } | null>(null);
@@ -50,7 +57,7 @@ export function ListLook({ day, lists, side, other, onDone, onMiss, onBack }: { 
   const mine = lists[side];
   const theirs = lists[side === "a" ? "b" : "a"];
   const row = mine.rows.find((r) => r.id === on);
-  const pumps = day === 2 && side === "b";
+  const pumps = tagged && side === "b";
   const pick = other && !found ? (id: string) => {
     setOn(id);
     setLine(null);
@@ -69,7 +76,7 @@ export function ListLook({ day, lists, side, other, onDone, onMiss, onBack }: { 
           {(zoom) => (pick ? mine.rows.map((r) => <button key={r.id} type="button" className="flow-spot" aria-label={r.name} aria-pressed={on === r.id} data-testid={`row-${r.id}`} onClick={() => pick(r.id)} style={spot(PUMP_BOX[r.id], zoom)} />) : null)}
         </Picture>
       ) : null}
-      <div className={"flex w-full max-w-[640px] flex-row items-start gap-2 sm:gap-3" + (pumps && other ? " mt-2" : "")}>
+      <div className={"grid w-full max-w-[640px] gap-x-2 sm:gap-x-3" + (other && !pumps ? " grid-cols-2" : " grid-cols-1") + (pumps && other ? " mt-2" : "")}>
         {pumps ? null : <Paper testId={`sheet-${mine.id}`} words={mine.words} rows={mine.rows} on={on} onPick={pick} />}
         {other ? <Paper testId={`sheet-${theirs.id}-copy`} copy words={theirs.words} rows={theirs.rows} on={found ? lists.wrong : null} /> : null}
       </div>
@@ -90,10 +97,11 @@ export function ListLook({ day, lists, side, other, onDone, onMiss, onBack }: { 
                   setLine({ text: SAME, tone: "no" });
                   playHuntMiss();
                   onMiss(false);
-                }}>{pumps ? "This tag doesn't match" : "This line doesn't match"}</Btn>
+                }}>{pumps || !tagged ? button : "This line doesn't match"}</Btn>
                 <Btn testId="look-clean" style={{ textAlign: "center" }} onClick={() => {
+                  if (onClean) return onClean();
                   setOn(null);
-                  setLine({ text: ALL_SAME[day], tone: "no" });
+                  setLine({ text: same, tone: "no" });
                   playHuntMiss();
                   onMiss(true);
                 }}>They all match</Btn>
@@ -112,13 +120,14 @@ export function ListLook({ day, lists, side, other, onDone, onMiss, onBack }: { 
   );
 }
 
-/** The third stop. On Tuesday and Wednesday it is a picture; on Thursday it is the door's own list. */
-export function ThirdLookView({ day, onDone, onMiss, onBack }: { day: Day; onDone: () => void; onMiss: () => void; onBack: () => void }) {
+/** The third stop, whichever kind it is: the one that says why. */
+export function ThirdLookView({ look, day, ...go }: { look: Third | null; day: Day; onDone: () => void; onMiss: () => void; onBack: () => void }) {
   const still = prefersReducedMotion();
+  if (look?.kind === "trend") return <TrendView look={look} {...go} />;
+  if (look?.kind === "pic") return <PicView look={look} {...go} />;
+  if (look) return <PickView w={look} {...go} />;
   const w = THIRD[day];
-  const [on, setOn] = useState<string | null>(null);
-  const [miss, setMiss] = useState(false);
-  const [found, setFound] = useState(false);
+  const { onMiss, onDone } = go;
   if (day !== 4) {
     return (
       <PictureLook
@@ -137,14 +146,26 @@ export function ThirdLookView({ day, onDone, onMiss, onBack }: { day: Day; onDon
       />
     );
   }
+  return <PickView w={{ ...w, head: "Control, south door. Last night." }} testId={`flow-look-${w.id}`} {...go} />;
+}
+/** A close-up drawn in code. */
+function PicView({ look, onDone, onMiss }: { look: PicLook; onDone: () => void; onMiss: () => void; onBack: () => void }) {
+  const still = prefersReducedMotion();
+  return <PictureLook testId="flow-look-third" name={look.title} place={look.place} ask={look.ask} parts={look.parts} boxes={PIC_BOX[look.art]} paint={(g, t) => paintPic(g, look.art, t, still)} right={(id) => id === look.right} no={look.no} yes={look.yes} onMiss={onMiss} onDone={onDone} />;
+}
+/** A list on the wall. Tap the line that explains it. */
+function PickView({ w, testId = "flow-look-third", onDone, onMiss, onBack }: { w: PickLook; testId?: string; onDone: () => void; onMiss: () => void; onBack: () => void }) {
+  const [on, setOn] = useState<string | null>(null);
+  const [miss, setMiss] = useState(false);
+  const [found, setFound] = useState(false);
   const part = w.parts.find((p) => p.id === on);
   return (
-    <Shade testId={`flow-look-${w.id}`} label={w.title}>
+    <Shade testId={testId} label={w.title}>
       <Head name={w.title} place={w.place} />
       <div className="w-full max-w-[640px]" style={{ background: "#26302a", border: `2px solid ${EDGE}`, outline: `2px solid ${BROWN}`, padding: "10px 8px" }}>
-        <p style={{ ...small, color: "#e8c450", marginBottom: 6 }}>Control, south door. Last night.</p>
+        <p style={{ ...small, color: "#e8c450", marginBottom: 6 }}>{w.head}</p>
         {w.parts.map((p) => (
-          <button key={p.id} type="button" className="flow-spot" data-testid={`look-${p.id}`} aria-pressed={on === p.id} disabled={found} onClick={() => { setOn(p.id); setMiss(false); playBlip("click"); }} style={{ ...body, whiteSpace: "pre", color: "#d8ecd0", display: "block", width: "100%", minHeight: 40, padding: "2px 8px", textAlign: "left", cursor: "pointer", border: 0, borderBottom: "1px solid #3c4a40", background: on === p.id ? "#5a4a1c" : "transparent" }}>{p.name}</button>
+          <button key={p.id} type="button" className="flow-spot" data-testid={`look-${p.id}`} aria-pressed={on === p.id} disabled={found} onClick={() => { setOn(p.id); setMiss(false); playBlip("click"); }} style={{ ...body, whiteSpace: "pre-wrap", color: "#d8ecd0", display: "block", width: "100%", minHeight: 40, padding: "2px 8px", textAlign: "left", cursor: "pointer", border: 0, borderBottom: "1px solid #3c4a40", background: on === p.id ? "#5a4a1c" : "transparent" }}>{p.name}</button>
         ))}
       </div>
       <div className="paper mt-3 w-full max-w-[640px] p-3 sm:p-4">
@@ -169,19 +190,154 @@ export function ThirdLookView({ day, onDone, onMiss, onBack }: { day: Day; onDon
   );
 }
 
+/** A strip chart: one pen for each thing, and one of them isn't doing what the others are. */
+function TrendView({ look, onDone, onMiss, onBack }: { look: TrendLook; onDone: () => void; onMiss: () => void; onBack: () => void }) {
+  const still = prefersReducedMotion();
+  const [on, setOn] = useState<string | null>(null);
+  const [miss, setMiss] = useState(false);
+  const [found, setFound] = useState(false);
+  const h = 146 / look.pens.length;
+  const part = look.pens.find((p) => p.id === on);
+  return (
+    <Shade testId="flow-look-third" label={look.title}>
+      <Head name={look.title} place={look.place} />
+      <Picture still={still} reserve={250} paint={(g, t) => paintTrend(g, { look, on, t, still })}>
+        {(zoom) => (found ? null : look.pens.map((p, i) => <button key={p.id} type="button" className="flow-spot" aria-label={p.name} aria-pressed={on === p.id} data-testid={`look-${p.id}`} onClick={() => { setOn(p.id); setMiss(false); playBlip("click"); }} style={spot({ x: 8, y: 12 + i * h, w: 304, h }, zoom)} />))}
+      </Picture>
+      <div className="paper mt-3 w-full max-w-[640px] p-3 sm:p-4">
+        <Say text={found ? look.yes : miss ? look.no : part ? part.say : look.ask} tone={found ? "yes" : miss ? "no" : undefined} />
+        {found ? <Btn primary first testId="look-next" onClick={onDone}>Write it down</Btn> : (
+          <>
+            <Btn primary testId="look-confirm" disabled={!part || miss} onClick={() => {
+              if (on === look.right) {
+                setFound(true);
+                playHuntHit();
+              } else {
+                setMiss(true);
+                playHuntMiss();
+                onMiss();
+              }
+            }}>That's the one</Btn>
+            <Btn testId="look-back" style={{ marginTop: 8, textAlign: "center" }} onClick={onBack}>Step back</Btn>
+          </>
+        )}
+      </div>
+    </Shade>
+  );
+}
+
+/** Who isn't right this morning. Looking works on people, too. */
+export function TellLook({ tell, onDone, onMiss }: { tell: TellText; onDone: () => void; onMiss: () => void }) {
+  const [on, setOn] = useState<NpcId | null>(null);
+  const [miss, setMiss] = useState(false);
+  const [found, setFound] = useState(false);
+  return (
+    <Shade testId="flow-tell" label="Who isn't right?">
+      <Head name="The room this morning" place="The café" />
+      <div className="flex w-full max-w-[640px] flex-col gap-2">
+        {tell.people.map((p, i) => (
+          <button key={p.id} type="button" className="paper-btn flow-btn" data-testid={`tell-${p.id}`} data-first={i === 0 ? "" : undefined} aria-pressed={on === p.id} disabled={found} onClick={() => { setOn(p.id); setMiss(false); playBlip("click"); }} style={{ fontFamily: "var(--font-body)", display: "flex", gap: 12, alignItems: "center", padding: "6px 10px", background: on === p.id ? "#f0d28a" : undefined }}>
+            <AnimeFace id={p.id} size={48} />
+            <span style={{ textAlign: "left" }}><span style={{ ...small, display: "block", color: "#8a4820" }}>{voice(NAMES[p.id])}</span><span style={{ ...body, display: "block" }}>{voice(p.see)}</span></span>
+          </button>
+        ))}
+      </div>
+      <div className="paper mt-3 w-full max-w-[640px] p-3 sm:p-4">
+        <Say text={voice(`Mabel: ${found ? tell.yes : miss ? tell.no : tell.ask}`)} tone={found ? "yes" : miss ? "no" : undefined} />
+        {found ? <Btn primary first testId="look-next" onClick={onDone}>Drink up</Btn> : <Btn primary testId="look-confirm" disabled={!on || miss} onClick={() => {
+          if (on === tell.right) {
+            setFound(true);
+            playHuntHit();
+          } else {
+            setMiss(true);
+            playHuntMiss();
+            onMiss();
+          }
+        }}>That one</Btn>}
+      </div>
+    </Shade>
+  );
+}
+
+/** What yesterday turned into, and what is still out there from before it. */
+export interface MorningRow {
+  day: number;
+  from: string;
+  text: string;
+  good: boolean;
+  /** Still wrong. The person who should hear it, and what you'd say. */
+  tell?: { who: NpcId; label: string };
+}
+export function MorningCard({ rows, title: head, onTell, onDone }: { rows: MorningRow[]; title: string; onTell: (day: number) => void; onDone: () => void }) {
+  const open = rows.filter((r) => r.tell);
+  return (
+    <Shade testId="flow-morning" label={head}>
+      <div className="paper cc-paper-in w-full max-w-[600px] p-4 sm:p-6">
+        <h2 style={{ ...title, marginBottom: 10 }}>{head}</h2>
+        {rows.map((r) => (
+          <div key={`${r.day}${r.from}`} data-testid={`morning-${r.day}`} style={{ margin: "0 0 10px", padding: "8px 12px", background: "#f8f0de", borderLeft: `4px solid ${r.good ? "#6b8f71" : "#c06040"}` }}>
+            <p style={{ ...small, color: r.good ? "#2f4a36" : "#8a2f22" }}>{r.from}</p>
+            <p style={body}>{voice(r.text)}</p>
+          </div>
+        ))}
+        <div className="flex flex-col gap-2">
+          {open.map((r) => <Btn key={r.day} testId={`tell-late-${r.day}`} onClick={() => onTell(r.day)}>{voice(r.tell!.label)}</Btn>)}
+          <Btn primary first testId="morning-next" style={{ textAlign: "center" }} onClick={onDone}>{open.length ? "Not this morning" : "Start the day"}</Btn>
+        </div>
+      </div>
+    </Shade>
+  );
+}
+
+/** Friday after week 1: one list read back with Priya, both sheets on the rail. */
+export function FridayCheck({ check, rows, got, onDone, onMiss }: { check: FridayText["check"]; rows: [string, string, string, string][]; got: string; onDone: () => void; onMiss: () => void }) {
+  const [on, setOn] = useState<string | null>(null);
+  const [line, setLine] = useState<{ text: string; tone?: "no" | "yes" } | null>(null);
+  const [found, setFound] = useState(false);
+  const words = (w: [string, string]): ListWords => ({ place: "", title: w[0], head: w[1], foot: "", first: "", ask: "", copied: "" });
+  return (
+    <Shade testId="flow-check" label={check.title}>
+      <Head name={check.title} place="The reactor hall, with Priya" />
+      <div className="grid w-full max-w-[640px] grid-cols-2 gap-x-2 sm:gap-x-3">
+        <Paper testId="check-a" words={words(check.a)} rows={rows.map(([id, name, a]) => ({ id, name, value: a }))} on={found ? check.wrong : on} />
+        <Paper testId="check-b" words={words(check.b)} rows={rows.map(([id, name, , b]) => ({ id, name, value: b }))} on={on} onPick={found ? undefined : (id) => { setOn(id); setLine(null); playBlip("click"); }} />
+      </div>
+      <div className="paper mt-3 w-full max-w-[640px] p-3 sm:p-4">
+        <Say text={found ? got : line?.text ?? check.ask} tone={found ? "yes" : line?.tone} />
+        {found ? <Btn primary first testId="look-next" onClick={onDone}>Read it back to her</Btn> : (
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Btn primary testId="look-confirm" disabled={!on || line?.tone === "no"} onClick={() => {
+              if (on === check.wrong) {
+                setFound(true);
+                playHuntHit();
+                return;
+              }
+              setLine({ text: SAME, tone: "no" });
+              playHuntMiss();
+              onMiss();
+            }}>This line doesn't match</Btn>
+            <Btn testId="look-clean" style={{ textAlign: "center" }} onClick={() => { setOn(null); setLine({ text: check.same, tone: "no" }); playHuntMiss(); onMiss(); }}>They all match</Btn>
+          </div>
+        )}
+      </div>
+    </Shade>
+  );
+}
+
 /** What you saw, and who hears it. */
-export function DayNote({ words, time, chosen, onChoose, onClose }: { words: NoteWords; time: string; chosen: "who" | "holt" | null; onChoose: (id: "who" | "holt" | "leave") => void; onClose: () => void }) {
+export function DayNote({ words, time, chosen, know, onChoose, onClose }: { words: NoteKit; time: string; chosen: CallId | null; /** How well the two of you know each other, once an hour is something you can give. */ know?: string; onChoose: (id: CallId) => void; onClose: () => void }) {
   return (
     <Shade testId="flow-note" label="Your note">
-      <div className="paper cc-paper-in w-full max-w-[600px] p-4 sm:p-6">
+      <div className={`paper cc-paper-in w-full p-4 sm:p-6 ${words.calls.length > 3 ? "max-w-[780px]" : "max-w-[600px]"}`}>
         <p style={small}>{NOTE.head}</p>
         <div style={{ margin: "8px 0 12px", padding: "10px 12px", background: "#f8f0de", border: `1px solid ${BROWN}` }}>
           <p style={{ ...body, fontSize: 17 }} data-testid="note-text">{time} · {words.place}</p>
-          <p style={{ ...body, fontSize: 16 }}>{words.saw}</p>
-          <p style={{ ...small, marginTop: 6 }}>{words.who}</p>
+          <p style={{ ...body, fontSize: 16 }}>{voice(words.saw)}</p>
+          <p style={{ ...small, marginTop: 6 }}>{voice(words.who)}</p>
         </div>
-        <p style={{ ...body, marginBottom: 10 }}>{words.ask}</p>
-        <div className="flex flex-col gap-2">
+        <p style={{ ...body, marginBottom: 10 }}>{voice(words.ask)}</p>
+        {know ? <p style={{ ...small, marginBottom: 8 }} data-testid="note-know">{voice(know)}</p> : null}
+        <div className={`grid grid-cols-1 gap-2 ${words.calls.length > 3 ? "sm:grid-cols-2" : ""}`}>
           {words.calls.map((c, i) => (
             <button key={c.id} type="button" className="paper-btn flow-btn" data-testid={`call-${c.id}`} data-first={i === 0 ? "" : undefined} aria-pressed={chosen === c.id} onClick={() => onChoose(c.id)} style={{ fontFamily: "var(--font-body)", padding: "10px 12px", outline: chosen === c.id ? `2px solid ${EDGE}` : undefined }}>
               <span style={{ ...body, display: "block", fontSize: 16 }}>{voice(c.title)}</span>

@@ -277,10 +277,11 @@ export function NightRotation({
     shuffleDone: s.shuffleDone,
     discharged: !!s.flags["outage:discharged"],
     dischargeMatch: !!s.flags["outage:discharge:match"],
-    valve: s.residue.valve,
-    tag: s.residue.tag,
-    dose: s.residue.dose,
-    log: s.residue.log,
+    // The paper's lines about a valve, a tag, a reading and a log are week 1's.
+    valve: week > 1 ? "open" : s.residue.valve,
+    tag: week > 1 ? "open" : s.residue.tag,
+    dose: week > 1 ? "open" : s.residue.dose,
+    log: week > 1 ? "open" : s.residue.log,
     shut: left?.accident ? words.headline : caught ? CLEAN_HEADLINE[place] : undefined,
   });
   const [crewHeard, setCrewHeard] = useState(true);
@@ -386,7 +387,7 @@ export function NightRotation({
           <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">{weekOnWall(week, true)} · Dawn · Lot</p>
           <h2 className="font-display mt-2 text-3xl">The lot at dawn</h2>
           <p className="mt-3 text-sm leading-relaxed">{dawnLine}</p>
-          <p className="mt-2 text-sm leading-relaxed">Elena: {elenaLine(last, !!s.flags["log:curt"] || s.residue.log === "hid")}</p>
+          <p className="mt-2 text-sm leading-relaxed">Elena: {elenaLine(last, !!s.flags["log:curt"] || (week <= 1 && s.residue.log === "hid"))}</p>
           {leftLine ? (
             <p className="mt-2 text-sm leading-relaxed" data-testid="dawn-left">
               {say(leftLine)}

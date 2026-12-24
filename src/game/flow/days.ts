@@ -7,6 +7,9 @@
 import type { IntroBeat, Line, NpcId } from "../content";
 import type { Call, Evening, Repair } from "./model";
 
+/** Week 1 has three calls. "Give them an hour" comes after it (plan.ts). */
+type FirstCall = Exclude<Call, "hour">;
+
 const shot = (focus: string, zoom: number, lean = 0) => ({ focus, zoom, lean });
 const face = (id: string) => `/art/ui/portraits/portrait-${id}-talk.png`;
 const say = (who: NpcId, name: string, text: string, mood: Line["mood"] = "even"): Line => ({ speaker: name, text, mood });
@@ -483,7 +486,7 @@ export const NIGHT = {
 // ---------------------------------------------------------------------------------------------------------------
 // The rest of the day, the evening, and what the floor writes back
 
-export const LATER: Record<2 | 3 | 4, Record<Call, string>> = {
+export const LATER: Record<2 | 3 | 4, Record<FirstCall, string>> = {
   2: {
     told: "The job runs until half past three. Then Tommy puts her back together, and he tells her about it the whole time.",
     wrote: "Tommy does the job. He's careful and he's quick, and he doesn't talk to the pump.",
@@ -506,6 +509,7 @@ export const EVE: Partial<Record<Evening, { name: string; who: string; play?: st
   tommy: { name: "Meet Tommy in the parlor", who: "Tommy", play: "Play CATCH with him", stay: "Just watch him play" },
   marcus: { name: "Find Marcus in the parlor", who: "Marcus", play: "Play ROD.BANK with him", stay: "Keep him company" },
   jordan: { name: "Bowling with Jordan", who: "Jordan", play: "Bowl a game", stay: "Keep score for him" },
+  priya: { name: "Find Priya in the parlor", who: "Priya", play: "Play PEBBLE with her", stay: "Watch over her shoulder" },
 };
 export const GONE: Record<2 | 3 | 4, { spent: string; gone: string }> = {
   2: { spent: "You stayed late with Tommy", gone: "He went home early" },
@@ -562,7 +566,7 @@ export function laterEvening(day: 2 | 3 | 4, who: Evening, call: Call): EveLine[
   return [{ who: null, text: day === 4 ? "You go home. You lay out proper boots by the door." : "You go home while it's still light. You sleep well." }];
 }
 
-export const BACK: Record<2 | 3 | 4, Record<Call, { plant: string; person: string }>> = {
+export const BACK: Record<2 | 3 | 4, Record<FirstCall, { plant: string; person: string }>> = {
   2: {
     told: { plant: "2A is fixed, and back in service for real.", person: "Tommy said good night to the pumps on his way out. Then to you." },
     wrote: { plant: "2A is fixed, and back in service for real.", person: "Tommy heard it from Holt. He nodded at you in the hall and kept walking." },

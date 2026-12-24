@@ -15,6 +15,7 @@
  * AI-drafted: owner approval pending, and it counts toward the Steam AI disclosure.
  */
 import { COLT_LINES_CYCLES } from "./coltVoiceCycles";
+import { COLT_FLOW } from "./flow/two";
 import { COLT_LINES_SPILLS, SPILL_NAME_SWAPS, SPILL_TITLES } from "./coltSpills";
 
 export type PlantId = "holt" | "colt";
@@ -483,7 +484,7 @@ export const EXTRA_KEYS: string[] = [
 ];
 
 export function coltWritten(t: string): boolean {
-  return Object.prototype.hasOwnProperty.call(COLT_LINES, t) || COLT_PATTERNS.some(([r]) => r.test(t));
+  return Object.prototype.hasOwnProperty.call(COLT_LINES, t) || Object.prototype.hasOwnProperty.call(COLT_FLOW, t) || COLT_PATTERNS.some(([r]) => r.test(t));
 }
 
 function swapName(t: string): string {
@@ -498,6 +499,7 @@ function swapName(t: string): string {
 export function plantText(t: string, plant: PlantId | string): string {
   if (plant !== "colt" || !t) return t;
   if (Object.prototype.hasOwnProperty.call(COLT_LINES, t)) return COLT_LINES[t];
+  if (Object.prototype.hasOwnProperty.call(COLT_FLOW, t)) return COLT_FLOW[t];
   for (const [r, rep] of COLT_PATTERNS) if (r.test(t)) return t.replace(r, rep);
   return swapName(t);
 }

@@ -470,8 +470,21 @@ export function nextDays(week: number): string {
   return week >= CAMPAIGN_WEEKS ? "Begin again from week 1" : weekName(week + 1, false);
 }
 
+/** How your own last number came out (flow/settle.ts yoursOf): docs/GAME-FLOW.md has the three ways it can end. */
+type OwnNumber = { how: "told"; by: string } | { how: "found" | "late" | "alone" };
+const NAME: Record<string, string> = { mabel: "Mabel", holt: "Holt", elena: "Elena", tommy: "Tommy", marcus: "Marcus", priya: "Priya", jordan: "Jordan" };
+export function ownNumberLine(own: OwnNumber, boss: string): string {
+  if (own.how === "told") {
+    const who = own.by === "holt" ? boss : NAME[own.by];
+    return `The last mistake of the ten weeks was yours, and ${who} told you: a time, a place, and what they saw. Nobody had asked for it. The floor does that by itself now.`;
+  }
+  if (own.how === "found") return "The last mistake of the ten weeks was yours. You found it, and you said it before anybody could. The floor isn't quite there yet. You are, and people saw how it's done.";
+  if (own.how === "late") return "The last mistake of the ten weeks was yours. You held on to it for a day, and then you said it. That's a hard day. Everybody here has had one.";
+  return "The last mistake of the ten weeks was yours. Nobody told you, and you met it on a camera, on your own, near the end of the last night. It's on the board in Control now, in your own writing.";
+}
+
 /** `hallShut`: the last night's accident has the reactor hall roped off (aftermath/model.ts), so nobody walks it. */
-export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: PlantType = "pwr", hallShut = false): VerdictCard {
+export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: PlantType = "pwr", hallShut = false, yours: OwnNumber | null = null): VerdictCard {
   const boss = plant === "colt" ? "Colt" : "Holt";
   switch (v) {
     case "standdown":
@@ -538,6 +551,7 @@ export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: Plan
           hallShut
             ? `The reactor hall is roped off, so ${boss} stands at the rail with you and Priya, and the three of you look in from there. Nobody says much. Nobody goes home yet, either.`
             : `${boss} walks the reactor hall with you and Priya one last time this rotation. Nobody says much. ${sign[kind]}`,
+          ...(yours ? [ownNumberLine(yours, boss)] : []),
           `The ${kind === "msr" ? "salt" : "core"} repeats now. So does the floor: whatever you built with these people is what the next engineer walks into.`,
           "You could stop here, and it would be finished. Or you could come in on Monday.",
         ],

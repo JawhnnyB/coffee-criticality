@@ -21,8 +21,9 @@ const week = (r, more = {}) => ({ ...open, ...more, residue: { ...open.residue, 
 const ids = (n) => n.events.map((e) => e.def.id).sort();
 const stand = (input, night, site = "pwr", attempt = 0) => {
   const n = W.newNight(site, night, undefined, attempt);
-  // Week 2 on: in week 1 valve 14 is the week's pair and waits for the last night (aftermath.test.mjs).
-  W.applyCarry(n, W.carryover(input, night, 2));
+  // Week 1. Valve 14 is its pair and waits for the last night (aftermath.test.mjs), and every later week has problems of
+  // its own (flow-weeks.test.mjs).
+  W.applyCarry(n, W.carryover(input, night, 1));
   return n;
 };
 const heard = (n, text) => n.carriedRadio.some((r) => r.text.includes(text));
@@ -35,7 +36,6 @@ test("a clean week changes nothing, and the same save is the same night", () => 
 test("what you hid takes one of tonight's places, on a camera of its own, and never makes the night longer", () => {
   for (const site of SITES)
     for (const [input, night, id] of [
-      [week({ valve: "hid" }), 1, "valve-14"],
       [week({ tag: "hid" }), 2, "tag-sticker"],
       [week({}, { maintDone: false }), 2, "feed-pump"],
     ])
@@ -49,12 +49,9 @@ test("what you hid takes one of tonight's places, on a camera of its own, and ne
       }
 });
 
-test("valve 14's pipe is on camera all night, so Compare does not give it away", () => {
-  const scene = (n) => n.watch.cameras.find((c) => c.id === "aux").scene;
-  assert.equal(scene(stand(week({ valve: "hid" }), 1)), "pwr-5-corridor-valve");
-  assert.equal(scene(stand(open, 1)), "pwr-5-corridor");
-  assert.ok(heard(stand(week({ valve: "hid" }), 1), "back on the floor"));
+test("a valve that was put right is quoted on the first night, and one that wasn't waits for the last", () => {
   assert.ok(heard(stand(week({ valve: "caught" }), 1), "repack is holding"));
+  for (let k = 1; k <= 4; k++) assert.ok(!stand(week({ valve: "hid" }), k).events.some((e) => e.def.id === "valve-14"));
 });
 
 test("the tag you hung is still there, and calling it in would be a mistake", () => {

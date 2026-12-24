@@ -20,6 +20,7 @@ export interface Cold {
   left: string;
 }
 
+const SAW = "There was something of yours I saw and didn't tell you about. I left it for you to find.";
 const START_AGAIN = "I've been hard to work with. I'd like to start again.";
 
 const TAG: Cold = {
@@ -60,6 +61,13 @@ const COLT_LOG: Cold = {
 
 const COLD: Record<Teller, Partial<Record<Issue, Cold>>> = {
   tommy: {
+    saw: {
+      see: "He's put your cup on the far end of the bench. It used to be next to his.",
+      say: "Mind the floor. It's wet.",
+      own: SAW,
+      reply: "I found it at two in the morning, boss. On my own, with a flashlight in my teeth. ...You could've saved me the flashlight. Okay. Thanks for saying it.",
+      left: "Yep. It's still wet.",
+    },
     tag: TAG,
     half: {
       see: "He holds the door for you. He doesn't say anything while he does it.",
@@ -77,6 +85,13 @@ const COLD: Record<Teller, Partial<Record<Issue, Cold>>> = {
     },
   },
   mabel: {
+    saw: {
+      see: "She pours, and she doesn't ask how you slept.",
+      say: "There you go, love. It's hot.",
+      own: SAW,
+      reply: "You did. And I lay awake wondering whether I'd got so old that people had started being careful with me. ...Never be careful with me, love. Be quick. Now sit.",
+      left: "Mind it, then. It's still hot.",
+    },
     hides: {
       see: "She pours your coffee and sets it down, and she goes back to the sink. She doesn't sit.",
       say: "There you are, love. Drink it while it's hot.",
@@ -100,6 +115,13 @@ const COLD: Record<Teller, Partial<Record<Issue, Cold>>> = {
     },
   },
   jordan: {
+    saw: {
+      see: "He laughs at something on his phone. The screen's off.",
+      say: "Hey, you. All good. Busy, though.",
+      own: SAW,
+      reply: "Okay. So you did see it. I kept thinking maybe you hadn't, and I kind of preferred that. ...Thanks. It's better when it's said. It's not nice, but it's better.",
+      left: "Cool. Catch you later.",
+    },
     hides: {
       see: "He looks up and smiles, and it's the polite one.",
       say: "Morning. Everything's fine, thanks.",
@@ -123,6 +145,13 @@ const COLD: Record<Teller, Partial<Record<Issue, Cold>>> = {
     },
   },
   elena: {
+    saw: {
+      see: "She hands you the log to sign. She doesn't walk you through it. She always walks you through it.",
+      say: "It's all in there.",
+      own: SAW,
+      reply: "I tell everybody on this floor, two sets of eyes. Yours were the second set. ...All right. You've said it, and I've heard it. Have you eaten? I'm still cross. Have you eaten?",
+      left: "Then it's all in there.",
+    },
     valve: VALVE,
     half: {
       see: "She counts something off on her list. It takes her longer than it should.",
@@ -140,6 +169,13 @@ const COLD: Record<Teller, Partial<Record<Issue, Cold>>> = {
     },
   },
   marcus: {
+    saw: {
+      see: "He's drawn a box on his whiteboard and written KNOWN ISSUES in it. It's empty. He's looking at you.",
+      say: "Good morning. I'm told it's a good morning.",
+      own: SAW,
+      reply: "I'd worked out that somebody must have seen it. I had it down to three people. I'd hoped I was wrong about one of them. ...That's a compliment, by the way. A badly built one. Thank you.",
+      left: "Then the box stays empty.",
+    },
     dose: DOSE,
     half: {
       see: "He says good morning to the whiteboard.",
@@ -157,6 +193,13 @@ const COLD: Record<Teller, Partial<Record<Issue, Cold>>> = {
     },
   },
   priya: {
+    saw: {
+      see: "She turns her sheet face down when you come in.",
+      say: "Oh. It's nothing. It's only numbers.",
+      own: SAW,
+      reply: "I looked at that thing for two days, and I thought I was going mad. You'd have saved me by lunchtime. ...Next time, save me by lunchtime. Please.",
+      left: "It really is only numbers.",
+    },
     half: {
       see: "She's reading a sheet she's already signed.",
       say: "Can it wait? I'm somewhere in the middle.",
@@ -173,6 +216,13 @@ const COLD: Record<Teller, Partial<Record<Issue, Cold>>> = {
     },
   },
   holt: {
+    saw: {
+      see: "He closes the folder in front of him, and he squares it with the edge of the desk.",
+      say: "I am between meetings.",
+      own: SAW,
+      reply: "Thank you. I had begun to think that nobody had seen it, and that would have been worse. One person looking is a start. One person looking and saying so is a plant. Good morning.",
+      left: "Then I will not keep you.",
+    },
     log: LOG,
     half: {
       see: "He is writing. He does not look up until he has finished the line, and it is a long line.",
@@ -190,6 +240,13 @@ const COLD: Record<Teller, Partial<Record<Issue, Cold>>> = {
     },
   },
   colt: {
+    saw: {
+      see: "He's leaning on the coffee machine with two cups. He's only filled one.",
+      say: "I've got a question I don't want to ask you. So I'm asking you. Did you see it?",
+      own: SAW,
+      reply: "Thank you. That's the whole thing. I'm not mad that it happened, I'm mad that you carried it round on your own. Here. This one's yours. It was always yours.",
+      left: "Okay. The cup's here when you want it.",
+    },
     log: COLT_LOG,
     half: {
       see: "He waves you in, and he shuts the door behind you. He never shuts the door.",
@@ -232,6 +289,7 @@ export const ABOUT: Record<Issue, string> = {
   tag: "Isn't speaking to you. It's about the wrong tag.",
   dose: "Isn't speaking to you. It's about the dose sticker.",
   log: "Isn't speaking to you. It's about the unsigned log.",
+  saw: "Isn't speaking to you. It's about something you saw and left.",
   hides: "Isn't speaking to you. It's about the things you kept quiet.",
   half: "Isn't speaking to you. It's about a question you never answered.",
   trust: "Isn't speaking to you. It's been building up.",

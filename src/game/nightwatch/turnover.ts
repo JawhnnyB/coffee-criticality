@@ -141,7 +141,7 @@ export function turnoverRows(n: Night): TurnRow[] {
         prevented: !!e.prevented,
         // The week's pair is told as two halves above the list (aftermath/left.ts).
         fromDays: !!e.fromDays && !e.spill,
-        day: e.fromDays && !e.spill ? dayOf(e.def.id, n.night) : "",
+        day: e.fromDays && !e.spill ? (e.note ?? dayOf(e.def.id, n.night)) : "",
         looks: looksAfter(n, e.def.camera, e.start),
       };
     });

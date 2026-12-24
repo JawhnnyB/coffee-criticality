@@ -115,7 +115,7 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
     const dealt = newNight(site, nightNo, seed, daily || endless ? 0 : attempt, after, replay ? undefined : { week, reserve });
     dealt.replay = replay;
     if (!replay) {
-      applyCarry(dealt, carryover({ residue: s.residue, maintDone: s.maintDone, shuffleDone: s.shuffleDone, ended: s.ended, weekLog: s.weekLog }, nightNo, Math.max(1, week)), reserve);
+      applyCarry(dealt, carryover({ residue: s.residue, maintDone: s.maintDone, shuffleDone: s.shuffleDone, ended: s.ended, weekLog: s.weekLog }, nightNo, Math.max(1, week), site), reserve);
       applyPair(dealt, week, firstHalf(week, s.flags, s.residue.valve), book && book.week === week && book.felt === undefined ? book : null);
       applyRepairs(dealt, s.flags);
       // Jordan's weekend, if you didn't walk past him on the way in.

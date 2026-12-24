@@ -28,6 +28,12 @@ export const nightWeek = (n: number) => part(n) * 2;
 export const DAY_SHIFT = "Day shift";
 export const NIGHT_SHIFT = "Night shift";
 
+/** The part a shift belongs to, from the flags campaign.ts stamps on it. 0 for a save from before the weeks. */
+export function partOf(flags: Record<string, boolean> | undefined): number {
+  if (flags) for (let n = 10; n >= 1; n--) if (flags[`cw:${n}`]) return n;
+  return 0;
+}
+
 /** "Week 4 · Night shift" */
 export function weekName(n: number, nights: boolean): string {
   return `Week ${nights ? nightWeek(n) : dayWeek(n)} · ${nights ? NIGHT_SHIFT : DAY_SHIFT}`;

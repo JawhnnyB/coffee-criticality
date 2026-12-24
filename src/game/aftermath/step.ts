@@ -31,10 +31,11 @@ export function ropesNow(a: After | null, day: number, night: boolean, plant: Pl
 }
 
 /** Pins for today: whoever is waiting for you, and whoever lost their desk. `slot` is where the day puts a person. */
-export function pinPeople(a: After | null, day: number, pins: Partial<Record<NpcId, NpcSlot>>, slot: (id: NpcId) => NpcSlot): void {
-  setIntroPins(pins);
+export function pinPeople(a: After | null, day: number, pins: Partial<Record<NpcId, NpcSlot>>, slot: (id: NpcId) => NpcSlot, posts: Partial<Record<NpcId, NpcSlot>> = {}): void {
+  setIntroPins({ ...posts, ...pins });
   if (!openOn(a, day)) return;
-  setIntroPins({ ...movedPeople(a, day, (id) => slot(id).room), ...pins });
+  // `posts` are where the day would put people. An accident moves them, and an introduction moves them again.
+  setIntroPins({ ...posts, ...movedPeople(a, day, (id) => slot(id).room), ...pins });
 }
 
 export interface Floor {

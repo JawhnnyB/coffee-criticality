@@ -5,6 +5,7 @@ import { paintNewFloor } from "./aftermath/rope";
 import { laptopOpen, paintLocks, ropesHere, paintMarks } from "./flow/world";
 import { LOOKS, PAL, drawChibi, drawEmote, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
+import { partOf } from "./calendar";
 import { A6_ROOMS } from "./roomArt";
 import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
 import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass, drawLotLife, drawMaintenanceLife, drawParlorLife, drawReactorLife } from "./roomLife";
@@ -353,7 +354,7 @@ export function drawWorld(
     }
     g.restore();
   }
-  if (s.room === "maintenance" && maintenanceSteamOn(s.day, s.residue.valve)) {
+  if (s.room === "maintenance" && maintenanceSteamOn(s.day, s.residue.valve, partOf(s.flags))) {
     const valve = room.props.find((p) => p.kind === "valve");
     const vx = valve ? valve.rect.x + Math.round(valve.rect.w / 2) : 120;
     const vy = valve ? valve.rect.y : 120;

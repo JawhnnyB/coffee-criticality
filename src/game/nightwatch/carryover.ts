@@ -3,6 +3,9 @@
  * tonight's, so a night is never longer for it, only more yours.
  */
 import type { Residue } from "../content";
+import { threadOn } from "../flow/nights";
+import { weekText } from "../flow/plan";
+import type { SiteKind } from "../plantLoops";
 import { cameraName, dealt, timed, type EventDef, type Night, type RadioLine, YOUR_TAG } from "./model";
 
 export interface CarryInput {
@@ -17,7 +20,9 @@ export interface NightSeed {
   /** Problems that take a place tonight. `window` overrides how long they stay open. */
   extras: { def: EventDef; start: number; window?: number }[];
   /** A problem this plant already knows, placed at this minute. */
-  pin: { id: string; start: number }[];
+  pin: { id: string; start: number; note?: string }[];
+  /** Jordan has something else to do tonight. */
+  slow?: boolean;
   /** The dose sticker nobody corrected: the first radiation barrier problem comes sooner and leaves less time. */
   dose: boolean;
   radios: RadioLine[];
@@ -62,14 +67,27 @@ const sticker: EventDef = {
 };
 
 /**
- * What this night inherits. Deterministic for the same save. In week 1 valve 14 is the week's pair (aftermath/pairs.ts),
- * so it waits for the last night. In a later week it is an ordinary weep on the first.
+ * What this night inherits. Deterministic for the same save. Week 1's valve 14 is not here: it is the week's pair
+ * (aftermath/pairs.ts), so it waits for the last night. Every later week has problems of its own (flow/nights.ts).
  */
-export function carryover(s: CarryInput, night: number, week = 1): NightSeed {
+export function carryover(s: CarryInput, night: number, week = 1, site: SiteKind = "pwr"): NightSeed {
   const seed: NightSeed = { extras: [], pin: [], dose: false, radios: [], voice: "plain", curt: false, firstPot: 0, tag: false };
   const jordan = (at: number, text: string) => seed.radios.push({ at, who: "jordan", text });
   if (s.ended === "a") seed.voice = "warm";
   else if (s.ended === "c") seed.voice = "terse";
+  if (weekText(week)) {
+    // A later week has problems of its own, and each has its night (flow/nights.ts).
+    const t = threadOn(week, site, night, s.residue);
+    const n = t?.kit.night;
+    if (t?.left && n) {
+      if (t.event) seed.pin.push({ id: t.event, start: 120, note: n.left });
+      if (n.slow) seed.slow = true;
+      if (n.pot) seed.firstPot = 60;
+      jordan(48, n.radio);
+    }
+    if (night === 4 && s.shuffleDone && s.ended) seed.radios.push({ at: 5, who: "monitor", text: "Core map matches the one you signed." });
+    return seed;
+  }
   if (s.residue.log === "hid") {
     seed.curt = true;
     seed.firstPot = 60;
@@ -80,10 +98,6 @@ export function carryover(s: CarryInput, night: number, week = 1): NightSeed {
     const short = line.length > 80 ? `${line.slice(0, 77)}...` : line;
     seed.radios.push({ at: 5, who: "elena", text: `From your day log. ${short}` });
     seed.radios.push({ at: 28, who: "elena", text: "I kept the line you wrote. Thank you for writing it straight." });
-  }
-  if (night === 1 && week > 1 && s.residue.valve === "hid") {
-    seed.extras.push({ def: VALVE_14, start: 100 });
-    jordan(106, "That weep's back on the floor by Valve 14. Can you get a camera on it?");
   }
   if (night === 1 && s.residue.valve === "caught") {
     jordan(20, "Valve 14 repack is holding. Tommy did a nice job.");
@@ -105,7 +119,7 @@ export function carryover(s: CarryInput, night: number, week = 1): NightSeed {
 }
 
 /** Give a problem a place tonight: the one on its camera moves out, or else the nearest in time. */
-function place(n: Night, def: EventDef, start: number, window: number) {
+function place(n: Night, def: EventDef, start: number, window: number, note?: string) {
   // Nothing new goes wrong inside the ropes: the crew cleaning up is standing there.
   if (def.camera === n.after.closed) return;
   const free = n.events.filter((e) => !e.chained && !e.fromDays);
@@ -114,7 +128,7 @@ function place(n: Night, def: EventDef, start: number, window: number) {
     n.events.find((e) => e.def.camera === def.camera) ??
     free.sort((a, b) => Math.abs(a.start - start) - Math.abs(b.start - start))[0];
   if (swap) n.events.splice(n.events.indexOf(swap), 1);
-  n.events.push(dealt(timed(def, window), start, { fromDays: true }));
+  n.events.push(dealt(timed(def, window), start, { fromDays: true, ...(note ? { note } : {}) }));
   n.oddities = n.oddities.filter((o) => o.def.camera !== def.camera);
 }
 
@@ -139,9 +153,10 @@ export function applyCarry(n: Night, seed: NightSeed, reserve: readonly string[]
   n.curt = seed.curt;
   n.carriedRadio.push(...seed.radios);
   n.nextPot = Math.max(n.nextPot, seed.firstPot);
+  if (seed.slow) n.after = { ...n.after, walk: n.after.walk + 9 };
   for (const pin of seed.pin) {
     const def = n.watch.events.find((e) => e.id === pin.id);
-    if (def) place(n, def, pin.start, window);
+    if (def) place(n, def, pin.start, window, pin.note);
   }
   for (const x of seed.extras) place(n, x.def, x.start, x.window ?? window);
   if (seed.dose) {

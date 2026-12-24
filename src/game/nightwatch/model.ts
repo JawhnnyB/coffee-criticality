@@ -149,6 +149,8 @@ export interface ActiveEvent {
   doneAt: number | null;
   /** Came from the day week, not from tonight's draw. */
   fromDays?: boolean;
+  /** What you did about it by day, for the turnover (flow/nights.ts). */
+  note?: string;
   /** The second half of the week's pair: the one thing that can spill over into the days (aftermath/pairs.ts). */
   spill?: boolean;
   /** On the hardest night: follows from the grid problem unless that is called first. */

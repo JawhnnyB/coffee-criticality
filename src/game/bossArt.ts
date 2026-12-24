@@ -13,7 +13,8 @@ export function artId<T extends string>(who: T): T | "colt" {
   return who === "holt" && boss === "colt" ? "colt" : who;
 }
 
-/** Intro tableaux with the director painted in. Only the control room has him; Colt's plant has its own bake. */
+/** Intro tableaux with the director painted in: the control room, and the hall in the later weeks. Colt's plant has its own bakes. */
 export function sceneArt(name: string): string {
-  return name === "control" && boss === "colt" ? "control-colt" : name;
+  if (boss !== "colt") return name;
+  return name === "control" ? "control-colt" : name === "threshold-holt" ? "threshold-colt" : name;
 }

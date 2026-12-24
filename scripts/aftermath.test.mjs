@@ -454,12 +454,15 @@ test("the last turnover shows both halves", () => {
 test("the card before a night says exactly what the week put on it", () => {
   const base = { residue: { valve: "open", tag: "open", dose: "open", log: "open" }, maintDone: true, shuffleDone: false, ended: "a" };
   const pair = (week, first = "left", more = {}) => ({ week, site: "pwr", first, settled: false, over: null, ...more });
-  for (const week of [1, 2]) for (const night of [1, 2, 3, 4]) for (const key of ["valve", "tag", "dose", "log"]) for (const how of ["hid", "caught"]) {
+  for (const week of WEEKS) for (const night of [1, 2, 3, 4]) for (const key of ["valve", "tag", "dose", "log"]) for (const how of ["hid", "caught"]) {
     if (week === 1 && key === "valve") continue;
     const s = { ...base, residue: { ...base.residue, [key]: how } };
     const seed = CO.carryover(s, night, week);
-    const real = seed.extras.length > 0 || seed.pin.length > 0 || seed.dose || seed.curt || seed.tag || seed.radios.length > 0;
-    assert.equal(HO.handoverRows(s, night, pair(week)).length > 1, real, `week ${week} night ${night} ${key} ${how}`);
+    const real = seed.extras.length > 0 || seed.pin.length > 0 || seed.dose || seed.curt || seed.tag || seed.slow || seed.firstPot > 0 || seed.radios.length > 0;
+    const rows = HO.handoverRows(s, night, pair(week));
+    // Something you left is on the card exactly when it does something tonight. Something you put right may just be said.
+    if (how === "hid" || week === 1) assert.equal(rows.length > 1, !!real, `week ${week} night ${night} ${key} ${how}`);
+    else assert.ok(!real && rows.every((r, i) => i === 0 || r.good), `week ${week} night ${night} ${key} ${how}`);
   }
   assert.equal(CO.carryover({ ...base, residue: { ...base.residue, valve: "hid" } }, 1, 1).extras.length, 0, "week 1's valve waits for the last night");
   for (const week of WEEKS) for (const first of ["left", "fixed", "unseen"]) {

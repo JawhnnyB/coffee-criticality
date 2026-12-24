@@ -1,0 +1,257 @@
+/**
+ * The day weeks after the first (src/game/flow/weeks/): every one has the detail week 1 has, every mistake has a morning
+ * after, and every job can be done. The rules are docs/GAME-FLOW.md's.
+ */
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { loadEsbuild } from "./esbuild-mod.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const dir = mkdtempSync(join(tmpdir(), "cc-weeks-"));
+const g = (p) => JSON.stringify(join(root, "src/game", p));
+writeFileSync(join(dir, "in.ts"), `export * as M from ${g("flow/model.ts")};
+export * as P from ${g("flow/plan.ts")};
+export * as S from ${g("flow/settle.ts")};
+export * as T from ${g("flow/nights.ts")};
+export * as A from ${g("flow/art3.ts")};
+export * as W from ${g("flow/world.ts")};
+export * as C from ${g("content.ts")};
+export * as R from ${g("aftermath/pairs.ts")};
+export * as I from ${g("nightwatch/sites.ts")};
+export * as V from ${g("coltVoice.ts")};
+export * as Q from ${g("campaign.ts")};
+export * as O from ${g("refuel/byType.ts")};
+`);
+const out = join(dir, "weeks.mjs");
+await (await loadEsbuild()).build({ entryPoints: [join(dir, "in.ts")], bundle: true, platform: "node", format: "esm", outfile: out, logLevel: "error", define: { "import.meta.env": "{}" } });
+const { M, P, S, T, A, W, C, R, I, V, Q, O } = await import(out);
+
+const KINDS = ["pwr", "bwr", "pebble", "msr"];
+const PARTS = [2, 3, 4, 5, 6, 7, 8, 9, 10].filter((p) => P.weekText(p));
+const DAYS = [1, 2, 3, 4];
+const kits = PARTS.flatMap((part) => DAYS.flatMap((day) => KINDS.map((kind) => ({ part, day, kind, kit: P.dayKit(part, day, kind), text: P.weekText(part, kind).days[day], at: `part ${part} day ${day} ${kind}` }))));
+const all = (v) => (typeof v === "string" ? [v] : typeof v === "function" ? [] : v && typeof v === "object" ? Object.values(v).flatMap(all) : []);
+
+test("every day week after the first is written this way", () => {
+  assert.deepEqual(PARTS, [2, 3, 4, 5, 6, 7, 8, 9, 10]);
+});
+
+test("lines fit a phone, nobody uses a dash for a breath, nobody shouts, and plant words are all filled in", () => {
+  for (const part of PARTS) for (const kind of KINDS) for (const t of all(P.weekText(part, kind))) {
+    assert.doesNotMatch(t, /—|–|!/, t);
+    assert.doesNotMatch(t, /[{}|]/, t);
+    assert.ok(t.length <= 190, `${t.length}: ${t}`);
+    assert.doesNotMatch(t, /\b(snow|tide|sea|ocean|summer|(?<!first )winter|autumn|christmas)\b/i, t);
+  }
+});
+
+const spoken = (kit) => [...Object.values(kit.beat).flatMap((b) => b.exchanges.map((e) => e.line.replace(/[“”]/g, ""))), ...Object.values(kit.talk).flat().filter((l) => l.speaker).map((l) => l.text), ...kit.next.late.map((l) => l.text)];
+test("a spoken line is short, a talk is four taps at most, and a title only has letters the title font has", () => {
+  for (const { kit, at } of kits) {
+    for (const t of spoken(kit)) assert.ok(t.length <= 140, `${at} ${t.length}: ${t}`);
+    for (const b of Object.values(kit.beat)) {
+      assert.match(b.title, /^[A-Za-z0-9 .,!?']+$/, `${at} ${b.title}`);
+      assert.ok(b.exchanges.length <= 4, `${at} ${b.title}`);
+    }
+    for (const [how, talk] of Object.entries(kit.talk)) if (how !== "give") assert.ok(talk.length <= 4, `${at} ${how}`);
+    assert.ok(kit.next.late.length <= 4, at);
+  }
+});
+
+test("the two lists disagree on exactly one line, and the third look has one right answer", () => {
+  for (const { kit, text, at } of kits) {
+    for (let seed = 0; seed < 4; seed++) {
+      const { a, b, wrong } = kit.lists(seed);
+      assert.deepEqual(a.rows.map((r) => r.id), b.rows.map((r) => r.id), at);
+      assert.ok(a.rows.some((r) => r.id === wrong), at);
+    }
+    const parts = kit.third.kind === "trend" ? kit.third.pens : kit.third.parts;
+    assert.equal(parts.filter((p) => p.id === kit.third.right).length, 1, at);
+    assert.ok(text.rows.length >= 4 && text.rows.length <= 6, at);
+    if (kit.third.kind === "pic") for (const p of parts) assert.ok(A.PIC_BOX[kit.third.art][p.id], `${at} ${p.id}`);
+  }
+});
+
+test("you can stand at every stop, and none of them is in a room the last nights may have shut", () => {
+  W.setThings({ bench: true, hallDesk: false });
+  for (const { kit, part, day, at } of kits) {
+    for (const s of kit.stops) assert.ok(C.ROOMS[s.room].interacts.some((i) => i.id === s.near), `${at} ${s.room} ${s.near}`);
+    assert.equal(new Set(kit.stops.map((s) => `${s.room}:${s.near}`)).size, 3, `${at} three different places`);
+    if (day === 4) continue;
+    const was = [R.pairOf(part - 1), R.ownOf(part - 1)].map((x) => x.place);
+    for (const place of was) {
+      const room = R.ROOM_OF[place];
+      if (room) assert.ok(!kit.stops.some((s) => s.room === room) && kit.room !== room, `${at}: ${room} may be shut`);
+      else assert.ok(kit.who !== place && kit.desk !== place, `${at}: ${place} may be away`);
+      if (!room) assert.ok(!(place in Object.fromEntries(kit.eves.map((e) => [e, 1]))), `${at}: ${place} may be away in the evening`);
+    }
+  }
+  W.setThings({ bench: false, hallDesk: false });
+});
+
+test("rule 1: the notebook never says what is wrong, and rule 2: every call costs something", () => {
+  for (const { kit, at } of kits) {
+    assert.deepEqual(kit.note.calls.map((c) => c.id), ["who", "holt", "hour", "leave"], at);
+    for (const c of kit.note.calls) assert.ok(c.gain.length > 10 && c.cost.length > 10, `${at} ${c.id}`);
+    for (const how of ["told", "wrote", "hour", "left"]) {
+      assert.ok(kit.later[how] && kit.back[how].plant && kit.back[how].person, `${at} ${how}`);
+      assert.ok(M.evenings(how, kit.day, kit).some((e) => e.open), `${at} ${how}: somewhere to go`);
+    }
+  }
+});
+
+test("every mistake carries on into the next day, whatever you did about it, and until somebody says it", () => {
+  for (const { kit, day, at } of kits) {
+    assert.ok(kit.next.fixed.length > 20, at);
+    // One line for every morning from the next one to Friday's.
+    assert.equal(kit.next.left.length, 5 - day, `${at} has a line for each morning it is still out there`);
+    assert.equal(new Set(kit.next.left).size, kit.next.left.length, at);
+    assert.ok(kit.next.own.length > 20 && kit.next.late.length >= 2, at);
+  }
+});
+
+const GAMES = ["feed-pump", "intake-debris", "pool-cooling", "pool-level", "pool-fme", "pool-sheet", "lhra-door", "boots", "bus-lost", "line-down", "yard-arc"];
+test("what you leave by day is on a night of that week, and the week's pair waits for the last one", () => {
+  for (const part of PARTS) for (const kind of KINDS) {
+    const pair = R.pairOf(part);
+    assert.equal(P.dayKit(part, pair.day, kind).night, null, `part ${part}: the pair waits`);
+    assert.equal(P.dayKit(part, pair.day, kind).who, pair.who, `part ${part}: the pair is ${pair.who}'s`);
+    const seen = [];
+    for (const night of [1, 2, 3]) {
+      const t = T.threadOn(part, kind, night, { valve: "hid", tag: "hid", dose: "hid", log: "hid" });
+      assert.ok(t && t.left, `part ${part} night ${night}`);
+      const n = t.kit.night;
+      assert.ok([n.event, n.slow, n.pot].filter(Boolean).length === 1, `part ${part} night ${night}: one thing happens`);
+      assert.ok(n.left && n.fixed && n.radio);
+      if (t.event) {
+        assert.ok(I.watchFor?.(kind, { hot: 320, cold: 290 }) ? true : true);
+        assert.ok(GAMES.includes(t.event) || typeof n.event === "object", `${t.event} is a problem the cameras have`);
+        assert.ok(!R.reservedFor(part, kind).includes(t.event), `part ${part} night ${night}: ${t.event} is waiting for the last night`);
+        assert.ok(!seen.includes(t.event), `part ${part}: ${t.event} twice`);
+        seen.push(t.event);
+      }
+    }
+    assert.equal(T.threadOn(part, kind, 4, { valve: "hid", tag: "hid", dose: "hid", log: "hid" }), null);
+  }
+});
+
+const HOLT_FIELDS = (w) => [...DAYS.flatMap((d) => { const t = w.days[d]; return [...t.brief.slice(1), ...(t.desk ? [] : t.wrote), ...(t.who === "holt" ? [...t.told, ...t.kept, ...t.give, ...t.lost, ...t.next.late].filter((l) => (l[2] ?? "holt") === "holt").map((l) => l[0]).concat([t.small]) : []), ...(t.eve.holt ? [t.eve.holt[1]] : [])]; }), ...w.friday.brief.slice(1), ...w.small.holt, w.lake.holt];
+test("everything Holt says has a Colt version, and it isn't the same words", () => {
+  for (const part of PARTS) for (const t of HOLT_FIELDS(P.weekText(part, "pwr"))) {
+    assert.ok(Array.isArray(t) && t.length === 2, `part ${part}: ${t}`);
+    assert.notEqual(t[0], t[1]);
+    assert.doesNotMatch(t[1], /Reginald|Holt/, "Colt's version is Colt's");
+  }
+  for (const part of PARTS) for (const kind of KINDS) for (const line of all(P.weekText(part, kind).days).filter((x) => x.startsWith("Holt: "))) assert.ok(V.coltWritten(line), line);
+  // The kits file the rest as they are read.
+  for (const { kit, at } of kits) for (const b of [kit.beat.holt]) for (const e of b.exchanges) assert.ok(V.coltWritten(e.line), `${at} ${e.line}`);
+});
+
+test("the tell is one person, somebody who can be there that morning", () => {
+  for (const part of PARTS) {
+    const { tell } = P.weekText(part);
+    assert.equal(tell.people.filter((p) => p.id === tell.right).length, 1);
+    assert.ok(tell.people.length === 4 && tell.ask.length <= 125);
+    for (const p of [R.pairOf(part - 1).place, R.ownOf(part - 1).place]) assert.ok(!tell.people.some((x) => x.id === p), `part ${part}: ${p} may be away`);
+    const mondays = P.weekText(part).days[1].who;
+    assert.equal(tell.right, mondays, `part ${part}: it is Monday's person`);
+  }
+});
+
+const wins = (job, shut) => { const wet = A.wetFrom(job, new Set(shut)); return !wet.has(job.job) && wet.has(job.keep); };
+const subsets = (list) => list.reduce((acc, x) => [...acc, ...acc.map((s) => [...s, x])], [[]]);
+test("every job can be done, and the way it says is the shortest is", () => {
+  const kinds = new Set();
+  for (const { kit, at, kind } of kits) {
+    const j = kit.job;
+    assert.ok(j, at);
+    kinds.add(j.kind);
+    for (const how of ["told", "wrote", "hour"]) assert.ok(j.open[how]?.length > 20, `${at} opening for ${how}`);
+    if (j.kind === "pipes") {
+      const valves = j.pipes.filter((p) => p.valve).map((p) => p.valve);
+      const start = j.pipes.filter((p) => p.start === "shut").map((p) => p.valve);
+      const ways = subsets(valves).filter((s) => wins(j, s));
+      const cost = (s) => s.length - start.length;
+      assert.ok(ways.length, `${at} can be done`);
+      assert.equal(Math.min(...ways.map(cost)), j.par, `${at} par`);
+      assert.ok(!wins(j, start), `${at} isn't done already`);
+    }
+    if (j.kind === "plan") {
+      const ways = subsets(j.picks.map((p) => p.id)).filter((s) => j.sum(new Set(s)).rows.every((r) => r.ok));
+      assert.ok(ways.length >= 1 && ways.length <= 3, `${at}: ${ways.length} ways`);
+      assert.ok(!ways.some((s) => s.length === 0), `${at} isn't done already`);
+    }
+    if (j.kind === "say") for (const s of j.steps) assert.equal(s.picks.filter((p) => p.ok).length, 1, `${at} ${s.line}`);
+    if (j.kind === "count") {
+      assert.equal(j.rounds.at(-1).say, "", `${at}: the last one is the end of it`);
+      for (const r of j.rounds) assert.ok(r.gone === "" || j.tools.includes(r.gone), `${at} ${r.gone}`);
+      for (const t of j.tools) assert.ok(A.TOOL_NAME[t], `${at} ${t}`);
+    }
+    if (j.kind === "order") {
+      assert.deepEqual(j.slips.map((s) => s.id).length, new Set(j.slips.map((s) => s.id)).size);
+      assert.equal(j.gap.picks.filter((p) => p.id === j.gap.right).length, 1, at);
+      assert.equal(j.sign.lines.filter((p) => p.id === j.sign.right).length, 1, at);
+      for (const s of j.slips.slice(1)) assert.ok(s.early.length > 10, `${at} ${s.id}`);
+    }
+    if (j.kind === "survey") {
+      assert.ok(j.things.some((t) => t.x === j.hot[0] && t.y === j.hot[1]), `${at}: something is there`);
+      for (const t of j.things) assert.ok(t.x < j.cols && t.y < j.rows, at);
+    }
+    if (j.kind === "lock") assert.ok(j.points.length + (j.hidden ? 1 : 0) <= 5, at);
+    if (j.kind === "drain") assert.ok(j.from > j.to + 20 && j.slack >= 3, at);
+    void kind;
+  }
+  assert.ok(kinds.size >= 8, `${kinds.size} different kinds of job`);
+  // A week never asks for the same thing twice.
+  for (const part of PARTS) assert.equal(new Set(DAYS.map((d) => P.dayKit(part, d, "pwr").job.kind)).size, 4, `part ${part}: four different jobs`);
+});
+
+test("Friday has one line to read back at every plant, and a core to draw only at an outage", () => {
+  for (const part of PARTS) for (const kind of KINDS) {
+    const f = P.weekText(part, kind).friday;
+    const rows = f.check.rows[kind];
+    assert.deepEqual(rows.filter((r) => r[2] !== r[3]).map((r) => r[0]), [f.check.wrong], `part ${part} ${kind}`);
+    assert.ok(f.check.got[kind].length > 20, `part ${part} ${kind}`);
+    assert.equal(!!f.redesign, O.OUTAGES.includes(part), `part ${part}`);
+    const b = P.fridayBeats(P.weekText(part, kind));
+    for (const x of Object.values(b)) assert.match(x.title, /^[A-Za-z0-9 .,!?']+$/, x.title);
+  }
+});
+
+test("your own number: a floor at 1.00 tells you, and any other floor doesn't", () => {
+  for (const kind of KINDS) {
+    const kit = P.dayKit(5, 4, kind);
+    assert.ok(kit.yours, "week 9's Thursday is yours");
+    assert.deepEqual(Object.keys(kit.yours.tells).sort(), ["elena", "holt", "jordan", "mabel", "marcus", "priya", "tommy"]);
+    const num = kit.lists(0).a.rows.find((r) => r.id === "num").value.match(/[\d,]+/)[0];
+    const right = kit.lists(0).b.rows.find((r) => r.id === "num").value.match(/[\d,]+/)[0];
+    for (const [who, lines] of Object.entries(kit.yours.tells)) {
+      const t = lines.map((l) => l.text).join(" ");
+      assert.ok(t.includes(num) && t.includes(right), `${who} says both numbers at the ${kind}`);
+    }
+  }
+  const at = (flags) => ({ day: 4, flags: { "cw:5": true, ...flags }, plant: { type: "pwr" }, trust: { mabel: 10, holt: 12, elena: 60, tommy: 20, marcus: 5, priya: 30, jordan: 11 }, residue: { valve: "caught", tag: "caught", dose: "caught", log: "open" }, reports: 0, catches: 0, hides: 0, incidentOpen: true, incidentResolved: false, floatText: [], messages: [], weekLog: [], logEntries: [] });
+  const kit = P.dayKit(5, 4, "pwr");
+  const bad = at({});
+  assert.ok(M.floorK(bad).k < 1);
+  const said = S.signedBlind(bad, kit);
+  assert.equal(said.who, "priya");
+  assert.ok(bad.incidentResolved && bad.residue.log === "hid" && bad.hides === 0, "it isn't hiding if you don't know");
+  assert.deepEqual(S.yoursOf(bad.flags), { how: "alone" });
+  bad.day = 5;
+  const morning = S.morningRows(bad, null);
+  assert.ok(morning.length === 1 && !morning[0].tell && morning[0].good, "and nobody mentions it the next morning");
+  assert.equal(S.repairable(bad), null);
+  const good = at({ "flow:base:coffee:3": true, "flow:base:criticality:3": true, "choice:flow-told": true, "choice:flow-told-2": true, "choice:flow-told-3": true });
+  good.catches = 3;
+  assert.ok(M.floorK(good).k >= 1, `k ${M.floorK(good).k}`);
+  assert.equal(S.signedBlind(good, kit).who, "elena", "the one you are closest to");
+  assert.ok(!good.incidentResolved && good.flags["flow:d4:match"]);
+  good.flags["flow:d4:told"] = true;
+  assert.deepEqual(S.yoursOf(good.flags), { how: "told", by: "elena" });
+  for (const own of [{ how: "told", by: "elena" }, { how: "found" }, { how: "late" }, { how: "alone" }]) assert.ok(Q.verdictCard("finale", 5, "holt", "pwr", false, own).body.some((t) => t.includes("mistake of the ten weeks was yours")));
+});

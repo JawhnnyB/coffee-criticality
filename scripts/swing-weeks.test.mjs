@@ -79,7 +79,7 @@ test("the buttons name the week that comes next, and the end waits for the last 
 
 const week1 = { flags: {}, residue: { valve: "open", tag: "open", dose: "open", log: "open" }, hides: 0, trust: {} };
 const start = Object.fromEntries(PEOPLE.map((id) => [id, 40]));
-const issues = (over, book = null, week = 3) => I.issuesOf({ ...week1, trust: { ...start }, ...over }, start, book, week);
+const issues = (over, book = null, week = 1) => I.issuesOf({ ...week1, trust: { ...start }, ...over }, start, book, week);
 
 test("people hold against you what you really did to them, and nothing else", () => {
   assert.deepEqual(issues({}), {});
@@ -88,6 +88,13 @@ test("people hold against you what you really did to them, and nothing else", ()
   assert.deepEqual(issues(res("tag")), { tommy: "tag" });
   assert.deepEqual(issues(res("dose")), { marcus: "dose" });
   assert.deepEqual(issues(res("log")), { holt: "log" });
+  // From week 3 on, each week's problems belong to other people. The week's pair has a Monday of its own.
+  for (const week of PARTS.slice(1)) {
+    const left = { residue: { valve: "hid", tag: "hid", dose: "hid", log: "hid" } };
+    const got = issues(left, null, week);
+    assert.equal(Object.keys(got).length, 3, `part ${week}`);
+    assert.ok(Object.values(got).every((x) => x === "saw") && !got[P.pairOf(week).who] === !Object.keys(got).includes(P.pairOf(week).who));
+  }
   assert.deepEqual(issues({ hides: 2 }), { jordan: "hides" });
   assert.deepEqual(issues({ hides: 3 }), { jordan: "hides", mabel: "hides" });
   assert.deepEqual(issues({ trust: { ...start, priya: 34 } }), { priya: "trust" });
@@ -96,10 +103,10 @@ test("people hold against you what you really did to them, and nothing else", ()
   assert.deepEqual(issues({ residue: { valve: "caught", tag: "caught", dose: "caught", log: "caught" }, trust: { ...start, tommy: 60 } }), {});
   // Asked what you saw, more than once, and never answered.
   const book = { week: 2, site: "pwr", stood: 4, first: "left", second: "missed", accident: { camera: "yard", stood: 4, start: 270, looks: 0 }, trip: null, small: 0, felt: 3 };
-  assert.deepEqual(issues({ flags: { "am:dodge:1": true, "am:dodge:2": true } }, book), { tommy: "half" });
-  assert.deepEqual(issues({ flags: { "am:dodge:1": true, "am:own:2": true } }, book), {}, "said in the end");
-  assert.deepEqual(issues({ flags: { "am:dodge:1": true } }, { ...book, first: "fixed" }), {}, "nobody's half, so nobody's grudge");
-  assert.deepEqual(issues({ flags: { "am:dodge:1": true } }, { ...book, second: "caught", accident: null }), {});
+  assert.deepEqual(issues({ flags: { "am:dodge:1": true, "am:dodge:2": true } }, book, 3), { tommy: "half" });
+  assert.deepEqual(issues({ flags: { "am:dodge:1": true, "am:own:2": true } }, book, 3), {}, "said in the end");
+  assert.deepEqual(issues({ flags: { "am:dodge:1": true } }, { ...book, first: "fixed" }, 3), {}, "nobody's half, so nobody's grudge");
+  assert.deepEqual(issues({ flags: { "am:dodge:1": true } }, { ...book, second: "caught", accident: null }, 3), {});
   // It rides on the shift from Friday to Monday.
   const flags = {};
   I.holdIssues(flags, { tommy: "tag", jordan: "hides" });

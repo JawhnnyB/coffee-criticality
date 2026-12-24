@@ -1507,3 +1507,9 @@ video[poster*="/art/gen/stills/"] {
 @media (prefers-reduced-motion: reduce) {
   .nw-tile[data-alarm="1"], .nw-cam[data-alarm="1"] { animation: none; }
 }
+
+/* Two lists read against each other (flow/WeekScreens.tsx): every row sits beside its own copy, however it wraps. */
+.flow-sheet { display: grid; grid-template-rows: subgrid; row-gap: 0; }
+@supports not (grid-template-rows: subgrid) {
+  .flow-sheet { grid-template-rows: none; align-content: start; }
+}

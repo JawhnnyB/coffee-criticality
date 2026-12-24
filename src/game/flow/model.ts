@@ -1,13 +1,16 @@
 /**
  * The flow of a shift (docs/GAME-FLOW.md, approved by the owner on 22 December 2026): Look, Say, Carry.
  *
- * The first week is built this way, all five days. Everything here is worked out from the shift's flags, so the save
+ * Every day week is built this way, all five days. Week 1's Monday has its own screens; the rest are kits (plan.ts). Everything here is worked out from the shift's flags, so the save
  * format does not change and a reload lands on the same beat. Pure: no drawing, no sound, no DOM.
  * sim.ts is frozen. GameApp reads the beat from here, shows the right screen, and calls sim's own functions.
  */
 import type { NpcId, RoomId } from "../content";
 import type { Season } from "../parlorOS";
+import type { PlantType } from "../plant";
+import { partOf } from "../calendar";
 import { cultureAxes, type CultureInput } from "../floorCulture";
+import { dayKit, weekText, type DayKit } from "./plan";
 
 type Flags = Record<string, boolean>;
 
@@ -34,10 +37,14 @@ export const SEED_BITS = 3;
 export interface FlowShift {
   day: number;
   flags: Flags;
+  /** Some words depend on which reactor the site runs. */
+  plant?: { type: PlantType } | null;
   incidentResolved: boolean;
   residue: { valve: string; tag?: string; dose?: string; log?: string };
   shuffleDone?: boolean;
 }
+
+type At = Pick<FlowShift, "day" | "flags" | "plant">;
 
 /** Monday keeps the names in F. Every later day has its own, so nothing carries over by accident. */
 export function dk(day: number, name: string): string {
@@ -57,12 +64,19 @@ export const BEATS: { id: Beat; name: string }[] = [
 
 /** Friday has no hidden problem, so three of its beats are called something else. */
 const FRIDAY_NAMES: Partial<Record<Beat, string>> = { rounds: "The door", call: "Your design", job: "The core" };
-export function beatName(beat: Beat, day: number): string {
+export function beatName(beat: Beat, day: number, first = true): string {
+  if (day === 5 && beat === "rounds" && !first) return "The rail";
   return (day === 5 && FRIDAY_NAMES[beat]) || BEATS.find((b) => b.id === beat)!.name;
 }
 
+/** Is this shift in one of the weeks written in weeks/, and not in week 1? */
+export const planned = (s: Pick<FlowShift, "flags">): boolean => !!weekText(partOf(s.flags));
+/** The day in hand, Monday to Thursday, whichever week it is. Null for week 1's Monday and for Fridays. */
+export const kitFor = (s: At): DayKit | null => dayKit(Math.max(1, partOf(s.flags)), s.day, s.plant?.type);
+export const whoOf = (s: At): NpcId => kitFor(s)?.who ?? DAY_WHO[s.day] ?? "elena";
+
 /** Is this shift run by the flow? A first week, and only by day. */
-export function flowOn(s: Pick<FlowShift, "day" | "flags">): boolean {
+export function flowOn(s: At): boolean {
   return !!s.flags[F.on] && s.day >= 1 && s.day <= 5 && !s.flags.endingWalk && !s.flags["rot:nights"];
 }
 
@@ -74,7 +88,7 @@ export function found(flags: Flags): boolean {
 export const RESIDUE: Record<number, "valve" | "tag" | "dose" | "log"> = { 1: "valve", 2: "tag", 3: "dose", 4: "log" };
 
 export function beatOf(s: FlowShift): Beat {
-  if (s.day > 1) return laterBeat(s);
+  if (s.day > 1 || planned(s)) return laterBeat(s);
   if (!s.flags[F.cup]) return "coffee";
   if (!s.flags[F.holt]) return "brief";
   if (!found(s.flags)) return "rounds";
@@ -83,20 +97,26 @@ export function beatOf(s: FlowShift): Beat {
   return "dusk";
 }
 
-/** Tuesday to Friday. */
+/** Every day but week 1's Monday. */
 function laterBeat(s: FlowShift): Beat {
   if (!has(s, "cup")) return "coffee";
   if (!has(s, "brief")) return "brief";
   if (s.day === 5) {
     if (!has(s, "inside")) return "rounds";
-    if (!has(s, "design")) return "call";
+    // After week 1 the core is only drawn again at an outage.
+    if (!has(s, "design") && designs(s)) return "call";
     return s.shuffleDone ? "dusk" : "job";
   }
+  // You signed your own sheet, and nobody stopped you (settle.ts signedBlind). There is nothing left to look for.
+  if (has(s, "missed")) return "dusk";
   if (!dayFound(s)) return "rounds";
   if (!s.incidentResolved) return "call";
   if (s.residue[RESIDUE[s.day]] === "caught" && !has(s, "job")) return "job";
   return "dusk";
 }
+
+/** Does this Friday have a core to draw? The first one does, and so does every outage after it. */
+export const designs = (s: Pick<FlowShift, "flags" | "plant">): boolean => !planned(s) || !!weekText(partOf(s.flags), s.plant?.type)!.friday.redesign;
 
 /** Each day's three stops: where they are, what sim calls the thing you stand at, and which two are read against each other. */
 export interface StopDef {
@@ -122,14 +142,15 @@ export const DAY_STOPS: Record<number, StopDef[]> = {
     { id: "door", name: "the door list", room: "corridor", near: "still-hall" },
   ],
 };
-export function dayStopsLeft(s: Pick<FlowShift, "day" | "flags">): StopDef[] {
-  return (DAY_STOPS[s.day] ?? []).filter((d) => !has(s, `look:${d.id}`));
+export function dayStopsLeft(s: At): StopDef[] {
+  return stopsOf(s).filter((d) => !has(s, `look:${d.id}`));
 }
-export function dayStopFor(day: number, room: RoomId, nearId: string): StopDef | null {
-  return (DAY_STOPS[day] ?? []).find((d) => d.room === room && d.near === nearId) ?? null;
+export const stopsOf = (s: At): StopDef[] => (planned(s) ? kitFor(s)?.stops : DAY_STOPS[s.day]) ?? [];
+export function dayStopFor(s: At, room: RoomId, nearId: string): StopDef | null {
+  return stopsOf(s).find((d) => d.room === room && d.near === nearId) ?? null;
 }
 /** All three looked at, and the line that doesn't match has been pointed out. */
-export function dayFound(s: Pick<FlowShift, "day" | "flags">): boolean {
+export function dayFound(s: At): boolean {
   return dayStopsLeft(s).length === 0 && has(s, "match");
 }
 
@@ -137,7 +158,11 @@ export function dayFound(s: Pick<FlowShift, "day" | "flags">): boolean {
 export const DAY_WHO: Record<number, NpcId> = { 1: "elena", 2: "tommy", 3: "marcus", 4: "jordan", 5: "priya" };
 const WHO_ROOM: Record<number, RoomId> = { 2: "maintenance", 3: "engineering", 4: "breakroom", 5: "control" };
 export const HOLT_ROOM: Record<number, RoomId> = { 1: "control", 2: "corridor", 3: "corridor", 4: "control", 5: "corridor" };
-const FIRST_NAME: Partial<Record<NpcId, string>> = { elena: "Elena", tommy: "Tommy", marcus: "Marcus", jordan: "Jordan", priya: "Priya" };
+const FIRST_NAME: Partial<Record<NpcId, string>> = { mabel: "Mabel", holt: "Holt", elena: "Elena", tommy: "Tommy", marcus: "Marcus", jordan: "Jordan", priya: "Priya" };
+/** Where Holt gives you the morning. */
+export const holtRoomOf = (s: At): RoomId => (planned(s) ? (kitFor(s)?.holtRoom ?? "corridor") : HOLT_ROOM[s.day]);
+/** Where the person whose day it is waits for you. */
+export const whoRoomOf = (s: At): RoomId => (planned(s) ? (kitFor(s)?.room ?? "reactor") : WHO_ROOM[s.day]);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Finding your way: one door at a time
@@ -151,11 +176,11 @@ const DOORS: Record<string, [RoomId, string][]> = {
   engineering: [["corridor", "North door, to the hall."], ["maintenance", "East door, to Maintenance."]],
   maintenance: [["engineering", "West door, to Engineering."], ["reactor", "North door, to the reactor hall."]],
   breakroom: [["corridor", "West door, to the hall."]],
-  reactor: [["control", "West door, to Control."]],
+  reactor: [["control", "West door, to Control."], ["maintenance", "South door, to Maintenance."]],
 };
-/** The next door to take. Empty when you are already there. */
-export function wayToRoom(from: RoomId, to: RoomId): string {
-  const seen = new Set<RoomId>([from]);
+/** The next door to take. Empty when you are already there. `shut`: a room that is roped off, so you go round it. */
+export function wayToRoom(from: RoomId, to: RoomId, shut: RoomId | null = null): string {
+  const seen = new Set<RoomId>(shut && shut !== from && shut !== to ? [from, shut] : [from]);
   let edge: { at: RoomId; first: string }[] = [{ at: from, first: "" }];
   while (edge.length) {
     const next: { at: RoomId; first: string }[] = [];
@@ -173,14 +198,16 @@ export function wayToRoom(from: RoomId, to: RoomId): string {
 }
 const listOf = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 
-/** Tuesday to Friday's one line. Where to go, never what is wrong. */
-function laterLine(s: FlowShift & { room: RoomId }): string {
+/** Every day's one line but the first Monday's. Where to go, never what is wrong. */
+function laterLine(s: FlowShift & { room: RoomId }, shut: RoomId | null): string {
   const beat = laterBeat(s);
-  const name = FIRST_NAME[DAY_WHO[s.day]] ?? "";
-  const to = (room: RoomId, there: string) => (s.room === room ? there : `${there} ${wayToRoom(s.room, room)}`);
+  const kit = kitFor(s);
+  const name = FIRST_NAME[whoOf(s)] ?? "";
+  const to = (room: RoomId, there: string) => (s.room === room ? there : `${there} ${wayToRoom(s.room, room, shut)}`);
   if (beat === "coffee") return to("cafe", "Sit with Mabel.");
-  if (beat === "brief") return to(HOLT_ROOM[s.day], HOLT_ROOM[s.day] === "corridor" ? "Holt's in the hall." : "Holt's in Control.");
+  if (beat === "brief") return to(holtRoomOf(s), holtRoomOf(s) === "corridor" ? "Holt's in the hall." : "Holt's in Control.");
   if (s.day === 5) {
+    if (beat === "rounds" && planned(s)) return to("reactor", "Priya's at the rail.");
     if (beat === "rounds") return to("control", "Priya's by the blue light.");
     if (beat === "call") return to("reactor", "Priya's waiting at the core desk.");
     if (beat === "job") return to("reactor", "The core desk again. Friday's job is on it.");
@@ -190,15 +217,16 @@ function laterLine(s: FlowShift & { room: RoomId }): string {
     const left = dayStopsLeft(s);
     const here = left.filter((d) => d.room === s.room);
     if (here.length) return `Look at ${listOf(here.map((d) => d.name))}.`;
-    if (left.length) return `Next, ${left[0].name}. ${wayToRoom(s.room, left[0].room)}`;
+    if (left.length) return `Next, ${left[0].name}. ${wayToRoom(s.room, left[0].room, shut)}`;
     return `Read the two lists against each other again.`;
   }
   if (beat === "call") {
-    if (has(s, "to:who")) return to(WHO_ROOM[s.day], `${s.day === 4 ? "Ask" : "Tell"} ${name}.`);
-    if (has(s, "to:holt")) return to(HOLT_ROOM[s.day], "Hand Holt your note.");
+    if (has(s, "to:who")) return to(whoRoomOf(s), `${kit?.verb ?? "Tell"} ${name}.`);
+    if (has(s, "to:hour")) return to(whoRoomOf(s), `Give ${name} an hour.`);
+    if (has(s, "to:holt")) return kit && kit.desk !== "holt" ? to("control", `Hand ${FIRST_NAME[kit.desk]} your note.`) : to(holtRoomOf(s), "Hand Holt your note.");
     return "You have a note. Who hears about it?";
   }
-  if (beat === "job") return s.day === 2 ? "Lock out 2A with Tommy." : s.day === 3 ? "Marcus wants a number read to him." : "Put the night in order.";
+  if (beat === "job") return kit?.jobLine ?? "";
   return "The shift is over.";
 }
 
@@ -235,8 +263,8 @@ function wayTo(room: RoomId, to: "control" | "gate"): string {
   return "She's by the plant door.";
 }
 
-export function notebookLine(s: FlowShift & { room: RoomId }): string {
-  if (s.day > 1) return laterLine(s);
+export function notebookLine(s: FlowShift & { room: RoomId }, shut: RoomId | null = null): string {
+  if (s.day > 1 || planned(s)) return laterLine(s, shut);
   const beat = beatOf(s);
   if (beat === "coffee") return "Sit with Mabel.";
   if (beat === "brief") return wayTo(s.room, "control");
@@ -352,28 +380,59 @@ export interface FloorScore {
  * reaches 1.00. A metaphor for people, never a reactor's k; the screens say so.
  */
 export function floorK(s: CultureInput): FloorScore {
-  const { trust, candor } = cultureAxes(s);
+  const axes = cultureAxes(s);
+  // A floor remembers. Half of what last week built is there on Monday, and from week 3 each new thing counts for less.
+  const base = floorBase(s.flags);
+  const pace = partOf(s.flags) > 1 ? 0.6 : 1;
+  const trust = Math.round(base.coffee + axes.trust * pace);
+  const candor = Math.round(base.criticality + axes.candor * pace);
   const low = Math.min(trust, candor);
   const k = Math.max(0.5, Math.min(1.1, 1 + 0.05 * (low - 4)));
   return { coffee: trust, criticality: candor, k: Math.round(k * 100) / 100 };
 }
 
+const BASE = "flow:base:";
+export interface FloorBase {
+  coffee: number;
+  criticality: number;
+}
+function floorBase(flags: Flags): FloorBase {
+  const out = { coffee: 0, criticality: 0 };
+  for (const k of Object.keys(flags)) {
+    const m = flags[k] ? /^flow:base:(coffee|criticality):(-?\d+)$/.exec(k) : null;
+    if (m) out[m[1] as "coffee"] = Number(m[2]);
+  }
+  return out;
+}
+/** What a finished week hands to the next one. */
+export function keepFloor(score: Pick<FloorScore, "coffee" | "criticality">): FloorBase {
+  const half = (n: number) => Math.max(-2, Math.min(3, Math.round(n / 2)));
+  return { coffee: half(score.coffee), criticality: half(score.criticality) };
+}
+export function stampFloor(flags: Flags, b: FloorBase): void {
+  for (const k of Object.keys(flags)) if (k.startsWith(BASE)) delete flags[k];
+  flags[`${BASE}coffee:${b.coffee}`] = true;
+  flags[`${BASE}criticality:${b.criticality}`] = true;
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // The evening
 
-export type Evening = "mabel" | "elena" | "holt" | "tommy" | "marcus" | "jordan" | "home";
-export type EveCab = "golf" | "fish" | "catch" | "rods" | "bowl";
+export type Evening = "mabel" | "elena" | "holt" | "tommy" | "marcus" | "jordan" | "priya" | "home";
+export type EveCab = "golf" | "fish" | "catch" | "rods" | "bowl" | "pebble";
 export interface EveningOption {
   id: Evening;
   open: boolean;
   /** The game that goes with it, if they have one. */
   cab?: EveCab;
 }
-export const EVE_CAB: Partial<Record<Evening, EveCab>> = { mabel: "golf", elena: "fish", tommy: "catch", marcus: "rods", jordan: "bowl" };
-export type Call = "told" | "wrote" | "left";
+export const EVE_CAB: Partial<Record<Evening, EveCab>> = { mabel: "golf", elena: "fish", tommy: "catch", marcus: "rods", jordan: "bowl", priya: "pebble" };
+/** `hour`: you gave them one, and they wrote it up themselves. If they never did, it counts as left. */
+export type Call = "told" | "wrote" | "hour" | "left";
 export function callOf(flags: Flags, day = 1): Call {
   if (flags[dk(day, "told")]) return "told";
   if (flags[dk(day, "wrote")]) return "wrote";
+  if (flags[dk(day, "hour:kept")]) return "hour";
   return "left";
 }
 const EVENINGS: Record<number, Evening[]> = {
@@ -383,18 +442,19 @@ const EVENINGS: Record<number, Evening[]> = {
   4: ["jordan", "elena", "holt", "home"],
 };
 /** Telling someone yourself costs the evening: you stayed to put it right with them. Writing it up means they have gone home. */
-export function evenings(call: Call, day = 1): EveningOption[] {
-  const who = DAY_WHO[day];
-  return (EVENINGS[day] ?? EVENINGS[1]).map((id) => ({
+export function evenings(call: Call, day = 1, kit: DayKit | null = null): EveningOption[] {
+  const who = kit?.who ?? DAY_WHO[day];
+  return (kit?.eves ?? EVENINGS[day] ?? EVENINGS[1]).map((id) => ({
     id,
-    open: call === "told" ? id === who : call === "wrote" ? id !== who : true,
+    // Holt and Mabel don't go home early over a note.
+    open: call === "told" ? id === who : call === "wrote" ? id !== who || id === "mabel" || id === "holt" : true,
     ...(EVE_CAB[id] ? { cab: EVE_CAB[id] } : {}),
   }));
 }
 export const EVE_PREFIX = "flow:eve:";
 export const evePrefix = (day: number) => dk(day, "eve:");
 export function eveningOf(flags: Flags, day = 1): Evening | null {
-  for (const id of ["mabel", "elena", "holt", "tommy", "marcus", "jordan", "home"] as Evening[]) if (flags[evePrefix(day) + id]) return id;
+  for (const id of ["mabel", "elena", "holt", "tommy", "marcus", "jordan", "priya", "home"] as Evening[]) if (flags[evePrefix(day) + id]) return id;
   return null;
 }
 
@@ -405,9 +465,9 @@ export function eveningOf(flags: Flags, day = 1): Evening | null {
 export function chalkMarks(s: Pick<FlowShift, "flags" | "residue">): number {
   return 1 + (["valve", "tag", "dose", "log"] as const).filter((k) => s.residue[k] === "caught").length;
 }
-/** Holt: "One catch is a rumor. Three is a budget line." Written up, not told. */
+/** Holt: "One catch is a rumor. Three is a budget line." Written up, by you or by them, not told. */
 export function writeUps(flags: Flags): number {
-  return [1, 2, 3, 4].filter((d) => flags[dk(d, "wrote")]).length;
+  return [1, 2, 3, 4].filter((d) => flags[dk(d, "wrote")] || flags[dk(d, "hour:kept")]).length;
 }
 export const REPAIRS = ["coffee", "rover", "camera", "fixed"] as const;
 export type Repair = (typeof REPAIRS)[number];
@@ -433,8 +493,9 @@ export const LOCKED_MONDAY: { room: RoomId; to: RoomId }[] = [
   { room: "control", to: "reactor" },
 ];
 /** Your badge opens one more place each day. The reactor hall is last, and it opens when Priya says so. */
-export function lockedDoors(s: Pick<FlowShift, "day" | "flags">): { room: RoomId; to: RoomId }[] {
-  if (!flowOn(s)) return [];
+export function lockedDoors(s: At): { room: RoomId; to: RoomId }[] {
+  // After week 1 your badge opens everything.
+  if (!flowOn(s) || planned(s)) return [];
   if (s.day === 1) return LOCKED_MONDAY;
   const out: { room: RoomId; to: RoomId }[] = [{ room: "cafe", to: "parlor" }];
   if (s.day < 4) out.push({ room: "corridor", to: "breakroom" });
@@ -450,7 +511,40 @@ export function lockLine(to: RoomId, day = 1): string {
 type Pin = { room: RoomId; x: number; y: number; face: "up" | "down" | "left" | "right"; radius: number };
 const AWAY: Pin = { room: "parlor", x: -400, y: -400, face: "down", radius: 0 };
 /** Who is where. On Monday only Elena moves; from Tuesday everyone has a post, and people you haven't met stay out of sight. */
+const POST: Partial<Record<RoomId, Pin>> = {
+  cafe: { room: "cafe", x: 210, y: 150, face: "down", radius: 6 },
+  control: { room: "control", x: 268, y: 176, face: "left", radius: 4 },
+  engineering: { room: "engineering", x: 176, y: 156, face: "down", radius: 6 },
+  maintenance: { room: "maintenance", x: 200, y: 202, face: "down", radius: 4 },
+  breakroom: { room: "breakroom", x: 122, y: 174, face: "right", radius: 6 },
+  reactor: { room: "reactor", x: 240, y: 180, face: "right", radius: 0 },
+};
+/** Whose room it is, and where they stand when somebody else has the day in it. */
+const ASIDE: Partial<Record<RoomId, [NpcId, Pin]>> = {
+  control: ["elena", { room: "control", x: 228, y: 212, face: "up", radius: 4 }],
+  engineering: ["marcus", { room: "engineering", x: 262, y: 196, face: "left", radius: 4 }],
+  reactor: ["priya", { room: "reactor", x: 104, y: 200, face: "up", radius: 4 }],
+};
+export const HOLT_POST: Record<"corridor" | "control", Pin> = { corridor: { room: "corridor", x: 236, y: 92, face: "down", radius: 6 }, control: { room: "control", x: 112, y: 166, face: "up", radius: 0 } };
 export function flowPins(s: FlowShift & { room: RoomId }): Partial<Record<NpcId, Pin>> {
+  if (planned(s)) {
+    const who = whoOf(s);
+    const at = POST[whoRoomOf(s)]!;
+    const host = who === "holt" ? undefined : ASIDE[whoRoomOf(s)];
+    const aside = s.day < 5 && host && host[0] !== who ? { [host[0]]: host[1] } : {};
+    // Everybody has a post, and the person whose day it is waits where the day needs them.
+    return {
+      elena: { room: "control", x: 268, y: 176, face: "left", radius: 4 },
+      tommy: POST.maintenance!,
+      marcus: POST.engineering!,
+      jordan: POST.breakroom!,
+      priya: POST.reactor!,
+      mabel: { room: "cafe", x: 210, y: 150, face: "down", radius: 12 },
+      holt: HOLT_POST[holtRoomOf(s) === "control" ? "control" : "corridor"],
+      ...aside,
+      ...(s.day < 5 && who !== "mabel" && who !== "holt" ? { [who]: at } : {}),
+    };
+  }
   if (s.day > 1) {
     const d = s.day;
     const inside = has(s, "inside");

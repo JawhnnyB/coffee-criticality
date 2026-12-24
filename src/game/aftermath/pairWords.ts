@@ -173,7 +173,7 @@ const FAN: PairWords = {
     goal: "Look in on Tommy",
     lines: [
       ["Not now, boss. The school rang. My kid's been in a fight, and I'm standing here reading a work card.", "tired"],
-      ["It's a cooling fan on the main transformer. One of eight. It's noisy. I'll get to it.", "tired"],
+      ["It's a cooling fan on the main transformer. One of five. It's noisy. I'll get to it.", "tired"],
       ["Just give me an hour, all right?", "tired"],
     ],
     speak: {
@@ -187,11 +187,11 @@ const FAN: PairWords = {
     "That fan's stopped now. The one next to it sounds rough.",
     "Three fans down on the big transformer. You can feel the heat from the fence.",
   ],
-  held: "Every fan's turning out here. Elena had somebody on it the same day.",
+  held: "Every fan's turning out here. The new bearing went in the same day.",
   hand: {
-    left: "You gave Tommy his hour, and the fan card stayed on his bench.",
+    left: "One fan was grinding on the big transformer. The card for it stayed on Tommy's bench, under his lunch.",
     unseen: "Tommy had a bad day, and a fan card stayed on his bench. Nobody picked it up.",
-    fixed: "You gave Tommy his hour and walked his fan card to Elena. The fan's fixed.",
+    fixed: "You spoke up about the fan on the big transformer. It has a new bearing.",
   },
   out: "The main transformer burns. The parlor will be dark when the day crew comes back.",
   kept: "You keep the transformer. The parlor's off on Monday morning while they swap the fans.",
@@ -216,7 +216,7 @@ const FAN: PairWords = {
       ["That was a fan card. It sat on my bench since that Wednesday, under my lunch. My kid's fine, by the way. That's my half."],
       ["I might save some of the fans if I know how long they cooked. What have you got?"],
     ],
-    own: "You told me about the fan, and I let it go. Then I missed the smoke.",
+    own: "I saw that fan grinding, and I let it go. Then I missed the smoke.",
     owned: "Okay. Then most of the fans are fine, and that's a day, not three. Next time I ask for an hour, give it to me. Just don't give it to the fan.",
     dodge: "I couldn't tell you.",
     dodged: "Right. New fans, then. That's Thursday.",
@@ -226,8 +226,8 @@ const FAN: PairWords = {
   },
   thanks: {
     fixed: [
-      "That fan card you walked over for me. They opened it up, and the bearing was blue. Blue, boss. That transformer had about a week in it.",
-      "And you gave me the hour. I needed the hour. Thank you for both.",
+      "That fan of yours. We opened her up, and the bearing was blue. Blue, boss. That transformer had about a week in it.",
+      "I was somewhere else that day, and you weren't. Thank you.",
     ],
     caught: [
       "That transformer you called. The card for it was on my bench, under my lunch. I asked you for an hour and took a week.",
@@ -277,9 +277,9 @@ const GAUGE: PairWords = {
   ],
   held: "They dipped the waste tank. Ninety-four percent, and the gauge said sixty. Tell Mabel she's still got it.",
   hand: {
-    left: "Mabel thought the tank gauge was stuck. You told her it was new.",
+    left: "Mabel thought the waste tank's gauge was stuck. It was left at that.",
     unseen: "Mabel thinks the waste tank's gauge is stuck. She's told everyone not to quote her.",
-    fixed: "You quoted Mabel. They dipped the waste tank, found it nearly full, and pumped it down.",
+    fixed: "Somebody listened to Mabel. They dipped the waste tank, found it nearly full, and pumped it down.",
   },
   out: "The drains back up. The break room will be roped off when the day crew comes back.",
   kept: "The drains hold. The break room shuts on Monday morning while they wipe down one corner.",
@@ -304,7 +304,7 @@ const GAUGE: PairWords = {
       ["Forty years I've told people to say it out loud, and I whispered it over a cup of tea so nobody could be cross with me. That's my half."],
       ["They're asking how long it ran. I'd like to give them something better than a guess. What did you see?", "soft"],
     ],
-    own: "You told me, and I said the gauge was new. Then I missed the water.",
+    own: "You told me, and I let it go. Then I missed the water.",
     owned: "There. That was hard, and you did it sitting down. They'll have it open tomorrow. I'm putting one mark on the wall for the pair of us.",
     dodge: "They'll have it on the board.",
     dodged: "I expect so. That's what I said about the gauge.",
@@ -315,7 +315,7 @@ const GAUGE: PairWords = {
   thanks: {
     fixed: [
       "They dipped that tank because of you. Ninety-four percent, and a gauge that swore it was sixty.",
-      "I told you not to quote me, and you did it anyway. That's the kindest thing anyone's done for me since I retired, love.",
+      "I'd told everybody not to quote me, and you wouldn't let it lie. That's the kindest thing anyone's done for me since I retired, love.",
     ],
     caught: [
       "You saw the water before it got to the drains. I'd known since the Tuesday, and I said it so quietly that nobody had to do anything.",
@@ -368,9 +368,9 @@ const DOOR: PairWords = {
   ],
   held: "Door 5 clicks shut now. New latch. I've checked it, like, nine times.",
   hand: {
-    left: "Jordan signed under a line about door 5. You saw it, and you sent him to bed.",
+    left: "Jordan signed under a line about door 5. You saw it, and he went home to bed.",
     unseen: "Jordan signed his round sheet without reading the line about door 5.",
-    fixed: "You asked Jordan if he'd read the line about door 5. It has a new latch.",
+    fixed: "Somebody read the line about door 5. It has a new latch.",
   },
   out: "Jordan shuts the door himself, and his dosimeter alarms. He'll be off the floor when the day crew comes back.",
   kept: "You call it before Jordan gets there. They'll still read his badge on Monday morning, to be safe.",
@@ -463,9 +463,9 @@ const SWAPPED = (site: SiteKind): PairWords => ({
   ],
   held: "Hall's cool again. They fixed it the same day. Elena slept for eleven hours, and I heard all about it.",
   hand: {
-    left: "Elena wrote 38 where the printout said 83. She was tired, so you let it go.",
+    left: "Elena wrote 38 where the printout said 83. She was tired, so it was left at that.",
     unseen: "Elena wrote up the reactor side on hour fifteen. Nobody read it back to her.",
-    fixed: "You read Elena's number back to her. It was 83, not 38, and it's been put right.",
+    fixed: "Elena's 38 was an 83. Somebody read it back, and it's been put right.",
   },
   out: "It gets past one barrier, and the building holds it. The reactor hall will be shut when the day crew comes back.",
   kept: "The building holds all of it. The reactor hall shuts on Monday morning while they wipe up.",
@@ -649,9 +649,9 @@ const DRIFT = (site: SiteKind): PairWords => ({
   ],
   held: "Priya's old monitor is back down where it belongs. Turns out there was nothing wrong with it.",
   hand: {
-    left: "A monitor had crept up three days running. You and Priya decided it was old.",
+    left: "A monitor had crept up three days running. It was put down to old age.",
     unseen: "A radiation monitor has been creeping up all week. Priya thinks it's drifting.",
-    fixed: "You asked Priya if the monitor was right. It was. They found the leak while it was tiny.",
+    fixed: "Priya's old monitor was right. They found the leak while it was tiny.",
   },
   out: "It gets into the air of the reactor hall. The hall will be shut when the day crew comes back.",
   kept: "It never reaches the air. The reactor hall shuts on Monday morning while Priya measures it.",
@@ -734,11 +734,11 @@ const RAG: PairWords = {
     "Somebody changed the rag on that flange. The old one's in the bin, soaked.",
     "There's a wet patch by the shop door. It wasn't there an hour ago.",
   ],
-  held: "No rag on that flange tonight. No drip, either. So Tommy's got you crawling now.",
+  held: "No rag on that flange tonight. No drip, either. Tommy's knees are killing him, and he's delighted.",
   hand: {
     left: "Tommy tied a rag round a leaking flange. You told him to mind his knees.",
     unseen: "There's a wet rag tied round a flange by the shop. Nobody has said anything.",
-    fixed: "You called Tommy on the rag. You fixed the flange together, and it's dry.",
+    fixed: "Somebody said something about Tommy's rag. The flange is mended, and it's dry.",
   },
   out: "Those are Tommy's boots. He'll be off the floor when the day crew comes back, till they've checked him over.",
   kept: "It's one hallway, and it's clean by dawn. They'll still check Tommy over on Monday morning.",
@@ -824,9 +824,9 @@ const TIDIED: PairWords = {
   ],
   held: "They ran the diesel tonight. First try. New fuel pump. Somebody had written down that it was struggling.",
   hand: {
-    left: "Holt left the diesel's second try out of the log. You agreed that it did start.",
+    left: "Holt left the diesel's second try out of the log. You saw it, and it was left at that.",
     unseen: "The diesel took two tries to start. Holt's log just says it started.",
-    fixed: "You had Holt put the second try back in the log. The diesel has a new fuel pump.",
+    fixed: "The second try went back in Holt's log. The diesel has a new fuel pump.",
   },
   out: "The emergency bus sits dead. The power that can be spared gets cut, and that's the parlor.",
   kept: "The bus comes back in minutes. The parlor's off on Monday morning while they test the diesel.",
@@ -937,9 +937,9 @@ const YOURS = (site: SiteKind): PairWords => ({
   ],
   held: "They're running on your sheet tonight. Everything's flat as a lake. Nice number.",
   hand: {
-    left: "You signed your own sheet without reading it again. The whole plant is running on it.",
-    unseen: "Your sheet went out with your name on it. You never read it back.",
-    fixed: "You read your own sheet again and found the wrong number. The plant is running on the right one.",
+    left: "You saw the wrong number on your own sheet, and it went out anyway. The whole plant is running on it.",
+    unseen: "The whole plant is set to your sheet. Priya drew a star on it.",
+    fixed: "Your own sheet had a wrong number on it, and you said so. The plant is running on the right one.",
   },
   out: "The reactor shuts itself down. The hall will be closed until somebody finds the wrong number.",
   kept: "It's your own number, and you catch it yourself. The reactor hall shuts on Monday morning for one check.",
@@ -964,7 +964,7 @@ const YOURS = (site: SiteKind): PairWords => ({
       ["I let them not check it, because it had your name on it. That is my half."],
       ["What do you have for me?"],
     ],
-    own: "It was my number. I signed it without reading it again.",
+    own: "It was my number, and it was wrong. I signed it.",
     owned: "Thank you. A time, a place, and what you saw. I asked you for that on your first morning. The hall opens tomorrow.",
     dodge: "Maybe somebody copied it down wrong.",
     dodged: "Maybe. Then we will check every copy. That is Thursday.",
@@ -974,8 +974,8 @@ const YOURS = (site: SiteKind): PairWords => ({
   },
   thanks: {
     fixed: [
-      "I've told eleven people about your sheet. You read your own number back, and it was wrong, and you said so to my face.",
-      "It would have shut us down on the last night of the ten weeks. Nobody else was ever going to look.",
+      "I've told eleven people about your sheet. It was your own number, and it was wrong, and you said so out loud.",
+      "It would have shut us down on the last night of the ten weeks. Three people have come to me with one of theirs since then.",
     ],
     caught: [
       "It was your own number, and you caught it on your own camera, on the last night of the ten weeks.",

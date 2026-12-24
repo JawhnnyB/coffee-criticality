@@ -29,6 +29,7 @@ import {
   type FloorScore,
   type Row,
 } from "./model";
+import type { DayKit } from "./plan";
 import { DAY_NAME, EVE, GONE, laterEvening, TOMORROW as LATER_TOMORROW } from "./days";
 import {
   CAFE_NO,
@@ -37,6 +38,7 @@ import {
   EVE_NAME,
   EVENING,
   eveningScene,
+  type EveLine,
   JOB,
   K_LINE,
   LOOK,
@@ -612,13 +614,13 @@ export function LaterCard({ time, line, onDone }: { time: string; line: string; 
   );
 }
 
-const EVE_WHO: Record<Exclude<Evening, "home">, string> = { mabel: "Mabel", elena: "Elena", holt: "Holt", tommy: "Tommy", marcus: "Marcus", jordan: "Jordan" };
+const EVE_WHO: Record<Exclude<Evening, "home">, string> = { mabel: "Mabel", elena: "Elena", holt: "Holt", tommy: "Tommy", marcus: "Marcus", jordan: "Jordan", priya: "Priya" };
 const eveName = (id: Evening) => EVE[id]?.name ?? EVE_NAME[id] ?? "";
 
 /** Where the evening goes. One choice; the others stay closed. */
-export function EveningCard({ call, day = 1, onPick }: { call: Call; day?: number; onPick: (id: Evening) => void }) {
-  const list = evenings(call, day);
-  const words = day === 1 ? { spent: EVENING.spent, gone: EVENING.gone } : GONE[day as 2];
+export function EveningCard({ call, day = 1, kit = null, noGames = false, onPick }: { call: Call; day?: number; /** After week 1. */ kit?: DayKit | null; /** The parlor is roped off. */ noGames?: boolean; onPick: (id: Evening) => void }) {
+  const list = evenings(call, day, kit);
+  const words = kit ? kit.gone : day === 1 ? { spent: EVENING.spent, gone: EVENING.gone } : GONE[day as 2];
   return (
     <Shade lake testId="flow-evening" label={EVENING.title}>
       <div className="paper cc-paper-in w-full max-w-[560px] p-4 sm:p-6">
@@ -631,7 +633,7 @@ export function EveningCard({ call, day = 1, onPick }: { call: Call; day?: numbe
               <button key={o.id} type="button" className="paper-btn flow-btn" data-testid={`eve-${o.id}`} data-first={o.open && list.findIndex((x) => x.open) === i ? "" : undefined} disabled={!o.open} onClick={() => onPick(o.id)} style={{ fontFamily: "var(--font-body)", fontSize: 15, display: "flex", alignItems: "center", gap: 12 }}>
                 {o.id === "home" ? <span aria-hidden style={{ width: 48, height: 48, flexShrink: 0 }} /> : <AnimeFace id={o.id} size={48} />}
                 <span>
-                  <span style={{ ...body, display: "block" }}>{V(eveName(o.id))}</span>
+                  <span style={{ ...body, display: "block" }}>{V(noGames && o.id === "mabel" ? "Help Mabel close up" : noGames ? eveName(o.id).replace("in the parlor", "in the café").replace("Bowling with Jordan", "Sit with Jordan") : eveName(o.id))}</span>
                   {why ? <span style={{ ...small, display: "block" }}>{why}</span> : null}
                 </span>
               </button>
@@ -644,8 +646,8 @@ export function EveningCard({ call, day = 1, onPick }: { call: Call; day?: numbe
 }
 
 /** A few lines with someone, then their game or goodnight. */
-export function EveningScene({ who, call, day = 1, onPlay, onEnd }: { who: Evening; call: Call; day?: number; onPlay?: () => void; onEnd: () => void }) {
-  const lines = day === 1 ? eveningScene(who, call) : laterEvening(day as 2, who, call);
+export function EveningScene({ who, call, day = 1, said, onPlay, onEnd }: { who: Evening; call: Call; day?: number; /** After week 1 (plan.ts eveLines). */ said?: EveLine[]; onPlay?: () => void; onEnd: () => void }) {
+  const lines: EveLine[] = said ?? (day === 1 ? eveningScene(who, call) : laterEvening(day as 2, who, call as "told"));
   const [i, setI] = useState(0);
   const l = lines[Math.min(i, lines.length - 1)];
   const lastLine = i >= lines.length - 1;
@@ -690,7 +692,7 @@ function Pips({ name, n, note }: { name: string; n: number; note: string }) {
 }
 
 /** The day in three lines: the plant, the person, the floor. Then a chalk mark, if you earned one. */
-export function DuskCard({ plant, person, score, before, marks, call, day = 1, onNext }: { day?: number; plant: string; person: string; score: FloorScore; before: number; marks: number; call: Call; onNext: () => void }) {
+export function DuskCard({ plant, person, score, before, marks, call, day = 1, tomorrow, onNext }: { day?: number; tomorrow?: string; plant: string; person: string; score: FloorScore; before: number; marks: number; call: Call; onNext: () => void }) {
   const mood = score.k > before ? "Up" : score.k < before ? "Down" : "No change";
   return (
     <Shade lake testId="flow-dusk" label="The floor writes back">
@@ -713,7 +715,7 @@ export function DuskCard({ plant, person, score, before, marks, call, day = 1, o
           The floor's k: <strong style={{ fontSize: 20 }}>{score.k.toFixed(2)}</strong> <span style={small}>{mood === "No change" ? mood : `${mood} from ${before.toFixed(2)}`}. The lower of the two sets it.</span>
         </p>
         <p style={{ ...small, margin: "6px 0 14px" }}>{K_LINE}</p>
-        <p style={{ ...body, marginBottom: 12 }}>{day === 1 ? TOMORROW : LATER_TOMORROW[day]}</p>
+        <p style={{ ...body, marginBottom: 12 }}>{V(tomorrow ?? (day === 1 ? TOMORROW : LATER_TOMORROW[day]))}</p>
         <Btn primary first testId="eod-next" onClick={onNext}>{day === 5 ? "Walk out to the lake" : "Clock out"}</Btn>
       </div>
     </Shade>
@@ -721,7 +723,7 @@ export function DuskCard({ plant, person, score, before, marks, call, day = 1, o
 }
 
 /** What replaces the task list: the time, where you are, one line, and how far through the shift you are. */
-export function Notebook({ time, room, beat, line, k, seen, day = 1, onNote }: { day?: number; time: string; room: string; beat: Beat; line: string; k: number; seen?: string; onNote?: () => void }) {
+export function Notebook({ time, room, beat, line, k, seen, day = 1, first = true, onNote }: { day?: number; /** Week 1. */ first?: boolean; time: string; room: string; beat: Beat; line: string; k: number; seen?: string; onNote?: () => void }) {
   const at = BEATS.findIndex((b) => b.id === beat);
   return (
     <div data-testid="notebook">
@@ -729,12 +731,12 @@ export function Notebook({ time, room, beat, line, k, seen, day = 1, onNote }: {
         <span className="cc-label">{time}</span>
         <span className="cc-label-sm">{room}</span>
       </div>
-      <div className="mt-2 flex items-center gap-1" role="img" aria-label={`${beatName(beat, day)}, part ${at + 1} of ${BEATS.length}`}>
+      <div className="mt-2 flex items-center gap-1" role="img" aria-label={`${beatName(beat, day, first)}, part ${at + 1} of ${BEATS.length}`}>
         {BEATS.map((b, i) => (
           <span key={b.id} style={{ height: 6, flex: 1, border: `1px solid ${EDGE}`, background: i < at ? "#6b8f71" : i === at ? "#e8a860" : "#e8d5b8" }} />
         ))}
       </div>
-      <p style={{ ...small, marginTop: 4 }}>{beatName(beat, day)}{seen ? ` · ${seen}` : ""}</p>
+      <p style={{ ...small, marginTop: 4 }}>{beatName(beat, day, first)}{seen ? ` · ${seen}` : ""}</p>
       <p style={{ ...body, fontSize: 14, marginTop: 4 }} data-testid="notebook-line">{V(line)}</p>
       {onNote ? (
         <button type="button" className="paper-btn pointer-events-auto flow-btn" data-testid="open-note" onClick={(e) => { onNote(); (e.target as HTMLElement).blur(); }} style={{ fontFamily: "var(--font-body)", fontSize: 13, minHeight: 36, padding: "4px 8px", marginTop: 6, textAlign: "center" }}>

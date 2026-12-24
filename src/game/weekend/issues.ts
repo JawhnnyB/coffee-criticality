@@ -14,9 +14,13 @@
  */
 import type { NpcId, Residue } from "../content";
 import { afterFor, type Ledger } from "../aftermath/model";
+import { pairOf } from "../aftermath/pairs";
+import { RESIDUE } from "../flow/model";
+import { dayKit, weekText } from "../flow/plan";
 import { profileGet, profileSet } from "../profile";
 
-export type Issue = "valve" | "tag" | "dose" | "log" | "hides" | "half" | "trust";
+/** `saw`: from week 3 on, something of theirs that you left for them to find. */
+export type Issue = "valve" | "tag" | "dose" | "log" | "saw" | "hides" | "half" | "trust";
 export type Issues = Partial<Record<NpcId, Issue>>;
 
 /** Whose problem each thing you can hide is. Valve 14's log was Elena's; the tag, the sticker and the log speak for themselves. */
@@ -54,7 +58,10 @@ export function issuesOf(s: WeekEnd, start: Partial<Record<NpcId, number>>, book
   // They asked what you saw, days ago, and you never told them.
   const a = afterFor(book, week, s.flags);
   if (a?.accident && a.dodged.length && !a.owned && a.first !== "fixed") add(a.spill.host.npc, "half");
-  for (const k of Object.keys(HIDDEN_FROM) as (keyof Residue)[]) if (s.residue[k] === "hid") add(HIDDEN_FROM[k].npc, HIDDEN_FROM[k].issue);
+  if (weekText(week)) {
+    // The pair has a Monday of its own (aftermath/). The other three are a person each.
+    for (const d of [1, 2, 3, 4]) if (d !== pairOf(week).day && s.residue[RESIDUE[d]] === "hid") add(dayKit(week, d)!.who, "saw");
+  } else for (const k of Object.keys(HIDDEN_FROM) as (keyof Residue)[]) if (s.residue[k] === "hid") add(HIDDEN_FROM[k].npc, HIDDEN_FROM[k].issue);
   if (s.hides >= JORDAN_HIDES) add("jordan", "hides");
   if (s.hides >= MABEL_HIDES) add("mabel", "hides");
   for (const npc of CREW) {
