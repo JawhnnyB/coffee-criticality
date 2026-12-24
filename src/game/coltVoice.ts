@@ -250,16 +250,12 @@ export const COLT_LINES: Record<string, string> = {
     "Priya needed a desk, so I gave her mine and I'm working on the stairs. I've met more people this morning than all last month.",
   "I walked to the rope this morning and stood there. It did not help. I will do it again tomorrow.":
     "I brought the cleanup crew coffee as far as the rope. Elena took it the rest of the way. She wouldn't let me past, and she was right.",
-  "I have had three calls about the transformer and one about the pinball machine. The pinball call was longer.":
-    "I've had three calls about the transformer and one about the pinball machine. I'll be honest, I miss the pinball too.",
   "I have read Jordan's badge number more often today than my own. He did right. I would rather he had not needed to.":
     "I called Jordan's mom before anyone else could. He did right. I'd rather he hadn't had to.",
   "Holt: The main transformer burned on nights. Nobody was near it. Tommy needs to hear from you.":
     "Colt: The main transformer burned on nights. Nobody was hurt. Tommy's taking it hard. See him first.",
   "Holt: The waste tank ran over and came up through the drains. Mabel had known. She wants to see you.":
     "Colt: The waste tank ran over and came up the drains. Mabel's upset with herself. Have a cup with her.",
-  "I was asked where people would eat. I had not known they were eating in there. I should have.":
-    "I've moved lunch to my office. Bring a chair. Bring two, if you've got them.",
   "Holt: A barrier failed on nights, and the building held it. Elena is at the hall door. See her first.":
     "Colt: A barrier failed on nights, and the building held it. Everyone's fine. Go and give Elena a hand.",
   "Holt: The fuel pool steamed on nights, and the vents carried it here. Marcus needs to hear from you.":
@@ -268,12 +264,8 @@ export const COLT_LINES: Record<string, string> = {
     "I told Marcus about the time I ordered three thousand hard hats instead of thirty. We still have most of them.",
   "Holt: It leaked on nights, and the reactor hall is shut. Priya is at the hall door. She asked for you.":
     "Colt: It leaked on nights, and the hall's shut. Everyone's fine. Priya's at the door, asking for you.",
-  "An instrument told us the truth for a week, and we ordered a new one. I signed the order.":
-    "That monitor tried to tell us all week, and I signed the form to replace it. I've apologised to it. I mean that.",
   "Holt: He walked through a leak he had hidden, and he told me so himself. He is well. See him first.":
     "Colt: He hid a leak, then he walked through it. He told me himself. He's fine. Go and sit with him.",
-  "He came to me before I had heard. He stood in my office in paper slippers and said it plainly. I thought very highly of him.":
-    "He came and told me before anyone else could. In paper slippers. I got him a coffee and told him I'd want him on my crew any day.",
   "Holt: The emergency bus went dead, and the cause was a line I left out of a log. I am at Mabel's.":
     "Colt: The emergency bus went dead, and that's on me. I left a line out of a log. I'm at Mabel's.",
   "The diesel starts on the first try. I went and listened to it.":
@@ -290,8 +282,6 @@ export const COLT_LINES: Record<string, string> = {
     "It did. Thanks. Get yourself home.",
   "The second try went back in the log, and somebody read it. The fuel pump was nearly finished. It would have been dead when we needed it.":
     "You had me put that second try back in, and somebody read it. The fuel pump was nearly gone. It would've been dead when we needed it.",
-  "I have tidied lines like that before, and I was thanked for it. Thank you for not thanking me.":
-    "I left it out so people wouldn't worry. Turns out worrying was the useful part. Thank you for telling me.",
   "You called a dead bus while it was still a short one. The diesel needed three tries. I had known about the second.":
     "You called that dead bus fast. The diesel took three tries. I knew about the second one, and I didn't write it down.",
   "I have written that down, with the date. Thank you for the time and the place.":
@@ -449,6 +439,63 @@ export const COLT_LINES: Record<string, string> = {
   "You write it out: the time, Board A, 14-B open, and the paper saying 14-R closed. Holt reads it twice.":
     "You write it out: the time, Board A, 14-B open, and the paper saying 14-R closed. Colt reads it, then thanks you.",
   "Holt hasn't handed you Board A yet. He's in Control.": "Colt wants to show you Board A himself. He's in Control.",
+  // The weeks' accidents, rewritten 24 December 2026.
+  "I have approved twelve mouse traps. Jordan asked if they could be the ones that do not hurt it. I had not known there was a choice. I said yes.":
+    "I signed for a dozen traps. Jordan asked if we could get the kind that don't hurt it. I said, kid, get whatever kind lets you sleep.",
+  "Nobody was standing near it. I have asked four people, and I have had the same answer from each, and I am going to ask a fifth.":
+    "Nobody was near it when it went. I keep asking people. They keep telling me nobody was near it. I'm going to ask one more.",
+  "I telephoned the contractor's supervisor. I asked how the man was. He had not expected the question. He is very upset, and I said that we were glad to know.":
+    "I called that contractor myself. He thought I was going to yell. I said, I'm just glad you picked up. He's sick about it. I told him I've dropped worse.",
+  "I was asked where the shift would eat. I had not known that they ate in there. I ought to have known where they eat.":
+    "Somebody asked me where the crew's supposed to eat now, and I didn't have an answer. I'd never thought about it. So we ordered sandwiches, and I sat with them.",
+  "I asked who relieves the supervisor when the road is closed. Nobody had an answer, and that includes me. We will have one by Friday.":
+    "What do we do when the relief can't get in? I asked the whole meeting. We all looked at our shoes. So that's this week's job, and it's mine.",
+  "Holt: You called it before we had to come down. Priya did the numbers overnight. She is at Mabel's.":
+    "Colt: You kept us from coming all the way down. Priya did the numbers. She's at Mabel's, asleep.",
+  "I have seen many restarts. I sat in on this one, at three in the morning, because I could not sleep. I had forgotten how quiet a good one is.":
+    "I came in at three in the morning and sat in the back. I didn't have any business there. I just wanted to watch somebody be that good at something.",
+  "Holt: Salt and fog took out a breaker on nights. The parlor is dark. Marcus knows why. See him.":
+    "Colt: Salt and fog took out a breaker. The parlor's dark. Marcus knows why. Go see him.",
+  "Marcus brought me a cause, a date it began, and what it will cost to prevent. It took him six minutes. I have waited years for that meeting.":
+    "Marcus came in and told me what it was and how to stop it, and then he left. Six minutes. I didn't even get to offer him a coffee.",
+  "I went down into the trench this morning, in coveralls. I had not worn them in nine years. I wanted to see it before I signed for it.":
+    "I suited up and climbed down in that trench this morning. Took me ten minutes to get the hood on. I wanted to look at it with them, and not hear about it.",
+  "An instrument told us the truth for a week, and we ordered a replacement. I signed the order. I did not ask why.":
+    "That monitor told us the truth for a week, and I signed the paper to throw it out. I sign forty of those a day. I should've asked one question.",
+  "I signed for that roof repair. I did not ask how the sheeting would be secured, or what was downwind of it. I ask now.":
+    "That roof job was mine. I signed it. I never asked what happens if the wind gets under the sheet. I walked the whole site this morning, asking.",
+  "Holt: You called the boot prints early. They are surveying Tommy this morning. He is not happy.":
+    "Colt: You caught the boot prints early. They're surveying Tommy. Go keep him company.",
+  "He came to me before I had heard. He stood in my office in paper booties, and he said it plainly. I have never thought more highly of him.":
+    "He came and found me before anybody else could tell me. In paper booties. He said, it was me. I got up and hugged him. I don't think he liked it.",
+  "He was out there by himself for four hours. I have changed that. It will be two people from now on, and one of them will have a radio.":
+    "Four hours, in the rain, by himself. That's on me. Nobody goes out there alone again. I told him so, and he said, but it was fine. It wasn't fine.",
+  "They are about to start it again. I would like a witness who will write down what happens, and not what I would prefer.":
+    "They're about to try it again. Stand here with me and write down what it does. Not what I want it to do. I'm going to want things.",
+  "Tommy asked if his crew might have ten minutes at noon. I did not ask him why. I have put it on the schedule, and I intend to go.":
+    "Tommy asked me for ten minutes at noon, for the shop. I said, take twenty. I'm going down there. I met that pump my first day.",
+  "I have tidied a line like that before, long ago, and I was thanked for it. You did not thank me. You asked me what time it was.":
+    "I cleaned up a line like that once before, years ago, and I got a pat on the back. You didn't give me one. I've been thinking about which one helped me more.",
+  "I have bought boots. Tommy came with me and chose them. I have walked down four systems in them since Monday.":
+    "Tommy took me to buy boots. Real ones. He made me walk around the store in them. I've had them on since Monday. My sister wants to know what's going on.",
+  "Forgive me if I do not stand up.":
+    "Hey. I'd get up, but Mabel'd kill me.",
+  "Thank you for coming back. I would have wondered about that for a long time.":
+    "Thanks for coming back. I'd have been lying awake over that one till I retired.",
+  "I am quite well. Mabel does not believe me.":
+    "I'm fine. I keep saying so, and she keeps bringing blankets.",
+  "I am still here. Mabel has my shoes.":
+    "Still here. She took my shoes so I can't leave.",
+  "My shoes are on Mabel's radiator. I have a meeting at nine. I am considering not going to it. What is your view?":
+    "My shoes are on the radiator, and I've got a nine o'clock. What do you think? Do I go in my socks, or do I let somebody else run it for once?",
+  "They are two sizes too large. People will hear me coming. That may be an improvement. Thank you.":
+    "They're huge. I sound like a horse. Okay. I'm going. Thank you.",
+  "...Yes. You do. I had not quite believed it until I heard somebody say so. Thank you. I will have another cup.":
+    "...You really do, don't you? Okay. I'm going to sit here and drink this, and not call anybody. Watch me.",
+  "He held that drain open for two hours, and he never called for anyone. I said, why didn't you call? He said, everyone was busy. Oh, Reggie.":
+    "He held that drain open for two hours. I said, Russ, you could have called somebody. He said, I am somebody. I didn't have an answer for that, love.",
+  "Holt is still at Mabel's. He has his feet in a bucket.":
+    "Colt is still at Mabel's. He has his feet in a bucket.",
 };
 
 Object.assign(COLT_LINES, COLT_LINES_CYCLES, COLT_LINES_SPILLS);
