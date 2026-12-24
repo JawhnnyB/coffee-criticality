@@ -37,7 +37,11 @@ REF = False               # --ref: hand back the big smooth picture, with nothin
 PAINTED = {'out-porch', 'out-league'}
 # What is written on a painted place's signs: (x, y, text, colour, scale), the top left of the first letter in 320x180
 # pixels. A letter is 3x5 times the scale, and steps 4 times the scale.
-WORDS = {}
+WORDS = {
+    # each lane's number and score, over the lane
+    'out-league': [w for i, n in enumerate(range(4, 16)) for x in [round(160 + (i - 5.5) * 26.64 - (10.5 if n > 9 else 8.5))]
+                   for w in ((x, 23, str(n), '#fff8e4', 1), (x + (10 if n > 9 else 6), 23, str(97 + i * 31 % 88), '#fff8e4', 1))],
+}
 
 def rgb(c, k=0.0):
     c = c.lstrip('#'); v = [int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]
