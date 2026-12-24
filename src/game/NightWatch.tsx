@@ -279,7 +279,7 @@ export function NightRotation({
     next,
     { week, site: siteKind(s.plant), first, settled: next === 4 && !!left?.second, over: over ? camera : null, cold: !!coldOver(issues, s.flags, pairOf(week).who) },
   );
-  if (next === 1 && restedNights(s.flags)) rows.push({ from: "The weekend", good: true, text: "You slept. Your eyes tire more slowly tonight." });
+  if (next === 1 && restedNights(s.flags)) rows.push({ from: "The weekend", good: true, text: "You slept. Your coffee lasts longer tonight." });
   const caught = left?.second === "caught" && !left.accident;
   const leftLine = left ? dawnLeft(left.accident ? words.dawn : caught ? CLEAN_DAWN[place] : null, !!left.trip, !left.trip && left.small === 0) : "";
   const paper = paperLines({

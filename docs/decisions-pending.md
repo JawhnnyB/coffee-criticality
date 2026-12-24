@@ -821,6 +821,19 @@ Evidence: `docs/audit/2026-12-23-ten-weeks/`.
 
 Evidence: `docs/audit/2026-12-23-later-weeks/`.
 
+## Fresh days and weekends (24 December 2026, Claude, on `c/fresh-days`, not merged)
+
+- **Asked for by the owner, 24 December 2026:** make each day's dialogue new, build each character more, don't reuse events, make weekend socials the player can choose, avoid cheesy one-liners, and use nuclear terms properly.
+- **AI-drafted words to read:** all nine files in `src/game/flow/weeks/` (rewritten), `src/game/weekend/weekends.ts` and `coldWords.ts` (rewritten), `src/game/aftermath/pairWords.ts` and `ownWords.ts` (about 450 lines changed), and the new weekends in `src/game/weekend/outings/`. Week 1 only lost a few British words.
+- **My choice, and the biggest one to check:** facts about people that weren't written anywhere before. They are listed in `docs/characters.md` under "Added on 24 December". Holt was married for six years. Mabel's husband carried the mail. Marcus's mother grew up near a refinery fire.
+- **My choice:** the new engineer in week 19 has a name now, Nora Bell. Tommy's apprentice is Wes. Marcus's chess coach is Addie.
+- **My choice:** Jordan gets his reactor operator license at Tommy's supper, after week 19. The real process takes longer than the game gives it.
+- **My choice:** staying home is never punished. Going is worth 5 trust with the host and 3 with everyone else there.
+- **My choice:** nobody asks you to the same weekend twice at one plant, even if you play the week again.
+- **Pictures:** 19 new places in `public/art/scenes/`, drawn by code (`tools/roomkit/outings.py`) in the colors of the painted ones, because the Grok subscription may be over. To swap one for a Grok painting, save it over the same file name. There are no people in them on purpose.
+
+Evidence: `docs/audit/2026-12-24-weekends/`.
+
 ## Week 1 on the new flow, the builder and the lessons (23 December 2026, Claude, on `c/week-one`, not merged)
 
 The owner asked for all three on 23 December: fix the reactor lessons, put the new screen in the builder, and build Tuesday to Friday. He also asked for the neutron screen to be a real chart. Evidence: `docs/audit/2026-12-23-week-one/`.

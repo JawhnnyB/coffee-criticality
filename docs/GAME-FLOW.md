@@ -253,6 +253,39 @@ Five weeks are full: five shifts. Five are short: Monday, Wednesday and Friday, 
 | **9** | Third outage, and Mabel’s thirty years on the wall. **Holt** tidies a log. | 5 | 4 |
 | **10** | The core repeats. The mistake is **yours**. | 5 | 1 |
 
+### Weekends
+
+> **Asked for by the owner, 24 December 2026:** "Create social events and other events. We can turn it into weekend socials the player can opt into." Built on `c/fresh-days`.
+
+After every week on the wall from 1 to 19, one person asks you somewhere. It is asked once, before the next week begins, and you go or you stay home. Both are worth something, and nobody holds it against you.
+
+- **Go:** about 20 lines and two things to say, in a painted place. The people who were there trust you more, and the host talks about it the next time you see them. A later weekend can mention an earlier one.
+- **Rest before days:** Monday's evening is still yours, even if you tell somebody that day.
+- **Rest before nights:** your coffee lasts longer on the first night.
+- **Somebody isn't speaking to you:** if it's the host, you weren't asked. You heard about it from somebody else. You can go anyway and say it to their face first, and then it is over.
+
+| After | Who asks | What |
+| --- | --- | --- |
+| 1 | Mabel | Getting a piano up five steps |
+| 2 | Jordan | A league match against nobody |
+| 3 | Tommy | Softball, contractors against crew |
+| 4 | Priya | The trail, and a bridge that isn't there |
+| 5 | Mabel | The fire company's chicken, and a new neighbor's question |
+| 6 | Elena | Her daughter is a tree in the school play |
+| 7 | Marcus | A large cheese, and his mother on the phone |
+| 8 | Jordan | The heron, at five in the morning |
+| 9 | Holt or Colt | Dinner at a table for six, or a soccer game |
+| 10 | Elena | The width of the pool |
+| 11 | Holt or Colt | Breakfast for forty line workers |
+| 12 | Tommy | The go-kart race |
+| 13 | Marcus | Eight boards against a nine-year-old |
+| 14 | Tommy | A boat that hasn't been in the water |
+| 15 | Jordan | Six hundred flash cards |
+| 16 | Tommy, for Mabel | Forty years married, and the piano |
+| 17 | Elena | Shooting stars from the hill |
+| 18 | Priya | The last six miles of the trail |
+| 19 | Elena, for Tommy | A supper that isn't a party |
+
 ### How it ends
 
 In week 10, one number is wrong in the core paperwork you signed. The game doesn’t tell you. What happens next depends on the floor you built.

@@ -10,7 +10,7 @@
  *   - Go: the people who were there trust you more, and the host talks to you about it the next time you see them
  *     (outings/after.ts, or `night` on the outing).
  *   - Rest before a day week: Monday's evening is still yours, even if you tell somebody and stay late with them.
- *   - Rest before a night week: your eyes tire more slowly on the first night.
+ *   - Rest before a night week: your coffee, which is your attention, lasts longer on the first night.
  *
  * If the host isn't speaking to you (issues.ts), they haven't asked you. You heard about it from somebody else. You can
  * still go, and say the thing to their face first, and then it is over.
@@ -64,12 +64,12 @@ export const restedNights = (flags: Record<string, boolean>): boolean => {
   const w = weekBefore(flags, true);
   return w > 0 && !!flags[restKey(w)];
 };
-/** On the first night after a weekend asleep, the screen tires you this much as fast as usual. */
+/** On the first night after a weekend asleep, the cameras drain your coffee this much as fast as usual. */
 export const RESTED_DRAIN = 0.75;
 
 export const REST_GIVES = {
   days: "Monday evening stays yours, whatever happens on Monday.",
-  nights: "Your eyes will tire more slowly on the first night.",
+  nights: "You'll be awake for it. Your coffee lasts longer on the first night.",
 };
 
 const NAMES: Record<NpcId, Text> = { mabel: "Mabel", holt: ["Holt", "Colt"], elena: "Elena", tommy: "Tommy", marcus: "Marcus", priya: "Priya", jordan: "Jordan" };
