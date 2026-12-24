@@ -116,11 +116,18 @@ export function cardOf(s: Social, plant: Plant, issues: Issues, flags: Record<st
 }
 
 /** One screen of it: somebody says something, or you do. */
-export type Shown = { kind: "beat"; who: NpcId | null; as: string; text: string; mood: Beat["mood"] } | { kind: "say"; at: number; labels: [string, string] };
+export type Shown = { kind: "beat"; who: NpcId | null; as: string; text: string; mood: Beat["mood"]; place?: string } | { kind: "say"; at: number; labels: [string, string] };
 
 const heard = (b: Beat, been: readonly number[]) => (b.went === undefined || been.includes(b.went)) && (b.missed === undefined || !been.includes(b.missed));
 
-const shown = (b: Beat, plant: Plant): Shown => ({ kind: "beat", who: b.who, as: b.who ? nameOf(b.who, plant) : (b.as ?? ""), text: forPlant(b.text, plant), mood: b.mood });
+const shown = (b: Beat, plant: Plant): Shown => ({ kind: "beat", who: b.who, as: b.who ? nameOf(b.who, plant) : (b.as ?? ""), text: forPlant(b.text, plant), mood: b.mood, ...(b.place ? { place: b.place } : {}) });
+
+/** Every painting a weekend uses, in case one has to be fetched ahead. */
+export function placesIn(s: Social, plant: Plant): string[] {
+  const steps: Step[] = Array.isArray(s.steps[0]) ? (s.steps as [Step[], Step[]])[plant === "colt" ? 1 : 0] : (s.steps as Step[]);
+  const beats = steps.flatMap((q) => ("say" in q ? q.say.flatMap((a) => a.then) : [q]));
+  return [...new Set([forPlant(s.scene, plant), ...beats.flatMap((b) => (b.place ? [b.place] : []))])];
+}
 
 /** The evening as far as you've got. `picks` is what you have said so far; the last screen is a question until you answer. */
 export function sceneOf(s: Social, plant: Plant, picks: readonly number[], been: readonly number[], cold: readonly [NpcId, Issue][]): Shown[] {

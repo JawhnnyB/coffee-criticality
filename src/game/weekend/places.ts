@@ -19,7 +19,11 @@ export const OUT_PLACES: Record<string, Backdrop> = Object.fromEntries([
   at("out-soccer", "A field behind a school in the morning, with a small goal, corner flags and a bag of oranges."),
   at("out-pool", "An indoor pool with light moving on the ceiling, lane ropes, and a bench along the wall."),
   at("out-bucket", "A street before dawn. Bucket trucks are parked outside a firehouse with its door open and its lights on. Half the houses behind are dark."),
-  at("out-track", "A dirt track at a fairground, laid out in hay bales, with a yellow flag and a grandstand."),
+  at("out-track", "Go-karts racing round a dirt track at a fairground. It's laid out in hay bales, with a grandstand full of people and a yellow flag."),
+  // The same track at other times in the story (outings/second.ts says when).
+  at("out-track-grid", "Five homemade go-karts lined up behind a checkered line on a dirt track, in front of a grandstand. Tommy is on one knee beside the smallest."),
+  at("out-track-crash", "The blue go-kart has gone into the hay bales on the turn, with straw everywhere. The other four have stopped behind it."),
+  at("out-track-help", "The smallest go-kart stands empty on the grass. Its driver is on one knee beside the blue one in the bales."),
   at("out-library", "A town library. Eight chessboards are set out on tables between tall bookshelves, with sun coming in from high windows."),
   at("out-boatyard", "A boatyard by the lake. An old wooden boat stands on wooden props with its paint peeling."),
   at("out-study", "Mabel's café after closing. The chairs are up on the tables, except at one, where a lamp shines on a stack of index cards."),

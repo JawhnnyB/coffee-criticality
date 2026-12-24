@@ -35,6 +35,14 @@ The owner asked for a check that everything moves properly, is in proportion, is
 
 All of these are fixed. `scripts/motion.test.mjs` now has a list of solid things in 14 of the scenes that must stay put, and it fails on the version from before the review.
 
+## The race and the lake
+
+The owner said the lake had "a pier with an x" that didn't fit, and that the racetrack felt empty.
+
+- **The lake.** The pier was two camp stools, drawn standing in the water. They are on a bank now, with striped seats and the thermos between them.
+- **The race.** Five go-karts drive laps, no two the same shape, as the story says (`tools/roomkit/karts.py`). The picture follows the story: lined up on the grid, racing, the blue one in the bales, and Tommy's kid kneeling beside it. A line in a weekend can now change its picture (`now` in `src/game/weekend/outings/kit.ts`).
+- `race.mjs` plays that weekend with real clicks and checks the four pictures come in order. `race-and-lake.mp4` shows both.
+
 ## Checks
 
 - `scripts/motion.test.mjs`: every place moves, the loop has no seam, nothing flashes, solid things stay solid, and the bowling pins fall on the lane the ball went down.

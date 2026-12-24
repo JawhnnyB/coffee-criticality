@@ -496,6 +496,61 @@ export function bowling(alley: Alley, throws: { lane: number; t: number; col: Rg
   } };
 }
 
+/** Little pictures cut from one sheet, see-through where there's nothing. */
+export interface Sheet { px: Pixels; w: number; h: number }
+/** Where a lap goes (tools/roomkit/karts.py writes it): the middle of the track, and from there across it. */
+export interface Lap { cell: number[]; foot: number[]; every: number; columns: number; lap: number[][] }
+export interface Racer {
+  /** Its row on the sheet. */
+  row: number;
+  /** How many seconds ahead of the clock it is. */
+  ahead: number;
+  /** Which way it wanders, and how much it gains and loses on the others. */
+  turns: number;
+}
+const stampAt = (px: Pixels, s: Sheet, sx: number, sy: number, w: number, h: number, x0: number, y0: number, keep: (x: number, y: number) => boolean) => {
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const j = ((sy + y) * s.w + sx + x) * 4, X = x0 + x, Y = y0 + y;
+    if (s.px[j + 3] < 128 || !inside(X, Y) || !keep(X, Y)) continue;
+    const i = at(X, Y); px[i] = s.px[j]; px[i + 1] = s.px[j + 1]; px[i + 2] = s.px[j + 2];
+  }
+};
+/**
+ * A race. Each one comes in at the left on the near side, goes round the bend and out along the far side, and is out of
+ * sight for the rest of a `lap` of that many seconds. The nearest is drawn last. `behind` is what stands in front of them.
+ */
+export function race(sheet: Sheet, way: Lap, racers: Racer[], lap: number, dust: Rgb, behind: (x: number, y: number) => boolean): Effect {
+  const [cw, ch] = way.cell, [fx, fy] = way.foot, last = way.lap.length - 1;
+  const spot = (n: number, q: number): [number, number] => {
+    const c = clamp(n, 0, last), i = Math.min(last - 1, Math.floor(c)), f = c - i, a = way.lap[i], b = way.lap[i + 1], y = a[1] + (b[1] - a[1]) * f;
+    // There's room to pass on the near side. On the far side the bales are close, so they keep to the outside.
+    const near = clamp((y - 106) / 40), across = -0.12 + 0.19 * near + q * (0.05 + 0.13 * near);
+    return [a[0] + (b[0] - a[0]) * f + (a[2] + (b[2] - a[2]) * f) * across, y + (a[3] + (b[3] - a[3]) * f) * across];
+  };
+  return ({ px, t }) => {
+    const out: { n: number; q: number; x: number; y: number; row: number; i: number }[] = [];
+    racers.forEach((r, i) => {
+      const s = t + r.ahead + 0.45 * wave(t, r.turns, i * 0.21), n = (((s % lap) + lap) % lap) * FPS;
+      if (n > last) return;
+      const q = wave(t, r.turns + 1, i * 0.37), [x, y] = spot(n, q);
+      out.push({ n, q, x, y, row: r.row, i });
+    });
+    for (const k of out) {
+      const big = (7 + (k.y - 100) * 0.17) / 16;
+      for (let d = 1; d <= 7; d++) { const n = k.n - 1 - d * 1.5; if (n < 0) break; const [x, y] = spot(n, k.q), g = hash(Math.floor(k.n) - d, k.i) - 0.5; if (behind(Math.round(x), Math.round(y - 2))) smudge(px, x + g * 2, y - 1 - d * 0.5 * big, (2.4 + d * 0.9) * big, (1.4 + d * 0.6) * big, dust, 0.62 * (1 - d / 8)); }
+      smudge(px, k.x, k.y + 0.6, 17 * big, 3.6 * big, [40, 26, 20], 0.6);
+    }
+    for (const k of out.sort((a, b) => a.y - b.y)) {
+      const col = Math.min(way.columns - 1, Math.round(k.n / way.every)), hop = hash(Math.floor(t * 9), k.i) < 0.22 && k.y > 118 ? 1 : 0;
+      stampAt(px, sheet, col * cw, k.row * ch, cw, ch, Math.round(k.x) - fx, Math.round(k.y) - fy - hop, behind);
+    }
+  };
+}
+/** An engine turning over: the thing shivers where it stands. */
+export const idling = (seed: number) => (_x: number, _y: number, t: number): [number, number] => [0, hash(Math.floor(t * 10), seed) < 0.3 ? -1 : 0];
+/** It only stands there. */
+export const still = (): [number, number] => [0, 0];
+
 /** One picture of a scene, at this second. */
 export function paint(px: Pixels, src: Pixels, effects: Effect[], t: number, later?: Pixels) {
   px.set(src);

@@ -3,7 +3,7 @@
  * behind it, one box of words at the bottom, one button. It never decides anything itself: the answer goes back to
  * GameApp or NightWatch, which own the shift.
  */
-import { useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Line } from "../content";
 import { AnimeFace } from "../AnimeFace";
 import { Chatter } from "../ChatterLine";
@@ -12,8 +12,9 @@ import { body, Btn, Shade, small, title } from "../flow/FlowScreens";
 import type { NpcId } from "../content";
 import { coldOver, type Issues } from "./issues";
 import { placeOf } from "./places";
-import { LivePainting } from "../motion/LivePainting";
-import { cardOf, everyone, forPlant, sceneOf, type Social } from "./socials";
+import { fetchPainting, LivePainting } from "../motion/LivePainting";
+import type { Backdrop } from "../socialPlaces";
+import { cardOf, everyone, forPlant, placesIn, sceneOf, type Social } from "./socials";
 
 type Plant = "holt" | "colt";
 type Mood = NonNullable<Line["mood"]>;
@@ -56,6 +57,9 @@ export function WeekendOut({
   const at = shown[Math.min(i, shown.length - 1)];
   const next = shown[i + 1];
   const caption = `${card.when} · ${card.where}`;
+  // The place as it is by this line. Some of them change as the story goes (outings/kit.ts, `now`).
+  const view = placeOf(shown.slice(0, i + 1).reduce((was, s) => (s.kind === "beat" && s.place) || was, "")) ?? place;
+  useEffect(() => { if (phase === "out") for (const id of placesIn(social, plant)) { const p = placeOf(id); if (p) fetchPainting(p.src); } }, [phase, social, plant]);
 
   if (phase === "ask") {
     return (
@@ -99,12 +103,12 @@ export function WeekendOut({
   const last = at.kind === "beat" && !next;
   return (
     <div className="absolute inset-0 z-40 overflow-hidden bg-[#16110d]" data-testid="weekend-out" data-at={i}>
-      {place ? <Scene src={place.src} alt={place.alt} /> : null}
+      {view ? <Change place={view} draw={(p) => <Scene src={p.src} alt={p.alt} />} /> : null}
       <Shade testId="weekend-scene" label={caption} clear low>
         {/* On a phone held upright the painting is whole, in the room above the words. */}
-        {place ? (
-          <div className="cc-backdrop-in relative -mx-3 my-auto hidden w-[calc(100%+1.5rem)] max-w-none portrait:block" style={{ aspectRatio: "16 / 9" }}>
-            <LivePainting src={place.src} alt="" className="absolute inset-0 h-full w-full" />
+        {view ? (
+          <div className="relative -mx-3 my-auto hidden w-[calc(100%+1.5rem)] max-w-none portrait:block" style={{ aspectRatio: "16 / 9" }}>
+            <Change place={view} draw={(p) => <LivePainting src={p.src} alt="" className="cc-backdrop-in absolute inset-0 h-full w-full" />} />
           </div>
         ) : null}
         <p className="mb-1 w-full max-w-[720px] landscape:absolute landscape:left-4 landscape:top-4 landscape:w-auto landscape:border-2 landscape:border-[#3b2318] landscape:bg-[#16110d] landscape:px-2 landscape:py-1" style={{ ...small, color: "#f3e6d0" }} data-testid="weekend-where">{caption}</p>
@@ -143,6 +147,18 @@ export function WeekendOut({
       </Shade>
     </div>
   );
+}
+
+/** One picture, and when it changes, the new one coming up over the old one. */
+function Change({ place, draw }: { place: Backdrop; draw: (p: Backdrop) => ReactNode }) {
+  const [over, setOver] = useState(place), [under, setUnder] = useState<Backdrop | null>(null);
+  if (over.id !== place.id) { setUnder(over); setOver(place); }
+  useEffect(() => {
+    if (!under) return;
+    const t = setTimeout(() => setUnder(null), 750);
+    return () => clearTimeout(t);
+  }, [under]);
+  return <>{[under, over].map((p) => (p ? <Fragment key={p.id}>{draw(p)}</Fragment> : null))}</>;
 }
 
 /** Behind the words: the whole view on a wide screen, and out of focus on a phone held upright. */

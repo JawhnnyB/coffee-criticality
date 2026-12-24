@@ -1,5 +1,5 @@
 /** The weekends after the ending: after weeks 11 to 19. Drafts for the owner (docs/decisions-pending.md). */
-import { by, other, say, see, type Social } from "./kit";
+import { by, now, other, say, see, type Social } from "./kit";
 
 export const SECOND_OUTINGS: Social[] = [
   {
@@ -57,20 +57,20 @@ export const SECOND_OUTINGS: Social[] = [
     there: [],
     ask: "Kid's racing on Sunday, the go-kart. It's got brakes now. Two sets. They need somebody to hold a flag out on turn three. If it's me, I'm going to throw it at somebody.",
     steps: [
-      see("Somebody has laid out a track at the fairgrounds with hay bales. There are five go-karts, and no two of them are the same shape."),
+      now("out-track-grid", see("Somebody has laid out a track at the fairgrounds with hay bales. There are five go-karts, and no two of them are the same shape.")),
       see("Tommy's down on one knee next to the smallest one. He pushes on a pedal, and his kid looks at the wheel and says, stopped. He pushes the other one. Stopped."),
       by("tommy", "What stops it?"),
       other("Tommy's kid", "Front brake, back brake, kill switch, hay."),
       by("tommy", "In that order. Okay. ...Okay. Go on. Go."),
-      see("You're out on turn three with a yellow flag. It's a dish towel on a broom handle."),
+      now("out-track", see("You're out on turn three with a yellow flag. It's a dish towel on a broom handle.")),
       see("On the third lap the blue kart comes into your turn much too fast. The boy driving it is stamping on something, over and over, and nothing's happening."),
       say(
-        ["Wave the flag.", see("You wave it as hard as you can. Behind him, everybody slows down. The blue kart goes straight on into the bales, and stops, with a soft thump.")],
-        ["Run to him.", see("You take one step, and you stop, because there are four more coming and you've got the only flag. You wave it. The blue kart goes into the bales with a soft thump.")],
+        ["Wave the flag.", now("out-track-crash", see("You wave it as hard as you can. Behind him, everybody slows down. The blue kart goes straight on into the bales, and stops, with a soft thump."))],
+        ["Run to him.", now("out-track-crash", see("You take one step, and you stop, because there are four more coming and you've got the only flag. You wave it. The blue kart goes into the bales with a soft thump."))],
       ),
       see("The boy sits there with straw sticking out of his helmet, breathing. It's the other kid. The one from the fight."),
       see("Tommy's kid is in second place. The flag means slow down. It doesn't mean stop. The kart slows down, and then it pulls off onto the grass, and the engine quits."),
-      see("The kid climbs out, and walks back to the blue kart, and gets down on one knee beside it. Exactly the way Tommy does."),
+      now("out-track-help", see("The kid climbs out, and walks back to the blue kart, and gets down on one knee beside it. Exactly the way Tommy does.")),
       by("tommy", "I say a lot of things, boss. All day long. You don't ever know which ones go in.", "soft"),
       say(
         ["That one went in.", by("tommy", "Yeah. ...Do me a favor, and look over there for a minute. No, that way. Look at the pie table.", "soft")],

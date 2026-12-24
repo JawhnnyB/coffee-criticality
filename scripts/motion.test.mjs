@@ -16,24 +16,26 @@ const at = (m) => import(pathToFileURL(join(dir, `${m}.mjs`)));
 const [E, { MOVING }, P, , B] = await Promise.all(["motion/engine", "motion/scenes", "weekend/places", "weekend/socials", "socialPlaces"].map(at));
 const { W, H, LOOP, FPS } = E;
 
-/** An 8-bit RGB PNG with no interlace, which is what the painting tools write. */
-function png(url) {
+/** An 8-bit PNG with no interlace, see-through or not, which is what the painting tools write. */
+function png(url, sheet = false) {
   const b = readFileSync(join(root, "public", url)), idat = [];
-  assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20), b[24], b[25], b[28]], [W, H, 8, 2, 0], url);
-  for (let i = 8; i < b.length; ) { const n = b.readUInt32BE(i), k = b.toString("latin1", i + 4, i + 8); if (k === "IDAT") idat.push(b.subarray(i + 8, i + 8 + n)); i += n + 12; }
-  const raw = inflateSync(Buffer.concat(idat)), row = W * 3, out = new Uint8ClampedArray(W * H * 4), line = new Uint8Array(row), up = new Uint8Array(row);
-  for (let y = 0; y < H; y++) {
+  const w = b.readUInt32BE(16), h = b.readUInt32BE(20), n = b[25] === 6 ? 4 : 3;
+  assert.deepEqual([b[24], b[25], b[28]], [8, sheet ? 6 : 2, 0], url);
+  if (!sheet) assert.deepEqual([w, h], [W, H], url);
+  for (let i = 8; i < b.length; ) { const len = b.readUInt32BE(i), k = b.toString("latin1", i + 4, i + 8); if (k === "IDAT") idat.push(b.subarray(i + 8, i + 8 + len)); i += len + 12; }
+  const raw = inflateSync(Buffer.concat(idat)), row = w * n, out = new Uint8ClampedArray(w * h * 4), line = new Uint8Array(row), up = new Uint8Array(row);
+  for (let y = 0; y < h; y++) {
     const f = raw[y * (row + 1)];
     for (let x = 0; x < row; x++) {
-      const v = raw[y * (row + 1) + 1 + x], a = x < 3 ? 0 : line[x - 3], u = up[x], c = x < 3 ? 0 : up[x - 3], q = a + u - c, pa = Math.abs(q - a), pb = Math.abs(q - u), pc = Math.abs(q - c);
+      const v = raw[y * (row + 1) + 1 + x], a = x < n ? 0 : line[x - n], u = up[x], c = x < n ? 0 : up[x - n], q = a + u - c, pa = Math.abs(q - a), pb = Math.abs(q - u), pc = Math.abs(q - c);
       line[x] = v + (f === 1 ? a : f === 2 ? u : f === 3 ? (a + u) >> 1 : f === 4 ? (pa <= pb && pa <= pc ? a : pb <= pc ? u : c) : 0);
     }
     up.set(line);
-    for (let x = 0; x < W; x++) { out[(y * W + x) * 4] = line[x * 3]; out[(y * W + x) * 4 + 1] = line[x * 3 + 1]; out[(y * W + x) * 4 + 2] = line[x * 3 + 2]; out[(y * W + x) * 4 + 3] = 255; }
+    for (let x = 0; x < w; x++) { for (let c = 0; c < 3; c++) out[(y * w + x) * 4 + c] = line[x * n + c]; out[(y * w + x) * 4 + 3] = n === 4 ? line[x * n + 3] : 255; }
   }
-  return out;
+  return sheet ? { px: out, w, h } : out;
 }
-const SCENES = Object.entries(MOVING).map(([id, m]) => { const src = png(m.base ?? `/art/scenes/${id}.png`); return { id, src, later: m.later ? png(m.later) : undefined, fx: m.make(src, png(`/art/scenes/${id}.png`)) }; });
+const SCENES = Object.entries(MOVING).map(([id, m]) => { const src = png(m.base ?? `/art/scenes/${id}.png`); return { id, src, later: m.later ? png(m.later) : undefined, fx: m.make(src, png(`/art/scenes/${id}.png`), m.sheet ? png(m.sheet, true) : undefined) }; });
 const frame = (s, t) => { const px = new Uint8ClampedArray(W * H * 4); E.paint(px, s.src, s.fx, t, s.later); return px; };
 /** How many pixels are clearly different, 0 to 1. */
 const apart = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24) n++; return n / (W * H); };
@@ -87,6 +89,20 @@ test("a picture takes a small part of the time it has", () => {
   }
 });
 
+test("the go-karts race: two or more in sight, never standing still, always on the dirt", () => {
+  const s = SCENES.find((q) => q.id === "out-track"), empty = png("/art/scenes/out-track-m.png"), wheels = [];
+  for (let t = 0; t < LOOP; t += 0.5) {
+    const p = frame(s, t), q = frame(s, t + 1 / FPS);
+    // Paint that is nowhere in the empty track, in blobs: the karts.
+    const at = (f) => { const hit = []; for (let y = 90; y < 166; y++) for (let x = 78; x < 316; x++) { const i = (y * W + x) * 4; if (Math.abs(f[i] - empty[i]) + Math.abs(f[i + 1] - empty[i + 1]) + Math.abs(f[i + 2] - empty[i + 2]) > 150) hit.push([x, y]); } return hit; };
+    const a = at(p), b = at(q), key = (l) => new Set(l.map(([x, y]) => `${x},${y}`)), kb = key(b);
+    assert.ok(a.length > 40, `nobody on the track at ${t}`);
+    assert.ok(a.filter(([x, y]) => !kb.has(`${x},${y}`)).length > a.length * 0.12, `nobody moves at ${t}`);
+    for (const [x, y] of a) if (x < 235) wheels.push(y);
+  }
+  assert.ok(Math.max(...wheels) < 166, `nobody drives on the grass: ${Math.max(...wheels)}`);
+});
+
 test("bowling: the pins go down on the lane the ball went down, and come back", () => {
   const s = SCENES.find((q) => q.id === "out-league"), box = [57, 37, 76, 45]; // lane 6, thrown at one second
   const lit = (t) => { const p = frame(s, t); let n = 0; for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) { const i = (y * W + x) * 4; if (p[i] + p[i + 1] + p[i + 2] > 480) n++; } return n; };
@@ -101,7 +117,7 @@ const SOLID = {
   "out-porch": { house: [62, 14, 236, 100], steps: [110, 102, 184, 134] },
   "out-boatyard": { hull: [84, 96, 250, 140], cabin: [144, 64, 206, 94], shed: [250, 50, 318, 118] },
   "out-party": { "window frame across": [40, 48, 74, 50], "window frame down": [55, 27, 56, 72], pictures: [222, 28, 304, 70], cake: [260, 99, 290, 112] },
-  "out-reeds": { "third post": [259, 120, 266, 178], stools: [96, 158, 146, 179] },
+  "out-reeds": { "third post": [259, 120, 266, 178], stools: [14, 154, 72, 172] },
   "out-school": { moon: [196, 32, 220, 58], chairs: [0, 134, 320, 180] },
   "out-pool": { windows: [22, 32, 252, 34], "lifeguard's chair": [253, 28, 277, 48], coat: [56, 79, 79, 95] },
   "out-hill": { dome: [202, 110, 221, 128], thermos: [131, 141, 138, 155], coat: [66, 153, 123, 171] },
