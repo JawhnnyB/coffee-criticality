@@ -50,13 +50,28 @@ test("the six factors multiply back to the k OpenMC counted", () => {
   }
 });
 
+test("all four plants are counted, and each explanation is true of its own numbers", () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(LIFE).map(([k, by]) => [k, Object.keys(by)])), { pwr: ["975", "1500"], bwr: ["0", "75"], msr: ["0"], pebble: ["100", "175"] });
+  const six = ["eps", "p", "f", "eta", "PFNL", "PTNL"];
+  const move = (kind, a, b) => Object.fromEntries(six.map((n) => [n, LIFE[kind][b].factors[n][0] / LIFE[kind][a].factors[n][0] - 1]));
+  const pwr = move("pwr", "975", "1500"), bwr = move("bwr", "0", "75"), peb = move("pebble", "100", "175");
+  assert.ok(pwr.f < -0.05 && six.every((n) => n === "f" || Math.abs(pwr[n]) < 0.02), JSON.stringify(pwr)); // boron: f drops the most
+  assert.ok(bwr.p < -0.1 && bwr.eps > 0.05 && six.every((n) => n === "p" || Math.abs(bwr[n]) < Math.abs(bwr.p)), JSON.stringify(bwr)); // steam: p drops, eps rises
+  assert.ok(["eps", "p", "f", "eta"].every((n) => Math.abs(peb[n]) < 0.01) && peb.PFNL > 0.2, JSON.stringify(peb)); // size: only the two about staying in
+});
+
+test("the salt count is per neutron born in the core, and only the salt has fuel outside it", () => {
+  for (const { kind, l } of lives) assert.ok(kind === "msr" ? Math.abs(l.bornInCore - 0.89) < 0.005 : l.bornInCore === 1, `${kind} ${l.bornInCore}`);
+});
+
 test("every neutron is accounted for: the bars add to 1,000 plus the few knocked loose", () => {
   for (const { l } of lives) {
     const s = M.summary(l);
     assert.ok(Math.abs(s.total - 1000 * l.factors.extra[0]) < 1.5, `${l.deck}: ${s.total}`);
     assert.ok(s.perSplit > 2.4 && s.perSplit < 2.6, `${l.deck}: ${s.perSplit} per split`);
     for (const fate of M.fates(l)) assert.ok(fate.n > 0 && fate.s < 5, `${l.deck} ${fate.id} ${fate.n}`);
-    assert.ok(Math.abs(s.outFast - s.back - s.edge) < 0.5, "what flew out less what came back is what the edge kept");
+    const slowOut = Math.max(0, 1000 * l.factors.L2[0]); // slow ones lost, where the edge takes those too
+    assert.ok(Math.abs(s.outFast + slowOut - s.back - s.edge) < 0.5, "what flew out less what came back is what the edge kept");
   }
 });
 

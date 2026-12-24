@@ -34,6 +34,30 @@ Every second core starts from the same end of `core1`, after 30 days of cooling.
 - Neutrons are tracked through the 60 or so isotopes that absorb 99.7 % of what the fuel absorbs. The rest of the absorption goes in as an equal trace of boron. On burnt 3.5 % fuel this gave k 0.9717 ± 0.0013 against 0.9732 ± 0.0013 tracking all 189, at 2.6 times the speed. Every isotope still ages.
 - Each step records k, boron, power by position, which isotopes make the power, the key isotopes left in each assembly, and two-group constants for every position. The constants are for a fast core solver in the game, so any layout a player makes can be answered.
 
+## What came out (23 December 2026, the owner's PC, about 2 h 10 min)
+
+| Core | Days at full power | Hottest assembly, day 4 |
+|---|---|---|
+| First core | 357 | 1.50 |
+| Second, worn fuel outside (`core2_low`) | 355 | 1.63 |
+| Second, new fuel outside (`core2_outer`) | 295 | 2.14 |
+| Second, new fuel in the middle (`core2_middle`) | 324 | 3.45 |
+
+Checked: every step finished, the atoms split match the energy made within 4 to 8 %, and always on the same side. The chain credits about 194 MeV for a split and leaves out some heat from neutron capture, so these cores run a few percent short. The hottest assembly wanders by up to 0.1 or so from step to step: that is counting noise in a wide core. `core2_low` read 1.85 once, at 6 MWd/kg, between 1.52 and 1.57.
+
+## Into the game
+
+`python3 tools/openmc/burn/to_game.py folder` writes `src/game/reload/burnData.ts`: the runs themselves, and the data for the game's own core solver (`src/game/reload/solver.ts`). The solver was tuned on `core1` and `core2_low` only. Left to burn all four from fresh:
+
+| Core | Solver, days | OpenMC, days | Power map, typical miss |
+|---|---|---|---|
+| `core1` | 357 | 357 | 0.04 |
+| `core2_low` | 355 | 355 | 0.04 |
+| `core2_outer` (never shown to it) | 301 | 295 | 0.04 |
+| `core2_middle` (never shown to it) | 323 | 324 | 0.04 |
+
+`node --test scripts/reload.test.mjs` holds it to that.
+
 ## What it is not
 
 Teaching models from public data (BEAVRS dimensions), not a plant's design or licensing calculation.

@@ -2,7 +2,15 @@
 
 Approved by the owner on 22 December 2026, all six decisions, with one addition the same evening: the computer comes last. This file is the build plan. Where an older document disagrees about the order of play, this one wins. The frozen files stay frozen.
 
-**Built so far:** Monday of week 1 (`src/game/flow/`), the computer lock (`src/game/deskLock.ts`). Evidence: `docs/audit/2026-12-22-monday/`. Next: the rest of week 1.
+**Built so far:** all of week 1 (`src/game/flow/`), the computer lock (`src/game/deskLock.ts`), the reactor builder on Friday, the repair Holt pays for, and nights that always follow the week. Evidence: `docs/audit/2026-12-22-monday/` and `docs/audit/2026-12-23-week-one/`. Next: weeks 2 and 3 (step 3 of the build order).
+
+**Where week 1 differs from this plan:**
+
+- Maintenance has no door on the hall, so on Tuesday you walk through an empty Engineering to reach Tommy.
+- The core desk stands beside the vessel on Fridays, so the job is in the room you were just shown.
+- “A camera that stops flickering” became “new screens”: nothing flickers in Night Watch, but the picture does blur when you stare at it.
+- Two plants sign slightly above k = 1, at the closest setting that has a finished run: the BWR at 1.015 and the pebble bed at 1.014.
+- The floor’s k starts again each week. The week 10 endings need one that carries over. That gets settled with weeks 2 and 3.
 
 ## The short version
 
@@ -215,7 +223,7 @@ Tommy’s lockout, as the example:
 
 ## Ten weeks and the ending
 
-> **Changed by the owner, 23 December 2026:** "The game should run week 1 be day shift, week 2 is night shift only. Then week 3 is day shift only." Built on `c/swing-weeks`. Each row of the table below is now two weeks on the wall, five days and then a night week, so the game is twenty weeks long and the outages fall in weeks 5, 11 and 17. Nobody can skip the nights. Every last night has one accident that reaches the next workday. The number of nights in the short weeks (one or four) is still the owner's to confirm: see `docs/decisions-pending.md`.
+> **Changed by the owner, 23 December 2026:** "The game should run week 1 be day shift, week 2 is night shift only. Then week 3 is day shift only." Built on `c/swing-weeks`. Each row of the table below is now two weeks on the wall, five days and then a night week, so the game is twenty weeks long and the outages fall in weeks 5, 11 and 17. Nobody can skip the nights. Every last night has one accident that reaches the next workday. Every night week has four nights (`c/merge-1223`).
 
 Your ten weeks, the outages at 3, 6 and 9, and the storylines you approved in November all stay. The change is that each week from 4 to 9 belongs to one person’s mistake, and week 10 belongs to yours.
 

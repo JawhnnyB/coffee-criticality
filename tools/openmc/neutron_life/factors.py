@@ -4,7 +4,8 @@
 
 Everything is counted inside the fuelled core only (the "region"). Cutoff between fast and thermal: 0.625 eV.
 Leakage is the NET loss through the region's edge, from the neutron balance, so neutrons a reflector sends back
-do not count as lost. Each factor's error comes from independent blocks of batches.
+do not count as lost. The balance here takes every neutron as born in the core. In the molten-salt plant 11 % are born in
+salt outside it; to_game.py puts that right (born_in_core). Each factor's error comes from independent blocks of batches.
 """
 import json, math, os, sys, time
 import numpy as np

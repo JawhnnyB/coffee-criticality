@@ -52,3 +52,14 @@ export function handoverRows(s: CarryInput, night: number, pair: PairNote): Hand
   if (night === 4 && s.shuffleDone) add("Friday", true, "It's the first week on the core you loaded.");
   return out;
 }
+
+/** What Friday's three write-ups paid for (carryover.ts applyRepairs). "Fix what you left" shows as the thing it fixed. */
+const REPAIRED = {
+  coffee: "Your write-ups bought a second coffee pot. The next one is ready sooner.",
+  rover: "Your write-ups bought a second rover. They'll call in what looks wrong.",
+  camera: "Your write-ups bought new screens. The picture stays sharp, however long you look.",
+} as const;
+export function repairRow(flags: Record<string, boolean>): HandoverRow | null {
+  const hit = (Object.keys(REPAIRED) as (keyof typeof REPAIRED)[]).find((k) => flags[`repair:${k}`]);
+  return hit ? { from: "Friday", good: true, text: REPAIRED[hit] } : null;
+}

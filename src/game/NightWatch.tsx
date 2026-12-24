@@ -29,7 +29,8 @@ import { firstHalf, pairOf, spillOf } from "./aftermath/pairs";
 import { CLEAN_DAWN, CLEAN_HEADLINE, dawnLeft, spillWords } from "./aftermath/words";
 import { coldOver, type Issues } from "./weekend/issues";
 import { turnoverWeekend } from "./weekend/talk";
-import { handoverRows } from "./nightwatch/handover";
+import { handoverRows, repairRow } from "./nightwatch/handover";
+import { cultureOf } from "./floorCulture";
 
 const SITE_LABEL = { pwr: "PWR", bwr: "BWR", pebble: "Pebble bed", msr: "Salt" } as const;
 
@@ -267,6 +268,8 @@ export function NightRotation({
     next,
     { week, site: siteKind(s.plant), first, settled: next === 4 && !!left?.second, over: over ? camera : null, cold: !!coldOver(issues, s.flags, pairOf(week).who) },
   );
+  const repaired = repairRow(s.flags);
+  if (repaired) rows.push(repaired);
   const caught = left?.second === "caught" && !left.accident;
   const leftLine = left ? dawnLeft(left.accident ? words.dawn : caught ? CLEAN_DAWN[place] : null, !!left.trip, !left.trip && left.small === 0) : "";
   const paper = paperLines({
@@ -284,7 +287,7 @@ export function NightRotation({
   });
   const [crewHeard, setCrewHeard] = useState(true);
   // Nobody who isn't speaking to you texts you a photo of lane two.
-  const mood: WeekMood = { held: s.ended === "a", hides: s.hides, trust: issues.jordan ? { ...s.trust, jordan: 0 } : s.trust, returning: !!s.flags[RETURNING_FLAG] };
+  const mood: WeekMood = { held: s.ended === "a" && cultureOf(s) !== "fear", hides: s.hides, trust: issues.jordan ? { ...s.trust, jordan: 0 } : s.trust, returning: !!s.flags[RETURNING_FLAG] };
   const calm = !!s.desktop.reducedMotion || prefersReducedMotion();
   // The first turnover of the week opens on Elena's weekend, or on her not mentioning it.
   const told = next === 1 && !again ? turnoverWeekend(week, issues, s.flags) : null;

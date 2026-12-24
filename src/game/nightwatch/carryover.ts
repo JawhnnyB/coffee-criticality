@@ -3,7 +3,7 @@
  * tonight's, so a night is never longer for it, only more yours.
  */
 import type { Residue } from "../content";
-import { dealt, timed, type EventDef, type Night, type RadioLine, YOUR_TAG } from "./model";
+import { COFFEE, dealt, timed, type EventDef, type Night, type RadioLine, YOUR_TAG } from "./model";
 
 export interface CarryInput {
   residue: Residue;
@@ -149,4 +149,21 @@ export function applyCarry(n: Night, seed: NightSeed, reserve: readonly string[]
     n.watch = { ...n.watch, cameras: n.watch.cameras.map((c) => (c.id === "aux" ? { ...c, scene: "pwr-5-corridor-valve" } : c)) };
   }
   n.events.sort((a, b) => a.start - b.start);
+}
+
+/**
+ * Friday's repair (flow/days.ts REPAIR), paid for by three write-ups. It lasts all of that part's nights. Call it last,
+ * when the night's problems are settled, so the second rover walks to what is really there.
+ */
+export function applyRepairs(n: Night, flags: Record<string, boolean>): void {
+  if (flags["repair:coffee"]) n.brewEvery = COFFEE.secondPot;
+  if (flags["repair:camera"]) n.steady = true;
+  if (flags["repair:rover"]) {
+    // Two eyes more: they call in the first two things that are wrong, by camera, a while after each one starts.
+    const seen = n.events.filter((e) => !e.chained && e.def.camera !== n.after.closed).sort((a, b) => a.start - b.start);
+    for (const e of seen.slice(0, 2)) {
+      const camera = n.watch.cameras.find((c) => c.id === e.def.camera)?.name ?? e.def.camera;
+      n.carriedRadio.push({ at: Math.round(e.start + 10), who: "rover", text: `${camera}. Something here looks wrong to me.` });
+    }
+  }
 }

@@ -16,7 +16,7 @@ import { juiceClass, prefersReducedMotion } from "../reducedMotion";
 import { startAmbience, stopAmbience } from "./ambience";
 import { CAM_H, CAM_PX, CAM_W, paintCamera, resetFrameCaches } from "./cameras";
 import { DESK_PICTURES, loadPictures, picturesFor, plateUrl, releasePictures } from "./plates";
-import { applyCarry, carryover } from "./carryover";
+import { applyCarry, applyRepairs, carryover } from "./carryover";
 import { noteEndless } from "./endless";
 import { recordDaily } from "./daily";
 import { gazeReplay } from "./gazeReplay";
@@ -75,7 +75,7 @@ import {
 
 const SITE_LABEL = { pwr: "PWR", bwr: "BWR", pebble: "Pebble bed", msr: "Salt" } as const;
 const GROUPS: BoardGroup[] = ["reactivity", "heat", "barrier", "power"];
-const WHO: Record<RadioLine["who"], string> = { jordan: "Jordan", tommy: "Tommy", elena: "Elena", control: "Control", gate: "Gate", monitor: "Plant Monitor" };
+const WHO: Record<RadioLine["who"], string> = { jordan: "Jordan", tommy: "Tommy", elena: "Elena", control: "Control", gate: "Gate", monitor: "Plant Monitor", rover: "Rover two" };
 const FACE: Partial<Record<RadioLine["who"], string>> = {
   jordan: "/art/ui/portraits/portrait-jordan-talk.png",
   tommy: "/art/ui/portraits/portrait-tommy-talk.png",
@@ -117,6 +117,7 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
     if (!replay) {
       applyCarry(dealt, carryover({ residue: s.residue, maintDone: s.maintDone, shuffleDone: s.shuffleDone, ended: s.ended, weekLog: s.weekLog }, nightNo, Math.max(1, week)), reserve);
       applyPair(dealt, week, firstHalf(week, s.flags, s.residue.valve), book && book.week === week && book.felt === undefined ? book : null);
+      applyRepairs(dealt, s.flags);
       // Jordan's weekend, if you didn't walk past him on the way in.
       const chat = nightNo === 1 && attempt === 0 ? radioWeekend(week, heldIssues(s.flags), s.flags) : null;
       if (chat) dealt.carriedRadio.push({ at: 24, who: "jordan", text: chat });

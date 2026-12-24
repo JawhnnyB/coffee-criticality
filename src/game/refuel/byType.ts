@@ -140,7 +140,8 @@ const SIM_TEXT: Record<string, Partial<Record<FridayJob, string>>> = {
 
 const SIGNED = /^Priya: Fq ([\d.]+)\. Teaching model only\. Now tell (\w+)\.$/;
 const SIGNED_AS: Partial<Record<FridayJob, (fig: string, boss: string) => string>> = {
-  fluxmap: (f, b) => `Priya: Flux map signed. Fq ${f}. Teaching model only. Now tell ${b}.`,
+  shuffle: (f, b) => `Priya: Core signed. Hottest assembly ${f} times the average. Teaching model only. Now tell ${b}.`,
+  fluxmap: (f, b) => `Priya: Flux map signed. Hottest assembly ${f} times the average. Teaching model only. Now tell ${b}.`,
   bundle: (f, b) => `Priya: Bundle signed. Hottest pin ${f}. Teaching model only. Now tell ${b}.`,
   tip: (f, b) => `Priya: Trace signed. Axial peak ${f}. Teaching model only. Now tell ${b}.`,
   passes: (f, b) => `Priya: Settings signed. Core k ${f}. Teaching model only. Now tell ${b}.`,
@@ -149,7 +150,7 @@ const SIGNED_AS: Partial<Record<FridayJob, (fig: string, boss: string) => string
 
 /** A sim line as this Friday reads it. */
 export function fridayText(t: string, job: FridayJob): string {
-  if (!t || job === "legacy" || job === "shuffle") return t;
+  if (!t || job === "legacy") return t;
   const mapped = SIM_TEXT[t]?.[job];
   if (mapped) return mapped;
   const m = SIGNED.exec(t);
@@ -161,7 +162,7 @@ export function fridayText(t: string, job: FridayJob): string {
 export function fridayLog(job: FridayJob, figure: number): string | null {
   switch (job) {
     case "fluxmap":
-      return `Day 5 · Flux map read, Fq ${figure.toFixed(2)}. Teaching model only.`;
+      return `Day 5 · Flux map read, hottest assembly ${figure.toFixed(2)} times the average. Teaching model only.`;
     case "bundle":
       return `Day 5 · Reload bundle signed, hottest pin ${figure.toFixed(2)}. Teaching model only.`;
     case "tip":

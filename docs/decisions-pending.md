@@ -740,11 +740,11 @@ Evidence: `docs/audit/2026-12-22-monday/`.
 
 The owner asked whether the buckling, six-factor and other lessons belong in the reactor builder, whether their pictures match the physics, and for real numbers only. The part-by-part answer is `docs/audit/2026-12-22-builder-physics/README.md`.
 
-- **Approved by the owner, 23 December 2026:** (1) the sample replaces the lesson buttons, the equation, the code listing and the switches in the builder; (2) the k formula goes, and each plant's control offers only settings that have a finished run; (3) the lessons stay in the Academy, with the mistakes fixed and the wrong pictures redrawn from our runs. Not built into the game yet: the PWR, BWR and salt screens need the PC run first.
+- **Approved by the owner, 23 December 2026:** (1) the sample replaces the lesson buttons, the equation, the code listing and the switches in the builder; (2) the k formula goes, and each plant's control offers only settings that have a finished run; (3) the lessons stay in the Academy, with the mistakes fixed and the wrong pictures redrawn from our runs. Built into the game on 23 December (next entry). The neutron counts for the PWR, BWR and salt still need the PC run.
 - **Asked for by the owner, 23 December 2026:** burn the fuel, shuffle it and burn it again in OpenMC, so the fuel shuffle has real numbers. The run is `tools/openmc/burn/`.
-- **`shuffleModel.ts` is frozen.** Its scoring is a teaching formula, not physics. Giving the shuffle real teeth means a new solver beside it, fed by the burn results, and the owner's word on whether it replaces the frozen one.
-- **Needs a run on the owner's PC:** `tools/openmc/neutron_life/run_all.py`, about two hours, 19 cases. Three are new: the PWR assembly at 3.5, 4.5 and 5.0 %, because the builder offers those and nothing was ever run for them. Until then only the pebble bed has a neutron count. The other three say so on screen.
-- **AI-drafted words to read:** `src/game/neutrons/NeutronLife.tsx` (`LANE`, `BACK`, `HILL_TEXT`, `WAITING`, `AROUND`) and `KNOB` and `verdict` in `model.ts`.
+- **`shuffleModel.ts` is frozen and unchanged.** Its scoring is a teaching formula, not physics. The new solver sits beside it (`src/game/reload/`, next entry but one).
+- **Needs a run on the owner's PC:** `tools/openmc/neutron_life/run_all.py`, about two hours, 19 cases. Three are new: the PWR assembly at 3.5, 4.5 and 5.0 %, because the builder offers those and nothing was ever run for them. Done 23 December: all four have one.
+- **AI-drafted words to read:** `src/game/neutrons/NeutronLife.tsx` (`FateWords`, `BACK`, `HILL_TEXT`, `WAITING`, `AROUND`) and `KNOB` and `verdict` in `model.ts`.
 - **`computeKeff` is still used by the frozen `sim.ts`** for the k it saves in the run history, so removing it from the builder does not remove it from there.
 
 ## Night Watch, second version (23 December 2026, Claude, on `c/night-watch-2`, not merged)
@@ -786,3 +786,58 @@ Evidence: `docs/audit/2026-12-23-pairs/`.
 - **Doesn't fit the setting:** the Night Watch problem "Jellyfish at the intake" (words mine, picture Grok's, approved). Lake Master is a lake in Pennsylvania. I left it in and did not build on it. Take it out, or keep it for the fun of it?
 
 Evidence: `docs/audit/2026-12-23-swing-weeks/`.
+
+## Week 1 on the new flow, the builder and the lessons (23 December 2026, Claude, on `c/week-one`, not merged)
+
+The owner asked for all three on 23 December: fix the reactor lessons, put the new screen in the builder, and build Tuesday to Friday. He also asked for the neutron screen to be a real chart. Evidence: `docs/audit/2026-12-23-week-one/`.
+
+**AI-drafted words to read:**
+
+- `src/game/flow/days.ts`: every line not marked OWNER. Tuesday's lockout, Wednesday's bench, Thursday's night with Jordan, Friday's door, the notes, the evenings, the repair card, and one line of small talk for each person each day.
+- `src/game/academy/lessons.ts`: 23 lessons, reworded where they were wrong.
+- `src/game/ReactorBuilder.tsx` and `src/game/neutrons/NeutronLife.tsx`: Priya's lines and the words under the charts.
+- `src/game/nightwatch/rotationScenes.ts`: the opener for a week with a single night, and the line about Elena's van.
+
+**Choices made so the work could go on:**
+
+- **The floor's k** is 1.00 when trust and candor are both 4 or more, which is where `floorCulture.ts` already said a floor becomes Respect. Someone who handles every day well gets there by Tuesday or Wednesday, and it starts again each week. That is too early for the number week 10 turns on. Recommended: carry it from week to week, and make each step smaller. Not changed yet, because it belongs with weeks 2 and 3.
+- **Telling someone** pays trust and costs the evening. **Writing it up** pays candor and counts toward Friday's repair, and costs a little trust. **Leaving it** keeps your evening, costs both, and puts the problem on the cameras.
+- **Friday's repair** needs three write-ups. "Fix what you left" shows only when something was left.
+- **Single nights** in short weeks are harder each time (`nightsOf` and `nextNight` in `nightwatch/progress.ts`).
+- **The BWR and the pebble bed** sign at the finished run closest to k = 1 (1.015 and 1.014). A pebble run near 97 cm and a BWR run near 77 % blades would let both sign closer to 1.
+- **Holt in his chair on Thursday** is `scene-control-sat.png`, made by moving pixels that were already in his picture (`tools/artkit/scene_holt_sits.py`). No image model.
+- **No Navy or plant procedure was used.** The four steps follow OSHA's public lockout rule (29 CFR 1910.147: isolate, lock or tag, then check), and Tommy's four words were already in the game.
+
+## The burn runs in the game: a real fuel shuffle (23 December 2026, Claude, on `c/burn-data`, not merged)
+
+The owner sent the results of both runs and asked to review them, merge them and use them in the game. Evidence: `docs/audit/2026-12-23-burn-data/`.
+
+**What changed in play**
+
+- **PWR outage Fridays (weeks 3, 6, 9)** load the real 193-assembly core instead of the 6x6 puzzle. Rule: Priya signs a layout that runs longer and starts flatter than new fuel dropped in the holes. Nothing about that rule is a number we picked.
+- **PWR flux map Fridays** measure the real core. In weeks 1 and 2 the map is OpenMC's own.
+- **The 6x6 puzzle stays** for practice, the cabinet, the Academy and saves from before the campaign. `shuffleModel.ts` is untouched. To go back to it on Fridays, remove the two `if` blocks in `FridayDesk` (`GameApp.tsx`).
+- **The neutron screen** has counts for all four plants.
+- **Results** (on the computer) shows the four burned cores.
+- **The weekly brief's** days and boron for a PWR now come from the runs (it said 480 days and 40 ppm at the end of a cycle; the run says 322 days and 125 ppm a month before the end).
+
+**Choices to confirm**
+
+- 72 assemblies of 3.5 % at every outage, as in the runs. Anything that has run three cycles leaves first, then the weakest.
+- A player who never signed an outage gets the OpenMC low-leakage core as last week's.
+- On a flux map, any assembly within 3 % of the top counts as the peak, because that is about the noise in the runs.
+- The Refuelling Outage app on the computer still uses its own BEAVRS model. It gets Friday's plan as before, put onto its 6x6 map.
+
+**AI-drafted words to read:** everything Priya says in `src/game/reload/ReloadDesk.tsx` and `FluxMapDesk.tsx`, the text in `src/game/reload/BurnResults.tsx`, and `COMPARE` in `src/game/neutrons/NeutronLife.tsx`.
+
+**Would make it better, none needed:** a burn run with burnable absorber rods, so the boron and the peaks read like a real plant's; a BWR blades run near 77 % and a pebble run near 97 cm, so both can sign closer to k = 1.
+
+## The two halves of 23 December joined (23 December 2026, Claude, on `c/merge-1223`)
+
+`c/swing-weeks` (day weeks and night weeks, weekends, the pairs, Night Watch's second version) and `c/burn-data` (week 1 on the new flow, the neutron screen, the real 193-assembly shuffle) had never run together.
+
+- **Four nights after every day week.** `c/week-one` had one night after the short weeks. The owner's newer calendar replaces it, so that code is gone. This also settles the open question above about short weeks, unless the owner says otherwise.
+- **Friday's repairs were rebuilt for the new night desk.** The old ones changed a pot count that no longer exists. A second coffee pot: the next pot is ready in 45 minutes instead of 75. A second rover: "Rover two" calls in the first two problems by camera, ten minutes after each starts. New screens: the picture doesn't fade. Fix what you left: unchanged.
+- **Fixed:** stopping after week 1's Friday card and then starting a new shift opened week 1 in its old form. It goes back to the letter now, because there is no way round the nights.
+- **AI-drafted words to read:** the three "Your write-ups bought ..." lines (`nightwatch/handover.ts`), "Rover two" on the radio (`nightwatch/carryover.ts`), and "The next pot is ready sooner, every night." (`flow/days.ts`).
+- **A story gap to settle:** in week 1 you and Elena shut valve 14-B by hand on Monday. The night card and Jordan then say Tommy repacked it. Both can be true, but nobody says so.

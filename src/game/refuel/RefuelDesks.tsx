@@ -59,7 +59,7 @@ function DeskArt({ testId, caption, paint }: { testId: string; caption: string; 
         className="block w-[192px] sm:w-[288px]"
         style={{ imageRendering: "pixelated" }}
       />
-      <figcaption className="mt-1 w-[192px] font-mono text-[10px] leading-snug text-[#6a4a32] sm:w-[288px]">{caption}</figcaption>
+      <figcaption className="mt-1 w-full font-mono text-[10px] leading-snug text-[#6a4a32] sm:w-[288px]">{caption}</figcaption>
     </figure>
   );
 }

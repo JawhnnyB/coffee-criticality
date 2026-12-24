@@ -1,0 +1,17 @@
+import { chromium } from "playwright";
+const b=await chromium.launch({args:["--no-sandbox"]}); let bad=0; const ok=(n,v,x="")=>{if(!v)bad++;console.log(v?"PASS":"FAIL",n,x)};
+const mk=async(phone)=>{const c=await b.newContext({viewport:phone?{width:390,height:844}:{width:1280,height:720},hasTouch:!!phone,isMobile:!!phone});const p=await c.newPage();p.errs=[];p.on("pageerror",e=>p.errs.push(e.message));return p};
+const id=(p,t)=>p.getByTestId(t), T=(p,f,...a)=>p.evaluate(([f,a])=>window.__controlsTest[f](...a),[f,a]), w=(p,ms)=>p.waitForTimeout(ms);
+const title=async p=>{await w(p,1300);if(await id(p,"boot-log").count())await id(p,"boot-log").click();await w(p,400)};
+const text=async p=>(await p.evaluate(()=>document.body.innerText)).replace(/\s+/g," ");
+const start=async(p,type)=>{await p.goto(process.env.U||"http://127.0.0.1:8141/");await title(p);await id(p,"new-shift").click();await w(p,500);if(type)await id(p,"letter-"+type).click();await id(p,"letter-begin").click();await w(p,900);await T(p,"save")};
+const next=async(p,part,stood)=>{await p.evaluate(([part,stood])=>{const k="cc.profile";const o=JSON.parse(localStorage.getItem(k));o.campaign.holt.week=part;o.campaign.holt.decided={week:part,verdict:"held"};localStorage.setItem(k,JSON.stringify(o));},[part,stood]);
+  if(stood){await T(p,"setFlag","rot:nights",true);for(const n of [1,2,3,4])await T(p,"setFlag",`night:${n}:done`,true);await T(p,"setFlag","rot:complete",true);await T(p,"save");}
+  await p.reload();await title(p);await id(p,"new-shift").click();await w(p,500);const q=await id(p,"wipe-confirm").count()?(await id(p,"wipe-confirm").innerText()).replace(/\s+/g," "):"";if(await id(p,"wipe-confirm-yes").count())await id(p,"wipe-confirm-yes").click();await w(p,1500);return q};
+{const p=await mk();await start(p);const q=await next(p,1,false);ok("Friday done, nights not stood: back to the letter, not the old week 1",await id(p,"letter").count()===1,q.slice(0,150));ok("no errors",!p.errs.length,p.errs.join("|"));await p.context().close();}
+for(const phone of [0,1]){const p=await mk(phone);await start(p);await next(p,1,true);const t=await text(p);ok((phone?"phone":"desktop")+": after the nights comes week 3",/Week 3 of 20/.test(t),t.slice(0,110));await p.screenshot({path:`p${phone}-w3.png`});for(let i=0;i<5;i++){await p.keyboard.press("Space");await w(p,450)}await w(p,900);await p.screenshot({path:`p${phone}-w3-play.png`});ok("week 3 plays",(await T(p,"getMode"))==="play");ok("no errors",!p.errs.length,p.errs.join("|"));await p.context().close();}
+// part 3 = week 5: the PWR's first refueling Friday, on the real 193-assembly desk
+for(const phone of [0,1]){const p=await mk(phone);await start(p,"pwr");await next(p,2,true);const t=await text(p);ok("part 3 is week 5",/Week 5 of 20/.test(t),t.slice(0,90));for(let i=0;i<5;i++){await p.keyboard.press("Space");await w(p,400)}await T(p,"setDay",5);await w(p,900);for(let i=0;i<6;i++){await p.keyboard.press("Space");await w(p,350)}
+ await T(p,"warp","engineering",176,150);await w(p,500);let open=false;for(const [r,x,y] of [["reactor",240,196],["engineering",300,120],["engineering",96,120]]){}
+ await p.evaluate(()=>window.__controlsTest.openIncident&&0);await p.screenshot({path:`p${phone}-w5-fri.png`});console.log("   friday:",(await text(p)).slice(0,260));ok("no errors",!p.errs.length,p.errs.join("|"));await p.context().close();}
+console.log("bad",bad);await b.close();

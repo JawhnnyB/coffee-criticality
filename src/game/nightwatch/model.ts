@@ -89,9 +89,9 @@ export function gameMinutes(realSeconds: number, speed = 1): number {
 
 /**
  * Coffee is your attention. Cameras drain it, the board barely does. There is no limit on cups: each gives back `cup`,
- * and the next pot is ready `brewEvery` minutes after you pour. One emergency energy drink unlocks at `canAt`.
+ * and the next pot is ready `brewEvery` minutes after you pour, or `secondPot` when a Friday repair bought another one. One emergency energy drink unlocks at `canAt`.
  */
-export const COFFEE = { max: 100, tablet: 1.6, desk: 0.12, cup: 60, pourMinutes: 4, brewEvery: 75, canAt: 240 };
+export const COFFEE = { max: 100, tablet: 1.6, desk: 0.12, cup: 60, pourMinutes: 4, brewEvery: 75, secondPot: 45, canAt: 240 };
 export const FALSE_REPORT_LIMIT = 3;
 /** Jordan's walk, one way. Longer the nights after an accident, when he is on the cleanup as well. */
 export const JORDAN_WALK = 15;
@@ -158,7 +158,7 @@ export interface Round {
   end: number;
 }
 
-export type Speaker = "jordan" | "tommy" | "elena" | "control" | "gate" | "monitor";
+export type Speaker = "jordan" | "tommy" | "elena" | "control" | "gate" | "monitor" | "rover";
 
 export interface RadioLine {
   at: number;
@@ -217,6 +217,8 @@ export interface Night {
   voice: "plain" | "warm" | "terse";
   /** The last night of this rotation. */
   lastNight: number;
+  /** New screens (a Friday repair): the picture no longer fades when you stare at it. */
+  steady?: boolean;
   /** "trip" or "relieved" ends early; "dawn" is a survived night. */
   over: null | { why: "dawn" | "trip" | "relieved"; at: number; cause?: string };
 }
@@ -352,7 +354,7 @@ export const JORDAN_TERSE = [
 
 /** A camera's name in the middle of a sentence: "containment, pump 1A". */
 const inText = (name: string) => name[0].toLowerCase() + name.slice(1);
-const WHO: Record<Speaker, string> = { jordan: "Jordan", tommy: "Tommy", elena: "Elena", control: "Control", gate: "Gate", monitor: "Plant Monitor" };
+const WHO: Record<Speaker, string> = { jordan: "Jordan", tommy: "Tommy", elena: "Elena", control: "Control", gate: "Gate", monitor: "Plant Monitor", rover: "Rover two" };
 
 /** Everything heard so far, oldest first, whoever said it. */
 export function radioLog(n: Night): RadioLine[] {
@@ -725,6 +727,7 @@ export function setTablet(n: Night, up: boolean): boolean {
 
 /** 0 before four minutes on one feed, 1 after ten. The picture loses at most 15% contrast. */
 export function fatigueOf(n: Night): number {
+  if (n.steady) return 0;
   if (n.streak <= 4) return 0;
   return Math.min(1, (n.streak - 4) / 6);
 }
