@@ -21,9 +21,23 @@ All 19 weekend places, the 13 places and homes of the crew, the scrapbook's crew
 
 The step that presses a painting into the game's colors only knew indoor ones, so green grass turned gold and blue sky turned gray. It has outdoor colors now (`OUTDOOR` in `tools/roomkit/outings.py`), and all 19 places were made again with them.
 
+## The review
+
+The owner asked for a check that everything moves properly, is in proportion, is the right color, and isn't see-through. Every pixel that changes over the minute was mapped for each scene, and the pictures were measured against real sizes.
+
+**Moved, and shouldn't have:** the bow of the boat, the window frame at the party (it twinkled with the stars), the third post in the reeds, the lights on the plant, tree trunks in the woods, the benches in the grandstand, a hay bale behind the flag, half of the stage moon, the goal's net.
+
+**See-through:** the plant's dome at night, the rug at the party, Holt's chair, the counter behind the lamp at Mabel's. Pool light ran across the lifeguard's chair, and dust crossed people's faces and the signs. The mist in the woods began at a hard line.
+
+**Out of proportion:** the fire engines and bucket trucks (too small for their own doors), the piano in the pickup (seven feet tall), the pickups and trees at the ball field, the oranges against the soccer ball, the box at the supper, which also had nowhere to sit.
+
+**Wrong color:** gray haze round the party lights, gray sun on the library rug, a gold outfield.
+
+All of these are fixed. `scripts/motion.test.mjs` now has a list of solid things in 15 of the scenes that must stay put, and it fails on the version from before the review.
+
 ## Checks
 
-- `scripts/motion.test.mjs`: every place moves, the loop has no seam, nothing flashes, and the bowling pins fall on the lane the ball went down.
+- `scripts/motion.test.mjs`: every place moves, the loop has no seam, nothing flashes, solid things stay solid, and the bowling pins fall on the lane the ball went down.
 - `moving.mjs`: 19 weekends on a 1280x720 screen and 6 on a phone-sized one, with real clicks. The moving picture sits exactly on the still one, changes about twelve times a second, and is gone when reduced motion is on.
 - The crew's scenes were played for all seven people at 1280x720 (`docs/audit/2026-11-28-social/social.mjs`). The first run stopped waiting on a talk box partway through. A second full run passed, apart from sign-in addresses this workspace can't reach.
 
@@ -31,4 +45,4 @@ Not checked: a real phone.
 
 ## Watch it
 
-`moving-scenes.mp4` is a minute of thirteen of them. To make the full loops: `node tools/roomkit/loops.mjs --out DIR`.
+`moving-scenes.mp4` is a minute of fourteen of them. To make the full loops: `node tools/roomkit/loops.mjs --out DIR`.

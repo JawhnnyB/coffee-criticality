@@ -31,7 +31,7 @@ async function pixels(url: string): Promise<Pixels> {
 function load(id: string, still: string): Promise<Ready> {
   const m = MOVING[id], had = ready.get(id);
   if (had) return had;
-  const p = Promise.all([pixels(m.base ?? still), m.later ? pixels(m.later) : undefined]).then(([src, later]) => ({ src, later, effects: m.make(src) }));
+  const p = Promise.all([pixels(m.base ?? still), pixels(still), m.later ? pixels(m.later) : undefined]).then(([src, whole, later]) => ({ src, later, effects: m.make(src, whole) }));
   ready.set(id, p);
   p.catch(() => ready.delete(id));
   return p;

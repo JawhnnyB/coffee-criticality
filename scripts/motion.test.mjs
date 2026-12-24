@@ -33,7 +33,7 @@ function png(url) {
   }
   return out;
 }
-const SCENES = Object.entries(MOVING).map(([id, m]) => { const src = png(m.base ?? `/art/scenes/${id}.png`); return { id, src, later: m.later ? png(m.later) : undefined, fx: m.make(src) }; });
+const SCENES = Object.entries(MOVING).map(([id, m]) => { const src = png(m.base ?? `/art/scenes/${id}.png`); return { id, src, later: m.later ? png(m.later) : undefined, fx: m.make(src, png(`/art/scenes/${id}.png`)) }; });
 const frame = (s, t) => { const px = new Uint8ClampedArray(W * H * 4); E.paint(px, s.src, s.fx, t, s.later); return px; };
 /** How many pixels are clearly different, 0 to 1. */
 const apart = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24) n++; return n / (W * H); };
@@ -93,4 +93,34 @@ test("bowling: the pins go down on the lane the ball went down, and come back", 
   assert.ok(lit(0.5) > 18, `ten pins stand first: ${lit(0.5)}`);
   assert.ok(lit(4.3) < lit(0.5) / 3, `the pit is empty after: ${lit(4.3)}`);
   assert.equal(lit(8), lit(0.5), "and they're set up again");
+});
+
+// The owner, 24 December 2026: "be sure everything is moving appropriately ... nothing is see through that shouldn't".
+// Each of these moved, or showed something through it, before it was looked at.
+const SOLID = {
+  "out-porch": { house: [62, 14, 236, 100], steps: [110, 102, 184, 134] },
+  "out-boatyard": { hull: [84, 96, 250, 140], cabin: [144, 64, 206, 94], shed: [250, 50, 318, 118] },
+  "out-party": { "window frame across": [40, 48, 74, 50], "window frame down": [55, 27, 56, 72], pictures: [222, 28, 304, 70], cake: [260, 99, 290, 112] },
+  "out-reeds": { "third post": [259, 120, 266, 178], stools: [96, 158, 146, 179] },
+  "out-school": { moon: [196, 32, 220, 58], chairs: [0, 134, 320, 180] },
+  "out-pool": { windows: [22, 32, 252, 34], "lifeguard's chair": [253, 28, 277, 48], coat: [56, 79, 79, 95] },
+  "out-hill": { dome: [202, 110, 221, 128], thermos: [131, 141, 138, 155], coat: [66, 153, 123, 171] },
+  "out-trailend": { bench: [184, 131, 252, 170], chair: [58, 134, 80, 172] },
+  "out-firehall": { sign: [10, 42, 98, 51], tables: [96, 144, 298, 178] },
+  "out-bucket": { trucks: [44, 134, 186, 166], houses: [122, 80, 190, 104] },
+  "out-soccer": { school: [16, 54, 130, 83], crossbar: [206, 78, 262, 80] },
+  "out-supper": { trucks: [14, 80, 82, 104], jackets: [98, 82, 222, 98] },
+  "home-holt": { photograph: [240, 38, 262, 56] },
+  "out-track": { "grandstand roof": [16, 40, 174, 46] },
+};
+test("what's solid stays put, and nothing shows through it", () => {
+  for (const [id, things] of Object.entries(SOLID)) {
+    const s = SCENES.find((q) => q.id === id), frames = Array.from({ length: 90 }, (_, i) => frame(s, i * 0.667));
+    for (const [name, [x0, y0, x1, y1]] of Object.entries(things)) for (const [k, p] of frames.entries()) {
+      let n = 0;
+      // Light may fall on it (a lamp, a cloud's shadow). It may not turn into something else.
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4, d = [0, 1, 2].map((c) => (p[i + c] + 6) / (s.src[i + c] + 6)); if (Math.max(...d) / Math.min(...d) > 1.32 || Math.max(...d) > 1.45 || Math.min(...d) < 0.62) n++; }
+      assert.ok(n <= 2, `${id}: ${n} pixels of the ${name} changed at ${(k * 0.667).toFixed(1)}`);
+    }
+  }
 });
