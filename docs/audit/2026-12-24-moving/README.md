@@ -33,7 +33,7 @@ The owner asked for a check that everything moves properly, is in proportion, is
 
 **Wrong color:** gray haze round the party lights, gray sun on the library rug, a gold outfield.
 
-All of these are fixed. `scripts/motion.test.mjs` now has a list of solid things in 15 of the scenes that must stay put, and it fails on the version from before the review.
+All of these are fixed. `scripts/motion.test.mjs` now has a list of solid things in 14 of the scenes that must stay put, and it fails on the version from before the review.
 
 ## Checks
 
