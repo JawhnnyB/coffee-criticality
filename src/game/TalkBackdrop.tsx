@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Backdrop } from "./socialPlaces";
 import { prefersReducedMotion } from "./reducedMotion";
 import { freshPages } from "./album";
+import { LivePainting } from "./motion/LivePainting";
 
 const FADE_MS = 650;
 
@@ -41,15 +42,7 @@ export function TalkBackdrop({ backdrop }: { backdrop?: Backdrop }) {
 function Painting({ b, className, caption }: { b: Backdrop; className: string; caption?: boolean }) {
   return (
     <div className={"absolute inset-0 bg-[#1a120c] " + className} data-kind={b.kind}>
-      <img
-        src={b.src}
-        alt={b.alt}
-        width={320}
-        height={180}
-        className="absolute inset-0 h-full w-full object-cover portrait:h-auto portrait:object-contain"
-        style={{ imageRendering: "pixelated" }}
-        draggable={false}
-      />
+      <LivePainting src={b.src} alt={b.alt} className="absolute inset-0 h-full w-full object-cover portrait:h-auto portrait:object-contain" />
       {caption ? (
         <div className="absolute left-2 top-2 flex flex-col items-start gap-1 sm:left-4 sm:top-4">
           <p

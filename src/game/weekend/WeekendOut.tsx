@@ -12,6 +12,7 @@ import { body, Btn, Shade, small, title } from "../flow/FlowScreens";
 import type { NpcId } from "../content";
 import { coldOver, type Issues } from "./issues";
 import { placeOf } from "./places";
+import { LivePainting } from "../motion/LivePainting";
 import { cardOf, everyone, forPlant, sceneOf, type Social } from "./socials";
 
 type Plant = "holt" | "colt";
@@ -60,7 +61,11 @@ export function WeekendOut({
     return (
       <Shade testId="weekend-ask" label="The weekend" dark>
         <div className="paper cc-paper-in w-full max-w-[560px] p-4 sm:p-6">
-          {place ? <img src={place.src} alt={place.alt} draggable={false} className="mb-3 block w-full object-cover" style={{ imageRendering: "pixelated", aspectRatio: "16 / 7", maxHeight: "24vh", border: "1px solid #3b2318" }} /> : null}
+          {place ? (
+            <div className="relative mb-3 w-full overflow-hidden" style={{ aspectRatio: "16 / 7", maxHeight: "24vh", border: "1px solid #3b2318" }}>
+              <LivePainting src={place.src} alt={place.alt} className="absolute inset-0 h-full w-full object-cover" />
+            </div>
+          ) : null}
           <p style={small}>The weekend</p>
           <h2 style={{ ...title, margin: "2px 0 4px" }} data-testid="weekend-title">{card.title}</h2>
           <p style={small}>{caption}</p>
@@ -97,7 +102,11 @@ export function WeekendOut({
       {place ? <Scene src={place.src} alt={place.alt} /> : null}
       <Shade testId="weekend-scene" label={caption} clear low>
         {/* On a phone held upright the painting is whole, in the room above the words. */}
-        {place ? <img src={place.src} alt="" draggable={false} className="cc-backdrop-in -mx-3 my-auto hidden w-[calc(100%+1.5rem)] max-w-none portrait:block" style={{ imageRendering: "pixelated", aspectRatio: "16 / 9" }} /> : null}
+        {place ? (
+          <div className="cc-backdrop-in relative -mx-3 my-auto hidden w-[calc(100%+1.5rem)] max-w-none portrait:block" style={{ aspectRatio: "16 / 9" }}>
+            <LivePainting src={place.src} alt="" className="absolute inset-0 h-full w-full" />
+          </div>
+        ) : null}
         <p className="mb-1 w-full max-w-[720px] landscape:absolute landscape:left-4 landscape:top-4 landscape:w-auto landscape:border-2 landscape:border-[#3b2318] landscape:bg-[#16110d] landscape:px-2 landscape:py-1" style={{ ...small, color: "#f3e6d0" }} data-testid="weekend-where">{caption}</p>
         <div className="paper flex w-full max-w-[720px] items-start gap-3 p-3 sm:gap-4 sm:p-4">
           {beat?.who ? (
@@ -139,13 +148,7 @@ export function WeekendOut({
 /** Behind the words: the whole view on a wide screen, and out of focus on a phone held upright. */
 function Scene({ src, alt }: { src: string; alt: string }) {
   return (
-    <img
-      src={src}
-      alt={alt}
-      draggable={false}
-      className="cc-backdrop-in pointer-events-none absolute inset-0 h-full w-full object-cover portrait:scale-125 portrait:blur-xl portrait:brightness-50"
-      style={{ imageRendering: "pixelated" }}
-    />
+    <LivePainting src={src} alt={alt} className="cc-backdrop-in pointer-events-none absolute inset-0 h-full w-full object-cover portrait:scale-125 portrait:blur-xl portrait:brightness-50" moving="portrait:hidden" />
   );
 }
 

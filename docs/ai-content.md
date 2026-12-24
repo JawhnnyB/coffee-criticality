@@ -128,4 +128,6 @@ Physics drawings, overhead sprites, and the computed Academy diagrams are named 
 | Claude | 23 Dec 2026 | requested | Code-drawn close-ups and job pictures in `src/game/flow/art3.ts`, and six meeting paintings (`scene-control-elena`, `scene-control-jordan`, `scene-bench-priya`, `scene-core-jordan`, `scene-threshold-holt`, `scene-threshold-colt`) that put the crew's own sprites in rooms already painted (`tools/artkit/scene_meets.py`). Code, not an image model |
 | Claude | 24 Dec 2026 | pending | Weeks 3 to 19 rewritten: every line in `src/game/flow/weeks/`, the weekend stories and silences in `src/game/weekend/`, about 450 lines in `src/game/aftermath/pairWords.ts` and `ownWords.ts`, Colt's versions beside them or in `coltVoice.ts` and `coltSpills.ts` |
 | Claude | 24 Dec 2026 | pending | Nineteen weekends: `src/game/weekend/outings/` |
+| Grok Imagine, corrected by Claude | 24 Dec 2026 | pending | Two weekend pictures: `out-porch`, `out-league` (sources in `reference/painted/scenes/`) |
+| Claude | 24 Dec 2026 | pending | The other weekend pictures, drawn by code (`tools/roomkit/outings.py`), and the motion in every painted scene (`src/game/motion/`) |
 | Claude | 24 Dec 2026 | requested | Nineteen places in `public/art/scenes/` (`out-*.png` and `home-holt.png`), drawn by `tools/roomkit/outings.py`. Code, not an image model |

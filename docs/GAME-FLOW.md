@@ -260,6 +260,7 @@ Five weeks are full: five shifts. Five are short: Monday, Wednesday and Friday, 
 After every week on the wall from 1 to 19, one person asks you somewhere. It is asked once, before the next week begins, and you go or you stay home. Both are worth something, and nobody holds it against you.
 
 - **Go:** about 20 lines and two things to say, in a painted place. The people who were there trust you more, and the host talks about it the next time you see them. A later weekend can mention an earlier one.
+- **The place moves.** Each painted place is a 60-second loop: rain on the stream, pins going down, a star that falls. The crew's places and homes do it too. With reduced motion on, it's the still picture.
 - **Rest before days:** Monday's evening is still yours, even if you tell somebody that day.
 - **Rest before nights:** your coffee lasts longer on the first night.
 - **Somebody isn't speaking to you:** if it's the host, you weren't asked. You heard about it from somebody else. You can go anyway and say it to their face first, and then it is over.

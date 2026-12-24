@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CastFace } from "./IntroScreens";
 import { ALBUM_ORDER, ALL_PAGES, FINALE_PAGE, FIRST, albumCount, backfillAlbum, freshPages, personCount, readAlbum, type Page } from "./album";
+import { LivePainting } from "./motion/LivePainting";
 import { BACKDROPS } from "./socialPlaces";
 import { forPlant, readOutings, socialAfter } from "./weekend/socials";
 import { placeOf } from "./weekend/places";
@@ -162,7 +163,9 @@ function PageView({ p, onClose }: { p: Page; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[60] overflow-y-auto bg-[#1a120c]/95 p-3 sm:p-8" role="dialog" aria-label={bd.caption} data-testid="scrapbook-page">
       <div className="mx-auto max-w-4xl border-2 border-[#3b2318] bg-[#f3e6d0] p-3 text-[#3b2318] sm:p-4">
-        <img src={bd.src} alt={bd.alt} className="block w-full border-2 border-[#3b2318]" style={{ imageRendering: "pixelated", aspectRatio: "16 / 9" }} />
+        <div className="relative w-full overflow-hidden border-2 border-[#3b2318]" style={{ aspectRatio: "16 / 9" }}>
+          <LivePainting src={bd.src} alt={bd.alt} className="absolute inset-0 h-full w-full" />
+        </div>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-2">
           <div>
             <div className="font-mono text-[10px] tracking-widest text-[#6a4a32]">{KIND[p.kind].toUpperCase()}</div>

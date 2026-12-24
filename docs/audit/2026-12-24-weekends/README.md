@@ -29,7 +29,7 @@ The rest of the terms are from general knowledge. They were not checked one by o
 
 ## Pictures
 
-- `places.jpg`: the nineteen new places.
+- `places.jpg`: the nineteen new places, in the outdoor colors they got later the same day. `out-porch` and `out-league` are Grok's paintings.
 - `phone.jpg`: a weekend on a phone.
 
 Redrawn after JawhnnyB saw the bowling pins out of line with the lanes:
