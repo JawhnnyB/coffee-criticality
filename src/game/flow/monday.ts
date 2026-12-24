@@ -171,7 +171,7 @@ export const EVENING = {
   spent: "You stayed late with Elena",
   gone: "She went home early",
 };
-export const EVE_NAME: Record<Evening, string> = { mabel: "An hour in Mabel's parlor", elena: "Sit by the lake with Elena", holt: "Sit with Holt", home: "Go home" };
+export const EVE_NAME: Partial<Record<Evening, string>> = { mabel: "An hour in Mabel's parlor", elena: "Sit by the lake with Elena", holt: "Sit with Holt", home: "Go home" };
 
 export interface EveLine {
   who: NpcId | null;
@@ -209,7 +209,7 @@ export function eveningScene(who: Evening, call: Call): EveLine[] {
   return [{ who: null, text: "You go home while it's still light. You sleep well." }];
 }
 export const PLAY_LABEL: Partial<Record<Evening, string>> = { mabel: "Play five holes", elena: "Race her at FISH in the parlor" };
-export const STAY_LABEL: Record<Evening, string> = { mabel: "Just keep her company", elena: "Say goodnight", holt: "Read for a while", home: "Sleep" };
+export const STAY_LABEL: Partial<Record<Evening, string>> = { mabel: "Just keep her company", elena: "Say goodnight", holt: "Read for a while", home: "Sleep" };
 
 export function wroteBack(call: Call, tight: boolean): { plant: string; person: string } {
   if (call === "told") {

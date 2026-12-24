@@ -40,11 +40,12 @@ test("a shift goes coffee, brief, rounds, call, job, dusk, and never back", () =
   assert.equal(M.beatOf(shift(looked, { incidentResolved: true, residue: { valve: "hid" } })), "dusk", "leaving it skips the job");
 });
 
-test("only Monday of a flow week is on the flow", () => {
-  assert.equal(M.flowOn(shift()), true);
-  assert.equal(M.flowOn({ ...shift(), day: 2 }), false);
-  assert.equal(M.flowOn({ day: 1, flags: {} }), false, "a save from before the flow keeps the old Monday");
+test("all five days of a first week are on the flow, and nothing else is", () => {
+  for (let day = 1; day <= 5; day++) assert.equal(M.flowOn({ ...shift(), day }), true);
+  assert.equal(M.flowOn({ day: 1, flags: {} }), false, "a save from before the flow keeps the old days");
+  assert.equal(M.flowOn({ day: 3, flags: {} }), false);
   assert.equal(M.flowOn(shift({ "rot:nights": true })), false);
+  assert.equal(M.flowOn({ ...shift({ endingWalk: true }), day: 5 }), false);
 });
 
 test("rule 1: the notebook never names the problem before you have found it", () => {
@@ -122,7 +123,7 @@ test("Monday's doors: shut for the shift, open again after, and every one says s
   }
   // Café, lot, hall and Control stay joined.
   for (const [a, b] of [["cafe", "gate"], ["gate", "corridor"], ["corridor", "control"]]) assert.ok(C.ROOMS[a].doors.some((d) => d.to === b));
-  D.setLocks(M.lockedDoors({ ...shift(), day: 2 }));
+  D.setLocks(M.lockedDoors(shift({ endingWalk: true })));
   assert.deepEqual(Object.fromEntries(Object.entries(C.ROOMS).map(([id, r]) => [id, r.doors.map((d) => d.to)])), had);
 });
 

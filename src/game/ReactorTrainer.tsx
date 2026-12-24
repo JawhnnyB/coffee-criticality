@@ -30,6 +30,7 @@ const BAND: Record<PlantType, { lo: number; hi: number; hold: number }> = {
  */
 export function ReactorTrainer({
   onPass,
+  job = false,
   onAbort,
   design,
   run,
@@ -38,6 +39,8 @@ export function ReactorTrainer({
   colorSafe = false,
 }: {
   onPass: () => void;
+  /** Marcus's Wednesday job on the flow: one screen, two controls, one number. No menus and no extra lessons. */
+  job?: boolean;
   onAbort: () => void;
   design: PlantDesign | null;
   run: RunState;
@@ -234,6 +237,102 @@ export function ReactorTrainer({
     }
   };
 
+  const reset = () => {
+    setScram(false);
+    setPower(40);
+    setRods(40);
+    setFlow(100);
+    setHold(0);
+    powerRef.current = 40;
+    precursorsRef.current = undefined;
+    rodPosRef.current = undefined;
+    setRhoPcm(0);
+    holdRef.current = 0;
+    writtenRef.current = 40;
+    setDrain(false);
+    setDrainSeconds(0);
+    drainRef.current = false;
+    drainSecRef.current = 0;
+    setCall(null);
+    setView(null);
+    viewRef.current = null;
+    publishFace({ flowMul: 1, tubeMark: false });
+    writeRun({ scram: false, powerPct: 40, rodsWithdrawnPct: 40, flowPct: 100 });
+    setMsg("Reset. Slower on the rods. Match the pump.");
+  };
+
+  if (job) {
+    const span = [band.lo - (band.hi - band.lo) * 1.6, band.hi + (band.hi - band.lo) * 1.2] as const;
+    const at = (v: number) => `${Math.max(0, Math.min(100, ((v - span[0]) / (span[1] - span[0])) * 100))}%`;
+    const slide = (name: string, value: number, min: number, max: number, testId: string, set: (n: number) => void) => (
+      <label className="mt-3 block text-muted">
+        {name} <span className="text-fg">{value}%</span>
+        <input type="range" min={min} max={max} value={value} data-testid={testId} onChange={(e) => set(Number(e.target.value))} className="mt-1 block w-full" />
+      </label>
+    );
+    return (
+      <div className="plant-screen ps-cq absolute inset-0 z-30 overflow-y-auto" data-testid="bench-job">
+        <div className="mx-auto flex min-h-full w-full max-w-[64rem] flex-col justify-center p-4">
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="ps-title">Marcus&apos;s bench</h2>
+            <button type="button" className="btn-ghost" data-testid="bench-leave" onClick={onAbort}>
+              Get up
+            </button>
+          </div>
+          <div className="ps-grid ps-two mt-3">
+            <div className="min-w-0">
+              <PlantCutaway
+                kind={plant}
+                testId="control-cutaway"
+                maxScale={1}
+                className="w-full border border-border bg-[#100c14]"
+                live={{ power: scram ? 0 : power / 100, flow: panel.arrows ? flow / 100 : 0, rods: rods / 100, scram, tHot, tCold, arrows: panel.arrows, tubeMark: panel.tubeMark }}
+              />
+              <p className="ps-note">Cold side {tCold.toFixed(0)} °C, hot side {tHot.toFixed(0)} °C. ΔT is the difference: how much hotter the coolant leaves than it came in.</p>
+            </div>
+            <div className="ps-panel min-w-0">
+              <p className="text-muted">ΔT right now</p>
+              <p className="ps-num" style={{ fontSize: 40, lineHeight: 1.1 }} data-testid="bench-dt">
+                <span className={inBand || passed ? "text-good" : "text-fg"}>{dT.toFixed(1)} °C</span>
+              </p>
+              <div className="relative mt-3" style={{ height: 22 }} role="img" aria-label={`ΔT ${dT.toFixed(1)}. Hold between ${band.lo} and ${band.hi}.`}>
+                <span className="absolute left-0 right-0" style={{ top: 8, height: 6, background: "#2b2630" }} />
+                <span className="absolute" style={{ top: 5, height: 12, left: at(band.lo), width: `calc(${at(band.hi)} - ${at(band.lo)})`, background: "#1f5a35", border: "1px solid #7dffa0" }} />
+                <span className="absolute" style={{ top: 0, height: 22, width: 4, marginLeft: -2, left: at(dT), background: "#f6efe2" }} />
+              </div>
+              <p className="ps-p" data-testid="bench-say">
+                {passed ? "Held. Read it to Marcus." : scram ? "Tripped. The rods are all the way in." : inBand ? `Hold it there. ${Math.max(0, band.hold - hold).toFixed(0)} seconds more.` : dT < band.lo ? `Bring it up between ${band.lo} and ${band.hi} °C. More power, or less flow.` : `Bring it down between ${band.lo} and ${band.hi} °C. Less power, or more flow.`}
+              </p>
+              <div className="mt-2" style={{ height: 8, background: "#2b2630" }} aria-hidden>
+                <span className="block h-full" style={{ width: `${passed ? 100 : Math.min(100, (hold / band.hold) * 100)}%`, background: "#7dffa0" }} />
+              </div>
+              {passed ? (
+                <button type="button" className="btn-primary mt-4" data-testid="bench-pass" autoFocus onClick={onPass}>
+                  Read it out
+                </button>
+              ) : scram ? (
+                <button type="button" className="btn-primary mt-4" data-testid="bench-reset" onClick={reset}>
+                  Reset the bench
+                </button>
+              ) : (
+                <>
+                  {slide(plant === "bwr" ? "Blades out" : "Rods out", rods, 20, 100, "bench-rods", (n) => {
+                    setRods(n);
+                    writeRun({ rodsWithdrawnPct: n });
+                  })}
+                  {slide(plant === "pebble" ? "Helium flow" : plant === "msr" ? "Salt flow" : "Coolant flow", flow, 50, 120, "bench-flow", (n) => {
+                    setFlow(n);
+                    writeRun({ flowPct: n });
+                  })}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (passed) {
     return (
       <Term>
@@ -319,29 +418,7 @@ export function ReactorTrainer({
         <button
           type="button"
           className="btn-primary mt-5"
-          onClick={() => {
-            setScram(false);
-            setPower(40);
-            setRods(40);
-            setFlow(100);
-            setHold(0);
-            powerRef.current = 40;
-            precursorsRef.current = undefined;
-            rodPosRef.current = undefined;
-            setRhoPcm(0);
-            holdRef.current = 0;
-            writtenRef.current = 40;
-            setDrain(false);
-            setDrainSeconds(0);
-            drainRef.current = false;
-            drainSecRef.current = 0;
-            setCall(null);
-            setView(null);
-            viewRef.current = null;
-            publishFace({ flowMul: 1, tubeMark: false });
-            writeRun({ scram: false, powerPct: 40, rodsWithdrawnPct: 40, flowPct: 100 });
-            setMsg("Reset. Slower on the rods. Match the pump.");
-          }}
+          onClick={reset}
         >
           Reset bench
         </button>

@@ -115,9 +115,12 @@ Physics drawings, overhead sprites, and the computed Academy diagrams are named 
 | Claude | 21 Dec 2026 | approved 21 Dec | ΔT hold range, fuel Priya line, scale line, this-site labels, pebble ~7 MPa, loading-sheet cold open, Friday desk prompt, week-2 Day 1 and Jordan greet |
 | Claude | 22 Dec 2026 | pending | Monday on the new flow: lines in `src/game/flow/monday.ts` not marked OWNER, `src/game/flow/Letter.tsx`, the week 10 laptop card and lock lines |
 | Claude | 22 Dec 2026 | requested | Code-drawn close-ups in `src/game/flow/art.ts` (Mabel's wall, the valves, the handwheel, the four plants), the log stand and the shut laptop in `render.ts`. Code, not an image model |
-| Claude | 22 Dec 2026 | pending | The neutron screen's words in `src/game/neutrons/` (a sample, not in the game yet). Its numbers are OpenMC's |
+| Claude | 22 Dec 2026 | pending | The neutron screen's words in `src/game/neutrons/` (in the game since 23 December). Its numbers are OpenMC's |
 | Claude | 23 Dec 2026 | pending | Night Watch, second version: problem titles, looks, reasons and log lines in `src/game/nightwatch/sites.ts`, coach and turnover lines |
 | Claude | 23 Dec 2026 | pending | The ten weekly pairs: `src/game/aftermath/pairWords.ts`, `src/game/aftermath/words.ts`, `src/game/nightwatch/handover.ts`, Colt's versions in `coltVoice.ts` |
 | Claude | 23 Dec 2026 | pending | Weekends, silences and ten more accidents: `src/game/weekend/weekends.ts`, `src/game/weekend/coldWords.ts`, `src/game/aftermath/ownWords.ts`, the Monday morning lines in `pairWords.ts`, Colt's versions in `src/game/coltSpills.ts` |
 | Claude | 23 Dec 2026 | requested | The ropes, signs and new floor tiles in `src/game/aftermath/rope.ts`. Code, not an image model |
 | Claude | 23 Dec 2026 | pending | Ten weeks and the hard night: openers in `src/game/nightwatch/rotationScenes.ts` and Colt's version, the ending card in `src/game/campaign.ts`, one of Mabel's lines in `weekends.ts`. The jellyfish problem and its picture (`f-jelly.webp`, Grok) are gone at the owner's request |
+| Claude | 23 Dec 2026 | pending | Tuesday to Friday: lines in `src/game/flow/days.ts` not marked OWNER, and the one-night opener and van line in `src/game/nightwatch/rotationScenes.ts` |
+| Claude | 23 Dec 2026 | pending | 23 reactor lessons in `src/game/academy/lessons.ts`, Priya's lines in `src/game/ReactorBuilder.tsx`, and the words under the neutron charts |
+| Claude | 23 Dec 2026 | requested | Code-drawn close-ups in `src/game/flow/art2.ts` (pumps, lock board, meter, lockout, door list), and `scene-control-sat.png`, which moves pixels already in Holt's picture. Code, not an image model |

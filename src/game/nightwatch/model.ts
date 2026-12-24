@@ -173,7 +173,7 @@ export interface Round {
   end: number;
 }
 
-export type Speaker = "jordan" | "tommy" | "elena" | "control" | "gate" | "monitor";
+export type Speaker = "jordan" | "tommy" | "elena" | "control" | "gate" | "monitor" | "rover";
 
 export interface RadioLine {
   at: number;
@@ -367,7 +367,7 @@ export const JORDAN_TERSE = [
 
 /** A camera's name in the middle of a sentence: "containment, pump 1A". */
 const inText = (name: string) => name[0].toLowerCase() + name.slice(1);
-const WHO: Record<Speaker, string> = { jordan: "Jordan", tommy: "Tommy", elena: "Elena", control: "Control", gate: "Gate", monitor: "Plant Monitor" };
+const WHO: Record<Speaker, string> = { jordan: "Jordan", tommy: "Tommy", elena: "Elena", control: "Control", gate: "Gate", monitor: "Plant Monitor", rover: "Rover two" };
 
 /** Everything heard so far, oldest first, whoever said it. */
 export function radioLog(n: Night): RadioLine[] {

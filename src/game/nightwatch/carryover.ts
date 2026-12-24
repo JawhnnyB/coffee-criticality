@@ -3,7 +3,7 @@
  * tonight's, so a night is never longer for it, only more yours.
  */
 import type { Residue } from "../content";
-import { dealt, timed, type EventDef, type Night, type RadioLine, YOUR_TAG } from "./model";
+import { cameraName, dealt, timed, type EventDef, type Night, type RadioLine, YOUR_TAG } from "./model";
 
 export interface CarryInput {
   residue: Residue;
@@ -116,6 +116,20 @@ function place(n: Night, def: EventDef, start: number, window: number) {
   if (swap) n.events.splice(n.events.indexOf(swap), 1);
   n.events.push(dealt(timed(def, window), start, { fromDays: true }));
   n.oddities = n.oddities.filter((o) => o.def.camera !== def.camera);
+}
+
+/** Friday's repair (flow/days.ts REPAIR), paid for by three write-ups. It lasts all of that week's nights. */
+export function applyRepairs(n: Night, flags: Record<string, boolean>): void {
+  // Two pots take turns, so the next one is ready sooner.
+  if (flags["repair:coffee"]) n.brewEvery = Math.round(n.brewEvery * 0.65);
+  // A picture you don't have to squint at.
+  if (flags["repair:camera"]) n.drain *= 0.75;
+  if (flags["repair:rover"]) {
+    // Two eyes more: she calls in the first two things that are wrong, by camera, a while after they start.
+    for (const e of [...n.events].sort((a, b) => a.start - b.start).slice(0, 2)) {
+      n.carriedRadio.push({ at: Math.round(e.start + 10), who: "rover", text: `${cameraName(n, e.def.camera)}. Something here looks wrong to me.` });
+    }
+  }
 }
 
 /** Apply a seed to a night that was just dealt. Same save, same night. */

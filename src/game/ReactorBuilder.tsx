@@ -31,7 +31,7 @@ export function DesignCore({ type, className }: { type: PlantType; className: st
  * Four pages (23 December 2026; it was seven): which plant, its heat, its core, your name.
  * The core page is fed only by finished OpenMC runs. Priya's lines on pages 1, 3 and 4 are AI-drafted: docs/decisions-pending.md.
  */
-const STEPS = [
+const ALL_STEPS = [
   { id: "plant", title: "This is Unit 1", priya: "" }, // typeLine in siteText.ts: she names the reactor that is picked
   { id: "heat", title: "Heat", priya: "" }, // dtHoldLine: only the range changes with the reactor
   { id: "core", title: "The core", priya: "Every point here is a finished run. A computer followed neutrons one at a time and counted. Move the slider until the core holds, and I'll sign it with you." },
@@ -42,12 +42,17 @@ export function ReactorBuilder({
   onDone,
   lockType,
   onKeep,
+  keepLabel = "Keep the design",
+  rail = false,
 }: {
   onDone: (plant: PlantDesign) => void;
   /** Once Unit 1 is built, a rebuild keeps its type. Power, flow and fuel can still change. */
   lockType?: PlantType;
   /** Leaves a rebuild and keeps the signed design. */
   onKeep?: () => void;
+  keepLabel?: string;
+  /** Friday, beside the vessel: the plant was picked in the letter, so the first page is not asked again. */
+  rail?: boolean;
 }) {
   const [i, setI] = useState(0);
   const [plant, setPlant] = useState<PlantDesign>(withTypeDefaults(DEFAULT_PLANT, lockType ?? "pwr"));
@@ -58,6 +63,7 @@ export function ReactorBuilder({
     sheet.current?.scrollTo(0, 0);
   };
 
+  const STEPS = rail ? ALL_STEPS.slice(1) : ALL_STEPS;
   const step = STEPS[i];
   const kind = plant.type;
   const set = at[kind] ?? START[kind];
@@ -184,7 +190,7 @@ export function ReactorBuilder({
           ) : null}
           {onKeep ? (
             <button type="button" className="btn-ghost ml-auto" data-testid="design-keep" onClick={onKeep}>
-              Keep the design
+              {keepLabel}
             </button>
           ) : null}
         </div>

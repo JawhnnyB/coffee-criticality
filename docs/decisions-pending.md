@@ -740,11 +740,11 @@ Evidence: `docs/audit/2026-12-22-monday/`.
 
 The owner asked whether the buckling, six-factor and other lessons belong in the reactor builder, whether their pictures match the physics, and for real numbers only. The part-by-part answer is `docs/audit/2026-12-22-builder-physics/README.md`.
 
-- **Approved by the owner, 23 December 2026:** (1) the sample replaces the lesson buttons, the equation, the code listing and the switches in the builder; (2) the k formula goes, and each plant's control offers only settings that have a finished run; (3) the lessons stay in the Academy, with the mistakes fixed and the wrong pictures redrawn from our runs. Not built into the game yet: the PWR, BWR and salt screens need the PC run first.
+- **Approved by the owner, 23 December 2026:** (1) the sample replaces the lesson buttons, the equation, the code listing and the switches in the builder; (2) the k formula goes, and each plant's control offers only settings that have a finished run; (3) the lessons stay in the Academy, with the mistakes fixed and the wrong pictures redrawn from our runs. Built into the game on 23 December (next entry). The neutron counts for the PWR, BWR and salt still need the PC run.
 - **Asked for by the owner, 23 December 2026:** burn the fuel, shuffle it and burn it again in OpenMC, so the fuel shuffle has real numbers. The run is `tools/openmc/burn/`.
 - **`shuffleModel.ts` is frozen.** Its scoring is a teaching formula, not physics. Giving the shuffle real teeth means a new solver beside it, fed by the burn results, and the owner's word on whether it replaces the frozen one.
 - **Needs a run on the owner's PC:** `tools/openmc/neutron_life/run_all.py`, about two hours, 19 cases. Three are new: the PWR assembly at 3.5, 4.5 and 5.0 %, because the builder offers those and nothing was ever run for them. Until then only the pebble bed has a neutron count. The other three say so on screen.
-- **AI-drafted words to read:** `src/game/neutrons/NeutronLife.tsx` (`LANE`, `BACK`, `HILL_TEXT`, `WAITING`, `AROUND`) and `KNOB` and `verdict` in `model.ts`.
+- **AI-drafted words to read:** `src/game/neutrons/NeutronLife.tsx` (`FateWords`, `BACK`, `HILL_TEXT`, `WAITING`, `AROUND`) and `KNOB` and `verdict` in `model.ts`.
 - **`computeKeff` is still used by the frozen `sim.ts`** for the k it saves in the run history, so removing it from the builder does not remove it from there.
 
 ## Night Watch, second version (23 December 2026, Claude, on `c/night-watch-2`, not merged)
@@ -796,3 +796,24 @@ Evidence: `docs/audit/2026-12-23-swing-weeks/`.
 - **AI-drafted words to read:** `rotationScenes.ts` (Jordan, Mabel and Holt on which night is hard), Colt's version in `coltVoice.ts`, the ending card in `campaign.ts` ("You could stop here...", and the one for when the reactor hall is roped off), and one line of Mabel's in `weekends.ts` about the second tune.
 
 Evidence: `docs/audit/2026-12-23-ten-weeks/`.
+
+## Week 1 on the new flow, the builder and the lessons (23 December 2026, Claude, on `c/week-one`, not merged)
+
+The owner asked for all three on 23 December: fix the reactor lessons, put the new screen in the builder, and build Tuesday to Friday. He also asked for the neutron screen to be a real chart. Evidence: `docs/audit/2026-12-23-week-one/`.
+
+**AI-drafted words to read:**
+
+- `src/game/flow/days.ts`: every line not marked OWNER. Tuesday's lockout, Wednesday's bench, Thursday's night with Jordan, Friday's door, the notes, the evenings, the repair card, and one line of small talk for each person each day.
+- `src/game/academy/lessons.ts`: 23 lessons, reworded where they were wrong.
+- `src/game/ReactorBuilder.tsx` and `src/game/neutrons/NeutronLife.tsx`: Priya's lines and the words under the charts.
+- `src/game/nightwatch/rotationScenes.ts`: the opener for a week with a single night, and the line about Elena's van.
+
+**Choices made so the work could go on:**
+
+- **The floor's k** is 1.00 when trust and candor are both 4 or more, which is where `floorCulture.ts` already said a floor becomes Respect. Someone who handles every day well gets there by Tuesday or Wednesday, and it starts again each week. That is too early for the number week 10 turns on. Recommended: carry it from week to week, and make each step smaller. Not changed yet, because it belongs with weeks 2 and 3.
+- **Telling someone** pays trust and costs the evening. **Writing it up** pays candor and counts toward Friday's repair, and costs a little trust. **Leaving it** keeps your evening, costs both, and puts the problem on the cameras.
+- **Friday's repair** needs three write-ups. "Fix what you left" shows only when something was left.
+- **Single nights** in short weeks are harder each time (`nightsOf` and `nextNight` in `nightwatch/progress.ts`).
+- **The BWR and the pebble bed** sign at the finished run closest to k = 1 (1.015 and 1.014). A pebble run near 97 cm and a BWR run near 77 % blades would let both sign closer to 1.
+- **Holt in his chair on Thursday** is `scene-control-sat.png`, made by moving pixels that were already in his picture (`tools/artkit/scene_holt_sits.py`). No image model.
+- **No Navy or plant procedure was used.** The four steps follow OSHA's public lockout rule (29 CFR 1910.147: isolate, lock or tag, then check), and Tommy's four words were already in the game.

@@ -5,17 +5,17 @@
 import { text3, text5, textW3, textW5 } from "../pxFont";
 import type { CafeWrong } from "./model";
 
-type Pen = CanvasRenderingContext2D;
+export type Pen = CanvasRenderingContext2D;
 export const VW = 320;
 export const VH = 180;
 
-const O = "#3b2318";
-const r = (g: Pen, x: number, y: number, w: number, h: number, c: string) => {
+export const O = "#3b2318";
+export const r = (g: Pen, x: number, y: number, w: number, h: number, c: string) => {
   g.fillStyle = c;
   g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 };
 /** A box with an outline, a lit top edge and a shaded foot. */
-function box(g: Pen, x: number, y: number, w: number, h: number, base: string, light?: string, shade?: string) {
+export function box(g: Pen, x: number, y: number, w: number, h: number, base: string, light?: string, shade?: string) {
   r(g, x, y, w, h, O);
   r(g, x + 1, y + 1, w - 2, h - 2, base);
   if (light) {
@@ -27,7 +27,7 @@ function box(g: Pen, x: number, y: number, w: number, h: number, base: string, l
     r(g, x + w - 2, y + 1, 1, h - 2, shade);
   }
 }
-function disc(g: Pen, cx: number, cy: number, rad: number, c: string, squash = 1) {
+export function disc(g: Pen, cx: number, cy: number, rad: number, c: string, squash = 1) {
   g.fillStyle = c;
   const ry = rad * squash;
   for (let y = -Math.floor(ry); y <= Math.floor(ry); y++) {
@@ -35,13 +35,13 @@ function disc(g: Pen, cx: number, cy: number, rad: number, c: string, squash = 1
     g.fillRect(Math.round(cx - half), Math.round(cy + y), half * 2 + 1, 1);
   }
 }
-function line(g: Pen, x0: number, y0: number, x1: number, y1: number, c: string, t = 1) {
+export function line(g: Pen, x0: number, y0: number, x1: number, y1: number, c: string, t = 1) {
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
   g.fillStyle = c;
   for (let i = 0; i <= n; i++) g.fillRect(Math.round(x0 + ((x1 - x0) * i) / n - (t - 1) / 2), Math.round(y0 + ((y1 - y0) * i) / n - (t - 1) / 2), t, t);
 }
-const mid3 = (g: Pen, cx: number, y: number, s: string, c: string) => text3(g, Math.round(cx - textW3(s) / 2), y, s, c);
-const mid5 = (g: Pen, cx: number, y: number, s: string, c: string, k = 1) => text5(g, Math.round(cx - textW5(s, k) / 2), y, s, c, k);
+export const mid3 = (g: Pen, cx: number, y: number, s: string, c: string) => text3(g, Math.round(cx - textW3(s) / 2), y, s, c);
+export const mid5 = (g: Pen, cx: number, y: number, s: string, c: string, k = 1) => text5(g, Math.round(cx - textW5(s, k) / 2), y, s, c, k);
 
 export interface Box {
   x: number;
@@ -221,7 +221,7 @@ export const VALVE_BOX: Record<string, Box> = {
   "14-R": { x: 182, y: 22, w: 92, h: 146 },
 };
 
-function wall(g: Pen) {
+export function wall(g: Pen) {
   r(g, 0, 0, VW, VH, "#8e9eaa");
   for (let y = 0; y < VH; y += 36) {
     r(g, 0, y, VW, 1, "#6e8494");

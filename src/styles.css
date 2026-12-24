@@ -280,6 +280,13 @@
   padding: 2px 4px;
   line-height: 1;
 }
+/* On a phone the notebook stops short of the Menu button. */
+@media (max-width: 479px) {
+  .notebook-panel {
+    width: calc(100vw - 191px);
+    min-width: 168px;
+  }
+}
 @media (max-width: 719px) {
   .art-on .pixel-fold {
     min-height: 44px;

@@ -74,6 +74,36 @@ export function lockedDoorAt(room: RoomId, x: number, y: number): RoomId | null 
   return null;
 }
 
+/**
+ * Things you can stand at that the rooms do not list themselves: Tommy's bench and the pumps behind the rail (Tuesday
+ * and Wednesday), and on any Friday the core desk, which moves out of Engineering to the console beside the vessel.
+ */
+type Thing = (typeof ROOMS)[RoomId]["interacts"][number];
+const THINGS = new Map<RoomId, Thing[]>();
+let set = "";
+const BENCH: Thing = { id: "flow-bench", rect: { x: 48, y: 192, w: 66, h: 34 }, label: "Tommy's bench", kind: "talk" };
+const RAIL: Thing = { id: "flow-rail", rect: { x: 32, y: 158, w: 84, h: 20 }, label: "The pumps", kind: "talk" };
+const CORE_DESK = { x: 288, y: 160, w: 32, h: 32 };
+export function setThings(a: { bench: boolean; hallDesk: boolean }): void {
+  const k = `${a.bench}${a.hallDesk}`;
+  if (k === set) return;
+  set = k;
+  for (const [id, list] of THINGS) ROOMS[id].interacts = list;
+  THINGS.clear();
+  const put = (id: RoomId, make: (list: Thing[]) => Thing[]) => {
+    if (!THINGS.has(id)) THINGS.set(id, ROOMS[id].interacts);
+    ROOMS[id].interacts = make(ROOMS[id].interacts);
+  };
+  if (a.bench) put("maintenance", (l) => [BENCH, RAIL, ...l]);
+  if (a.hallDesk) {
+    const desk = ROOMS.engineering.interacts.find((i) => i.id === "shuffle");
+    if (desk) {
+      put("engineering", (l) => l.filter((i) => i.id !== "shuffle"));
+      put("reactor", (l) => [...l, { ...desk, rect: CORE_DESK, label: "Core desk" }]);
+    }
+  }
+}
+
 let lid = false;
 /** Mabel's laptop on the counter: shut until the ten weeks are done (deskLock.ts). */
 export function setLaptopOpen(on: boolean): void {
@@ -102,9 +132,14 @@ export function paintLocks(g: Pen, room: RoomId, t: number, still: boolean): voi
     const r = d.rect;
     const tall = r.h > r.w;
     if (d.to === "reactor") {
-      // It spills out along the floor.
+      // It spills out along the floor: sideways from Control's door, downward from the two doors in a top wall.
       const glow = still ? 0.6 : 0.52 + 0.12 * Math.sin(t * 1.3);
-      for (let i = 0; i < 9; i++) {
+      if (!tall) for (let i = 0; i < 12; i++) {
+        g.globalAlpha = glow * (1 - i / 12) ** 1.5;
+        const out = Math.round(i * 1.4) - 6;
+        px(g, r.x - out, 50 + i * 2, r.w + out * 2, 2, i < 2 ? "#8cd2fa" : i < 6 ? "#2f86e0" : "#1e4fa0");
+      }
+      else for (let i = 0; i < 9; i++) {
         g.globalAlpha = glow * (1 - i / 9) ** 1.4;
         const inset = 8 + Math.abs(i - 2) * 3;
         px(g, r.x + 2 - i * 6, r.y + inset, 6, r.h - inset * 2, i < 2 ? "#8cd2fa" : i < 5 ? "#2f86e0" : "#1e4fa0");

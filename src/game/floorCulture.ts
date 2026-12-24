@@ -95,6 +95,13 @@ export interface CultureInput {
   hides: number;
 }
 
+// Tuesday to Thursday on the flow: told and wrote again each day, and an evening counts each night it is spent.
+for (const d of [2, 3, 4]) {
+  CHOICE_AXES[`flow-told-${d}`] = { t: 1 };
+  CHOICE_AXES[`flow-wrote-${d}`] = { t: -1 };
+  for (const who of ["mabel", "elena", "holt", "tommy", "marcus", "jordan"]) CHOICE_AXES[`flow-eve-${who}-${d}`] = { t: 1 };
+}
+
 /** Trust and candor, from the week so far. */
 export function cultureAxes(s: CultureInput): { trust: number; candor: number } {
   let trust = 0;

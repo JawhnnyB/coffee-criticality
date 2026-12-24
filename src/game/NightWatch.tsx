@@ -21,6 +21,7 @@ import { elenaLine } from "./nightwatch/turnover";
 import { daysOffScene, openerScene, vanScene, type RotationScene, type WeekMood } from "./nightwatch/rotationScenes";
 import { NPCS } from "./content";
 import { RETURNING_FLAG } from "./crewCarry";
+import { cultureOf } from "./floorCulture";
 import { plantOf, plantScene, plantSpeaker, plantText } from "./coltVoice";
 import { weekOf } from "./campaign";
 import { weekOnWall } from "./calendar";
@@ -284,7 +285,7 @@ export function NightRotation({
   });
   const [crewHeard, setCrewHeard] = useState(true);
   // Nobody who isn't speaking to you texts you a photo of lane two.
-  const mood: WeekMood = { held: s.ended === "a", hides: s.hides, trust: issues.jordan ? { ...s.trust, jordan: 0 } : s.trust, returning: !!s.flags[RETURNING_FLAG], hardest: hardestNight(week) };
+  const mood: WeekMood = { held: s.ended === "a" && cultureOf(s) !== "fear", hides: s.hides, trust: issues.jordan ? { ...s.trust, jordan: 0 } : s.trust, returning: !!s.flags[RETURNING_FLAG], hardest: hardestNight(week) };
   const calm = !!s.desktop.reducedMotion || prefersReducedMotion();
   // The first turnover of the week opens on Elena's weekend, or on her not mentioning it.
   const told = next === 1 && !again ? turnoverWeekend(week, issues, s.flags) : null;
