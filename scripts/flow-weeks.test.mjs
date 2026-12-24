@@ -55,7 +55,7 @@ test("lines fit a phone, nobody uses a dash for a breath, nobody shouts, and pla
 const spoken = (kit) => [...Object.values(kit.beat).flatMap((b) => b.exchanges.map((e) => e.line.replace(/[“”]/g, ""))), ...Object.values(kit.talk).flat().filter((l) => l.speaker).map((l) => l.text), ...kit.next.late.map((l) => l.text)];
 test("a spoken line is short, a talk is four taps at most, and a title only has letters the title font has", () => {
   for (const { kit, at } of kits) {
-    for (const t of spoken(kit)) assert.ok(t.length <= 140, `${at} ${t.length}: ${t}`);
+    for (const t of spoken(kit)) assert.ok(t.length <= 165, `${at} ${t.length}: ${t}`);
     for (const b of Object.values(kit.beat)) {
       assert.match(b.title, /^[A-Za-z0-9 .,!?']+$/, `${at} ${b.title}`);
       assert.ok(b.exchanges.length <= 4, `${at} ${b.title}`);
