@@ -6,24 +6,38 @@ public/art/scenes (social_scenes.scene_colours), so they sit next to the painted
 
     python3 tools/roomkit/outings.py              # all of them
     python3 tools/roomkit/outings.py out-porch    # one
+    python3 tools/roomkit/outings.py --from PAINTING.png out-porch   # press a real painting in instead
+    python3 tools/roomkit/outings.py --check      # every place is 320x180, in the scene colours, at most 72 of them
+    python3 tools/roomkit/outings.py --ref DIR    # the layouts at 1280x720, smooth and with blank signs, to paint from
 
-Needs cairocffi, numpy and Pillow. Same seed, same picture.
+A place in PAINTED came from a painting: the source is kept in reference/painted/scenes/, its signs are stamped from
+WORDS, and drawing "all of them" leaves it alone.
+
+Drawing needs cairocffi, numpy and Pillow; --from and --check need only the last two. Same seed, same picture.
 """
 import math, os, random, sys
 import numpy as np
-import cairocffi as cairo
+try: import cairocffi as cairo
+except ImportError: cairo = None      # --from and --check don't draw
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 os.environ.setdefault('CC_REPO', os.path.abspath(f'{HERE}/../..'))
 from scenekit import BAYER, GLYPH, H, W, REPO
-from social_scenes import scene_colours
+from social_scenes import fit_169, scene_colours, stamp_words
 
 K = 4                     # drawn this many times larger
 OUT = os.environ.get('SCENES_OUT', f'{REPO}/public/art/scenes')
 INK = '#1c120c'
 MAX_COLOURS = 72
+REF = False               # --ref: hand back the big smooth picture, with nothing written on the signs
+
+# Places that came from a painting. Add the id here before you run --from.
+PAINTED = set()
+# What is written on a painted place's signs: (x, y, text, colour, scale), the top left of the first letter in 320x180
+# pixels. A letter is 3x5 times the scale, and steps 4 times the scale.
+WORDS = {}
 
 def rgb(c, k=0.0):
     c = c.lstrip('#'); v = [int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -61,6 +75,7 @@ class Art:
     def curve(s, pts, w, col, a=1.0):
         g = s.g; g.move_to(*pts[0]); g.curve_to(*pts[1], *pts[2], *pts[3]); s.ink(col, a); g.set_line_width(w); g.stroke()
     def words(s, x, y, t, col, k=1):
+        if REF: return
         s.ink(col)
         for ch in t.upper():
             for i, b in enumerate(GLYPH.get(ch, GLYPH[' '])):
@@ -156,7 +171,9 @@ class Art:
         rr = np.sqrt(((xx / (W * K) - .5) * 1.75) ** 2 + ((yy / (H * K) - .5) * 1.8) ** 2)
         a *= (1 - vign * np.clip(rr - .5, 0, 1) ** 1.35)[..., None]
         if warm: a *= np.array(rgb(warm), np.float32) * 1.12
-        im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGB').resize((W, H), Image.BOX)
+        big = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGB')
+        if REF: return big
+        im = big.resize((W, H), Image.BOX)
         b = np.asarray(im).astype(np.float32); y, x = np.mgrid[0:H, 0:W]
         b = np.clip(b + ((BAYER[y % 4, x % 4] - .47) * dith * 255)[..., None], 0, 255)
         return press(b)
@@ -785,6 +802,39 @@ PLACES = {
     'out-study': study, 'out-party': party, 'out-hill': hill, 'out-trailend': trailend, 'out-supper': supper,
 }
 
+def from_painting(src, n):
+    if n not in PLACES: sys.exit(f'unknown place {n}')
+    if n not in PAINTED: sys.exit(f'add {n!r} to PAINTED in this file first, then run --from again')
+    img = stamp_words(press(np.asarray(fit_169(Image.open(src))).astype(np.float32)), WORDS.get(n, []))
+    keep = f'{REPO}/reference/painted/scenes'; os.makedirs(keep, exist_ok=True)
+    kept = f'{keep}/{n}{os.path.splitext(src)[1].lower() or ".png"}'
+    if os.path.abspath(src) != os.path.abspath(kept):
+        with open(src, 'rb') as a, open(kept, 'wb') as b: b.write(a.read())
+    img.save(f'{OUT}/{n}.png'); print('pressed', n, 'colours', len(img.getcolors(1 << 16)))
+
+def check():
+    pal, bad = set(scene_colours()), []
+    for n in PLACES:
+        img = Image.open(f'{OUT}/{n}.png')
+        if img.size != (W, H) or img.mode != 'RGB': bad.append(f'{n}: {img.size} {img.mode}, want (320, 180) RGB'); continue
+        cols = {c for _, c in img.getcolors(1 << 16)}
+        if cols - pal: bad.append(f'{n}: {len(cols - pal)} colours that are not scene colours')
+        if len(cols) > MAX_COLOURS + len(WORDS.get(n, [])): bad.append(f'{n}: {len(cols)} colours, at most {MAX_COLOURS}')
+        if n in PAINTED and not any(os.path.exists(f'{REPO}/reference/painted/scenes/{n}{e}') for e in ('.png', '.jpg', '.jpeg', '.webp')): bad.append(f'{n}: its painting is not in reference/painted/scenes')
+    if bad: sys.exit('\n'.join(bad))
+    print('ok', len(PLACES), 'places,', len(PAINTED), 'of them painted')
+
 if __name__ == '__main__':
-    for n in sys.argv[1:] or list(PLACES):
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if '--check' in sys.argv: check(); sys.exit(0)
+    if '--from' in sys.argv:
+        if len(args) != 2: sys.exit('usage: outings.py --from PAINTING.png PLACE')
+        from_painting(*args); sys.exit(0)
+    if cairo is None: sys.exit('drawing needs cairocffi (pip install cairocffi)')
+    if '--ref' in sys.argv:
+        REF = True; os.makedirs(args[0], exist_ok=True)
+        for n in args[1:] or list(PLACES): PLACES[n]().save(f'{args[0]}/{n}.jpg', quality=88); print('layout', n)
+        sys.exit(0)
+    for n in args or [n for n in PLACES if n not in PAINTED]:
+        if n in PAINTED: sys.exit(f'{n} is a painting now; use --from')
         PLACES[n]().save(f'{OUT}/{n}.png'); print('painted', n)
