@@ -1,10 +1,10 @@
 /**
  * The rope across a door. Yellow and magenta with a trefoil where something radioactive got out, red and white with a
- * bolt where the power is off. Drawn in room pixels, over the doorway, like the badge readers in flow/world.ts.
+ * bolt where the power is off, yellow and black with a cone where people are working in there. Drawn in room pixels, over the doorway, like the badge readers in flow/world.ts.
  */
 import type { Rect } from "../content";
 
-export type RopeLook = "rad" | "power";
+export type RopeLook = "rad" | "power" | "work";
 
 type Pen = CanvasRenderingContext2D;
 const px = (g: Pen, x: number, y: number, w: number, h: number, c: string) => {
@@ -16,6 +16,7 @@ const INK = "#3b2318";
 const LOOK: Record<RopeLook, { a: string; b: string; sign: string; mark: string }> = {
   rad: { a: "#f0c22e", b: "#b01f6e", sign: "#f0c22e", mark: "#b01f6e" },
   power: { a: "#f3e6d0", b: "#c23a2c", sign: "#f3e6d0", mark: "#c23a2c" },
+  work: { a: "#f0c22e", b: "#4a3626", sign: "#f0c22e", mark: "#4a3626" },
 };
 
 const TREFOIL = [
@@ -31,11 +32,12 @@ const TREFOIL = [
   "...#######...",
   "....#####....",
 ];
+const CONE = ["....##....", "....##....", "...####...", "..........", "..######..", ".########.", "..........", "##########", "##########"];
 const BOLT = ["....###", "...###.", "..###..", ".######", "...###.", "..##...", ".##....", "##....."];
 
 function sign(g: Pen, x: number, y: number, look: RopeLook) {
   const c = LOOK[look];
-  const art = look === "rad" ? TREFOIL : BOLT;
+  const art = look === "rad" ? TREFOIL : look === "power" ? BOLT : CONE;
   const w = art[0].length + 6;
   const h = art.length + 6;
   const left = Math.round(x - w / 2);

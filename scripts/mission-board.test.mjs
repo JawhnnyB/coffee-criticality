@@ -51,7 +51,7 @@ test("on the walk in, the day crew has gone home: Mabel closes the café, Jordan
     assert.equal(M.nightWalkOn(), true);
     const mabel = M.occupancyOverlay(3, "mabel", r, false, null, false, false);
     assert.equal(mabel.room, "cafe");
-    assert.ok(mabel.y < 96, "behind her counter");
+    assert.ok(mabel.y > 96, "out from behind her counter, where you can say hello");
     assert.equal(M.occupancyOverlay(3, "jordan", r, true, "a", false, false).room, "gate", "even after a dusk walk");
     for (const id of ["holt", "elena", "tommy", "marcus", "priya"]) {
       const post = M.occupancyOverlay(4, id, r, false, null, false, false);

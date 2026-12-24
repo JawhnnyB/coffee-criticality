@@ -15,6 +15,7 @@
  * AI-drafted: owner approval pending, and it counts toward the Steam AI disclosure.
  */
 import { COLT_LINES_CYCLES } from "./coltVoiceCycles";
+import { COLT_LINES_SPILLS, SPILL_NAME_SWAPS, SPILL_TITLES } from "./coltSpills";
 
 export type PlantId = "holt" | "colt";
 
@@ -238,12 +239,10 @@ export const COLT_LINES: Record<string, string> = {
   // The weekly pairs (aftermath/pairWords.ts, words.ts).
   "Holt: He shut a radiation door himself, and his dosimeter alarmed. He is well. See him before me.":
     "Colt: He shut a radiation door himself. He's fine, and he's bored. Sit with him first. I can wait.",
-  "Holt: It reached Engineering. I have read last Monday's log. Tommy is at the rope. See him before me.":
+  "Holt: It reached Engineering. I have read that Monday's log. Tommy is at the rope. See him before me.":
     "Colt: It got into Engineering. Tommy's at the rope, and he could use the company. See him first.",
   "Holt: We tripped on nights. The log has the time and the cause. That is what a log is for.":
     "Colt: We tripped on nights, and we're back. Your log is how we fixed it so fast. Get some breakfast.",
-  "Holt: You called one on nights before it got out. I expected a closed room today. Thank you.":
-    "Colt: You called one on nights before it got out. I came in ready for a bad Monday. Thank you.",
   "Holt: I read your night log twice and found nothing to ask you about. That is rare. Thank you.":
     "Colt: Four nights, and I couldn't find one thing to ask you about. I bought pastries. They're for you.",
   "Priya needed a desk, so she has mine. I am standing. I am told it is good for me.":
@@ -334,8 +333,6 @@ export const COLT_LINES: Record<string, string> = {
     "I told the floor what you told me. Two people went straight back and read their own sheets. That's you, that is.",
   "They are still reading.":
     "They're still reading. Come and find me if you want to talk.",
-  "Holt: It would have failed on nights. You stopped it by day, which is cheaper. Thank you.":
-    "Colt: It would've failed on nights, and you'd already stopped it. I slept right through. Thank you.",
 
   // End of day.
   "Holt: Times and places, all week. That's a review I can actually fund. Thank you.":
@@ -451,7 +448,7 @@ export const COLT_LINES: Record<string, string> = {
   "Holt hasn't handed you Board A yet. He's in Control.": "Colt wants to show you Board A himself. He's in Control.",
 };
 
-Object.assign(COLT_LINES, COLT_LINES_CYCLES);
+Object.assign(COLT_LINES, COLT_LINES_CYCLES, COLT_LINES_SPILLS);
 
 /** Lines built from numbers. */
 export const COLT_PATTERNS: [RegExp, string][] = [
@@ -471,6 +468,7 @@ export const NAME_SWAP_OK: string[] = [
   "Close the week with Holt",
   "The board  ·  Holt",
   "Write it up for Holt.",
+  ...SPILL_NAME_SWAPS,
 ];
 
 /** Keys for lines the content scan can't reach (sim.ts strings, variant asks). */
@@ -479,6 +477,7 @@ export const EXTRA_KEYS: string[] = [
   "Find Holt. Afternoon check-in.",
   "Afternoon. The stack's shadow is long. Holt will want a real answer.",
   "Your seat on the review board is still yours. Last vote, as before.",
+  ...Object.keys(SPILL_TITLES),
 ];
 
 export function coltWritten(t: string): boolean {

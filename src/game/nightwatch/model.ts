@@ -258,7 +258,8 @@ function deal(watch: SiteWatch, plan: NightPlan, window: number, r: () => number
     };
     const chain = plan.chain;
     const grid = chain === undefined ? null : take((d) => d.id === "yard-arc" || d.id === "line-down");
-    const pump = chain === undefined ? null : take((d) => d.id === "feed-pump") ?? watch.events.find((d) => d.id === "feed-pump")!;
+    // The pump goes with the grid, unless the turbine deck is roped off from an earlier try.
+    const pump = chain === undefined || closed === "turbine" ? null : take((d) => d.id === "feed-pump") ?? watch.events.find((d) => d.id === "feed-pump")!;
     if (pump) used.add(pump.camera);
     const free = plan.starts.map((_, i) => i).filter((i) => chain === undefined || (i !== chain && i !== chain + 1));
     const blindAt = new Set<number>();

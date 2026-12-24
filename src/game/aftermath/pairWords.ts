@@ -1,6 +1,6 @@
 /**
  * The words for each week's pair (pairs.ts): the first half by day, what you hear on the first three nights, what the
- * last night does, and the week after. Voices and histories: docs/characters.md. Drafts for the owner
+ * last night does, and the day week after. A week's own accident is ownWords.ts. Voices and histories: docs/characters.md. Drafts for the owner
  * (docs/decisions-pending.md).
  *
  * House rules, checked by scripts/aftermath.test.mjs: no exclamation marks, no dashes; Holt's lines never hold a time
@@ -13,9 +13,58 @@ import type { SiteKind } from "../plantLoops";
 /** `speaker` and `note`: something you can see from where you stand, and what is written on it. */
 export type Said = [text: string, mood?: Line["mood"], speaker?: string, note?: string][];
 
-export interface PairWords {
-  /** Why the first half becomes the second. Plain cause and effect. */
+/** One you called in time. It still reached Monday morning: one job, one person, and it is over. Neither answer is wrong. */
+export interface Clean {
+  brief: { title: string; holt: string };
+  /** On Monday's list. */
+  shut: string;
+  tell: string;
+  /** What they say. For a pair, it follows their thanks. */
+  lines: Said;
+  /** Put right while you stand there. */
+  yes: { label: string; reply: string };
+  /** Left until tomorrow. */
+  no: { label: string; reply: string };
+}
+
+/** What every last night's accident needs, whatever is behind it. */
+export interface SpillWords {
+  /** Why it happened. Plain cause and effect. */
   why: string;
+  /** On the turnover: missed, and called in time. */
+  out: string;
+  kept: string;
+  brief: { title: string; holt: string };
+  /** "From your last night: ..." */
+  cause: string;
+  shut: string;
+  still: string;
+  open: string;
+  tell: string;
+  back: string;
+  /** The Monday after, when you missed it. They say what happened (and their half, if they had one), then ask for yours. */
+  rope: {
+    lines: Said;
+    /** What you can say when you let the first half go. */
+    own?: string;
+    owned: string;
+    dodge: string;
+    dodged: string;
+    again: string;
+    late: string;
+    after: { owned: string; dodged: string };
+  };
+  during: Partial<Record<NpcId, string>>;
+  mended: Partial<Record<NpcId, { owned: string; slow: string }>>;
+  /** Two small things on the floor each day it lasts: mid-morning and early afternoon. */
+  events: [string, string];
+  again: string;
+  headline: string;
+  dawn: string;
+  clean: Clean;
+}
+
+export interface PairWords extends SpillWords {
   /** The first half. Week 1 has none: valve 14 is Monday's own job. */
   seed: null | {
     goal: string;
@@ -29,38 +78,9 @@ export interface PairWords {
   held: string;
   /** On the card before each night. */
   hand: { left: string; unseen: string; fixed: string };
-  /** On the turnover: missed, and called in time. */
-  out: string;
-  kept: string;
-  brief: { title: string; holt: string };
-  /** "From your nights: ..." */
-  cause: string;
-  shut: string;
-  still: string;
-  open: string;
-  tell: string;
-  back: string;
-  /** The Monday after. They say their half, then ask for yours. */
-  rope: {
-    lines: Said;
-    /** What you can say when you let the first half go. */
-    own: string;
-    owned: string;
-    dodge: string;
-    dodged: string;
-    again: string;
-    late: string;
-    after: { owned: string; dodged: string };
-  };
-  /** When there was no accident: because of the day, or because of the camera. */
+  rope: SpillWords["rope"] & { own: string };
+  /** When it stopped: because of the day, or because of the camera. */
   thanks: { fixed: string[]; caught: string[] };
-  during: Partial<Record<NpcId, string>>;
-  mended: Partial<Record<NpcId, { owned: string; slow: string }>>;
-  /** Two small things on the floor each day it lasts: mid-morning and early afternoon. */
-  events: [string, string];
-  again: string;
-  headline: string;
-  dawn: string;
 }
 
 type Per = Record<SiteKind, string>;
@@ -82,8 +102,16 @@ const VALVE: PairWords = {
     fixed: "You spoke up about valve 14. Tommy repacked it, and it's dry.",
   },
   out: "The water gets under the door. Engineering will be roped off when the day crew comes back.",
-  kept: "Engineering stays open.",
-  brief: { title: "Valve 14 let go.", holt: "Holt: It reached Engineering. I have read last Monday's log. Tommy is at the rope. See him before me." },
+  kept: "It never gets past the door. Engineering shuts for Monday morning, not for the week.",
+  clean: {
+    brief: { title: "It stopped at the door.", holt: "Holt: You called valve 14 before it got in. The doorway is roped off this morning. See Tommy." },
+    shut: "Engineering's doorway is wet. Tommy wants a second name on it.",
+    tell: "Sign off the doorway with Tommy",
+    lines: [["The doorway's dry, and it's clean. I just want a second name on the sheet before I take the rope down."]],
+    yes: { label: "Hand me the sheet.", reply: "Two names. That's how it should've been on the Tuesday. Okay, rope's down." },
+    no: { label: "Check it once more tomorrow, to be sure.", reply: "Yeah. No harm in that. It can stay up a day. I'd rather be boring." },
+  },
+  brief: { title: "Valve 14 let go.", holt: "Holt: It reached Engineering. I have read that Monday's log. Tommy is at the rope. See him before me." },
   cause: "valve 14 let go",
   shut: "Engineering is roped off. Marcus and Priya are in the break room.",
   still: "Engineering is still roped off. Tommy still has no start time.",
@@ -93,7 +121,7 @@ const VALVE: PairWords = {
   rope: {
     lines: [
       ["You know which valve this is, boss?"],
-      ["Fourteen. I walked past it last Tuesday with my hands full, and I told myself I'd come back. That's my half."],
+      ["Fourteen. I walked past it on the Tuesday with my hands full, and I told myself I'd come back. That's my half."],
       ["There's days of crust on it, so I wasn't the only one. What's your half?", "sharp"],
     ],
     own: "I saw it on the Monday and didn't say. Then I missed it on the camera.",
@@ -166,7 +194,15 @@ const FAN: PairWords = {
     fixed: "You gave Tommy his hour and walked his fan card to Elena. The fan's fixed.",
   },
   out: "The main transformer burns. The parlor will be dark when the day crew comes back.",
-  kept: "The lights stay on.",
+  kept: "You keep the transformer. The parlor's off on Monday morning while they swap the fans.",
+  clean: {
+    brief: { title: "We kept the transformer.", holt: "Holt: You saw the smoke before the fire. Tommy is swapping fans this morning. Thank you." },
+    shut: "The parlor is off this morning while Tommy swaps the fans.",
+    tell: "Find Tommy by the parlor",
+    lines: [["Last fan's going in now. I could put the lights on, or I could run her dark till tomorrow and listen to her. What do you think?"]],
+    yes: { label: "Lights on. Mabel's waiting.", reply: "That's the right answer. Never keep Mabel waiting. There they go." },
+    no: { label: "Listen to her till tomorrow.", reply: "Yeah. I'd sleep better. She's earned some quiet." },
+  },
   brief: { title: "We lost a transformer.", holt: "Holt: The main transformer burned on nights. Nobody was near it. Tommy needs to hear from you." },
   cause: "the main transformer burned",
   shut: "The parlor has no power. The kettle does.",
@@ -177,7 +213,7 @@ const FAN: PairWords = {
   rope: {
     lines: [
       ["Don't bother with the switch in there. It's not your bulb.", "wry"],
-      ["That was a fan card. It sat on my bench since last Wednesday, under my lunch. My kid's fine, by the way. That's my half."],
+      ["That was a fan card. It sat on my bench since that Wednesday, under my lunch. My kid's fine, by the way. That's my half."],
       ["I might save some of the fans if I know how long they cooked. What have you got?"],
     ],
     own: "You told me about the fan, and I let it go. Then I missed the smoke.",
@@ -195,7 +231,7 @@ const FAN: PairWords = {
     ],
     caught: [
       "That transformer you called. The card for it was on my bench, under my lunch. I asked you for an hour and took a week.",
-      "We lost some fans and kept the transformer. Every light in Mabel's parlor says thank you.",
+      "We lost some fans and kept the transformer. That's a good trade. Thank you, boss.",
     ],
   },
   during: {
@@ -246,7 +282,15 @@ const GAUGE: PairWords = {
     fixed: "You quoted Mabel. They dipped the waste tank, found it nearly full, and pumped it down.",
   },
   out: "The drains back up. The break room will be roped off when the day crew comes back.",
-  kept: "The break room stays open.",
+  kept: "The drains hold. The break room shuts on Monday morning while they wipe down one corner.",
+  clean: {
+    brief: { title: "The drains held.", holt: "Holt: You saw the water before it backed up. They are checking one corner this morning. Thank you." },
+    shut: "The break room is shut this morning. One wet corner.",
+    tell: "Have a word with Mabel",
+    lines: [["They've one corner to wipe down, and they want somebody to say where the water stopped. You were looking at it, love."]],
+    yes: { label: "It stopped at the drain. I'll show them.", reply: "Off you go, then. Point, and don't step in it. ...There, that's them done already." },
+    no: { label: "Let them wipe down the whole room.", reply: "I'd have said the same in my day. They can eat in here till tomorrow." },
+  },
   brief: { title: "The break room is roped off.", holt: "Holt: The waste tank ran over and came up through the drains. Mabel had known. She wants to see you." },
   cause: "the waste tank ran over",
   shut: "The break room is roped off. The good couch is inside.",
@@ -256,7 +300,7 @@ const GAUGE: PairWords = {
   back: "Sit in the break room again",
   rope: {
     lines: [
-      ["I had it, love. I had it last Tuesday, and I told everybody not to quote me.", "tired"],
+      ["I had it, love. I had it on the Tuesday, and I told everybody not to quote me.", "tired"],
       ["Forty years I've told people to say it out loud, and I whispered it over a cup of tea so nobody could be cross with me. That's my half."],
       ["They're asking how long it ran. I'd like to give them something better than a guess. What did you see?", "soft"],
     ],
@@ -329,7 +373,15 @@ const DOOR: PairWords = {
     fixed: "You asked Jordan if he'd read the line about door 5. It has a new latch.",
   },
   out: "Jordan shuts the door himself, and his dosimeter alarms. He'll be off the floor when the day crew comes back.",
-  kept: "Jordan stays on the floor.",
+  kept: "You call it before Jordan gets there. They'll still read his badge on Monday morning, to be safe.",
+  clean: {
+    brief: { title: "Nobody touched the door.", holt: "Holt: You called the radiation door before Jordan reached it. They are reading his badge anyway." },
+    shut: "Jordan is at Mabel's this morning while they read his badge.",
+    tell: "Sit with Jordan",
+    lines: [["They're reading my badge anyway, since I was close. It'll be nothing. Could you just, like, ask me something normal?"]],
+    yes: { label: "Who's top of the bowling league?", reply: "Me. I'm top. Tommy says it's because I bring the pencil. ...Oh, hey. That's the lab. I'm clear." },
+    no: { label: "Take the whole day. Nobody minds.", reply: "Really? Okay. Yeah. I didn't sleep much. Thank you." },
+  },
   brief: { title: "Jordan is off the floor.", holt: "Holt: He shut a radiation door himself, and his dosimeter alarmed. He is well. See him before me." },
   cause: "a radiation door swung open",
   shut: "Jordan is at Mabel's until his badge is read.",
@@ -416,7 +468,15 @@ const SWAPPED = (site: SiteKind): PairWords => ({
     fixed: "You read Elena's number back to her. It was 83, not 38, and it's been put right.",
   },
   out: "It gets past one barrier, and the building holds it. The reactor hall will be shut when the day crew comes back.",
-  kept: "The reactor hall stays open.",
+  kept: "The building holds all of it. The reactor hall shuts on Monday morning while they wipe up.",
+  clean: {
+    brief: { title: "It stopped at one barrier.", holt: "Holt: You called it early, and the next barrier was never needed. The hall is shut this morning." },
+    shut: "The reactor hall is shut this morning for one last survey.",
+    tell: "Walk the survey with Elena",
+    lines: [["There's one last survey to walk before I open it. I'd like a second pair of eyes that isn't as tired as mine."]],
+    yes: { label: "I'll read the meter. You write it down.", reply: "And then you read back what I wrote. ...Yes. We both agree. Open the door." },
+    no: { label: "You're tired. Let's do it tomorrow.", reply: "...Yes. I am. That's how this started. Tomorrow, then. Thank you." },
+  },
   brief: { title: "The reactor hall is closed.", holt: "Holt: A barrier failed on nights, and the building held it. Elena is at the hall door. See her first." },
   cause: "a barrier failed at the reactor",
   shut: "The reactor hall is roped off. Go round through Engineering.",
@@ -444,7 +504,7 @@ const SWAPPED = (site: SiteKind): PairWords => ({
       "You read my own number back to me when I was too tired to hear it. Nobody had to be brave on nights. Thank you.",
     ],
     caught: [
-      "You called the one at the reactor before it got anywhere. I drove in expecting a closed hall, and it was just a Monday.",
+      "You called the one at the reactor before it got anywhere. I drove in expecting a closed hall all week, and it's one wet patch.",
       "I'd written thirty-eight where it said eighty-three. I sat in the van for a minute before I came in. Thank you.",
     ],
   },
@@ -495,7 +555,15 @@ const THIRTY: PairWords = {
     fixed: "You caught the thirty on Marcus's sheet. Both pool coolers are running.",
   },
   out: "The pool steams, and the vents carry it into Engineering. It'll be roped off until the air is checked.",
-  kept: "Engineering stays open.",
+  kept: "The pool cools back down. Engineering shuts on Monday morning for one air sample.",
+  clean: {
+    brief: { title: "The pool only got warm.", holt: "Holt: You called the pool early. One air sample, and Engineering opens. See Marcus." },
+    shut: "Engineering is shut this morning for one air sample.",
+    tell: "Read the sample with Marcus",
+    lines: [["There's one air sample to read. I've read it. I'd like you to read it without me telling you what it says."]],
+    yes: { label: "It reads the same as outside.", reply: "That's what I had. I said nothing. Did you notice? I said nothing. Open the room." },
+    no: { label: "Take a second sample tomorrow.", reply: "Two samples. Yes. One is an anecdote. I should've said that." },
+  },
   brief: { title: "Engineering is closed. It is the air.", holt: "Holt: The fuel pool steamed on nights, and the vents carried it here. Marcus needs to hear from you." },
   cause: "the fuel pool overheated",
   shut: "Engineering is roped off. Marcus and Priya are in the break room.",
@@ -586,7 +654,15 @@ const DRIFT = (site: SiteKind): PairWords => ({
     fixed: "You asked Priya if the monitor was right. It was. They found the leak while it was tiny.",
   },
   out: "It gets into the air of the reactor hall. The hall will be shut when the day crew comes back.",
-  kept: "The reactor hall stays open.",
+  kept: "It never reaches the air. The reactor hall shuts on Monday morning while Priya measures it.",
+  clean: {
+    brief: { title: "You believed the old monitor.", holt: "Holt: You called it while it was small. Priya is measuring the hall this morning. She wants company." },
+    shut: "The reactor hall is shut this morning. Priya is measuring it.",
+    tell: "Measure the hall with Priya",
+    lines: [["I've one reading left to take. I know what I want it to say, so I'd rather you took it."]],
+    yes: { label: "Don't tell me what you're hoping for.", reply: "I won't. ...That's it. That's exactly it, and I didn't say a word. The hall's open." },
+    no: { label: "Leave it a day, and see if it holds.", reply: "A reading that's still true tomorrow. That's better than one I like today." },
+  },
   brief: { title: "The old monitor was right.", holt: "Holt: It leaked on nights, and the reactor hall is shut. Priya is at the hall door. She asked for you." },
   cause: "the old monitor was right",
   shut: "The reactor hall is roped off. Go round through Engineering.",
@@ -665,7 +741,15 @@ const RAG: PairWords = {
     fixed: "You called Tommy on the rag. You fixed the flange together, and it's dry.",
   },
   out: "Those are Tommy's boots. He'll be off the floor when the day crew comes back, till they've checked him over.",
-  kept: "Tommy stays on the floor.",
+  kept: "It's one hallway, and it's clean by dawn. They'll still check Tommy over on Monday morning.",
+  clean: {
+    brief: { title: "One hallway. No further.", holt: "Holt: You called the boot prints early. They are checking Tommy over this morning. He is cross." },
+    shut: "Tommy is at Mabel's this morning till they've checked his boots.",
+    tell: "Keep Tommy company",
+    lines: [["They're checking me over anyway. It's my knees they should look at. Tell them I can go, would you?"]],
+    yes: { label: "Show me you can stand on one leg.", reply: "Don't laugh. Don't laugh. ...There. One leg. That's the good one. I'm going back to work." },
+    no: { label: "Let them look at your knees, too.", reply: "You're as bad as my kid. Fine. One day. They can look at both of them." },
+  },
   brief: { title: "Tommy is off the floor.", holt: "Holt: He walked through a leak he had hidden, and he told me so himself. He is well. See him first." },
   cause: "a hidden leak tracked down the hall",
   shut: "Tommy is at Mabel's until they've checked him over.",
@@ -745,7 +829,15 @@ const TIDIED: PairWords = {
     fixed: "You had Holt put the second try back in the log. The diesel has a new fuel pump.",
   },
   out: "The emergency bus sits dead. The power that can be spared gets cut, and that's the parlor.",
-  kept: "The lights stay on.",
+  kept: "The bus comes back in minutes. The parlor's off on Monday morning while they test the diesel.",
+  clean: {
+    brief: { title: "It needed three tries.", holt: "Holt: You called the dead bus early, and the third try held. I am at Mabel's. Come and see me." },
+    shut: "The parlor is off this morning while they test the diesel.",
+    tell: "Hear the diesel start with Holt",
+    lines: [["They are about to start it again. I would like a witness who writes down what happens, and not what I would prefer."]],
+    yes: { label: "I'll count the tries.", reply: "One. It started on one. Write that down. And write down that it used to take three." },
+    no: { label: "Run it all day, then write it down.", reply: "All day. Yes. One good start is only one good start. The lights can wait." },
+  },
   brief: { title: "Half the lights are off.", holt: "Holt: The emergency bus went dead, and the cause was a line I left out of a log. I am at Mabel's." },
   cause: "the emergency bus went dead",
   shut: "The parlor is dark until the diesel is trusted again.",
@@ -831,12 +923,12 @@ const YOURS = (site: SiteKind): PairWords => ({
   seed: {
     goal: "Sign your sheet for Priya",
     lines: [
-      ["The last signature of the ten weeks. It's your sheet and your numbers. All I did was type it up.", "warm"],
+      ["The last signature of the twenty weeks. It's your sheet and your numbers. All I did was type it up.", "warm"],
       [SHEET[site].line, "even", "On your sheet", SHEET[site].note],
       ["You don't have to read it again. It's yours.", "warm"],
     ],
     speak: { label: "It's mine. That's why I'm reading it again.", reply: SHEET[site].found },
-    let: { label: "It's my sheet. Signed.", reply: "Ten weeks. I'm getting you a coffee." },
+    let: { label: "It's my sheet. Signed.", reply: "Twenty weeks. I'm getting you a coffee." },
   },
   whispers: [
     "They've got your sheet up on the wall in here. Priya drew a star on it.",
@@ -850,7 +942,15 @@ const YOURS = (site: SiteKind): PairWords => ({
     fixed: "You read your own sheet again and found the wrong number. The plant is running on the right one.",
   },
   out: "The reactor shuts itself down. The hall will be closed until somebody finds the wrong number.",
-  kept: "The reactor hall stays open.",
+  kept: "It's your own number, and you catch it yourself. The reactor hall shuts on Monday morning for one check.",
+  clean: {
+    brief: { title: "You caught your own mistake.", holt: "Holt: The number was yours, and so was the call. I have seen few people do both. See Priya." },
+    shut: "The reactor hall is shut this morning while they check your sheet.",
+    tell: "Reread your sheet with Priya",
+    lines: [["There's a new sheet, with the right number on it. It needs a signature. Read it first this time. I'll wait."]],
+    yes: { label: "Read it. All of it. Signed.", reply: "All of it? What does the last line say? ...Good. You did read it. The hall's open." },
+    no: { label: "I'll read it tomorrow, with fresh eyes.", reply: "That's the most grown-up thing anyone's ever said to me about a sheet. Tomorrow." },
+  },
   brief: { title: "The wrong number was yours.", holt: "Holt: The hall is shut while they look for it. I think you already know. I am at the hall door." },
   cause: "a wrong number on your own sheet",
   shut: "The reactor hall is roped off. Go round through Engineering.",
@@ -875,10 +975,10 @@ const YOURS = (site: SiteKind): PairWords => ({
   thanks: {
     fixed: [
       "I've told eleven people about your sheet. You read your own number back, and it was wrong, and you said so to my face.",
-      "It would have shut us down on the last night of the ten weeks. Nobody else was ever going to look.",
+      "It would have shut us down on the last night of the twenty weeks. Nobody else was ever going to look.",
     ],
     caught: [
-      "It was your own number, and you caught it on your own camera, on the last night of the ten weeks.",
+      "It was your own number, and you caught it on your own camera, on the last night of the twenty weeks.",
       "I typed it up and didn't check it, because it was yours. That isn't trust. That's laziness with a nice name. Thank you.",
     ],
   },
@@ -902,7 +1002,7 @@ const YOURS = (site: SiteKind): PairWords => ({
   dawn: "Past the gate, two people are carrying rope toward the reactor hall.",
 });
 
-/** Week 1 to 10. Four of them depend on which reactor the site runs. */
+/** The ten parts of the campaign (calendar.ts). Four of them depend on which reactor the site runs. */
 export function pairWords(week: number, site: SiteKind): PairWords {
   switch (Math.min(10, Math.max(1, Math.floor(week) || 1))) {
     case 1:

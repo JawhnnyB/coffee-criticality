@@ -164,6 +164,7 @@ import {
   runOf,
   stampShift,
   transferTo,
+  LAST_FRIDAY,
   verdictCard,
   weekOf,
   weekText,
@@ -177,10 +178,13 @@ import { setBossArt } from "./bossArt";
 import { NIGHT_WALK_MINUTES, setSkyOverride } from "./daylight";
 import { type Mission, missionBoard, nightMissions, withReading } from "./missionBoard";
 import { nightWalkDirection, setNightWalk } from "./week";
-import { afterFor, carryInto, readLedger, writeLedger } from "./aftermath/model";
+import { afterFor, carryInto, pageFor, readLedger, writeLedger } from "./aftermath/model";
+import { dayWeek, nightsUnfinished, nightWeek, NIGHTS_STOOD, restartNights, weekName, weekOnWall } from "./calendar";
 import { setNewFloor } from "./aftermath/rope";
 import { floorStep, newFloor, nextStep, pinPeople, ropeLine, ropesNow, travelShut } from "./aftermath/step";
-import { pairTalk } from "./aftermath/talk";
+import { coldWordsHint } from "./weekend/hint";
+import { heldIssues, holdIssues, issuesOf, readIssues, writeIssues } from "./weekend/issues";
+import { LOOK, nightWalkTalk, openingTalk } from "./weekend/talk";
 import { fromTheNights } from "./aftermath/words";
 import { fridayLog } from "./refuel/byType";
 import { validBundle, referenceBundle } from "./refuel/bwrBundle";
@@ -334,6 +338,21 @@ function AuthChip() {
 }
 
 /** What the menu says about the save on disk. Wall-clock time, then day or night. */
+/** Where their usual hello makes sense (content.ts NPC_INTRO): nobody talks to a pump, or stands up from a desk, at a rope. */
+const WHO_AT: Partial<Record<NpcId, RoomId>> = { tommy: "maintenance", holt: "control", marcus: "engineering" };
+
+/** Their trust on the morning this week began: what the last one left, or where a stranger starts. */
+function weekStart(plant: PlantId): Record<NpcId, number> {
+  const was = readCarry(plant)?.trust ?? {};
+  return Object.fromEntries((Object.keys(NPCS) as NpcId[]).map((id) => [id, Math.max(NPCS[id].startTrust, was[id] ?? 0)])) as Record<NpcId, number>;
+}
+
+/** Is the saved shift at this plant on its nights? For the title screen. */
+function savedOnNights(plant: PlantId): boolean {
+  const f = peekSave()?.flags;
+  return !!f && plantOf(f) === plant && !!f["rot:nights"];
+}
+
 function formatSaveNote(data: ReturnType<typeof peekSave>): string {
   if (!data || !Number.isFinite(data.savedAt)) return "";
   const d = new Date(data.savedAt);
@@ -347,7 +366,9 @@ function formatSaveNote(data: ReturnType<typeof peekSave>): string {
     while (flags[`night:${n + 1}:done`]) n += 1;
     where = `Night ${Math.min(4, n + 1)}`;
   }
-  return `Saved ${hh}:${mm}, ${where}`;
+  const part = weekOf(flags);
+  const week = part ? `Week ${flags["rot:nights"] ? nightWeek(part) : dayWeek(part)}, ` : "";
+  return `Saved ${hh}:${mm}, ${week}${where}`;
 }
 
 /** A screen that is not part of the menu. Its module loads the first time it is shown. */
@@ -468,6 +489,8 @@ export function GameApp() {
    */
   const nightWalkRef = useRef<null | { n: number; arrived: number; prev: Pick<GameState, "mode" | "room" | "x" | "y" | "facing" | "minutes" | "period" | "timeLabel"> }>(null);
   const [nightWalkNo, setNightWalkNo] = useState(0);
+  /** Goes up when a night week starts over, so its cards do too. */
+  const [nightsKey, setNightsKey] = useState(0);
   const startNightWalk = (n: number) => {
     const s = stateRef.current;
     nightWalkRef.current = { n, arrived: 0, prev: { mode: s.mode, room: s.room, x: s.x, y: s.y, facing: s.facing, minutes: s.minutes, period: s.period, timeLabel: s.timeLabel } };
@@ -485,7 +508,8 @@ export function GameApp() {
     s.npcLive = {};
     s.announce = `Night ${n} · Cafe`;
     s.announceT = 2.6;
-    pushMsg(s, "Mabel's closing up. \"Go on, love. The light will be on when you're done.\"");
+    const cold = !!heldIssues(s.flags).mabel;
+    pushMsg(s, cold ? "The café's dark. There's a cup out on the counter with your name by it." : n === 1 ? "Mabel's closing up. She looks like she's got something to tell you." : "Mabel's closing up. \"Go on, love. The light will be on when you're done.\"");
     setNightWalkNo(n);
     applyMode("play");
     refresh();
@@ -1093,7 +1117,7 @@ export function GameApp() {
       const rope = roped ? ropes.find((r) => r.room === s.room && r.to === roped) : null;
       if (rope && performance.now() - lockToastRef.current > 6000) {
         lockToastRef.current = performance.now();
-        pushMsg(s, ropeLine(after, s.day, !!nightWalkRef.current, weekOf(s.flags)));
+        pushMsg(s, ropeLine(after, s.day, !!nightWalkRef.current, weekOf(s.flags), plantOf(s.flags)));
       }
       const on = flowOn(s);
       const beat = on ? beatOf(s) : null;
@@ -1247,8 +1271,8 @@ export function GameApp() {
       const walking = nightWalkRef.current;
       const a = s.flags["rot:nights"] && !walking ? emptyActions() : collectActions(keys, edges, stickRef.current);
       if (walking) {
-        // A walk, not a shift: no talking, sitting, peer-checks or reports on the way in.
-        a.interact = false;
+        // A walk, not a shift: no sitting, peer-checks or reports on the way in. You can say hello to whoever is there.
+        if (s.mode !== "dialogue" && !facedRef.current && !s.nearNpc) a.interact = false;
         a.peer = false;
         a.report = false;
         a.hide = false;
@@ -1403,8 +1427,22 @@ export function GameApp() {
         if (npc) {
           const first = !s.flags[`social:met:${npc}`];
           s.flags[`social:met:${npc}`] = true;
-          // What the nights left comes first (aftermath/talk.ts). One thing in a conversation, never two.
-          if (first || !pairTalk(s, contextOf(s.flags).after ?? null, weekOf(s.flags), siteKind(s.plant))) addScene(s, first);
+          const week = weekOf(s.flags);
+          const walk = nightWalkRef.current;
+          if (walk) nightWalkTalk(s, walk.n, week, heldIssues(s.flags));
+          else {
+            // What the nights left, who isn't speaking to you, and their weekend come first (weekend/talk.ts). One thing
+            // in a conversation, never two.
+            const taken = !first && openingTalk(s, {
+              after: contextOf(s.flags).after ?? null,
+              week,
+              site: siteKind(s.plant),
+              plant: plantOf(s.flags),
+              issues: readIssues(plantOf(s.flags), week),
+              close: tierOf(s, npc) >= 1,
+            });
+            if (!taken) addScene(s, first);
+          }
         }
         const voiced = voiceFor(s, s.dialogue);
         if (voiced !== s.dialogue) {
@@ -1538,8 +1576,6 @@ export function GameApp() {
     writeCampaign(r.c);
     setCamp(r.c);
     setVerdict(r.verdict);
-    // Ten weeks done: the computer opens (deskLock.ts), and stays open.
-    if (r.verdict === "finale") earnDesk();
   }, [mode]);
 
   const s = stateRef.current;
@@ -1549,6 +1585,9 @@ export function GameApp() {
   setWeekContext(ctxNow);
   setBossArt(plantOf(s.flags));
   const plantNow: PlantId = s.role ? plantOf(s.flags) : camp.plant;
+  /** Friday's verdict, for the card at the end of the nights. */
+  const decidedNow = runOf(camp, plantNow).decided;
+  const dawnVerdict = decidedNow && decidedNow.week === weekOf(s.flags) ? decidedNow.verdict : null;
   /** A line as it reads at this plant, this week. */
   const say = (t: string) => weekText(plantText(t, plantNow), ctxNow);
   const sayCoach = (t: string | null) => (t ? say(t) : null);
@@ -1684,11 +1723,15 @@ export function GameApp() {
     const unit = over ? null : was.plant;
     writeCarry(over ? null : snapshotCrew(was, readCarry(wasPlant)), wasPlant);
     // The campaign moves on if the week reached its ending; a week abandoned part-way replays.
-    const nextCamp = advanceWeek(readCampaign());
+    const part = weekOf(was.flags);
+    const nextCamp = advanceWeek(readCampaign(), !!was.flags[NIGHTS_STOOD], wasPlant);
     writeCampaign(nextCamp);
     setCamp(nextCamp);
     // What the nights did is felt in the week that follows them (aftermath/model.ts), and only that one.
-    writeLedger(wasPlant, over ? null : carryInto(readLedger(wasPlant), weekOf(was.flags), runOf(nextCamp, wasPlant).week));
+    const nextPart = runOf(nextCamp, wasPlant).week;
+    // Whoever was holding something against you on the Friday still is (weekend/issues.ts).
+    writeIssues(wasPlant, over ? null : { week: nextPart, who: heldIssues(was.flags) });
+    writeLedger(wasPlant, over ? null : carryInto(readLedger(wasPlant), part, nextPart));
     setVerdict(null);
     wipeSave();
     resetShift(s);
@@ -1720,6 +1763,8 @@ export function GameApp() {
     writeCarry(null, "colt");
     writeLedger("holt", null);
     writeLedger("colt", null);
+    writeIssues("holt", null);
+    writeIssues("colt", null);
     wipeSave();
     resetShift(s);
     setSaved(false);
@@ -1754,6 +1799,26 @@ export function GameApp() {
     refresh();
   };
 
+  /** The night week from night 1 again: the days stay as they were, and what the nights did is wiped. */
+  const nightsAgain = () => {
+    if (!s.role && !hydrateSave(s)) return;
+    const plant = plantOf(s.flags);
+    const book = readLedger(plant);
+    restartNights(s.flags);
+    if (book && pageFor(book, weekOf(s.flags), siteKind(s.plant)) === book) writeLedger(plant, null);
+    setAskWipe(false);
+    setNightsKey((k) => k + 1);
+    unlockAudio();
+    playBlip("ok");
+    s.mode = "play";
+    writeSave(s, true);
+    setSaved(true);
+    applyMode("play");
+    refresh();
+  };
+
+  /** In the middle of a night week: the next day week starts when the last night is stood, and no sooner. */
+  const wipeNights = askWipe && nightsUnfinished((s.role ? s : (peekSave() ?? s)).flags);
   /** Asking about a first week that never reached its ending. */
   const wipeOver = askWipe && startsOver((s.role ? s : (peekSave() ?? s)).flags);
 
@@ -2222,7 +2287,7 @@ export function GameApp() {
               holt: !!s.flags.holtTalked,
               resolved: s.incidentResolved,
             }))}
-            nearLabel={hallLabel(nearPrompt(s.nearLabel, s.nearNpc, s.nearNpc ? NPCS[s.nearNpc]?.name : undefined), siteKind(s.plant), s.room)}
+            nearLabel={say(hallLabel(nearPrompt(s.nearLabel, s.nearNpc, s.nearNpc ? NPCS[s.nearNpc]?.name : undefined), siteKind(s.plant), s.room))}
             canSkip={!flowOn(s) && canSkipAhead(s)}
             onSkip={() => {
               const st = stateRef.current;
@@ -2272,7 +2337,7 @@ export function GameApp() {
             onHow={() => goMenu("how")}
             onCredits={() => goMenu("credits")}
             onDesk={desk ? openDeskFromTitle : undefined}
-            plantPick={<PlantPick plant={camp.plant} week={runOf(camp).week} standDown={camp.plant === "holt" && runOf(camp).standDown} onPick={pickPlant} dark />}
+            plantPick={<PlantPick plant={camp.plant} week={runOf(camp).week} nights={savedOnNights(camp.plant)} standDown={camp.plant === "holt" && runOf(camp).standDown} onPick={pickPlant} dark />}
           />
         )}
 
@@ -2307,7 +2372,7 @@ export function GameApp() {
             </p>
             <p className="mt-2 text-xs text-subtle" data-testid="game-version">{GAME_VERSION}</p>
             <div className="mt-6 flex w-full max-w-xs flex-col gap-2">
-              <PlantPick plant={camp.plant} week={runOf(camp).week} standDown={camp.plant === "holt" && runOf(camp).standDown} onPick={pickPlant} />
+              <PlantPick plant={camp.plant} week={runOf(camp).week} nights={savedOnNights(camp.plant)} standDown={camp.plant === "holt" && runOf(camp).standDown} onPick={pickPlant} />
               {saved ? (
                 <>
                 <button
@@ -2500,9 +2565,9 @@ export function GameApp() {
           <PixelBrief
             day={s.day || 1}
             kicker={say(dayDef(s.day || 1).kicker)}
-            title={dayDef(s.day || 1).title}
+            title={say(dayDef(s.day || 1).title)}
             holt={say(dayDef(s.day || 1).holt)}
-            items={dayDef(s.day || 1).items}
+            items={dayDef(s.day || 1).items.map(say)}
             yesterday={yesterdayLine(s.day || 1, s.weekLog, s.residue) ?? fromTheNights(ctxNow.after ?? null)}
             onWalk={() => {
               if (isRevealing()) requestSkip();
@@ -2517,15 +2582,18 @@ export function GameApp() {
             line={line}
             item={backdropAt(s.dialogue, s.dialogueI)?.kind === "memory" ? undefined : heldItem(s.dialogue, s.dialogueI)}
             npc={line.note ? null : (speakerNpc(line.speaker) ?? s.talkNpc)}
-            role={line.note ? "" : (speakerNpc(line.speaker) ?? s.talkNpc) ? NPCS[(speakerNpc(line.speaker) ?? s.talkNpc)!].role : ""}
-            beat={!line.note && s.talkNpc && (speakerNpc(line.speaker) ?? s.talkNpc) === s.talkNpc ? say(NPC_INTRO[s.talkNpc].beat) : undefined}
-            who={s.talkNpc && s.dialogueI === 0 && line.speaker && !introTalkRef.current.on ? say(NPC_INTRO[s.talkNpc].who) : undefined}
-            time={s.timeLabel}
+            role={line.note || line.speaker === LOOK ? "" : (speakerNpc(line.speaker) ?? s.talkNpc) ? NPCS[(speakerNpc(line.speaker) ?? s.talkNpc)!].role : ""}
+            beat={!line.note && s.dialogue[0]?.speaker !== LOOK && s.talkNpc && (speakerNpc(line.speaker) ?? s.talkNpc) === s.talkNpc ? say(NPC_INTRO[s.talkNpc].beat) : undefined}
+            who={s.talkNpc && s.dialogueI === 0 && line.speaker && line.speaker !== LOOK && !introTalkRef.current.on && (WHO_AT[s.talkNpc] ?? s.room) === s.room ? say(NPC_INTRO[s.talkNpc].who) : undefined}
+            time={nightWalkNo ? "18:00" : s.timeLabel}
             room={backdropAt(s.dialogue, s.dialogueI)?.caption ?? ROOMS[s.room].name}
             hearts={s.talkNpc ? heartCount(s.trust[s.talkNpc]) : 0}
             pendingChoices={pendingChoices}
             onChoice={(c) => {
               pickChoice(s, c);
+              // The sim gives every answer a warm face. A door shut in yours isn't one.
+              const said = s.dialogue[s.dialogueI];
+              if (c.mood && said) said.mood = c.mood;
               playBlip("ok");
               refresh();
             }}
@@ -2721,7 +2789,7 @@ export function GameApp() {
           <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/55">
             <div className="flex min-h-full items-start justify-center p-3 pb-28 sm:items-center sm:p-6">
             <div
-              className={"paper cc-paper-in mx-auto w-full max-w-xl p-4 sm:p-5" + (verdict && weekOf(s.flags) >= 1 && verdictCard(verdict, weekOf(s.flags), plantNow, kindNow).plate ? " md:max-w-[688px]" : "")}
+              className={"paper cc-paper-in mx-auto w-full max-w-xl p-4 sm:p-5" + (verdict && verdict !== "finale" && weekOf(s.flags) >= 1 && verdictCard(verdict, weekOf(s.flags), plantNow, kindNow).plate ? " md:max-w-[688px]" : "")}
               data-testid="paper-ending"
             >
               <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">
@@ -2741,17 +2809,7 @@ export function GameApp() {
                 </ul>
               ) : null}
               <p className="mt-3 text-[11px] text-[#6a4a32]">Teaching model, not a license.</p>
-              {verdict && weekOf(s.flags) >= 1 ? <VerdictBlock verdict={verdict} week={weekOf(s.flags)} plant={plantNow} kind={kindNow} /> : null}
-              {verdict === "finale" ? (
-                <div className="mt-4 border border-[#6a4a32] bg-[#f8f0de] p-3" data-testid="desk-earned">
-                  <p style={{ fontFamily: "var(--font-body)", fontSize: 15, lineHeight: 1.5, margin: 0 }}>
-                    Mabel slides her laptop across the counter and opens the lid. "It's yours now, love. Everyone's put something on it for you."
-                  </p>
-                  <button type="button" className="paper-btn-primary" style={{ marginTop: 10 }} data-testid="open-desk-earned" onClick={() => openOnDesk(null)}>
-                    Open the computer
-                  </button>
-                </div>
-              ) : null}
+              {verdict && weekOf(s.flags) >= 1 ? <VerdictBlock verdict={verdict} week={weekOf(s.flags)} plant={plantNow} kind={kindNow} friday /> : null}
               <div className="mt-5 flex flex-col gap-2">
                 {verdict === "transfer" ? (
                   <button type="button" className="paper-btn-primary" style={{ minHeight: 44 }} data-testid="transfer-colt" onClick={startAtColt}>
@@ -2768,6 +2826,8 @@ export function GameApp() {
                     // Ending mode is not a shift the menu can continue. Stand on the dusk lot, which can be saved.
                     beginEndingWalk(s);
                     s.flags["rot:nights"] = true;
+                    // What the crew holds against you, from this week's own record, before the nights turn the ledger's page.
+                    holdIssues(s.flags, issuesOf(s, weekStart(plantNow), readLedger(plantNow), weekOf(s.flags)));
                     s.closePrompt = false;
                     keysRef.current.clear();
                     edgesRef.current.clear();
@@ -2778,19 +2838,7 @@ export function GameApp() {
                     refresh();
                   }}
                 >
-                  Rotate to nights
-                </button>
-                )}
-                {verdict === "transfer" ? null : (
-                <button
-                  type="button"
-                  className="paper-btn-primary"
-                  data-testid="new-shift-ending"
-                  onClick={() => {
-                          setAskWipe(true);
-                  }}
-                >
-                  {verdict && weekOf(s.flags) >= 1 ? verdictCard(verdict, weekOf(s.flags), plantNow, kindNow).next : "New week"}
+                  {weekName(Math.max(1, weekOf(s.flags)), true)}
                 </button>
                 )}
                 <button
@@ -2810,10 +2858,31 @@ export function GameApp() {
 
         {s.flags["rot:nights"] && !nightWalkNo && (!s.flags["rot:complete"] || mode === "play") ? (
           <NightRotation
+            key={nightsKey}
             s={s}
             onWalk={startNightWalk}
+            issues={heldIssues(s.flags)}
+            next={dawnVerdict ? verdictCard(dawnVerdict, weekOf(s.flags), plantNow, kindNow).next : weekName(weekOf(s.flags) + 1, false)}
+            close={dawnVerdict === "finale" ? (
+              <>
+                <VerdictBlock verdict="finale" week={weekOf(s.flags)} plant={plantNow} kind={kindNow} />
+                <div className="mt-4 border border-[#6a4a32] bg-[#f8f0de] p-3" data-testid="desk-earned">
+                  <p style={{ fontFamily: "var(--font-body)", fontSize: 15, lineHeight: 1.5, margin: 0 }}>
+                    Mabel slides her laptop across the counter and opens the lid. "It's yours now, love. Everyone's put something on it for you."
+                  </p>
+                  <button type="button" className="paper-btn-primary" style={{ marginTop: 10 }} data-testid="open-desk-earned" onClick={() => openOnDesk(null)}>
+                    Open the computer
+                  </button>
+                </div>
+              </>
+            ) : null}
+            onDawn={() => {
+              // Twenty weeks done: the computer opens (deskLock.ts), and stays open. The calendar ends on nights.
+              if (dawnVerdict === "finale") earnDesk();
+            }}
             onNewWeek={() => {
-              setAskWipe(true);
+              // The last night is stood, so there is nothing to lose and nothing to ask.
+              beginNewWeek();
             }}
             onMenu={() => goMenu("menu")}
           />
@@ -2919,22 +2988,32 @@ export function GameApp() {
           data-testid="wipe-confirm"
         >
           <div className="paper w-full max-w-sm p-5">
-            <p className="font-display text-2xl text-[#16110d]">{wipeOver ? "Start again from Monday?" : "Start a new week?"}</p>
+            <p className="font-display text-2xl text-[#16110d]">{wipeNights ? "You're on nights" : wipeOver ? "Start again from Monday?" : "Start this week again?"}</p>
             <p className="mt-2 text-sm leading-relaxed text-[#3a2818]">
-              This clears Day {peekSave()?.day ?? s.day}: the culture, the catches and the saved shift.
+              {wipeNights
+                ? "The next day shift starts when the last night of this week is stood. You can start the night week again from its first night. Your days stay as they were."
+                : `This clears Day ${peekSave()?.day ?? s.day}: the culture, the catches and the saved shift.`}
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-[#3a2818]" data-testid="wipe-crew-note">
-              {wipeOver
-                ? "You haven't finished a week yet, so nobody will remember you. You start at the letter."
-                : "The crew remembers you: who you've met, what you've been through together, and what they gave you. Your badge and your plant stay too."}
-            </p>
+            {wipeNights ? null : (
+              <p className="mt-2 text-sm leading-relaxed text-[#3a2818]" data-testid="wipe-crew-note">
+                {wipeOver
+                  ? "You haven't finished a week yet, so nobody will remember you. You start at the letter."
+                  : "The crew remembers you: who you've met, what you've been through together, and what they gave you. Your badge and your plant stay too."}
+              </p>
+            )}
             <div className="mt-5 flex flex-col gap-2">
-              <button type="button" className="btn-primary" data-testid="wipe-confirm-yes" onClick={() => beginNewWeek()}>
-                {wipeOver ? "Start again" : "New week"}
-              </button>
+              {wipeNights ? (
+                <button type="button" className="paper-btn-primary" style={{ minHeight: 44 }} data-testid="wipe-nights" onClick={nightsAgain}>
+                  Start these nights again
+                </button>
+              ) : (
+                <button type="button" className="paper-btn-primary" style={{ minHeight: 44 }} data-testid="wipe-confirm-yes" onClick={() => beginNewWeek()}>
+                  {wipeOver ? "Start again" : "Start it again"}
+                </button>
+              )}
               {wipeOver ? null : (
                 <button type="button" className="btn-ghost" data-testid="wipe-confirm-strangers" style={{ color: "#16110d", borderColor: "#16110d" }} onClick={() => beginNewWeek(true)}>
-                  New week, as a stranger
+                  Start over, as a stranger
                 </button>
               )}
               <button type="button" className="btn-ghost" data-testid="wipe-confirm-no" style={{ color: "#16110d", borderColor: "#16110d" }} onClick={() => setAskWipe(false)}>
@@ -3264,7 +3343,7 @@ function FridayDesk({
 }
 
 /** Holt's plant or Colt's, on the title screen. A saved shift keeps its own plant; this picks the next new one. */
-function PlantPick({ plant, week, standDown, onPick, dark = false }: { plant: PlantId; week: number; standDown: boolean; onPick: (p: PlantId) => void; dark?: boolean }) {
+function PlantPick({ plant, week, nights, standDown, onPick, dark = false }: { plant: PlantId; week: number; nights: boolean; standDown: boolean; onPick: (p: PlantId) => void; dark?: boolean }) {
   const ink = dark ? "#f3e6d0" : undefined;
   const chosen = PLANTS.find((p) => p.id === plant) ?? PLANTS[0];
   return (
@@ -3286,7 +3365,7 @@ function PlantPick({ plant, week, standDown, onPick, dark = false }: { plant: Pl
         ))}
       </div>
       <div className="mt-1 text-[12px] leading-snug" style={{ color: ink }} data-testid="plant-line">
-        {chosen.line} Week {week} of 10{standDown ? ", stand-down" : ""}.
+        {chosen.line} {weekOnWall(week, nights)}{standDown ? ", stand-down" : ""}.
       </div>
     </div>
   );
@@ -3339,8 +3418,8 @@ function WeekStrip({ s }: { s: GameState }) {
 }
 
 /** The week's verdict on the ending card: stand-down, lifted, transfer, Colt's regroup or the finale. */
-function VerdictBlock({ verdict, week, plant, kind }: { verdict: Verdict; week: number; plant: PlantId; kind: PlantType }) {
-  const card = verdictCard(verdict, week, plant, kind);
+function VerdictBlock({ verdict, week, plant, kind, friday = false }: { verdict: Verdict; week: number; plant: PlantId; kind: PlantType; friday?: boolean }) {
+  const card = friday && verdict === "finale" ? LAST_FRIDAY : verdictCard(verdict, week, plant, kind);
   if (!card.title) return null;
   return (
     <div className="mt-4 border-t-2 border-[#16110d] pt-3" data-testid={`verdict-${verdict}`}>
@@ -3959,7 +4038,7 @@ function PauseStage({
                     {met ? (
                       <div className="mt-0.5 text-[11px]" data-testid={`crew-${id}`}>
                         <span className="font-mono tracking-wide text-fg">{TIER_NAME[tierOf(s, id)]}</span>
-                        <span className="text-subtle"> · {nextHint(s, id)}</span>
+                        <span className="text-subtle"> · {pv(coldWordsHint(s.flags, id) ?? nextHint(s, id))}</span>
                         <span className="text-subtle"> · pages {personCount(id, album).got}/{personCount(id, album).of}</span>
                         <ul className="mt-0.5 space-y-0.5 text-muted">
                           {knownAbout(s, id).slice(1).map((k) => (

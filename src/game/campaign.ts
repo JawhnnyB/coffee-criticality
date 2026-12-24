@@ -1,5 +1,9 @@
 /**
- * The long game: ten weeks, two plants, the stand-down and the transfer.
+ * The long game: ten parts, two plants, the stand-down and the transfer.
+ *
+ * Changed by the owner, 23 December 2026: day weeks and night weeks take turns, so each of the ten parts below is two
+ * weeks on the wall, days then nights, and the game is twenty weeks long (calendar.ts). "Week" in this file's code still
+ * means the part, 1 to 10, because the fuel cycle and every save count in those. What a player reads uses the wall.
  *
  * The owner, 25 November 2026:
  *   - Ten weeks, with fuel shuffles at weeks 3, 6 and 9. Each three-week block is one fuel cycle in miniature:
@@ -27,6 +31,7 @@ export { fridayJob, type FridayJob };
 import type { DayDef } from "./week";
 import { COLT_FULL, PLANT_FLAG, plantOf, type PlantId } from "./coltVoice";
 import { profileGet, profileSet } from "./profile";
+import { dayWeek, weekName, weekOnWall } from "./calendar";
 import { afterDay, pairDay } from "./aftermath/brief";
 import { afterFor, readLedger, type After } from "./aftermath/model";
 
@@ -159,17 +164,19 @@ export function decideWeek(c: Campaign, flags: Record<string, boolean>, fear: bo
 }
 
 /**
- * A new week. If the last one reached its ending, move on (week 10 rolls round to a new campaign, the crew still
- * remembering you); a stand-down verdict makes the next week a stand-down. A week abandoned part-way replays.
+ * A new day week. If the last one reached its ending and its nights were stood, move on (part 10 rolls round to a new
+ * campaign, the crew still remembering you); a stand-down verdict makes the next one a stand-down. One abandoned
+ * part-way replays, and so does one whose nights were never stood: `stood` is about `plant`, the shift being left.
  */
-export function advanceWeek(c: Campaign): Campaign {
-  return { ...c, holt: advanceRun(c.holt), colt: advanceRun(c.colt) };
+export function advanceWeek(c: Campaign, stood = true, plant: PlantId = c.plant): Campaign {
+  return { ...c, holt: advanceRun(c.holt, plant !== "holt" || stood), colt: advanceRun(c.colt, plant !== "colt" || stood) };
 }
 
-function advanceRun(run: PlantRun): PlantRun {
+function advanceRun(run: PlantRun, stood: boolean): PlantRun {
   if (!run.decided || run.decided.week !== run.week) return run;
   const v = run.decided.verdict;
   if (v === "transfer") return run; // transferTo() handles it.
+  if (!stood) return { ...run, decided: null };
   return {
     ...run,
     week: v === "finale" ? 1 : Math.min(CAMPAIGN_WEEKS, run.week + 1),
@@ -199,7 +206,7 @@ export interface CycleWeek {
   week: number;
   cycle: number;
   phase: Phase;
-  /** "Cycle 2 · Middle of cycle" */
+  /** "Week 9 of 20 · Day shift · Cycle 2 · Middle of cycle" */
   label: string;
   /** Teaching numbers. */
   boronPpm: number;
@@ -271,7 +278,7 @@ function pebbleWeek(week: number): Pick<CycleWeek, "line" | "numbers" | "label" 
   return {
     line,
     phase: eq ? "eq" : "moc",
-    label: `Week ${week} of ${CAMPAIGN_WEEKS} · ${eq ? "Equilibrium core" : "Running in"}`,
+    label: `${weekOnWall(week, false)} · ${eq ? "Equilibrium core" : "Running in"}`,
     numbers: "Helium 250 → 750 °C · About 400 fresh pebbles a day · No outages",
   };
 }
@@ -289,7 +296,7 @@ function saltWeek(week: number): Pick<CycleWeek, "line" | "numbers" | "label" | 
   return {
     line,
     phase: eq ? "eq" : "moc",
-    label: `Week ${week} of ${CAMPAIGN_WEEKS} · ${eq ? "Equilibrium salt" : `Salt week ${week}`}`,
+    label: `${weekOnWall(week, false)} · ${eq ? "Equilibrium salt" : "The salt is ageing"}`,
     numbers: `Salt outlet ≈ 650 °C · Lanthanides ≈ ${Math.round(saltWeekStart(week).lanth)} pcm · No outages`,
   };
 }
@@ -319,7 +326,7 @@ function pwrWeek(week: number): CycleWeek {
     week: w,
     cycle,
     phase,
-    label: `Week ${w} of ${CAMPAIGN_WEEKS} · ${phase === "eq" ? PHASE_NAME.eq : `Cycle ${cycle} · ${PHASE_NAME[phase]}`}`,
+    label: `${weekOnWall(w, false)} · ${phase === "eq" ? PHASE_NAME.eq : `Cycle ${cycle} · ${PHASE_NAME[phase]}`}`,
     boronPpm,
     efpd,
     mtcPcmPerF,
@@ -431,7 +438,7 @@ export function weekText(t: string, ctx: WeekContext): string {
 export interface VerdictCard {
   title: string;
   body: string[];
-  /** The main button. */
+  /** The button that comes after its nights: the next day week. */
   next: string;
   /** A 320x180 picture above the card: public/art/plates/plate-<plate>.png (tools/artkit/plates.py). */
   plate?: "standdown" | "regroup" | "transfer" | "finale" | "finale-colt";
@@ -444,11 +451,11 @@ export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: Plan
       return {
         title: "Holt calls a stand-down",
         body: [
-          "Monday, 06:30. Every phone on site rings at once. Work stops. Holt is standing in the break room with Mabel's coffee urn and no slides.",
+          "A reactor still needs a watch, so your nights stand. The stand-down starts the Monday after them, at 06:30. Every phone on site will ring at once.",
           "Holt: I've read the week. People stopped saying things out loud, and that's how plants get hurt. That starts with me. This week we rebuild it, or we stop pretending.",
           "One week. If the floor is still afraid when it ends, you can ask to go somewhere it isn't.",
         ],
-        next: "Begin the stand-down week",
+        next: `Week ${dayWeek(week + 1)} · Stand-down`,
         plate: "standdown",
       };
     case "lifted":
@@ -458,7 +465,7 @@ export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: Plan
           "Holt takes the notice off the board himself. He doesn't make a speech.",
           "Holt: Thank you. I mean all of you, and I mean you. It's not fixed. It's moving the right way, and that's the only way it ever gets fixed.",
         ],
-        next: `Week ${Math.min(CAMPAIGN_WEEKS, week + 1)}`,
+        next: weekName(Math.min(CAMPAIGN_WEEKS, week + 1), false),
       };
     case "transfer":
       return {
@@ -479,15 +486,15 @@ export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: Plan
           "Colt doesn't call it a stand-down. He calls it coffee, and he buys it.",
           "Colt: Heads went down this week. When that happens here, it's usually something I did or didn't do. So, tell me. Then we go again.",
         ],
-        next: `Week ${Math.min(CAMPAIGN_WEEKS, week + 1)}`,
+        next: weekName(Math.min(CAMPAIGN_WEEKS, week + 1), false),
         plate: "regroup",
       };
     case "finale": {
       const first: Record<PlantType, string> = {
-        pwr: "Ten weeks. Three outages. Every assembly in the core now is one you placed, and the loading pattern has settled into the same shape it'll keep, cycle after cycle.",
-        bwr: "Ten weeks. Three outages. Every bundle in the core now is one you designed, and the loading has settled into the shape it'll keep, cycle after cycle.",
-        pebble: "Ten weeks, and not one outage. The running-in is over: the pebbles in the core are the equilibrium mix your pass count makes.",
-        msr: "Ten weeks. The salt has reached equilibrium: what you feed in balances what the pump bowl strips and what cleanup takes out.",
+        pwr: "Twenty weeks. Three outages. Every assembly in the core now is one you placed, and the loading pattern has settled into the same shape it'll keep, cycle after cycle.",
+        bwr: "Twenty weeks. Three outages. Every bundle in the core now is one you designed, and the loading has settled into the shape it'll keep, cycle after cycle.",
+        pebble: "Twenty weeks, and not one outage. The running-in is over: the pebbles in the core are the equilibrium mix your pass count makes.",
+        msr: "Twenty weeks. The salt has reached equilibrium: what you feed in balances what the pump bowl strips and what cleanup takes out.",
       };
       const sign: Record<PlantType, string> = {
         pwr: "The flux map is flat enough to sign.",
@@ -507,9 +514,18 @@ export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: Plan
       };
     }
     default:
-      return { title: "", body: [], next: `Week ${Math.min(CAMPAIGN_WEEKS, week + 1)}` };
+      return { title: "", body: [], next: weekName(Math.min(CAMPAIGN_WEEKS, week + 1), false) };
   }
 }
+
+/**
+ * Friday of the last day week. The ending proper waits for the last night, because the calendar ends on nights.
+ */
+export const LAST_FRIDAY: VerdictCard = {
+  title: "One week left",
+  body: ["That was the last of the day shifts. Four nights to stand, and then it's finished. Everybody seems to be walking a little slower to their cars."],
+  next: weekName(CAMPAIGN_WEEKS, true),
+};
 
 /** Who sits in the director's chair, for the title screen. */
 export const PLANTS: { id: PlantId; title: string; line: string; boss: string }[] = [

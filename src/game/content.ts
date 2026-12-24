@@ -67,6 +67,8 @@ export interface Choice {
   trust?: number;
   culture?: number;
   flag?: string;
+  /** Their face while they answer. Without it, warm: most answers are. */
+  mood?: Mood;
 }
 
 export interface Line {

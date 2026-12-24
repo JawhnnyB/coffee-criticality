@@ -311,7 +311,7 @@ export function setIntroPins(pins: Partial<Record<NpcId, NpcSlot>>) {
   introPins = pins;
 }
 export function nightPost(id: NpcId): NpcSlot {
-  if (id === "mabel") return { room: "cafe", x: 92, y: 90, face: "down", radius: 8 };
+  if (id === "mabel") return { room: "cafe", x: 210, y: 150, face: "down", radius: 8 };
   if (id === "jordan") return { room: "gate", x: 790, y: 236, face: "left", radius: 8 };
   return { room: "parlor", x: -400, y: -400, face: "down", radius: 0 };
 }

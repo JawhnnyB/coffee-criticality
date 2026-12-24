@@ -5,11 +5,13 @@
  * task of the next day, or the next week. I want this to really be an alive place to work, with events, outages of
  * locations due to spills. Just make it only the worst accidents that spill over."
  *
- * Each week has one pair (pairs.ts). Its second half is the only thing on any night that can spill over, and it can only
- * come on the last night. Every night writes to a ledger. When the next week starts, the ledger colours its days: a room
- * is roped off or somebody is off the floor, the brief says why, and the person whose half it was tells you theirs and
- * asks for yours. Say it straight and it is put right the next day, because the time it started is what tells them how
- * far it went. Shrug and it takes until Thursday. A half that somebody caught is news too.
+ * Every last night has one accident (pairs.ts), and it is the only thing on any night that can spill over. Every night
+ * writes to a ledger. When the next day week starts, the ledger colours its days: a room is roped off or somebody is off
+ * the floor, the brief says why, and somebody is waiting to talk to you about it. How far it spills:
+ *
+ *   called in time      Monday morning. It is put right while you are standing there, or the day after.
+ *   missed, no blame    until you say when it began (the time is what tells them how far it went), or Wednesday.
+ *   missed, and yours   the same, or Thursday. They say their half first, then ask for yours.
  *
  * Kept in the machine profile per plant, never in the shift save. What you said about it is on the shift's flags.
  * Pure except readLedger and writeLedger. Words: pairWords.ts and words.ts. What the world draws: step.ts, rope.ts.
@@ -18,11 +20,11 @@ import type { NpcId, NpcSlot, RoomId } from "../content";
 import type { SiteKind } from "../plantLoops";
 import { profileGet, profileSet } from "../profile";
 import type { Night } from "../nightwatch/model";
-import { pairOf, ROOM_OF, type FirstHalf, type Pair } from "./pairs";
+import { pairOf, ROOM_OF, spillOf, type FirstHalf, type Pair, type Spill } from "./pairs";
 
 export type PlantId = "holt" | "colt";
 
-/** The second half, missed. */
+/** The last night's accident, missed. */
 export interface Accident {
   /** The camera it was on. */
   camera: string;
@@ -42,10 +44,10 @@ export interface Ledger {
   stood: number;
   /** What was done about the first half, by day. */
   first: FirstHalf;
-  /** How the second half ended. Null until the last night has settled it. */
-  second: null | "never" | "caught" | "missed";
+  /** How the last night's accident ended. Null until that night has settled it. */
+  second: null | "caught" | "missed";
   accident: Accident | null;
-  /** The first reactor trip of the rotation that wasn't the pair's own. */
+  /** The first reactor trip of the rotation that wasn't the accident's own. */
   trip: { night: number; at: number; title: string } | null;
   /** Other problems missed, which the day crew just dealt with. */
   small: number;
@@ -57,7 +59,7 @@ export function freshLedger(week: number, site: SiteKind): Ledger {
   return { week, site, stood: 0, first: "unseen", second: null, accident: null, trip: null, small: 0 };
 }
 
-/** The pair's problem tonight, if it was dealt. */
+/** Tonight's accident, if it was dealt. */
 export const secondHalf = (n: Night) => n.events.find((e) => e.spill) ?? null;
 
 /** Did it run its whole course? Being relieved hands an open one to Elena, who sees to it. */
@@ -82,7 +84,6 @@ export function noteNight(prior: Ledger | null, week: number, n: Night, first: F
     l.second = "missed";
     l.accident = { ...bad, stood: l.stood };
   } else if (e && (e.caughtAt !== null || (e.doneAt !== null && n.over?.why === "relieved"))) l.second = "caught";
-  if (first === "fixed" && n.night >= n.lastNight && n.over?.why === "dawn") l.second = "never";
   if (n.over?.why === "trip" && !bad && !l.trip) l.trip = { night: n.night, at: n.over.at, title: n.over.cause ?? "" };
   l.small += n.events.filter((x) => x.doneAt !== null && !x.spill).length;
   return l;
@@ -134,15 +135,19 @@ export const dodgedDay = (day: number) => `am:dodge:${day}`;
 export const saidFlag = (npc: NpcId, beat: string) => `am:said:${npc}:${beat}`;
 /** Set when you have stood in the room again, or seen them back on the floor. */
 export const SEEN_MENDED = "am:back";
-/** With nobody to say when it started, it takes until Thursday. */
+/** With nobody to say when it started, it takes until Thursday. Nobody's fault, and it takes until Wednesday. */
 export const SLOW_DAYS = 3;
+export const SLOW_DAYS_OWN = 2;
 
 export interface After {
-  /** Last week's pair. */
+  /** That week's pair: whose first half it was. */
   pair: Pair;
+  /** What happened on its last night: the pair's second half, or the week's own accident. */
+  spill: Spill;
   site: SiteKind;
   first: FirstHalf;
   second: Ledger["second"];
+  /** Only when it was missed. */
   accident: Accident | null;
   trip: Ledger["trip"];
   small: number;
@@ -164,9 +169,10 @@ export function afterFor(l: Ledger | null, week: number, flags: Record<string, b
   }
   return {
     pair: pairOf(l.week),
+    spill: spillOf(l.week, l.first),
     site: l.site,
     first: l.first,
-    second: l.second,
+    second: l.accident ? "missed" : l.second === "caught" ? "caught" : null,
     accident: l.accident,
     trip: l.trip,
     small: l.small,
@@ -176,22 +182,38 @@ export function afterFor(l: Ledger | null, week: number, flags: Record<string, b
   };
 }
 
-/** Is the damage still there on this day? */
+/** Called in time: it still reached Monday morning, and no further. */
+export const caughtInTime = (a: After | null): boolean => a?.second === "caught";
+
+/** The last day it takes if nobody ever says when it began. */
+export const slowDays = (a: After): number => (a.first === "fixed" ? SLOW_DAYS_OWN : SLOW_DAYS);
+
+/** Is it still there on this day? One you called in time is over the moment you've seen to it. */
 export function openOn(a: After | null, day: number): boolean {
-  if (!a?.accident || day > 5) return false;
+  if (!a?.second || day > 5) return false;
+  if (a.second === "caught") return day === 1 && !a.owned;
   if (a.owned) return day <= a.owned;
-  return day <= SLOW_DAYS;
+  return day <= slowDays(a);
 }
 
 /** The morning it is put right. 0 if there was nothing to put right. */
 export function mendedOn(a: After | null): number {
-  if (!a?.accident) return 0;
-  return (a.owned || SLOW_DAYS) + 1;
+  if (!a?.second) return 0;
+  if (a.second === "caught") return a.owned === 1 ? 1 : 2;
+  return (a.owned || slowDays(a)) + 1;
 }
 
 /** The room that is shut today, if one is. */
 export function closedRoom(a: After | null, day: number): RoomId | null {
-  return openOn(a, day) ? ROOM_OF[a!.pair.place] : null;
+  return openOn(a, day) ? ROOM_OF[a!.spill.place] : null;
+}
+
+/**
+ * Who has it to tell. A pair that was called in time is told by the person whose half it was, where the host would have
+ * stood. It is the same person every week but the tenth, when the half was yours.
+ */
+export function hostOf(a: After): { npc: NpcId; slot: NpcSlot } {
+  return caughtInTime(a) && a.first !== "fixed" ? { npc: a.pair.who, slot: a.spill.host.slot } : a.spill.host;
 }
 
 /** Still waiting to hear from you today? Someone who shrugged on Monday can still say it on Tuesday. */
@@ -223,11 +245,11 @@ const REFUGE: Partial<Record<RoomId, Partial<Record<NpcId, NpcSlot>>>> = {
 export function movedPeople(a: After | null, day: number, home: (id: NpcId) => RoomId): Partial<Record<NpcId, NpcSlot>> {
   const out: Partial<Record<NpcId, NpcSlot>> = {};
   if (!openOn(a, day)) return out;
-  const { place, host } = a!.pair;
+  const { place } = a!.spill;
+  const host = hostOf(a!);
   const room = closedRoom(a, day);
   if (room) for (const [id, slot] of Object.entries(REFUGE[room] ?? {}) as [NpcId, NpcSlot][]) if (home(id) === room) out[id] = slot;
-  const off = place === "jordan" || place === "tommy";
-  if (off || hostWaiting(a, day)) out[host.npc] = host.slot;
+  if (!room || hostWaiting(a, day)) out[host.npc] = host.slot;
   return out;
 }
 
@@ -254,11 +276,11 @@ export function overTonight(l: Ledger | null, week: number): Accident | null {
 export function nightEffects(l: Ledger | null, week: number, walk: number): NightEffects {
   const a = overTonight(l, week);
   if (!a) return { closed: null, walk, alone: false };
-  if (pairOf(week).place === "jordan") return { closed: null, walk, alone: true };
+  if (spillOf(week, l!.first).place === "jordan") return { closed: null, walk, alone: true };
   return { closed: a.camera, walk: CLEANUP_WALK, alone: false };
 }
 
 /** The room that is shut on the walk in to a night. */
 export function closedTonight(l: Ledger | null, week: number): RoomId | null {
-  return overTonight(l, week) ? ROOM_OF[pairOf(week).place] : null;
+  return overTonight(l, week) ? ROOM_OF[spillOf(week, l!.first).place] : null;
 }

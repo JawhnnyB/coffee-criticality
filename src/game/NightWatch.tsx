@@ -21,12 +21,14 @@ import { elenaLine } from "./nightwatch/turnover";
 import { daysOffScene, openerScene, vanScene, type RotationScene, type WeekMood } from "./nightwatch/rotationScenes";
 import { NPCS } from "./content";
 import { RETURNING_FLAG } from "./crewCarry";
-import { plantOf, plantScene, plantSpeaker } from "./coltVoice";
+import { plantOf, plantScene, plantSpeaker, plantText } from "./coltVoice";
 import { weekOf } from "./campaign";
+import { weekOnWall } from "./calendar";
 import { overTonight, readLedger } from "./aftermath/model";
-import { firstHalf } from "./aftermath/pairs";
-import { pairWords } from "./aftermath/pairWords";
-import { dawnLeft } from "./aftermath/words";
+import { firstHalf, pairOf, spillOf } from "./aftermath/pairs";
+import { CLEAN_DAWN, CLEAN_HEADLINE, dawnLeft, spillWords } from "./aftermath/words";
+import { coldOver, type Issues } from "./weekend/issues";
+import { turnoverWeekend } from "./weekend/talk";
 import { handoverRows } from "./nightwatch/handover";
 
 const SITE_LABEL = { pwr: "PWR", bwr: "BWR", pebble: "Pebble bed", msr: "Salt" } as const;
@@ -84,7 +86,7 @@ export function NightWatchApp({ s }: { s: GameState }) {
     <div className="app-pad" data-testid="app-nightwatch" style={{ fontFamily: "var(--font-body)", color: PAL.ink, lineHeight: 1.5 }}>
       <LiveFeeds s={s} />
       <p style={{ margin: "14px 0 0" }}>{open ? `Replay nights · ${SITE_LABEL[site]} Unit 1` : `Night Watch · ${SITE_LABEL[site]} Unit 1`}</p>
-      <p style={{ fontSize: "var(--text-small)" }}>{open ? "A replay deals a new night. It does not change Elena's trust or the grade on the log." : "Your night rotation starts after this week."}</p>
+      <p style={{ fontSize: "var(--text-small)" }}>{open ? "A replay deals a new night. It does not change Elena's trust or the grade on the log." : "Your nights are next week."}</p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
         {open && done.length === 0 ? <p style={{ fontSize: "var(--text-small)" }}>No night is on the log yet.</p> : null}
         {done.map((k) => (
@@ -164,7 +166,7 @@ function bestLetter(flags: Record<string, boolean>, night: number): string {
  * One moment in the rotation: where and when, a face, lines that arrive one after another, then what you do next.
  * The buttons are there from the start, so nobody waits on the words; reduced motion shows every line at once.
  */
-function SceneCard({ scene: raw, testId, children, calm, plant = "holt" }: { scene: RotationScene; testId: string; children: ReactNode; calm: boolean; plant?: "holt" | "colt" }) {
+function SceneCard({ scene: raw, testId, children, calm, plant = "holt", over }: { scene: RotationScene; testId: string; children: ReactNode; calm: boolean; plant?: "holt" | "colt"; over?: string }) {
   const scene = plantScene(raw, plant);
   const face = scene.face ? NPCS[scene.face].portrait.src.replace("-smile", "-talk").replace("portrait-holt", plant === "colt" ? "portrait-colt" : "portrait-holt") : null;
   return (
@@ -180,6 +182,7 @@ function SceneCard({ scene: raw, testId, children, calm, plant = "holt" }: { sce
           />
         ) : null}
         <div className="min-w-0">
+          {over ? <p className="font-mono text-[13px] text-[#6a4a32]" data-testid="week-on-wall">{over}</p> : null}
           <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">{scene.where}</p>
           <h2 className="font-display mt-1 text-3xl">{scene.title}</h2>
         </div>
@@ -205,11 +208,22 @@ function SceneCard({ scene: raw, testId, children, calm, plant = "holt" }: { sce
 /** Days off, the night openers, the shifts, and the lot at dawn. Flags only. */
 export function NightRotation({
   s,
+  issues,
+  next: nextWeek,
+  close,
+  onDawn,
   onNewWeek,
   onMenu,
   onWalk,
 }: {
   s: GameState;
+  /** Who isn't speaking to you (weekend/issues.ts). */
+  issues: Issues;
+  /** What comes after the last night: "Week 5 · Day shift". */
+  next: string;
+  /** The last card of all, at the end of the last night of week 20. */
+  close?: ReactNode;
+  onDawn: () => void;
   onNewWeek: () => void;
   onMenu: () => void;
   /** Walk in to the watch desk first (GameApp): from the café, across the lot, through the hall, at night. */
@@ -241,16 +255,20 @@ export function NightRotation({
   // What these nights have done so far, and what an earlier one did to this one.
   const book = readLedger(plantOf(s.flags));
   const week = weekOf(s.flags);
-  const words = pairWords(week, siteKind(s.plant));
+  const first = firstHalf(week, s.flags, s.residue.valve);
+  const words = spillWords(week, siteKind(s.plant), first);
+  const place = spillOf(week, first).place;
+  const say = (t: string) => plantText(t, plantOf(s.flags));
   const left = book && book.felt === undefined && book.week === weekOf(s.flags) ? book : null;
   const over = overTonight(book, weekOf(s.flags));
   const camera = over ? siteWatch(siteKind(s.plant)).cameras.find((c) => c.id === over.camera)?.name ?? "" : "";
   const rows = handoverRows(
     { residue: s.residue, maintDone: s.maintDone, shuffleDone: s.shuffleDone, ended: s.ended },
     next,
-    { week, site: siteKind(s.plant), first: firstHalf(week, s.flags, s.residue.valve), settled: next === 4 && !!left?.second, over: over ? camera : null },
+    { week, site: siteKind(s.plant), first, settled: next === 4 && !!left?.second, over: over ? camera : null, cold: !!coldOver(issues, s.flags, pairOf(week).who) },
   );
-  const leftLine = left ? dawnLeft(left.accident ? words : null, !!left.trip, !left.accident && !left.trip && left.small === 0) : "";
+  const caught = left?.second === "caught" && !left.accident;
+  const leftLine = left ? dawnLeft(left.accident ? words.dawn : caught ? CLEAN_DAWN[place] : null, !!left.trip, !left.trip && left.small === 0) : "";
   const paper = paperLines({
     grades: letters,
     hides: s.hides,
@@ -262,17 +280,24 @@ export function NightRotation({
     tag: s.residue.tag,
     dose: s.residue.dose,
     log: s.residue.log,
-    shut: left?.accident ? words.headline : undefined,
+    shut: left?.accident ? words.headline : caught ? CLEAN_HEADLINE[place] : undefined,
   });
   const [crewHeard, setCrewHeard] = useState(true);
-  const mood: WeekMood = { held: s.ended === "a", hides: s.hides, trust: s.trust, returning: !!s.flags[RETURNING_FLAG] };
+  // Nobody who isn't speaking to you texts you a photo of lane two.
+  const mood: WeekMood = { held: s.ended === "a", hides: s.hides, trust: issues.jordan ? { ...s.trust, jordan: 0 } : s.trust, returning: !!s.flags[RETURNING_FLAG] };
   const calm = !!s.desktop.reducedMotion || prefersReducedMotion();
+  // The first turnover of the week opens on Elena's weekend, or on her not mentioning it.
+  const told = next === 1 && !again ? turnoverWeekend(week, issues, s.flags) : null;
+  const opening = openerScene(next, again, mood);
+  const opener = told ? { ...opening, lines: [told, ...opening.lines] } : opening;
   useEffect(() => {
     if (phase !== "dawn") return;
+    onDawn();
     const heard = readCrew().seen;
     noteARotation(letters);
     writePaper(paper);
     setCrewHeard(heard);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, letters.join(""), paper.join("|")]);
   if (endless > 0) {
     return (
@@ -307,10 +332,10 @@ export function NightRotation({
     );
   }
   return (
-    <div className="absolute inset-0 z-40 flex items-end justify-center overflow-y-auto overflow-x-hidden bg-bg/55 p-3 pb-28 sm:items-center sm:p-6">
+    <div className="absolute inset-0 z-40 flex items-start justify-center overflow-y-auto overflow-x-hidden bg-bg/55 p-3 pb-28 sm:p-6">
       {phase === "off" ? (
-        <div className="mx-auto w-full space-y-3" style={{ maxWidth: 560 }} data-testid="days-off">
-          <SceneCard scene={vanScene(mood)} testId="van-scene" calm={calm} plant={plantOf(s.flags)}>
+        <div className="mx-auto mt-auto w-full space-y-3 sm:mb-auto" style={{ maxWidth: 560 }} data-testid="days-off">
+          <SceneCard scene={vanScene(mood)} testId="van-scene" calm={calm} over={weekOnWall(week, true)} plant={plantOf(s.flags)}>
             {null}
           </SceneCard>
           <SceneCard scene={daysOffScene(mood)} testId="days-off-scene" calm={calm} plant={plantOf(s.flags)}>
@@ -332,14 +357,14 @@ export function NightRotation({
         </div>
       ) : null}
       {phase === "opener" ? (
-        <div className="mx-auto w-full" style={{ maxWidth: 560 }} data-testid="night-opener">
-          <SceneCard scene={openerScene(next, again, mood)} testId={`opener-${next}`} calm={calm} plant={plantOf(s.flags)}>
+        <div className="mx-auto mt-auto w-full sm:mb-auto" style={{ maxWidth: 560 }} data-testid="night-opener">
+          <SceneCard scene={opener} testId={`opener-${next}`} over={`${weekOnWall(week, true)} · Night ${next} of 4`} calm={calm} plant={plantOf(s.flags)}>
             {rows.length ? (
               <section className="nw-hand mt-4" data-testid="night-handover" aria-label="What comes with you tonight">
                 <p className="font-mono text-[13px] text-[#6a4a32]">What comes with you tonight</p>
                 {rows.map((r) => (
                   <p key={r.text} data-good={r.good ? "1" : "0"}>
-                    <b>{r.from}</b> {r.text}
+                    <b>{r.from}</b> {say(r.text)}
                   </p>
                 ))}
               </section>
@@ -356,14 +381,14 @@ export function NightRotation({
         </div>
       ) : null}
       {phase === "dawn" ? (
-        <div className="paper mx-auto w-full p-4 sm:p-5" style={CARD} data-testid="dawn-lot">
-          <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">Dawn · Lot</p>
+        <div className="paper mx-auto mt-auto w-full p-4 sm:mb-auto sm:p-5" style={CARD} data-testid="dawn-lot">
+          <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">{weekOnWall(week, true)} · Dawn · Lot</p>
           <h2 className="font-display mt-2 text-3xl">The lot at dawn</h2>
           <p className="mt-3 text-sm leading-relaxed">{dawnLine}</p>
           <p className="mt-2 text-sm leading-relaxed">Elena: {elenaLine(last, !!s.flags["log:curt"] || s.residue.log === "hid")}</p>
           {leftLine ? (
             <p className="mt-2 text-sm leading-relaxed" data-testid="dawn-left">
-              {leftLine}
+              {say(leftLine)}
             </p>
           ) : null}
           {dawnCrewLine(letters, crewHeard) ? (
@@ -379,9 +404,10 @@ export function NightRotation({
               </p>
             ))}
           </div>
+          {close}
           <div className="mt-5 flex flex-col gap-2">
             <button type="button" className="paper-btn-primary" style={{ minHeight: 44 }} data-testid="dawn-new-week" onClick={onNewWeek}>
-              New week
+              {nextWeek}
             </button>
             <button type="button" className="paper-btn" style={{ minHeight: 44 }} data-testid="dawn-endless" onClick={() => setEndless(5)}>
               Night Shift Endless

@@ -6,8 +6,8 @@ import { ROOMS, type NpcId, type NpcSlot, type RoomId } from "../content";
 import type { Lock } from "../flow/world";
 import { setIntroPins } from "../week";
 import { BACK, PAIR, TELL } from "./brief";
-import { closedRoom, closedTonight, hostWaiting, mendedOn, movedPeople, openOn, readLedger, SEEN_MENDED, type After, type PlantId } from "./model";
-import { PAIR_FIXED, PAIR_LEFT, pairOf } from "./pairs";
+import { caughtInTime, closedRoom, closedTonight, hostWaiting, mendedOn, movedPeople, openOn, readLedger, SEEN_MENDED, type After, type PlantId } from "./model";
+import { PAIR_FIXED, PAIR_LEFT, pairOf, spillOf } from "./pairs";
 import type { RopeLook } from "./rope";
 import { afterWords, dodgedLog, nightRope, ropeToast, spokeLog, toldLog, whereTheyWait } from "./words";
 
@@ -23,8 +23,11 @@ const DOORS = Object.fromEntries(Object.values(ROOMS).map((r) => [r.id, r.doors.
 
 /** Tonight's ropes on the walk in to a night, or today's. */
 export function ropesNow(a: After | null, day: number, night: boolean, plant: PlantId, week: number): Lock[] {
-  if (night) return ropesInto(closedTonight(readLedger(plant), week), pairOf(week).look);
-  return a ? ropesInto(closedRoom(a, day), a.pair.look) : [];
+  if (night) {
+    const l = readLedger(plant);
+    return l ? ropesInto(closedTonight(l, week), spillOf(week, l.first).look) : [];
+  }
+  return a ? ropesInto(closedRoom(a, day), a.spill.look) : [];
 }
 
 /** Pins for today: whoever is waiting for you, and whoever lost their desk. `slot` is where the day puts a person. */
@@ -60,13 +63,21 @@ export function floorStep(s: Floor, a: After | null, week: number): { toast?: st
   // This week's first half: answered either way, the job is done. The log only keeps it if you spoke up.
   if (s.flags[PAIR_FIXED] || s.flags[PAIR_LEFT]) done(PAIR);
   if (s.flags[PAIR_FIXED] && once("pair:logged")) return { log: `Day ${s.day} · ${spokeLog(pairOf(week).who)}` };
-  if (!a?.accident) return {};
+  if (!a?.second) return {};
   if (a.owned === s.day) {
     done(TELL);
     if (once("am:logged")) return { log: `Day ${s.day} · ${toldLog(a)}` };
   }
-  if (a.dodged.includes(s.day) && !a.owned && once(`am:logged:${s.day}`)) return { log: `Day ${s.day} · ${dodgedLog(a)}` };
+  if (a.dodged.includes(s.day) && !a.owned) {
+    // Leaving a caught one for a day is a decision, not a dodge, so the job is done either way.
+    if (caughtInTime(a)) done(TELL);
+    if (once(`am:logged:${s.day}`)) return { log: `Day ${s.day} · ${dodgedLog(a)}` };
+  }
   const w = afterWords(a);
+  if (caughtInTime(a)) {
+    if (s.day !== mendedOn(a) || (s.day > 1 && s.minutes < 425)) return {};
+    return once("am:open") ? { toast: w.again } : {};
+  }
   if (openOn(a, s.day)) {
     for (const [i, at] of EVENTS_AT.entries()) if (s.minutes >= at && s.minutes < at + 60 && once(`am:event:${at}`)) return { toast: w.events[i] };
     return {};
@@ -80,22 +91,22 @@ export function floorStep(s: Floor, a: After | null, week: number): { toast?: st
 
 /** Where to go, under the day's list, until you have answered. Mabel still comes first on a Monday. */
 export function nextStep(a: After | null, s: { day: number; flags: Record<string, boolean> }): string | null {
-  if (!a?.accident || !hostWaiting(a, s.day)) return null;
-  return s.flags.mabelTalked ? whereTheyWait(a) : null;
+  if (!hostWaiting(a, s.day)) return null;
+  return s.flags.mabelTalked ? whereTheyWait(a!) : null;
 }
 
-export function ropeLine(a: After | null, day: number, night: boolean, week: number): string {
-  if (night || !a) return nightRope(pairOf(week).place);
-  return ropeToast(a, hostWaiting(a, day), !!a.owned || day === 3);
+export function ropeLine(a: After | null, day: number, night: boolean, week: number, plant: PlantId): string {
+  if (night || !a) return nightRope(spillOf(week, readLedger(plant)?.first ?? "left").place);
+  return ropeToast(a, hostWaiting(a, day), day);
 }
 
 /** What valve 14 left on Engineering's floor for the rest of the week. */
 export function newFloor(a: After | null, day: number): "none" | "square" | "wide" {
-  if (!a?.accident || a.pair.week !== 1 || openOn(a, day)) return "none";
+  if (!a?.accident || a.pair.week !== 1 || a.first === "fixed" || openOn(a, day)) return "none";
   return a.owned ? "square" : "wide";
 }
 
 /** The pause map: a shut room says so instead of taking you there. */
 export function travelShut(a: After | null, day: number, to: RoomId): string | null {
-  return a && closedRoom(a, day) === to ? nightRope(a.pair.place) : null;
+  return a && closedRoom(a, day) === to ? nightRope(a.spill.place) : null;
 }

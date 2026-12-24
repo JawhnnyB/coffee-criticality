@@ -23,10 +23,12 @@ import { gazeReplay } from "./gazeReplay";
 import { nightCoachLine } from "./nightCoach";
 import { attemptsOf, elenaLine, oddityNotes, recordNight, turnoverRows } from "./turnover";
 import { weekOf } from "../campaign";
-import { plantOf } from "../coltVoice";
+import { plantOf, plantText } from "../coltVoice";
 import { missedSecond, nightEffects, noteNight, readLedger, writeLedger, type Ledger } from "../aftermath/model";
-import { firstHalf, pairOf, reservedFor, type FirstHalf } from "../aftermath/pairs";
-import { pairWords } from "../aftermath/pairWords";
+import { firstHalf, reservedFor, spillOf, type FirstHalf } from "../aftermath/pairs";
+import { spillWords } from "../aftermath/words";
+import { heldIssues } from "../weekend/issues";
+import { radioWeekend } from "../weekend/talk";
 import { applyPair } from "./pairNight";
 import { HARM_POINTS } from "./harm";
 import { halves, leftRows } from "../aftermath/left";
@@ -114,7 +116,10 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
     dealt.replay = replay;
     if (!replay) {
       applyCarry(dealt, carryover({ residue: s.residue, maintDone: s.maintDone, shuffleDone: s.shuffleDone, ended: s.ended, weekLog: s.weekLog }, nightNo, Math.max(1, week)), reserve);
-      applyPair(dealt, pairOf(week), pairWords(week, site), firstHalf(week, s.flags, s.residue.valve), book && book.week === week && book.felt === undefined ? book : null);
+      applyPair(dealt, week, firstHalf(week, s.flags, s.residue.valve), book && book.week === week && book.felt === undefined ? book : null);
+      // Jordan's weekend, if you didn't walk past him on the way in.
+      const chat = nightNo === 1 && attempt === 0 ? radioWeekend(week, heldIssues(s.flags), s.flags) : null;
+      if (chat) dealt.carriedRadio.push({ at: 24, who: "jordan", text: chat });
     }
     night.current = dealt;
   }
@@ -661,12 +666,12 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
         </div>
       ) : null}
 
-      {n.over ? <Summary n={n} nightNo={nightNo} onLeave={onLeave} onStay={onStay} endless={endless} best={bestNights} ledger={ledger} /> : null}
+      {n.over ? <Summary n={n} nightNo={nightNo} onLeave={onLeave} onStay={onStay} endless={endless} best={bestNights} ledger={ledger} plant={plantOf(s.flags)} /> : null}
     </div>
   );
 }
 
-function Summary({ n, nightNo, onLeave, onStay, endless, best, ledger }: { n: Night; nightNo: number; onLeave: () => void; onStay?: () => void; endless?: boolean; best: number | null; ledger: { was: Ledger | null; now: Ledger; first: FirstHalf } | null }) {
+function Summary({ n, nightNo, onLeave, onStay, endless, best, ledger, plant }: { plant: "holt" | "colt"; n: Night; nightNo: number; onLeave: () => void; onStay?: () => void; endless?: boolean; best: number | null; ledger: { was: Ledger | null; now: Ledger; first: FirstHalf } | null }) {
   const sc = score(n);
   const g = recordNight({}, n, nightNo, true);
   const rows = turnoverRows(n);
@@ -690,7 +695,7 @@ function Summary({ n, nightNo, onLeave, onStay, endless, best, ledger }: { n: Ni
           Caught {sc.caught}, {sc.early} before the board knew. Missed {sc.missed}. False reports {sc.falseReports}.
         </p>
         <GradeSum n={n} letter={g.letter} />
-        {ledger ? <LeftForDays n={n} was={ledger.was} week={ledger.now.week} first={ledger.first} passed={passed} /> : null}
+        {ledger ? <LeftForDays n={n} was={ledger.was} week={ledger.now.week} first={ledger.first} passed={passed} plant={plant} /> : null}
         {endless ? (
           <p data-testid="endless-best">
             Best: {best ?? 0} night{best === 1 ? "" : "s"}.
@@ -796,11 +801,11 @@ function GradeSum({ n, letter }: { n: Night; letter: string }) {
 const HARM_WORD = { small: "Small.", serious: "Serious.", accident: "Accident." } as const;
 
 /** What the day crew walks into because of tonight. */
-function LeftForDays({ n, was, week, first, passed }: { n: Night; was: Ledger | null; week: number; first: FirstHalf; passed: boolean }) {
-  const rows = leftRows(n, was, week, passed);
-  const pair = halves(n, week, first);
+function LeftForDays({ n, was, week, first, passed, plant }: { n: Night; was: Ledger | null; week: number; first: FirstHalf; passed: boolean; plant: "holt" | "colt" }) {
+  const rows = leftRows(n, was, week, passed, first).map((r) => ({ ...r, text: plantText(r.text, plant) }));
+  const pair = halves(n, week, first)?.map((h) => ({ ...h, text: plantText(h.text, plant) }));
   return (
-    <section className="nw-left" data-testid="nw-left" data-accident={missedSecond(n) ? pairOf(week).place : ""}>
+    <section className="nw-left" data-testid="nw-left" data-accident={missedSecond(n) ? spillOf(week, first).place : ""}>
       {pair ? (
         <div className="nw-halves" data-testid="nw-halves">
           {pair.map((h) => (
@@ -808,7 +813,7 @@ function LeftForDays({ n, was, week, first, passed }: { n: Night; was: Ledger | 
               <b>{h.when}</b> {h.text}
             </p>
           ))}
-          <p>{pairWords(week, n.site).why}</p>
+          <p>{spillWords(week, n.site, first).why}</p>
         </div>
       ) : null}
       <h3>What the day crew walks into</h3>

@@ -4,19 +4,25 @@ import { clock } from "../nightwatch/model";
 import { missedSecond, secondHalf, type Ledger } from "./model";
 import { pairOf, type FirstHalf } from "./pairs";
 import { pairWords } from "./pairWords";
-import { dayFixes, NOTHING_LEFT, RESTART, STAYS, WEEKDAY } from "./words";
+import { dayFixes, NOTHING_LEFT, RESTART, spillWords, STAYS, WEEKDAY } from "./words";
 
 export interface LeftRow {
   kind: "accident" | "saved" | "small" | "none";
   text: string;
 }
 
-export function leftRows(n: Night, was: Ledger | null, week: number, passed: boolean): LeftRow[] {
+/** Called in time, or handed to Elena while it was still small. Either way it reaches Monday morning and no further. */
+const stopped = (n: Night) => {
+  const e = secondHalf(n);
+  return !!e && (e.caughtAt !== null || (e.doneAt !== null && n.over?.why === "relieved"));
+};
+
+export function leftRows(n: Night, was: Ledger | null, week: number, passed: boolean, first: FirstHalf): LeftRow[] {
   const rows: LeftRow[] = [];
-  const w = pairWords(week, n.site);
+  const w = spillWords(week, n.site, first);
   const bad = missedSecond(n);
   if (bad) rows.push({ kind: "accident", text: passed ? w.out : `${w.out} ${STAYS}` });
-  else if (secondHalf(n)?.caughtAt != null) rows.push({ kind: "saved", text: w.kept });
+  else if (stopped(n)) rows.push({ kind: "saved", text: w.kept });
   const missed = n.events.filter((e) => e.doneAt !== null && !e.spill);
   const tripped = n.over?.why === "trip" && missed.some((e) => e.def.title === n.over!.cause);
   if (tripped) rows.push({ kind: "small", text: RESTART });
@@ -28,14 +34,13 @@ export function leftRows(n: Night, was: Ledger | null, week: number, passed: boo
   return rows;
 }
 
-/** Both halves of the week's pair, side by side, on the last night's turnover. Null on any other night. */
+/** Your day and your last night, side by side, on its turnover. Null on any other night. */
 export function halves(n: Night, week: number, first: FirstHalf): { when: string; text: string; good: boolean }[] | null {
   if (n.night !== n.lastNight) return null;
   const p = pairOf(week);
   const w = pairWords(week, n.site);
   const e = secondHalf(n);
   const day = { when: WEEKDAY[p.day], text: w.hand[first], good: first === "fixed" };
-  if (first === "fixed") return n.over?.why === "dawn" ? [day, { when: "Tonight", text: "Nothing happened. That was the other half.", good: true }] : null;
   if (!e || (e.caughtAt === null && e.doneAt === null)) return null;
   const how = e.caughtAt !== null ? `You called it at ${clock(e.caughtAt)}.` : missedSecond(n) ? "Nobody called it." : "Elena saw to it.";
   return [day, { when: `Tonight, ${clock(e.start)}`, text: `${e.def.title}. ${how}`, good: e.caughtAt !== null }];

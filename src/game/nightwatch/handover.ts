@@ -8,6 +8,8 @@ import type { SiteKind } from "../plantLoops";
 import { pairOf, type FirstHalf } from "../aftermath/pairs";
 import { pairWords } from "../aftermath/pairWords";
 import { overLine, WEEKDAY } from "../aftermath/words";
+import { spillOf } from "../aftermath/pairs";
+import { NEVER_TOLD } from "../weekend/coldWords";
 
 export interface HandoverRow {
   /** When it was: a weekday, or an earlier night. */
@@ -26,14 +28,16 @@ export interface PairNote {
   settled: boolean;
   /** Its camera is roped off tonight (the name of it), or Jordan is off. */
   over: string | null;
+  /** The person whose half it was isn't speaking to you, so you never heard about it. */
+  cold?: boolean;
 }
 
 export function handoverRows(s: CarryInput, night: number, pair: PairNote): HandoverRow[] {
   const out: HandoverRow[] = [];
   const add = (from: string, good: boolean, text: string) => out.push({ from, good, text });
   const p = pairOf(pair.week);
-  if (pair.over !== null) add("Your last try", false, overLine(p.place, pair.over));
-  else if (!pair.settled) add(WEEKDAY[p.day], pair.first === "fixed", pairWords(pair.week, pair.site).hand[pair.first]);
+  if (pair.over !== null) add("Your last try", false, overLine(spillOf(pair.week, pair.first).place, pair.over, pair.first));
+  else if (!pair.settled) add(WEEKDAY[p.day], pair.first === "fixed", pair.first === "unseen" && pair.cold && pair.week > 1 ? NEVER_TOLD[p.who] : pairWords(pair.week, pair.site).hand[pair.first]);
   if (pair.week > 1) {
     if (night === 1 && s.residue.valve === "hid") add("Monday", false, "You saw valve 14 weeping and said nothing. It's on your cameras tonight.");
     if (night === 1 && s.residue.valve === "caught") add("Monday", true, "You spoke up about valve 14. Tommy repacked it, and it's dry.");

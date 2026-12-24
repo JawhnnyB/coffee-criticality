@@ -772,3 +772,17 @@ Evidence: `docs/audit/2026-12-23-aftermath/`.
 - **AI-drafted words to read:** all of `src/game/aftermath/pairWords.ts` and `words.ts`, and Colt's versions in `coltVoice.ts`.
 
 Evidence: `docs/audit/2026-12-23-pairs/`.
+
+## Day weeks and night weeks take turns, and people have weekends (23 December 2026, Claude, on `c/swing-weeks`, not merged)
+
+- **Asked for by the owner, 23 December 2026:** week 1 is days, week 2 is nights only, week 3 is days only. On the first day of each week everybody tells you about their weekend if you are on good terms, and somebody with a problem with you doesn't talk to you. Every final night has one accident that spills into the next workday, with more accidents written if there weren't enough.
+- **My choice, say if you want it changed: twenty weeks.** The ten parts of the story each become a day week and a night week, so nothing written for the ten is lost. The other way is ten weeks in all, five of each, which would drop half the pairs and leave two outages on day weeks.
+- **Needs your answer: four nights every night week.** On 22 December you approved four nights after some weeks and one after the others, because four every time is about 40 nights and five hours of cameras. A "night shift only" week reads to me as a full one, so I kept four.
+- **My choice:** how far an accident spills. Called in time: Monday morning, and you decide whether it opens now or tomorrow. Missed, and nobody's fault: until you say when it began, or Wednesday. Missed, and yours: the same, or Thursday.
+- **My choice:** what makes somebody stop talking to you (`src/game/weekend/issues.ts`). Elena for the valve, Tommy for the tag, Marcus for the sticker, Holt for the log, Jordan for two things hidden, Mabel for three, anybody for a question you never answered, and anybody who lost 5 trust in a week. It lasts until you say it.
+- **My choice:** at night only Elena, Jordan and Mabel are on site, so only those three talk about their weekend on the first night.
+- **Moved:** the finale and Mabel's laptop now come at dawn after the last night of week 20, not on the Friday before it.
+- **AI-drafted words to read:** `src/game/weekend/weekends.ts` (everybody's weekends), `src/game/weekend/coldWords.ts` (when they aren't speaking to you), `src/game/aftermath/ownWords.ts` (ten new accidents), the `clean` parts of `src/game/aftermath/pairWords.ts`, and Colt's versions in `src/game/coltSpills.ts`.
+- **Doesn't fit the setting:** the Night Watch problem "Jellyfish at the intake" (words mine, picture Grok's, approved). Lake Master is a lake in Pennsylvania. I left it in and did not build on it. Take it out, or keep it for the fun of it?
+
+Evidence: `docs/audit/2026-12-23-swing-weeks/`.

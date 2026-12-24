@@ -4,7 +4,7 @@
  */
 export const PROFILE_KEY = "cc.profile";
 
-export type ProfileSection = "crew" | "paper" | "endless" | "daily" | "carry" | "tokens" | "campaign" | "carryColt" | "album" | "desk" | "you" | "aftermath";
+export type ProfileSection = "crew" | "paper" | "endless" | "daily" | "carry" | "tokens" | "campaign" | "carryColt" | "album" | "desk" | "you" | "aftermath" | "issues";
 
 const OLD: Partial<Record<ProfileSection, string>> = {
   crew: "cc.crew",

@@ -215,6 +215,8 @@ Tommy’s lockout, as the example:
 
 ## Ten weeks and the ending
 
+> **Changed by the owner, 23 December 2026:** "The game should run week 1 be day shift, week 2 is night shift only. Then week 3 is day shift only." Built on `c/swing-weeks`. Each row of the table below is now two weeks on the wall, five days and then a night week, so the game is twenty weeks long and the outages fall in weeks 5, 11 and 17. Nobody can skip the nights. Every last night has one accident that reaches the next workday. The number of nights in the short weeks (one or four) is still the owner's to confirm: see `docs/decisions-pending.md`.
+
 Your ten weeks, the outages at 3, 6 and 9, and the storylines you approved in November all stay. The change is that each week from 4 to 9 belongs to one person’s mistake, and week 10 belongs to yours.
 
 Five weeks are full: five shifts. Five are short: Monday, Wednesday and Friday, with the other days passing on a card. That’s 40 shifts and 22 nights, about 9½ to 11 hours in all.

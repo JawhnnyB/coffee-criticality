@@ -118,4 +118,5 @@ Physics drawings, overhead sprites, and the computed Academy diagrams are named 
 | Claude | 22 Dec 2026 | pending | The neutron screen's words in `src/game/neutrons/` (a sample, not in the game yet). Its numbers are OpenMC's |
 | Claude | 23 Dec 2026 | pending | Night Watch, second version: problem titles, looks, reasons and log lines in `src/game/nightwatch/sites.ts`, coach and turnover lines |
 | Claude | 23 Dec 2026 | pending | The ten weekly pairs: `src/game/aftermath/pairWords.ts`, `src/game/aftermath/words.ts`, `src/game/nightwatch/handover.ts`, Colt's versions in `coltVoice.ts` |
+| Claude | 23 Dec 2026 | pending | Weekends, silences and ten more accidents: `src/game/weekend/weekends.ts`, `src/game/weekend/coldWords.ts`, `src/game/aftermath/ownWords.ts`, the Monday morning lines in `pairWords.ts`, Colt's versions in `src/game/coltSpills.ts` |
 | Claude | 23 Dec 2026 | requested | The ropes, signs and new floor tiles in `src/game/aftermath/rope.ts`. Code, not an image model |
