@@ -9,7 +9,8 @@ import { partOf } from "./calendar";
 import { A6_ROOMS } from "./roomArt";
 import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
 import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass, drawLotLife, drawMaintenanceLife, drawParlorLife, drawReactorLife } from "./roomLife";
-import { daylightAt, skyMinutes, skyOverridden } from "./daylight";
+import { daylightAt, skyMinutes, skyOverridden, sunAt } from "./daylight";
+import { standing, stepAt, strideOf, sunShadow, walking } from "./gait";
 import { SEASON_PA } from "./region";
 import { prefersReducedMotion } from "./reducedMotion";
 import { ROOM_ATLAS, type AtlasStamp } from "./roomAtlas";
@@ -59,7 +60,7 @@ export function preloadRoomArt(roomId?: string) {
     const lit = ROOM_LIGHT[id];
     if (lit) for (const src of [lit.shade, lit.lamps, lit.window]) warm(src);
   }
-  for (const who of [...WALKERS, "colt"]) warm(`/art/gen/sprites/${who}_walk4.png`);
+  for (const who of [...WALKERS, "colt"]) { warm(`/art/gen/sprites/${who}_walk4.png`); warm(`/art/gen/sprites/${who}_move.png`); }
 }
 
 function getBuf(w: number, h: number) {
@@ -85,6 +86,26 @@ function lampPool(ctx: CanvasRenderingContext2D, x: number, y: number) {
 
 function blitStamp(ctx: CanvasRenderingContext2D, atlas: CanvasImageSource, st: AtlasStamp) {
   ctx.drawImage(atlas, st.sx, st.sy, st.sw, st.sh, st.x, st.y, st.sw, st.sh);
+}
+
+let lotLit: HTMLCanvasElement | null = null;
+/** The windows of the buildings round the lot, with the light on inside. The panes are found on the art, once. */
+function lotWindows(atlas: CanvasImageSource, stamps: AtlasStamp[], w: number, h: number): HTMLCanvasElement | null {
+  if (lotLit) return lotLit;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const p = c.getContext("2d", { willReadFrequently: true });
+  if (!p) return null;
+  for (const st of stamps) if (st.kind === "roof") blitStamp(p, atlas, st);
+  const im = p.getImageData(0, 0, w, h), d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const pane = (d[i] === 168 && d[i + 1] === 208 && d[i + 2] === 200) || (d[i] === 216 && d[i + 1] === 236 && d[i + 2] === 223);
+    d[i] = 255; d[i + 1] = 196; d[i + 2] = 104; d[i + 3] = pane ? 255 : 0;
+  }
+  p.putImageData(im, 0, 0);
+  lotLit = c;
+  return c;
 }
 
 export function drawWorld(
@@ -255,20 +276,32 @@ export function drawWorld(
     }
   }
 
+  // Out in the lot the sun is on everybody.
+  const calm = prefersReducedMotion(), sun = s.room === "gate" ? sunShadow(sunAt(skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]))) : null;
+  const cast = (x: number, y: number) => {
+    if (!sun) return;
+    g.fillStyle = `rgba(42,22,16,${sun.dark})`;
+    g.beginPath();
+    for (let i = 0; i <= 8; i++) { const cx = Math.round(x + (sun.dx * i) / 8), cy = Math.round(y - 1 + (sun.dy * i) / 8), r = 5.5 - i * 0.15; g.moveTo(cx + r, cy); g.ellipse(cx, cy, r, 2, 0, 0, Math.PI * 2); }
+    g.fill();
+  };
   for (const n of npcsHere(s)) {
     drawables.push({
       y: n.y,
       draw: () => {
-        const facing = n.facing;
-        drawChibi(g, n.x, n.y, LOOKS[n.id], facing, n.phase, n.moving, false, n.id);
+        const facing = n.facing, step = strideOf(n.id, s.room, n.x, n.y, now);
+        cast(n.x, n.y);
+        drawChibi(g, n.x, n.y, LOOKS[n.id], facing, n.phase, n.moving, false, n.id, undefined, false, step === null ? standing(n.id, facing, now, calm) : walking(facing, step));
         if (n.emote) drawEmote(g, n.x, n.y, n.emote, now, n.id);
       },
     });
   }
   drawables.push({
     y: s.y,
-    draw: () =>
-      drawChibi(g, s.x, s.y, LOOKS.player, s.facing, s.walkPhase, s.moving && !s.sitting, true, "player", s.playerLook, s.sitting),
+    draw: () => {
+      cast(s.x, s.y);
+      drawChibi(g, s.x, s.y, LOOKS.player, s.facing, s.walkPhase, s.moving && !s.sitting, true, "player", s.playerLook, s.sitting, s.moving ? walking(s.facing, stepAt(s.walkPhase)) : standing("player", s.facing, now, calm));
+    },
   });
 
   for (const r of ropesHere(s.room)) drawables.push({ y: r.strip.base, draw: () => r.draw(g, now, prefersReducedMotion()) });
@@ -328,27 +361,35 @@ export function drawWorld(
     }
     g.restore();
     if (s.room === "cafe") drawCafeLights(g, now, skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]), prefersReducedMotion());
-  } else if (skyOverridden()) {
+  } else if (skyOverridden() || s.room === "gate") {
     // Rooms without painted light, at night (the walk in to a night watch): the hour's ambient over everything,
-    // then warm pools round their lamps, in stepped rings.
+    // then warm pools round their lamps, in stepped rings. Out in the lot it's always the hour it is: gray blue
+    // before the sun is up, gold when it's low, and the lamps and windows on when it's dark enough to want them.
     const day = daylightAt(skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]));
     g.save();
     g.globalCompositeOperation = "multiply";
     g.fillStyle = day.ambient;
     g.fillRect(0, 0, room.w, room.h);
     g.globalCompositeOperation = "lighter";
+    const dark = s.room === "gate" ? Math.max(0, Math.min(1, (day.lamps - 0.5) / 0.4)) : day.lamps;
+    if (s.room === "gate" && spec && atlas && dark > 0) {
+      const lit = lotWindows(atlas, spec.stamps, room.w, room.h), vx = Math.max(0, Math.round(camX - bw / 2)), vy = Math.max(0, Math.round(camY - bh / 2));
+      const vw = Math.min(room.w - vx, bw + 1), vh = Math.min(room.h - vy, bh + 1);
+      g.globalAlpha = dark * 0.85;
+      if (lit) g.drawImage(lit, vx, vy, vw, vh, vx, vy, vw, vh);
+    }
     for (const p of room.props) {
       if (!/lamp/.test(p.kind)) continue;
       const cx = p.rect.x + p.rect.w / 2;
       const cy = p.rect.y + p.rect.h;
       for (const [rx, ry, a] of [[44, 16, 0.12], [30, 11, 0.16], [17, 6, 0.22]] as const) {
-        g.globalAlpha = a * day.lamps;
+        g.globalAlpha = a * dark;
         g.fillStyle = "#ffcf80";
         g.beginPath();
         g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
         g.fill();
       }
-      g.globalAlpha = 0.5 * day.lamps;
+      g.globalAlpha = 0.5 * dark;
       g.fillStyle = "#fff0c0";
       g.fillRect(Math.round(cx) - 2, Math.round(p.rect.y) - 2, 4, 3);
     }
@@ -413,8 +454,8 @@ export function drawWorld(
     applyWorldPostFx(ctx, { x: ox, y: oy, w: dw, h: dh }, lights);
   }
 
-  // Rooms with painted light do their own time of day (daylight.ts); the rest take the period tint.
-  if (s.period !== "midday" && !(usingA6 && ROOM_LIGHT[room.id])) {
+  // Rooms with painted light, and the lot, do their own time of day (daylight.ts); the rest take the period tint.
+  if (s.period !== "midday" && s.room !== "gate" && !(usingA6 && ROOM_LIGHT[room.id])) {
     ctx.save();
     ctx.globalCompositeOperation = "multiply";
     ctx.fillStyle = s.period === "morning" ? "#fff2dc" : "#f0c8a0";

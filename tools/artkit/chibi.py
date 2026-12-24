@@ -4,6 +4,11 @@ Writes, for each person, the walk sheet the game draws (public/art/gen/sprites/<
 frames by three rows: front, side facing right, back; each cell 32x64, feet on the bottom rows) plus the idle
 frame and a seated pose the intro and plates bake from (<who>_idle_32.png, <who>_sit.png).
 
+And the one the rooms draw: <who>_move.png, 256x256. The same people, with eight pictures to a step and the next one
+(a whole stride, arms swinging, up on the straight leg and down on the landing) in the same three rows, and a fourth
+row for standing still: breathing in, and a blink, from the front (0, 1) and the side (2, 3), breathing
+from behind (4), and simply standing: front, side, back (5 to 7).
+
 House style (tools/artkit/STYLE-STANDARD.md): native pixels, one ink outline #3b2318 round every figure, light from
 the top-left, warm highlights and cool shadows, no dither. Heads and hair are drawn by hand as pixel grids, because
 that's where the personality is; bodies are built from parts so the walk cycle stays even across the cast.
@@ -166,7 +171,50 @@ def face_side(f, style, mouth):
     else: f.rect(21, 41, 2, 1, 'mouth')
 
 # --- bodies --------------------------------------------------------------------------------------------------------
-ARM = [0, 1, 0, -1]
+# Frames 0 to 3 are the old four. 10 to 17 are the eight of a real step (`GAIT` picks a picture in it).
+GAIT = 10
+ARM = {0: 0, 1: 1, 2: 0, 3: -1, 10: -2, 11: -1, 12: 0, 13: 1, 14: 2, 15: 1, 16: 0, 17: -1}      # how far down the left hand is
+STEP = {0: 0, 1: 2, 2: 0, 3: -2, 10: 5, 11: 3, 12: 0, 13: -3, 14: -5, 15: -4, 16: 1, 17: 4}     # how far forward the near foot is
+RISE = {12: 1, 13: 1, 16: 1, 17: 1}                                                              # up on a straight leg
+HEEL = {11: 0, 15: 1, 16: 2, 17: 1}                                                              # how far off the floor that foot is
+STRIDE = 1.0                                                                                     # Mabel's skirt takes shorter ones
+
+def hand(f, x, y0, dy, col, light=None, skin='skin'):
+    """An arm seen from the front: it hangs from the same shoulder, and swinging back makes it look shorter."""
+    f.rect(x, y0, 2, 7 + dy, col); f.rect(x, y0 + 7 + dy, 2, 2, skin)
+    if light: f.put(x, y0, light); f.rect(x, y0 + 1, 1, 5 + dy, light)
+
+def step_front(f, frame, wide, back):
+    """Coming toward you: one foot is nearer (lower), the other is behind and off the floor."""
+    a = 1 if wide else 0; sw = ARM[frame]
+    hand(f, 8 - a, 46, (sw if not back else -sw), 'top', 'topL'); hand(f, 22 + a, 46, (-sw if not back else sw), 'topS', None, 'skinS')
+    # down, a push off, through the air, and down again: the left foot, and the right one half a step later
+    off = [0, 0, 0, 1, 2, 3, 2, 0]; p = frame - GAIT; l, r = off[p], off[(p + 4) % 8]
+    if back: l, r = r, l
+    for x, up, edge in ((11, l, 14), (17, r, 20)):
+        f.rect(x, 55, 4, 6 - up, 'pants'); f.rect(edge, 55, 1, 6 - up, 'pantsS')
+        sx = x - 1 if x == 11 else x
+        f.rect(sx, 61 - up, 5, 2, 'shoe'); f.put(sx + 1, 61 - up, 'shoeL')
+        if up >= 2 and back: f.rect(sx + 1, 62 - up, 3, 1, 'shoeL')                                # the sole, going away from you
+    f.rect(15, 55, 2, 1, 'pantsS')
+
+def step_side(f, frame, wide):
+    p = frame - GAIT; k = STRIDE
+    def leg(q, near):
+        s, up = round(STEP[GAIT + q] * k), HEEL.get(GAIT + q, 0); col, edge = ('pants', 'pantsS') if near else ('pantsS', 'pantsS')
+        knee = s / 2 + (1.6 if up else .3)                                                          # a knee goes forward, never back
+        for i in range(6 - up):
+            t = (i + 1) / (6 - up); x = 14 + round(2 * (1 - t) * t * knee + t * t * s)
+            f.rect(x, 55 + i, 4, 1, col); f.put(x + 3, 55 + i, edge)
+        y = 61 - up
+        if s <= -3 and up: f.rect(14 + s, y, 3, 2, 'shoe'); f.rect(15 + s, y + 1, 4, 2 if up > 1 else 1, 'shoe')      # up on the toe
+        else: f.rect(14 + s, y, 6, 2, 'shoe'); near and f.put(18 + s, y, 'shoeL')
+        if s >= 4 and not up: f.put(20 + s, y, 'shoe')
+    def arm(q, near):
+        s = -round(STEP[GAIT + q] * .8); col, sk = ('topS', 'skin') if near else ('topS', 'skinS')
+        for i in range(7): f.rect(15 + round(s * (i / 8) ** 1.2), 46 + i - (1 if s > 2 and i > 4 else 0), 3, 1, col)
+        y = 53 - (1 if abs(s) > 2 else 0); f.rect(15 + s, y, 3, 2, sk); near and f.put(15, 46, 'top'); near and f.put(17 + s, y + 1, 'skinS')
+    return leg, arm, p
 
 def body_front(f, frame, wide=False, back=False):
     a = 1 if wide else 0
@@ -174,6 +222,7 @@ def body_front(f, frame, wide=False, back=False):
     f.rect(11 - a, 45, 10 + 2 * a, 1, 'top')                               # shoulders
     f.rect(10 - a, 46, 12 + 2 * a, 9, 'top')
     f.rect(10 - a, 46, 1, 8, 'topL'); f.rect(20 + a, 46, 2, 9, 'topS'); f.rect(10 - a, 54, 12 + 2 * a, 1, 'topS')
+    if frame >= GAIT: step_front(f, frame, wide, back); return
     sw = ARM[frame]
     l, r = (sw, -sw) if not back else (-sw, sw)
     f.rect(8 - a, 46 + l, 2, 7, 'top'); f.put(8 - a, 46 + l, 'topL'); f.rect(8 - a, 47 + l, 1, 5, 'topL')
@@ -186,13 +235,13 @@ def body_front(f, frame, wide=False, back=False):
     f.rect(10, 61 - lift_l, 5, 2, 'shoe'); f.put(11, 61 - lift_l, 'shoeL')
     f.rect(17, 61 - lift_r, 5, 2, 'shoe'); f.put(18, 61 - lift_r, 'shoeL')
 
-STEP = [0, 2, 0, -2]
-
 def body_side(f, frame, wide=False):
     a = 1 if wide else 0
+    if frame >= GAIT: leg, arm, p = step_side(f, frame, wide); leg((p + 4) % 8, False); arm((p + 4) % 8, False)
     f.rect(15, 44, 4, 1, 'skinS')
     f.rect(12 - a, 45, 8 + a, 1, 'top'); f.rect(11 - a, 46, 10 + a, 9, 'top')
     f.rect(11 - a, 46, 1, 9, 'topS'); f.rect(19, 46, 2, 8, 'topL'); f.rect(11 - a, 54, 10 + a, 1, 'topS')
+    if frame >= GAIT: leg(p, True); arm(p, True); return
     s = STEP[frame]
     near, far = s, -s
     # far leg behind, darker; near leg in front
@@ -694,9 +743,13 @@ def outfit(f, who, view, frame):
         if view == 'front':
             f.rect(14, 45, 4, 2, 'topL'); f.put(15, 46, 'topS'); f.put(16, 46, 'topS')
             f.rect(18, 48, 3, 2, 'topS'); f.put(19, 47, 'a1'); f.put(19, 46, 'a2')            # pocket, pencil
-            for xx in (8, 22):
+            for xx in (8, 22) if frame < GAIT else ():
                 f.rect(xx, 50 + (ARM[frame] if xx == 8 else -ARM[frame]), 2, 3, 'skin' if xx == 8 else 'skinS')
-        if view == 'side':
+        if frame >= GAIT:                    # the sleeves are rolled whichever way the arm goes
+            for (x, y), r in list(f.px.items()):
+                below = f.px.get((x, y + 1)); two = f.px.get((x, y + 2)); three = f.px.get((x, y + 3))
+                if 49 <= y <= 53 and r in ('top', 'topS', 'topL') and (view != 'side' or 11 <= x <= 21) and (x in (8, 9, 22, 23) if view != 'side' else True) and any(q in ('skin', 'skinS') for q in (below, two, three)): f.put(x, y, 'skinS' if r == 'topS' and view != 'side' else 'skin')
+        if view == 'side' and frame < GAIT:
             f.rect(15, 50 - STEP[frame] // 4, 3, 1, 'skin')
     elif who == 'tommy':                     # cream shirt, tool belt, keys on a ring
         if view in ('front', 'back'):
@@ -874,6 +927,23 @@ def build(who, view, frame):
                 f.put(x, y, 'hairS' if y >= 40 or x >= 22 else 'hair')
     if frame == 2:                       # passing pose: up a pixel, feet stay down
         f.shift(0, -1, lambda x, y, r: y < 55)
+    if RISE.get(frame):                  # the same, and the trousers go up with it
+        hem = 57 if who == 'mabel' else 55
+        row = {x: f.px[(x, hem)] for x in range(W) if (x, hem) in f.px}
+        f.shift(0, -1, lambda x, y, r: y < hem)
+        for x, r in row.items(): f.put(x, hem - 1, r)
+    return f
+
+def breathe(f):
+    """In: the head and shoulders settle a pixel."""
+    f.shift(0, 1, lambda x, y, r: y < 49); return f
+def blink(f, who):
+    """Eyes shut. Mabel's always are, when she smiles."""
+    if LOOK[who][0] == 'happy': return f
+    eyes = [(x, y) for (x, y), r in f.px.items() if r in ('eye', 'eyeW') and 35 <= y <= 41]
+    if not eyes: return f
+    low = max(y for _, y in eyes); lid = 'lens' if 'glasses' in LOOK[who][3] else 'skin'
+    for x, y in eyes: f.put(x, y, 'eye' if y == low else lid)
     return f
 
 def sheet_for(who):
@@ -884,6 +954,15 @@ def sheet_for(who):
             sh.alpha_composite(render(build(who, view, frame), pal), (frame * 32, row * 64))
     return sh
 
+def move_sheet(who):
+    global STRIDE
+    pal = pal_for(who); sh = Image.new('RGBA', (256, 256), (0, 0, 0, 0)); STRIDE = .6 if who == 'mabel' else 1.0
+    for row, view in enumerate(('front', 'side', 'back')):
+        for p in range(8): sh.alpha_composite(render(build(who, view, GAIT + p), pal), (p * 32, row * 64))
+    for i, f in enumerate((breathe(build(who, 'front', 0)), blink(build(who, 'front', 0), who), breathe(build(who, 'side', 0)), blink(build(who, 'side', 0), who), breathe(build(who, 'back', 0)), build(who, 'front', 0), build(who, 'side', 0), build(who, 'back', 0))):
+        sh.alpha_composite(render(f, pal), (i * 32, 192))
+    return sh
+
 CAST = ['player', 'mabel', 'holt', 'colt', 'elena', 'tommy', 'marcus', 'priya', 'jordan']
 
 if __name__ == '__main__':
@@ -891,6 +970,7 @@ if __name__ == '__main__':
     for who in CAST:
         sh = sheet_for(who)
         sh.save(f'{OUT}/{who}_walk4.png')
+        move_sheet(who).save(f'{OUT}/{who}_move.png')
         sh.crop((0, 0, 32, 64)).save(f'{OUT}/{who}_idle_32.png')
         render(build(who, 'sit', 0), pal_for(who)).save(f'{OUT}/{who}_sit.png')
     if UI_OUT:
