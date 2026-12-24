@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { choiceKey } from "./choiceKeys";
 import { isRevealing, requestSkip } from "./chatter";
 
@@ -14,7 +14,7 @@ const SETTLE_MS = 450;
  * uses, so the Space that picks a choice does not also skip the reply line that follows. Focus moves with W/S
  * and the arrows through screenNav.ts, which already owns those keys in the talk box.
  */
-export function ChoiceList<C extends { id: string; label: string }>({ choices, onChoice }: { choices: C[]; onChoice: (c: C) => void }) {
+export function ChoiceList<C extends { id: string; label: string }>({ choices, onChoice, you }: { choices: C[]; onChoice: (c: C) => void; /** Your face, beside what you could say. */ you?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const list = choices.slice(0, 3);
   const latest = useRef({ list, onChoice });
@@ -55,7 +55,9 @@ export function ChoiceList<C extends { id: string; label: string }>({ choices, o
   }, [ids]);
 
   return (
-    <div ref={box} className="mt-3 flex flex-col gap-2" data-testid="talk-choices">
+    <div className="mt-3 flex items-start gap-2">
+    {you}
+    <div ref={box} className="flex min-w-0 flex-1 flex-col gap-2" data-testid="talk-choices">
       {list.map((c, i) => (
         <button key={c.id} type="button" className="paper-btn text-left" onClick={() => onChoice(c)}>
           <span className="mr-2 font-mono text-[11px] opacity-60" aria-hidden="true">
@@ -65,6 +67,7 @@ export function ChoiceList<C extends { id: string; label: string }>({ choices, o
         </button>
       ))}
       <p className="text-[11px] text-[#6a4a32]">Press 1–{list.length}, or W/S and Enter.</p>
+    </div>
     </div>
   );
 }

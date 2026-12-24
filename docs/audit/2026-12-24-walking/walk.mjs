@@ -19,7 +19,7 @@ async function open(calm) {
   page.look = () => page.evaluate(() => { const cv = [...document.querySelectorAll("canvas")].sort((a, b) => b.width * b.height - a.width * a.height)[0], s = cv.width / cv.clientWidth, c = document.createElement("canvas"); c.width = 400; c.height = 300; const g = c.getContext("2d"); g.drawImage(cv, 440 * s, 210 * s, 400 * s, 300 * s, 0, 0, 400, 300); const d = g.getImageData(0, 0, 400, 300).data; let n = 0, h = 7; for (let i = 0; i < d.length; i += 4) { n += d[i] + d[i + 1] + d[i + 2]; h = (Math.imul(h, 31) + d[i] * 3 + d[i + 1] * 5 + d[i + 2]) | 0; } return { light: n / (d.length / 4) / 3, h }; });
   await page.T("bootPlay"); await page.waitForTimeout(500); return page;
 }
-const at = { cafe: [200, 150], parlor: [200, 130], corridor: [180, 110], control: [180, 130], engineering: [180, 120], breakroom: [150, 110], reactor: [180, 170], maintenance: [180, 140], gate: [520, 262] };
+const at = { cafe: [200, 150], parlor: [200, 130], corridor: [180, 110], control: [180, 130], engineering: [180, 120], breakroom: [150, 110], reactor: [180, 170], maintenance: [180, 140], gate: [640, 250] };
 const page = await open(false); await page.T("setMinutes", 720);
 for (const [room, [x, y]] of Object.entries(at)) {
   await page.T("warp", room, x, y); await page.waitForTimeout(500);
@@ -28,7 +28,7 @@ for (const [room, [x, y]] of Object.entries(at)) {
 }
 ok("the whole crew has the new sheet", ["player", "mabel", "holt", "elena", "tommy", "marcus", "priya", "jordan"].every((w) => page.sheets.has(w)), [...page.sheets].join());
 // The lot, by the hour.
-const day = {}; for (const m of [400, 720, 975]) { await page.T("warp", "gate", 520, 262); await page.T("setMinutes", m); await page.waitForTimeout(500); day[m] = (await page.look()).light; await page.screenshot({ path: `${OUT}/lot-${m}.png` }); }
+const day = {}; for (const m of [400, 720, 975]) { await page.T("warp", "gate", 640, 250); await page.T("setMinutes", m); await page.waitForTimeout(500); day[m] = (await page.look()).light; await page.screenshot({ path: `${OUT}/lot-${m}.png` }); }
 ok("the lot is darker before the sun is up", day[400] < day[720] * 0.8 && day[975] <= day[720], JSON.stringify(day));
 // Nothing to do, and still alive: the picture round you changes while you stand there.
 await page.T("setMinutes", 720); await page.T("warp", "gate", 640, 420); await page.waitForTimeout(500);

@@ -324,14 +324,10 @@ export function drawMimic(g: G, box: { x: number; y: number; w: number; h: numbe
 }
 
 /**
- * The reactor building roof on the lot, seen from above. The PWR keeps the domed roof in the atlas.
- * box: the roof part of the stamp, above the facade.
- * BWR: a flat reactor building roof with the refuelling crane rails and ventilation units.
- * Pebble bed: two module roofs, each with its vessel hatch.
- * Salt: a flat roof with a row of air cooler fans, turning while the plant makes heat.
+ * Air coolers along the reactor building's roof on the lot, for molten salt. The fans turn while the plant makes heat.
+ * The other reactors' buildings are painted (tools/roomkit/gate_candy.py).
  */
-export function drawLotRoof(g: G, box: { x: number; y: number; w: number; h: number }, kind: CutawayKind, running: boolean, t: number) {
-  if (kind === "pwr") return;
+export function drawLotRoof(g: G, box: { x: number; y: number; w: number; h: number }, running: boolean, t: number) {
   const { x, y, w, h } = box;
   const roof = (rx: number, ry: number, rw: number, rh: number) => {
     fill(g, rx, ry, rw, rh, PAL.outline);
@@ -339,38 +335,6 @@ export function drawLotRoof(g: G, box: { x: number; y: number; w: number; h: num
     fill(g, rx + 1, ry + rh - 3, rw - 2, 2, PAL.ash);
     for (let i = rx + 6; i < rx + rw - 2; i += 12) fill(g, i, ry + 2, 1, rh - 5, PAL.ash);
   };
-  const unit = (ux: number, uy: number) => {
-    fill(g, ux, uy, 12, 9, PAL.outline);
-    fill(g, ux + 1, uy + 1, 10, 7, PAL.steelL);
-    for (let i = 0; i < 3; i++) fill(g, ux + 2, uy + 2 + i * 2, 8, 1, PAL.steel);
-  };
-  if (kind === "bwr") {
-    roof(x, y, w, h);
-    // Crane rails over the refuelling floor, and the roof hatch above the reactor well.
-    fill(g, x + 12, y + 10, w - 24, 2, PAL.gold);
-    fill(g, x + 12, y + h - 14, w - 24, 2, PAL.gold);
-    fill(g, x + Math.floor(w / 2) - 14, y + 18, 28, h - 34, PAL.outline);
-    fill(g, x + Math.floor(w / 2) - 13, y + 19, 26, h - 36, PAL.steel);
-    unit(x + 16, y + 20);
-    unit(x + w - 30, y + 20);
-    trefoil(g, x + w - 14, y + h - 9);
-    return;
-  }
-  if (kind === "pebble") {
-    // Two modules, each over its own reactor and steam generator.
-    fill(g, x, y, w, h, PAL.leafD);
-    const mw = Math.floor((w - 12) / 2);
-    for (const mx of [x + 4, x + 8 + mw]) {
-      roof(mx, y + 4, mw, h - 8);
-      disc(g, mx + 18, y + Math.floor(h / 2), 9, PAL.outline);
-      disc(g, mx + 18, y + Math.floor(h / 2), 8, PAL.steel);
-      disc(g, mx + 16, y + Math.floor(h / 2) - 2, 3, PAL.steelL);
-      unit(mx + mw - 20, y + 10);
-    }
-    trefoil(g, x + w - 12, y + h - 10);
-    return;
-  }
-  // Salt: air coolers. Fans turn while the plant makes heat.
   roof(x, y, w, h);
   const fans = 5;
   for (let i = 0; i < fans; i++) {

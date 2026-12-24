@@ -133,3 +133,4 @@ Physics drawings, overhead sprites, and the computed Academy diagrams are named 
 | Claude | 24 Dec 2026 | pending | The go-karts, and five pictures of race day: `tools/roomkit/karts.py`, `tools/roomkit/raceday.py`, `public/art/scenes/karts.png`, `raceday.png`, `out-track*.png` |
 | Claude | 24 Dec 2026 | requested | Nineteen places in `public/art/scenes/` (`out-*.png` and `home-holt.png`), drawn by `tools/roomkit/outings.py`. Code, not an image model |
 | Claude | 24 Dec 2026 | pending | The crew's walk, breathing and blinks: `tools/artkit/chibi.py`, `public/art/gen/sprites/*_move.png`. Light in the lot by the hour, and the steam at valve 14: `src/game/render.ts`, `src/game/pixel.ts` |
+| Claude | 24 Dec 2026 | pending | The lot, the plant map and the van: `tools/roomkit/gate_candy.py`, `public/art/rooms/gate/candy.png`, `public/art/ui/plant-map-*.png`, `look_gate.png`. The talking mouths: `tools/artkit/crew_faces.py`, `faces-crew/*-say.png` |
