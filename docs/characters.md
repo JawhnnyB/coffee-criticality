@@ -125,6 +125,22 @@ Where a mistake is told, it is told once. The table at the end lists who tells w
 
 ---
 
+## Added on 24 December 2026
+
+New facts, all drafted by Claude and waiting for the owner. The weeks and weekends are written from these.
+
+- **Mabel.** Her husband carried the mail for thirty years. He buys a piano after week 1 and learns the tune they met to. They have been married forty years by week 16. In her third year here somebody threw a tomato at her.
+- **Holt.** He was married once, for six years. He has a dining table that seats six and had never been used. He takes in his neighbor's dog, Biscuit.
+- **Colt.** He coaches his niece's soccer team. She is the goalie.
+- **Elena.** Her sister helps raise her daughter. She becomes operations manager after week 15, and Dale takes her shift.
+- **Tommy.** His father bowled in a league, and so can he. His kid builds a go-kart with the boy from the fight. He retires in week 20 and buys an old boat called Second Try.
+- **Marcus.** He becomes a manager of eleven people after week 7. His mother thinks he is an accountant, because she grew up near a refinery that burned. She finds out in week 17. A nine-year-old called Addie teaches him chess.
+- **Priya.** She is walking her grandfather's ridge trail with the map he drew the year she was born. He worked for the railroad. She finishes it after week 18.
+- **Jordan.** Sam, from his old plant, writes to him after two years. He passes his written exam in week 17 and gets his reactor operator license after week 19.
+- **Others.** Wes, 19, is Tommy's apprentice from week 9. Nora Bell is the new engineer in week 19. Dewey is a contractor with 61 outages, and there is a second Jordan, from Baton Rouge. Colin is a painter who wears headphones.
+
+---
+
 ## Who tells which story, and where
 
 | Person | Story | Where |

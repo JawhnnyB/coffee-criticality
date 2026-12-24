@@ -2,10 +2,11 @@
  * Night Watch, around the night itself: the camera window on the desktop, and the rotation (days off, the openers, the
  * lot at dawn). The night is nightwatch/NightShift.tsx. Progress: flags "night:<n>:done".
  */
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PAL } from "./palette";
 import type { GameState } from "./sim";
 import { writeSave } from "./save";
+import { bumpTrust } from "./sim";
 import { siteKind } from "./plantLoops";
 import { hardestNight, siteWatch } from "./nightwatch/model";
 import { NightShift } from "./nightwatch/NightShift";
@@ -29,7 +30,9 @@ import { overTonight, readLedger } from "./aftermath/model";
 import { firstHalf, pairOf, spillOf } from "./aftermath/pairs";
 import { CLEAN_DAWN, CLEAN_HEADLINE, dawnLeft, spillWords } from "./aftermath/words";
 import { coldOver, type Issues } from "./weekend/issues";
-import { turnoverWeekend } from "./weekend/talk";
+import { outingNight, turnoverWeekend } from "./weekend/talk";
+import { readOutings, restedFrom, restedNights, socialDue, wentTo } from "./weekend/socials";
+import { WeekendOut } from "./weekend/WeekendOut";
 import { handoverRows } from "./nightwatch/handover";
 
 const SITE_LABEL = { pwr: "PWR", bwr: "BWR", pebble: "Pebble bed", msr: "Salt" } as const;
@@ -231,7 +234,7 @@ export function NightRotation({
   onWalk?: (night: number) => void;
 }) {
   const next = Math.min(4, nightsDone(s.flags) + 1);
-  const [phase, setPhase] = useState<"off" | "opener" | "shift" | "dawn">(() => {
+  const [phase, setPhase] = useState<"off" | "out" | "opener" | "shift" | "dawn">(() => {
     if (s.flags["rot:atDesk"]) {
       // Just walked in: straight to the watch.
       delete s.flags["rot:atDesk"];
@@ -241,6 +244,14 @@ export function NightRotation({
     if (!s.flags["rot:reported"]) return "off";
     return "opener";
   });
+  // Your days off have a weekend in them, and somebody has asked you somewhere (weekend/socials.ts).
+  const been = useRef(readOutings(plantOf(s.flags)));
+  const weekend = useRef(socialDue(s.flags, s.day, been.current));
+  const report = () => {
+    s.flags["rot:reported"] = true;
+    writeSave(s, true);
+    setPhase("opener");
+  };
   const [endless, setEndless] = useState(0);
   const again = bestLetter(s.flags, next) === "D" || bestLetter(s.flags, next) === "F";
   const grades = [1, 2, 3, 4].map((k) => bestLetter(s.flags, k)).filter(Boolean);
@@ -268,6 +279,7 @@ export function NightRotation({
     next,
     { week, site: siteKind(s.plant), first, settled: next === 4 && !!left?.second, over: over ? camera : null, cold: !!coldOver(issues, s.flags, pairOf(week).who) },
   );
+  if (next === 1 && restedNights(s.flags)) rows.push({ from: "The weekend", good: true, text: "You slept. Your coffee lasts longer tonight." });
   const caught = left?.second === "caught" && !left.accident;
   const leftLine = left ? dawnLeft(left.accident ? words.dawn : caught ? CLEAN_DAWN[place] : null, !!left.trip, !left.trip && left.small === 0) : "";
   const paper = paperLines({
@@ -291,7 +303,9 @@ export function NightRotation({
   // The first turnover of the week opens on Elena's weekend, or on her not mentioning it.
   const told = next === 1 && !again ? turnoverWeekend(week, issues, s.flags) : null;
   const opening = openerScene(next, again, mood);
-  const opener = told ? { ...opening, lines: [told, ...opening.lines] } : opening;
+  // And on the weekend itself, if it was hers to tell (weekend/socials.ts).
+  const outing = told?.who ? outingNight("elena", week, s.flags, plantOf(s.flags)) : null;
+  const opener = told ? { ...opening, lines: [...(outing ? [{ who: "elena" as const, text: outing }] : []), told, ...opening.lines] } : opening;
   useEffect(() => {
     if (phase !== "dawn") return;
     onDawn();
@@ -311,6 +325,23 @@ export function NightRotation({
         endless
         onStay={() => setEndless(endless + 1)}
         onLeave={() => setEndless(0)}
+      />
+    );
+  }
+  if (phase === "out" && weekend.current) {
+    const social = weekend.current;
+    const plant = plantOf(s.flags);
+    return (
+      <WeekendOut
+        social={social}
+        plant={plant}
+        nights
+        issues={issues}
+        flags={s.flags}
+        been={been.current}
+        onGo={() => { wentTo(social, s, plant, issues, (npc, k) => bumpTrust(s, npc, k)); writeSave(s, true); }}
+        onRest={() => { restedFrom(social, s); writeSave(s, true); }}
+        onDone={report}
       />
     );
   }
@@ -348,12 +379,11 @@ export function NightRotation({
               style={{ minHeight: 44 }}
               data-testid="report-nights"
               onClick={() => {
-                s.flags["rot:reported"] = true;
-                writeSave(s, true);
-                setPhase("opener");
+                if (weekend.current) return setPhase("out");
+                report();
               }}
             >
-              Report for nights
+              {weekend.current ? "Go on" : "Report for nights"}
             </button>
           </SceneCard>
         </div>

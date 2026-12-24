@@ -138,7 +138,7 @@ export const DAY_STOPS: Record<number, StopDef[]> = {
   ],
   4: [
     { id: "log", name: "the night log", room: "control", near: "shift-log" },
-    { id: "rota", name: "the night rota", room: "breakroom", near: "coffee-break" },
+    { id: "rota", name: "the night schedule", room: "breakroom", near: "coffee-break" },
     { id: "door", name: "the door list", room: "corridor", near: "still-hall" },
   ],
 };
@@ -442,12 +442,13 @@ const EVENINGS: Record<number, Evening[]> = {
   4: ["jordan", "elena", "holt", "home"],
 };
 /** Telling someone yourself costs the evening: you stayed to put it right with them. Writing it up means they have gone home. */
-export function evenings(call: Call, day = 1, kit: DayKit | null = null): EveningOption[] {
+/** `rested`: you slept all weekend, so it costs you nothing today (weekend/socials.ts). */
+export function evenings(call: Call, day = 1, kit: DayKit | null = null, rested = false): EveningOption[] {
   const who = kit?.who ?? DAY_WHO[day];
   return (kit?.eves ?? EVENINGS[day] ?? EVENINGS[1]).map((id) => ({
     id,
     // Holt and Mabel don't go home early over a note.
-    open: call === "told" ? id === who : call === "wrote" ? id !== who || id === "mabel" || id === "holt" : true,
+    open: rested ? true : call === "told" ? id === who : call === "wrote" ? id !== who || id === "mabel" || id === "holt" : true,
     ...(EVE_CAB[id] ? { cab: EVE_CAB[id] } : {}),
   }));
 }

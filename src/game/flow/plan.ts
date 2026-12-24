@@ -445,7 +445,7 @@ function kitOf(w: WeekText, day: 1 | 2 | 3 | 4): DayKit {
 const FIRST_STOPS: Record<2 | 3 | 4, Stop[]> = {
   2: [["sheet", "the job sheet", "maintenance", "flow-bench"], ["pumps", "the pumps", "maintenance", "flow-rail"], ["locks", "the lock board", "maintenance", "maint"]],
   3: [["survey", "the survey sheet", "engineering", "shuffle"], ["stickers", "the wall stickers", "maintenance", "dose"], ["meter", "the meter", "maintenance", "flow-bench"]],
-  4: [["log", "the night log", "control", "shift-log"], ["rota", "the night rota", "breakroom", "coffee-break"], ["door", "the door list", "corridor", "still-hall"]],
+  4: [["log", "the night log", "control", "shift-log"], ["rota", "the night schedule", "breakroom", "coffee-break"], ["door", "the door list", "corridor", "still-hall"]],
 };
 const FIRST_WHO: Record<2 | 3 | 4, NpcId> = { 2: "tommy", 3: "marcus", 4: "jordan" };
 const FIRST_ROOM: Record<2 | 3 | 4, RoomId> = { 2: "maintenance", 3: "engineering", 4: "breakroom" };
@@ -459,7 +459,7 @@ export const FIRST_NEXT: Record<1 | 2 | 3 | 4, { who: NpcId; next: DayText["next
       fixed: "14-B stayed shut all night. The night log says so, and this time the numbers match.",
       left: ["14-B hissed all night. Somebody has put a towel on the floor under it.", "The towel under 14-B is soaked. There's a second towel.", "14-B has a bucket now. Nobody has written down whose bucket it is.", "The bucket under 14-B needs emptying twice a shift."],
       own: "I saw 14-B open on Monday. I should have told you then.",
-      late: [["I wondered why there was a towel.", "even"], ["You're late, and you're still the first person to say it. Walk it down with me now. We'll be quick.", "even"], ["Next time, come and find me while it's still small. I'd rather be interrupted.", "soft"]],
+      late: [["I wondered why there was a towel.", "even"], ["You're late, and you're still the first person to say it. Walk it down with me now. We'll be quick.", "even"], ["Next time, come find me while it's still small. I'd rather be interrupted.", "soft"]],
     },
   },
   2: {
@@ -477,9 +477,9 @@ export const FIRST_NEXT: Record<1 | 2 | 3 | 4, { who: NpcId; next: DayText["next
     next: {
       thing: "the sticker on the stair",
       fixed: "Two people came down the north stair this morning, talking. Marcus stopped to listen.",
-      left: ["Somebody has put a wet floor sign at the top of the north stair. The floor is dry.", "The north stair has been empty for two days. The long way round has a queue."],
+      left: ["Somebody has put a wet floor sign at the top of the north stair. The floor is dry.", "The north stair has been empty for two days. The long way around is getting crowded."],
       own: "The sticker on the north stair is wrong. It's micro, not milli. I saw it on Wednesday.",
-      late: [["It's what? Say it again. With the unit.", "sharp"], ["...Micro. It's micro. I sent forty people the long way round for two days over one letter.", "tired"], ["Thank you. I mean it. I'm going to go and be embarrassed, and then I'm going to go and change it.", "soft"]],
+      late: [["It's what? Say it again. With the unit.", "sharp"], ["...Micro. It's micro. I sent forty people the long way around for two days over one letter.", "tired"], ["Thank you. I mean it. I'm going to go and be embarrassed, and then I'm going to go and change it.", "soft"]],
     },
   },
   4: {
@@ -594,6 +594,6 @@ export function eveLines(w: WeekText, day: number, who: Evening, nth: number): {
 const HOME = [
   "You go home while it's still light. You sleep well.",
   "You go home and cook something. It takes longer than it should, and it's worth it.",
-  "You go home. You fall asleep with the light on, and nobody rings.",
+  "You go home. You fall asleep with the light on, and the phone doesn't ring.",
   "You go home by the lake road, with the window down.",
 ];

@@ -588,7 +588,7 @@ export const ROOM_INTROS: RoomIntro[] = [
         text: "So, will you walk it with me?",
         mood: "soft",
         choices: [
-          { id: "priya-walk", label: "Yes. Show me the real thing.", reply: "Wonderful. Meet me at the rail. Proper boots, the floor's warm.", trust: 2, flag: "priyaWalk" },
+          { id: "priya-walk", label: "Yes. Show me the real thing.", reply: "Wonderful. Meet me at the rail. Bring your boots, the floor's warm.", trust: 2, flag: "priyaWalk" },
           { id: "priya-sheet", label: "The sheet should be enough.", reply: "It usually is. 'Usually' is the word that worries me. I won't sign until we've walked it.", flag: "priyaSheet" },
           { id: "priya-peak", label: "Show me the power peak first.", reply: "After we walk. I promise the peak makes more sense once you've stood next to it.", trust: 1 },
         ],
@@ -1188,7 +1188,7 @@ export function talkLines(
         text: "So, will you walk it with me?",
         mood: "soft",
         choices: [
-          { id: "priya-walk", label: "Yes. Show me the real thing.", reply: "Wonderful. Meet me at the rail. Proper boots, the floor's warm.", trust: 2, flag: "priyaWalk" },
+          { id: "priya-walk", label: "Yes. Show me the real thing.", reply: "Wonderful. Meet me at the rail. Bring your boots, the floor's warm.", trust: 2, flag: "priyaWalk" },
           { id: "priya-sheet", label: "The sheet should be enough.", reply: "It usually is. 'Usually' is the word that worries me. I won't sign until we've walked it.", flag: "priyaSheet" },
           { id: "priya-peak", label: "Show me the power peak first.", reply: "After we walk. I promise the peak makes more sense once you've stood next to it.", trust: 1 },
         ],
@@ -1310,7 +1310,7 @@ function welcomeBack(npc: NpcId, flags: Record<string, boolean>): Line[] {
       { speaker: "Priya", text: "Welcome back. Your new core's already on my desk. I've read the sheet twice.", mood: "warm" },
       {
         speaker: "Priya",
-        text: flags.priyaWalk ? "Same deal as last week: we walk it before we sign it." : "This week, will you walk it with me? I'll find you some proper boots.",
+        text: flags.priyaWalk ? "Same deal as last week: we walk it before we sign it." : "This week, will you walk it with me? I'll find you some boots.",
         mood: "even",
       },
     ];

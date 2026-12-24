@@ -17,7 +17,10 @@ import type { Said } from "../aftermath/pairWords";
 import type { SiteKind } from "../plantLoops";
 import { COLD_NIGHT, coldWords, LEAVE_IT, STILL } from "./coldWords";
 import { coldOver, leftIt, saidIt, type Issue, type Issues } from "./issues";
-import { NIGHT_BYE, NIGHT_WEEKENDS, THATS_ALL, weekendOf, type Teller } from "./weekends";
+import { NIGHT_BYE, NIGHT_WEEKENDS, THATS_ALL, weekendOf, type OnNights, type Teller } from "./weekends";
+import { YOU_WERE_THERE } from "./outings/after";
+import { dayWeek, nightWeek } from "../calendar";
+import { forPlant, socialAfter, wentKey } from "./socials";
 
 type Plant = "holt" | "colt";
 
@@ -51,12 +54,19 @@ export function coldLines(npc: NpcId, issue: Issue, day: number, flags: Record<s
   ];
 }
 
-/** Their weekend. Close enough and you get all of it, and they ask you back. */
-export function weekendLines(npc: NpcId, week: number, close: boolean, plant: Plant): Line[] | null {
+/** You were at it (socials.ts), and it was theirs. `week` is a part of the campaign, like everywhere in here. */
+function wentToTheirs(npc: NpcId, week: number, flags: Record<string, boolean>): boolean {
+  const after = dayWeek(week) - 1;
+  return !!flags[wentKey(after)] && socialAfter(after)?.host === npc && !!YOU_WERE_THERE[after];
+}
+
+/** Their weekend. Close enough and you get all of it, and they ask you back. If you spent it with them, that. */
+export function weekendLines(npc: NpcId, week: number, close: boolean, plant: Plant, flags: Record<string, boolean> = {}): Line[] | null {
   const who = teller(npc, plant);
-  const w = weekendOf(who, week);
+  const went = wentToTheirs(npc, week, flags);
+  const w = went ? YOU_WERE_THERE[dayWeek(week) - 1] : weekendOf(who, week);
   if (!w) return null;
-  if (!close) return lines(npc, [w.open, [THATS_ALL[who]]]);
+  if (!close && !went) return lines(npc, [w.open, [THATS_ALL[who]]]);
   const out = lines(npc, [w.open, ...w.more]);
   out[out.length - 1].choices = w.ask.map(([label, reply], i) => ({ id: `wk-${npc}-${week}-${i}`, label, reply, trust: 2, culture: 1 }));
   return out;
@@ -83,7 +93,7 @@ export function openingTalk(s: Talk, o: Opening): boolean {
     return true;
   }
   if (pairWaiting(o.week, s.day, npc, s.flags)) return pairTalk(s, o.after, o.week, o.site);
-  const told = s.day === 1 && !s.flags[toldFlag(npc)] ? weekendLines(npc, o.week, o.close, o.plant) : null;
+  const told = s.day === 1 && !s.flags[toldFlag(npc)] ? weekendLines(npc, o.week, o.close, o.plant, s.flags) : null;
   if (told) {
     s.flags[toldFlag(npc)] = true;
     // The weekend takes the place of "welcome back", which was the same every week.
@@ -94,8 +104,16 @@ export function openingTalk(s: Talk, o: Opening): boolean {
   return o.after ? afterTalk(s, o.after) : false;
 }
 
+/** The first night after a weekend out, one of the three on site says something about it, whether you went or not. */
+export function outingNight(who: OnNights, week: number, flags: Record<string, boolean>, plant: Plant): string | null {
+  const after = nightWeek(week) - 1;
+  const n = socialAfter(after)?.night;
+  if (!n || n.who !== who) return null;
+  return forPlant(flags[wentKey(after)] ? n.went : n.missed, plant);
+}
+
 /** On the walk in to a night: Mabel locking up, Jordan at the gate. The first night of the week, they tell you theirs. */
-export function nightWalkTalk(s: Talk, night: number, week: number, issues: Issues): void {
+export function nightWalkTalk(s: Talk, night: number, week: number, issues: Issues, plant: Plant = "holt"): void {
   const npc = s.talkNpc;
   if (s.mode !== "dialogue" || (npc !== "mabel" && npc !== "jordan")) return;
   const out: Said = [];
@@ -104,6 +122,8 @@ export function nightWalkTalk(s: Talk, night: number, week: number, issues: Issu
     else out.push([COLD_NIGHT.jordan, "tired"]);
   } else {
     const line = NIGHT_WEEKENDS[npc][week - 1];
+    const out1 = night === 1 && !(npc === "jordan" && s.flags[NIGHT_TOLD]) ? outingNight(npc, week, s.flags, plant) : null;
+    if (out1) out.push([out1, "warm"]);
     if (night === 1 && line && !(npc === "jordan" && s.flags[NIGHT_TOLD])) out.push([line, "warm"]);
     out.push([NIGHT_BYE[npc], "warm"]);
   }

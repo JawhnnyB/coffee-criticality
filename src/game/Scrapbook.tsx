@@ -7,6 +7,8 @@ import { useEffect, useMemo, useState } from "react";
 import { CastFace } from "./IntroScreens";
 import { ALBUM_ORDER, ALL_PAGES, FINALE_PAGE, FIRST, albumCount, backfillAlbum, freshPages, personCount, readAlbum, type Page } from "./album";
 import { BACKDROPS } from "./socialPlaces";
+import { forPlant, readOutings, socialAfter } from "./weekend/socials";
+import { placeOf } from "./weekend/places";
 
 const KIND: Record<Page["kind"], string> = { memory: "Memory", place: "Close", home: "Evening", finale: "The last page" };
 
@@ -75,6 +77,8 @@ export function Scrapbook({ flags, onClose }: { flags: Record<string, boolean>; 
           );
         })}
 
+        <Weekends />
+
         <section className="mt-6" data-testid="scrapbook-finale">
           <h3 className="font-display text-xl">The last page</h3>
           <div className="mt-2 grid grid-cols-1">
@@ -85,6 +89,29 @@ export function Scrapbook({ flags, onClose }: { flags: Record<string, boolean>; 
 
       {open ? <PageView p={open} onClose={() => setOpen(null)} /> : null}
     </div>
+  );
+}
+
+/** The weekends you said yes to (weekend/socials.ts). They aren't pages: nobody is counting. */
+function Weekends() {
+  const been = (["holt", "colt"] as const).flatMap((plant) => readOutings(plant).sort((a, b) => a - b).map((after) => ({ plant, after, s: socialAfter(after)! })));
+  if (!been.length) return null;
+  return (
+    <section className="mt-6" data-testid="scrapbook-weekends">
+      <h3 className="font-display text-xl">Weekends</h3>
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {been.map(({ plant, after, s }) => {
+          const b = placeOf(forPlant(s.scene, plant))!;
+          return (
+            <div key={`${plant}-${after}`} data-testid={`weekend-${plant}-${after}`}>
+              <img src={b.src} alt={b.alt} className="block w-full border-2 border-[#3b2318]" style={{ imageRendering: "pixelated", aspectRatio: "16 / 9" }} draggable={false} />
+              <div className="mt-1 text-sm">{s.title}</div>
+              <div className="text-[13px] text-[#6a4a32]">{s.when}. {forPlant(s.where, plant)}.</div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 

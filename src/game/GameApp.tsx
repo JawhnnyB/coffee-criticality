@@ -188,6 +188,8 @@ import { floorStep, newFloor, nextStep, pinPeople, ropeLine, ropesNow, travelShu
 import { coldWordsHint } from "./weekend/hint";
 import { heldIssues, holdIssues, issuesOf, readIssues, writeIssues } from "./weekend/issues";
 import { LOOK, nightWalkTalk, openingTalk } from "./weekend/talk";
+import { clearOutings, readOutings, restedDays, restedFrom, socialDue, wentTo } from "./weekend/socials";
+import { WeekendOut } from "./weekend/WeekendOut";
 import { fromTheNights, whereTheyWait } from "./aftermath/words";
 import { fridayLog } from "./refuel/byType";
 import { validBundle, referenceBundle } from "./refuel/bwrBundle";
@@ -295,7 +297,7 @@ const DESK_HOSTS: Mode[] = [
 
 /** Where a new week goes after the wipe question: the setup screen, a new shift from the desktop, or the desktop. */
 /** The flow's screens (flow/FlowScreens.tsx). "later" is the jump to the end of the shift. */
-type FlowUi = { kind: "look"; at: "cafe" | Stop } | { kind: "stop"; id: string } | { kind: "note" } | { kind: "job" } | { kind: "later" } | { kind: "reveal" } | { kind: "design" } | { kind: "repair" } | { kind: "tell" } | { kind: "morning" } | { kind: "check" };
+type FlowUi = { kind: "look"; at: "cafe" | Stop } | { kind: "stop"; id: string } | { kind: "note" } | { kind: "job" } | { kind: "later" } | { kind: "reveal" } | { kind: "design" } | { kind: "repair" } | { kind: "weekend" } | { kind: "tell" } | { kind: "morning" } | { kind: "check" };
 
 /** The time on Monday's note, as the week log kept it. */
 const NOTE_LOG = /^Day 1 · (\d\d:\d\d) · Control\. 14-B/;
@@ -1162,6 +1164,8 @@ export function GameApp() {
       a.hide = false;
       if (s.mode === "incident") s.mode = "play";
       if (s.mode !== "play" || s.pendingRoom || roomBeatRef.current || flowRef.current || s.fade !== 0) return;
+      // The weekend comes before Monday does (weekend/socials.ts).
+      if (later && day === 1 && beat === "coffee" && socialDue(f, day, readOutings(plantOf(f)))) return showFlow({ kind: "weekend" });
       const words = kit?.beat ?? (later && week ? fridayBeats(week) : Days.BEAT[5]);
       const owner = day === 5 ? "priya" : whoOf(s);
       const dayBeat = (id: NpcId, scene: string, b: RoomIntro["beat"], done: () => void) => startRoomBeat(s, { id, room: s.room, who: id, scene, days: [day], beat: b }, done);
@@ -1645,7 +1649,7 @@ export function GameApp() {
           s.flags[`social:met:${npc}`] = true;
           const week = weekOf(s.flags);
           const walk = nightWalkRef.current;
-          if (walk) nightWalkTalk(s, walk.n, week, heldIssues(s.flags));
+          if (walk) nightWalkTalk(s, walk.n, week, heldIssues(s.flags), plantOf(s.flags));
           else {
             // Friday by the lake: about this week, not the first one.
             const lake = s.flags.endingWalk && planned(s) ? lakeLine(s, npc) : null;
@@ -1960,6 +1964,7 @@ export function GameApp() {
     // Whoever was holding something against you on the Friday still is (weekend/issues.ts).
     writeIssues(wasPlant, over ? null : { week: nextPart, who: heldIssues(was.flags) });
     writeLedger(wasPlant, over ? null : carryInto(readLedger(wasPlant), part, nextPart));
+    if (over) clearOutings(wasPlant);
     setVerdict(null);
     wipeSave();
     resetShift(s);
@@ -1993,6 +1998,8 @@ export function GameApp() {
     writeLedger("colt", null);
     writeIssues("holt", null);
     writeIssues("colt", null);
+    clearOutings("holt");
+    clearOutings("colt");
     wipeSave();
     resetShift(s);
     setSaved(false);
@@ -3509,6 +3516,32 @@ function FlowLayer({ s, ui, show, apply, say }: { s: GameState; ui: FlowUi; show
   );
 }
 
+/** The weekend before a day week (weekend/socials.ts). What it is worth is settled the moment you answer. */
+function WeekendLayer({ s, onDone }: { s: GameState; onDone: () => void }) {
+  const plant = plantOf(s.flags);
+  const issues = readIssues(plant, weekOf(s.flags));
+  const been = useRef(readOutings(plant));
+  const social = useRef(socialDue(s.flags, s.day, been.current));
+  useEffect(() => {
+    if (!social.current) onDone();
+  });
+  const it = social.current;
+  if (!it) return null;
+  return (
+    <WeekendOut
+      social={it}
+      plant={plant}
+      nights={false}
+      issues={issues}
+      flags={s.flags}
+      been={been.current}
+      onGo={() => { wentTo(it, s, plant, issues, (npc, n) => bumpTrust(s, npc, n)); writeSave(s, true); }}
+      onRest={() => { restedFrom(it, s); writeSave(s, true); }}
+      onDone={onDone}
+    />
+  );
+}
+
 /** Every other day's screens over the world. Like FlowLayer, it changes the shift only through sim.ts and its flags. */
 function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui: FlowUi | null) => void; apply: () => void }) {
   const f = s.flags;
@@ -3542,6 +3575,7 @@ function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui
     show({ kind: "note" });
     apply();
   };
+  if (ui.kind === "weekend") return <WeekendLayer s={s} onDone={close} />;
   if (ui.kind === "tell" && week) {
     return <TellLook tell={week.tell} onMiss={() => addMinutes(s, 2)} onDone={() => { f["flow:tell"] = true; bumpTrust(s, week.tell.right, 2); close(); }} />;
   }
@@ -3621,7 +3655,7 @@ function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui
         words={kit.note}
         time={kept ? kept[1] : s.timeLabel}
         chosen={f[key("to:who")] ? "who" : f[key("to:holt")] ? "holt" : f[key("to:hour")] ? "hour" : null}
-        know={later ? (tierOf(s, kit.who) >= 1 ? `${kit.name} knows you well enough to be told the truth.` : `You and ${kit.name} don't know each other well yet.`) : undefined}
+        know={later ? `${tierOf(s, kit.who) >= 1 ? `${kit.name} knows you well enough to be told the truth.` : `You and ${kit.name} don't know each other well yet.`}${day === 1 && restedDays(f) ? " You slept all weekend, so tonight is still yours, whoever you tell." : ""}` : undefined}
         onClose={close}
         onChoose={(id) => {
           for (const to of ["to:who", "to:holt", "to:hour"]) delete f[key(to)];
@@ -3755,9 +3789,9 @@ function FlowEvening({ s, say, who, setWho, onCab, onNext, refresh }: { s: GameS
   const kit = planned(s) ? kitFor(s) : null;
   const week = flowWeek(weekOf(f), s.plant?.type);
   const parlorShut = closedRoom(contextOf(f).after ?? null, day) === "parlor";
-  if (day < 5 && !went && !who) return <EveningCard call={call} day={day} kit={kit} noGames={parlorShut} onPick={(id) => { playBlip("ok"); setWho(id); }} />;
+  if (day < 5 && !went && !who) return <EveningCard call={call} day={day} kit={kit} rested={day === 1 && restedDays(f)} noGames={parlorShut} onPick={(id) => { playBlip("ok"); setWho(id); }} />;
   if (day < 5 && !went && who) {
-    const cab = parlorShut ? undefined : evenings(call, day, kit).find((e) => e.id === who)?.cab;
+    const cab = parlorShut ? undefined : evenings(call, day, kit, day === 1 && restedDays(f)).find((e) => e.id === who)?.cab;
     const nth = [1, 2, 3, 4].filter((d) => d < day && f[`${evePrefix(d)}mabel`]).length;
     const go = () => {
       f[evePrefix(day) + who] = true;

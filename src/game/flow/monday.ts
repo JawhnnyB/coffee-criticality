@@ -160,7 +160,7 @@ export const JOB = {
 // The rest of the day, the evening, and what the floor writes back
 
 export const LATER: Record<Exclude<Call, "hour">, string> = {
-  told: "It takes you and Elena until half past three to check every line on that page against a real valve.",
+  told: "It takes you and Elena until three-thirty to check every line on that page against a real valve.",
   wrote: "Holt files your note. The board reads right. The day goes on around you.",
   left: "The day goes on. You hear the hiss each time you pass that wall.",
 };

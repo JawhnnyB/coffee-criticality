@@ -107,10 +107,10 @@ export function ropeLines(a: After, day: number): Line[] {
 export const DURING_MOOD: Record<Place, Line["mood"]> = { engineering: "wry", reactor: "tired", parlor: "wry", breakroom: "wry", jordan: "soft", tommy: "soft", elena: "soft", priya: "soft", holt: "wry" };
 
 export const TRIPPED = [
-  "We had it back by Sunday night. It shut itself down fast and clean. That's the plant doing its part.",
+  "We had it back by Sunday night. Every rod went in, and everything that should have started, started. That's the plant doing its part.",
   "Read the cause before you read the time. The cause is the part we get to change.",
 ];
-export const ALL_QUIET = "Four nights, and nobody rang me once. Do you know how rare that is? I didn't know what to do with myself, love.";
+export const ALL_QUIET = "Four nights, and nobody called me once. I woke up at three anyway, love. I lay there and listened to the phone not ringing.";
 
 // ---------------------------------------------------------------------------------------------------------------
 // While it lasts
@@ -178,15 +178,15 @@ export function overLine(place: Place, cameraName: string, first: FirstHalf): st
 
 /** Called in time: what you can see of it from the gate, and what the plant paper makes of it. */
 export const CLEAN_DAWN: Record<Place, string> = {
-  engineering: "Past the gate, one person is carrying a very short rope toward Engineering.",
-  reactor: "Past the gate, one person is carrying a very short rope toward the reactor hall.",
+  engineering: "Past the gate, one person is carrying a short rope toward Engineering.",
+  reactor: "Past the gate, one person is carrying a short rope toward the reactor hall.",
   parlor: "The parlor sign is off, and somebody's up a ladder already, whistling.",
   breakroom: "There's one light on in the break room, and a handwritten sign on the door.",
   jordan: "Jordan waves from the café window. He's got a cup in each hand.",
-  tommy: "Tommy's boots are in a bag by the gate. Tommy is arguing with the bag.",
+  tommy: "Tommy's boots are in a yellow bag by the gate. He's standing next to them in his socks, on the phone with his wife.",
   elena: "Elena is asleep in her van, sitting up, with the night log on her knees.",
-  priya: "Priya's light is still on in Engineering. She's asleep on her own handwriting.",
-  holt: "There's one set of wet footprints outside the café, and they're from very good shoes.",
+  priya: "Priya's light is still on in Engineering. She's asleep at the desk with her glasses on.",
+  holt: "There's one set of wet footprints going up to the café door.",
 };
 export const CLEAN_HEADLINE: Record<Place, string> = {
   engineering: "Called in time. Engineering shuts for one morning.",
@@ -197,7 +197,7 @@ export const CLEAN_HEADLINE: Record<Place, string> = {
   tommy: "Called in time. Tommy rests for one morning.",
   elena: "Called in time. Elena sleeps in on Monday.",
   priya: "Called in time. Priya sleeps in on Monday.",
-  holt: "Called in time. The director's shoes did not make it.",
+  holt: "Called in time. The director dries his shoes.",
 };
 
 /** The lot at dawn, before the day week. `spilled` is the accident's own line, if there was one. */
