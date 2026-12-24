@@ -4,7 +4,7 @@ What was asked: make every day's dialogue new, deepen each character, don't repe
 
 ## How it was checked
 
-- `node outings.mjs [dt|ph]` plays every weekend from the question to the last line, before a day week or a night week. It ran on a phone-sized window with Holt, at 1280x720 with Colt, and once more staying home every time. Two were played with somebody who wasn't speaking to you.
+- `node outings.mjs [dt|ph]` plays every weekend from the question to the last line, before a day week or a night week. It ran in a phone-sized window with Holt, at 1280x720 with Holt and with Colt, and once more staying home every time. Two were played with somebody who wasn't speaking to you.
 - `node week.mjs <part 2..10> [dt|ph]` plays a rewritten day week, Monday to Friday. All nine were played at both sizes, and three more times with another reactor (molten salt with Colt, boiling water with Colt, pebble bed with Holt).
 - In 24 seconds of the first night, coffee fell from 100% to 61% after a weekend out and to 71% after a weekend asleep.
 - `scripts/socials.test.mjs` holds the rules for the weekends.

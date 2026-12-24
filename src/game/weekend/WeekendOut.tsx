@@ -60,7 +60,7 @@ export function WeekendOut({
     return (
       <Shade testId="weekend-ask" label="The weekend" dark>
         <div className="paper cc-paper-in w-full max-w-[560px] p-4 sm:p-6">
-          {place ? <img src={place.src} alt={place.alt} draggable={false} className="mb-3 block w-full object-cover" style={{ imageRendering: "pixelated", aspectRatio: "16 / 7", border: "1px solid #3b2318" }} /> : null}
+          {place ? <img src={place.src} alt={place.alt} draggable={false} className="mb-3 block w-full object-cover" style={{ imageRendering: "pixelated", aspectRatio: "16 / 7", maxHeight: "24vh", border: "1px solid #3b2318" }} /> : null}
           <p style={small}>The weekend</p>
           <h2 style={{ ...title, margin: "2px 0 4px" }} data-testid="weekend-title">{card.title}</h2>
           <p style={small}>{caption}</p>
