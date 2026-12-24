@@ -24,8 +24,9 @@ export function read(id) {
   if (r.status) throw new Error(`${id}: ${r.stderr}`);
   return new Uint8ClampedArray(r.stdout);
 }
+const cut = (id) => { const f = join(root, `public/art/scenes/${id}.png`), [w, h] = spawnSync("ffprobe", ["-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", f]).stdout.toString().trim().split(",").map(Number); return { px: read(id), w, h }; };
 const idOf = (p) => p.split("/").pop().replace(".png", "");
-const load = (id) => { const m = MOVING[id], src = read(m.base ? idOf(m.base) : id); return { src, later: m.later ? read(idOf(m.later)) : undefined, fx: m.make(src, read(id)), px: new Uint8ClampedArray(W * H * 4) }; };
+const load = (id) => { const m = MOVING[id], src = read(m.base ? idOf(m.base) : id); return { src, later: m.later ? read(idOf(m.later)) : undefined, fx: m.make(src, read(id), m.sheet ? cut(idOf(m.sheet)) : undefined), px: new Uint8ClampedArray(W * H * 4) }; };
 const out = arg("out", "/tmp/loops"), ids = arg("ids") ? arg("ids").split(",") : Object.keys(MOVING), scale = Number(arg("scale", 4)), secs = Number(arg("secs", LOOP));
 mkdirSync(out, { recursive: true });
 const film = (w, h, file, extra = []) => spawn("ffmpeg", ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${w}x${h}`, "-r", String(FPS), "-i", "-", "-vf", `scale=iw*${scale}:ih*${scale}:flags=neighbor`, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", ...extra, file], { stdio: ["pipe", "inherit", "inherit"] });

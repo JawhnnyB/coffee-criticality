@@ -130,4 +130,5 @@ Physics drawings, overhead sprites, and the computed Academy diagrams are named 
 | Claude | 24 Dec 2026 | pending | Nineteen weekends: `src/game/weekend/outings/` |
 | Grok Imagine, corrected by Claude | 24 Dec 2026 | pending | Two weekend pictures: `out-porch`, `out-league` (sources in `reference/painted/scenes/`) |
 | Claude | 24 Dec 2026 | pending | The other weekend pictures, drawn by code (`tools/roomkit/outings.py`), and the motion in every painted scene (`src/game/motion/`) |
+| Claude | 24 Dec 2026 | pending | The go-karts, and five pictures of race day: `tools/roomkit/karts.py`, `tools/roomkit/raceday.py`, `public/art/scenes/karts.png`, `raceday.png`, `out-track*.png` |
 | Claude | 24 Dec 2026 | requested | Nineteen places in `public/art/scenes/` (`out-*.png` and `home-holt.png`), drawn by `tools/roomkit/outings.py`. Code, not an image model |

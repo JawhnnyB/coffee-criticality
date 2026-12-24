@@ -22,6 +22,8 @@ export interface Beat {
   /** Only if you went, or didn't go, to an earlier weekend (weeks on the wall). */
   went?: number;
   missed?: number;
+  /** The picture changes here, to another painting of the same place (places.ts). */
+  place?: string;
 }
 export interface Say {
   label: string;
@@ -58,6 +60,8 @@ export const see = (text: Text, only?: Pick<Beat, "went" | "missed">): Beat => (
 export const by = (who: NpcId, text: Text, mood?: Mood, only?: Pick<Beat, "went" | "missed">): Beat => ({ who, text, ...(mood ? { mood } : {}), ...only });
 /** Anybody else. */
 export const other = (as: string, text: Text): Beat => ({ who: null, as, text });
+/** From this line on, the place looks like this. */
+export const now = (place: string, beat: Beat): Beat => ({ ...beat, place });
 export const say = (a: [label: string, ...then: Beat[]], b: [label: string, ...then: Beat[]]): Step => ({
   say: [a, b].map(([label, ...then]) => ({ label, then })) as [Say, Say],
 });

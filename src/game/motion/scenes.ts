@@ -7,15 +7,21 @@
  */
 import {
   beacon, birds, blink, bowling, bulbs, crowd, falling, film, fire, flag, floats, glints, green, lamp, leaf, leaning, mist, moth, motes, net, passing, peaks,
-  piece, rain, rect, rings, round, rustle, screen, shade, stars, steam, strung, swap, sway, warm, water, wavy, windowOn,
-  type Alley, type Box, type Effect, type Is, type Pixels, type Rgb,
+  opening, piece, played, race, rain, rect, rings, round, rustle, screen, shade, stars, steam, strung, swap, sway, warm, water, windowOn,
+  type Alley, type Box, type Effect, type Is, type Lap, type Pixels, type Rgb, type Shape, type Sheet, type Shot,
 } from "./engine";
+import karts from "./karts.json";
+import raceday from "./raceday.json";
 
 export interface Moving {
   base?: string;
   later?: string;
+  /** Things that move about on it, cut out. */
+  sheet?: string;
+  /** How many seconds go by before it repeats, if something happens only once. */
+  once?: number;
   /** `src` is what's drawn on (the base, if there is one). `still` is the picture in the file. */
-  make: (src: Pixels, still: Pixels) => Effect[];
+  make: (src: Pixels, still: Pixels, sheet?: Sheet) => Effect[];
 }
 const pic = (id: string) => `/art/scenes/${id}.png`;
 const pts = (s: string): [number, number][] => s.split(" ").map((p) => p.split(",").map(Number) as [number, number]);
@@ -33,6 +39,26 @@ const trunks = (src: Pixels, y0: number, y1: number): Box[] => Array.from({ leng
 /** Lanes 4 to 15, on the same ruler the painting was made with. */
 const wide = (y: number) => 0.36 + (0.64 * (y - 46)) / 134;
 const LANES: Alley = { lane: (n, y) => [160 + (n - 9.5) * 74 * wide(y), wide(y)], foul: 145, pins: 45, pit: (n) => 160 + (n - 9.5) * 26.64, front: [[112, 128, 207, 156]] };
+
+/** The race track: what's the same whatever is happening on it. */
+const LIMP: Box = [61, 106, 77, 137];
+const fair = (src: Pixels, still: Pixels): Effect[] => [
+  sway([14, 47, 178, 56], { amp: 1.2, turns: 13 }), sway([224, 77, 300, 84], { amp: 1, turns: 11 }), crowd(still, src, [20, 44, 172, 90]), rustle([0, 94, 320, 180], green, 12, 0.55),
+  shade([0, 92, 320, 180], 0.2, 120, 0.14), birds([{ t: 28, y: 12, n: 4 }], undefined, [[12, 38, 178, 100]]),
+];
+/** The broom handle stands on this side of the track, so the karts go behind it. */
+const pole = (x: number, y: number) => y >= 106 && y <= 179 && Math.abs(x + 0.5 - (52 + ((178 - y) / 72) * 15)) < 1.5;
+const limp = (still: Pixels, src: Pixels, x: number, y: number) => { if (x < LIMP[0] || x >= LIMP[2] || y < LIMP[1] || y >= LIMP[3]) return false; const i = (y * 320 + x) * 4; return Math.abs(still[i] - src[i]) + Math.abs(still[i + 1] - src[i + 1]) + Math.abs(still[i + 2] - src[i + 2]) > 20; };
+
+/** Race day, close up. It was staged in tools/roomkit/raceday.py: this only adds the weather. */
+const staged = (id: keyof typeof raceday.shots, base: string, weather: () => Effect[]): Moving => {
+  const shot = raceday.shots[id] as unknown as Shot;
+  return { base: pic(base), sheet: pic("raceday"), once: opening(shot), make: (_src, _still, sheet) => [...weather(), ...(sheet ? [played(sheet, raceday.cells, shot)] : []), shade([0, 40, 320, 180], 0.16, 130, 0.12)] };
+};
+const turn = () => [
+  sway([0, 31, 74, 36], { amp: 0.8, turns: 13 }), sway([181, 48, 259, 53], { amp: 0.8, turns: 11 }), rustle([0, 140, 320, 180], green, 14, 0.5), rustle([0, 76, 180, 100], green, 8, 0.4),
+  birds([{ t: 31, y: 16, n: 4 }], undefined, [[0, 28, 76, 66]]),
+];
 
 export const MOVING: Record<string, Moving> = {
   // ---- the weekends
@@ -74,12 +100,12 @@ export const MOVING: Record<string, Moving> = {
     piece(still, src, [206, 60, 246, 112], leaning([206, 60, 246, 112])), bulbs(Array.from({ length: 11 }, (_, i) => [Math.round(46 + i * 22.8), 116]), 11, 0.14), motes([66, 26, 250, 96], 12, [255, 240, 206], 0.5),
   ] },
   "out-reeds": { base: pic("out-reeds-m"), later: pic("out-reeds-b"), make: (src) => {
-    const lake = rect([0, 87, 320, 180]), posts: Box[] = [[149, 98, 161, 148], [199, 95, 249, 141], [256, 104, 268, 180], [92, 154, 150, 180]], firm: Box[] = [[199, 95, 213, 156], [256, 100, 269, 180]];
+    const lake: Shape = [[0, 87], [320, 87], [320, 180], [198, 180], [168, 171], [130, 165], [100, 157], [66, 149], [30, 144], [0, 143]], posts: Box[] = [[149, 98, 161, 148], [199, 95, 249, 141], [256, 104, 268, 180]], firm: Box[] = [[199, 95, 213, 156], [256, 100, 269, 180]];
     // Further down there are reeds in it, and they're nobody's reflection.
     const wet: Is = (_r, g, b, _x, y) => y < 132 || b > g - 2;
     return [
       water(lake, { amp: 1.7, turns: 10, skip: posts, src, is: wet }), glints(lake, 22, [244, 232, 214], 0.5, posts, src, wet),
-      sway([0, 100, 88, 180], { from: "bottom", amp: 2, turns: 7 }), sway([150, 144, 244, 180], { from: "bottom", amp: 1.4, turns: 8, ph: 0.6, skip: firm }), sway([244, 100, 320, 180], { from: "bottom", amp: 2, turns: 6, ph: 0.3, skip: firm }),
+      sway([0, 98, 88, 145], { from: "bottom", amp: 2, turns: 7 }), sway([176, 144, 244, 180], { from: "bottom", amp: 1.4, turns: 8, ph: 0.6, skip: firm }), sway([244, 100, 320, 180], { from: "bottom", amp: 2, turns: 6, ph: 0.3, skip: firm }),
       swap([203, 95, 249, 141], [[13, 19.5], [41, 45]]), rings(rect([214, 134, 256, 152]), 2, [236, 232, 220], 8, 3, [], src, wet),
       steam(93, 79, { rise: 26, lean: 6, r1: 4.5, col: [236, 212, 208], a: 0.45, every: 10 }), beacon(57, 72, 3, RED, 3), mist([0, 90, 320, 118], [222, 212, 208], 0.45, 1, 8), birds([{ t: 24, y: 34, n: 7, for: 26 }], [70, 72, 88]),
     ];
@@ -105,13 +131,18 @@ export const MOVING: Record<string, Moving> = {
     windowOn([{ box: [198, 85, 204, 95], on: 11, off: 46 }, { box: [238, 88, 243, 97], on: 26, off: 52 }, { box: [287, 85, 293, 95], on: 33, off: 57 }]),
     steam(191, 167, { n: 7, rise: 8, lean: 13, r0: 1, r1: 4, col: [170, 174, 190], a: 0.4, every: 3 }), steam(293, 142, { n: 6, rise: 7, lean: 11, r0: 0.8, r1: 3, col: [150, 156, 178], a: 0.35, every: 3 }),
   ] },
-  "out-track": { base: pic("out-track-m"), make: (src, still) => {
-    const cloth: Box = [61, 105, 98, 132];
-    return [
-      sway([14, 47, 178, 56], { amp: 1.2, turns: 13 }), sway([224, 77, 300, 84], { amp: 1, turns: 11 }), crowd(still, src, [20, 44, 172, 90]), rustle([0, 94, 320, 180], green, 12, 0.55),
-      shade([0, 92, 320, 180], 0.2, 120, 0.16), piece(still, src, cloth, wavy(cloth)), birds([{ t: 28, y: 12, n: 4 }], undefined, [[12, 38, 178, 100]]),
-    ];
-  } },
+  // The kart race goes with the story (outings/second.ts): on the line, racing, one in the bales, and somebody going back for him.
+  "out-track": { base: pic("out-track-m"), sheet: pic("karts"), make: (src, still, sheet) => [
+    ...fair(src, still), piece(still, src, LIMP, (_x, y, t) => [0.9 * ((y - LIMP[1]) / (LIMP[3] - LIMP[1])) * Math.sin((t / 60) * Math.PI * 2 * 9), 0]),
+    ...(sheet ? [race(sheet, karts as Lap, [{ row: 0, ahead: 5.4, turns: 3 }, { row: 1, ahead: 3.9, turns: 4 }, { row: 3, ahead: 1.8, turns: 5 }, { row: 2, ahead: 12.6, turns: 3 }, { row: 4, ahead: 10.6, turns: 2 }], 15, [214, 172, 128], (x, y) => !pole(x, y) && !limp(still, src, x, y))] : []),
+  ] },
+  "out-track-grid": staged("out-track-grid", "out-track-grid-m", () => [
+    sway([0, 0, 176, 20], { amp: 0.9, turns: 11 }), sway([178, 0, 243, 20], { amp: 0.9, turns: 13 }), sway([266, 30, 320, 37], { amp: 0.8, turns: 12 }), rustle([0, 128, 320, 180], green, 14, 0.5),
+    birds([{ t: 22, y: 8, n: 3 }], undefined, [[228, 0, 320, 24]]), 
+  ]),
+  "out-track-crash": staged("out-track-crash", "out-track-turn-m", turn),
+  "out-track-over": staged("out-track-over", "out-track-turn-m", turn),
+  "out-track-help": staged("out-track-help", "out-track-turn-m", turn),
   "out-library": { make: () => [shade([0, 0, 320, 180], 0.15, 190, 0.17, { crossings: 1 }), motes([60, 44, 262, 150], 22, [255, 244, 212], 0.7)] },
   "out-boatyard": { base: pic("out-boatyard-m"), make: () => {
     const lake = pts("0,90 60,90 64,100 69,110 76,120 0,120"), dock: Box[] = [[0, 96, 68, 108], [3, 107, 10, 122], [27, 107, 34, 122], [53, 107, 60, 122]];

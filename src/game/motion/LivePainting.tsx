@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, type CSSProperties } from "react";
 import { usePrefersReducedMotion } from "../reducedMotion";
-import { FPS, H, paint, W, type Effect, type Pixels } from "./engine";
+import { FPS, H, paint, W, type Effect, type Pixels, type Sheet } from "./engine";
 import { MOVING } from "./scenes";
 
 interface Ready { src: Pixels; later?: Pixels; effects: Effect[] }
@@ -17,35 +17,42 @@ const clocks = new Map<string, { from: number; seen: number }>();
 
 const idOf = (src: string) => src.slice(src.lastIndexOf("/") + 1).replace(/\.png$/, "");
 
-async function pixels(url: string): Promise<Pixels> {
+const pixels = async (url: string): Promise<Pixels> => (await sheet(url)).px;
+async function sheet(url: string): Promise<Sheet> {
   const img = new Image();
   img.src = url;
   await img.decode();
-  const c = document.createElement("canvas");
-  c.width = W; c.height = H;
+  const c = document.createElement("canvas"), w = img.naturalWidth, h = img.naturalHeight;
+  c.width = w; c.height = h;
   const g = c.getContext("2d", { willReadFrequently: true });
   if (!g) throw new Error("no canvas");
-  g.drawImage(img, 0, 0, W, H);
-  return g.getImageData(0, 0, W, H).data;
+  g.drawImage(img, 0, 0);
+  return { px: g.getImageData(0, 0, w, h).data, w, h };
 }
 function load(id: string, still: string): Promise<Ready> {
   const m = MOVING[id], had = ready.get(id);
   if (had) return had;
-  const p = Promise.all([pixels(m.base ?? still), pixels(still), m.later ? pixels(m.later) : undefined]).then(([src, whole, later]) => ({ src, later, effects: m.make(src, whole) }));
+  const p = Promise.all([pixels(m.base ?? still), pixels(still), m.later ? pixels(m.later) : undefined, m.sheet ? sheet(m.sheet) : undefined]).then(([src, whole, later, cut]) => ({ src, later, effects: m.make(src, whole, cut) }));
   ready.set(id, p);
   p.catch(() => ready.delete(id));
   return p;
 }
+
+/** Fetch a painting before it's needed, so the next part of a story doesn't start with a blank. */
+export function fetchPainting(src: string) { if (MOVING[idOf(src)]) void load(idOf(src), src).catch(() => {}); else new Image().src = src; }
 
 export function LivePainting({ src, alt, className, style, moving }: { src: string; alt: string; className?: string; style?: CSSProperties; /** Extra classes for the moving copy alone. */ moving?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null), id = idOf(src), calm = usePrefersReducedMotion(), moves = !!MOVING[id] && !calm;
   useEffect(() => {
     if (!moves) return;
     let raf = 0, gone = false, last = -1;
+    const asked = performance.now();
     load(id, src).then((r) => {
       const el = canvas.current, g = el?.getContext("2d");
       if (gone || !el || !g) return;
-      const pic = g.createImageData(W, H), now = performance.now(), had = clocks.get(id), clock = had && now - had.seen < 3000 ? had : { from: now, seen: now };
+      const pic = g.createImageData(W, H), now = performance.now(), had = clocks.get(id);
+      // If the still has been up long enough to look at, it's too late to show how it got that way.
+      const late = now - asked > 700 ? (MOVING[id].once ?? 0) * 1000 : 0, clock = had && now - had.seen < 3000 ? had : { from: now - late, seen: now };
       clocks.set(id, clock);
       const step = (at: number) => {
         raf = requestAnimationFrame(step);
