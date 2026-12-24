@@ -247,7 +247,7 @@ const PRIYA: Weekend[] = [
   },
   {
     open: ["I finished it. I took everybody with me.", "warm"],
-    more: [["There's a stone wall at the end, and a bench. You can see our steam from there. When he walked it, they were still pouring the concrete."], ["And I unfolded the last corner, finally. It says, go again.", "soft"]],
+    more: [["There's a stone wall at the end, and a bench. You can see our steam from there. He must have sat and looked at it, the year I was born, and wondered what it was."], ["And I unfolded the last corner, finally. It says, go again.", "soft"]],
     ask: [
       ["Are you going to?", "I've bought a blank one. There's a trail that goes south from there, and nobody has drawn it properly."],
       ["How many red circles?", "A hundred and six. A hundred and six places where he's wrong now. And it still got me there. I'm going to say that to my class."],

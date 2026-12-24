@@ -69,7 +69,7 @@ export function setFlowVoice(fn: (t: string) => string): void {
 export const voice = (t: string): string => V(t);
 
 /** Dims the world and holds one panel. E does what Enter does, on whatever button has the focus. */
-export function Shade({ children, testId, dark = false, lake = false, label }: { children: ReactNode; testId: string; dark?: boolean; /** The evening: the lake stays in view behind it. */ lake?: boolean; label: string }) {
+export function Shade({ children, testId, dark = false, lake = false, clear = false, low = false, label }: { children: ReactNode; testId: string; dark?: boolean; /** The evening: the lake stays in view behind it. */ lake?: boolean; /** Nothing is dimmed: there is a painting behind it. */ clear?: boolean; /** The panel sits at the bottom. */ low?: boolean; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const focus = () => {
@@ -103,9 +103,9 @@ export function Shade({ children, testId, dark = false, lake = false, label }: {
       aria-label={label}
       data-testid={testId}
       className="cc-fade-in absolute inset-0 z-40 overflow-y-auto"
-      style={{ background: dark ? "#16110d" : lake ? "rgba(22,17,13,0.25)" : "rgba(22,17,13,0.86)", outline: "none" }}
+      style={{ background: clear ? "transparent" : dark ? "#16110d" : lake ? "rgba(22,17,13,0.25)" : "rgba(22,17,13,0.86)", outline: "none" }}
     >
-      <div className="flex min-h-full flex-col items-center justify-center p-3 sm:p-6">{children}</div>
+      <div className={`flex min-h-full flex-col items-center p-3 sm:p-6 ${low ? "justify-end" : "justify-center"}`}>{children}</div>
     </div>
   );
 }
@@ -629,8 +629,8 @@ const EVE_WHO: Record<Exclude<Evening, "home">, string> = { mabel: "Mabel", elen
 const eveName = (id: Evening) => EVE[id]?.name ?? EVE_NAME[id] ?? "";
 
 /** Where the evening goes. One choice; the others stay closed. */
-export function EveningCard({ call, day = 1, kit = null, noGames = false, onPick }: { call: Call; day?: number; /** After week 1. */ kit?: DayKit | null; /** The parlor is roped off. */ noGames?: boolean; onPick: (id: Evening) => void }) {
-  const list = evenings(call, day, kit);
+export function EveningCard({ call, day = 1, kit = null, noGames = false, rested = false, onPick }: { call: Call; day?: number; /** After week 1. */ kit?: DayKit | null; /** You slept all weekend (weekend/socials.ts). */ rested?: boolean; /** The parlor is roped off. */ noGames?: boolean; onPick: (id: Evening) => void }) {
+  const list = evenings(call, day, kit, rested);
   const words = kit ? kit.gone : day === 1 ? { spent: EVENING.spent, gone: EVENING.gone } : GONE[day as 2];
   return (
     <Shade lake testId="flow-evening" label={EVENING.title}>

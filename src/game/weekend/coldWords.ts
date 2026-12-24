@@ -96,7 +96,7 @@ const COLD: Record<Teller, Partial<Record<Issue, Cold>>> = {
       see: "She pours your coffee and sets it down, and she goes back to the sink. She doesn't sit.",
       say: "There you are, love. Drink it while it's hot.",
       own: "I kept three things quiet last time. I didn't even tell you.",
-      reply: "I know you did. I've been looking at that wall all morning. Well. Now it's been said out loud. I couldn't manage that, my first year, so I know what it costs. Move over. I'm sitting down.",
+      reply: "I know you did. I've been looking at that wall all week. Well. Now it's been said out loud. I couldn't manage that, my first year, so I know what it costs. Move over. I'm sitting down.",
       left: "Mind how you go, love.",
     },
     half: {

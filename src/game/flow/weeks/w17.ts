@@ -623,7 +623,7 @@ export const WEEK_17: WeekText = {
     tommy: ["Nineteen days. I've been saying it's nineteen days like it's a long time.", "Is there grease on my neck? My wife says there's always grease on my neck."],
     marcus: ["So, an accountant. That's what she'll say. And I'm going to say, yes, Mom.", "One of my eleven is bringing her parents. She asked me to say something nice about her in front of them. I've got two pages."],
     priya: ["My mother's bringing samosas for two hundred people. I told her there was a cafeteria. She said, exactly.", "I walked nine days, and I came back, and nobody had needed me. It was wonderful. I was a little bit hurt."],
-    jordan: ["I passed the written. Eighty-eight. I didn't want to say it too loud. I passed the written.", "The simulator exam's in a month. Elena's running me through it at night. She's so mean in there. It's great."],
+    jordan: ["I passed the written. Eighty-eight. I didn't want to say it too loud. I passed the written.", "The operating exam's in ten days. Elena's running me through it at night. She's so mean in there. It's great."],
   },
   mabels: [
     ["Mabel's icing a cake for two hundred people, one corner at a time.", "The last family day, I had a fight with my husband that morning, and he didn't come. I've been waiting twelve years for them to hold another one."],

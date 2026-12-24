@@ -574,7 +574,7 @@ export const WEEK_19: WeekText = {
       },
       gone: ["You walked the round with both of them", "He's gone home, and he was very quiet"],
       eve: {
-        jordan: ["Jordan is teaching Nora to bowl. She's just thrown a strike, and she's waiting to see if that was allowed.", "I took my operating exam on Monday. I find out next week. I haven't told anybody but Elena. I told Nora, just now. I don't know why. She said, tell me what it was like."],
+        jordan: ["Jordan is teaching Nora to bowl. She's just thrown a strike, and she's waiting to see if that was allowed.", "I took my operating exam last week. I'm waiting on the letter. I haven't told anybody but Elena. And then I told Nora, just now. I don't know why. She said, tell me what it was like."],
         holt: ["Holt's at the cafe window with a small can on the table in front of him. It's painted in stripes.", ["Jordan made it for me. It has arrived some thirty years late. I find that I am very moved by it.", "Jordan made it for me. Thirty years I've been waiting on this paint. It's going on my desk, and nobody's touching it."], "warm"],
       },
       tomorrow: "Tomorrow, Nora verifies the core. You only have to stand there.",

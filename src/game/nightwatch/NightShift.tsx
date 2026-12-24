@@ -28,7 +28,8 @@ import { missedSecond, nightEffects, noteNight, readLedger, writeLedger, type Le
 import { firstHalf, reservedFor, spillOf, type FirstHalf } from "../aftermath/pairs";
 import { spillWords } from "../aftermath/words";
 import { heldIssues } from "../weekend/issues";
-import { radioWeekend } from "../weekend/talk";
+import { NIGHT_TOLD, outingNight, radioWeekend } from "../weekend/talk";
+import { restedNights, RESTED_DRAIN } from "../weekend/socials";
 import { applyPair } from "./pairNight";
 import { HARM_POINTS } from "./harm";
 import { halves, leftRows } from "../aftermath/left";
@@ -121,6 +122,10 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
       // Jordan's weekend, if you didn't walk past him on the way in.
       const chat = nightNo === 1 && attempt === 0 ? radioWeekend(week, heldIssues(s.flags), s.flags) : null;
       if (chat) dealt.carriedRadio.push({ at: 24, who: "jordan", text: chat });
+      const outing = chat && chat !== "Radio check." && !s.flags[NIGHT_TOLD] ? outingNight("jordan", week, s.flags, plantOf(s.flags)) : null;
+      if (outing) dealt.carriedRadio.push({ at: 58, who: "jordan", text: outing });
+      // You slept all weekend (weekend/socials.ts).
+      if (nightNo === 1 && restedNights(s.flags)) dealt.drain *= RESTED_DRAIN;
     }
     night.current = dealt;
   }

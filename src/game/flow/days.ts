@@ -42,7 +42,7 @@ export const BEAT: Record<2 | 3 | 4 | 5, Beat3> = {
       HALL,
       "Your badge opens Maintenance.",
       "“Good morning. Go through Engineering. Nobody is in yet, so you won't be in anyone's way.”",
-      "“Tommy's crew has work at one o'clock, with their hands inside something. Look round the shop before they start.”",
+      "“Tommy's crew has work at one o'clock, with their hands inside something. Look around the shop before they start.”",
       "“I won't say what I think. A time, a place, and what you saw.”",
     ),
     who: {
@@ -51,21 +51,21 @@ export const BEAT: Record<2 | 3 | 4 | 5, Beat3> = {
         { line: "“Hold up, that's pump two. Before you touch anything in my shop, say the four words out loud.”", ...shot("72% 42%", 1.16, 1) }, // OWNER
         { you: true, line: "Isolate. Lock. Tag. Try.", ...shot("28% 50%", 1.08, -1) }, // OWNER
         { line: "“Thank you. Boring is how I've kept all ten fingers. People hate boring until the day it saves them.”", ...shot("80% 36%", 1.1, 2) }, // OWNER
-        { line: "“We start at one. Have a look round. I'm just going to stand here a minute.”", ...shot("64% 58%", 1.2, -1) },
+        { line: "“We start at one. Have a look around. I'm just going to stand here a minute.”", ...shot("64% 58%", 1.2, -1) },
       ],
     },
   },
   3: {
     mabel: mabel(
       "Something is tapping.",
-      "“Hear that? Two walls away. That's Marcus and his pencil, and he's been at it since half past five.”",
+      "“Hear that? Two walls away. That's Marcus and his pencil, and he's been at it since five-thirty.”",
       "“He does that when a number is bothering him. Drink up, then go and stand near him. He won't ask.”",
     ),
     holt: holt(
       HALL,
       "Your badge opens Engineering.",
       "“Good morning. Engineering is yours to walk now. Marcus has the bench.”",
-      "“Since yesterday, people take the long way round in Maintenance. Nobody has told me why. They only told me it's fine.”",
+      "“Since yesterday, people take the long way around in Maintenance. Nobody has told me why. They only told me it's fine.”",
       "“Start with what's on paper, then go and see. Bring me the number, and where it came from.”",
     ),
     who: {
@@ -102,7 +102,7 @@ export const BEAT: Record<2 | 3 | 4 | 5, Beat3> = {
   },
   5: {
     mabel: mabel(
-      "Proper boots today.",
+      "Safety boots today.",
       "“Priya's been in twice for coffee and hasn't sat down either time. That's not worry, love. That's Friday.”",
       "“Nothing's hiding today. You've earned one of those. Go and see what you've been looking after.”",
     ),
@@ -210,12 +210,12 @@ export function dayLists(day: 2 | 3 | 4, seed: number): DayLists {
   return {
     a: {
       id: "log",
-      words: { place: "Control", title: "The night log", head: "Who signed each hour", foot: "Accepted: not yet", first: "Seven hours, one line each. Copy it down.", ask: "The rota is beside it. Tap the hour that doesn't match.", copied: "Night log copied into your notebook." },
+      words: { place: "Control", title: "The night log", head: "Who signed each hour", foot: "Accepted: not yet", first: "Seven hours, one line each. Copy it down.", ask: "The night schedule is beside it. Tap the hour that doesn't match.", copied: "Night log copied into your notebook." },
       rows: rota.map(([h, who]) => ({ id: h, name: `${h}:00`, value: h === "03" ? "" : who })),
     },
     b: {
       id: "rota",
-      words: { place: "Break room", title: "The night rota", head: "Who had the desk", foot: "Pinned up by the kettle", first: "Who was meant to be at the desk, hour by hour. Copy it down.", ask: "The log is beside it. Tap the hour that doesn't match.", copied: "Night rota copied into your notebook." },
+      words: { place: "Break room", title: "The night schedule", head: "Who had the desk", foot: "Pinned up by the kettle", first: "Who was meant to be at the desk, hour by hour. Copy it down.", ask: "The log is beside it. Tap the hour that doesn't match.", copied: "Night schedule copied into your notebook." },
       rows: rota.map(([h, who]) => ({ id: h, name: `${h}:00`, value: who })),
     },
     wrong: "03",
@@ -488,7 +488,7 @@ export const NIGHT = {
 
 export const LATER: Record<2 | 3 | 4, Record<FirstCall, string>> = {
   2: {
-    told: "The job runs until half past three. Then Tommy puts her back together, and he tells her about it the whole time.",
+    told: "The job runs until three-thirty. Then Tommy puts her back together, and he tells her about it the whole time.",
     wrote: "Tommy does the job. He's careful and he's quick, and he doesn't talk to the pump.",
     left: "The day goes on. Nobody works on 2A.",
   },
@@ -536,7 +536,7 @@ export function laterEvening(day: 2 | 3 | 4, who: Evening, call: Call): EveLine[
   if (who === "marcus") {
     if (call === "left") return [
       { who: null, text: "Marcus has ROD.BANK on the hardest setting. His pencil is behind his ear." },
-      { who: "marcus", text: "Somebody told me people walk round the north stair. I keep meaning to ask why. It's probably nothing.", mood: "tired" },
+      { who: "marcus", text: "Somebody told me people walk around the north stair. I keep meaning to ask why. It's probably nothing.", mood: "tired" },
     ];
     return [
       { who: null, text: "Marcus has ROD.BANK on the hardest setting, and his sleeves rolled up." },
@@ -563,7 +563,7 @@ export function laterEvening(day: 2 | 3 | 4, who: Evening, call: Call): EveLine[
     { who: null, text: "Holt's door is open. He is sitting down, but he stands when he sees you." },
     { who: "holt", text: "I tidied a log once. Years ago. It was a very neat page. Sit, please.", mood: "soft" },
   ];
-  return [{ who: null, text: day === 4 ? "You go home. You lay out proper boots by the door." : "You go home while it's still light. You sleep well." }];
+  return [{ who: null, text: day === 4 ? "You go home. You set your boots out by the door." : "You go home while it's still light. You sleep well." }];
 }
 
 export const BACK: Record<2 | 3 | 4, Record<FirstCall, { plant: string; person: string }>> = {
@@ -595,7 +595,7 @@ export const DAY_NAME: Record<number, string> = { 1: "Monday", 2: "Tuesday", 3: 
 // Friday
 
 export const DOOR: Line[] = [
-  say("priya", "Priya", "There you are. Proper boots? Good. The floor's warm.", "warm"),
+  say("priya", "Priya", "There you are. Boots? Good. The floor's warm.", "warm"),
   say("priya", "Priya", "I've watched you look at that blue light all week. I kept thinking, not yet, not yet. Go on. It's open.", "warm"),
 ];
 export const REVEAL = "The reactor hall";
@@ -637,7 +637,7 @@ export const SMALL: Record<2 | 3 | 4 | 5, Partial<Record<NpcId, Line>>> = {
     mabel: say("mabel", "Mabel", "Still tapping. Go and see him.", "even"),
     elena: say("elena", "Elena", "Long night. My daughter had a fever. She's fine. I'm running on Mabel's coffee.", "tired"), // OWNER
     holt: say("holt", "Holt", "If you see something today, that page is where it goes.", "even"), // OWNER
-    tommy: say("tommy", "Tommy", "Everybody's walking round the stair today. Adds a minute each way. I counted.", "wry"),
+    tommy: say("tommy", "Tommy", "Everybody's walking around the stair today. Adds a minute each way. I counted.", "wry"),
     marcus: say("marcus", "Marcus", "Sorry, one second. I'm mid-calculation, and if I stop now I lose the whole thing.", "tired"), // OWNER, trimmed
   },
   4: {

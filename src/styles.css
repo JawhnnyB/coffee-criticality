@@ -1279,6 +1279,15 @@ video[poster*="/art/gen/stills/"] {
 }
 
 /* The flow's screens (src/game/flow). */
+/* The weekend scene (weekend/WeekendOut.tsx): room for its longest line, so the button never moves. */
+.weekend-words {
+  min-height: 150px;
+}
+@media (min-width: 640px) {
+  .weekend-words {
+    min-height: 78px;
+  }
+}
 .flow-line {
   font-family: var(--font-body);
   font-size: 15px;

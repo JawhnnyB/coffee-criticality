@@ -215,8 +215,11 @@ test("the first night of every night week: Elena, Jordan and Mabel, once each", 
     for (const npc of ["mabel", "jordan"]) {
       const s = { mode: "dialogue", talkNpc: npc, dialogue: [{ speaker: "x", text: "usual" }], day: 5, trust: {}, flags: { endingWalk: true } };
       T.nightWalkTalk(s, 1, week, {});
-      assert.equal(s.dialogue.length, 2);
-      seen.add(s.dialogue[0].text);
+      // One more line in the weeks when the weekend itself was theirs to tell (weekend/socials.ts).
+      const outing = T.outingNight(npc, week, {}, "holt");
+      assert.equal(s.dialogue.length, outing ? 3 : 2);
+      if (outing) assert.equal(s.dialogue[0].text, outing);
+      seen.add(s.dialogue[outing ? 1 : 0].text);
       if (npc === "jordan") assert.equal(T.radioWeekend(week, {}, s.flags), null, "not twice");
       T.nightWalkTalk(s, 2, week, {});
       assert.equal(s.dialogue.length, 1, "only on the first night");
