@@ -176,3 +176,5 @@ Part 4 loops, 6 seconds, on g/image-originals in public/nightwatch/loops/:
 Scale redo, same names: out-2-cavity has one round opening about a third of the pool; out-f-level and out-f-wrench come from that picture; out-6-pool and out-f-tilt are one thin assembly; out-3-msiv, out-8-intake, out-f-door, end-newdoor. The out-2-cavity loop was replaced from the new still.
 
 out-2-cavity repainted from the attached still: full water, flange far down and dim, mast into the water, head on the dry floor, blue only from the fuel.
+
+out-2-cavity textured from the scale layout only. Full-size flange 240 px, lid flange 360 px, ratio 0.67.
