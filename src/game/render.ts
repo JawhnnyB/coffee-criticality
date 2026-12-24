@@ -693,7 +693,7 @@ function drawHallRunner(g: CanvasRenderingContext2D, roomW: number, roomH: numbe
   const band = 28;
   const midY = Math.round(roomH / 2);
   const midX = Math.round(roomW / 2);
-  runnerStrip(g, midX - band / 2, 50, band, roomH - 50 - 26, "y");
+  runnerStrip(g, midX - band / 2, 69, band, roomH - 69 - 25, "y");
   runnerStrip(g, 8, midY - band / 2, roomW - 16, band, "x");
   // Where the two strips cross: one body, and a cream diamond.
   g.fillStyle = PAL.badD;
@@ -785,6 +785,12 @@ function drawBoardA(
   const plateH = parts.length * 12 + 4;
   const plateX = x + 4;
   const plateY = y - plateH - 4;
+  // Two posts off the top of the board, and a frame, so it's a sign and not a black patch on the wall.
+  ctx.fillStyle = PAL.outline;
+  for (const px of [plateX + 6, plateX + plateW - 10]) ctx.fillRect(px, plateY + plateH, 4, 8);
+  ctx.fillRect(plateX - 2, plateY - 2, plateW + 4, plateH + 4);
+  ctx.fillStyle = PAL.steelL;
+  ctx.fillRect(plateX - 1, plateY - 1, plateW + 2, plateH + 2);
   ctx.fillStyle = PAL.ink;
   ctx.fillRect(plateX, plateY, plateW, plateH);
   parts.forEach((part, i) => {

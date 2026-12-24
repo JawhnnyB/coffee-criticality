@@ -323,7 +323,7 @@ if __name__ == '__main__':
     lines = '  gate: { src: "/art/rooms/gate/candy.png?v=candy1", stamps: [\n' + '\n'.join(q for _, q in sorted(stamps, key=lambda q: q[0])) + '\n  ] },'
     if '--check' in sys.argv:
         same = os.path.exists(art) and Image.open(art).convert('RGBA').tobytes() == sheet.tobytes(); print('picture', 'same' if same else 'DIFFERS', '- stamps', 'same' if t[a:b] == lines else 'DIFFER'); sys.exit(0 if same and t[a:b] == lines else 1)
-    sheet.save(art); open(p, 'w').write(t[:a] + lines + t[b:]); whole().crop((176, 126, 496, 306)).save(f'{ROOT}/public/art/gen/stills/look_gate.png')
+    sheet.save(art); open(p, 'w').write(t[:a] + lines + t[b:]); whole().crop((176, 126, 496, 306)).save(f'{ROOT}/public/art/gen/stills/look_gate.png'); whole().crop((0, 40, 840, 600)).resize((48, 32), Image.BOX).convert('RGB').save(f'{ROOT}/public/art/gen/stills/glimpse_gate.png')
     # the plant map on the pause screen: the same place, half the size, one for each reactor
     for k in ('pwr', 'bwr', 'pebble', 'msr'): plan(k).save(f'{ROOT}/public/art/ui/plant-map-{k}.png')
     print('the lot', sheet.size, len(stamps), 'stamps', os.path.getsize(art) // 1024, 'KB')

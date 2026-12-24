@@ -137,7 +137,7 @@ export function paintLocks(g: Pen, room: RoomId, t: number, still: boolean): voi
       if (!tall) for (let i = 0; i < 12; i++) {
         g.globalAlpha = glow * (1 - i / 12) ** 1.5;
         const out = Math.round(i * 1.4) - 6;
-        px(g, r.x - out, 50 + i * 2, r.w + out * 2, 2, i < 2 ? "#8cd2fa" : i < 6 ? "#2f86e0" : "#1e4fa0");
+        px(g, r.x - out, 67 + i * 2, r.w + out * 2, 2, i < 2 ? "#8cd2fa" : i < 6 ? "#2f86e0" : "#1e4fa0");
       }
       else for (let i = 0; i < 9; i++) {
         g.globalAlpha = glow * (1 - i / 9) ** 1.4;

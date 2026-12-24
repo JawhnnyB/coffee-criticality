@@ -31,9 +31,10 @@ export function drawControlLife(g: Pen, t: number, still: boolean, alarm = false
     }
   }
   const feed = still ? 8 : 3 + Math.floor((t * 1.4) % 12);
-  px(g, 272, 108, "#3b2318", feed + 2, 10);
-  px(g, 273, 109, "#f3e6d0", feed, 8);
-  px(g, 274, 111, "#8a6242", Math.max(2, feed - 4), 1);
+  // The Academy's printer. The sheet hangs down the front of the desk while it prints.
+  px(g, 262, 97, "#3b2318", 11, feed + 1);
+  px(g, 263, 97, "#f3e6d0", 9, feed);
+  for (let y = 2; y < feed - 1; y += 3) px(g, 265, 97 + y, "#8a6242", 5, 1);
 }
 
 /** One ceiling tube flickers. The wall clock follows the shift. */
@@ -50,10 +51,10 @@ export function drawCorridorLife(g: Pen, t: number, minutes: number, still: bool
   px(g, cx, cy, "#3b2318");
 }
 
-/** Fridge light, and steam off the kettle. The lake is drawn behind anyone walking. */
+/** The microwave's clock, which nobody has ever set, and steam off the kettle. The lake is drawn behind anyone walking. */
 export function drawBreakLife(g: Pen, t: number, still: boolean) {
-  const lit = still || Math.floor(t * 2) % 5 !== 0;
-  px(g, 54, 20, lit ? "#fff8e4" : "#c8a878", 26, 10);
+  const lit = still || Math.floor(t * 1.2) % 2 === 0;
+  px(g, 188, 31, lit ? "#7fd0a0" : "#24343c", 2, 1);
   const puffs = still ? 2 : 3;
   for (let i = 0; i < puffs; i++) {
     const rise = still ? i * 4 : Math.floor(t * 8 + i * 5) % 14;
