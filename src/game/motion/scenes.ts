@@ -7,16 +7,19 @@
  */
 import {
   beacon, birds, blink, bowling, bulbs, crowd, falling, film, fire, flag, floats, glints, green, lamp, leaf, leaning, mist, moth, motes, net, passing, peaks,
-  idling, piece, race, rain, rect, rings, round, rustle, screen, shade, stars, steam, still as standing, strung, swap, sway, warm, water, wavy, windowOn,
-  type Alley, type Box, type Effect, type Is, type Lap, type Pixels, type Rgb, type Shape, type Sheet,
+  opening, piece, played, race, rain, rect, rings, round, rustle, screen, shade, stars, steam, strung, swap, sway, warm, water, wavy, windowOn,
+  type Alley, type Box, type Effect, type Is, type Lap, type Pixels, type Rgb, type Shape, type Sheet, type Shot,
 } from "./engine";
 import karts from "./karts.json";
+import raceday from "./raceday.json";
 
 export interface Moving {
   base?: string;
   later?: string;
   /** Things that move about on it, cut out. */
   sheet?: string;
+  /** How many seconds go by before it repeats, if something happens only once. */
+  once?: number;
   /** `src` is what's drawn on (the base, if there is one). `still` is the picture in the file. */
   make: (src: Pixels, still: Pixels, sheet?: Sheet) => Effect[];
 }
@@ -38,15 +41,24 @@ const wide = (y: number) => 0.36 + (0.64 * (y - 46)) / 134;
 const LANES: Alley = { lane: (n, y) => [160 + (n - 9.5) * 74 * wide(y), wide(y)], foul: 145, pins: 45, pit: (n) => 160 + (n - 9.5) * 26.64, front: [[112, 128, 207, 156]] };
 
 /** The race track: what's the same whatever is happening on it. */
-const CLOTH: Box = [61, 105, 98, 132], LIMP: Box = [61, 106, 77, 137];
+const LIMP: Box = [61, 106, 77, 137];
 const fair = (src: Pixels, still: Pixels): Effect[] => [
   sway([14, 47, 178, 56], { amp: 1.2, turns: 13 }), sway([224, 77, 300, 84], { amp: 1, turns: 11 }), crowd(still, src, [20, 44, 172, 90]), rustle([0, 94, 320, 180], green, 12, 0.55),
   shade([0, 92, 320, 180], 0.2, 120, 0.14), birds([{ t: 28, y: 12, n: 4 }], undefined, [[12, 38, 178, 100]]),
 ];
-const exhaust = [[212, 145], [169, 148], [104, 145], [12, 148]].map(([x, y]) => steam(x, y, { n: 5, rise: 6, lean: -7, r0: 0.8, r1: 2.6, col: [226, 220, 210], a: 0.5, every: 2 }));
 /** The broom handle stands on this side of the track, so the karts go behind it. */
 const pole = (x: number, y: number) => y >= 106 && y <= 179 && Math.abs(x + 0.5 - (52 + ((178 - y) / 72) * 15)) < 1.5;
 const limp = (still: Pixels, src: Pixels, x: number, y: number) => { if (x < LIMP[0] || x >= LIMP[2] || y < LIMP[1] || y >= LIMP[3]) return false; const i = (y * 320 + x) * 4; return Math.abs(still[i] - src[i]) + Math.abs(still[i + 1] - src[i + 1]) + Math.abs(still[i + 2] - src[i + 2]) > 20; };
+
+/** Race day, close up. It was staged in tools/roomkit/raceday.py: this only adds the weather. */
+const staged = (id: keyof typeof raceday.shots, base: string, weather: () => Effect[]): Moving => {
+  const shot = raceday.shots[id] as unknown as Shot;
+  return { base: pic(base), sheet: pic("raceday"), once: opening(shot), make: (_src, _still, sheet) => [...weather(), ...(sheet ? [played(sheet, raceday.cells, shot)] : []), shade([0, 40, 320, 180], 0.16, 130, 0.12)] };
+};
+const turn = () => [
+  sway([0, 31, 74, 36], { amp: 0.8, turns: 13 }), sway([181, 48, 259, 53], { amp: 0.8, turns: 11 }), rustle([0, 140, 320, 180], green, 14, 0.5), rustle([0, 76, 180, 100], green, 8, 0.4),
+  birds([{ t: 31, y: 16, n: 4 }], undefined, [[0, 28, 76, 66]]),
+];
 
 export const MOVING: Record<string, Moving> = {
   // ---- the weekends
@@ -124,19 +136,13 @@ export const MOVING: Record<string, Moving> = {
     ...fair(src, still), piece(still, src, LIMP, (_x, y, t) => [0.9 * ((y - LIMP[1]) / (LIMP[3] - LIMP[1])) * Math.sin((t / 60) * Math.PI * 2 * 9), 0]),
     ...(sheet ? [race(sheet, karts as Lap, [{ row: 0, ahead: 5.4, turns: 3 }, { row: 1, ahead: 3.9, turns: 4 }, { row: 3, ahead: 1.8, turns: 5 }, { row: 2, ahead: 12.6, turns: 3 }, { row: 4, ahead: 10.6, turns: 2 }], 15, [214, 172, 128], (x, y) => !pole(x, y) && !limp(still, src, x, y))] : []),
   ] },
-  "out-track-grid": { base: pic("out-track-m"), make: (src, still) => [
-    ...fair(src, still), piece(still, src, LIMP, (_x, y, t) => [0.9 * ((y - LIMP[1]) / (LIMP[3] - LIMP[1])) * Math.sin((t / 60) * Math.PI * 2 * 9), 0]),
-    ...[88, 104, 120, 136, 153].map((x, i) => piece(still, src, [x - 8, 92, x + 8, 108], idling(i), 1)), piece(still, src, [161, 95, 167, 109], standing, 0),
-    ...[96, 111, 128, 143].map((x) => steam(x, 101, { n: 4, rise: 5, lean: 4, r0: 0.6, r1: 2, col: [226, 222, 214], a: 0.5, every: 2 })),
-  ] },
-  "out-track-crash": { base: pic("out-track-crash-m"), make: (src, still) => [
-    ...fair(src, still), piece(still, src, CLOTH, wavy(CLOTH, 2.4, 66)), ...[[226, 151], [184, 154], [118, 151], [26, 154]].map(([x, y], i) => piece(still, src, [x - 18, y - 25, x + 18, y + 3], idling(i), 1)),
-    piece(still, src, [258, 126, 300, 157], standing, 0), ...exhaust, steam(268, 143, { n: 7, rise: 16, lean: 6, r0: 1, r1: 4, col: [224, 206, 176], a: 0.5, every: 5 }), motes([262, 118, 306, 150], 5, [246, 220, 142], 0.9),
-  ] },
-  "out-track-help": { base: pic("out-track-crash-m"), make: (src, still) => [
-    ...fair(src, still), piece(still, src, CLOTH, wavy(CLOTH, 1.8, 36)), ...[[184, 154], [118, 151], [26, 154]].map(([x, y], i) => piece(still, src, [x - 18, y - 25, x + 18, y + 3], idling(i + 1), 1)),
-    piece(still, src, [200, 108, 234, 130], standing, 0), piece(still, src, [244, 126, 300, 157], standing, 0), ...exhaust.slice(1),
-  ] },
+  "out-track-grid": staged("out-track-grid", "out-track-grid-m", () => [
+    sway([0, 0, 176, 20], { amp: 0.9, turns: 11 }), sway([178, 0, 243, 20], { amp: 0.9, turns: 13 }), sway([266, 30, 320, 37], { amp: 0.8, turns: 12 }), rustle([0, 128, 320, 180], green, 14, 0.5),
+    birds([{ t: 22, y: 8, n: 3 }], undefined, [[228, 0, 320, 24]]), 
+  ]),
+  "out-track-crash": staged("out-track-crash", "out-track-turn-m", turn),
+  "out-track-over": staged("out-track-over", "out-track-turn-m", turn),
+  "out-track-help": staged("out-track-help", "out-track-turn-m", turn),
   "out-library": { make: () => [shade([0, 0, 320, 180], 0.15, 190, 0.17, { crossings: 1 }), motes([60, 44, 262, 150], 22, [255, 244, 212], 0.7)] },
   "out-boatyard": { base: pic("out-boatyard-m"), make: () => {
     const lake = pts("0,90 60,90 64,100 69,110 76,120 0,120"), dock: Box[] = [[0, 96, 68, 108], [3, 107, 10, 122], [27, 107, 34, 122], [53, 107, 60, 122]];

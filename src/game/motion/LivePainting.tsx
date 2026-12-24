@@ -46,10 +46,13 @@ export function LivePainting({ src, alt, className, style, moving }: { src: stri
   useEffect(() => {
     if (!moves) return;
     let raf = 0, gone = false, last = -1;
+    const asked = performance.now();
     load(id, src).then((r) => {
       const el = canvas.current, g = el?.getContext("2d");
       if (gone || !el || !g) return;
-      const pic = g.createImageData(W, H), now = performance.now(), had = clocks.get(id), clock = had && now - had.seen < 3000 ? had : { from: now, seen: now };
+      const pic = g.createImageData(W, H), now = performance.now(), had = clocks.get(id);
+      // If the still has been up long enough to look at, it's too late to show how it got that way.
+      const late = now - asked > 700 ? (MOVING[id].once ?? 0) * 1000 : 0, clock = had && now - had.seen < 3000 ? had : { from: now - late, seen: now };
       clocks.set(id, clock);
       const step = (at: number) => {
         raf = requestAnimationFrame(step);

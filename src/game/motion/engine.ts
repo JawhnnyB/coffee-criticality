@@ -23,6 +23,8 @@ export interface Frame {
   later?: Pixels;
   /** Seconds into the loop, 0 up to LOOP. */
   t: number;
+  /** Seconds since the picture came up. It only goes on past LOOP; most things don't need it. */
+  since: number;
 }
 export type Effect = (f: Frame) => void;
 export type Box = [x0: number, y0: number, x1: number, y1: number];
@@ -551,9 +553,64 @@ export const idling = (seed: number) => (_x: number, _y: number, t: number): [nu
 /** It only stands there. */
 export const still = (): [number, number] => [0, 0];
 
+/** One drawing on for `n` pictures: which cell (-1 is nothing), where its corner goes, and how far down its feet are. */
+type Held = [cell: number, x: number, y: number, feet: number, n: number];
+/** A scene that was staged (tools/roomkit/raceday.py): what happens once, and what goes on afterwards. */
+export interface Shot {
+  actors: { first: Held[]; then: Held[]; /** Its engine is running. */ shiver?: number }[];
+  /** Dust, once: when, where, how big at first and at last, how far it drifts, how long it lasts, and what it's behind. */
+  puffs?: [at: number, x: number, y: number, r0: number, r1: number, dx: number, dy: number, life: number, feet: number][];
+  /** Exhaust pipes: where, which way they point, pixels to a foot, and when the engine is standing still. */
+  fumes?: [x: number, y: number, way: number, k: number, from: number][];
+  /** People in a grandstand, behind a fence. Each look has a cell for every way of sitting. */
+  crowd?: { cells: [cell: number, x: number, y: number][][]; people: [x: number, y: number, look: number][]; fence: number };
+}
+const pictures = (l: Held[]) => l.reduce((n, h) => n + h[4], 0);
+const heldAt = (l: Held[], n: number): Held => { let k = n; for (const h of l) { if (k < h[4]) return h; k -= h[4]; } return l[l.length - 1]; };
+/** How long the part that happens once is, in seconds. */
+export const opening = (s: Shot) => Math.max(0, ...s.actors.map((a) => pictures(a.first) / FPS), ...(s.puffs ?? []).map((p) => p[0] + p[7]));
+/** Play it: whoever's feet are furthest down the picture is in front. */
+export function played(sheet: Sheet, cells: number[][], shot: Shot, dust: Rgb = [214, 176, 134]): Effect {
+  const cast = shot.actors.map((a) => ({ ...a, once: pictures(a.first), round: pictures(a.then) }));
+  const stamp = (px: Pixels, c: number, x0: number, y0: number, floor = H) => {
+    const [sx, sy, w, h] = cells[c];
+    for (let y = Math.max(0, -y0); y < h && y0 + y < floor; y++) for (let x = Math.max(0, -x0); x < w && x0 + x < W; x++) {
+      const j = ((sy + y) * sheet.w + sx + x) * 4, a = sheet.px[j + 3];
+      if (!a) continue;
+      const i = at(x0 + x, y0 + y);
+      // A pixel you can partly see through is a shadow.
+      if (a < 200) { px[i] *= 0.62; px[i + 1] *= 0.62; px[i + 2] *= 0.62; } else { px[i] = sheet.px[j]; px[i + 1] = sheet.px[j + 1]; px[i + 2] = sheet.px[j + 2]; }
+    }
+  };
+  // How somebody is sitting: they keep at it for a second or two, and then do something else.
+  const LOOK = [0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 0, 5, 5, 3, 7], fan = (i: number, t: number) => {
+    const every = [2, 2.5, 3, 4][i % 4], k = Math.floor(t / every + hash(i, 5)) % (LOOP / every), way = LOOK[Math.floor(hash(k, i + 200) * LOOK.length)];
+    return way > 2 && Math.floor(t * (way === 5 ? 4 : 3) + i) % 2 ? way + 1 : way;
+  };
+  return ({ px, t, since }) => {
+    const c = shot.crowd;
+    if (c) c.people.forEach(([x, y, look], i) => { const [cell, dx, dy] = c.cells[look][fan(i, t)]; stamp(px, cell, x + dx, y + dy, c.fence); });
+    const n = Math.floor(since * FPS + 1e-6), todo: { feet: number; draw: () => void }[] = [];
+    cast.forEach((a, i) => {
+      const [cell, x, y, feet] = n < a.once ? heldAt(a.first, n) : heldAt(a.then, (n - a.once) % a.round), hop = a.shiver !== undefined && hash(Math.floor(t * 10), a.shiver + i * 7) < 0.26 ? 1 : 0;
+      if (cell >= 0) todo.push({ feet, draw: () => stamp(px, cell, x, y - hop) });
+    });
+    for (const [from, x, y, r0, r1, dx, dy, life, feet] of shot.puffs ?? []) {
+      const u = (since - from) / life, r = r0 + (r1 - r0) * Math.sqrt(Math.max(0, u));
+      if (u > 0 && u < 1) todo.push({ feet, draw: () => smudge(px, x + dx * u, y + dy * u, r, r * 0.75, dust, 0.8 * (1 - u) ** 1.2) });
+    }
+    for (const d of todo.sort((a, b) => a.feet - b.feet)) d.draw();
+    for (const [x, y, way, k, from] of shot.fumes ?? []) for (let i = 0; i < 5; i++) {
+      const u = (t / 2 + i / 5) % 1, turn = Math.floor(t / 2 + i / 5) % (LOOP / 2);
+      if (since - u * 2 < from) continue;
+      smudge(px, x + way * k * (0.2 + 0.9 * u) + (hash(turn, i + x) - 0.5) * k * 0.4 * u, y - k * 0.75 * u, k * (0.07 + 0.2 * u), k * (0.07 + 0.18 * u), [226, 220, 210], 0.55 * smooth(u * 7) * (1 - u));
+    }
+  };
+}
+
 /** One picture of a scene, at this second. */
 export function paint(px: Pixels, src: Pixels, effects: Effect[], t: number, later?: Pixels) {
   px.set(src);
-  const f: Frame = { px, src, later, t: ((t % LOOP) + LOOP) % LOOP };
+  const f: Frame = { px, src, later, t: ((t % LOOP) + LOOP) % LOOP, since: Math.max(0, t) };
   for (const e of effects) e(f);
 }

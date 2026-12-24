@@ -204,11 +204,11 @@ void V;
 // The owner, 24 December 2026, about the race: "Could we get something racing on them? ... it feels off being empty".
 test("the picture of the race goes with the story", () => {
   const s = S.SOCIALS.find((q) => q.scene === "out-track");
-  assert.deepEqual(S.placesIn(s, "holt"), ["out-track", "out-track-grid", "out-track-crash", "out-track-help"]);
+  assert.deepEqual(S.placesIn(s, "holt"), ["out-track", "out-track-grid", "out-track-crash", "out-track-over", "out-track-help"]);
   for (const pick of [0, 1]) {
     const seen = S.sceneOf(s, "holt", [pick, pick], [], []), told = seen.filter((b) => b.place).map((b) => [b.place, b.text]);
-    assert.deepEqual(told.map(([p]) => p), ["out-track-grid", "out-track", "out-track-crash", "out-track-help"]);
-    assert.match(told[0][1], /five go-karts/); assert.match(told[2][1], /into the bales/); assert.match(told[3][1], /down on one knee beside it/);
+    assert.deepEqual(told.map(([p]) => p), ["out-track-grid", "out-track", "out-track-crash", "out-track-over", "out-track-help"]);
+    assert.match(told[0][1], /five go-karts/); assert.match(told[2][1], /into the bales/); assert.match(told[3][1], /pulls off onto the grass/); assert.match(told[4][1], /down on one knee beside it/);
   }
   for (const w of S.SOCIALS) for (const plant of PLANTS) for (const id of S.placesIn(w, plant)) {
     const p = P.placeOf(id);

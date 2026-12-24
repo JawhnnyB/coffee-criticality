@@ -36,8 +36,11 @@ REF = False               # --ref: hand back the big smooth picture, with nothin
 # The motion (src/game/motion/) draws some things itself, so it needs the place without them, and sometimes the place a
 # moment later. 'm': no steam, no smoke, no falling star, no still rain, no crowd, no flag, no fifth tree. 'b': the same, and the heron, the cat or the dog has moved.
 MOMENT = ''
-MOVING = ['out-ballfield', 'out-stones', 'out-firehall', 'out-school', 'out-reeds', 'out-track', 'out-track-crash', 'out-boatyard', 'out-hill', 'out-trailend']
+MOVING = ['out-ballfield', 'out-stones', 'out-firehall', 'out-school', 'out-reeds', 'out-track', 'out-boatyard', 'out-hill', 'out-trailend']
 LATER = ['out-reeds', 'home-holt', 'out-party']
+
+# The same fairground, close up, painted by raceday.py.
+CLOSE = ['out-track-grid', 'out-track-crash', 'out-track-over', 'out-track-help', 'out-track-grid-m', 'out-track-turn-m']
 
 # Places that came from a painting. Add the id here before you run --from.
 PAINTED = {'out-porch', 'out-league'}
@@ -643,10 +646,10 @@ def bucket():
     s.glow(270, 96, 150, '#c87a78', .22, .5)
     return s.picture(.42)
 
-def track(now='race'):
-    """The kart race: 'grid' before it, 'race', 'crash' with the blue one in the bales, 'help' when somebody has gone back."""
+def track():
+    """The kart race. raceday.py has the rest of the day, close up."""
     import karts
-    s = Art(34); hit = now in ('crash', 'help')
+    s = Art(34)
     s.sky(['#7aa8b8', '#b8ccc0', '#f0dca8'], 84); [s.cloud(s.rnd.uniform(0, W), 14 + i * 8, 80, 7, '#f8f0dc', '#b8bcb0', 24, .5) for i in range(6)]
     s.ridge(76, 6, '#7a907c', 3, 1, 4); s.ridge(84, 4, '#5a7450', 9, 1, 7)
     # the grandstand, bunting, the pie table
@@ -670,42 +673,20 @@ def track(now='race'):
     def bale(x, y, w=17):
         s.poly([(x, y), (x + w, y - 1), (x + w + 4, y - 4.6), (x + 4, y - 3.8)], '#f0d488'); s.box(x, y, w, w * .5, '#d8ac50'); s.poly([(x + w, y - 1), (x + w + 4, y - 4.6), (x + w + 4, y + w * .5 - 4), (x + w, y + w * .5)], '#a87e34'); [s.line(x + q, y, x + q, y + w * .5, .5, '#8a5a2c') for q in (w * .3, w * .7)]
         for _ in range(12): q = x + s.rnd.uniform(0, w); r = y + s.rnd.uniform(1, w * .45); s.line(q, r, q + s.rnd.uniform(-2, 2), r + 1, .25, '#f8e4a0', .8)
-    row = [(*outer(t), 1) for t in list(np.linspace(.42, 1, 7)) + list(np.linspace(1.12, 1.84, 9)) if not (hit and 1.62 < t < 1.72)] + [(*inside(t), .8) for t in list(np.linspace(.5, 1, 6)) + list(np.linspace(1.2, 1.8, 4)) + list(np.linspace(2, 2.5, 5))]
+    row = [(*outer(t), 1) for t in list(np.linspace(.42, 1, 7)) + list(np.linspace(1.12, 1.84, 9))] + [(*inside(t), .8) for t in list(np.linspace(.5, 1, 6)) + list(np.linspace(1.2, 1.8, 4)) + list(np.linspace(2, 2.5, 5))]
     for x, y, k in sorted(row, key=lambda q: q[1]): w = (7 + (y - 100) * .17) * k; bale(x - w / 2, y - w * .42, w)
-    if hit:                                           # where the blue one went in: two bales shoved over, and straw everywhere
-        bale(287, 146, 17); bale(268, 160, 16); [s.line(x := s.rnd.uniform(246, 318), y := s.rnd.uniform(134, 168), x + s.rnd.uniform(-4, 4), y + s.rnd.uniform(-2, 2), .5, '#f0d488') for _ in range(90)]
     # the yellow flag, hanging until somebody needs it
     s.line(52, 178, 67, 106, 1.8, '#c89a60')
-    if hit and not MOMENT:
-        s.poly([(66.6, 109), (76, 107.4), (86, 109.8), (96, 107.6), (93.6, 127.4), (84, 129.6), (74, 127.4), (62.8, 129)], '#f0c030')
-        for q in (.14, .86): s.curve([(66.6 - 3.8 * q, 109 + 20 * q), (76 - 2 * q, 107.4 + 20 * q), (86 - 2 * q, 109.8 + 19.8 * q), (96 - 2.4 * q, 107.6 + 19.8 * q)], 1.1, '#f8f0d8', .9)
-        for (x0, y0, x1, y1) in ((76, 108.4, 74, 126.6), (86, 110.8, 84, 128.8)): s.line(x0, y0, x1, y1, .5, '#c8902a', .7)
-    elif not MOMENT:
+    if not MOMENT:
         s.poly([(66.8, 108), (72.6, 110.4), (75.4, 118), (74, 127), (75, 133.6), (70.6, 131.6), (67.4, 135), (64.6, 131), (62.2, 131.6), (63.8, 120)], '#f0c030'); s.curve([(69, 110), (70.4, 118), (68.4, 126), (69.6, 132)], .7, '#c8902a'); s.curve([(65.8, 114), (66, 122), (64.6, 126), (65, 130)], .5, '#c8902a'); s.curve([(63, 129), (67, 131.4), (70, 128.6), (74.4, 131)], 1, '#f8f0d8', .9)
-    if now == 'help' and not MOMENT:                  # Tommy's kid, down on one knee
-        x, y = 254, 150; s.oval(x, y, 7, 1.6, INK, 0, .35); s.poly([(x - 5.6, y - .4), (x - 5, y - 4.6), (x + 1, y - 5.4), (x + 1.6, y - .4)], '#4a4e6a'); s.poly([(x + .4, y - 6), (x + 5.4, y - 5.6), (x + 5.2, y - .4), (x + 2.8, y - .4), (x + 2.6, y - 3)], '#4a4e6a'); s.poly([(x - 4, y - 4.6), (x - 3, y - 11.6), (x + 2.6, y - 12), (x + 3, y - 5)], '#3e6f6b'); s.line(x + 1.6, y - 10, x + 8, y - 8.4, 1.8, '#3e6f6b'); s.oval(x + .6, y - 14.8, 3.6, 3.6, '#e0b030'); s.poly([(x + 1.4, y - 16.4), (x + 4.4, y - 16), (x + 4.2, y - 13.2), (x + 1.2, y - 13.4)], '#2a2a34', 0)
-    if now == 'grid' and not MOMENT:                  # Tommy, next to the smallest one
-        x, y = 163, 107; s.poly([(x - 2.4, y), (x - 2, y - 3.4), (x + 1.6, y - 3.4), (x + 2.2, y)], '#3a4a6a', .3); s.rect(x - 1.8, y - 6.4, 3.2, 3.2, '#e8dcc0', .3); s.oval(x - .4, y - 7.8, 1.5, 1.5, '#d8a880', .3); s.poly([(x - 2.2, y - 8.2), (x + 1.4, y - 8.4), (x + .8, y - 9.8), (x - 1.6, y - 9.8)], '#e0b030', .3)
     s.glow(280, 10, 180, '#fff0b8', .35)
     im = s.picture(.34)
     if MOMENT: return im
     way = karts.lap(); near = karts.nearest(); left = math.pi
     along = lambda x, far: min((p for p in way if (p[1] < 126) == far), key=lambda p: abs(p[0] - x))
-    out = {'grid': [(n, x, 105, left, True) for n, x in zip(('blue', 'white', 'yellow', 'green', 'red'), (88, 104, 120, 136, 153))],
-           'race': [(n, x, y, w, True) for n, (x, y, *_, w) in (('blue', way[int(len(way) * .5)]), ('red', along(226, False)), ('green', along(24, False)), ('yellow', along(176, True)), ('white', along(112, True)))],
-           'crash': [('blue', 279, 153, .06, True), ('red', 226, 151, 0, True), ('yellow', 184, 154, 0, True), ('green', 118, 151, 0, True), ('white', 26, 154, 0, True)],
-           'help': [('blue', 279, 153, .06, True), ('red', 216, 126, -.5, False), ('yellow', 184, 154, 0, True), ('green', 118, 151, 0, True), ('white', 26, 154, 0, True)]}[now]
-    kid = im.crop((244, 129, 266, 153)) if now == 'help' else None
+    out = [(n, x, y, w, True) for n, (x, y, *_, w) in (('blue', way[int(len(way) * .5)]), ('red', along(226, False)), ('green', along(24, False)), ('yellow', along(176, True)), ('white', along(112, True)))]
     for n, x, y, w, who in sorted(out, key=lambda q: q[2]): sp, at_ = karts.one(n, x, y, w, who, near); im.paste(sp, at_, sp)
-    if kid:                                           # in front of the kart, not under it
-        base = track_base(); m = Image.fromarray((np.abs(np.asarray(kid).astype(int) - np.asarray(base.crop((244, 129, 266, 153))).astype(int)).sum(-1) > 20).astype(np.uint8) * 255); im.paste(kid, (244, 129), m)
     return im
-
-def track_base():
-    global MOMENT
-    was, MOMENT = MOMENT, 'm'
-    try: return track('crash')
-    finally: MOMENT = was
 
 def library():
     s = Art(35); room(s, '#c8ac78', 96, '#8a5a34', 160)
@@ -889,7 +870,7 @@ def supper():
 PLACES = {
     'out-porch': porch, 'out-league': league, 'out-ballfield': field, 'out-soccer': lambda: field(True), 'out-stones': stones,
     'out-firehall': firehall, 'out-school': school, 'out-reeds': reeds,
-    'home-holt': holt_table, 'out-pool': pool, 'out-bucket': bucket, 'out-track': track, 'out-track-grid': lambda: track('grid'), 'out-track-crash': lambda: track('crash'), 'out-track-help': lambda: track('help'), 'out-library': library, 'out-boatyard': boatyard,
+    'home-holt': holt_table, 'out-pool': pool, 'out-bucket': bucket, 'out-track': track, 'out-library': library, 'out-boatyard': boatyard,
     'out-study': study, 'out-party': party, 'out-hill': hill, 'out-trailend': trailend, 'out-supper': supper,
 }
 
@@ -908,7 +889,7 @@ def from_painting(src, n):
 
 def check():
     pal, bad = set(colours()), []
-    for n in [*PLACES, *(f'{q}-m' for q in MOVING), *(f'{q}-b' for q in LATER)]:
+    for n in [*PLACES, *CLOSE, *(f'{q}-m' for q in MOVING), *(f'{q}-b' for q in LATER)]:
         img = Image.open(f'{OUT}/{n}.png')
         if img.size != (W, H) or img.mode != 'RGB': bad.append(f'{n}: {img.size} {img.mode}, want (320, 180) RGB'); continue
         cols = {c for _, c in img.getcolors(1 << 16)}

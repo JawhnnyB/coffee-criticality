@@ -69,7 +69,7 @@ export const SECOND_OUTINGS: Social[] = [
         ["Run to him.", now("out-track-crash", see("You take one step, and you stop, because there are four more coming and you've got the only flag. You wave it. The blue kart goes into the bales with a soft thump."))],
       ),
       see("The boy sits there with straw sticking out of his helmet, breathing. It's the other kid. The one from the fight."),
-      see("Tommy's kid is in second place. The flag means slow down. It doesn't mean stop. The kart slows down, and then it pulls off onto the grass, and the engine quits."),
+      now("out-track-over", see("Tommy's kid is in second place. The flag means slow down. It doesn't mean stop. The kart slows down, and then it pulls off onto the grass, and the engine quits.")),
       now("out-track-help", see("The kid climbs out, and walks back to the blue kart, and gets down on one knee beside it. Exactly the way Tommy does.")),
       by("tommy", "I say a lot of things, boss. All day long. You don't ever know which ones go in.", "soft"),
       say(

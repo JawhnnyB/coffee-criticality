@@ -23,13 +23,13 @@ await tap("weekend-go"); await page.waitForTimeout(1200);
 const seen = []; let last = "";
 for (let k = 0; k < 40; k++) {
   const now = await page.evaluate(() => { const c = [...document.querySelectorAll("[data-testid=live-painting]")].filter((e) => e.offsetWidth && e.dataset.on === "1").pop(); return c?.dataset.scene ?? ""; });
-  if (now !== last) { seen.push(now); last = now; await page.waitForTimeout(900); await page.screenshot({ path: `${OUT}/${seen.length}-${now}.png` }); const n = await page.evaluate(() => document.querySelectorAll("[data-testid=live-painting]").length); ok(`${now}: the old picture has gone`, n <= 2, String(n)); }
+  if (now !== last) { seen.push(now); last = now; await page.waitForTimeout(now.endsWith("-crash") ? 2100 : now.endsWith("-help") ? 4200 : 900); await page.screenshot({ path: `${OUT}/${seen.length}-${now}.png` }); const n = await page.evaluate(() => document.querySelectorAll("[data-testid=live-painting]").length); ok(`${now}: the old picture has gone`, n <= 2, String(n)); }
   if (await page.getByTestId("weekend-say-0").count()) { await tap(`weekend-say-${pick}`); await page.waitForTimeout(500); continue; }
   const end = await page.getByTestId("weekend-done").count();
   await tap(end ? "weekend-done" : "weekend-next"); await page.waitForTimeout(140);
   if (await page.getByTestId("weekend-out").count() === 0) break;
   await page.waitForTimeout(260);
 }
-ok("the four pictures, in order", seen.join() === "out-track-grid,out-track,out-track-crash,out-track-help", seen.join());
+ok("the five pictures, in order", seen.join() === "out-track-grid,out-track,out-track-crash,out-track-over,out-track-help", seen.join());
 console.log(tag, pick, seen.join(" > "), fails, "failed, errors", JSON.stringify(errs));
 await b.close();
