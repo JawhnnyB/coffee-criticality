@@ -130,7 +130,13 @@ const job = async (kit, call) => {
   } else if (j.kind === "drain") {
     const box = await id("drain-hold").boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    for (let i = 0; i < 40 && !(await id("job-done").count()); i++) { await page.mouse.down(); await wait(i < 1 ? 4600 : 260); await page.mouse.up(); await wait(i < 1 ? 1700 : 1300); if (i === 0) await shot(l + "-half"); }
+    // Long holds until they say you are nearly there, then short ones. On a slow machine the water is slower too.
+    let near = false;
+    for (let i = 0; i < 60 && !(await id("job-done").count()); i++) {
+      await page.mouse.down(); await wait(i < 1 ? 4200 : near ? 260 : 600); await page.mouse.up(); await wait(near ? 1300 : 1500);
+      if (i === 0) await shot(l + "-half");
+      near = /Nearly|nearly|Let go|Slow|slow/.test(await page.locator("[data-testid=job-line]").innerText().catch(() => ""));
+    }
   } else if (j.kind === "approach") {
     for (let i = 0; i < 24 && !(await id("job-done").count()); i++) {
       if (await id("approach-call").isEnabled()) {

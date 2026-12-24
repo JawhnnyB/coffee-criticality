@@ -16,7 +16,7 @@ import { paintPic, paintTrend, PIC_BOX } from "./art3";
 import { BENCH, LOCKOUT, NIGHT, REPAIR, REVEAL, SAME, THIRD, type DayLists, type ListRow, type ListWords } from "./days";
 import { NAMES, type CallId, type FridayText, type NoteKit, type PicLook, type PickLook, type TellText, type Third, type TrendLook } from "./plan";
 import { NOTE } from "./monday";
-import { body, BROWN, Btn, EDGE, Head, INK, Picture, PictureLook, Say, Shade, small, Spoken, spot, title, voice } from "./FlowScreens";
+import { body, BROWN, Btn, EDGE, Head, INK, longest, Picture, PictureLook, Say, Shade, small, Spoken, spot, title, voice } from "./FlowScreens";
 import type { Repair } from "./model";
 
 type Day = 2 | 3 | 4;
@@ -415,7 +415,7 @@ export function LockoutJob({ call, onDone }: { call: "told" | "wrote"; onDone: (
           })}
         </div>
       )}
-      <Spoken line={pushed && !over ? "You push START." : line} />
+      <Spoken line={pushed && !over ? "You push START." : line} room={over ? "" : longest(LOCKOUT.open[call], { ...LOCKOUT, open: "" })} />
       {over ? <div className="mt-2 w-full max-w-[640px]"><Btn primary first testId="job-done" onClick={onDone}>Step back</Btn></div> : null}
     </Shade>
   );
@@ -536,7 +536,7 @@ export function NightJob({ call, seed, onDone }: { call: "told" | "wrote"; seed:
           </div>
         )}
       </div>
-      <Spoken line={line} />
+      <Spoken line={line} room={stage === "done" ? "" : longest(NIGHT.open[call], { ...NIGHT, open: "" })} />
       {stage === "done" ? <div className="mt-2 w-full max-w-[640px]"><Btn primary first testId="job-done" onClick={onDone}>Step back</Btn></div> : null}
     </Shade>
   );

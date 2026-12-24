@@ -10,7 +10,7 @@ import { playBlip, playCatch, playHuntHit, playHuntMiss } from "../audio";
 import { prefersReducedMotion } from "../reducedMotion";
 import { paintRing } from "./art";
 import { DRAIN_BOX, lockBoxes, paintApproach, paintDrain, paintLockPoints, paintMat, paintPipes, pipeMid, START_BOX, tool, TOOL_NAME, wetFrom } from "./art3";
-import { body, BROWN, Btn, EDGE, Head, INK, Picture, Shade, small, Spoken, spot, voice } from "./FlowScreens";
+import { body, BROWN, Btn, EDGE, Head, INK, longest, Picture, Shade, small, Spoken, spot, voice } from "./FlowScreens";
 import type { ApproachJob, CountJob, DrainJob, Job, LockJob, OrderJob, PipeJob, PlanJob, SayJob, SurveyJob } from "./plan";
 
 type Hear = "told" | "wrote" | "hour";
@@ -24,12 +24,13 @@ interface Props<J> {
 const open = (j: Job, call: Hear) => j.open[call] ?? j.open.told ?? "";
 
 function Frame({ job, place, children, line, over, onDone, first = false }: { job: Job; place: string; children: ReactNode; /** Null: the job puts the line where it wants it. */ line: string | null; over: boolean; onDone: () => void; /** They speak, and then you answer: their line goes over yours. */ first?: boolean }) {
+  const [room] = useState(() => longest(line, { ...job, open: "" }));
   return (
     <Shade testId="flow-job" label={job.title}>
       <Head name={voice(job.title)} place={voice(place)} />
-      {first && line ? <div className="mb-3 w-full max-w-[640px]"><Spoken line={line} /></div> : null}
+      {first && line ? <div className="mb-3 w-full max-w-[640px]"><Spoken line={line} room={over ? "" : room} /></div> : null}
       {children}
-      {first || !line ? null : <Spoken line={line} />}
+      {first || !line ? null : <Spoken line={line} room={over ? "" : room} />}
       {over ? <div className="mt-2 w-full max-w-[640px]"><Btn primary first testId="job-done" onClick={onDone}>Step back</Btn></div> : null}
     </Shade>
   );
@@ -443,7 +444,7 @@ function Plan({ job, call, place, onDone }: Props<PlanJob>) {
         {note ? <p style={{ ...small, marginTop: 6 }}>{note}</p> : null}
       </div>
       {/* Right over the button, so a thumb on a small phone sees the answer. */}
-      <Spoken line={line} />
+      <Spoken line={line} room={over ? "" : longest(open(job, call), { ...job, open: "" })} />
       {over ? null : <div className="mt-2 w-full max-w-[640px]"><Btn primary testId="plan-go" onClick={() => {
         if (!ok) return say(job.no, false);
         say(job.done);

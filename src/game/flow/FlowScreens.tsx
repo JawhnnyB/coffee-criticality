@@ -561,7 +561,7 @@ export function ValveJob({ call, onDone }: { call: "told" | "wrote"; onDone: (ti
           />
         )}
       </Picture>
-      <Spoken line={line} />
+      <Spoken line={line} room={longest(JOB.open[call], { ...JOB, open: "" })} />
       <div className="mt-2 w-full max-w-[640px]">
         {phase === "done" ? (
           <Btn primary first testId="job-done" onClick={() => onDone(tight)}>Step back</Btn>
@@ -588,8 +588,16 @@ export function ValveJob({ call, onDone }: { call: "told" | "wrote"; onDone: (ti
 }
 
 const WHO: Record<string, NpcId> = { Elena: "elena", Mabel: "mabel", Holt: "holt", Tommy: "tommy", Marcus: "marcus", Jordan: "jordan", Priya: "priya" };
-/** "Elena: Hand on fourteen-B." with her face beside it. */
-export function Spoken({ line }: { line: string }) {
+/** The longest thing anybody says in a job, so its box can be that tall from the start. */
+export function longest(...from: unknown[]): string {
+  const all = (v: unknown): string[] => (typeof v === "string" ? (/^\w+: /.test(v) ? [v] : []) : v && typeof v === "object" ? Object.values(v).flatMap(all) : []);
+  return from.flatMap(all).reduce((a, b) => (V(b).length > V(a).length ? b : a), "");
+}
+/**
+ * "Elena: Hand on fourteen-B." with her face beside it. `room` is the longest line the box will have to hold: without
+ * it the card grows when somebody says more, and the button you are holding moves out from under your thumb.
+ */
+export function Spoken({ line, room }: { line: string; room?: string }) {
   const m = /^(\w+): (.+)$/.exec(V(line));
   const who = m ? WHO[m[1]] : undefined;
   return (
@@ -597,7 +605,10 @@ export function Spoken({ line }: { line: string }) {
       {who ? <div className="shrink-0"><AnimeFace id={who} size={48} /></div> : null}
       <div style={{ minHeight: 48 }}>
         {m ? <p style={{ ...small, color: "#8a4820" }}>{m[1]}</p> : null}
-        <Chatter key={line} text={m ? m[2] : line} voice={m ? m[1] : "narrator"} className="flow-line" />
+        <div style={{ display: "grid" }}>
+          <div style={{ gridArea: "1 / 1" }}><Chatter key={line} text={m ? m[2] : line} voice={m ? m[1] : "narrator"} className="flow-line" /></div>
+          <p aria-hidden="true" className="flow-line" style={{ gridArea: "1 / 1", visibility: "hidden" }}>{V(room || line).replace(/^\w+: /, "")}</p>
+        </div>
       </div>
     </div>
   );

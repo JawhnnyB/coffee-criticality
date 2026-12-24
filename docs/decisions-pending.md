@@ -816,8 +816,8 @@ Evidence: `docs/audit/2026-12-23-ten-weeks/`.
 - **My choice: week 1 has "Give them an hour" left out,** as your plan says. It starts in week 3. It works if you have made a friend of that person, and the note tells you whether you have.
 - **My choice: Holt's Friday repair** can fix the mistake that is waiting for the last night. It used to fix whichever came first.
 - **Changed to fit:** a few of the last-night lines in `pairWords.ts`, which took for granted that you had told somebody to their face.
-- **Fixed on the way:** `package.json` says that no file has side effects, so the first way I filed the weeks would have left them out of the published game. They are a plain list now, and I checked the build for them.
-- **AI-drafted words to read:** all nine files in `src/game/flow/weeks/` (about 1,000 spoken lines, and Colt's versions beside Holt's), the mornings after week 1 in `flow/plan.ts`, and the four endings in `ownNumberLine` in `campaign.ts`.
+- **Fixed on the way:** `package.json` says that no file has side effects, so the first way I filed the weeks would have left them out of the published game. They are a plain list now, and I checked the build for them. After a bad last night, whoever the day needs is at their post, not at the rope. A job's button no longer moves when somebody says a longer line.
+- **AI-drafted words to read:** all nine files in `src/game/flow/weeks/` (about 4,500 pieces of text, long and short, with Colt's versions beside Holt's), the mornings after week 1 in `flow/plan.ts`, and the four endings in `ownNumberLine` in `campaign.ts`.
 
 Evidence: `docs/audit/2026-12-23-later-weeks/`.
 
