@@ -7,7 +7,7 @@
  */
 import {
   beacon, birds, blink, bowling, bulbs, crowd, falling, film, fire, flag, floats, glints, green, lamp, leaf, leaning, mist, moth, motes, net, passing, peaks,
-  opening, piece, played, race, rain, rect, rings, round, rustle, screen, shade, stars, steam, strung, swap, sway, warm, water, wavy, windowOn,
+  opening, piece, played, race, rain, rect, rings, round, rustle, screen, shade, stars, steam, strung, swap, sway, warm, water, windowOn,
   type Alley, type Box, type Effect, type Is, type Lap, type Pixels, type Rgb, type Shape, type Sheet, type Shot,
 } from "./engine";
 import karts from "./karts.json";
