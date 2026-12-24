@@ -178,3 +178,5 @@ Scale redo, same names: out-2-cavity has one round opening about a third of the 
 out-2-cavity repainted from the attached still: full water, flange far down and dim, mast into the water, head on the dry floor, blue only from the fuel.
 
 out-2-cavity textured from the scale layout only. Full-size flange 240 px, lid flange 360 px, ratio 0.67.
+
+out-2-cavity is the attached still, unchanged. out-f-level lowers that water: wall at x=400 is y=490, mast waterline is y=600.
