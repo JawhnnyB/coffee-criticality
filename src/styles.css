@@ -1281,11 +1281,17 @@ video[poster*="/art/gen/stills/"] {
 /* The flow's screens (src/game/flow). */
 /* The weekend scene (weekend/WeekendOut.tsx): room for its longest line, so the button never moves. */
 .weekend-words {
-  min-height: 150px;
+  min-height: 174px;
+}
+.weekend-say {
+  min-height: 226px; /* and the button's row, which a question doesn't have */
 }
 @media (min-width: 640px) {
   .weekend-words {
     min-height: 78px;
+  }
+  .weekend-say {
+    min-height: 130px;
   }
 }
 .flow-line {

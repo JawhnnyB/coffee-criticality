@@ -8,7 +8,6 @@ import type { Line } from "../content";
 import { AnimeFace } from "../AnimeFace";
 import { Chatter } from "../ChatterLine";
 import { isRevealing, requestSkip } from "../chatter";
-import { TalkBackdrop } from "../TalkBackdrop";
 import { body, Btn, Shade, small, title } from "../flow/FlowScreens";
 import type { NpcId } from "../content";
 import { coldOver, type Issues } from "./issues";
@@ -56,12 +55,12 @@ export function WeekendOut({
   const at = shown[Math.min(i, shown.length - 1)];
   const next = shown[i + 1];
   const caption = `${card.when} · ${card.where}`;
-  const back = place ? { ...place, caption } : undefined;
 
   if (phase === "ask") {
     return (
       <Shade testId="weekend-ask" label="The weekend" dark>
         <div className="paper cc-paper-in w-full max-w-[560px] p-4 sm:p-6">
+          {place ? <img src={place.src} alt={place.alt} draggable={false} className="mb-3 block w-full object-cover" style={{ imageRendering: "pixelated", aspectRatio: "16 / 7", border: "1px solid #3b2318" }} /> : null}
           <p style={small}>The weekend</p>
           <h2 style={{ ...title, margin: "2px 0 4px" }} data-testid="weekend-title">{card.title}</h2>
           <p style={small}>{caption}</p>
@@ -95,9 +94,11 @@ export function WeekendOut({
   const last = at.kind === "beat" && !next;
   return (
     <div className="absolute inset-0 z-40 overflow-hidden bg-[#16110d]" data-testid="weekend-out" data-at={i}>
-      <TalkBackdrop backdrop={back} />
+      {place ? <Scene src={place.src} alt={place.alt} /> : null}
       <Shade testId="weekend-scene" label={caption} clear low>
-        <p className="mb-1 w-full max-w-[720px] sm:hidden" style={{ ...small, color: "#f3e6d0" }}>{caption}</p>
+        {/* On a phone held upright the painting is whole, in the room above the words. */}
+        {place ? <img src={place.src} alt="" draggable={false} className="cc-backdrop-in -mx-3 my-auto hidden w-[calc(100%+1.5rem)] max-w-none portrait:block" style={{ imageRendering: "pixelated", aspectRatio: "16 / 9" }} /> : null}
+        <p className="mb-1 w-full max-w-[720px] landscape:absolute landscape:left-4 landscape:top-4 landscape:w-auto landscape:border-2 landscape:border-[#3b2318] landscape:bg-[#16110d] landscape:px-2 landscape:py-1" style={{ ...small, color: "#f3e6d0" }} data-testid="weekend-where">{caption}</p>
         <div className="paper flex w-full max-w-[720px] items-start gap-3 p-3 sm:gap-4 sm:p-4">
           {beat?.who ? (
             <>
@@ -108,11 +109,11 @@ export function WeekendOut({
           <div className="min-w-0 flex-1">
             <p style={{ ...small, color: "#8a4820", minHeight: 20 }} data-testid="weekend-who">{beat ? beat.as : "You"}</p>
             {/* As tall as the longest line gets, so the button stays where your thumb is. */}
-            <div className="weekend-words">
+            <div className={beat ? "weekend-words" : "weekend-words weekend-say"}>
               {beat ? (
                 <div data-testid="weekend-text"><Chatter key={`${i}-${picks.length}`} text={beat.text} voice={beat.who ?? "narrator"} className="flow-line" /></div>
               ) : at.kind === "say" ? (
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2 pt-1">
                   {at.labels.map((label, k) => (
                     <Btn key={label} first={k === 0} testId={`weekend-say-${k}`} onClick={() => { setPicks([...picks, k]); }}>{label}</Btn>
                   ))}
@@ -132,6 +133,19 @@ export function WeekendOut({
         </div>
       </Shade>
     </div>
+  );
+}
+
+/** Behind the words: the whole view on a wide screen, and out of focus on a phone held upright. */
+function Scene({ src, alt }: { src: string; alt: string }) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      draggable={false}
+      className="cc-backdrop-in pointer-events-none absolute inset-0 h-full w-full object-cover portrait:scale-125 portrait:blur-xl portrait:brightness-50"
+      style={{ imageRendering: "pixelated" }}
+    />
   );
 }
 
