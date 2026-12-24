@@ -34,7 +34,7 @@ MAX_COLOURS = 72
 REF = False               # --ref: hand back the big smooth picture, with nothing written on the signs
 
 # Places that came from a painting. Add the id here before you run --from.
-PAINTED = set()
+PAINTED = {'out-porch'}
 # What is written on a painted place's signs: (x, y, text, colour, scale), the top left of the first letter in 320x180
 # pixels. A letter is 3x5 times the scale, and steps 4 times the scale.
 WORDS = {}
