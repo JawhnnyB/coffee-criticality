@@ -4,7 +4,17 @@
 - **Start from:** `c/weekend-art-brief`. **Work on:** `g/weekend-places`.
 - **Image model:** approved by the owner's message for these 19 pictures only. If you have no `imagine_*` tools, stop and say so. Don't draw them with code; that's what is there now.
 
-The 19 places where the weekends happen were drawn by code. They're flat and boxy beside the scenes you painted (`public/art/scenes/place-*.png`, `home-*.png`, `crew-together.png`). Repaint all 19 so they look like yours: same light, same texture, same warmth. Still pixel art, still 320x180, still in the game's colors.
+> **Changed on 24 December, 12:30.** The first `out-porch` came back as my layout with better color, and the grass had turned gold. Both were the brief's fault. The layouts are now a plan to read, not a picture to paint over, and the color step has outdoor colors. **Do `out-porch` again.**
+
+## What these are for
+
+*Coffee & Criticality* is a video game. You're the new reactor operator at a small-town nuclear plant. The gameplay is learning the plant and earning the trust of seven coworkers. It looks like warm pixel art, close to *Stardew Valley*.
+
+Between work weeks, someone on the crew asks you to do something with them on the weekend: carry a piano up a porch, bowl, watch a heron at five in the morning. If you say yes, the screen fills with one of these 19 pictures, and the scene plays out in a box of words along the bottom. The picture stays up for two or three minutes. It has to make a player want to be there.
+
+**It will move.** Claude adds the motion in code, on top of your painting, as a 60-second loop: lights twinkle, water shimmers, steam rises, a star falls. So don't make video for these. Paint a still where the things that could move are clear and have some room around them. The last section asks for a few second pictures that help.
+
+Right now all 19 are drawn by code. They're flat and boxy beside the scenes you already painted (`place-*.png`, `home-*.png`, `crew-together.png` in `public/art/scenes/`). Yours have depth, texture and a lamp you can feel. Paint these the same way. They end up as 320x180 pixel art in the game's colors.
 
 ## Rules
 
@@ -15,8 +25,12 @@ The 19 places where the weekends happen were drawn by code. They're flat and box
 
 ## Every picture
 
-1. **Layout.** Start from `docs/grok/weekend-places/ref/<id>.jpg` (1280x720). Keep where things are. Replace how they're painted.
-2. **Style.** Give the model `reference/painted/scenes/place-jordan.jpg` and `home-mabel.jpg` as style references. Painted light with real falloff, wood grain, worn edges, soft shadows on the ground. No hard vector shapes, no even outlines around everything, no flat fills.
+1. **Paint it new.** Look at `docs/grok/weekend-places/ref/<id>.jpg` to learn what's in the picture and roughly where. Then paint from words. **Don't give the layout to the model as a starting image, and don't trace it.**
+   - Pick a better camera angle: a three-quarter view, something close in the foreground, something far away. My layouts look straight at a flat wall.
+   - Real buildings, trees and trucks, not my shapes. Trees have branches and leaves with light coming through them. A house has weight and wear.
+   - One clear light with a direction, and shadows that follow it.
+   - You can move things if the picture gets better, as long as the checks in the table and rule 5 still hold.
+2. **Style.** Give the model `reference/painted/scenes/place-jordan.jpg` and `home-mabel.jpg` as style references. Painted light with real falloff, wood grain, worn edges, soft shadows on the ground. No hard vector shapes, no even outlines around everything, no flat fills. **The test:** put it beside `place-jordan.png` at the same size. If it looks like a different artist made it, paint it again.
 3. **No people.** The crew's faces are shown beside the words, and who comes along changes from game to game. The only exception is a far-off crowd in the grandstand of `out-track`.
 4. **No letters or numbers from the model.** Ask for blank signs. The tool stamps the words afterward.
 5. **Where things go**, in 320x180 pixels:
@@ -52,6 +66,10 @@ Work in this order. The first eight are the ones a new player sees first.
 | `out-trailend` | The end of a ridge trail. A low stone wall, a bench, a folding chair, a wide valley with a river. | One thin thread of steam, a long way off. | none |
 | `out-supper` | A fire hall set for supper. Three long tables, strings of lights, the doors open and the trucks outside on the grass. A small box with a ribbon on the middle table. | The bedsheet hangs from the rafters and has room for two words. Places are set down both sides of each table. | FOUR WORDS on the bedsheet, on two lines |
 
+## The order, if credits are short
+
+A great picture of eight places beats a passable one of nineteen. Try each picture two or three times and keep the best. Stop when the credits stop.
+
 ## Pressing one in
 
 ```sh
@@ -62,6 +80,21 @@ python3 tools/artkit/contact_sheet.py /tmp/s.png --scale 4 --cols 1 public/art/s
 ```
 
 Look at the sheet. Small things (pins, chessmen, piano keys, bases) must still read at 320x180. If they turn to mush, paint them larger or fewer and press again. A letter in `WORDS` is 3 by 5 times the scale and steps 4 times the scale, so check that a sign's words fit inside the sign.
+
+## Last, if there are credits left: a moment later
+
+For these six, make one more picture: the same painting, edited, with only one thing changed. Nothing else may move. Claude shows the second one for a few seconds at a time.
+
+| Second picture | The one thing that changes |
+|---|---|
+| `out-league-b` | On one of the two middle lanes, only three pins are still standing. |
+| `out-reeds-b` | The heron's neck is stretched down toward the water. |
+| `out-party-b` | The cat's tail hangs the other way, and its eyes are shut. |
+| `home-holt-b` | The dog has lifted its head. |
+| `out-boatyard-b` | A gull is standing on the boat's rail. |
+| `out-stones-b` | A farm dog is lying on the far bank. |
+
+Press them in the same way: `python3 tools/roomkit/outings.py --from work/out-reeds-b.png out-reeds-b`.
 
 ## When you're done
 

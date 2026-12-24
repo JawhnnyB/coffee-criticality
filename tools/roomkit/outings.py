@@ -179,20 +179,39 @@ class Art:
         return press(b)
 
 PAL = None
+# The scene colours were mixed for rooms with a lamp on. Outdoors needs more: without these, green grass turned to gold
+# and a blue sky turned gray (24 December 2026). Dark to light, all leaning warm like the rest.
+OUTDOOR = (
+    '#26351c #3a4f26 #52692e #6b8638 #86a046 #a4b95a #c3cf7c'          # grass and leaves in sun
+    ' #2c4a3c #4f7a5a #7fa67a'                                           # woods, further off
+    ' #4f86ae #74a8c8 #98c0d6 #bcd8e0 #e2ead8'                           # sky by day
+    ' #3a2c4e #5a4270 #86587e #b8707c #dc8a74 #f0b088'                   # dusk and dawn
+    ' #0e1626 #17243c #243a5a #3a587e'                                   # night
+    ' #1c5a78 #2e86a4 #62b4c4 #a6ccd2 #8fa4ae #b4c4c8'                   # water, rain and mist
+).split()
+
+def lab(c):
+    # Oklab: near in it means near to the eye, so a green stays a green
+    c = np.asarray(c, np.float32) / 255; c = np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
+    m = np.cbrt(c @ np.array([[.4122, .2119, .0883], [.5363, .6807, .2817], [.0515, .1074, .6300]], np.float32))
+    return m @ np.array([[.2105, 1.9780, .0259], [.7936, -2.4286, .7828], [-.0041, .4506, -.8087]], np.float32)
+
 def press(b):
-    """Into the scenes' own colours, at most MAX_COLOURS of them."""
+    """Into the scenes' own colours and the outdoor ones, at most MAX_COLOURS of them."""
     global PAL
-    if PAL is None: PAL = np.array(scene_colours(), np.float32)
-    wt = np.array([2, 4, 3], np.float32); px = b.reshape(-1, 3)
+    if PAL is None: PAL = np.array(colours(), np.float32)
+    px = lab(np.clip(b, 0, 255).reshape(-1, 3))
     def near(p):
-        out = np.empty(len(px), np.int32)
-        for i in range(0, len(px), 4096): out[i:i + 4096] = (((px[i:i + 4096, None] - p[None]) ** 2) * wt).sum(-1).argmin(-1)
+        q, out = lab(p), np.empty(len(px), np.int32)
+        for i in range(0, len(px), 4096): out[i:i + 4096] = ((px[i:i + 4096, None] - q[None]) ** 2).sum(-1).argmin(-1)
         return out
     idx = near(PAL); used, n = np.unique(idx, return_counts=True)
     if len(used) > MAX_COLOURS:
         p = PAL[np.sort(used[np.argsort(-n)[:MAX_COLOURS]])]; idx = near(p)
     else: p = PAL
     return Image.fromarray(p[idx].astype(np.uint8).reshape(H, W, 3), 'RGB')
+
+def colours(): return sorted({*scene_colours(), *(tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in OUTDOOR)})
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Things that turn up in more than one place
@@ -803,9 +822,10 @@ PLACES = {
 }
 
 def from_painting(src, n):
-    if n not in PLACES: sys.exit(f'unknown place {n}')
-    if n not in PAINTED: sys.exit(f'add {n!r} to PAINTED in this file first, then run --from again')
-    img = stamp_words(press(np.asarray(fit_169(Image.open(src))).astype(np.float32)), WORDS.get(n, []))
+    place = n[:-2] if n.endswith('-b') else n          # out-reeds-b is out-reeds a moment later (the motion swaps part of it in)
+    if place not in PLACES: sys.exit(f'unknown place {n}')
+    if place not in PAINTED: sys.exit(f'add {place!r} to PAINTED in this file first, then run --from again')
+    img = stamp_words(press(np.asarray(fit_169(Image.open(src))).astype(np.float32)), WORDS.get(place, []))
     keep = f'{REPO}/reference/painted/scenes'; os.makedirs(keep, exist_ok=True)
     kept = f'{keep}/{n}{os.path.splitext(src)[1].lower() or ".png"}'
     if os.path.abspath(src) != os.path.abspath(kept):
@@ -813,7 +833,7 @@ def from_painting(src, n):
     img.save(f'{OUT}/{n}.png'); print('pressed', n, 'colours', len(img.getcolors(1 << 16)))
 
 def check():
-    pal, bad = set(scene_colours()), []
+    pal, bad = set(colours()), []
     for n in PLACES:
         img = Image.open(f'{OUT}/{n}.png')
         if img.size != (W, H) or img.mode != 'RGB': bad.append(f'{n}: {img.size} {img.mode}, want (320, 180) RGB'); continue
