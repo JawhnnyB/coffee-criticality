@@ -913,3 +913,12 @@ The owner asked to finish what the review started. Evidence: `docs/audit/2026-12
 **AI-drafted words to read:** `src/game/flow/missed.ts`, and Priya's lines in `ReloadDesk.tsx`.
 
 **For the owner's PC:** `python3 tools/openmc/burn/run_burn.py --rods --check`, then without `--check`. It burns the second core again with 16 absorber rods in every new assembly, twice, and a third core. With those numbers her limit can come down toward a real one, and the third core checks the game's solver where nothing has yet.
+
+## The plant in 3D (24 December 2026, Claude, on `c/plant3d`, not merged)
+
+The owner asked for 3D models his PC can build with Claude Code, or a MOOSE run, and which is better. **The kit is `tools/plant3d/`,** with tomorrow's tasks in `docs/pc/2026-12-25-plant3d.md`. The PWR is built and checked. Evidence: `docs/audit/2026-12-24-plant3d/`.
+
+- **My choice: the whole plant round the core,** not characters or rooms. The rooms are pixel art and stay so. The game already has four 3D cores with nothing round them.
+- **My choice: 3D before MOOSE.** MOOSE needs a 3D power map that no run has saved yet, and the live plant already gives temperatures.
+- **Nothing in the game changed.** Task 4 puts it in, after the owner has looked at it.
+- **Placed by eye, never to be shown as numbers:** where the parts stand, the wall of the vessel, the control rod drives, and the steam, feedwater and spray lines' sizes.
