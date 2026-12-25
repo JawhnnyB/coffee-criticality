@@ -14,7 +14,7 @@ function heat(v) {
   const [a, p] = RAMP[i - 1], [b, q] = RAMP[i], t = (x - a) / (b - a);
   return new T.Color(...[0, 1, 2].map((j) => (p[j] + (q[j] - p[j]) * t) / 255));
 }
-const METAL = { steel: 0xa8a29c, dark: 0x3a3440, cream: 0xe2cfae, person: 0xe8a35a };
+const METAL = { steel: 0xa8a29c, dark: 0x3a3440, cream: 0xe2cfae, person: 0xe8a35a, water: 0x2f7fc4 };
 const up = ([x, y, z]) => new T.Vector3(x, z, -y); // the model file is z up, three is y up
 
 const canvas = $("c");

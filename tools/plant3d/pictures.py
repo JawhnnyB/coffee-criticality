@@ -68,7 +68,7 @@ def take(name, glb, out, size=(800, 640), shots=SHOTS):
         look = mid if close == 1 else Vector((0, 0, 4))
         a, e = math.radians(round_), math.radians(up)
         way = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
-        cam.location = look + way * reach * 3.3 * close
+        cam.location = look + way * reach * 3.5 * close
         cam.rotation_euler = (-way).to_track_quat("-Z", "Y").to_euler()
         path = out / f"{name}-{shot}.png"
         sc.render.filepath = str(path)

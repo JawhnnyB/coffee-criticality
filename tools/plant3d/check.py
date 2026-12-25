@@ -52,6 +52,17 @@ NESTED = [
     (r"sg_\d_.*", r"sg_\d(_.*)?"), (r"sg_\d_nozzle_.*", r"(hot_leg|crossover)_\d"), (r"rcp_\d_.*", r"rcp_\d(_.*)?"),
     (r"pressurizer_water|heater_\d+", r"pressurizer(_water)?"), (r"heater_\d+", r"heater_\d+"), (r"surge_line", r"pressurizer_water"),
     (r"person", r"floor"),
+    # The boiling water reactor
+    (r"nozzle_(suction|inlet|steam|feed)_.*", r"(suction|riser|steam_line|feed_riser)_.*"),  # the pipe welded to it
+    (r"jet_pumps_.*|sparger_\d", r"vessel|nozzle_(inlet|feed)_.*"),  # fed through the nozzle in the shell
+    (r"baffle", r"vessel|shroud|jet_pumps_.*"),  # welded to both walls, and the jet pumps blow down through it
+    (r"rod_drives|skirt", r"vessel"),  # the drives go through the bottom head, the skirt is forged to it
+    (r"standpipes", r"shroud_head|separators"), (r"dryer", r"dryer_skirt"),  # each stands on the one below
+    (r"pedestal", r"floor"), (r"torus", r"torus_.*"),  # stands in the concrete; the shell's two halves and the water in it
+    (r"(suction|discharge)_valve_\d", r"(suction|discharge)_valve_\d_motor"), (r"recirc_pump_\d(_.*)?", r"recirc_pump_\d_.*"),
+    (r"manifold_\d", r"manifold_\d_nozzle_in"), (r"manifold_\d_nozzle_in", r"discharge_up_\d"),
+    (r"steam_line_\d|feed_line_\d", r"drywell"),  # they leave through sleeves in the wall
+    (r"vent_\d", r"torus_top"), (r"downcomers", r"vent_header|torus_water"),  # vents enter the torus; downcomers end under water
 ]
 
 

@@ -8,22 +8,31 @@ Read out of the documents on 24 December 2026 by a web reader that summarizes pa
 - Westinghouse, *The Westinghouse Pressurized Water Reactor Nuclear Power Plant*, tables 3.1-1, 3.3-1, 3.4-1, 3.5-1
 - Pipe inside sizes agree in a third: Comanche Peak FSAR chapter 5, https://www.nrc.gov/docs/ML1618/ML16180A433.pdf
 
-## BWR: a Mark I plant like Peach Bottom, which the game's core is built on
+## BWR, done: a Mark I plant like Peach Bottom, which the game's core is built on (`plants/bwr.py`)
+
+Read from the documents themselves on 25 December 2026.
 
 | What | Size | Source |
 |---|---|---|
-| Drywell ball | 67 ft 0 in across | Peach Bottom UFSAR, table M.3.1: https://www.nrc.gov/docs/ML2317/ML23173A038.pdf |
+| Drywell ball | 67 ft 0 in across, that section 58 ft 4 3/8 in high | Peach Bottom UFSAR, table M.3.1: https://www.nrc.gov/docs/ML2317/ML23173A038.pdf |
+| Drywell knuckle | 5 ft 10 3/8 in high | same |
 | Drywell cylinder | 38 ft 6 in to 32 ft 4 in across, 34 ft 2 1/4 in high | same |
 | Drywell head | 32 ft 4 1/16 in across, 6 ft 9 7/8 in straight and 8 ft 2 3/16 in dished | same |
-| Torus | 111 ft 6 in ring, 31 ft 0 in tube, inside | same |
+| Torus | 111 ft 6 in ring, 31 ft 0 in tube, inside, on 16 pairs of columns | same |
 | Vents to the torus | 8, each 6 ft 9 in inside | same |
 | Downcomers in the torus | 96, 1 ft 11 5/8 in inside, ends 4 ft under water | same |
-| Recirculation | 2 loops, 28 in suction lines about 180 degrees apart, 5 risers each, 20 jet pumps | GE BWR/4 Technology Manual 2.4: https://www.nrc.gov/docs/ML1125/ML11258A306.pdf |
-| Steam lines | 4 | GE manual 2.1: https://www.nrc.gov/docs/ML1127/ML11271A022.pdf |
-| Vessel | **Find.** Manual 2.1 describes a smaller one, 218 in inside and 70 ft tall. The game's core reaches 2.75 m from the middle, so it needs Peach Bottom's vessel | Peach Bottom UFSAR chapter 4 |
-| Nozzle heights | In that smaller vessel: steam 640 in, feedwater 483 1/2 in, suction 161 1/2 in, inlet 178 1/2 in | manual 2.1 |
+| Vent header | 4 ft 10 in across | Peach Bottom UFSAR 5.2.3.3: https://www.nrc.gov/docs/ML2311/ML23110A257.pdf |
+| Water in the torus | 122,900 to 127,300 cu ft. The middle of that is 14.8 ft deep, worked out in `_depth` | same, table 5.2.1 |
+| Vessel | 251 in inside, shell 6 7/16 in thick, 764 bundles | NRC course R-304B: https://www.nrc.gov/docs/ml0230/ml023040322.pdf. The license renewal application says 251 in for Peach Bottom |
+| Nozzle heights above vessel zero | Recirculation outlet 13 ft 5 1/2 in, inlet 15 ft 1 in, feedwater 41 ft 6 1/2 in, steam 54 ft 10 1/2 in | Peach Bottom UFSAR appendix K, exhibit III, page K.III-9: https://www.nrc.gov/docs/ML2311/ML23110A248.pdf |
+| Nozzles | 2 of 28 in, 10 of 12 in, 6 feedwater of 12 in, 4 steam of 26 in, 185 rod drives | same |
+| Flange and skirt | Flange 139 5/8 in radius, skirt 113 3/4 in inside radius | same, pages K.III-17 and 20 |
+| Top of the fuel | 360 in above vessel zero | NRC course R-304B |
+| Recirculation | 28 in suction and discharge, 22 in manifold, 12 in risers, 20 jet pumps, throat 8.18 in, diffuser 19.0 in | Peach Bottom UFSAR table 4.3.1: https://www.nrc.gov/docs/ML2317/ML23172A270.pdf |
+| Core shroud | 207 1/8 in outside, 2 in thick | Peach Bottom license renewal, section 4.2: https://www.nrc.gov/docs/ML1819/ML18193A773.pdf |
+| Rod drives | Guide tubes 11 in across and 13 ft long, housings 14 ft | GE manual 2.1: https://www.nrc.gov/docs/ML1127/ML11271A022.pdf |
 
-The control rod drives are underneath. Steam goes straight to the turbine. There is no steam generator and no pressurizer.
+Peach Bottom's own table 4.2.2 leaves the vessel's height out as security-related, so the height of the flange is placed. Nobody should fill it in from a guess.
 
 ## Pebble bed: HTR-10, like the owner's runs
 
