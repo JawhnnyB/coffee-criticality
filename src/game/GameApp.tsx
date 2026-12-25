@@ -1183,7 +1183,7 @@ export function GameApp() {
         // Looking works on people, too: on a Monday, one of them isn't right.
         if (later && day === 1 && week && !f["flow:tell"]) return showFlow({ kind: "tell" });
         if (!f[key("morning")]) {
-          if (morningRows(s, after).length) return showFlow({ kind: "morning" });
+          if (morningsOf(s, after).length) return showFlow({ kind: "morning" });
           f[key("morning")] = true;
         }
       }
@@ -3550,6 +3550,17 @@ function WeekendLayer({ s, onDone }: { s: GameState; onDone: () => void }) {
   );
 }
 
+/** The core signed at the last outage, if it peaks over Priya's limit: the percent of full power it may run at (reload/outage.ts). */
+function heldPower(s: GameState): number | undefined {
+  return (s.plant?.type ?? "pwr") === "pwr" ? validReload(runOf(readCampaign(), plantOf(s.flags)).lastDesk?.reload)?.held : undefined;
+}
+/** What the morning has to tell you (flow/settle.ts), and on a Monday, what the core you signed is costing. */
+function morningsOf(s: GameState, after: Parameters<typeof morningRows>[1]): ReturnType<typeof morningRows> {
+  const held = s.day === 1 ? heldPower(s) : undefined;
+  const rows = morningRows(s, after);
+  return held ? [...rows, { day: 0, from: "Unit 1", text: `The unit is at ${held}% power. The core you signed peaks over Priya's limit, so that's all it gets until the next outage.`, good: false }] : rows;
+}
+
 /** Every other day's screens over the world. Like FlowLayer, it changes the shift only through sim.ts and its flags. */
 function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui: FlowUi | null) => void; apply: () => void }) {
   const f = s.flags;
@@ -3590,7 +3601,7 @@ function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui
   if (ui.kind === "morning") {
     return (
       <MorningCard
-        rows={morningRows(s, after)}
+        rows={morningsOf(s, after)}
         title={day === 1 ? "Since you were last here" : "Since yesterday"}
         onDone={() => { f[key("morning")] = true; close(); }}
         onTell={(d) => {
@@ -4040,7 +4051,7 @@ function WeekStrip({ s }: { s: GameState }) {
   const cw = cycleWeek(week, kind);
   const colt = plantOf(s.flags) === "colt";
   const standDown = !!s.flags[STANDDOWN_FLAG];
-  const held = kind === "pwr" ? validReload(runOf(readCampaign(), plantOf(s.flags)).lastDesk?.reload)?.held : undefined;
+  const held = heldPower(s);
   return (
     <div className="absolute inset-x-0 top-0 z-40 flex justify-center px-2 pt-2" data-testid="week-strip">
       <button

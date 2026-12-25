@@ -326,6 +326,13 @@ test("you say it matches, and it doesn't: a strong floor asks once, any other ta
     assert.ok(t.length <= 220, `${t.length}: ${t}`);
   }
   const strong = { "flow:base:coffee:3": true, "flow:base:criticality:3": true, "choice:flow-told": true, "choice:flow-told-2": true, "choice:flow-told-3": true };
+  // A slip you own up to never leaves the floor better off than reading it properly did.
+  const week = (slip) => {
+    const w = at(1, 3, { "choice:flow-told": true, "choice:flow-told-2": true }, { catches: 2 });
+    if (slip) { S.saidClean(w, P.dayKit(1, 3, "pwr")); w.day = 4; S.tellLate(w, 3); } else { w.flags["choice:flow-told-3"] = true; w.catches += 1; } // what settle() and sim.ts do with "told"
+    return M.floorK(w).k;
+  };
+  assert.ok(week(true) <= week(false), `${week(true)} against ${week(false)}`);
   const kit = P.dayKit(3, 4, "pwr");
   const s = at(3, 4, strong, { catches: 3 });
   assert.ok(M.floorK(s).k >= 1);

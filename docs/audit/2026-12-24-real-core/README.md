@@ -1,0 +1,43 @@
+# The real core, one limit, and wrong calls that stand (24 December 2026, Claude, `c/real-core`)
+
+The last open items of the expert review of 23 December.
+
+## What was missing from `main`
+
+The real 193-assembly shuffle, the flux map and the neutron counts (`c/burn-data`, three commits), and the fix for week 1's Friday. All in now, on the ten-week calendar: outages on the Fridays of weeks 3, 7, 9 and 15.
+
+## Priya's limit
+
+| Rule tried | What happened, by script |
+|---|---|
+| Flatter than the lazy core (the old rule) | A 2.86 could be signed when the lazy core was 3.04 |
+| 1.65 at every outage, her old hints | 6 of 16 outages signable |
+| 1.75, her old hints | 13 of 16 |
+| **1.75, hints that run the best four trades first** | **30 of 32.** The two that weren't began with three random trades, and sat at 1.91 and 1.96. Reduced power (91 and 88 %) lets those through |
+
+Each script plays all four outages in a row, on whatever the last one left, after none to three random trades. A hint takes about 5 s on this machine at 1280 × 720.
+
+Reduced power: one percent for each percent over, NUREG-1431 LCO 3.2.1, Required Action A.1 (nrc.gov, ML14009A094). Under 75 % she won't sign.
+
+## Wrong calls by day
+
+Every day of every part (39 of them) is run by a test at a PWR: the wrong "they all match" stands, dusk says so, the next morning lists it, owning up fixes it, and nobody says you knew.
+
+What a week is worth to the floor, Monday to Thursday, from week 3 on: telling everyone 0.95 to 1.10, missing one a week 0.90 to 1.00, leaving one a week 0.85 to 0.90, leaving all four 0.70 to 0.50.
+
+## Played with real keys and taps
+
+- Outage 1 at 1280 × 720: one hint, 344 days, 1.72, signed. At 390 × 844: over the limit, signed at 90 %, and the next Monday says so.
+- Week 1, Monday to the start of the night week, twice: clean at 1280 × 720, and at 390 × 844 with Wednesday missed and owned up to on Thursday.
+- A missed Monday in week 5 at both sizes, and a missed Wednesday in week 7.
+- No errors in any of them.
+
+The week, the day and the walk to the desk were set by hand for everything but week 1.
+
+## Not covered
+
+Outages 2 to 4 played by hand, a missed call at the other three reactors in a browser, a real phone, and a person who hasn't seen it.
+
+## Pictures
+
+`cavity-three.jpg`: the normal cavity, its water 8 ft down, and a stud wrench on the fuel. Outside the pool all three are the same picture. Made by `tools/artkit/night_cavity.py`. No outage night uses them yet.

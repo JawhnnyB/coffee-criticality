@@ -200,3 +200,7 @@ Zr93
 Zr94
 Zr95
 Zr96
+Al27
+Si28
+Si29
+Si30

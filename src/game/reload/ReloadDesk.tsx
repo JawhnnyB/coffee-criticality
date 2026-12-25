@@ -334,7 +334,7 @@ function Compare({ yours, base, runs }: { yours: Ran[]; base: Ran; runs: boolean
   const yt: number[] = [];
   for (let h = Math.ceil(y0 * 4) / 4; h <= y1 + 1e-9; h += y1 - y0 > 1.6 ? 0.5 : 0.25) yt.push(h);
   // A name sits over or under its square, slid sideways if it would leave the chart. A letter is about 7.9 px wide.
-  const tag = (d: number, t: string) => Math.max(t.length * 4, Math.min(w - 2 - t.length * 4, X(d)));
+  const tag = (d: number, t: string) => Math.max(L + t.length * 4, Math.min(w - 2 - t.length * 4, X(d)));
   const mine = yours[yours.length - 1];
   return (
     <div ref={box} className="mt-2 w-full min-w-0">
@@ -352,7 +352,7 @@ function Compare({ yours, base, runs }: { yours: Ran[]; base: Ran; runs: boolean
           ))}
           <text x={w - R} y={Hh - 5} textAnchor="end" fill={ARC.steelDim} style={text}>days at full power</text>
           <line x1={L} x2={w - R} y1={Y(LIMIT)} y2={Y(LIMIT)} stroke="#c06040" strokeWidth={2} strokeDasharray="6 4" />
-          <text x={w - R} y={Y(LIMIT) - 6} textAnchor="end" fill="#e08a68" style={text}>Priya&apos;s limit</text>
+          <text x={L + 6} y={Y(LIMIT) + 16} fill="#e08a68" style={text}>Priya&apos;s limit</text>
           {refs.map((p) => {
             const t = p.hot > y1 ? `${p.name}, ${p.hot.toFixed(2)} ↑` : p.name;
             return (

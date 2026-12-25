@@ -191,7 +191,8 @@ export function tellLate(s: GameState, day: number): { who: NpcId; lines: Line[]
   if (!s.flags[dk(day, "hour:lost")] && !missed(s, day)) s.hides = Math.max(0, s.hides - 1);
   s.catches += 1;
   s.flags[dk(day, "late")] = true;
-  s.flags[`choice:flow-late-${day}`] = true;
+  // Owning up to a slip gets back what the slip cost. It doesn't put you ahead of having read it properly.
+  if (!missed(s, day)) s.flags[`choice:flow-late-${day}`] = true;
   bumpCulture(s, 6);
   bumpTrust(s, n.who, 5);
   mendPair(s, day);
