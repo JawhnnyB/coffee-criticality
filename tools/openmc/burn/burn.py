@@ -4,6 +4,8 @@
     python burn.py assy_35          one assembly of 3.5 % fuel, mirrored on every side
     python burn.py core1            the whole first core, from fresh to the end of its boron
     python burn.py core2_low        the second core: the same fuel, a month later, moved into a new layout
+    python burn.py core2_low_rods   the same again, with 16 burnable absorber rods in every fresh assembly
+    python burn.py core3_low        the third core, after core2_low
 
 run_burn.py runs them all in order. Results go to out/<case>.json, one record per step.
 """
@@ -95,6 +97,17 @@ LOW = {
 }
 
 
+# The third core, after core2_low. The game's own solver picked it (src/game/reload/outage.ts): the 72 weakest leave, fresh fuel goes
+# in the holes, and then Priya's hints. The game has never been checked past the second core, so this is the check.
+THIRD = {
+    "0-0": "4-0", "1-0": None, "1-1": "3-3", "2-0": "1-0", "2-1": None, "2-2": "4-4", "3-0": "3-0", "3-1": "3-1", "3-2": None,
+    "4-0": "1-1", "4-1": None, "3-3": "5-0", "4-2": "7-1", "4-3": None, "5-0": None, "5-1": None, "5-2": "5-4", "4-4": None,
+    "5-3": None, "6-0": "5-5", "6-1": "6-1", "6-2": None, "5-4": "5-2", "6-3": "4-2", "7-0": None, "5-5": "6-0", "7-1": "6-3",
+    "6-4": "6-4", "7-2": "7-2", "7-3": "7-3", "6-5": "6-2",
+}
+BEFORE = {"core2": "core1", "core3": "core2_low"}          # the core each one takes its worn fuel from
+
+
 def layout(kind, first):
     """Where every assembly goes in the second core: position -> ("fresh", None) or ("used", the position it came from).
 
@@ -104,11 +117,14 @@ def layout(kind, first):
       low      tired fuel on the edge, fresh spread inside: the low-leakage way plants load today
       outer    fresh all round the outside, the way early cores were loaded
       middle   fresh bunched in the middle: the mistake
+      holes    nothing moved, fresh fuel in the holes: the core to beat in the game
     """
     size = {g: len(v) for g, v in P.GROUPS.items()}
     spots = [g for g in P.ORDER if g != "0-0"]                 # from the middle outwards
     out = {"0-0": ("used", "0-0")}
-    if kind == "low":
+    if kind == "holes":
+        out.update({g: ("fresh", None) if first[g] == 1.6 else ("used", g) for g in spots})
+    elif kind == "low":
         out.update({g: ("fresh", None) if s is None else ("used", s) for g, s in LOW.items()})
     else:
         for n in (4, 8):
@@ -128,7 +144,7 @@ def layout(kind, first):
 E2 = [0.0, 0.625, 2.0e7]
 
 
-def add_tallies(model, fuel, core):
+def add_tallies(model, fuel, core, poison=()):
     e, eo = openmc.EnergyFilter(E2), openmc.EnergyoutFilter(E2)
     mats = openmc.MaterialFilter(list(fuel.values()))
     where = []
@@ -148,6 +164,8 @@ def add_tallies(model, fuel, core):
         model.tallies.append(t)
 
     tally("power", [mats], ["kappa-fission"])
+    if poison:
+        tally("rods", [openmc.MaterialFilter(list(poison)), e], ["absorption"], ["B10"])
     tally("node", where + [e], ["flux", "total", "absorption", "nu-fission", "kappa-fission"])
     tally("boron", where + [e], ["absorption"], ["B10"])
     tally("move", where + [e, eo], ["scatter", "nu-scatter"], estimator="analog")
@@ -159,6 +177,9 @@ def read_tallies(path, fuel, core):
     with openmc.StatePoint(path, autolink=False) as sp:
         T = {t.name: t for t in sp.tallies.values() if t.name}
         pw = T["power"].mean.ravel()
+        out["rods"] = None
+        if "rods" in T:                                    # neutrons eaten by each group's glass, fast and slow, for each neutron born
+            out["rods"], out["perNeutron"] = T["rods"].mean.reshape(-1, 2)[:, ::-1], float(pw.sum())     # and the energy made, eV
         se = T["power"].std_dev.ravel()
         out["power"] = (pw / pw.sum()).tolist()
         out["powerErr"] = (se / pw.sum()).tolist()
@@ -207,19 +228,26 @@ class Case:
             first = P.first_loading()
             enrich, ppm = dict(first), 1200.0
             if name != "core1":
-                old = np.load(os.path.join(OUT, "core1", "end.npz"), allow_pickle=False)
+                stage, kind = name.split("_")[:2]
+                last = BEFORE[stage]
+                old = np.load(os.path.join(OUT, last, "end.npz"), allow_pickle=False)
                 names, dens, src = [str(x) for x in old["nuclides"]], old["density"], [str(x) for x in old["groups"]]
-                self.plan = layout(name.split("_")[1], first)
+                if stage == "core3":
+                    first = json.load(open(os.path.join(OUT, last + ".json")))["fuel"]
+                    self.plan = {g: ("fresh", None) if s is None else ("used", s) for g, s in THIRD.items()}
+                else:
+                    self.plan = layout(kind, first)
                 enrich = {g: FEED if how == "fresh" else first[s] for g, (how, s) in self.plan.items()}
                 self.start = (names, {g: dens[src.index(s)] for g, (how, s) in self.plan.items() if how == "used"})
                 self.sigma0 = old["sigma"]
                 self.rec["layout"] = {g: [how, s] for g, (how, s) in self.plan.items()}
             self.rec["fuel"] = enrich
-            self.model, self.water, self.fuel, self.watts = P.whole_core(enrich, ppm)
+            fresh = [g for g, (how, _) in self.plan.items() if how == "fresh"] if name != "core1" else []
+            self.model, self.water, self.fuel, self.watts, self.rods = P.whole_core(enrich, ppm, fresh if name.endswith("_rods") else ())
         else:
             e = int(name.split("_")[1]) / 10
             self.rec["fuel"] = e
-            self.model, self.water, self.fuel, self.watts = P.one_assembly(e, ppm)
+            self.model, self.water, self.fuel, self.watts, self.rods = P.one_assembly(e, ppm, name.endswith("_rods"))
         # Every isotope the chain can make starts as a trace: OpenMC 0.14 cannot tally an isotope that a material did not begin with.
         have = {lib["materials"][0] for lib in openmc.data.DataLibrary.from_xml().libraries if lib["type"] == "neutron"}
         for m in self.fuel.values():
@@ -233,7 +261,8 @@ class Case:
         for g in self.fuel if self.core else ():
             a, b = map(int, g.split("-"))
             self.cell[a, b] = self.cell[b, a] = list(self.fuel).index(g)
-        add_tallies(self.model, self.fuel, self.core)
+        self.b10 = {g: dens["B10"] for g, (_, dens) in self.rods.items()}      # what is left in the glass, atoms per barn-cm
+        add_tallies(self.model, self.fuel, self.core, [m for m, _ in self.rods.values()])
         s, (n, inactive, batches) = self.model.settings, SIZE["core" if self.core else "assy"]
         s.particles, s.inactive, s.batches, s.seed = n, inactive, batches, 1
         s.temperature = {"method": "nearest", "default": 600.0, "tolerance": TOL}
@@ -306,6 +335,9 @@ class Case:
             self.loaded[g] = use
             self.tracked = len(use)
         self.dropped = worst
+        for g, (m, dens) in self.rods.items():
+            now = dict(dens, B10=max(self.b10[g], 1e-12))
+            openmc.lib.materials[m.id].set_densities(list(now), list(now.values()))
 
     def solve(self, output=True):
         """Stands in for openmc.lib.run(). Two differences, both for the whole core:
@@ -379,6 +411,8 @@ class Case:
             self.sigma, self.share, self.burnout = z["sigma"], z["share"], z["burnout"]
             if "rates" in z:
                 prev = (z["rates"], float(z["dt"]), z["before"])
+            if self.rods:
+                self.b10 = dict(zip(self.b10, (float(x) for x in z["b10"])))
             self.rec["steps"] = self.rec["steps"][:i]
         chain = self.op.chain
         while i < len(self.steps):
@@ -417,7 +451,12 @@ class Case:
             rec["atoms"] = {x: [float("%.5g" % y) for y in self.density(n)[:, ix[x]]] for x in KEEP}
             self.rec["steps"].append(rec)
             msg = f"{self.name:12s} step {i + 1:2d}  {self.steps[i]:5.2f} MWd/kg  k {k:.5f} +/- {s:.5f}"
-            print(msg + (f"  boron for k = 1: {rec['ppmCritical']:6.0f} ppm  hottest {rec['hottest']:.2f}" if self.core else "") + f"  {rec['seconds']} s", flush=True)
+            print(msg + (f"  boron for k = 1: {rec['ppmCritical']:6.0f} ppm  hottest {rec['hottest']:.2f}" if self.core else "") + (f"  rods {100 * sum(self.b10.values()) / sum(d['B10'] for _, d in self.rods.values()):3.0f} % left" if self.rods else "") + f"  {rec['seconds']} s", flush=True)
+            eaten = rec.pop("rods")
+            if eaten is not None:                          # how fast each group's boron-10 is going, for each atom of it, per second
+                born = self.watts / (rec.pop("perNeutron") * 1.602176634e-19)
+                pace = {g: float(eaten[j].sum() * born / (self.b10[g] * 1e24 * m.volume)) for j, (g, (m, _)) in enumerate(self.rods.items())}
+                rec["rods"] = {g: dict(left=round(self.b10[g] / self.rods[g][1]["B10"], 5), eats=[float("%.5g" % x) for x in eaten[j]]) for j, g in enumerate(self.rods)}
             rates = r.rates
             over = self.core and rec["ppmCritical"] <= 0
             if over and i:                                 # the boron ran out between the last step and this one: stop exactly there
@@ -438,6 +477,8 @@ class Case:
             # use a power that belongs to different fuel, and in a core this wide that sets middle against edge.
             n = deplete(CRAM48, chain, n, rates, dt)
             self.weigh(before, n, nuc, self.steps[i + 1] - self.steps[i])
+            for g in self.rods:
+                self.b10[g] *= math.exp(-pace[g] * dt)
             prev = (np.array(rates), dt, before)
             if self.core:
                 self.ppm = max(0.0, rec["ppmCritical"])
@@ -446,7 +487,7 @@ class Case:
                     slope = (b["ppmCritical"] - a["ppmCritical"]) / (b["burnup"] - a["burnup"])
                     self.ppm = max(0.0, rec["ppmCritical"] + slope * (self.steps[i + 1] - self.steps[i]))
             i += 1
-            self.save(n=np.array(n), sigma=self.sigma, share=self.share, burnout=self.burnout, next=i, ppm=self.ppm, worth=worth, rates=prev[0], dt=dt, before=before, nuclides=np.array(nuc))
+            self.save(n=np.array(n), sigma=self.sigma, share=self.share, burnout=self.burnout, next=i, ppm=self.ppm, worth=worth, rates=prev[0], dt=dt, before=before, nuclides=np.array(nuc), b10=np.array(list(self.b10.values())))
 
     def weigh(self, a, b, nuc, burnt):
         """Atoms split must match the energy made: 1 MWd per kg splits about 0.105 % of the heavy atoms. If not, stop."""

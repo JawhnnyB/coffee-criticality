@@ -475,7 +475,7 @@ export const WEEK_7: WeekText = {
       stops: [["his", "Marcus's calculation", "engineering", "shuffle"], ["plan", "the offload plan", "control", "board"], ["heat", "the decay heat table", "engineering", "trainer"]],
       a: ["Heat load calculation", "Spent fuel pool", "Prepared by: M. Hale", "The inputs he used. Copy them down.", "The offload plan is beside it. Tap the input that doesn't match."],
       b: ["The offload plan", "Fuel to the pool, tomorrow", "On Board A", "What's really going to happen. Copy it down.", "Marcus's calculation is beside it. Tap the input that doesn't match."],
-      rows: [["many", "{Assemblies|Canisters}", "64", "64"], ["days", "Days since {shutdown|discharge}", "30", "3"], ["water", "Water over fuel", "23 ft", "23 ft"], ["cool", "Cooling pumps", "1 of 2", "1 of 2"]],
+      rows: [["many", "{Assemblies|Canisters}", "{72|64|64|64}", "{72|64|64|64}"], ["days", "Days since {shutdown|discharge}", "30", "3"], ["water", "Water over fuel", "23 ft", "23 ft"], ["cool", "Cooling pumps", "1 of 2", "1 of 2"]],
       wrong: "days",
       got: "Marcus's calculation is for fuel that has decayed for 30 days. The plan moves it after 3.",
       same: "Same fuel, same water, same pump. You go back up the page and read each input again.",

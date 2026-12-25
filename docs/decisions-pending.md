@@ -742,8 +742,8 @@ The owner asked whether the buckling, six-factor and other lessons belong in the
 
 - **Approved by the owner, 23 December 2026:** (1) the sample replaces the lesson buttons, the equation, the code listing and the switches in the builder; (2) the k formula goes, and each plant's control offers only settings that have a finished run; (3) the lessons stay in the Academy, with the mistakes fixed and the wrong pictures redrawn from our runs. Built into the game on 23 December (next entry). The neutron counts for the PWR, BWR and salt still need the PC run.
 - **Asked for by the owner, 23 December 2026:** burn the fuel, shuffle it and burn it again in OpenMC, so the fuel shuffle has real numbers. The run is `tools/openmc/burn/`.
-- **`shuffleModel.ts` is frozen.** Its scoring is a teaching formula, not physics. Giving the shuffle real teeth means a new solver beside it, fed by the burn results, and the owner's word on whether it replaces the frozen one.
-- **Needs a run on the owner's PC:** `tools/openmc/neutron_life/run_all.py`, about two hours, 19 cases. Three are new: the PWR assembly at 3.5, 4.5 and 5.0 %, because the builder offers those and nothing was ever run for them. Until then only the pebble bed has a neutron count. The other three say so on screen.
+- **`shuffleModel.ts` is frozen and unchanged.** Its scoring is a teaching formula, not physics. The new solver sits beside it (`src/game/reload/`, next entry but one).
+- **Needs a run on the owner's PC:** `tools/openmc/neutron_life/run_all.py`, about two hours, 19 cases. Three are new: the PWR assembly at 3.5, 4.5 and 5.0 %, because the builder offers those and nothing was ever run for them. Done 23 December: all four have one.
 - **AI-drafted words to read:** `src/game/neutrons/NeutronLife.tsx` (`FateWords`, `BACK`, `HILL_TEXT`, `WAITING`, `AROUND`) and `KNOB` and `verdict` in `model.ts`.
 - **`computeKeff` is still used by the frozen `sim.ts`** for the k it saves in the run history, so removing it from the builder does not remove it from there.
 
@@ -854,6 +854,65 @@ The owner asked for all three on 23 December: fix the reactor lessons, put the n
 - **The BWR and the pebble bed** sign at the finished run closest to k = 1 (1.015 and 1.014). A pebble run near 97 cm and a BWR run near 77 % blades would let both sign closer to 1.
 - **Holt in his chair on Thursday** is `scene-control-sat.png`, made by moving pixels that were already in his picture (`tools/artkit/scene_holt_sits.py`). No image model.
 - **No Navy or plant procedure was used.** The four steps follow OSHA's public lockout rule (29 CFR 1910.147: isolate, lock or tag, then check), and Tommy's four words were already in the game.
+
+## The burn runs in the game: a real fuel shuffle (23 December 2026, Claude, on `c/burn-data`; joined to main's calendar on `c/join-1224`)
+
+The owner sent the results of both runs and asked to review them, merge them and use them in the game. Evidence: `docs/audit/2026-12-23-burn-data/`.
+
+**What changed in play**
+
+- **PWR outage Fridays (weeks 3, 7, 9 and 15)** load the real 193-assembly core instead of the 6x6 puzzle. **Approved by the owner, 24 December 2026:** "I am happy with the real core replacing the 6x6 puzzle on PWR Fridays." The signing rule changed the same evening, see the last section.
+- **PWR flux map Fridays** measure the real core. In week 1 the map is OpenMC's own.
+- **The 6x6 puzzle stays** for practice, the cabinet, the Academy and saves from before the campaign. `shuffleModel.ts` is untouched. To go back to it on Fridays, remove the two `if` blocks in `FridayDesk` (`GameApp.tsx`).
+- **The neutron screen** has counts for all four plants.
+- **Results** (on the computer) shows the four burned cores.
+- **The weekly brief's** days and boron for a PWR now come from the runs (it said 480 days and 40 ppm at the end of a cycle; the run says 322 days and 125 ppm a month before the end).
+
+**Choices to confirm**
+
+- 72 assemblies of 3.5 % at every outage, as in the runs. Anything that has run three cycles leaves first, then the weakest.
+- A player who never signed an outage gets the OpenMC low-leakage core as last week's.
+- On a flux map, any assembly within 3 % of the top counts as the peak, because that is about the noise in the runs.
+- The Refuelling Outage app on the computer still uses its own BEAVRS model. It gets Friday's plan as before, put onto its 6x6 map.
+
+**AI-drafted words to read:** everything Priya says in `src/game/reload/ReloadDesk.tsx` and `FluxMapDesk.tsx`, the text in `src/game/reload/BurnResults.tsx`, and `COMPARE` in `src/game/neutrons/NeutronLife.tsx`.
+
+**Would make it better, none needed:** a burn run with burnable absorber rods, so the boron and the peaks read like a real plant's; a BWR blades run near 77 % and a pebble run near 97 cm, so both can sign closer to k = 1.
+
+### Joined to main (24 December 2026, Claude, on `c/join-1224`, not merged)
+
+`main` was built on from `c/week-one`, so the work above never reached it. The owner asked which files differ and what is missing. Evidence, and a verdict on every other branch: `docs/audit/2026-12-24-join/`.
+
+**Changed to fit main's ten weeks, please check**
+
+- **Words people say about a PWR's fuel** now match the core on the desk. Week 7: 72 assemblies go to the pool, was 64. Week 9 Friday: 72 new, 72 second time, 49 third time, was 64, 64 and 65; the slip in Priya's list is 49 written as 94. Week 9 Thursday and the night after it: 1,430 ppm written as 1,340, was 1,200 as 1,020.
+- **Week 5 is the start of cycle 2** in the brief, was the middle. Priya calls that Friday's map the core's first at full power.
+- **How much of the core is yours** (brief): "72 of the 193 assemblies" and "about three quarters", was a third and two thirds.
+- **One new line for Priya**, at the fourth outage: "72 out, 72 in. Everything in there is yours, and it remembers all of it. Same rules as ever. Show me what you'd trade."
+- **Bug fixed:** stopping after week 1's Friday card and starting a new shift opened week 1 as if the crew knew you. It was fixed on `c/merge-1223`, which main never took.
+
+## Finishing the expert review's list (24 December 2026, Claude)
+
+The owner asked to finish what the review started. Evidence: `docs/audit/2026-12-24-real-core/`.
+
+**What changed in play**
+
+- **Priya has one limit.** No assembly may start over 1.75 times the average, at any outage. Before, she signed anything flatter than the lazy core, and after a bad outage that let a 2.86 through.
+- **Over the limit, you can still sign, at less power.** One percent less for each percent over, as the standard Westinghouse tech specs say for a hot peak (NUREG-1431, LCO 3.2.1). It lasts until the next outage, and Monday's card says so. Under 75 % she won't sign at all.
+- **Her hints run the best four trades to the end before she points.** They take a few seconds longer.
+- **"They all match" isn't corrected any more** when it's wrong, from week 1's Tuesday on. This is "If you miss it" in `docs/GAME-FLOW.md`. They take your word, the day ends early, and you learn it at dusk. The next morning you can own up, with new words. On a floor at 1.00 or more, somebody asks you to read it back once.
+- **Pointing at a good line** costs five minutes, as before, and now a little trust.
+
+**Choices to confirm**
+
+- **1.75 is as tight as this fuel allows.** In 32 outages played by script it was reached in 30 on her hints alone. A real plant's limit is stricter (Salem Unit 1's is 1.55 for the hottest rod, which is not quite the same thing), because new fuel comes with burnable absorbers. The desk says so.
+- **Monday of week 1 is still corrected on the spot.** It is the first thing a player is ever asked to read.
+- **Friday's read-back with Priya is still corrected,** because she is standing there reading the same two pages.
+- **Owning up gets back what the slip cost, and no more.** It counted for more than reading properly did, until this was balanced.
+
+**AI-drafted words to read:** `src/game/flow/missed.ts`, and Priya's lines in `ReloadDesk.tsx`.
+
+**For the owner's PC:** `python3 tools/openmc/burn/run_burn.py --rods --check`, then without `--check`. It burns the second core again with 16 absorber rods in every new assembly, twice, and a third core. With those numbers her limit can come down toward a real one, and the third core checks the game's solver where nothing has yet.
 
 ## Mabel's arcade (24 December 2026)
 
