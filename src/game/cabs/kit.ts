@@ -6,6 +6,7 @@
 import type { PlantType } from "../plant";
 import type { CabLevel } from "../cabLevels";
 import type { PlayerLook } from "../artSpec";
+import type { EffectName } from "../sound/names";
 
 export type G = CanvasRenderingContext2D;
 export type Rnd = () => number;
@@ -48,6 +49,9 @@ export interface Base {
   over: Over | null;
   shake: number;
 }
+/** A cue with a place: how far across the picture it is from you, and how far off. sounds.ts reads it back. */
+export const there = (name: EffectName, dx: number, dy: number, reach = 260): string =>
+  `${name}@${clamp(dx / 170, -0.85, 0.85).toFixed(2)},${Math.max(0.14, 1 - Math.hypot(dx, dy) / reach).toFixed(2)}`;
 export const base = (): Base => ({ t: 0, cues: [], says: [], over: null, shake: 0 });
 
 export interface Fresh {
@@ -108,6 +112,8 @@ export interface Cab<S extends Base = Base> {
   sight?: boolean;
   /** More than one way to play it. The first is the one that has levels. */
   modes?: { id: string; label: string; line: string; clear?: number }[];
+  /** How bad it's getting, 0 to 1. The music leans on it. */
+  heat?(s: S): number;
   /** Buttons under the picture, for things a finger can't reach any other way. */
   extra?(s: S): Extra[];
   /** Being shown how. Every step's something you do, in the game itself, with nothing at stake. */

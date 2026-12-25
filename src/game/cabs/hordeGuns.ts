@@ -19,7 +19,7 @@ export const GUNS: Record<GunId, Gun> = {
   m16: { name: "M-16", dmg: 2.3, pellets: 1, every: 0.07, spread: 0.022, mag: 30, spare: 180, reload: 1.4, slow: 0.96, kick: 1.2, sound: "rifle", len: 30, through: 1, burst: 3 },
   lmg: { name: "LMG", dmg: 2.2, pellets: 1, every: 0.085, spread: 0.08, mag: 100, spare: 400, reload: 3.4, slow: 0.82, kick: 1.6, sound: "lmg", len: 34, through: 2 },
   db: { name: "Double", dmg: 1.4, pellets: 9, every: 0.3, spread: 0.3, mag: 2, spare: 48, reload: 1.15, slow: 0.97, kick: 4, sound: "shotgun", len: 24, through: 1, reach: 0.3 },
-  ak: { name: "AK", dmg: 2.1, pellets: 1, every: 0.115, spread: 0.07, mag: 30, spare: 180, reload: 1.5, slow: 0.93, kick: 1.5, sound: "rifle", len: 28, through: 1 },
+  ak: { name: "AK", dmg: 2.1, pellets: 1, every: 0.115, spread: 0.07, mag: 30, spare: 180, reload: 1.5, slow: 0.93, kick: 1.5, sound: "ak", len: 28, through: 1 },
   steam: { name: "Steam lance", dmg: 7, pellets: 1, every: 0.5, spread: 0, mag: 8, spare: 40, reload: 2.1, slow: 0.92, kick: 2, sound: "steam", len: 26, through: 99 },
 };
 /** The basic game hands you one a round, in this order. */

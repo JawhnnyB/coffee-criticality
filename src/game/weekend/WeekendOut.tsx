@@ -6,6 +6,7 @@
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Line } from "../content";
 import { AnimeFace } from "../AnimeFace";
+import { setScene } from "../audio";
 import { Chatter } from "../ChatterLine";
 import { isRevealing, requestSkip } from "../chatter";
 import { body, Btn, Shade, small, title } from "../flow/FlowScreens";
@@ -59,6 +60,7 @@ export function WeekendOut({
   const caption = `${card.when} · ${card.where}`;
   // The place as it is by this line. Some of them change as the story goes (outings/kit.ts, `now`).
   const view = placeOf(shown.slice(0, i + 1).reduce((was, s) => (s.kind === "beat" && s.place) || was, "")) ?? place;
+  useEffect(() => { setScene("weekend"); return () => setScene(null); }, []);
   useEffect(() => { if (phase === "out") for (const id of placesIn(social, plant)) { const p = placeOf(id); if (p) fetchPainting(p.src); } }, [phase, social, plant]);
 
   if (phase === "ask") {

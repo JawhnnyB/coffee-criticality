@@ -10,7 +10,7 @@
 import { TUNE } from "../cabLevels";
 import { type Arena, ARENAS, BOARDS, type Door, type Gap, type Nav, SPOTS, type Spot, type Thing, WALL_GUNS, cellOf, clear, downhill, firm, flood, makeDoors, makeGaps, navOf, plant, roomAt, solid } from "./hordeWorld";
 import { BENCH, GUNS, type GunId, type Held, ORDER, RAFFLE, magOf, midName, nameOf, spareOf, take } from "./hordeGuns";
-import { type Base, type Bit, type In, type Over, type Pop, type Rnd, base, clamp, puff, stepBits, stepPops } from "./kit";
+import { type Base, type Bit, type In, type Over, type Pop, type Rnd, base, clamp, puff, stepBits, stepPops, there } from "./kit";
 
 export type ZedKind = "chase" | "flank" | "rush" | "wander" | "dog";
 export type Face = "left" | "right" | "up" | "down";
@@ -45,7 +45,7 @@ export interface Horde extends Base {
   x: number; y: number; hp: number; most: number; safe: number; rest: number; walk: number; face: Face; aim: number; kick: number; cam: [number, number];
   guns: Held[]; at: number; reload: number; cool: number; left: number; trigger: boolean; buzz: number; knife: number; stab: number;
   bombs: number; thrown: Bomb[]; blasts: Blast[];
-  round: number; first: number; due: number; wait: number; quiet: number; kills: number; banner: number; news: string; dogs: boolean; calm: number;
+  round: number; first: number; due: number; wait: number; quiet: number; kills: number; banner: number; news: string; dogs: boolean; calm: number; /** Until the next one makes a noise. */ throat: number;
   zeds: Zed[]; shots: Shot[]; falls: Fall[]; drops: Drop[]; bits: Bit[]; pops: Pop[]; flash: number; flood: number; dead: number; won: number; steam: number;
   /** The magazine, bottom left: what's gone, how far the rest have to move up, how long this gun's been in your hands, and how long this load takes. */
   /** The mouse, if it's you aiming. If it isn't, whoever's being aimed at for you. How long since you hit one, and if that was the last of it. */
@@ -110,7 +110,7 @@ export function send(s: Horde, dog = s.dogs): void {
     for (let k = 0; k < 40; k++) {
       const a = r() * Math.PI * 2, d = 80 + r() * 90, x = s.x + Math.cos(a) * d, y = s.y + Math.sin(a) * d;
       if (solid(s.arena, x, y, 7) || s.nav.dist[cellOf(s.arena, s.nav, x, y)] > 4000) continue;
-      const hp = health(s, "dog"); s.zeds.push({ ...blank(), side, x, y, px: x, py: y, hp, full: hp, v: speed(s, "dog"), kind: "dog", enter: 0.8 }); s.cues.push("steam"); puff(s.bits, r, 12, x, y - 8, ["#c8d4e8", "#eef4ff"], { v: 34, life: 0.8, up: 26 }); return;
+      const hp = health(s, "dog"); s.zeds.push({ ...blank(), side, x, y, px: x, py: y, hp, full: hp, v: speed(s, "dog"), kind: "dog", enter: 0.8 }); s.cues.push(there("steam", x - s.x, y - s.y)); puff(s.bits, r, 12, x, y - 8, ["#c8d4e8", "#eef4ff"], { v: 34, life: 0.8, up: 26 }); return;
     }
     return;
   }
@@ -125,7 +125,8 @@ export function send(s: Horde, dog = s.dogs): void {
     const far = s.arena.doors.filter((d) => Math.hypot(d.x - s.x, d.y - s.y) > 60), d = (far.length ? far : s.arena.doors)[Math.floor(r() * (far.length || s.arena.doors.length))], a = s.arena.area, x = clamp(d.x + (d.dy ? j : 0), a.x + 10, a.x + a.w - 10), y = d.y + (d.dx ? j : 0);
     s.zeds.push({ ...z, x, y, px: x, py: y, ox: d.dx * 22, oy: d.dy * 22 });
   }
-  if (r() < 0.3) s.cues.push("groan");
+  const z1 = s.zeds[s.zeds.length - 1];
+  if (r() < 0.3) s.cues.push(there("groan", z1.x - s.x, z1.y - s.y));
 }
 export const facing = (x: number, y: number): Face => (Math.abs(x) > Math.abs(y) * 0.9 ? (x < 0 ? "left" : "right") : y < 0 ? "up" : "down");
 function slide(s: Horde, o: { x: number; y: number }, dx: number, dy: number, r: number): number {
@@ -142,7 +143,7 @@ function slide(s: Horde, o: { x: number; y: number }, dx: number, dy: number, r:
 function kill(s: Horde, z: Zed, dir: number, by: "shot" | "knife" | "blast" | "scram"): void {
   z.hp = 0; s.kills += 1;
   s.falls.push({ x: z.x, y: z.y, t: 0, kind: z.kind, dir, crawl: z.crawl });
-  s.cues.push(z.kind === "dog" ? "yelp" : "drop");
+  s.cues.push(there(z.kind === "dog" ? "yelp" : "drop", z.x - s.x, z.y - s.y, 420));
   if (by !== "scram") pay(s, by === "knife" ? 130 : 60);
   if (s.kills % 25 === 0) pop(s, z.x, z.y - 44, String(s.kills));
   const last = s.due <= 0 && !s.zeds.some((q) => q.hp > 0);
@@ -161,7 +162,25 @@ export function hurt(s: Horde, z: Zed, dmg: number, vx: number, vy: number, by: 
   if (by === "shot") { s.hitKill = z.hp <= 0 || (s.hitKill && s.hitT < 0.05); s.hitT = 0; } z.kx += vx; z.ky += vy;
   puff(s.bits, s.rnd, 3, z.x, z.y - (z.crawl || z.kind === "dog" ? 8 : 18), z.kind === "dog" ? ["#8a3a30", "#c8584a"] : ["#a8d070", "#6e9a48"], { v: 50, life: 0.35, g: 120 });
   if (z.hp <= 0) kill(s, z, vx < 0 ? -1 : 1, by);
-  else { if (by === "shot") pay(s, 10); s.cues.push("thud"); }
+  else { if (by === "shot") pay(s, 10); s.cues.push(there("thud", z.x - s.x, z.y - s.y, 420)); }
+}
+/** One of them makes a noise, from wherever it is. The more there are the oftener, and it changes when it's close. */
+function voices(s: Horde, dt: number): void {
+  s.throat -= dt;
+  if (s.throat > 0) return;
+  // Off the clock and not the dice, so what you hear never changes what they do.
+  const luck = Math.abs(Math.sin(s.t * 91.7)), z = s.zeds[Math.floor(luck * 0.999 * s.zeds.length)];
+  s.throat = (z?.kind === "dog" ? 0.35 : 0.8) + luck * (z?.kind === "dog" ? 0.7 : 2.6 / (1 + s.zeds.length * 0.12));
+  if (!z || z.hp <= 0) return;
+  const dx = z.x - s.x, dy = z.y - s.y, d = Math.hypot(dx, dy);
+  if (d < 250) s.cues.push(there(z.kind === "dog" ? "bark" : d < 62 ? "snarl" : "groan", dx, dy));
+}
+/** What the music goes by: how many are near, and what they are. */
+export function heat(s: Horde): number {
+  if (s.won || s.dead) return 0;
+  if (s.calm) return 0;
+  const near = s.zeds.filter((z) => z.hp > 0 && Math.hypot(z.x - s.x, z.y - s.y) < 170).length;
+  return near ? clamp((s.dogs ? 0.7 : 0.3) + near * 0.12 + s.round * 0.015, 0, 1) : 0.15;
 }
 function legs(s: Horde, z: Zed): void { if (z.crawl || z.kind === "dog" || z.gap >= 0) return; z.crawl = true; z.v *= 0.5; puff(s.bits, s.rnd, 8, z.x, z.y - 6, ["#6e9a48", "#4a3a2c"], { v: 50, life: 0.4, g: 140, up: 20 }); say(s, "crawler", true); }
 function shoot(s: Horde): void {
@@ -182,7 +201,7 @@ function shoot(s: Horde): void {
 }
 function boom(s: Horde, x: number, y: number): void {
   const R = 50;
-  s.blasts.push({ x, y, t: 0, r: R }); s.shake = 9; s.flash = 0.14; s.cues.push("boom");
+  s.blasts.push({ x, y, t: 0, r: R }); s.shake = 9; s.flash = 0.14; s.cues.push(there("boom", x - s.x, y - s.y, 700));
   puff(s.bits, s.rnd, 26, x, y - 6, ["#ffe080", "#f0985a", "#6a5a50", "#3a302c"], { v: 120, life: 0.7, g: 160, up: 40 });
   for (const z of s.zeds) { const d = Math.hypot(z.x - x, z.y - y); if (d > R || z.hp <= 0 || z.enter > 0.3) continue; const k = 1 - (d / R) * 0.65; hurt(s, z, (7 + s.round * 0.75) * k, ((z.x - x) / (d || 1)) * 160, ((z.y - y) / (d || 1)) * 160, "blast"); if (z.hp > 0) legs(s, z); }
   if (Math.hypot(s.x - x, s.y - y) < 20 && s.safe <= 0) bitten(s, (s.x - x) / 20, (s.y - y) / 20);
@@ -262,7 +281,7 @@ export function make(o: { level: 1 | 2 | 3; rnd: Rnd; mode: "basic" | "endless";
   const s: Horde = {
     ...base(), mode, level, arena, nav: navOf(arena), rnd, x: arena.start.x, y: arena.start.y, hp: hearts, most: hearts, safe: 0, rest: 9, walk: 0, face: "down", aim: Math.PI / 2, kick: 0, cam: [arena.start.x, arena.start.y],
     guns: mode === "endless" ? [take("pistol")] : ORDER.slice(0, Math.max(1, from - 1)).map((g) => take(g)), at: 0, reload: 0, cool: 0, left: 0, trigger: false, buzz: 0, knife: 0, stab: 0,
-    bombs: 2, thrown: [], blasts: [], round: from, first: from, due: 0, wait: 0, quiet: 0, kills: 0, banner: 0, news: "", dogs: false, calm: 0,
+    bombs: 2, thrown: [], blasts: [], round: from, first: from, due: 0, wait: 0, quiet: 0, kills: 0, banner: 0, news: "", dogs: false, calm: 0, throat: 1,
     zeds: [], shots: [], falls: [], drops: [], bits: [], pops: [], flash: 0, flood: 0, dead: 0, won: 0, steam: 0, sight: null, mark: null, hitT: 9, hitKill: false, struck: [], spent: [], slide: 0, swap: 0, held: "", loadOf: 1,
     points: START_POINTS, earned: 0, doors, gaps: mode === "endless" ? makeGaps() : [], power: mode === "basic", powerT: 0, drunk: {}, decafs: 0, boardsPaid: 0, one: 0, double: 0,
     raffle: { t: 0, gun: null, spin: 0 }, bench: { t: 0, gun: null }, prompt: null, used: 0, hold: 0, saved: 0, opened: 0, told: {}, fog: 0,
@@ -335,6 +354,8 @@ export function step(s: Horde, i: In, dt: number, view: { cx: number; cy: number
   for (const b of s.thrown) { b.t -= dt; if (b.z > 0 || b.vz > 0) { b.vz -= 330 * dt; b.z = Math.max(0, b.z + b.vz * dt); const nx = b.x + b.vx * dt, ny = b.y + b.vy * dt; if (solid(s.arena, nx, b.y, 2)) b.vx *= -0.4; else b.x = nx; if (solid(s.arena, b.x, ny, 2)) b.vy *= -0.4; else b.y = ny; if (b.z === 0) { if (Math.abs(b.vz) > 60) { b.vz *= -0.35; s.cues.push("clink"); } else b.vz = 0; b.vx *= 0.4; b.vy *= 0.4; } } if (b.t <= 0) boom(s, b.x, b.y); }
   s.thrown = s.thrown.filter((b) => b.t > 0);
 
+  voices(s, dt);
+
   // They come in ones and twos.
   if (s.wait > 0) s.wait -= dt;
   else if (s.due > 0) { const up = s.zeds.length; if (up < (s.dogs ? 7 : MOST_UP)) { const n = Math.min(s.due, 1 + Math.floor(r() * (1 + s.round / 4)), MOST_UP - up); for (let k = 0; k < n; k++) send(s); s.due -= n; s.wait = s.dogs ? 0.9 : Math.max(0.3, (s.mode === "endless" ? 1.25 : 0.92) - s.round * 0.06); } else s.wait = 0.4; }
@@ -394,7 +415,7 @@ function walk(s: Horde, z: Zed, dt: number): void {
   if (g && g.boards > 0) {
     // Behind the boards, pulling them off one at a time.
     z.enter = 0.6; z.tear += dt; z.walk += dt * 5; g.shake = Math.max(g.shake, 0.05);
-    if (z.tear > 1.25) { z.tear = 0; g.boards -= 1; g.shake = 0.3; s.cues.push("crack"); puff(s.bits, s.rnd, 6, g.x, g.y - 12, ["#c89a5a", "#8a5a34"], { v: 50, life: 0.4, g: 160, up: 20 }); }
+    if (z.tear > 1.25) { z.tear = 0; g.boards -= 1; g.shake = 0.3; s.cues.push(there("crack", g.x - s.x, g.y - s.y)); puff(s.bits, s.rnd, 6, g.x, g.y - 12, ["#c89a5a", "#8a5a34"], { v: 50, life: 0.4, g: 160, up: 20 }); }
     return;
   }
   if (z.enter > 0) { z.enter -= dt; z.walk += dt * 9; if (z.enter <= 0) { z.gap = -1; z.px = z.x; z.py = z.y; } return; }
@@ -421,7 +442,7 @@ function walk(s: Horde, z: Zed, dt: number): void {
   } else {
     gone = slide(s, z, (tx / l) * sp * dt + z.kx * dt, (ty / l) * sp * dt + z.ky * dt, 4);
     z.stuck += dt;
-    if (z.stuck > 1.4) { if (d > 14 && Math.hypot(z.x - z.px, z.y - z.py) < 7) { z.climb = 0.8; s.cues.push("groan"); } z.stuck = 0; z.px = z.x; z.py = z.y; }
+    if (z.stuck > 1.4) { if (d > 14 && Math.hypot(z.x - z.px, z.y - z.py) < 7) { z.climb = 0.8; s.cues.push(there("groan", z.x - s.x, z.y - s.y)); } z.stuck = 0; z.px = z.x; z.py = z.y; }
   }
   z.kx *= Math.exp(-9 * dt); z.ky *= Math.exp(-9 * dt); z.walk += gone / (dog ? 5 : 2.7); z.face = facing(tx, ty);
   if (d < 14 && s.safe <= 0) { z.bite = 0.3; z.kx = -tx * 90; z.ky = -ty * 90; bitten(s, tx, ty); }

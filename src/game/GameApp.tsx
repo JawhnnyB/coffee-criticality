@@ -1698,6 +1698,7 @@ export function GameApp() {
         power: sitePower(s.run),
         scram: s.run.scram,
         soundOn: !isMuted(),
+        night: !!nightWalkRef.current || !!s.flags["rot:nights"],
       });
       if (s.mode === "play" && !nightWalkRef.current) {
         saveAcc += dt;
@@ -5344,16 +5345,7 @@ declare global {
       getSitting: () => boolean;
       getMoving: () => boolean;
       getPhase: () => number;
-      getAudio: () => {
-        muted: boolean;
-        bed: string | null;
-        period: string | null;
-        duck: number;
-        ctx: string;
-        steam: number;
-        core: number;
-        unlocked: boolean;
-      };
+      getAudio: () => ReturnType<typeof getAudioProbe>;
       pose: (opts: {
         x?: number;
         y?: number;

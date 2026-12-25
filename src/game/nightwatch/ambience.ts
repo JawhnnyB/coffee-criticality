@@ -3,7 +3,7 @@
  * harmonic, an HVAC rush (filtered noise), and a burst of static on every feed change. Routed through the
  * ambience bus, under the master, so mute and the ambience slider both reach it.
  */
-import { ambienceBus } from "../audio";
+import { ambienceBus, playEffect } from "../audio";
 
 interface Running {
   stop: () => void;
@@ -35,7 +35,7 @@ export function startAmbience(): Running | null {
   }
   const out = c.createGain();
   out.gain.value = 0;
-  out.gain.setTargetAtTime(0.5, c.currentTime, 1.5);
+  out.gain.setTargetAtTime(0.42, c.currentTime, 1.5);
   out.connect(dest);
   // Transformer hum: 60 Hz and 120 Hz, slowly beating.
   const hum = c.createGain();
@@ -45,7 +45,7 @@ export function startAmbience(): Running | null {
     const o = c.createOscillator();
     o.frequency.value = f;
     const g = c.createGain();
-    g.gain.value = [1, 0.55, 0.15][k];
+    g.gain.value = [0.8, 0.5, 0.2][k];
     o.connect(g).connect(hum);
     o.start();
     return o;
@@ -114,32 +114,10 @@ export function startAmbience(): Running | null {
       hum.gain.setTargetAtTime(0.05 + 0.04 * Math.max(0, Math.min(1, x)), c.currentTime, 2);
     },
     chime() {
-      const now = c.currentTime;
-      for (const [f, delay] of [[880, 0], [660, 0.12]] as const) {
-        const o = c.createOscillator();
-        const g = c.createGain();
-        o.type = "sine";
-        o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, now + delay);
-        g.gain.exponentialRampToValueAtTime(0.05, now + delay + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.28);
-        o.connect(g).connect(out);
-        o.start(now + delay);
-        o.stop(now + delay + 0.3);
-      }
+      playEffect("chime", { air: true });
     },
     squelch() {
-      const s = c.createBufferSource();
-      s.buffer = staticBuf;
-      const hp = c.createBiquadFilter();
-      hp.type = "highpass";
-      hp.frequency.value = 900;
-      const g = c.createGain();
-      g.gain.setValueAtTime(0.08, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.12);
-      s.connect(hp).connect(g).connect(out);
-      s.start();
-      s.stop(c.currentTime + 0.12);
+      playEffect("squelch", { air: true });
     },
     duck(on: boolean) {
       hum.gain.setTargetAtTime(on ? 0.01 : 0.05, c.currentTime, 0.4);

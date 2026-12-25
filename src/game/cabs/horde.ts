@@ -3,7 +3,7 @@ import { ROOM_ATLAS } from "../roomAtlas";
 import { SRC } from "./art";
 import { H, W, draw, lookAt } from "./hordeDraw";
 import { GUNS, nameOf } from "./hordeGuns";
-import { type Horde, NIGHT, gunOf, hourOf, make, step } from "./hordePlay";
+import { type Horde, NIGHT, gunOf, heat, hourOf, make, step } from "./hordePlay";
 import { ARENAS } from "./hordeWorld";
 import { type Cab, clamp } from "./kit";
 
@@ -28,6 +28,7 @@ export const horde: Cab<Horde> = {
     s.cam = [s.cam[0] + (to[0] - s.cam[0]) * k, s.cam[1] + (to[1] - s.cam[1]) * k];
     if (s.mode === "endless") s.cam = [clamp(s.cam[0], s.x - W + 40, s.x - 40), clamp(s.cam[1], s.y - H + 24, s.y - 60)];
   },
+  heat,
   hud: (s) => {
     const h = gunOf(s), gun = `${nameOf(h)}${s.reload > 0 ? ", loading" : h.id === "pistol" ? "" : `, ${h.ammo + h.spare} rounds`}`;
     return s.mode === "basic" ? [`${hourOf(s)}, hour ${Math.min(NIGHT, s.round - s.first + 1)} of ${NIGHT}`, gun, `${s.kills} down`] : [`Round ${s.round}`, `${s.points.toLocaleString("en-US")} points`, gun, `${s.kills} down`];
