@@ -9,7 +9,7 @@
  */
 import { TUNE } from "../cabLevels";
 import { type Arena, ARENAS, BOARDS, type Door, type Gap, type Nav, SPOTS, type Spot, type Thing, WALL_GUNS, cellOf, clear, downhill, firm, flood, makeDoors, makeGaps, navOf, plant, roomAt, solid } from "./hordeWorld";
-import { BENCH, GUNS, type GunId, type Held, ORDER, RAFFLE, magOf, nameOf, spareOf, take } from "./hordeGuns";
+import { BENCH, GUNS, type GunId, type Held, ORDER, RAFFLE, magOf, midName, nameOf, spareOf, take } from "./hordeGuns";
 import { type Base, type Bit, type In, type Over, type Pop, type Rnd, base, clamp, puff, stepBits, stepPops } from "./kit";
 
 export type ZedKind = "chase" | "flank" | "rush" | "wander" | "dog";
@@ -23,11 +23,13 @@ export interface Zed {
   bite: number; face: Face; kx: number; ky: number; mad: boolean;
   /** No legs. It doesn't stop it. */
   crawl: boolean;
+  /** Still blue from the last one, and for how long. */
+  glow: number;
   /** How long it's been getting nowhere, and how long it's climbing for because of that. */
   stuck: number; climb: number; px: number; py: number;
 }
 /** Where one landed: on something that minds, or on a wall. */
-export interface Struck { x: number; y: number; t: number; hit: boolean; a: number }
+export interface Struck { x: number; y: number; t: number; hit: boolean; a: number; blue: boolean }
 export interface Shot { x0: number; y0: number; size: number; x: number; y: number; vx: number; vy: number; dmg: number; life: number; left: number; hit: Zed[]; bench: boolean }
 export interface Fall { x: number; y: number; t: number; kind: ZedKind; dir: number; crawl: boolean }
 export type DropKind = "coffee" | "heart" | "mags" | "oneshot" | "double" | "scram" | "boards";
@@ -84,6 +86,8 @@ export function begin(s: Horde, round: number): void {
   if (s.mode === "basic") {
     const g = ORDER[Math.min(ORDER.length, round) - 1];
     if (!s.guns.some((h) => h.id === g)) { s.guns.push(take(g)); s.at = s.guns.length - 1; s.reload = 0; s.news = GUNS[g].name; }
+    // There's nothing left on the rack by the last hour, so whatever you've got comes back loaded with uranium.
+    if (round - s.first === NIGHT - 1) { const n = s.guns.findIndex((h) => h.id === g); s.guns[n] = take(g, true); s.at = n; s.reload = 0; s.news = nameOf(s.guns[n]); say(s, "uranium"); }
   }
 }
 const KINDS: ZedKind[] = ["chase", "flank", "rush", "wander"];
@@ -98,7 +102,7 @@ function speed(s: Horde, kind: ZedKind): number {
   const v = kind === "dog" ? 92 + q * 1.5 : kind === "rush" ? 44 + q * 3.6 : kind === "wander" ? 20 + q * 2 : 26 + q * 3.2;
   return Math.min(kind === "dog" ? 108 : kind === "rush" ? 88 : 72, v) * (0.92 + s.rnd() * 0.16);
 }
-const blank = (): Omit<Zed, "x" | "y" | "hp" | "full" | "v" | "kind" | "px" | "py"> => ({ hurt: 0, walk: 0, side: 1, enter: 0.55, ox: 0, oy: 0, gap: -1, tear: 0, bite: 0, face: "down", kx: 0, ky: 0, mad: false, crawl: false, stuck: 0, climb: 0 });
+const blank = (): Omit<Zed, "x" | "y" | "hp" | "full" | "v" | "kind" | "px" | "py"> => ({ hurt: 0, walk: 0, side: 1, enter: 0.55, ox: 0, oy: 0, gap: -1, tear: 0, bite: 0, face: "down", kx: 0, ky: 0, mad: false, crawl: false, glow: 0, stuck: 0, climb: 0 });
 export function send(s: Horde, dog = s.dogs): void {
   const r = s.rnd, side = r() < 0.5 ? 1 : -1;
   if (dog) {
@@ -165,13 +169,13 @@ function shoot(s: Horde): void {
   if (h.id === "steam") {
     // A cone of it. Whatever's in the way goes backwards.
     s.steam = 0.3;
-    for (const z of s.zeds) { const dx = z.x - s.x, dy = z.y - s.y, d = Math.hypot(dx, dy) || 1; if (d > 96 || z.enter > 0.3 || Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - s.aim), Math.cos(Math.atan2(dy, dx) - s.aim))) > 0.62 || !clear(s.arena, s.x, s.y, z.x, z.y, 1)) continue; hurt(s, z, g.dmg * b * (1.2 - d / 140), (dx / d) * 260, (dy / d) * 260, "shot"); }
+    for (const z of s.zeds) { const dx = z.x - s.x, dy = z.y - s.y, d = Math.hypot(dx, dy) || 1; if (d > 96 || z.enter > 0.3 || Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - s.aim), Math.cos(Math.atan2(dy, dx) - s.aim))) > 0.62 || !clear(s.arena, s.x, s.y, z.x, z.y, 1)) continue; if (h.bench) z.glow = 0.9; hurt(s, z, g.dmg * b * (1.2 - d / 140), (dx / d) * 260, (dy / d) * 260, "shot"); }
   } else for (let i = 0; i < g.pellets; i++) {
     const a = s.aim + (s.rnd() + s.rnd() - 1) * g.spread, v = 380 * (0.94 + s.rnd() * 0.12);
     const x = s.x + Math.cos(s.aim) * 4, y = s.y + Math.sin(s.aim) * 4;
-    s.shots.push({ x0: x, y0: y, size: g.pellets > 1 ? 0.7 : h.id === "bolt" ? 1.35 : 1, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, dmg: g.dmg * b, life: g.reach ?? 0.62, left: g.through, hit: [], bench: h.bench });
+    s.shots.push({ x0: x, y0: y, size: g.pellets > 1 ? 0.7 : h.id === "bolt" ? 1.35 : 1, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, dmg: g.dmg * b, life: g.reach ?? 0.62, left: g.through + (h.bench ? BENCH.through : 0), hit: [], bench: h.bench });
   }
-  h.ammo -= 1; s.slide = Math.min(2, s.slide + 1); s.spent.push({ t: 0, gun: h.id, bench: h.bench, vx: 46 + s.rnd() * 44, spin: 9 + s.rnd() * 12 }); if (s.spent.length > 12) s.spent.shift(); s.cool = every(s); s.kick = 1; s.flash = 0.06; s.shake = Math.max(s.shake, g.kick * 0.5); s.cues.push(g.sound);
+  h.ammo -= 1; s.slide = Math.min(2, s.slide + 1); s.spent.push({ t: 0, gun: h.id, bench: h.bench, vx: 46 + s.rnd() * 44, spin: 9 + s.rnd() * 12 }); if (s.spent.length > 12) s.spent.shift(); s.cool = every(s); s.kick = 1; s.flash = 0.06; s.shake = Math.max(s.shake, g.kick * 0.5); s.cues.push(g.sound); if (h.bench) s.cues.push("blue");
   if (g.burst) { s.left = (s.left || g.burst) - 1; if (s.left <= 0) { s.cool = 0.24 * (perk(s, "redeye") ? 0.7 : 1); s.left = 0; } }
   if (h.id === "pump" || h.id === "bolt") s.cues.push("pump");
   if (h.id !== "steam") s.bits.push({ x: s.x + Math.cos(s.aim) * 5, y: s.y - 18, vx: -Math.sin(s.aim) * 30 + (s.rnd() - 0.5) * 20, vy: -50 - s.rnd() * 30, g: 260, life: 0.45, max: 0.45, c: "#e8c450", s: 2 });
@@ -226,8 +230,8 @@ export function offer(s: Horde): Offer | null {
   const x = s.x, y = s.y, near = (px: number, py: number, r: number) => Math.hypot(px - x, py - y) < r;
   const buy = (text: string, cost: number, px: number, py: number, go: () => void, hold = 0, why?: string): Offer => ({ p: { text, cost, can: s.points >= cost && !why, why, x: px, y: py }, hold, go: () => { if (why || s.points < cost) { s.cues.push("no"); if (!why) say(s, "poor"); return; } s.points -= cost; if (cost) { s.cues.push("till"); pop(s, x, y - 52, `-${cost}`, "#ff9a88"); } go(); } });
   for (const d of s.doors) if (!d.open) { const p = d.pile; if (x > p.x - 18 && x < p.x + p.w + 18 && y > p.y - 18 && y < p.y + p.h + 18) return buy(`Open ${d.to}`, d.cost, p.x + p.w / 2, p.y - 6, () => openDoor(s, d), 0, d.power && !s.power ? "Sealed until the power's on" : undefined); }
-  if (s.bench.gun && s.bench.t <= 0) { const b = SPOTS.find((q) => q.id === "bench") as Spot; if (near(b.x, b.y, 34)) return buy(`Take the ${nameOf(s.bench.gun)}`, 0, b.x, b.y - 30, () => { const g = s.bench.gun as Held; if (s.guns.length < 2) { s.guns.push(g); s.at = s.guns.length - 1; } else s.guns[s.at] = g; s.bench.gun = null; s.reload = 0; s.cues.push("great"); }); }
-  if (s.raffle.gun && s.raffle.spin <= 0) { const b = SPOTS.find((q) => q.id === "raffle") as Spot, g = s.raffle.gun; if (near(b.x, b.y, 30)) return buy(`Take the ${GUNS[g].name}`, 0, b.x, b.y - 40, () => { give(s, g); s.raffle.gun = null; }); }
+  if (s.bench.gun && s.bench.t <= 0) { const b = SPOTS.find((q) => q.id === "bench") as Spot; if (near(b.x, b.y, 34)) return buy(`Take the uranium ${midName(s.bench.gun.id)}`, 0, b.x, b.y - 30, () => { const g = s.bench.gun as Held; if (s.guns.length < 2) { s.guns.push(g); s.at = s.guns.length - 1; } else s.guns[s.at] = g; s.bench.gun = null; s.reload = 0; s.cues.push("great"); }); }
+  if (s.raffle.gun && s.raffle.spin <= 0) { const b = SPOTS.find((q) => q.id === "raffle") as Spot, g = s.raffle.gun; if (near(b.x, b.y, 30)) return buy(`Take the ${midName(g)}`, 0, b.x, b.y - 40, () => { give(s, g); s.raffle.gun = null; }); }
   for (const w of WALL_GUNS) if (near(w.at[0], w.at[1], 22)) {
     const id = w.gun as GunId, h = s.guns.find((q) => q.id === id), name = GUNS[id].name;
     if (!h) return buy(name, w.cost, w.x, w.y, () => { give(s, id); say(s, `gun-${id}`); });
@@ -238,7 +242,7 @@ export function offer(s: Horde): Offer | null {
     if (!near(q.x, q.y + 4, q.id === "bench" || q.id === "raffle" ? 32 : 24)) continue;
     if (q.id === "power") { if (s.power) continue; return buy("Take the locks off. Power on", 0, q.x, q.y - 62, () => { s.power = true; s.powerT = 0.001; s.cues.push("power"); say(s, "power"); s.shake = 6; }, 1.1); }
     if (q.id === "raffle") { if (s.raffle.gun || s.raffle.spin > 0) continue; return buy("Mabel's raffle", q.cost, q.x, q.y - 30, () => { const held = new Set(s.guns.map((h) => h.id)), list = RAFFLE.filter((g) => !held.has(g)), odds = list.flatMap((g) => (g === "lmg" ? [g] : g === "steam" ? [g] : [g, g, g])); s.raffle = { t: 0, spin: 2.4, gun: odds[Math.floor(s.rnd() * odds.length)] }; s.cues.push("spin"); }); }
-    if (q.id === "bench") { const h = gunOf(s); if (s.bench.gun) continue; return buy(h.bench ? "It's been on the bench" : `Take the ${GUNS[h.id].name} critical`, h.bench ? 0 : q.cost, q.x, q.y - 40, () => { s.bench = { t: 2.6, gun: { ...take(h.id, true) } }; s.guns.splice(s.at, 1); if (!s.guns.length) s.guns.push(take("pistol")); s.at = 0; s.reload = 0; s.cues.push("bench"); say(s, "bench"); }, 0, h.bench ? "It's been done" : undefined); }
+    if (q.id === "bench") { const h = gunOf(s); if (s.bench.gun) continue; return buy(h.bench ? "Already uranium" : `Uranium for the ${midName(h.id)}`, h.bench ? 0 : q.cost, q.x, q.y - 40, () => { s.bench = { t: 2.6, gun: { ...take(h.id, true) } }; s.guns.splice(s.at, 1); if (!s.guns.length) s.guns.push(take("pistol")); s.at = 0; s.reload = 0; s.cues.push("bench"); say(s, "bench"); }, 0, h.bench ? "Already uranium" : undefined); }
     if (perk(s, q.id)) continue;
     const gone = q.id === "decaf" && s.decafs >= 3;
     return buy(PERK_LINE[q.id] ?? q.name, q.cost, q.x, q.y - 46, () => { s.drunk[q.id] = true; if (q.id === "decaf") s.decafs += 1; if (q.id === "dark") { s.most = 7; s.hp = 7; } s.cues.push("sip"); s.cues.push("great"); say(s, `cup-${q.id}`); }, 0, gone ? "The decaf's run out" : q.id !== "decaf" && !s.power ? "No power, no coffee" : undefined);
@@ -356,10 +360,10 @@ export function step(s: Horde, i: In, dt: number, view: { cx: number; cy: number
   for (const b of s.shots) {
     for (let k = 0; k < 2 && b.life > 0; k++) {
       b.x += (b.vx * dt) / 2; b.y += (b.vy * dt) / 2;
-      if (solid(s.arena, b.x, b.y, 1)) { b.life = 0; s.struck.push({ x: b.x, y: b.y - 17, t: 0, hit: false, a: Math.atan2(b.vy, b.vx) }); puff(s.bits, r, 3, b.x, b.y - 16, ["#ffe6a8", "#c8b898"], { v: 40, life: 0.25 }); break; }
+      if (solid(s.arena, b.x, b.y, 1)) { b.life = 0; s.struck.push({ x: b.x, y: b.y - 17, t: 0, hit: false, a: Math.atan2(b.vy, b.vx), blue: b.bench }); puff(s.bits, r, 3, b.x, b.y - 16, ["#ffe6a8", "#c8b898"], { v: 40, life: 0.25 }); break; }
       for (const z of s.zeds) {
         if (z.hp <= 0 || z.enter > 0.3 || Math.abs(b.x - z.x) > 9 || Math.abs(b.y - z.y) > 9 || b.hit.includes(z)) continue;
-        b.hit.push(z); s.struck.push({ x: b.x, y: b.y - 17, t: 0, hit: true, a: Math.atan2(b.vy, b.vx) }); hurt(s, z, b.dmg, b.vx * 0.12, b.vy * 0.12, "shot");
+        b.hit.push(z); s.struck.push({ x: b.x, y: b.y - 17, t: 0, hit: true, a: Math.atan2(b.vy, b.vx), blue: b.bench }); if (b.bench) z.glow = 0.9; hurt(s, z, b.dmg, b.vx * 0.12, b.vy * 0.12, "shot");
         if (z.hp > 0 && z.hp < z.full * 0.5 && r() < 0.035) legs(s, z);
         b.left -= 1; b.dmg *= 0.75; if (b.left <= 0) { b.life = 0; break; }
       }
@@ -385,7 +389,7 @@ function pick(s: Horde, d: Drop): void {
 }
 function walk(s: Horde, z: Zed, dt: number): void {
   if (z.hp <= 0) return;
-  z.hurt = Math.max(0, z.hurt - dt); z.bite = Math.max(0, z.bite - dt);
+  z.hurt = Math.max(0, z.hurt - dt); z.glow = Math.max(0, z.glow - dt); z.bite = Math.max(0, z.bite - dt);
   const g = z.gap >= 0 ? s.gaps[z.gap] : null;
   if (g && g.boards > 0) {
     // Behind the boards, pulling them off one at a time.
@@ -424,7 +428,7 @@ function walk(s: Horde, z: Zed, dt: number): void {
 }
 export function ending(s: Horde): Over {
   if (s.mode === "basic") { const where = s.arena.room === "gate" ? "the lot" : s.arena.room === "cafe" ? "the cafe" : s.arena.room === "corridor" ? "the main hall" : s.arena.room === "engineering" ? "Engineering" : s.arena.room === "maintenance" ? "Maintenance" : `the ${s.arena.name.toLowerCase()}`; return s.won ? { score: s.kills + 20, head: "Morning", line: `Six o'clock. You held ${where} all night and put ${s.kills} back to bed. Twenty more for seeing the sun.` } : { score: s.kills, head: `Until ${hourOf(s)}`, line: `You held ${where} for ${s.round - s.first + 1} of the ${NIGHT} hours, and put ${s.kills} back to bed.` }; }
-  const lmg = s.guns.some((q) => q.id === "lmg"), hall = s.doors.some((d) => d.open && d.power), next = !s.opened ? "Doors cost 750. Start with Engineering or the break room." : !s.power ? "Next time, get to the lock board in Maintenance and put the power on." : !hall ? "The power's on, so the reactor hall opens for 2000. The LMG is in there." : !lmg ? "The LMG is on the crane in the reactor hall, for 3500." : "You had the lot open. It only gets worse from there.";
+  const lmg = s.guns.some((q) => q.id === "lmg"), hall = s.doors.some((d) => d.open && d.power), next = !s.opened ? "Doors cost 750. Start with Engineering or the break room." : !s.power ? "Next time, get to the lock board in Maintenance and put the power on." : !hall ? "The power's on, so the reactor hall opens for 2000. The LMG is in there." : !lmg ? "The LMG is on the crane in the reactor hall, for 3500." : !s.guns.some((q) => q.bench) ? "The bench in the reactor hall loads any gun with uranium, for 5000." : "You had the lot open. It only gets worse from there.";
   return { score: s.kills, head: `Round ${s.round}`, line: `${s.kills} down, ${s.opened} door${s.opened === 1 ? "" : "s"} opened, ${s.earned.toLocaleString("en-US")} points earned. ${next}`, best: { id: "horde:endless", n: s.round, what: "round" } };
 }
 export const roomOf = (s: Horde) => roomAt(s.x, s.y);

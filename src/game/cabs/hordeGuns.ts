@@ -26,10 +26,15 @@ export const GUNS: Record<GunId, Gun> = {
 export const ORDER: GunId[] = ["pistol", "bolt", "carbine", "pump", "mp40", "m16", "lmg"];
 /** What the raffle can give you. The last three aren't on any wall. */
 export const RAFFLE: GunId[] = ["bolt", "carbine", "pump", "mp40", "m16", "lmg", "db", "ak", "steam"];
-/** A gun that's been on the bench. */
-export const BENCH = { dmg: 2.5, mag: 1.5, spare: 1.5, every: 0.92 };
+/**
+ * A gun that's been on the bench, and is loaded with uranium: three times the damage, through one more of them, and the
+ * rounds glow Cherenkov blue. You'd need to be under water to see that for real. This is an arcade game.
+ */
+export const BENCH = { dmg: 3, mag: 1.5, spare: 1.5, every: 0.92, through: 1 };
 export interface Held { id: GunId; ammo: number; spare: number; bench: boolean }
 export const magOf = (h: { id: GunId; bench: boolean }) => Math.round(GUNS[h.id].mag * (h.bench ? BENCH.mag : 1));
 export const spareOf = (h: { id: GunId; bench: boolean }) => Math.round(GUNS[h.id].spare * (h.bench ? BENCH.spare : 1));
 export const take = (id: GunId, bench = false): Held => ({ id, bench, ammo: magOf({ id, bench }), spare: spareOf({ id, bench }) });
-export const nameOf = (h: { id: GunId; bench: boolean }) => (h.bench ? `Critical ${GUNS[h.id].name}` : GUNS[h.id].name);
+/** Its name in the middle of a sentence. The ones that are initials stay as they are. */
+export const midName = (id: GunId) => GUNS[id].name.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+export const nameOf = (h: { id: GunId; bench: boolean }) => (h.bench ? `Uranium ${midName(h.id)}` : GUNS[h.id].name);

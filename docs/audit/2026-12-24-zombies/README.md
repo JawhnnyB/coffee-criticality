@@ -6,7 +6,7 @@ Branch `c/zombies`, made from `c/arcade`. `zombies.mp4` is 65 seconds of it. `en
 
 ## Horde, two ways
 
-**One night** is the basic one: one room, eight hours, ten at night till six. You get the next gun every hour, in the order the owner listed them. The fourth hour is dogs.
+**One night** is the basic one: one room, eight hours, ten at night till six. You get the next gun every hour, in the order the owner listed them, and the last hour loads the LMG with uranium. The fourth hour is dogs.
 
 **Endless** is the whole plant with the power out. It's the real rooms, laid where their doors say they are, and nothing was moved.
 
@@ -22,14 +22,14 @@ Branch `c/zombies`, made from `c/arcade`. `zombies.mp4` is 65 seconds of it. `en
 | Boards | Thirteen gaps they pull the boards off. You can put them back, and it pays a little |
 | Coffee | Decaf gets you up once. Dark roast is seven hearts. Espresso loads faster, red eye fires faster, cold brew walks faster |
 | The raffle | 950, in Engineering. It can give you three guns that aren't on any wall |
-| The bench | 5000, in the reactor hall. It takes a gun critical |
+| Uranium | 5000, at the bench in the reactor hall. Any gun comes back with three times the damage, half as many rounds again, and one more zombie gone through. The rounds glow Cherenkov blue, with the light coming off them in a cone |
 | Drops | Full mags, one shot, double time, scram, boards |
 
 Endless pays tokens like any other run, two for 60 or more. It doesn't open Horde's levels. Mabel's board has your best round.
 
 **What's in the gun** is bottom left, on the branch `c/ammo`: every round, with the next one in the chamber. Fire, and that one goes, its case comes out, and the rest move up. The number is every round you've got, and it goes down on the same step. `ammo.mp4` is 22 seconds of it.
 
-**Seeing what you're shooting.** The owner couldn't make the bullets out in some rooms, and he was right. They were drawn under the dark. `see.mjs` measures how much a bullet stands out from what's behind it, as a contrast ratio, in the eight rooms and in three with the lights on. The main hall was 1.2 to 1, which is next to nothing, and it's where endless starts. Now the lowest average is 6.6 to 1, and the worst single spot is 4.1. They're drawn over the dark with a bright core, a dark edge and a light of their own, and they flare where they land. `bullets-before-after.png` is the main hall and the break room.
+**Seeing what you're shooting.** The owner couldn't make the bullets out in some rooms, and he was right. They were drawn under the dark. `see.mjs` measures how much a bullet stands out from what's behind it, as a contrast ratio, in the eight rooms and in three with the lights on. The main hall was 1.2 to 1, which is next to nothing, and it's where endless starts. Now the lowest average is 5.2 to 1, and the worst single spot is 1.9, in the torch beam on the hall's pale floor. They're drawn over the dark with a bright core and a light of their own, and they flare where they land. They had a dark edge for a while (6.6 and 4.1), and the owner thought it was too much. `bullets-before-after.png` is the main hall and the break room.
 
 The mouse is a red cross hair. On a phone or the keyboard, a red mark shows who's being aimed at for you. It ticks white when you hit one and red when that was the last of it.
 

@@ -50,6 +50,7 @@ const SOUNDS: Record<string, () => void> = {
   power: () => { note(48, 1.4, 0.12, "sawtooth", 98); later(500, () => run([196, 262, 330, 392], 110, 0.05, "triangle", 0.3)); hiss(0.4, 0.05, 700); },
   powerup: () => run([523, 784, 1047, 1319], 60, 0.055, "square", 0.12),
   spin: () => run([392, 440, 494, 523, 587, 659], 90, 0.04, "triangle", 0.1),
+  blue: () => note(1500 * wob(), 0.09, 0.018, "sine", 520),
   bench: () => { note(120, 2.2, 0.05, "sawtooth", 480); hiss(1.6, 0.04, 3000); },
   // Golf
   putt: () => { note(520, 0.05, 0.06, "triangle", 300); hiss(0.03, 0.05, 3000); },

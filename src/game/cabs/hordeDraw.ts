@@ -75,7 +75,8 @@ export function draw(g: G, s: Horde, o: { now: number; calm: boolean; look?: Pla
   for (const b of s.thrown) list.push({ y: b.y, f: () => { shade(b.x, b.y, 3); put(g, kit, HORDE.bomb, b.x - 5, b.y - 12 - b.z, { turn: b.z > 0 ? b.t * 14 : 0 }); if (b.z === 0 && Math.floor(b.t * 10) % 2) disc(g, b.x + 1, b.y - 13, 2, 2, "#ff5a4a"); } });
   list.push({ y: s.y, f: () => you(g, s, o, kit) });
   for (const q of list.sort((a, b) => a.y - b.y)) q.f();
-  if (s.steam > 0) for (let k = 0; k < 26; k++) { const u = (k * 0.137 + s.t * 3) % 1, a = s.aim + ((k * 0.61803) % 1 - 0.5) * 1.15, d = 14 + u * 84; g.globalAlpha = (1 - u) * s.steam * 2.4; disc(g, s.x + Math.cos(a) * d, s.y - 17 + Math.sin(a) * d, 3 + u * 9, 3 + u * 9, "#e8f4fa"); g.globalAlpha = 1; }
+  const h0 = gunOf(s);
+  if (s.steam > 0) for (let k = 0; k < 26; k++) { const u = (k * 0.137 + s.t * 3) % 1, a = s.aim + ((k * 0.61803) % 1 - 0.5) * 1.15, d = 14 + u * 84; g.globalAlpha = (1 - u) * s.steam * 2.4; disc(g, s.x + Math.cos(a) * d, s.y - 17 + Math.sin(a) * d, 3 + u * 9, 3 + u * 9, h0.bench ? "#7cc8ff" : "#e8f4fa"); g.globalAlpha = 1; }
   drawBits(g, s.bits);
   for (const b of s.blasts) { const k = b.t / 0.5; g.globalAlpha = (1 - k) * 0.7; g.strokeStyle = b.r > 100 ? "#8fd0ff" : "#ffe080"; g.lineWidth = 7 * (1 - k) + 1; g.beginPath(); g.ellipse(b.x, b.y - 8, b.r * ease(k), b.r * ease(k) * 0.72, 0, 0, Math.PI * 2); g.stroke(); if (k < 0.3) { g.globalAlpha = 0.8; disc(g, b.x, b.y - 10, 26 * (1 - k * 2), 20 * (1 - k * 2), "#fff6dc"); } g.globalAlpha = 1; }
   night(g, s, cx, cy, open);
@@ -88,22 +89,44 @@ export function draw(g: G, s: Horde, o: { now: number; calm: boolean; look?: Pla
 }
 const GLOW: Record<DropKind, string> = { coffee: "#ffe080", heart: "#ff9a88", mags: "#a8e070", oneshot: "#ff7060", double: "#ffd060", scram: "#70b8ff", boards: "#e0a860" };
 
-let glow: HTMLCanvasElement | null = null;
-/** Every round in the air, where they land, and the flash. A hot core with a dark edge, so it reads on a pale floor as well as a dark one. */
+const glows: Partial<Record<"hot" | "blue", HTMLCanvasElement>> = {};
+/** A soft light, the colour of a flash or the colour of a fuel pool. Painted once each. */
+function shine(g: G, x: number, y: number, w: number, a: number, blue: boolean): void {
+  const name = blue ? "blue" : "hot";
+  let c = glows[name];
+  if (!c) {
+    if (typeof document === "undefined") return;
+    c = document.createElement("canvas"); c.width = c.height = 48; glows[name] = c;
+    const q = c.getContext("2d"); if (!q) return;
+    const f = q.createRadialGradient(24, 24, 0, 24, 24, 24), [r, m, b] = blue ? [40, 130, 255] : [255, 130, 30]; f.addColorStop(0, blue ? "rgba(120,210,255,0.85)" : "rgba(255,170,60,0.75)"); f.addColorStop(0.4, `rgba(${r},${m},${b},${blue ? 0.42 : 0.3})`); f.addColorStop(1, `rgba(${r},${m},${b},0)`); q.fillStyle = f; q.fillRect(0, 0, 48, 48);
+  }
+  g.save(); g.imageSmoothingEnabled = true;
+  // Blue light on a pale floor would only turn it white, so some of it goes on as colour.
+  if (blue) { g.globalAlpha = clamp(a * 0.62, 0, 1); g.drawImage(c, x - w / 2, y - w / 2, w, w); a *= 0.4; }
+  g.globalCompositeOperation = "lighter"; g.globalAlpha = clamp(a, 0, 1); g.drawImage(c, x - w / 2, y - w / 2, w, w); g.restore();
+}
+/** Every round in the air, where they land, and the flash. The brightest things there are, so they read on any floor. */
 function tracers(g: G, s: Horde): void {
-  if (!glow && typeof document !== "undefined") { glow = document.createElement("canvas"); glow.width = glow.height = 48; const q = glow.getContext("2d"); if (q) { const f = q.createRadialGradient(24, 24, 0, 24, 24, 24); f.addColorStop(0, "rgba(255,170,60,0.75)"); f.addColorStop(0.4, "rgba(255,130,30,0.3)"); f.addColorStop(1, "rgba(255,110,20,0)"); q.fillStyle = f; q.fillRect(0, 0, 48, 48); } }
-  const shine = (x: number, y: number, w: number, a: number) => { if (!glow) return; g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = a; g.imageSmoothingEnabled = true; g.drawImage(glow, x - w / 2, y - w / 2, w, w); g.restore(); };
   g.lineCap = "round";
+  // Whatever a uranium round's been through goes on glowing for a bit.
+  for (const z of s.zeds) if (z.glow > 0 && z.hp > 0) shine(g, z.x, z.y - (z.crawl || z.kind === "dog" ? 9 : 20), 52, z.glow * 0.75, true);
   for (const b of s.shots) {
-    const v = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / v, uy = b.vy / v, len = Math.min(18 * b.size, Math.hypot(b.x - b.x0, b.y - b.y0)), x = b.x, y = b.y - 17, line = (back: number, w: number, c: string) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x - ux * back, y - uy * back); g.lineTo(x, y); g.stroke(); };
-    shine(x - ux * 4, y - uy * 4, 34 * b.size, 0.8);
-    line(len, 5.2 * Math.max(0.8, b.size), "rgba(34,12,4,0.85)"); line(len, 3 * b.size, b.bench ? "#2f8cff" : "#ff8a1a"); line(len * 0.62, 2.2 * b.size, b.bench ? "#a8dcff" : "#ffd84a"); line(len * 0.3, 1.6 * b.size, "#ffffff");
+    const v = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / v, uy = b.vy / v, far = Math.hypot(b.x - b.x0, b.y - b.y0), len = Math.min((b.bench ? 24 : 18) * b.size, far), x = b.x, y = b.y - 17, line = (back: number, w: number, c: string) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x - ux * back, y - uy * back); g.lineTo(x, y); g.stroke(); };
+    shine(g, x - ux * 4, y - uy * 4, (b.bench ? 50 : 34) * b.size, b.bench ? 1 : 0.8, b.bench);
+    if (b.bench) {
+      // The light comes off it in a cone, the way it does off a beta going faster than light does in water. This is the front of that cone.
+      const w = Math.min(13, far * 0.7) * b.size, c = Math.cos(0.855), q = Math.sin(0.855); g.strokeStyle = "rgba(70,165,255,0.75)"; g.lineWidth = 1.3; g.beginPath(); for (const m of [-1, 1]) { g.moveTo(x, y); g.lineTo(x - (ux * c - uy * q * m) * w, y - (uy * c + ux * q * m) * w); } g.stroke();
+      line(len, 3.4 * b.size, "#1a78ff"); line(len * 0.66, 2.4 * b.size, "#62d0ff"); line(len * 0.34, 1.7 * b.size, "#ffffff");
+    } else { line(len, 3.4 * b.size, "#ff7a10"); line(len * 0.62, 2.3 * b.size, "#ffd23c"); line(len * 0.3, 1.6 * b.size, "#ffffff"); }
   }
   for (const q of s.struck) {
-    const k = q.t / 0.16, n = q.hit ? 6 : 5; shine(q.x, q.y, 40 * (1 - k * 0.5), 0.9 * (1 - k));
-    for (const [w, c] of [[3.4, "rgba(34,12,4,0.8)"], [1.6, q.hit ? "#fff2c0" : "#ffb040"]] as const) { g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = 1 - k; g.beginPath(); for (let m = 0; m < n; m++) { const a = q.a + Math.PI + (m - (n - 1) / 2) * (q.hit ? 1.05 : 0.5), d0 = 2 + k * 5, d1 = 5 + k * 8; g.moveTo(q.x + Math.cos(a) * d0, q.y + Math.sin(a) * d0); g.lineTo(q.x + Math.cos(a) * d1, q.y + Math.sin(a) * d1); } g.stroke(); g.globalAlpha = 1; }
+    const k = q.t / 0.16, n = q.hit ? 6 : 5; shine(g, q.x, q.y, (q.blue ? 58 : 40) * (1 - k * 0.5), 1 - k, q.blue);
+    g.strokeStyle = q.blue ? "#9fe0ff" : q.hit ? "#fff2c0" : "#ffb040"; g.lineWidth = 1.7; g.globalAlpha = 1 - k; g.beginPath(); for (let m = 0; m < n; m++) { const a = q.a + Math.PI + (m - (n - 1) / 2) * (q.hit ? 1.05 : 0.5), d0 = 2 + k * 5, d1 = 5 + k * 8; g.moveTo(q.x + Math.cos(a) * d0, q.y + Math.sin(a) * d0); g.lineTo(q.x + Math.cos(a) * d1, q.y + Math.sin(a) * d1); } g.stroke(); g.globalAlpha = 1;
   }
-  if (s.flash > 0 && s.steam <= 0 && !s.dead) { const d = 8 + HORDE[`gun_${gunOf(s).id}`][2] * 0.75; shine(s.x + Math.cos(s.aim) * d, s.y - 17 + Math.sin(s.aim) * d, 66, Math.min(1, s.flash * 14)); }
+  const h = gunOf(s), d = 8 + HORDE[`gun_${h.id}`][2] * 0.75, mx = s.x + Math.cos(s.aim) * d, my = s.y - 17 + Math.sin(s.aim) * d;
+  if (s.dead) return;
+  if (h.bench) shine(g, s.x + Math.cos(s.aim) * d * 0.55, s.y - 17 + Math.sin(s.aim) * d * 0.55, 40, 0.4 + 0.12 * Math.sin(s.t * 5), true);
+  if (s.flash > 0 && s.steam <= 0) shine(g, mx, my, h.bench ? 84 : 66, s.flash * 14, h.bench);
 }
 /** Four red ticks and a dot. The mouse has its own (redSight), so this is for when the aiming's being done for you. */
 function reticle(g: G, x: number, y: number, r: number): void {
@@ -163,10 +186,15 @@ function plantThings(g: G, s: Horde, open: Set<RoomId>, kit: HTMLImageElement | 
       if (q.id === "raffle") {
         const jig = s.raffle.spin > 0 && !calm ? Math.sin(s.t * 50) * 1.2 : 0, a = HORDE.raffle; put(g, kit, a, q.x - 24 + jig, q.y - 50);
         if (s.raffle.spin > 0 || s.raffle.gun) { const ids = ["bolt", "pump", "mp40", "carbine", "ak", "m16", "db", "steam", "lmg"], id = s.raffle.spin > 0 ? ids[Math.floor(s.raffle.spin * 9) % ids.length] : s.raffle.gun, r = HORDE[`gun_${id}`], up = 58 + (calm ? 0 : Math.sin(s.t * 4) * 2); g.globalAlpha = s.raffle.spin <= 0 && s.raffle.t < 2.5 && Math.floor(s.t * 7) % 2 ? 0.3 : 1; disc(g, q.x, q.y - up + 6, 24, 11, "rgba(255,224,128,0.28)"); put(g, kit, r, q.x - r[2] / 2, q.y - up); g.globalAlpha = 1; }
-      } else if (q.id === "bench") { put(g, kit, HORDE[s.power ? "bench1" : "bench0"], q.x - 29, q.y - 47); if (s.bench.gun) { const r = HORDE[`gun_${s.bench.gun.id}`], busy = s.bench.t > 0; if (busy && !calm) { g.globalAlpha = 0.5 + 0.4 * Math.sin(s.t * 30); disc(g, q.x, q.y - 28, 22, 10, "#8fd0ff"); g.globalAlpha = 1; } put(g, kit, r, q.x - r[2] / 2, q.y - 34 - (busy ? 0 : 4 + (calm ? 0 : Math.sin(s.t * 4) * 2))); } }
+      } else if (q.id === "bench") { put(g, kit, HORDE[s.power ? "bench1" : "bench0"], q.x - 29, q.y - 47); element(g, q.x + 33, q.y - 34, s.power, calm ? 0 : s.t); if (s.bench.gun) { const r = HORDE[`gun_${s.bench.gun.id}`], busy = s.bench.t > 0; if (busy && !calm) { g.globalAlpha = 0.5 + 0.4 * Math.sin(s.t * 30); disc(g, q.x, q.y - 28, 22, 10, "#8fd0ff"); g.globalAlpha = 1; } put(g, kit, r, q.x - r[2] / 2, q.y - 34 - (busy ? 0 : 4 + (calm ? 0 : Math.sin(s.t * 4) * 2))); } }
       else { const a = HORDE[`${q.id}${s.power ? 1 : 0}`]; put(g, kit, a, q.x - 15, q.y - 50); if (s.power && !calm) for (let k = 0; k < 2; k++) { const u = (s.t * 0.6 + k * 0.5) % 1; g.globalAlpha = (1 - u) * 0.4; disc(g, q.x - 2 + Math.sin(u * 7 + k) * 2, q.y - 30 - u * 12, 1.5 + u * 2, 1.5 + u * 2, "#ffffff"); g.globalAlpha = 1; } }
     } });
   }
+}
+/** What's in the bench: its square off the wall chart. */
+function element(g: G, x: number, y: number, on: boolean, t: number): void {
+  box(g, x - 1, y - 1, 19, 23, "#1a0f0c"); box(g, x, y, 17, 21, on ? "#143a78" : "#3a4048"); box(g, x, y, 17, 1, on ? "#62b8ff" : "#6a7078"); box(g, x, y, 1, 21, on ? "#62b8ff" : "#6a7078");
+  words(g, "92", x + 3, y + 3, on ? "#a8dcff" : "#9aa0a8", { k: 1, mid: false, edge: null }); words(g, "U", x + 9, y + 9, on ? (Math.sin(t * 3) > -0.6 ? "#ffffff" : "#c8e8ff") : "#c0c4c8", { k: 2, edge: null }); box(g, x + 7, y + 21, 3, 13, "#1a0f0c");
 }
 /** Said over the dark, so you can always read them. */
 function tags(g: G, s: Horde, kit: HTMLImageElement | null, t: number, open: Set<RoomId> | null): void {
@@ -180,7 +208,6 @@ function you(g: G, s: Horde, o: { look?: PlayerLook }, kit: HTMLImageElement | n
   const sheet = pic("/art/gen/sprites/player_move.png"), x = Math.round(s.x), y = Math.round(s.y), back = s.face === "up", h = gunOf(s), q = HORDE[`gun_${h.id}`];
   const arm = () => {
     g.save(); g.translate(x + Math.cos(s.aim) * (5 - s.kick * 3 + (s.stab > 0 ? 6 : 0)), y - 17 + Math.sin(s.aim) * (4 - s.kick * 2 + (s.stab > 0 ? 5 : 0))); g.rotate(s.aim); if (Math.cos(s.aim) < 0) g.scale(1, -1);
-    if (h.bench) { g.globalAlpha = 0.45 + 0.2 * Math.sin(s.t * 6); box(g, -6, -7, q[2] + 2, 14, "#4a9aff"); g.globalAlpha = 1; }
     if (kit) g.drawImage(kit, q[0], q[1], q[2], q[3], -6, -6, q[2], q[3]);
     if (s.stab > 0) { g.strokeStyle = "#ffffff"; g.lineWidth = 2; g.beginPath(); g.arc(4, 0, 17, -0.9, 0.9); g.stroke(); }
     if (s.flash > 0 && s.steam <= 0) { disc(g, q[2] - 3, -1, 6, 4, h.bench ? "#8fd0ff" : "#ffe080"); disc(g, q[2] - 3, -1, 3, 2, "#ffffff"); }
@@ -219,7 +246,7 @@ function night(g: G, s: Horde, cx: number, cy: number, open: Set<RoomId> | null)
   for (const r of s.arena.doors) hole(r.x - cx, r.y - 14 - cy, 34, 0.35);
   if (s.mode === "endless") { for (const q of SPOTS) if (open?.has(q.room) && (s.power || q.id === "decaf" || q.id === "power" || q.id === "raffle")) hole(q.x - cx, q.y - 24 - cy, q.id === "bench" ? 58 : 40, 0.6); for (const w of WALL_GUNS) if (open?.has(w.room)) hole(w.x - cx, w.y + 4 - cy, 36, 0.55); }
   // Each one lights its own way.
-  for (const b of s.shots) hole(b.x - cx, b.y - 14 - cy, 30 * b.size, 0.55);
+  for (const b of s.shots) hole(b.x - cx, b.y - 14 - cy, 30 * b.size, b.bench ? 0.4 : 0.55);
   if (s.flash > 0) hole(x + Math.cos(s.aim) * 26, y + Math.sin(s.aim) * 26, 92, 0.8);
   for (const b of s.blasts) hole(b.x - cx, b.y - 10 - cy, 120 * (1 - b.t), 0.9);
   for (const b of s.drops) hole(b.x - cx, b.y - 10 - cy, 32, 0.6);
