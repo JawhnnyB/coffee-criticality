@@ -15,6 +15,7 @@ import { DEFAULT_PLANT, plantTitle, type PlantDesign } from "./plant";
 import { coreHealth, fuelUseLine, inBandFraction, lookLine, partPercent } from "./reactorReadout";
 import { runOf } from "./neutrons/model";
 import { Bar, Figure, HeatScale, hex, LineChart, mapCells, PowerMap, Tabs, type Pt } from "./screens";
+import { BurnResults } from "./reload/BurnResults";
 import type { GameState } from "./sim";
 
 const RUN_CITE: Cite[] = [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }];
@@ -172,7 +173,7 @@ const CHARTS: Record<OmcPlant, Chart[]> = {
   pwr: [
     { title: "Boron in the water", pts: CURVES.pwr.boron, x: "Boron in the water, parts per million", says: "Boron eats neutrons. This core balances at about 1,483 ppm with every rod out." },
     { title: "Bank D going in", pts: CURVES.pwr.bankD, x: "How far bank D is in", xText: pc, says: `One bank barely moves a core this big. All nine together bring k down to ${CASES.allRodsIn.v.toFixed(3)}.` },
-    { title: "Richer fuel", pts: CURVES.pwr.enrich, x: "Uranium-235 in one assembly", xText: pc, says: "One assembly at a time, with no neutrons leaking out. The core mixes all three kinds." },
+    { title: "Richer fuel", pts: CURVES.pwr.enrich, x: "Uranium-235 in one assembly", xText: pc, says: "One assembly at a time, with no neutrons leaking out. The first core mixes 1.6, 2.4 and 3.1%." },
   ],
   bwr: [
     { title: "Blades going in", pts: CURVES.bwr.blades, x: "How far the blades are in", xText: pc, says: "The first half does little and the last quarter does most of the work, since the power moves away from the blades as they rise." },
@@ -286,7 +287,7 @@ function OpenmcResults({ own }: { own: OmcPlant }) {
           <Panel title="From one piece to the whole core" testId="omc-ladder">
             <Ladder p={p} />
           </Panel>
-          <div className="grid grid-cols-2 gap-2" data-testid="omc-facts">
+          <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(11rem, 1fr))" }} data-testid="omc-facts">
             {facts(p).map(([k, v, note]) => (
               <Figure key={k} k={k} v={v} note={note} />
             ))}
@@ -305,8 +306,11 @@ function OpenmcResults({ own }: { own: OmcPlant }) {
         ))}
       </div>
 
+      {p === "pwr" ? <BurnResults /> : null}
+
       <div className="ps-grid ps-two mt-4">
         <Panel title="All four, side by side" testId="omc-four">
+          <div className="overflow-x-auto">
           <table className="ps-table mt-2">
             <thead>
               <tr>
@@ -329,6 +333,7 @@ function OpenmcResults({ own }: { own: OmcPlant }) {
               ))}
             </tbody>
           </table>
+          </div>
           <p className="ps-note">With the rods out. The pebble bed is 175 cm deep. Hottest spot is how many times the average power the hottest piece makes, seen from above.</p>
           <p className="ps-note">A generation takes about a hundred times longer in the pebble bed than in the boiling water core: the graphite lets each neutron wander before it is caught.</p>
         </Panel>

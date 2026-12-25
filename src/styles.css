@@ -507,8 +507,8 @@
   font-smooth: never;
   text-rendering: optimizeSpeed;
 }
-.art-on .btn-primary:active,
-.art-on .btn-primary:hover {
+.art-on .btn-primary:active:not(:disabled),
+.art-on .btn-primary:hover:not(:disabled) {
   transform: none;
   opacity: 1;
 }
@@ -1426,6 +1426,7 @@ video[poster*="/art/gen/stills/"] {
 .nw-cams { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .nw-cam { text-align: left; font-size: 14px; padding: 4px 8px; }
 .nw-cam b { font-weight: 400; color: #e8c450; }
+.nw-cam[data-on="1"] b { color: inherit; }
 .nw-cam[data-alarm="1"] b { color: inherit; }
 .nw-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .nw-side .nw-cof { display: flex; align-items: center; gap: 10px; }

@@ -893,10 +893,10 @@ const TIDIED: PairWords = {
 /** Your own number: what the sheet says, what it should say, and what the plant did to match it. */
 const SHEET: Record<SiteKind, { line: string; note: string; found: string; why: string }> = {
   pwr: {
-    line: "Boron for the restart: 1,020 parts per million.",
-    note: "Boron\n1,020 ppm",
-    found: "...Twelve hundred. You wrote ten-twenty. Nobody else was going to find that, because it had your name on it. Including me.",
-    why: "Your sheet said 1,020. The new core needed 1,200. The crew watered the boron down to match your number.",
+    line: "Boron for the restart: 1,340 parts per million.",
+    note: "Boron\n1,340 ppm",
+    found: "...Fourteen thirty. You wrote thirteen-forty. Nobody else was going to find that, because it had your name on it. Including me.",
+    why: "Your sheet said 1,340. The new core needed 1,430. The crew watered the boron down to match your number.",
   },
   bwr: {
     line: "Feedwater temperature: 128 °C.",

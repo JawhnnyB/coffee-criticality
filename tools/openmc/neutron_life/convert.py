@@ -10,6 +10,17 @@ K_B = 8.617333262e-11
 SYM = {1: "H", 2: "He", 3: "Li", 4: "Be", 5: "B", 6: "C", 8: "O", 9: "F", 13: "Al", 14: "Si", 24: "Cr", 25: "Mn", 26: "Fe",
        28: "Ni", 40: "Zr", 42: "Mo", 47: "Ag", 48: "Cd", 49: "In", 50: "Sn", 64: "Gd", 92: "U"}
 SAB = {"lwtr": "c_H_in_H2O", "grph": "c_Graphite"}
+_C0 = []
+
+
+def has_c0():
+    """Whether the library OpenMC will use lists natural carbon (VII.1 does, VIII.0 has only C12 and C13)."""
+    if not _C0:
+        import os
+        import openmc.data
+        xs = os.environ.get("OPENMC_CROSS_SECTIONS") or str(openmc.config.get("cross_sections") or "")
+        _C0.append(any("C0" in lib["materials"] for lib in openmc.data.DataLibrary.from_xml(xs).libraries))
+    return _C0[0]
 
 
 def cards(text):
@@ -63,6 +74,11 @@ def load(path):
             m = openmc.Material(name=re.sub(r"^m\d+: ", "", note))
             for za, f in comp:
                 za = int(za)
+                if za == 6000 and not has_c0():
+                    # ENDF/B-VIII.0 has no natural carbon: split it as the first 60 runs did (gen/common.py NAT_SPLIT)
+                    m.add_nuclide("C12", f * 0.9893, "ao")
+                    m.add_nuclide("C13", f * 0.0107, "ao")
+                    continue
                 m.add_nuclide(f"{SYM[za // 1000]}{za % 1000}", f, "ao")
             m.set_density("g/cm3", -rho) if rho < 0 else m.set_density("atom/b-cm", rho)
             for s in sabs.get(n, []):
