@@ -47,7 +47,7 @@ Peach Bottom's own table 4.2.2 leaves the vessel's height out as security-relate
 | Heights and radii in the graphite: cone, outlet tube (0.5 m), hot and cold chambers, brick | Read off the drawing's own numbers | same, figure 4.10 |
 | Helium channels | 20, 80 mm across, 1.446 m out | same, page 241 |
 | Control rods and absorber balls | 10 rods 1.021 m out, 7 ball units 0.986 m out | same, table 4-1 and figure 4.7 |
-| Steam generator | 30 bundles of coiled tube round a center tube | same, section 4.1.1.7 |
+| Steam generator | 30 bundles of coiled tube round a center tube. 92 turns in each tube | same, section 4.1.1.7 |
 
 The two vessels stand side by side. Helium goes up channels in the side reflector, turns at the top, comes down through the pebbles, and leaves at the bottom through the middle of the duct. Cool helium comes back in the ring round it. The blower sits on top of the steam generator vessel.
 

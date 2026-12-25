@@ -67,7 +67,7 @@ NESTED = [
     (r"hot_duct|cross_vessel", r"vessel|sg_vessel|barrel|sg|hot_chamber|sg_(case|liner)"),  # goes in through the wall of each
     (r"vessel_nozzle_hot|channels|cold_plenum|hot_chamber", r"vessel_nozzle_hot|channels|cold_plenum|hot_chamber|bricks"),
     (r"pebble_out|pebble_lift", r"vessel|support_plate|bricks"), (r"rod_drives|absorber_balls", r"vessel_head|reflector|bricks"), (r"vessel_head_nozzle_top", r"pebble_(in|lift)"),
-    (r"steam_line_1|feed_line_1", r"sg_(case|liner|vessel)"), (r"sg_tubes", r"sg_header_.*"), (r"sg_liner|blower_inlet", r"sg_nozzle_out"), (r"feed_line_1", r"sg_tubes"),  # the line, the ring and the tubes are welded in one place
+    (r"steam_line_1|feed_line_1", r"sg_(case|liner|vessel)"), (r"sg_tubes|sg_bundle_.*", r"sg_header_.*|sg_bundle_.*"), (r"sg_liner|blower_inlet", r"sg_nozzle_out"), (r"feed_line_1", r"sg_tubes"),  # the line, the ring and the tubes are welded in one place
     (r"hot_duct", r"vessel_nozzle_hot"), (r"vessel_head", r"vessel_head_nozzle_top"), (r"blower.*", r"blower.*"),
     # The molten salt reactor
     (r"vessel", r"distributor|vessel_nozzle_.*"), (r"distributor", r"vessel_nozzle_in"), (r"vessel_nozzle_(neck|in|drain)", r"fuel_out|fuel_back|rod_drives|drain_1"),

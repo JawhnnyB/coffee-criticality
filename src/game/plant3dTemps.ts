@@ -17,6 +17,8 @@ export type PlantFlow = { loop: number; steam: number; feed: number };
 export type PlantNow = {
   temps: PlantTemps;
   flow: PlantFlow;
+  /** How a part warms from its bottom to its top: [share of its height, Celsius]. For color only, never for a number. */
+  rise?: Partial<Record<string, [number, number][]>>;
   /** The ends of the color ramp, Celsius. */
   range: [number, number];
   /** Core power, 1 is full, and how far the rods are in. */
@@ -59,7 +61,11 @@ function pebbleFull(): PlantNow {
   // The live model stops at the helium. Steam and feedwater are the design's: IAEA-TECDOC-1382 part 2, table 4-1.
   const [feed, steam] = [104, 440];
   const flow = r.flowPct / 100;
-  return { temps: { hot: r0(r.tOut), cold: r0(r.tIn), steam, feed, tubes: [feed, steam] }, flow: { loop: flow, steam: flow, feed: flow }, range: [100, 700], power: 1, rods: 0, level: 0 };
+  // Water warms, boils at one temperature (250 °C at the design's 4.0 MPa), and only then gets hotter. Where along the
+  // tube each part begins is by eye.
+  const boil = 250;
+  const rise: PlantNow["rise"] = { tubes: [[0, feed], [0.3, boil], [0.8, boil], [1, steam]] };
+  return { rise, temps: { hot: r0(r.tOut), cold: r0(r.tIn), steam, feed, tubes: [feed, steam] }, flow: { loop: flow, steam: flow, feed: flow }, range: [100, 700], power: 1, rods: 0, level: 0 };
 }
 
 function msrFull(): PlantNow {
