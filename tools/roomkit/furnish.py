@@ -333,12 +333,40 @@ def maintenance():
 CABS = [('cab_catch', 'CATCH', '#e8b830', '#8a4a2c'), ('cab_delay', 'DELAY', '#7fc08a', '#2f6a5a'), ('cab_rods', 'RODS', '#8ab8d0', '#3f5f8a'), ('cab_load', 'LOAD', '#f0985a', '#a8482e'), ('cab_phys', 'PHYS', '#ffe080', '#5a4a8a'), ('cab_pebble', 'PEBBLE', '#f0b088', '#7a3a4a'),
         ('cab_fish', 'FISH', '#a8dcf0', '#2f6a8a'), ('cab_golf', 'GOLF', '#a8d880', '#3a6a3c'), ('cab_bowl', 'BOWL', '#f0d0a0', '#8a5a34'), ('cab_horde', 'HORDE', '#f09080', '#7a2c34'), ('cab_plot', 'PLOT', '#9ad0c8', '#34546a'), ('cab_floor', 'BOARD', '#fff0c8', '#a8703e')]
 SCREENS = Image.open(f'{HERE}/cab-screens.png').convert('RGBA')                     # each game's own picture, 30 by 20
+def screen(i):
+    """What's on it: the games as they are now (tools/roomkit/cabs.py), small. Delay, Rods, Pebble and the board keep the picture they had."""
+    cv = Cv(30, 20); word = CABS[i][1]; g = lambda c: hx(c)
+    if word == 'CATCH':
+        cv.r(0, 0, 30, 20, g('#8aa0a0')); [cv.r(0, y, 30, 1, g('#78908f')) for y in (6, 13)]; cv.r(3, 1, 24, 4, g('#3f7a5c')); cv.r(6, 2, 18, 1, PAPER)
+        for x, y in ((4, 8), (12, 8), (20, 8), (4, 15), (12, 14), (20, 15)): cv.r(x - 1, y + 2, 8, 2, g('#5a686c')); cv.r(x, y, 6, 3, g('#d8402e')); cv.r(x + 2, y + 1, 2, 1, g('#ffe6a8'))
+    elif word == 'FISH':
+        [cv.r(0, y, 30, 2, g(c)) for y, c in ((0, '#7a5684'), (2, '#c8708a'), (4, '#eaa06a'), (6, '#f8cc88'))]; cv.r(0, 8, 30, 12, g('#3f6a84')); cv.r(0, 13, 30, 7, g('#284a66')); cv.r(20, 3, 4, 4, g('#fff0c0')); cv.r(0, 6, 8, 2, WOODL); cv.r(5, 8, 2, 12, WOODD); cv.r(3, 2, 3, 4, g('#4f8f9c')); cv.r(3, 0, 3, 2, g('#8a5a34')); cv.d.line([(6, 3), (12, 0), (17, 8)], fill=PAPER); cv.r(16, 8, 3, 2, g('#e0483a')); cv.r(17, 13, 7, 3, g('#f0b840')); cv.r(24, 12, 2, 5, g('#c86a30')); cv.px(18, 14, INK)
+    elif word == 'GOLF':
+        cv.r(0, 0, 30, 20, g('#7fb050')); cv.r(2, 3, 26, 14, WOODD); cv.r(3, 4, 24, 12, g('#58a65a')); [cv.d.line([(x, 15), (x + 11, 4)], fill=g('#4f9a52')) for x in (3, 8, 13)]; cv.r(20, 11, 4, 2, g('#17231a')); cv.r(21, 4, 1, 8, PAPER); cv.r(22, 4, 4, 3, g('#e0483a')); cv.r(7, 11, 2, 2, g('#ffffff')); cv.r(12, 13, 6, 2, g('#e8d298'))
+    elif word == 'BOWL':
+        cv.r(0, 0, 30, 20, g('#3a2230')); cv.r(5, 1, 20, 4, g('#c8605a')); cv.r(5, 3, 20, 2, g('#f4b860')); cv.d.polygon([(11, 8), (18, 8), (25, 19), (4, 19)], fill=g('#e0a860')); cv.d.line([(14, 8), (12, 19)], fill=g('#c8904c')); cv.d.line([(16, 8), (18, 19)], fill=g('#c8904c')); [(cv.r(x, 5, 1, 4, PAPER), cv.px(x, 6, g('#d8402e'))) for x in (11, 13, 15, 17)]; cv.circle(14, 15, 3, g('#7a3a9a'), False); cv.px(13, 14, PAPER)
+    elif word == 'HORDE':
+        cv.r(0, 0, 30, 20, g('#2c3450')); cv.d.polygon([(8, 12), (29, 3), (29, 19)], fill=g('#6a7894')); cv.r(4, 8, 5, 5, g('#8a5a34')); cv.r(5, 10, 4, 3, g('#f0c8a0')); cv.r(4, 13, 5, 5, g('#b06a34')); cv.r(9, 13, 4, 2, INK)
+        for x, y in ((18, 5), (24, 10), (17, 13)): cv.r(x, y, 5, 5, g('#7fa868')); cv.r(x, y, 5, 1, g('#4a4238')); cv.px(x + 1, y + 2, g('#ffe860')); cv.px(x + 3, y + 2, g('#ffe860')); cv.r(x, y + 5, 5, 2, g('#5a6a78'))
+    elif word == 'PLOT':
+        cv.r(0, 0, 30, 20, g('#d8b888')); cv.r(0, 0, 30, 2, PAPER); [cv.r(x, 0, 1, 2, g('#b8a888')) for x in range(2, 30, 4)]
+        for j in range(2):
+            for k in range(3): x, y = 1 + k * 10, 5 + j * 8; cv.r(x, y, 8, 6, WOODD); cv.r(x + 1, y + 1, 6, 4, g('#5a3820')); c = ('#e0483a', '#86bc5c', '#f4c840', '#86bc5c', '#f08a34', '#a8d880')[j * 3 + k]; cv.r(x + 2, y - 1, 4, 4, g('#4f8a3e')); cv.r(x + 3, y, 2, 2, g(c))
+    elif word == 'LOAD':
+        cv.r(0, 0, 30, 20, g('#100c14')); heat = ('#443d49', '#1eff46', '#245cff', '#a032ff')
+        for j, row in enumerate(((0, 1, 1, 0), (1, 2, 3, 1), (1, 2, 2, 1), (0, 1, 1, 0))): [cv.r(1 + k * 5, 1 + j * 5, 4, 4, g(heat[v])) for k, v in enumerate(row)]
+        [cv.r(22 + k * 2, 19 - h, 2, h, g('#2b2630')) or cv.px(22 + k * 2, 19 - h + 2, g('#ffe080')) for k, h in enumerate((7, 12, 9, 6))]
+    elif word == 'PHYS':
+        cv.r(0, 0, 30, 20, g('#100c14')); cv.circle(10, 10, 9, g('#16328a'), False); cv.circle(10, 10, 4, g('#b8b0a4'), False); cv.circle(10, 10, 3, g('#7038b0'), False); [cv.px(x, y, g(c)) for x, y, c in ((4, 6, '#1eff46'), (15, 5, '#1eff46'), (6, 15, '#1eff46'), (14, 15, '#1eff46'), (10, 3, '#ffffff'), (17, 11, '#ff1e2d'), (10, 9, '#ffe080'))]
+        [cv.r(21 + k, 17 - h, 1, h, g(c)) for k, (h, c) in enumerate(((3, '#1eff46'), (6, '#245cff'), (9, '#a032ff'), (11, '#ff1e2d'), (10, '#a032ff'), (7, '#245cff'), (4, '#1eff46'), (2, '#1eff46')))]
+    else: return SCREENS.crop((i * 30, 0, i * 30 + 30, 20))
+    return cv.im
 def cab(cv, i):
     """An arcade cabinet, not a slab: lit sign, the game behind glass, a deck with a stick, and somewhere for the coin. The coin light's the game's (roomLife.ts)."""
     _, word, sign_, side_ = CABS[i]; x, foot = 13 + (i % 6) * 64, 115 if i < 6 else 195; y = foot - 64; s, m = hx(side_), hx(sign_)
     under(cv, x, y, 38, foot); cv.r(x, y, 38, 64, INK); cv.r(x + 1, y + 1, 36, 61, s); cv.r(x + 1, y + 1, 2, 61, lit(s, .3)); cv.r(x + 35, y + 1, 2, 61, drk(s, .28)); [cv.d.line([(x + 1, yy), (x + 3, yy - 4)], fill=m) for yy in range(y + 18, foot - 3, 7)]
     cv.r(x + 2, y + 1, 34, 12, INK); cv.r(x + 3, y + 2, 32, 10, m); cv.r(x + 3, y + 2, 32, 2, lit(m, .55)); cv.r(x + 3, y + 10, 32, 2, drk(m, .16)); words(cv, x + 19 - (len(word) * 4 - 1) // 2, y + 5, word, INK)
-    cv.r(x + 2, y + 14, 34, 24, INK); cv.im.alpha_composite(SCREENS.crop((i * 30, 0, i * 30 + 30, 20)), (x + 4, y + 16)); [cv.px(x + 4 + a, y + 16 + b, hx('#100c14')) for a, b in ((0, 0), (29, 0), (0, 19), (29, 19))]
+    cv.r(x + 2, y + 14, 34, 24, INK); cv.im.alpha_composite(screen(i), (x + 4, y + 16)); [cv.px(x + 4 + a, y + 16 + b, hx('#100c14')) for a, b in ((0, 0), (29, 0), (0, 19), (29, 19))]
     poly(cv, [(x, y + 38), (x + 37, y + 38), (x + 40, y + 46), (x - 3, y + 46)], lit(s, .16)); cv.r(x, y + 39, 38, 1, lit(s, .5)); cv.r(x - 3, y + 45, 44, 3, INK); cv.r(x - 2, y + 45, 42, 1, drk(s, .1)); cv.r(x + 8, y + 37, 2, 6, INK); cv.circle(x + 8, y + 36, 3, hx('#e0483a')); cv.px(x + 7, y + 35, hx('#f8b0a0')); cv.r(x + 5, y + 43, 8, 1, INK)
     for j, c in enumerate(('#ffe080', '#7fd0a0', '#7fb8e8')): cv.r(x + 18 + j * 6, y + 40 + j % 2, 5, 4, INK); cv.r(x + 19 + j * 6, y + 40 + j % 2, 3, 3, hx(c))
     cv.r(x + 7, y + 49, 24, 12, INK); cv.r(x + 8, y + 50, 22, 10, hx('#4a4650')); cv.r(x + 8, y + 50, 22, 1, hx('#8a8690')); [(cv.r(xx, y + 51, 5, 7, INK), cv.r(xx + 2, y + 54, 1, 3, STEEL)) for xx in (x + 9, x + 24)]; cv.r(x + 25, y + 52, 3, 2, hx('#e8b830')); cv.r(x + 17, y + 54, 4, 3, INK); cv.r(x + 18, y + 55, 2, 1, STEEL); cv.r(x + 1, y + 61, 36, 2, drk(s, .5))
@@ -369,7 +397,21 @@ def parlor():
     cv.r(318, 46, 60, 21, INK); cv.r(319, 52, 58, 13, hx('#a8482e')); [cv.r(xx, 54, 12, 9, hx('#c8643c')) for xx in (322, 342, 362)]; cv.r(316, 45, 64, 7, INK); cv.r(317, 46, 62, 4, WOODL); cv.r(317, 46, 62, 1, lit(WOODL, .45)); [(cv.r(xx, 36, 9, 10, INK), cv.r(xx + 1, 38, 7, 7, hx(c)), cv.r(xx + 1, 37, 7, 1, PAPER), cv.r(xx + 2, 39, 1, 5, PAPER)) for xx, c in ((324, '#e0483a'), (336, '#7fc08a'))]; cv.r(352, 38, 18, 8, INK); cv.r(353, 39, 16, 6, hx('#c8ccc8')); cv.r(355, 40, 7, 3, hx('#24343c')); cv.r(356, 41, 4, 1, GREENL)
     lip(cv, 384, 256, '#4a5a7e', [])
     def bench(cv): x, foot = 154, 240; c = hx('#d8503e'); under(cv, x, foot, 46, foot); [(cv.r(xx, foot - 10, 5, 10, INK), cv.r(xx + 1, foot - 10, 3, 9, STEEL)) for xx in (x + 4, x + 37)]; cv.r(x, foot - 20, 46, 12, INK); cv.r(x + 1, foot - 19, 44, 6, lit(c, .14)); cv.r(x + 1, foot - 19, 44, 1, lit(c, .5)); cv.r(x + 1, foot - 13, 44, 4, drk(c, .18)); cv.r(x + 1, foot - 13, 44, 1, STEEL); [cv.r(xx, foot - 17, 1, 3, drk(c, .3)) for xx in (x + 12, x + 23, x + 34)]
-    return cv, [(CABS[i][0], 112 if i < 6 else 192, lambda c, i=i: cab(c, i)) for i in range(12)] + [('chair', 238, bench)]
+    def case(cv):
+        """Where tokens turn into kettles. A glass counter, low enough to look down into, with the six of them in it."""
+        x, foot, w = 250, 241, 82; m = hx('#a8482e'); under(cv, x, foot, w, foot); cv.r(x, foot - 31, w, 31, INK); cv.r(x + 1, foot - 30, w - 2, 9, WOODL); cv.r(x + 1, foot - 30, w - 2, 1, lit(WOODL, .5)); cv.r(x + 3, foot - 28, w - 6, 6, hx('#8fb8b8')); cv.r(x + 3, foot - 28, w - 6, 1, hx('#d8f0ec')); [cv.d.line([(xx, foot - 23), (xx + 5, foot - 28)], fill=hx('#e8fbf6')) for xx in (x + 12, x + 16, x + 58)]
+        cv.r(x + 1, foot - 21, w - 2, 20, m); cv.r(x + 3, foot - 21, w - 6, 14, INK); cv.r(x + 4, foot - 20, w - 8, 12, hx('#5a3040')); cv.r(x + 4, foot - 20, w - 8, 2, hx('#ffe6a8')); cv.r(x + 4, foot - 18, w - 8, 2, hx('#8a5048')); cv.r(x + 4, foot - 9, w - 8, 1, hx('#c88a54'))
+        cv.r(x + 1, foot - 6, w - 2, 5, m); cv.r(x + 1, foot - 2, w - 2, 1, drk(m, .3)); cv.r(x + 1, foot - 21, 1, 20, lit(m, .4)); cv.r(x + 26, foot - 8, 30, 9, INK); cv.r(x + 27, foot - 7, 28, 7, hx('#ffe080')); words(cv, x + 30, foot - 6, 'PRIZES', INK)
+        g = foot - 9; at = lambda i: x + 6 + i * 12
+        k = at(0); cv.r(k + 1, g - 5, 6, 5, hx('#a8b8c0')); cv.r(k + 1, g - 3, 6, 1, hx('#d8503e')); cv.r(k + 7, g - 5, 2, 1, hx('#a8b8c0')); cv.r(k + 3, g - 7, 2, 1, hx('#d8503e')); cv.px(k, g - 4, hx('#e8b830'))
+        k = at(1); cv.r(k + 3, g - 8, 3, 8, hx('#f0dcb0')); cv.r(k + 2, g - 4, 5, 4, hx('#f0dcb0')); cv.r(k + 3, g - 6, 3, 1, hx('#d8503e')); cv.r(k + 6, g - 4, 1, 4, hx('#c8a878'))
+        k = at(2); cv.r(k, g - 6, 10, 5, PAPER); cv.r(k, g - 3, 10, 1, hx('#e8a03c')); [cv.r(xx, g - 5, 2, 2, hx('#7fc8d8')) for xx in (k + 1, k + 4, k + 7)]; cv.r(k + 1, g - 1, 2, 1, INK); cv.r(k + 7, g - 1, 2, 1, INK)
+        k = at(3); cv.r(k + 2, g - 5, 6, 5, hx('#e8b830')); cv.r(k + 3, g - 8, 4, 1, hx('#c8d0d4')); cv.r(k + 3, g - 8, 1, 3, hx('#c8d0d4')); cv.r(k + 6, g - 8, 1, 3, hx('#c8d0d4')); cv.r(k + 4, g - 3, 2, 2, INK)
+        k = at(4); cv.circle(k + 4, g - 4, 3, hx('#a8b8c8'), False); cv.circle(k + 4, g - 4, 2, PAPER, False); cv.r(k + 3, g - 5, 2, 1, hx('#d8402e')); cv.r(k + 3, g - 1, 3, 1, hx('#e8b830'))
+        k = at(5); cv.r(k + 1, g - 6, 3, 6, hx('#4f8f4a')); cv.r(k + 5, g - 8, 3, 7, hx('#5fa055')); cv.r(k + 1, g - 2, 5, 2, hx('#3a6a3a')); cv.r(k + 5, g - 3, 5, 2, hx('#4f8f4a')); cv.r(k + 1, g - 5, 3, 1, hx('#e8c040')); cv.r(k + 5, g - 7, 3, 1, hx('#e8c040'))
+        # a bell to ring, and the roll the tickets come off
+        cv.r(x + 60, foot - 34, 9, 6, INK); cv.r(x + 61, foot - 33, 7, 3, hx('#e8b830')); cv.r(x + 62, foot - 33, 3, 1, hx('#fff0b0')); cv.r(x + 64, foot - 35, 1, 2, INK); cv.r(x + 8, foot - 35, 9, 8, INK); cv.r(x + 9, foot - 34, 7, 6, PAPER); cv.r(x + 11, foot - 32, 3, 2, hx('#c8503e'))
+    return cv, [(CABS[i][0], 112 if i < 6 else 192, lambda c, i=i: cab(c, i)) for i in range(12)] + [('chair', 238, bench), ('prizes', 240, case)]
 
 ROOMS = {'parlor': parlor, 'corridor': corridor, 'control': control, 'engineering': engineering, 'breakroom': breakroom, 'reactor': reactor, 'maintenance': maintenance}
 def pieces(name):
@@ -416,7 +458,7 @@ if __name__ == '__main__':
     # The light in the four rooms that have it painted (cafeLife.ts ROOM_LIGHT). The two halls get theirs from render.ts.
     LIGHT = {                                              # tubes on the ceiling, lamps (x, the shade's y, where its light lands), glass to leave alone
         'corridor': ((31, 119, 261, 343), ((80, 148, 190),), ()), 'control': ((32, 330), ((296, 58, 118),), ((62, 78, 100, 40), (186, 2, 94, 36), (130, 10, 50, 28), (232, 72, 24, 20))),
-        'engineering': ((146, 215, 328), ((146, 148, 192),), ((56, 12, 68, 18), (201, 99, 10, 10))), 'breakroom': ((29, 193), (), ((100, 12, 60, 16),)), 'parlor': ((48, 112, 272, 336), (), (), tuple(q for i in range(12) for X, Y in [(13 + i % 6 * 64, (51, 131)[i // 6])] for q in ((X + 4, Y + 16, 30, 20, 48), (X + 3, Y + 2, 32, 10, 63))))}
+        'engineering': ((146, 215, 328), ((146, 148, 192),), ((56, 12, 68, 18), (201, 99, 10, 10))), 'breakroom': ((29, 193), (), ((100, 12, 60, 16),)), 'parlor': ((48, 112, 272, 336), (), (), tuple(q for i in range(12) for X, Y in [(13 + i % 6 * 64, (51, 131)[i // 6])] for q in ((X + 4, Y + 16, 30, 20, 48), (X + 3, Y + 2, 32, 10, 63))) + ((254, 221, 74, 12, 54),))}
     def lamps(w, h, tubes, lights, glass, glow=()):
         """Soft, and where two meet the brighter one wins, so there's no edge to a pool of light and no notch between two."""
         a = [[0.0] * w for _ in range(h)]
@@ -430,7 +472,7 @@ if __name__ == '__main__':
         im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); im.putdata([(255, 226, 164, round(v / 3) * 3) if v >= 2 else (0, 0, 0, 0) for q in a for v in q]); return im
     def shade(w, h):
         im = Image.new('RGBA', (w, h), (232, 216, 210, 255)); im.paste((246, 238, 234, 255), (3, 3, w - 3, h - 3)); im.paste((255, 255, 255, 255), (7, 7, w - 7, h - 7)); return im
-    V, code, ok, t = 'p1', f'{ROOT}/src/game/roomAtlas.ts', True, open(f'{ROOT}/src/game/roomAtlas.ts').read(); check = '--check' in sys.argv
+    V, code, ok, t = {'parlor': 'p2'}, f'{ROOT}/src/game/roomAtlas.ts', True, open(f'{ROOT}/src/game/roomAtlas.ts').read(); check = '--check' in sys.argv
     for n in ROOMS:
         base, ps = pieces(n); W, H = base.size; x = W; y = wide = 0; place = []; at = {}
         for i, (kind, foot, px, py, im) in sorted(enumerate(ps), key=lambda q: (-q[1][4].width, -q[1][4].height)):
@@ -438,7 +480,7 @@ if __name__ == '__main__':
             place.append((im, x, y)); at[i] = f'    {{ kind: "{kind}", x: {px}, y: {py}, foot: {foot}, sx: {x}, sy: {y}, sw: {im.width}, sh: {im.height} }},'; y += im.height; wide = max(wide, im.width)
         sheet = Image.new('RGBA', (x + wide, H), (0, 0, 0, 0)); sheet.paste(base, (0, 0)); [sheet.alpha_composite(im, (sx, sy)) for im, sx, sy in place]; out = {'plant': sheet}
         if n in LIGHT: out['plant-lamps'] = lamps(W, H, *LIGHT[n]); out['plant-shade'] = shade(W, H)
-        a = t.index(f'  {n}: {{'); b = t.index('  ] },', a) + len('  ] },'); lines = f'  {n}: {{ src: "/art/rooms/{n}/plant.png?v={V}", stamps: [\n' + '\n'.join(at[i] for i in sorted(at, key=lambda i: (ps[i][1], i))) + '\n  ] },'
+        a = t.index(f'  {n}: {{'); b = t.index('  ] },', a) + len('  ] },'); lines = f'  {n}: {{ src: "/art/rooms/{n}/plant.png?v={V.get(n, "p1")}", stamps: [\n' + '\n'.join(at[i] for i in sorted(at, key=lambda i: (ps[i][1], i))) + '\n  ] },'
         if check:
             for k, im in out.items(): f = f'{ROOT}/public/art/rooms/{n}/{k}.png'; same = os.path.exists(f) and Image.open(f).convert('RGBA').tobytes() == im.tobytes(); ok &= same; same or print(n, k, 'DIFFERS')
             ok &= t[a:b] == lines; t[a:b] == lines or print(n, 'stamps DIFFER'); continue

@@ -77,8 +77,8 @@ export const ROOM_LIGHT: Record<string, RoomLight> = {
   },
   // No window to the sky. The parlor sits behind the café.
   parlor: {
-    shade: "/art/rooms/parlor/plant-shade.png?v=p1",
-    lamps: "/art/rooms/parlor/plant-lamps.png?v=p1",
+    shade: "/art/rooms/parlor/plant-shade.png?v=p2",
+    lamps: "/art/rooms/parlor/plant-lamps.png?v=p2",
     window: "/art/rooms/parlor/candy-window.png?v=candy2",
     glass: { x: 0, y: 0, w: 0, h: 0 },
     inside: [],

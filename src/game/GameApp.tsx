@@ -27,7 +27,7 @@ import {
   type Period,
   type RoomId,
 } from "./content";
-import { Arcade, ArcadeHall, CabLevelFrame, type CabId } from "./Arcade";
+import { ArcadeHall, CabLevelFrame, type CabId } from "./Arcade";
 import { ReactorTrainer } from "./ReactorTrainer";
 import { ReactorBuilder } from "./ReactorBuilder";
 import { keysOwned, pauseOwned } from "./keyOwner";
@@ -150,7 +150,7 @@ import { cabLevel, LADDERS, recordCab } from "./cabLevels";
 import { hostDayTrust } from "./hostTrust";
 import { ShiftBar } from "./ShiftBar";
 import { PrizeShelf } from "./PrizeShelf";
-import { readJar, tokensForRun, writeJar } from "./parlorPrizes";
+import { readJar, TOYS, tokensForRun, toyState, writeJar } from "./parlorPrizes";
 import { CULTURE_INFO, cultureAxes, cultureOf } from "./floorCulture";
 import { RETURNING_FLAG, applyCrew, readCarry, snapshotCrew, writeCarry } from "./crewCarry";
 import {
@@ -417,16 +417,9 @@ function later(load: () => Promise<{ default: (props: any) => ReactNode }>) {
   };
 }
 
-const FishGame = later(() => import("./Leisure").then((m) => ({ default: m.FishGame })));
-const PlotGame = later(() => import("./Leisure").then((m) => ({ default: m.PlotGame })));
-const HordeGame = later(() => import("./Horde").then((m) => ({ default: m.HordeGame })));
+const CabinetGame = later(() => import("./cabs/Cabinet").then((m) => ({ default: m.CabinetGame })));
+const PrizeRoom = later(() => import("./PrizeShelf").then((m) => ({ default: m.PrizeRoom })));
 const DelayGame = later(() => import("./DelayGame").then((m) => ({ default: m.DelayGame })));
-const PhysicsGame = later(() => import("./PhysicsGame").then((m) => ({ default: m.PhysicsGame })));
-const GolfGame = later(() => import("./MoreGames").then((m) => ({ default: m.GolfGame })));
-const RodsGame = later(() => import("./MoreGames").then((m) => ({ default: m.RodsGame })));
-const PebbleGame = later(() => import("./MoreGames").then((m) => ({ default: m.PebbleGame })));
-const BowlGame = later(() => import("./MoreGames").then((m) => ({ default: m.BowlGame })));
-const LoadGame = later(() => import("./LoadGame").then((m) => ({ default: m.LoadGame })));
 const NightRotation = later(() => import("./NightWatch").then((m) => ({ default: m.NightRotation })));
 
 export function GameApp() {
@@ -514,6 +507,9 @@ export function GameApp() {
   const [askWipe, setAskWipe] = useState(false);
   const [booted, setBooted] = useState(false);
   const [look, setLook] = useState<PlayerLook>(DEFAULT_PLAYER_LOOK);
+  /** Mabel's prize case is open, not the list of cabinets. */
+  const [prizes, setPrizes] = useState(false);
+  useEffect(() => { if (mode !== "cabs") setPrizes(false); }, [mode]);
   const [, bump] = useState(0);
   const refresh = () => bump((n) => n + 1);
   /**
@@ -2061,11 +2057,29 @@ export function GameApp() {
   const deskHosted = s.deskHost && DESK_HOSTS.includes(mode);
   const deskShown = mode === "desktop" || deskHosted;
   // Sim overlays: full screen from the world, inside a desktop window when the desktop launched them.
+  const leaveCab = () => {
+    abortOverlay(s);
+    applyMode(s.mode);
+    playBlip("click");
+    refresh();
+  };
+  const cab = CAB_OF[mode];
+  // From a ticket or the evening, or because you walked up to the case.
+  const atPrizes = prizes || (s.returnMode === "play" && s.nearId === "cab-prizes");
   const simOverlays = (
     <>
-        {mode === "cabs" && (
+        {mode === "cabs" && atPrizes ? (
+          <PrizeRoom
+            flags={s.flags}
+            back={s.returnMode === "eod" ? "Back" : "Leave"}
+            onBought={() => playBlip("ok")}
+            onLeave={() => { setPrizes(false); leaveCab(); }}
+          />
+        ) : null}
+        {mode === "cabs" && !atPrizes && (
           <ArcadeHall
             fromEod={s.returnMode === "eod"}
+            levelOf={(id: CabId) => (LADDERS[id] ? cabLevel(s.flags, id) : null)}
             onPick={stableHandler("ov1:onPick", (id: CabId) => {
               openCab(s, id, s.returnMode === "eod" ? "eod" : "play");
               applyMode(s.mode);
@@ -2081,67 +2095,27 @@ export function GameApp() {
           </ArcadeHall>
         )}
 
-        {mode === "fish" && (
-          <CabLevelFrame level={cabLevel(s.flags, "fish")}>
-          <FishGame
-            level={cabLevel(s.flags, "fish")}
-            onDone={stableHandler("ov3:onDone", (score: number) => {
-              noteCab(s, "fish", score);
-              finishLeisure(s, score);
-              applyMode(s.mode);
-              playBlip("ok");
-              refresh();
-            })}
-            onAbort={stableHandler("ov4:onAbort", () => {
-              abortOverlay(s);
-              applyMode(s.mode);
-              refresh();
-            })}
-          />
+        {cab ? (
+          <CabLevelFrame level={LADDERS[cab] ? cabLevel(s.flags, cab) : 0}>
+            <CabinetGame
+              key={mode}
+              id={cab}
+              level={cabLevel(s.flags, cab)}
+              day={s.day}
+              look={look}
+              plant={s.plant?.type}
+              from={s.flags.physMc ? "mc" : undefined}
+              back={s.returnMode === "eod" ? "Back" : "Leave"}
+              onPay={(score: number, left: number) => { const got = payCab(s, cab, score, left); refresh(); return got; }}
+              onLeave={leaveCab}
+              onPrizes={() => { setPrizes(true); s.mode = "cabs"; applyMode("cabs"); refresh(); }}
+            />
           </CabLevelFrame>
-        )}
-        {mode === "plot" && (
-          <CabLevelFrame level={cabLevel(s.flags, "plot")}>
-          <PlotGame
-            level={cabLevel(s.flags, "plot")}
-            onDone={stableHandler("ov5:onDone", (score: number) => {
-              noteCab(s, "plot", score);
-              finishLeisure(s, score);
-              applyMode(s.mode);
-              playBlip("ok");
-              refresh();
-            })}
-            onAbort={stableHandler("ov6:onAbort", () => {
-              abortOverlay(s);
-              applyMode(s.mode);
-              refresh();
-            })}
-          />
-          </CabLevelFrame>
-        )}
-
-        {mode === "horde" && (
-          <CabLevelFrame level={cabLevel(s.flags, "horde")}>
-          <HordeGame
-            level={cabLevel(s.flags, "horde")}
-            onDone={stableHandler("ov7:onDone", (score: number) => {
-              noteCab(s, "horde", score);
-              finishLeisure(s, score);
-              applyMode(s.mode);
-              playBlip("ok");
-              refresh();
-            })}
-            onAbort={stableHandler("ov8:onAbort", () => {
-              abortOverlay(s);
-              applyMode(s.mode);
-              refresh();
-            })}
-          />
-          </CabLevelFrame>
-        )}
+        ) : null}
         {mode === "delay" && (
           <DelayGame
             onDone={stableHandler("ov9:onDone", (score: number) => {
+              payDelay(s, score);
               finishLeisure(s, score);
               applyMode(s.mode);
               playBlip("ok");
@@ -2154,139 +2128,6 @@ export function GameApp() {
             })}
           />
         )}
-        {mode === "golf" && (
-          <CabLevelFrame level={cabLevel(s.flags, "golf")}>
-          <GolfGame
-            level={cabLevel(s.flags, "golf")}
-            onDone={stableHandler("ov11:onDone", (score: number) => {
-              noteCab(s, "golf", score);
-              finishLeisure(s, score);
-              applyMode(s.mode);
-              playBlip("ok");
-              refresh();
-            })}
-            onAbort={stableHandler("ov12:onAbort", () => {
-              abortOverlay(s);
-              applyMode(s.mode);
-              refresh();
-            })}
-          />
-          </CabLevelFrame>
-        )}
-        {mode === "rods" && (
-          <CabLevelFrame level={cabLevel(s.flags, "rods")}>
-          <RodsGame
-            level={cabLevel(s.flags, "rods")}
-            onDone={stableHandler("ov13:onDone", (score: number) => {
-              noteCab(s, "rods", score);
-              finishLeisure(s, score);
-              applyMode(s.mode);
-              playBlip("ok");
-              refresh();
-            })}
-            onAbort={stableHandler("ov14:onAbort", () => {
-              abortOverlay(s);
-              applyMode(s.mode);
-              refresh();
-            })}
-          />
-          </CabLevelFrame>
-        )}
-        {mode === "pebble" && (
-          <CabLevelFrame level={cabLevel(s.flags, "pebble")}>
-          <PebbleGame
-            level={cabLevel(s.flags, "pebble")}
-            onDone={stableHandler("ov15:onDone", (score: number) => {
-              noteCab(s, "pebble", score);
-              finishLeisure(s, score);
-              applyMode(s.mode);
-              playBlip("ok");
-              refresh();
-            })}
-            onAbort={stableHandler("ov16:onAbort", () => {
-              abortOverlay(s);
-              applyMode(s.mode);
-              refresh();
-            })}
-          />
-          </CabLevelFrame>
-        )}
-        {mode === "bowl" && (
-          <CabLevelFrame level={cabLevel(s.flags, "bowl")}>
-          <BowlGame
-            level={cabLevel(s.flags, "bowl")}
-            onDone={stableHandler("ov17:onDone", (score: number) => {
-              noteCab(s, "bowl", score);
-              finishLeisure(s, score);
-              applyMode(s.mode);
-              playBlip("ok");
-              refresh();
-            })}
-            onAbort={stableHandler("ov18:onAbort", () => {
-              abortOverlay(s);
-              applyMode(s.mode);
-              refresh();
-            })}
-          />
-          </CabLevelFrame>
-        )}
-        {mode === "phys" && (
-          <PhysicsGame
-            plantType={s.plant?.type ?? "pwr"}
-            startLab={s.flags.physMc ? "mc" : "pin"}
-            onDone={stableHandler("ov19:onDone", (score: number) => {
-              s.flags.physMc = false;
-              finishLeisure(s, score);
-              applyMode(s.mode);
-              playBlip("ok");
-              refresh();
-            })}
-            onAbort={stableHandler("ov20:onAbort", () => {
-              s.flags.physMc = false;
-              abortOverlay(s);
-              applyMode(s.mode);
-              refresh();
-            })}
-          />
-        )}
-        {mode === "load" && (
-          <LoadGame
-            onDone={stableHandler("ov21:onDone", (score: number) => {
-              finishLeisure(s, score);
-              applyMode(s.mode);
-              playBlip("ok");
-              refresh();
-            })}
-            onAbort={stableHandler("ov22:onAbort", () => {
-              abortOverlay(s);
-              applyMode(s.mode);
-              refresh();
-            })}
-          />
-        )}
-
-        {mode === "arcade" && (
-          <CabLevelFrame level={cabLevel(s.flags, "catch")}>
-          <Arcade
-            day={s.day}
-            fromEod={s.returnMode === "eod"}
-            level={cabLevel(s.flags, "catch")}
-            onDone={stableHandler("ov23:onDone", (score: number, leftover = 0) => {
-              noteCab(s, "catch", score);
-              finishArcade(s, score, leftover);
-              applyMode(s.mode);
-              playBlip("ok");
-              refresh();
-            })}
-            onAbort={stableHandler("ov24:onAbort", () => {
-              abortOverlay(s);
-              applyMode(s.mode);
-              refresh();
-            })}
-          />
-          </CabLevelFrame>
-        )}
-
         {mode === "reactor" && (
           <ReactorTrainer
             job={flowOn(s) && s.day === 3}
@@ -2942,6 +2783,7 @@ export function GameApp() {
               applyMode(s.mode);
               refresh();
             }}
+            onPrizes={() => { openArcade(s, "eod"); setPrizes(true); applyMode(s.mode); refresh(); }}
             onNext={() => {
               setEveWho(null);
               nextDay(s);
@@ -3782,8 +3624,11 @@ function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui
   );
 }
 
+/** Is there anything in the case, or anything to spend on it? Before your first game there isn't. */
+const prizesToSee = (f: Record<string, boolean>) => readJar().tokens > 0 || TOYS.some((t) => toyState(t, f, readJar()) !== "locked");
+
 /** The evening, then what the floor writes back. The day is already closed (sim.ts finishDay). */
-function FlowEvening({ s, say, who, setWho, onCab, onNext, refresh }: { s: GameState; say: (t: string) => string; who: Evening | null; setWho: (w: Evening | null) => void; onCab: (cab: EveCab) => void; onNext: () => void; refresh: () => void }) {
+function FlowEvening({ s, say, who, setWho, onCab, onPrizes, onNext, refresh }: { onPrizes: () => void; s: GameState; say: (t: string) => string; who: Evening | null; setWho: (w: Evening | null) => void; onCab: (cab: EveCab) => void; onNext: () => void; refresh: () => void }) {
   setFlowVoice(say);
   const f = s.flags;
   const day = s.day;
@@ -3793,7 +3638,7 @@ function FlowEvening({ s, say, who, setWho, onCab, onNext, refresh }: { s: GameS
   const kit = planned(s) ? kitFor(s) : null;
   const week = flowWeek(weekOf(f), s.plant?.type);
   const parlorShut = closedRoom(contextOf(f).after ?? null, day) === "parlor";
-  if (day < 5 && !went && !who) return <EveningCard call={call} day={day} kit={kit} rested={day === 1 && restedDays(f)} noGames={parlorShut} onPick={(id) => { playBlip("ok"); setWho(id); }} />;
+  if (day < 5 && !went && !who) return <EveningCard call={call} day={day} kit={kit} rested={day === 1 && restedDays(f)} noGames={parlorShut} jar={readJar().tokens} onPrizes={parlorShut || !prizesToSee(f) ? undefined : onPrizes} onPick={(id) => { playBlip("ok"); setWho(id); }} />;
   if (day < 5 && !went && who) {
     const cab = parlorShut ? undefined : evenings(call, day, kit, day === 1 && restedDays(f)).find((e) => e.id === who)?.cab;
     const nth = [1, 2, 3, 4].filter((d) => d < day && f[`${evePrefix(d)}mabel`]).length;
@@ -4368,25 +4213,64 @@ function shortName(id: NpcId): string {
   return parts[0] === "Dr." ? parts[1] : parts[0];
 }
 
-/** Record a levelled cabinet run and say what it unlocked. */
-function noteCab(s: GameState, id: string, score: number) {
+/** The games Cabinet.tsx runs, by the mode sim.ts calls them. */
+const CAB_OF: Partial<Record<Mode, string>> = { fish: "fish", plot: "plot", horde: "horde", golf: "golf", rods: "rods", pebble: "pebble", bowl: "bowl", load: "load", phys: "phys", arcade: "catch" };
+
+/**
+ * A finished run at a cabinet: the level it opens, the tokens, the host's day, and what sim.ts does with a score. The
+ * player is still standing at the machine, so the mode sim.ts moves on to is put back until they walk away.
+ */
+function payCab(s: GameState, id: string, score: number, left = 0): { tokens: number; jar: number; opened: string | null } {
+  const { mode, returnMode } = s;
+  const got = noteCab(s, id, score);
+  if (id === "catch") finishArcade(s, score, left);
+  else {
+    // sim.ts keeps golf's lowest score, from when a score was strokes. It's higher-is-better now, so the board keeps the best.
+    const best = s.scores.golfBest;
+    finishLeisure(s, score);
+    if (id === "golf") s.scores.golfBest = Math.max(best, score);
+    // Load's five turns are eight now, and sim.ts still says five.
+    if (id === "load") {
+      const log = [...s.weekLog].reverse().find((e) => /LOAD\.CAB held five/.test(e.text));
+      if (log) log.text = `Day ${s.day} · LOAD.CAB held all eight turns.`;
+      if (score >= 9 && s.messages[0]) s.messages[0].text = "Mabel: Eight turns, and it never got past warm. I'll chalk it.";
+    }
+  }
+  s.mode = mode;
+  s.returnMode = returnMode;
+  return got;
+}
+/** Tokens for a run, into the jar. */
+function payTokens(s: GameState, id: string, score: number, cleared: boolean): { tokens: number; jar: number } {
+  const tokens = tokensForRun(s.flags, id, s.day, score, cleared), jar = readJar();
+  if (tokens > 0) writeJar({ ...jar, tokens: jar.tokens + tokens });
+  return { tokens, jar: jar.tokens + tokens };
+}
+/** Delay has its own screen (it's frozen), and it pays too: 1 for a run, 2 for holding it. */
+function payDelay(s: GameState, score: number) {
+  const { tokens, jar } = payTokens(s, "delay", score, score >= 9);
+  if (tokens > 0) pushMsg(s, `${tokens} token${tokens === 1 ? "" : "s"}. ${jar} in your jar.`);
+}
+
+/** Record a levelled cabinet run: what it paid, and what it opened. */
+function noteCab(s: GameState, id: string, score: number): { tokens: number; jar: number; opened: string | null } {
   const ladder = LADDERS[id];
-  if (!ladder) return;
+  // Load and Phys haven't got levels. They pay the second token for holding on to the end.
+  if (!ladder) return { ...payTokens(s, id, score, score >= (id === "phys" ? 8 : 7)), opened: null };
   const host = ladder.host;
   const level = cabLevel(s.flags, id); // before this run can unlock the next one
-  const out = recordCab(s.flags, id, cabLevel(s.flags, id), score, host ? { trust: s.trust[host], start: NPCS[host].startTrust } : undefined);
+  const out = recordCab(s.flags, id, level, score, host ? { trust: s.trust[host], start: NPCS[host].startTrust } : undefined);
   const extra = hostDayTrust(s.flags, id, s.day, score);
   if (extra) bumpTrust(s, extra.npc, extra.trust);
-  const name = id === "catch" ? "CATCH.CAB" : `${id.toUpperCase()}.CAB`;
-  // Parlor tokens (parlorPrizes.ts): a run pays 1, clearing the level's score pays 2, at most 3 a cabinet a day.
-  const paid = tokensForRun(s.flags, id, s.day, score, score >= ladder.clear[Math.min(level, 2) - 1]);
-  if (paid > 0) {
-    const jar = readJar();
-    writeJar({ ...jar, tokens: jar.tokens + paid });
-    pushMsg(s, `+${paid} token${paid === 1 ? "" : "s"} · ${jar.tokens + paid} in Mabel's jar.`);
-  }
-  if (out.unlocked) pushMsg(s, `${name} level ${out.unlocked}: ${ladder.what[out.unlocked - 1]}.`);
-  else if (out.waitsOn) pushMsg(s, `${name} level 3 is cleared. ${shortName(out.waitsOn)} sets it up once they trust you.`);
+  // A run pays 1, clearing the level's score pays 2, at most 3 a cabinet a day (parlorPrizes.ts).
+  const paid = payTokens(s, id, score, score >= ladder.clear[Math.min(level, 2) - 1]);
+  const toy = out.unlocked === 2 ? TOYS.find((t) => t.cab === id) : null;
+  return {
+    ...paid,
+    opened: out.unlocked
+      ? `Level ${out.unlocked} is open: ${ladder.what[out.unlocked - 1]}.${toy ? ` There's something for ${shortName(toy.npc)} in Mabel's case now.` : ""}`
+      : out.waitsOn ? `That clears level 3's score. ${shortName(out.waitsOn)} sets it up once they trust you.` : null,
+  };
 }
 
 function hallLabel(label: string, site: CutawayKind, room: string): string {

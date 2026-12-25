@@ -20,14 +20,14 @@ export interface LevelLadder {
 }
 
 export const LADDERS: Record<string, LevelLadder> = {
-  catch: { clear: [4, 4], what: ["48 s clock", "40 s clock", "34 s clock"] },
-  rods: { clear: [7, 7], what: ["band ±0.28", "band ±0.22", "band ±0.17"] },
-  pebble: { clear: [5, 6], what: ["wide gate", "narrower, quicker gate", "narrow, quick gate"] },
+  catch: { clear: [4, 4], what: ["44 s clock", "36 s clock", "30 s clock"] },
+  rods: { clear: [7, 7], what: ["startup", "holding it at power", "holding it while it drifts faster"] },
+  pebble: { clear: [6, 7], what: ["wide gate", "narrower, quicker gate", "narrow, quick gate"] },
   fish: { clear: [4, 5], what: ["calm water", "quicker fish", "quickest fish"] },
   golf: { clear: [8, 8], host: "mabel", what: ["slow greens", "quicker greens", "fast greens"] },
-  bowl: { clear: [7, 7], host: "jordan", what: ["dry lane", "the lane drifts", "the lane drifts hard"] },
-  horde: { clear: [20, 30], what: ["from round 1", "from round 3", "from round 5"] },
-  plot: { clear: [6, 8], what: ["45 s, pests slow", "40 s, more pests", "35 s, pests everywhere"] },
+  bowl: { clear: [7, 8], host: "jordan", what: ["dry lane", "the lane drifts", "the lane drifts hard"] },
+  horde: { clear: [40, 55], what: ["from round 1", "from round 3", "from round 5"] },
+  plot: { clear: [9, 10], what: ["45 s, pests slow", "40 s, more pests", "35 s, pests everywhere"] },
 };
 
 const key = (id: string, n: 2 | 3) => `cab:${id}:${n}`;
@@ -72,11 +72,11 @@ export function recordCab(
 
 /** Tuning a cabinet reads for its level. Index 0 is level 1. */
 export const TUNE = {
-  catchClock: [48, 40, 34],
+  catchClock: [44, 36, 30],
   rodsBand: [0.28, 0.22, 0.17],
   pebbleGate: [54, 44, 36],
   pebbleGateSpeed: [1, 1.2, 1.4],
-  fishSpeed: [1, 1.25, 1.5],
+  fishSpeed: [0.85, 1.1, 1.35],
   golfDamp: [2.4, 1.9, 1.5],
   // Drift in px/s² across the lane. 8 and 14 moved a ball one or two pixels: nobody could feel it. At 80 a
   // straight roll ends about two aim steps right; at 120 it needs reading every ball.

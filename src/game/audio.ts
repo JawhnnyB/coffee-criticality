@@ -740,6 +740,10 @@ function rustle(dur: number, gain: number, hp: number) {
   };
 }
 
+/** One note and one breath of noise, for the cabinets to build their sounds from (cabs/sounds.ts). */
+export const playNote = burst;
+export const playHiss = rustle;
+
 export function playBlip(kind: "ok" | "warn" | "click") {
   if (kind === "ok") burst(520, 0.16, 0.07);
   else if (kind === "warn") burst(220, 0.18, 0.07, "triangle", 160);

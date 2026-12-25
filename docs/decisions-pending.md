@@ -854,3 +854,11 @@ The owner asked for all three on 23 December: fix the reactor lessons, put the n
 - **The BWR and the pebble bed** sign at the finished run closest to k = 1 (1.015 and 1.014). A pebble run near 97 cm and a BWR run near 77 % blades would let both sign closer to 1.
 - **Holt in his chair on Thursday** is `scene-control-sat.png`, made by moving pixels that were already in his picture (`tools/artkit/scene_holt_sits.py`). No image model.
 - **No Navy or plant procedure was used.** The four steps follow OSHA's public lockout rule (29 CFR 1910.147: isolate, lock or tag, then check), and Tommy's four words were already in the game.
+
+## Mabel's arcade (24 December 2026)
+
+- **After-shift games are painted like the world**, not in the dark screen colours. That bends the rule approved on 22 December, so it's the owner's to keep or undo. The reactor games still follow it.
+- **Scores that clear a level** changed where the game did: Horde 40 and 55, Plot 9 and 10, Pebble 6 and 7, Bowl 7 and 8. Golf, Fish, Catch and Rods are as they were. (`src/game/cabLevels.ts`)
+- **A big fish counts for two.** Catfish and up.
+- **Load is eight turns** and Phys has three boards. `sim.ts` isn't edited, so its line about five turns is reworded after it's written (`payCab` in `GameApp.tsx`).
+- **Levels carry into next week.** They used to start again every Monday.

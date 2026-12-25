@@ -57,8 +57,11 @@ export interface CrewCarry {
   flags: string[];
 }
 
+/** A cabinet's level ("cab:golf:2"), so a prize you've earned is still in the case on Monday. Not what it paid today. */
+const CAB_LEVEL = /^cab:[a-z]+:[23]$/;
+
 export function carriedFlag(key: string): boolean {
-  return CARRY_NAMED.includes(key) || CARRY_PREFIXES.some((p) => key.startsWith(p));
+  return CARRY_NAMED.includes(key) || CARRY_PREFIXES.some((p) => key.startsWith(p)) || CAB_LEVEL.test(key);
 }
 
 /** What a finished (or abandoned) week leaves with the crew. Null when there was no shift to remember. */

@@ -1435,7 +1435,7 @@ export const STILLS: Record<string, { src: string; title: string; body: string; 
   lototo: still("/art/gen/stills/plate_lototo.png?v=beauty", "LOTOTO — finish the sentence", "Lock. Tag. Try. Zero energy."),
   verify: still("/art/gen/stills/plate_verify.png?v=beauty", "Independent verification", "A second set of eyes. Not a nod."),
   conservative: still("/art/gen/stills/plate_stop.png?v=beauty", "Stop when unsure", "Stop-work is allowed. Faster is how occurrence reports get born."),
-  scores: still("/art/gen/stills/glimpse_parlor.png?v=p1", "Mabel's board", "Chalk and high scores. The parlor remembers."),
+  scores: still("/art/gen/stills/glimpse_parlor.png?v=p2", "Mabel's board", "Chalk and high scores. The parlor remembers."),
 };
 
 /**
@@ -1506,7 +1506,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     w: 24 * TILE,
     h: 16 * TILE,
     muralH: 48,
-    art: "/art/gen/stills/glimpse_parlor.png?v=p1",
+    art: "/art/gen/stills/glimpse_parlor.png?v=p2",
     floor: "#3a2a1c",
     accent: "#c4783a",
     grout: "#2a1c14",
@@ -1528,6 +1528,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { rect: t(17, 9, 2, 3), kind: "cab_plot", label: "Plot", hit: [{ x: 269, y: 144, w: 38, h: 51 }] },
       { rect: t(21, 9, 2, 3), kind: "cab_floor", label: "Board", hit: [{ x: 333, y: 144, w: 38, h: 51 }] },
       { rect: t(10, 13, 2, 2), kind: "chair", block: false },
+      { rect: { x: 250, y: 208, w: 82, h: 33 }, kind: "prizes", label: "Prizes", hit: [{ x: 250, y: 224, w: 82, h: 17 }] },
     ],
     interacts: [
       { id: "cab-catch", rect: t(1, 4, 2, 3), label: "CATCH.CAB", kind: "arcade" },
@@ -1542,6 +1543,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { id: "cab-horde", rect: t(13, 9, 2, 3), label: "HORDE.CAB", kind: "horde" },
       { id: "cab-plot", rect: t(17, 9, 2, 3), label: "PLOT.CAB", kind: "plot" },
       { id: "cab-floor", rect: t(21, 9, 2, 3), label: "MABEL.BOARD", kind: "scores" },
+      { id: "cab-prizes", rect: { x: 250, y: 222, w: 82, h: 20 }, label: "The prize case", kind: "arcade" },
       { id: "sit-parlor", rect: t(10, 13, 2, 2), label: "Sit", kind: "sit" },
     ],
   },

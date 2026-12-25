@@ -1094,11 +1094,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* Safe: when there's more than fits, the top of it is still there to scroll to. */
   justify-content: center;
+  justify-content: safe center;
   background:
     radial-gradient(ellipse at 50% 42%, #3a2818 0%, #2a1c14 62%);
   color: #e8d8b8;
   padding: 12px 16px 16px;
+}
+.cabinet-screen:has(> .hall) {
+  justify-content: flex-start;
 }
 .cabinet-screen :where(p, h2, h3, li) {
   color: #e8d8b8;
@@ -1138,6 +1143,534 @@
     transparent 4px
   );
   mix-blend-mode: multiply;
+}
+/* The games (src/game/cabs/Cabinet.tsx). What's on the glass is the game. What comes out of the machine is paper. */
+.cabinet-screen .cab-hud {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 24px;
+  min-height: 24px;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 24px;
+  color: #ffe6b0;
+}
+.cabinet-screen .cab-foot {
+  display: flex;
+  flex: none;
+  width: min(100%, 720px);
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cab-host {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.cab-host p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+  animation: cab-say 0.24s ease-out;
+}
+.cab-face {
+  flex: none;
+  border: 2px solid #1a1410;
+  box-shadow: 0 0 0 2px #c4783a;
+  line-height: 0;
+  animation: cab-nod 0.3s ease-out;
+}
+.cab-btn,
+.cab-go {
+  flex: none;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid #1a1410;
+  background: #f3e6d0;
+  color: #2a2218;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.cab-go {
+  background: #e8a03c;
+  box-shadow: inset 0 -4px 0 #b8741c;
+  font-size: 16px;
+}
+.cab-btn:hover,
+.cab-go:hover {
+  filter: brightness(1.08);
+}
+.cab-go:active {
+  box-shadow: inset 0 2px 0 #b8741c;
+}
+.cab-btn:focus-visible,
+.cab-go:focus-visible {
+  outline: 3px solid #ffe6b0;
+  outline-offset: 2px;
+}
+.cab-quiet {
+  background: transparent;
+  border-color: #c4783a;
+  color: #f3e6d0;
+}
+.cab-under {
+  display: flex;
+  flex: none;
+  width: min(100%, 420px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.cab-under .cab-btn {
+  min-height: 48px;
+}
+.cab-under .cab-btn:only-child {
+  flex: 1;
+}
+.cab-pad {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  border: 3px solid #1a1410;
+  border-radius: 50%;
+  background: #4a3424;
+  box-shadow: inset 0 0 0 4px #6e4526;
+  touch-action: none;
+  user-select: none;
+}
+.cab-pad i {
+  position: absolute;
+  inset: 38px;
+  border: 3px solid #1a1410;
+  border-radius: 50%;
+  background: #d8503e;
+  box-shadow: inset 5px 5px 0 #f08c78;
+  transform: translate(var(--px, 0), var(--py, 0));
+}
+.cab-over {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  padding: 16px;
+  background: rgba(26, 14, 8, 0.55);
+}
+.cab-ticket {
+  width: min(100%, 400px);
+  margin: auto;
+  padding: 20px 22px 18px;
+  background: #f8edd6;
+  color: #2a2218;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: left;
+  /* Torn off a roll: a row of teeth top and bottom. */
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  animation: cab-pop 0.26s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.cab-ticket.cab-out {
+  animation: cab-print 0.55s steps(14);
+}
+.cabinet-screen .cab-ticket :where(h2, p, dt, dd, span, b) {
+  margin: 0;
+  color: #2a2218;
+}
+.cab-ticket h2 {
+  font-family: var(--font-title);
+  font-size: 26px;
+  line-height: 1.15;
+}
+.cab-ticket dl {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+.cab-ticket dl div {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: 10px;
+}
+.cabinet-screen .cab-ticket dt {
+  color: #8a4a1c;
+}
+.cabinet-screen .cab-ticket .cab-aim {
+  margin: 10px 0 14px;
+  padding-top: 10px;
+  border-top: 2px dashed #c8b088;
+}
+.cab-bar {
+  position: relative;
+  height: 24px;
+  margin: 12px 0 2px;
+  border: 2px solid #1a1410;
+  background: #d8c4a0;
+}
+.cab-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #e8a03c;
+  animation: cab-fill 0.7s 0.3s ease-out both;
+}
+.cab-bar b {
+  position: absolute;
+  inset: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: center;
+}
+.cabinet-screen .cab-coins {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin: 10px 0 14px;
+}
+.cab-coins i {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background: url("/art/cabs/token.png") center / 24px 24px no-repeat;
+  image-rendering: pixelated;
+  animation: cab-coin 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.cab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@keyframes cab-pop {
+  from { transform: scale(0.86); opacity: 0; }
+}
+@keyframes cab-print {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(-40px); }
+  to { clip-path: inset(0); }
+}
+@keyframes cab-fill {
+  from { width: 0; }
+}
+@keyframes cab-coin {
+  from { transform: translateY(-46px) rotate(-120deg); opacity: 0; }
+}
+@keyframes cab-say {
+  from { opacity: 0; transform: translateX(6px); }
+}
+@keyframes cab-nod {
+  40% { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cab-ticket,
+  .cab-ticket.cab-out,
+  .cab-coins i,
+  .cab-host p,
+  .cab-face,
+  .cab-bar i {
+    animation: none;
+  }
+}
+@media (max-width: 560px) {
+  .cab-ticket dl div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .cabinet-screen .cab-host p,
+  .cabinet-screen .cab-hud {
+    font-size: 13px;
+  }
+}
+/* Mabel's prize case (PrizeShelf.tsx): glass, a velvet shelf, and a jar with your tokens in it. */
+.cab-ticket.cab-wide {
+  position: relative;
+  width: min(100%, 560px);
+  margin: auto;
+}
+.hold-card {
+  width: min(92%, 360px);
+}
+.hold-card :where(h2, p) {
+  margin: 0 0 10px;
+  color: #2a2218;
+}
+.hold-card .hold-keys {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: #6a4a32;
+}
+.cab-more {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cab-more summary {
+  min-height: 28px;
+  cursor: pointer;
+  color: #8a4820;
+}
+.cab-more p {
+  margin: 6px 0 0;
+}
+.hall {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  font-family: var(--font-body);
+  text-align: left;
+}
+.hall header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hall h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 28px;
+  line-height: 1.1;
+  color: #ffe6b0;
+}
+.hall h3 {
+  margin: 14px 0 6px;
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 400;
+  color: #e8a03c;
+}
+.hall-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(186px, 1fr));
+  gap: 10px;
+}
+.hall-cab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 2px solid #1a1410;
+  background: #3c3252;
+  box-shadow: inset 0 0 0 2px #54467a;
+  color: #f3e6d0;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.hall-cab img {
+  flex: none;
+  width: 66px;
+  height: 100px;
+  image-rendering: pixelated;
+  transition: transform 0.14s;
+}
+.hall-cab b {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 400;
+  color: #ffe080;
+}
+.hall-cab i {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  color: #a8d8c0;
+}
+.hall-cab:hover,
+.hall-cab:focus-visible {
+  background: #4a3e66;
+  box-shadow: inset 0 0 0 2px #e8a03c;
+}
+.hall-cab:hover img {
+  transform: translateY(-3px);
+}
+.hall-cab:focus-visible {
+  outline: 3px solid #ffe6b0;
+  outline-offset: 2px;
+}
+.prize-room {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  padding: 12px;
+  background: rgba(26, 14, 20, 0.82);
+}
+.prize-frame {
+  width: min(100%, 940px);
+  margin: auto;
+  border: 6px solid #8a4a2c;
+  outline: 3px solid #1a1410;
+  background: #5a2e44;
+  box-shadow: inset 0 0 0 3px #c4783a;
+}
+.prize-frame header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #8a4a2c;
+}
+.prize-frame h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 24px;
+  line-height: 1.1;
+  color: #ffe6b0;
+}
+.prize-case {
+  width: 100%;
+  padding: 14px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+}
+.prize-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.prize-case .prize-top p,
+.prize-case .prize-foot {
+  margin: 0;
+  color: #ffeccc;
+}
+.prize-case .prize-top b {
+  font-size: 20px;
+  font-weight: 400;
+  color: #ffe080;
+}
+.prize-case .prize-top span {
+  display: block;
+  color: #e8cdb8;
+}
+.prize-jar {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border: 3px solid #1a1410;
+  border-top-width: 7px;
+  border-radius: 4px 4px 10px 10px;
+  background: #a8c8cc;
+  box-shadow: inset 5px 0 0 #d8ecec;
+  overflow: hidden;
+}
+.prize-jar i {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: url("/art/cabs/token.png") center / 12px 12px no-repeat;
+  image-rendering: pixelated;
+}
+.prize-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.prize {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 10px 10px;
+  border: 3px solid #1a1410;
+  background: #f8edd6;
+  color: #2a2218;
+}
+.prize-stand {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 0 -10px;
+  padding: 10px 0 6px;
+  background: linear-gradient(#7a3a58 0 70%, #c4783a 70% 74%, #8a4a2c 74%);
+}
+.prize-stand img {
+  image-rendering: pixelated;
+  transition: transform 0.18s;
+}
+.prize[data-state="shelf"] .prize-stand img {
+  animation: prize-bob 2.4s ease-in-out infinite;
+}
+.prize[data-state="locked"] .prize-stand img {
+  filter: brightness(0);
+  opacity: 0.4;
+}
+.prize[data-state="given"] .prize-stand img {
+  opacity: 0.35;
+}
+.prize[data-took] .prize-stand img {
+  animation: prize-took 0.7s ease-out;
+}
+.prize-who {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  border: 2px solid #1a1410;
+  line-height: 0;
+}
+.prize h3 {
+  margin: 4px 0 0;
+  font-family: var(--font-title);
+  font-size: 18px;
+  line-height: 1.15;
+  color: #2a2218;
+}
+.prize-say {
+  flex: 1;
+  color: #4a3828;
+}
+.prize-cost,
+.prize-note {
+  padding: 8px 0 2px;
+  border-top: 2px dashed #c8b088;
+  color: #6a3a18;
+}
+.prize-note {
+  color: #2f5a3c;
+}
+.prize .cab-go:disabled {
+  background: #d8c4a0;
+  box-shadow: none;
+  color: #5a4838;
+  cursor: default;
+}
+@keyframes prize-bob {
+  50% { transform: translateY(-3px); }
+}
+@keyframes prize-took {
+  35% { transform: translateY(-26px) scale(1.2); }
+}
+@media (max-width: 700px) {
+  .prize-stand {
+    justify-content: flex-start;
+    padding-left: 12px;
+  }
+  .prize-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prize .prize-stand img {
+    animation: none !important;
+  }
 }
 .cabinet-deck {
   display: flex;

@@ -1,74 +1,85 @@
 "use client";
 
 /**
- * Mabel's prize shelf, under the cabinets in the parlor. Rules: parlorPrizes.ts (named so it never clashes with this file on a case-insensitive disk).
- * Six toys, one per person but Holt. A toy goes on the shelf when you clear level 1 of that person's cabinet.
- * Card text uses divs: the cabinet screen colours every <p> cream for its dark glass, which vanishes on a light card.
- * Each toy is 24x24 pixel art (tools/artkit/toys.py) at 2x. Until you clear the cabinet it's only a shadow on the shelf.
+ * Mabel's prize case. Rules: parlorPrizes.ts (named so it never clashes with this file on a case-insensitive disk).
+ * Six toys, one per person but Holt. A toy goes in the case when you clear level 1 of that person's cabinet.
+ * Each toy is 24x24 pixel art (tools/artkit/toys.py) at 3x. Until you clear the cabinet it's only a shadow.
+ *
+ * It opens from the glass case in the parlor, from the ticket a cabinet prints, and from the evening.
  */
 import { useState } from "react";
+import { AnimeFace } from "./AnimeFace";
 import { plantOf, plantText } from "./coltVoice";
 import { NO_TOY_FOR_HOLT, TOYS, buyToy, readJar, toyArt, toyState, writeJar, type Jar } from "./parlorPrizes";
 import { SPEAKER } from "./floorTalks";
 
 export function PrizeShelf({ flags, onBought }: { flags: Record<string, boolean>; onBought?: () => void }) {
   const [jar, setJar] = useState<Jar>(readJar);
+  const [took, setTook] = useState<string | null>(null);
+  const left = TOYS.filter((t) => { const st = toyState(t, flags, jar); return st === "locked" || st === "shelf"; }).reduce((a, t) => a + t.cost, 0);
   return (
-    <section className="mt-5" data-testid="prize-shelf" aria-label="Mabel's prize shelf">
-      <p className="font-mono text-[10px] tracking-widest text-[#c9a227]">
-        PRIZE SHELF
-        <span className="ml-2 text-[#b5a48c]">
-          Tokens in the jar: <span data-testid="token-count" className="text-[#f3e6d0]">{jar.tokens}</span> · a run pays 1, clearing the level pays 2, up to 3 a cabinet a day
-        </span>
-      </p>
-      <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <section className="prize-case" data-testid="prize-shelf" aria-label="Mabel's prize case">
+      <div className="prize-top">
+        <div className="prize-jar" aria-hidden>{Array.from({ length: Math.min(24, jar.tokens) }, (_, i) => <i key={i} style={{ left: `${4 + ((i * 11) % 34)}px`, bottom: `${3 + Math.floor(i / 4) * 7}px` }} />)}</div>
+        <p>
+          <b data-testid="token-count">{jar.tokens}</b> token{jar.tokens === 1 ? "" : "s"} in your jar.
+          <span> A run pays 1. Clearing the level pays 2. Each cabinet pays 3 a day at most.{left ? ` Everything still here comes to ${left}.` : ""}</span>
+        </p>
+      </div>
+      <div className="prize-row">
         {TOYS.map((toy) => {
-          const st = toyState(toy, flags, jar);
-          const who = SPEAKER[toy.npc];
+          const st = toyState(toy, flags, jar), who = SPEAKER[toy.npc], short = toy.cost - jar.tokens;
           return (
-            <div key={toy.npc} className="border border-[#c4783a]/50 bg-[#f3e6d0] px-2 py-2 text-[#2a2218]" data-testid={`toy-${toy.npc}`} data-state={st}>
-              <div className="flex items-center gap-2">
-                <img
-                  src={toyArt(toy.npc)}
-                  alt=""
-                  width={48}
-                  height={48}
-                  className="shrink-0"
-                  data-testid={`toy-art-${toy.npc}`}
-                  style={{ imageRendering: "pixelated", filter: st === "locked" ? "brightness(0)" : undefined, opacity: st === "locked" ? 0.22 : 1 }}
-                />
-                <div className="min-w-0 font-mono text-[10px] tracking-widest">
-                  {toy.name.toUpperCase()} · {who}
-                </div>
+            <div key={toy.npc} className="prize" data-testid={`toy-${toy.npc}`} data-state={st} data-took={took === toy.npc || undefined}>
+              <div className="prize-stand">
+                <img src={toyArt(toy.npc)} alt="" width={72} height={72} data-testid={`toy-art-${toy.npc}`} />
+                <span className="prize-who"><AnimeFace id={toy.npc} mood={st === "given" ? "warm" : "even"} size={48} /></span>
               </div>
-              <div className="mt-0.5 text-[10px] leading-snug text-[#6a4a32]">{st === "locked" ? `Clear ${toy.cabTitle} level 1 to put it on the shelf.` : toy.blurb}</div>
+              <h3>{toy.name}</h3>
+              <div className="prize-say">{st === "locked" ? `For ${who}. Clear level 1 of ${toy.cabTitle === "ROD.BANK" ? "Rods" : `${toy.cabTitle[0]}${toy.cabTitle.slice(1).split(".")[0].toLowerCase()}`} and Mabel puts it in the case.` : toy.blurb}</div>
               {st === "shelf" ? (
                 <button
                   type="button"
-                  className="btn-ghost mt-1 w-full text-[11px]"
-                  style={{ color: "#16110d", borderColor: "#16110d" }}
-                  disabled={jar.tokens < toy.cost}
+                  className="cab-go"
+                  disabled={short > 0}
                   data-testid={`buy-${toy.npc}`}
                   onClick={() => {
                     const next = buyToy(toy, flags, jar);
                     if (!next) return;
                     writeJar(next);
                     setJar(next);
+                    setTook(toy.npc);
                     onBought?.();
                   }}
                 >
-                  {jar.tokens < toy.cost ? `${toy.cost} tokens (${toy.cost - jar.tokens} more)` : `Take it · ${toy.cost} tokens`}
+                  {short > 0 ? `${toy.cost} tokens, ${short} to go` : `Take it for ${toy.cost}`}
                 </button>
               ) : null}
-              {st === "pocket" ? <div className="mt-1 text-[10px] text-[#3d5c44]">In your pocket. Give it to {who} next time you talk.</div> : null}
-              {st === "given" ? <div className="mt-1 text-[10px] text-[#3d5c44]">Given. {who} kept it.</div> : null}
+              {st === "locked" ? <div className="prize-cost">{toy.cost} tokens</div> : null}
+              {st === "pocket" ? <div className="prize-note">In your pocket. Give it to {who} next time you talk.</div> : null}
+              {st === "given" ? <div className="prize-note">Given. {who} kept it.</div> : null}
             </div>
           );
         })}
       </div>
-      <p className="mt-1 text-[10px] text-[#b5a48c]" data-testid="toy-holt">
-        {plantOf(flags) === "colt" ? "Colt" : "Holt"} · Mabel: &ldquo;{plantText(NO_TOY_FOR_HOLT, plantOf(flags))}&rdquo;
+      <p className="prize-foot" data-testid="toy-holt">
+        Nothing for {plantOf(flags) === "colt" ? "Colt" : "Holt"}. Mabel: &ldquo;{plantText(NO_TOY_FOR_HOLT, plantOf(flags))}&rdquo;
       </p>
     </section>
+  );
+}
+
+/** The case on its own, when you've walked up to it. */
+export function PrizeRoom({ flags, back, onBought, onLeave }: { flags: Record<string, boolean>; back: string; onBought?: () => void; onLeave: () => void }) {
+  return (
+    <div className="prize-room" data-testid="prize-room">
+      <div className="prize-frame">
+        <header>
+          <h2>Mabel&rsquo;s prize case</h2>
+          <button type="button" className="cab-btn" data-testid="prize-back" autoFocus onClick={onLeave}>{back}</button>
+        </header>
+        <PrizeShelf flags={flags} onBought={onBought} />
+      </div>
+    </div>
   );
 }
