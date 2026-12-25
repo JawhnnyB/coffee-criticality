@@ -202,8 +202,17 @@ def blush(a, c, y=27, w=4, h=1):
     a.bars(c, (9 + BX, y, w, h), (33 - BX, y, w, h))
 
 LENS, FRAME = (251, 230, 210), (58, 42, 44)
+# While somebody talks the mouth goes between wide ('talk'), half open and round, and they can blink in the middle of a
+# word (chatter.ts mouthFor picks). These are on a second sheet, <who>-say.png: half, round, and wide with eyes shut.
+SAYS = ['half', 'round', 'talkblink']
+SAID = {'even': (((21, 30, 5, 2),), ((22, 29, 3, 3),)), 'warm': (((19, 28, 9, 1), (20, 29, 7, 1), (21, 30, 5, 1)), ((21, 28, 5, 1), (21, 29, 5, 3), (22, 32, 3, 1))),
+        'soft': (((22, 30, 3, 1),), ((22, 29, 2, 3),)), 'wry': (((22, 29, 6, 1), (23, 30, 4, 1)), ((23, 29, 3, 3),)),
+        'sharp': (((20, 29, 7, 2),), ((22, 29, 4, 3),)), 'tired': (((22, 30, 4, 1),), ((22, 30, 3, 2),))}
+def say(a, mood, frame):
+    a.bars(MOUTH, *SAID[mood][SAYS.index(frame)])
+    if frame == 'half' and mood in ('warm', 'sharp', 'wry'): a.bars(TEETH, *{'warm': ((20, 28, 7, 1),), 'sharp': ((21, 29, 5, 1),), 'wry': ((23, 29, 4, 1),)}[mood])
 def face(p, mood, frame, glasses=True):
-    k = CREW[p]; a = elena_body(p) if p == 'elena' else body(p); talk, blink = frame == 'talk', frame == 'blink'; c = k['blush']; sk = k['skin']
+    k = CREW[p]; a = elena_body(p) if p == 'elena' else body(p); talk, blink, part = frame in ('talk', 'talkblink'), frame in ('blink', 'talkblink'), frame in ('half', 'round'); c = k['blush']; sk = k['skin']
     global BX; BX = k.get('bx', 0)
     lip, ink, by = k.get('lip', LIP), k.get('brow', INK), k.get('by', 0)
     if k.get('glasses') and glasses:
@@ -214,7 +223,8 @@ def face(p, mood, frame, glasses=True):
         if k.get('thick'): a.bars(ink, *[(x, y - 1, w, h) for x, y, w, h in r])
     if mood == 'even':
         brow((13, 17, 4, 1), (29, 17, 4, 1)); shut(a) if blink else happy(a) if k.get('happy') else eyes(a, 21, 5, lid=True) if k.get('lid') else eyes(a); blush(a, c)
-        if talk: a.bars(MOUTH, (21, 29, 5, 3)); a.bars(TONGUE, (22, 31, 3, 1))
+        if part: say(a, mood, frame)
+        elif talk: a.bars(MOUTH, (21, 29, 5, 3)); a.bars(TONGUE, (22, 31, 3, 1))
         elif k['rest'] == 'smirk': a.bars(lip, (21, 30, 4, 1), (25, 29, 1, 1))
         elif k['rest'] == 'smile': a.bars(lip, (20, 29, 1, 1), (21, 30, 5, 1), (26, 29, 1, 1))
         elif k['rest'] == 'flat': a.bars(lip, (20, 30, 7, 1))
@@ -222,14 +232,16 @@ def face(p, mood, frame, glasses=True):
     elif mood == 'warm':
         brow((13, 16, 4, 1), (12, 17, 1, 1), (29, 16, 4, 1), (33, 17, 1, 1)); happy(a); blush(a, c, 26, 4, 2)
         h = 5 if talk else 3
-        a.bars(MOUTH, (19, 28, 9, 1), (20, 29, 7, h - 2), (21, 27 + h, 5, 1)); a.bars(TEETH, (20, 28, 7, 1))
+        if part: say(a, mood, frame)
+        else: a.bars(MOUTH, (19, 28, 9, 1), (20, 29, 7, h - 2), (21, 27 + h, 5, 1)); a.bars(TEETH, (20, 28, 7, 1))
         if talk: a.bars(TONGUE, (21, 31, 5, 1))
     elif mood == 'soft':
         brow((12, 18, 2, 1), (14, 17, 3, 1), (29, 17, 3, 1), (32, 18, 2, 1))
         if blink: shut(a)
         else: eyes(a, 21, 5, lid=True); a.bars(GLINT, (L + 1, 22, 2, 1), (R + 1, 22, 2, 1))
         blush(a, c, 26, 4, 2)
-        if talk: a.bars(MOUTH, (22, 29, 3, 2))
+        if part: say(a, mood, frame)
+        elif talk: a.bars(MOUTH, (22, 29, 3, 2))
         else: a.bars(lip, (21, 30, 4, 1), (20, 29, 1, 1), (25, 29, 1, 1))
     elif mood == 'wry':
         brow((13, 18, 4, 1), (29, 16, 2, 1), (31, 15, 2, 1), (33, 16, 1, 1))
@@ -237,13 +249,15 @@ def face(p, mood, frame, glasses=True):
         else:
             eyes(a); a.bars(sk[1], (L, 20, W, 2)); a.bars(INK, (L - 1, 22, W + 2, 1)); a.bars(GLINT, (L + 1, 23, 1, 1))
         blush(a, c)
-        if talk: a.bars(MOUTH, (22, 29, 6, 1), (23, 30, 4, 2)); a.bars(TEETH, (23, 29, 4, 1))
+        if part: say(a, mood, frame)
+        elif talk: a.bars(MOUTH, (22, 29, 6, 1), (23, 30, 4, 2)); a.bars(TEETH, (23, 29, 4, 1))
         else: a.bars(lip, (21, 30, 4, 1), (25, 29, 2, 1), (27, 28, 1, 1))
     elif mood == 'sharp':
         brow((12, 17, 3, 1), (13, 18, 4, 1), (16, 19, 2, 1), (31, 17, 3, 1), (29, 18, 4, 1), (28, 19, 2, 1))
         if blink: shut(a, 25)
         else: eyes(a, 21, 5, glint=False); a.bars(GLINT, (L + 1, 22, 1, 1), (R + 1, 22, 1, 1)); a.bars(GLOW, (L + 2, 24, 1, 1), (R + 2, 24, 1, 1))
-        if talk: a.bars(MOUTH, (20, 29, 7, 3)); a.bars(TEETH, (21, 29, 5, 1))
+        if part: say(a, mood, frame)
+        elif talk: a.bars(MOUTH, (20, 29, 7, 3)); a.bars(TEETH, (21, 29, 5, 1))
         else: a.bars(lip, (21, 29, 5, 1), (20, 30, 1, 1), (26, 30, 1, 1))
     elif mood == 'tired':
         brow((13, 18, 2, 1), (15, 17, 2, 1), (29, 17, 2, 1), (31, 18, 2, 1))
@@ -251,7 +265,8 @@ def face(p, mood, frame, glasses=True):
         else:
             eyes(a, 22, 4, glint=False); a.bars(INK, (L - 1, 22, W + 2, 1), (R - 1, 22, W + 2, 1)); a.bars(GLOW, (L + 1, 24, 1, 1), (R + 1, 24, 1, 1))
         a.bars(sk[2], (L, 27, W, 1), (R, 27, W, 1))
-        if talk: a.bars(MOUTH, (22, 30, 4, 2))
+        if part: say(a, mood, frame)
+        elif talk: a.bars(MOUTH, (22, 30, 4, 2))
         else: a.bars(lip, (21, 30, 2, 1), (23, 31, 2, 1), (25, 30, 1, 1))
     if k.get('glasses') and glasses:
         for x in (L - 2, R - 3):
@@ -260,10 +275,10 @@ def face(p, mood, frame, glasses=True):
     if p != 'elena': a.a[:, 1:] = a.a[:, :-1].copy()  # Elena sits left to make room for her bun; the rest are centred
     return Image.fromarray(a.a)
 
-def sheet(p):
+def sheet(p, frames=None):
     im = Image.new('RGB', (S * 3, S * 6))
     for r, m in enumerate(MOODS):
-        for c, f in enumerate(FRAMES): im.paste(face(p, m, f), (c * S, r * S))
+        for c, f in enumerate(frames or FRAMES): im.paste(face(p, m, f), (c * S, r * S))
     return im
 
 COPPER = dict(zip(hx('7ab458', '5a9438', '3a6824'), hx('e8a860', 'c4783a', '8a4820')))
@@ -271,6 +286,7 @@ COPPER = dict(zip(hx('7ab458', '5a9438', '3a6824'), hx('e8a860', 'c4783a', '8a48
 def files():
     """Every picture this script owns, by path under public/art/ui."""
     out = {f'faces-crew/{p}.png': sheet(p) for p in CREW if p != 'player'}
+    out.update({f'faces-crew/{p}-say.png': sheet(p, SAYS) for p in CREW if p != 'player'})
     for p in CREW:
         for name, f in (('smile', 'idle'), ('talk', 'talk')): out[f'portraits/portrait-{p}-{name}.png'] = face(p, 'even', f)
     for name, f in (('smile', 'idle'), ('talk', 'talk')):  # without glasses the still wears the copper hood (introPaint.ts)

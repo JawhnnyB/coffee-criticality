@@ -3,14 +3,15 @@ import { ROOMS, residueKey, type ResidueHow, type RoomId } from "./content";
 import { boardFace } from "./boardMark";
 import { paintNewFloor } from "./aftermath/rope";
 import { laptopOpen, paintLocks, ropesHere, paintMarks } from "./flow/world";
-import { LOOKS, PAL, drawChibi, drawEmote, pix, steam } from "./pixel";
+import { LOOKS, PAL, drawChibi, drawEmote, drawSpeaking, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
 import { partOf } from "./calendar";
 import { A6_ROOMS } from "./roomArt";
 import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
-import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass, drawLotLife, drawMaintenanceLife, drawParlorLife, drawReactorLife } from "./roomLife";
-import { daylightAt, skyMinutes, skyOverridden, sunAt } from "./daylight";
-import { standing, stepAt, strideOf, sunShadow, walking } from "./gait";
+import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass, drawLotLake, drawLotLife, drawTowerSteam, drawMaintenanceLife, drawParlorLife, drawReactorLife } from "./roomLife";
+import { daylightAt, mixHex, skyMinutes, skyOverridden, sunAt } from "./daylight";
+import { isRevealing, mouthNow } from "./chatter";
+import { nodding, standing, stepAt, strideOf, sunShadow, walking } from "./gait";
 import { SEASON_PA } from "./region";
 import { prefersReducedMotion } from "./reducedMotion";
 import { ROOM_ATLAS, type AtlasStamp } from "./roomAtlas";
@@ -88,6 +89,16 @@ function blitStamp(ctx: CanvasRenderingContext2D, atlas: CanvasImageSource, st: 
   ctx.drawImage(atlas, st.sx, st.sy, st.sw, st.sh, st.x, st.y, st.sw, st.sh);
 }
 
+/** How much of the room's light is its own, not the sky's. */
+const LIGHTS_ON: Record<string, number> = { corridor: 0.72, control: 0.6, engineering: 0.62, breakroom: 0.62 };
+const HALL_WATER = "#8fd0ff";
+/** The halls: how dark they are, and what lights them besides the lamps (x, y, how wide, how deep, colour, how much). */
+const HALL_LIGHT: Record<string, { tone: string; pools: [number, number, number, number, string, number][] }> = {
+  reactor: { tone: "#a2aab4", pools: [[184, 108, 124, 88, HALL_WATER, 0.5], [184, 36, 150, 40, "#fff0d4", 0.26], [320, 190, 84, 54, "#fff0d4", 0.26], [60, 190, 90, 58, "#fff0d4", 0.24], [190, 200, 120, 50, "#fff0d4", 0.18]] },
+  maintenance: { tone: "#aeaaa0", pools: [[120, 60, 130, 56, "#ffeccc", 0.26], [150, 176, 130, 70, "#ffeccc", 0.28], [292, 130, 90, 74, "#ffeccc", 0.2]] },
+};
+/** How far up the room has gone, on a phone, to clear the talk box. In screen pixels. */
+let lift = 0;
 let lotLit: HTMLCanvasElement | null = null;
 /** The windows of the buildings round the lot, with the light on inside. The panes are found on the art, once. */
 function lotWindows(atlas: CanvasImageSource, stamps: AtlasStamp[], w: number, h: number): HTMLCanvasElement | null {
@@ -129,12 +140,23 @@ export function drawWorld(
   const allowShake = shakeOn() && s.shake > 0;
   const shakeX = allowShake ? Math.round(Math.sin(now * 48) * 2 * s.shake) : 0;
   const shakeY = allowShake ? Math.round(Math.cos(now * 41) * 2 * s.shake) : 0;
+  // Who you're talking to, if they're in the room. The talk box takes the bottom of the screen, so the two of you go in
+  // the top of it, even if that means seeing past the end of the floor.
+  const other = s.mode === "dialogue" && s.talkNpc ? npcsHere(s).find((n) => n.id === s.talkNpc) : undefined;
   let targetX = s.x;
   let targetY = s.y - 6;
   if (room.w > bw) targetX = Math.max(bw / 2, Math.min(room.w - bw / 2, s.x));
   else targetX = room.w / 2;
   if (room.h > bh) targetY = Math.max(bh / 2, Math.min(room.h - bh / 2, s.y - 6));
   else targetY = room.h / 2;
+  // Outdoors you look a little ahead of you, up the lake shore, where the towers are.
+  if (s.room === "gate" && !other) targetY = Math.max(bh / 2, targetY - Math.round(bh * 0.11));
+  // On a phone held upright the whole room fits, so the room itself goes up (below, `lift`).
+  const upright = viewH > viewW;
+  if (other) {
+    if (room.w > bw) targetX = Math.max(bw / 2, Math.min(room.w - bw / 2, (s.x + other.x) / 2));
+    if (!upright) targetY = Math.max(targetY, Math.max(s.y, other.y) - 26 + Math.round(bh * 0.2));
+  }
   targetX += shakeX;
   targetY += shakeY;
 
@@ -181,10 +203,13 @@ export function drawWorld(
   if (usingA6 && atlas && spec) {
     // The reactor hall draws its vessel and its two main pipes for the site's reactor type.
     const hall = s.room === "reactor";
+    // In the lot, the reactor building is the one for the reactor you have.
+    const dome = `dome-${siteKind(s.plant)}`;
     const HALL_REDRAWN = new Set(["core", "pipe_run", "pipe_corner", "pipe_v"]);
     for (const st of spec.stamps) {
       if (st.kind === "rug") continue;
       if (hall && HALL_REDRAWN.has(st.kind)) continue;
+      if (st.kind.startsWith("dome-") && st.kind !== dome) continue;
       drawables.push({
         y: st.foot,
         draw: () => blitStamp(g, atlas, st),
@@ -214,8 +239,9 @@ export function drawWorld(
     if (s.room === "gate") {
       const kind = siteKind(s.plant);
       const running = !s.run.scram && sitePower(s.run) > 0.02;
-      // Over the roof of the reactor building stamp, above its facade.
-      drawables.push({ y: 192.5, draw: () => drawLotRoof(g, { x: 1249, y: 97, w: 190, h: 64 }, kind, running, now) });
+      // Molten salt has no dome: it has air coolers along the roof, and they turn.
+      if (kind === "msr") drawables.push({ y: 192.5, draw: () => drawLotRoof(g, { x: 1252, y: 98, w: 184, h: 32 }, running, now) });
+      drawables.push({ y: 161, draw: () => drawTowerSteam(g, now, prefersReducedMotion(), running || !s.run.history.length) });
     }
     if (s.room === "control") {
       const kind = siteKind(s.plant);
@@ -272,7 +298,8 @@ export function drawWorld(
       drawables.push({ y: 65, draw: () => drawReactorLife(g, now, prefersReducedMotion()) });
     }
     if (s.room === "gate") {
-      drawables.push({ y: 197, draw: () => drawLotLife(g, now, prefersReducedMotion()) });
+      drawables.push({ y: 66, draw: () => drawLotLake(g, now, prefersReducedMotion()) });
+      drawables.push({ y: 331, draw: () => drawLotLife(g, now, prefersReducedMotion()) });
     }
   }
 
@@ -289,10 +316,12 @@ export function drawWorld(
     drawables.push({
       y: n.y,
       draw: () => {
-        const facing = n.facing, step = strideOf(n.id, s.room, n.x, n.y, now);
+        const talking = other?.id === n.id && isRevealing() && !calm, facing = n.facing, step = strideOf(n.id, s.room, n.x, n.y, now);
         cast(n.x, n.y);
-        drawChibi(g, n.x, n.y, LOOKS[n.id], facing, n.phase, n.moving, false, n.id, undefined, false, step === null ? standing(n.id, facing, now, calm) : walking(facing, step));
-        if (n.emote) drawEmote(g, n.x, n.y, n.emote, now, n.id);
+        // Talking moves your head: down a pixel on the open sounds.
+        drawChibi(g, n.x, n.y, LOOKS[n.id], facing, n.phase, n.moving, false, n.id, undefined, false, step === null ? (talking && mouthNow() !== "shut" && mouthNow() !== "half" ? nodding(facing) : standing(n.id, facing, now, calm)) : walking(facing, step));
+        if (other?.id === n.id) drawSpeaking(g, n.x, n.y, now, n.id, talking);
+        else if (n.emote && !other) drawEmote(g, n.x, n.y, n.emote, now, n.id);
       },
     });
   }
@@ -300,7 +329,9 @@ export function drawWorld(
     y: s.y,
     draw: () => {
       cast(s.x, s.y);
-      drawChibi(g, s.x, s.y, LOOKS.player, s.facing, s.walkPhase, s.moving && !s.sitting, true, "player", s.playerLook, s.sitting, s.moving ? walking(s.facing, stepAt(s.walkPhase)) : standing("player", s.facing, now, calm));
+      // You look at whoever's talking to you.
+      const dx = other ? other.x - s.x : 0, dy = other ? other.y - s.y : 0, face = !other || s.sitting ? s.facing : Math.abs(dx) > Math.abs(dy) * 0.6 ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+      drawChibi(g, s.x, s.y, LOOKS.player, face, s.walkPhase, s.moving && !s.sitting, true, "player", s.playerLook, s.sitting, s.moving ? walking(face, stepAt(s.walkPhase)) : standing("player", face, now, calm));
     },
   });
 
@@ -319,7 +350,10 @@ export function drawWorld(
     // the room: the hour's ambient everywhere but the window, plus the lamps' warm light and the light through the
     // window added on top, so after dark the lamp pools stay warm and bright while the rest goes blue. Then a gentle
     // glow screened over it, which is all the light there is to see by day.
-    const day = daylightAt(skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]));
+    const sky = daylightAt(skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]));
+    // The plant works round the clock and has its lights on, so inside it the hour only tints the room. On the walk in
+    // to a night watch they're down.
+    const day = skyOverridden() ? sky : { ...sky, ambient: mixHex(sky.ambient, "#ffffff", LIGHTS_ON[room.id] ?? 0) };
     const shade = img(painted.shade);
     const lamps = img(painted.lamps);
     const glow = img(painted.window);
@@ -361,6 +395,24 @@ export function drawWorld(
     }
     g.restore();
     if (s.room === "cafe") drawCafeLights(g, now, skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]), prefersReducedMotion());
+  } else if (!skyOverridden() && HALL_LIGHT[s.room]) {
+    // The two big halls have no painted light. They're high and half dark, with a pool under each lamp, and in the
+    // reactor hall the water lights the floor round it.
+    const hall = HALL_LIGHT[s.room], sky = daylightAt(skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)])), lm = lightBuffer(room.w, room.h);
+    if (lm) {
+      lm.globalCompositeOperation = "source-over";
+      lm.globalAlpha = 1;
+      lm.fillStyle = mixHex(mixHex(sky.ambient, "#ffffff", 0.7), hall.tone, 0.75);
+      lm.fillRect(0, 0, room.w, room.h);
+      lm.globalCompositeOperation = "lighter";
+      const pool = (x: number, y: number, rx: number, ry: number, c: string, k: number) => { for (let i = 0; i < 9; i++) { const q = 1 - i * 0.105; lm.globalAlpha = k / 9; lm.fillStyle = c; lm.beginPath(); lm.ellipse(x, y, rx * q, ry * q, 0, 0, Math.PI * 2); lm.fill(); } };
+      for (const p of room.props) if (p.kind === "lamp") pool(p.rect.x + p.rect.w / 2, p.rect.y + p.rect.h + 6, 78, 50, "#ffe2b0", 0.5);
+      for (const [x, y, rx, ry, c, k] of hall.pools) pool(x, y, rx, ry, c, k * (c === HALL_WATER ? (s.run.scram ? 0.25 : 1) * (calm ? 1 : 0.94 + 0.06 * Math.sin(now * 1.7)) : 1));
+      g.save();
+      g.globalCompositeOperation = "multiply";
+      g.drawImage(lm.canvas, 0, 0);
+      g.restore();
+    }
   } else if (skyOverridden() || s.room === "gate") {
     // Rooms without painted light, at night (the walk in to a night watch): the hour's ambient over everything,
     // then warm pools round their lamps, in stepped rings. Out in the lot it's always the hour it is: gray blue
@@ -418,7 +470,10 @@ export function drawWorld(
   const dw = bw * zoom;
   const dh = bh * zoom;
   const ox = Math.floor((viewW - dw) / 2);
-  const oy = Math.floor((viewH - dh) / 2);
+  const feet = other ? (Math.max(s.y, other.y) + Math.round(bh / 2 - camY)) * zoom : 0;
+  const want = other && upright ? Math.min(0, viewH * 0.29 - feet - Math.floor((viewH - dh) / 2)) : 0;
+  lift = calm ? want : lift + (want - lift) * (1 - Math.pow(0.8, Math.max(0, Math.min(0.1, _dt)) * 60));
+  const oy = Math.floor((viewH - dh) / 2 + lift);
   ctx.drawImage(off, 0, 0, bw, bh, ox, oy, dw, dh);
   {
     const tx = Math.round(bw / 2 - camX);
@@ -455,7 +510,7 @@ export function drawWorld(
   }
 
   // Rooms with painted light, and the lot, do their own time of day (daylight.ts); the rest take the period tint.
-  if (s.period !== "midday" && s.room !== "gate" && !(usingA6 && ROOM_LIGHT[room.id])) {
+  if (s.period !== "midday" && s.room !== "gate" && !HALL_LIGHT[s.room] && !(usingA6 && ROOM_LIGHT[room.id])) {
     ctx.save();
     ctx.globalCompositeOperation = "multiply";
     ctx.fillStyle = s.period === "morning" ? "#fff2dc" : "#f0c8a0";
@@ -638,7 +693,7 @@ function drawHallRunner(g: CanvasRenderingContext2D, roomW: number, roomH: numbe
   const band = 28;
   const midY = Math.round(roomH / 2);
   const midX = Math.round(roomW / 2);
-  runnerStrip(g, midX - band / 2, 50, band, roomH - 50 - 26, "y");
+  runnerStrip(g, midX - band / 2, 69, band, roomH - 69 - 25, "y");
   runnerStrip(g, 8, midY - band / 2, roomW - 16, band, "x");
   // Where the two strips cross: one body, and a cream diamond.
   g.fillStyle = PAL.badD;
@@ -730,6 +785,12 @@ function drawBoardA(
   const plateH = parts.length * 12 + 4;
   const plateX = x + 4;
   const plateY = y - plateH - 4;
+  // Two posts off the top of the board, and a frame, so it's a sign and not a black patch on the wall.
+  ctx.fillStyle = PAL.outline;
+  for (const px of [plateX + 6, plateX + plateW - 10]) ctx.fillRect(px, plateY + plateH, 4, 8);
+  ctx.fillRect(plateX - 2, plateY - 2, plateW + 4, plateH + 4);
+  ctx.fillStyle = PAL.steelL;
+  ctx.fillRect(plateX - 1, plateY - 1, plateW + 2, plateH + 2);
   ctx.fillStyle = PAL.ink;
   ctx.fillRect(plateX, plateY, plateW, plateH);
   parts.forEach((part, i) => {

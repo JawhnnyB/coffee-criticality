@@ -31,6 +31,8 @@ export function standing(who: string, facing: Facing, now: number, still: boolea
   }
   return (t / every) % 1 < 0.46 ? { col: side ? 2 : back ? 4 : 0, row: 3 } : rest;
 }
+/** In the middle of a word: the head goes down a pixel, the way it does when they breathe in. */
+export const nodding = (facing: Facing): Pose => ({ col: facing === "up" ? 4 : facing === "down" ? 0 : 2, row: 3 });
 export const walking = (facing: Facing, step: number): Pose => ({ col: step, row: ROW[facing] });
 
 interface Track { x: number; y: number; room: string; gone: number; at: number }

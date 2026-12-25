@@ -31,9 +31,10 @@ export function drawControlLife(g: Pen, t: number, still: boolean, alarm = false
     }
   }
   const feed = still ? 8 : 3 + Math.floor((t * 1.4) % 12);
-  px(g, 272, 108, "#3b2318", feed + 2, 10);
-  px(g, 273, 109, "#f3e6d0", feed, 8);
-  px(g, 274, 111, "#8a6242", Math.max(2, feed - 4), 1);
+  // The Academy's printer. The sheet hangs down the front of the desk while it prints.
+  px(g, 262, 97, "#3b2318", 11, feed + 1);
+  px(g, 263, 97, "#f3e6d0", 9, feed);
+  for (let y = 2; y < feed - 1; y += 3) px(g, 265, 97 + y, "#8a6242", 5, 1);
 }
 
 /** One ceiling tube flickers. The wall clock follows the shift. */
@@ -50,10 +51,10 @@ export function drawCorridorLife(g: Pen, t: number, minutes: number, still: bool
   px(g, cx, cy, "#3b2318");
 }
 
-/** Fridge light, and steam off the kettle. The lake is drawn behind anyone walking. */
+/** The microwave's clock, which nobody has ever set, and steam off the kettle. The lake is drawn behind anyone walking. */
 export function drawBreakLife(g: Pen, t: number, still: boolean) {
-  const lit = still || Math.floor(t * 2) % 5 !== 0;
-  px(g, 54, 20, lit ? "#fff8e4" : "#c8a878", 26, 10);
+  const lit = still || Math.floor(t * 1.2) % 2 === 0;
+  px(g, 188, 31, lit ? "#7fd0a0" : "#24343c", 2, 1);
   const puffs = still ? 2 : 3;
   for (let i = 0; i < puffs; i++) {
     const rise = still ? i * 4 : Math.floor(t * 8 + i * 5) % 14;
@@ -77,10 +78,52 @@ export function drawParlorLife(g: Pen, t: number, still: boolean, row: "top" | "
   });
 }
 
-/** One lot lamp flickers. The season tint stays in the renderer. */
+const swing = (t: number, every: number, ph = 0) => Math.sin(((t / every + ph) % 1) * Math.PI * 2);
+/** The lake past the lot: light on it, and two ducks who are never in a hurry. */
+export function drawLotLake(g: Pen, t: number, still: boolean) {
+  const at = still ? 3 : t;
+  for (let i = 0; i < 46; i++) {
+    const on = (at * 0.35 + ((i * 37) % 23) / 23) % 1;
+    if (on > 0.42) continue;
+    px(g, ((i * 337) % 1500) + 10 + Math.floor(on * 8), 52 + ((i * 19) % 38), on > 0.12 && on < 0.3 ? "#e6f4f6" : "#b4dce8", 5 + (i % 3) * 2, 1);
+  }
+  const along = still ? 610 : 470 + 260 * (0.5 - 0.5 * Math.cos((t / 150) * Math.PI * 2)), right = still || Math.sin((t / 150) * Math.PI * 2) > 0;
+  for (const [dx, dy, head] of [[0, 78, "#2f6a4a"], [right ? -17 : 17, 82, "#8a6a4a"]] as const) {
+    const x = Math.round(along + dx), y = dy + (still ? 0 : Math.round(swing(t, 2.4, dx / 40))), f = (a: number, w: number) => (right ? x + a : x - a - w);
+    px(g, f(-10, 6), y + 5, "#cfe8ee", 5, 1);
+    px(g, f(-1, 11), y, "#3b2318", 11, 5); px(g, f(0, 9), y + 1, "#b8a488", 9, 3); px(g, f(1, 5), y + 1, "#8a7458", 5, 2);
+    px(g, f(7, 5), y - 5, "#3b2318", 5, 6); px(g, f(8, 3), y - 4, head, 3, 4); px(g, f(8, 3), y, "#fff4e0", 3, 1); px(g, f(12, 2), y - 2, "#e8a030", 2, 1);
+  }
+}
+/** Steam off the cooling tower: it's water, and there's a lot of it. */
+export function drawTowerSteam(g: Pen, t: number, still: boolean, running: boolean) {
+  if (!running) return;
+  const at = still ? 4 : t, was = g.globalAlpha;
+  for (let i = 0; i < 13; i++) {
+    const u = (at / 13 + i / 13) % 1, r = 8 + u * 15, x = 1144 + u * 46 + swing(at, 17, i / 13) * 5 * u, y = 26 - u * 38;
+    g.globalAlpha = 0.78 * Math.min(1, u * 7) * (1 - u) ** 0.8;
+    for (let q = -Math.floor(r); q <= r; q += 2) { const w = Math.sqrt(Math.max(0, r * r - q * q)); if (w > 1) px(g, x - w, y + q * 0.62, q < -r * 0.1 ? "#fffaf0" : "#dfe6e4", Math.round(w * 2), 2); }
+  }
+  g.globalAlpha = was;
+}
+/** Smoke from the two kitchens, the flag, and one lamp that wants a new tube. */
 export function drawLotLife(g: Pen, t: number, still: boolean) {
-  const on = still || Math.floor(t * 5) % 7 !== 0;
-  px(g, 320, 198, on ? "#fff8e4" : "#3a2818", 10, 6);
+  const was = g.globalAlpha;
+  for (const [cx, cy, k] of [[166, 97, 0], [1118, 177, 0.5]] as const) for (let i = 0; i < 5; i++) {
+    const u = ((still ? 2 : t) / 4 + i / 5 + k) % 1, r = 2 + u * 4;
+    g.globalAlpha = 0.5 * Math.min(1, u * 6) * (1 - u);
+    px(g, cx + u * 9 + (still ? 0 : swing(t, 3, i / 5)) * 2 * u - r, cy - u * 24 - r * 0.7, "#f6efe2", Math.round(r * 2), Math.round(r * 1.5));
+  }
+  g.globalAlpha = was;
+  if (!still && Math.floor(t * 5) % 23 === 0) px(g, 579, 82, "#8a7a5a", 10, 4);
+  // Thirteen stripes won't fit in thirteen rows with a border, so there are seven, and the stars are three dots.
+  for (let x = 0; x < 22; x++) {
+    const dy = Math.round((still ? Math.sin(x / 4) : Math.sin(x / 4 - t * 5)) * 1.6 * Math.min(1, x / 8)), X = 807 + x, Y = 241 + dy;
+    px(g, X, Y - 1, "#3b2318", 1, 16);
+    for (let k = 0; k < 7; k++) px(g, X, Y + k * 2, k % 2 ? "#fff4e0" : "#c8403a", 1, 2);
+    if (x < 10) { px(g, X, Y, "#33508a", 1, 8); if (x % 3 === 1) { px(g, X, Y + 1, "#fff4e0"); px(g, X, Y + 5, "#fff4e0"); } }
+    if (x === 21) px(g, X + 1, Y - 1, "#3b2318", 1, 16);
+  }
 }
 export function drawReactorLife(g: Pen, t: number, still: boolean) {
   const x = still ? 140 : 80 + Math.floor(t * 18) % 160;

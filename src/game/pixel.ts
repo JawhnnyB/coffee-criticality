@@ -323,6 +323,13 @@ export function drawEmote(
   ctx.drawImage(im, 0, 0, 8, 8, px, py, size, size);
 }
 
+/** A small speech bubble over whoever has the floor. Its dots run while they talk, and wait when they've finished. */
+export function drawSpeaking(ctx: CanvasRenderingContext2D, x: number, y: number, now: number, who: string, talking: boolean) {
+  const px = Math.round(x + 5), py = Math.round(y - (WALK_H - headTop(who)) - 9), box = (a: number, b: number, w: number, h: number, c: string) => { ctx.fillStyle = c; ctx.fillRect(px + a, py + b, w, h); };
+  box(1, 0, 15, 11, "#3b2318"); box(0, 1, 17, 9, "#3b2318"); box(1, 1, 15, 9, "#fff8e8"); box(2, 10, 4, 2, "#3b2318"); box(3, 9, 2, 2, "#fff8e8"); box(2, 12, 2, 1, "#3b2318");
+  for (let i = 0; i < 3; i++) box(3 + i * 4, 5 - (talking && Math.floor(now * 7) % 4 === i ? 2 : 0), 2, 2, talking ? "#c4783a" : "#b8a488");
+}
+
 function blitTile(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, seed = 0) {
   const im = loadArt(`/art/gen/tiles/${name}.png?v=warm7`);
   if (!im || !isTileSource(im.naturalWidth, im.naturalHeight, TILE)) return false;

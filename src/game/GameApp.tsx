@@ -82,6 +82,7 @@ import { GAME_VERSION } from "./version";
 import { KnownIssues } from "./KnownIssues";
 import { CastFace, PixelBadge, PixelBeat, PixelBrief } from "./IntroScreens";
 import { AnimeFace, hasAnimeFace } from "./AnimeFace";
+import { PlayerFace } from "./PlayerFace";
 import {
   abortOverlay,
   beginDay,
@@ -2504,6 +2505,8 @@ export function GameApp() {
             period={s.period}
             dusk={!!s.flags.endingWalk && !nightWalkNo}
             toast={s.toastT > 0 ? say(s.toast) : ""}
+            closing={s.closePrompt && !nightWalkNo && !touch}
+            touch={touch}
             objective={nightWalkNo ? nightWalkDirection(s.room) : say(s.objective)}
             missions={nightWalkNo ? nightMissions(false) : withReading(missionBoard(s.goals.map((g) => ({ ...g, label: say(g.label) }))), topicForDay(s.day).title, !!s.flags[readFlag(topicForDay(s.day).id)])}
             night={nightWalkNo}
@@ -2834,6 +2837,7 @@ export function GameApp() {
             time={nightWalkNo ? "18:00" : s.timeLabel}
             room={backdropAt(s.dialogue, s.dialogueI)?.caption ?? ROOMS[s.room].name}
             hearts={s.talkNpc ? heartCount(s.trust[s.talkNpc]) : 0}
+            look={s.playerLook}
             pendingChoices={pendingChoices}
             onChoice={(c) => {
               pickChoice(s, c);
@@ -4082,9 +4086,23 @@ function speakerNpc(speaker: string): NpcId | null {
   return id in NPCS ? (id as NpcId) : null;
 }
 
+/** Whether the screen is this size now. */
+function useMatch(query: string): boolean {
+  const [on, setOn] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
+  useEffect(() => {
+    const m = window.matchMedia(query), f = () => setOn(m.matches);
+    f();
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, [query]);
+  return on;
+}
+
 function PixelPortrait({ npc, mood }: { npc: NpcId; mood?: Mood }) {
   // The crew's faces move with the line: the mood picks the face, the mouth flaps as it types (AnimeFace.tsx).
-  if (hasAnimeFace(npc)) return <AnimeFace id={npc} mood={mood ?? "even"} live size={192} />;
+  // On a phone a face that size pushed the words down over the people saying them.
+  const small = useMatch("(max-width: 639px)");
+  if (hasAnimeFace(npc)) return <div className="float-left mb-1 mr-3 sm:float-none sm:m-0"><AnimeFace id={npc} mood={mood ?? "even"} live size={small ? 96 : 192} /></div>;
   return <CastFace id={npc} zoom={4} live />;
 }
 
@@ -4101,7 +4119,7 @@ function SheetCard({ text }: { text: string }) {
 
 function HeartRow({ n }: { n: number }) {
   return (
-    <div className="flex gap-0.5" aria-label={`${n} of 5 hearts`}>
+    <div className="flex shrink-0 gap-0.5" aria-label={`${n} of 5 hearts`}>
       {Array.from({ length: 5 }, (_, i) => (
         <img
           key={i}
@@ -4135,10 +4153,12 @@ function DialogueStage({
   time,
   room,
   hearts,
+  look,
   pendingChoices,
   onChoice,
   onContinue,
 }: {
+  look?: PlayerLook;
   line: Line;
   item?: string;
   npc: NpcId | null;
@@ -4155,7 +4175,7 @@ function DialogueStage({
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-3 pb-24 sm:p-5 sm:pb-8">
       <div
-        className="paper pointer-events-auto relative mx-auto flex max-w-2xl flex-col gap-3 p-3 sm:flex-row sm:gap-4 sm:p-4"
+        className="paper pointer-events-auto relative mx-auto max-w-2xl p-3 sm:flex sm:flex-row sm:gap-4 sm:p-4"
         data-testid="paper-talk"
         data-line-mood={line.mood ?? "even"}
         onClick={(e) => {
@@ -4173,10 +4193,10 @@ function DialogueStage({
         {line.note ? <SheetCard text={line.note} /> : null}
         <div className="min-w-0 flex-1">
           <p className="font-mono text-[10px] tracking-widest text-[#6a4a32]">
-            {time} · {room} · clock frozen
+            {time} · {room}
           </p>
           <div className="mt-1 flex items-center justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <p className={"font-display text-xs font-semibold uppercase tracking-[0.14em] " + paperMood(line.mood)}>
                 {line.speaker}
               </p>
@@ -4189,11 +4209,11 @@ function DialogueStage({
           <Chatter
             key={`${line.speaker}-${line.text}`}
             text={line.text}
-            voice={line.speaker === "Colt" ? "Holt" : line.speaker}
+            voice={line.speaker}
             className="dialogue-line mt-2 font-display text-base leading-relaxed"
           />
           {pendingChoices.length > 0 ? (
-            <ChoiceList choices={pendingChoices} onChoice={onChoice} />
+            <ChoiceList choices={pendingChoices} onChoice={onChoice} you={look ? <PlayerFace look={look} /> : undefined} />
           ) : (
             <p className="mt-2 text-[11px] text-[#6a4a32]">Click or Space skips the line. Again to continue. Esc leaves.</p>
           )}
@@ -4575,21 +4595,23 @@ function PauseStage({
   // On a shift the flow runs, the day has one thread: no arcade, no Academy, no closing early.
   const flow = flowOn(s);
   return (
-    <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/80 px-4 pb-28 pt-16 sm:px-8" data-testid="pause-stage">
+    // Solid enough to read on: the room showed through behind the words. And the way back to the game is at the top.
+    <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/95 px-4 pb-28 pt-16 sm:px-8 sm:pt-6" data-testid="pause-stage">
+      <div className="mx-auto mb-4 flex max-w-5xl items-center gap-3 pr-0 sm:pr-28">
+        <button type="button" className="btn-primary" onClick={onResume}>
+          Resume
+        </button>
+        <span className="hidden text-[11px] text-subtle sm:inline">Esc works too.</span>
+      </div>
       <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <p className="instrument inline-block px-2 py-1 font-mono text-[11px] tracking-widest text-fg">
             {s.flags.endingWalk ? `DUSK · DAY ${s.day} · ${s.timeLabel}` : `SHIFT PAUSED · DAY ${s.day} · ${s.timeLabel}`} · {stage}
           </p>
           <h2 className="font-display mt-2 text-2xl">Plant map</h2>
-          <MiniMap room={s.room} focus={focus} onFocus={setFocus} flags={s.flags} onTravel={onTravel} period={s.period} />
-          <p className="mt-2 grid grid-cols-3 gap-1 font-mono text-[10px] text-subtle">
-            <span>Cafe · Lot · Hall</span>
-            <span>Control · Core</span>
-            <span>Eng · Maint · Break · Arcade</span>
-          </p>
+          <MiniMap room={s.room} focus={focus} onFocus={setFocus} flags={s.flags} onTravel={onTravel} period={s.period} kind={siteKind(s.plant)} />
           <p className="mt-2 text-sm text-fg">{hallBlurb(siteKind(s.plant), focus, ROOM_BLURB[focus])}</p>
-          <p className="font-mono text-[11px] text-subtle">{roomLinks(focus)} · teaching layout — not a license</p>
+          <p className="font-mono text-[11px] text-subtle">{roomLinks(focus)}</p>
           {focus !== s.room && visited ? (
             <button type="button" className="btn-primary mt-2" onClick={() => onTravel(focus)}>
               Walk there
@@ -4696,9 +4718,6 @@ function PauseStage({
           </div>
           {s.plant ? <p className="mt-3 font-mono text-xs text-good">{plantTitle(s.plant)}</p> : null}
           <div className="mt-5 flex flex-col gap-2">
-            <button type="button" className="btn-primary" onClick={onResume}>
-              Resume
-            </button>
             {desk ? (
               <button type="button" className="btn-ghost" data-testid="pause-desktop" onClick={onDesktop}>
                 {UI.deskOpen}
@@ -4762,7 +4781,9 @@ function MiniMap({
   flags,
   onTravel,
   period,
+  kind = "pwr",
 }: {
+  kind?: string;
   room: string;
   focus?: RoomId;
   onFocus?: (id: RoomId) => void;
@@ -4770,20 +4791,13 @@ function MiniMap({
   onTravel?: (id: RoomId) => void;
   period?: string;
 }) {
-  const hud = MAP_HUD[room as RoomId] ?? MAP_HUD.cafe;
   const active = focus ?? (room as RoomId);
   const wash =
-    period === "afternoon" ? "rgba(61,92,102,0.28)" : period === "morning" ? "rgba(196,120,58,0.16)" : "transparent";
+    period === "afternoon" ? "rgba(196,120,58,0.14)" : period === "morning" ? "rgba(120,130,190,0.14)" : "transparent";
   return (
-    <div className="relative mt-3 w-full border border-border bg-[#12100e]" aria-label="Plant map">
-      <img
-        src="/art/gen/ui/site_plan.png?v=plan3"
-        alt=""
-        width={160}
-        height={90}
-        className="w-full"
-        style={{ imageRendering: "pixelated" }}
-      />
+    // The lot itself, painted (tools/roomkit/gate_candy.py), with the reactor building you have.
+    <div className="relative mt-3 w-full overflow-hidden border-2 border-[#3b2318] bg-[#83b156]" role="group" aria-label="Plant map">
+      <img src={`/art/ui/plant-map-${kind}.png?v=candy1`} alt="" width={768} height={320} className="block h-auto w-full" />
       <span className="pointer-events-none absolute inset-0" style={{ background: wash }} />
       {(Object.keys(MAP_HUD) as RoomId[]).map((id) => {
         const p = MAP_HUD[id];
@@ -4794,29 +4808,30 @@ function MiniMap({
           <button
             key={id}
             type="button"
+            aria-current={on ? "location" : undefined}
             className={
-              "absolute -translate-x-1/2 -translate-y-1/2 font-mono text-[9px] tracking-wide " +
-              (on ? "text-[#c9a227]" : lit ? "text-[#f3e6d0]" : seen ? "text-[#f3e6d0]/80" : "text-[#f3e6d0]/35")
+              "absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap border px-1 py-0.5 text-[10px] leading-none sm:px-1.5 sm:py-1 sm:text-[12px] " +
+              (on ? "z-10 border-[#3b2318] bg-[#f0c848] text-[#2a1a14]" : seen ? "border-[#f3e6d0]/50 bg-[#2a1a14] text-[#f3e6d0]" : "border-dashed border-[#f3e6d0]/50 bg-[#2a1a14]/70 text-[#f3e6d0]/80") +
+              (lit ? " outline outline-2 outline-offset-1 outline-[#f0c848]" : "")
             }
-            style={{ left: `${p.x}%`, top: `${p.y}%` }}
+            style={{ left: `${p.x}%`, top: `${p.y}%`, fontFamily: "var(--font-body)" }}
             onClick={() => {
               if (id === active && seen && id !== room) onTravel?.(id);
               else onFocus?.(id);
             }}
           >
-            {p.label}
+            {on ? <span aria-hidden="true" className="absolute -top-3 left-1/2 -ml-[5px] h-0 w-0 animate-bounce border-x-[5px] border-t-[7px] border-x-transparent border-t-[#f0c848] motion-reduce:animate-none" /> : null}
+            <span className="sm:hidden">{p.label}</span>
+            <span className="hidden sm:inline">{MAP_NAME[id]}</span>
+            {on ? <span className="sr-only"> (you're here)</span> : null}
           </button>
         );
       })}
-      <img
-        src="/art/gen/ui/pip.png?v=art101"
-        alt=""
-        className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2"
-        style={{ left: `${hud.x}%`, top: `${hud.y}%`, imageRendering: "pixelated" }}
-      />
     </div>
   );
 }
+/** What the signs say, where there's room for it. */
+const MAP_NAME: Record<RoomId, string> = { cafe: "Café", parlor: "Arcade", gate: "Parking lot", corridor: "Main hall", control: "Control room", engineering: "Engineering", breakroom: "Break room", reactor: "Reactor hall", maintenance: "Maintenance" };
 
 function MenuBackdrop({
   scene,
@@ -4992,7 +5007,13 @@ function Hud({
   canSkip = false,
   onSkip,
   notebook,
+  closing = false,
+  touch = false,
 }: {
+  /** The pad has the bottom corners, so the card goes to the top. */
+  touch?: boolean;
+  /** The button that closes the shift is up, so a note goes above it. */
+  closing?: boolean;
   /** On a shift the flow runs (flow/model.ts), this replaces the task list. */
   notebook?: ReactNode;
   room: string;
@@ -5025,7 +5046,7 @@ function Hud({
     );
   return (
     <>
-      <div className={"pixel-panel pointer-events-none absolute left-3 z-10 " + (notebook ? "notebook-panel top-3" : "bottom-14")} data-testid="instrument">
+      <div className={"pixel-panel pointer-events-none absolute left-3 z-10 " + (notebook || touch ? "notebook-panel top-3" : "bottom-14")} data-testid="instrument">
         {notebook ?? (
         <>
         <div className="flex items-start justify-between gap-2">
@@ -5095,7 +5116,7 @@ function Hud({
         </div>
       ) : null}
       {toast && (
-        <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-4 ${nearLabel ? "bottom-16" : "bottom-4"}`}>
+        <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center px-4 ${closing ? "bottom-32 sm:bottom-24" : nearLabel ? "bottom-16" : "bottom-4"}`}>
           <div className="pixel-chip">
             {ART.hud ? (
               <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--text-small)", lineHeight: 1.4, color: "#3b2318" }}>{toast}</span>

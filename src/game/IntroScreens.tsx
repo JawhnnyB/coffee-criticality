@@ -6,7 +6,7 @@ import { PHONE_VIEW_W, integerScale } from "./artScale";
 import { type HairId, type HoodieId, type PlayerLook } from "./artSpec";
 import { Chatter } from "./ChatterLine";
 import { AnimeFace, FACE_SIZE, hasAnimeFace } from "./AnimeFace";
-import { isRevealing, subscribeReveal } from "./chatter";
+import { isRevealing, subscribeMouth } from "./chatter";
 import type { IntroBeat, RoleId } from "./content";
 import { NPCS, ROLES } from "./content";
 import { hostOwnsKey } from "./keyGate";
@@ -59,8 +59,8 @@ function Stage({
         style={{
           position: "absolute",
           left: scale.ox,
-          // A phone's picture is small and its words go under it, so it sits near the top.
-          top: scale.zoom < LIFT_ZOOM ? Math.min(scale.oy, 40) : scale.oy,
+          // A phone's picture is small and its words go under it, so it sits a little above the middle, with room for them.
+          top: scale.zoom < LIFT_ZOOM ? Math.min(scale.oy, Math.max(40, Math.min(170, scale.oy - 95))) : scale.oy,
           width: scale.dw,
           height: scale.dh,
         }}
@@ -242,10 +242,11 @@ export function PixelBadge({
   );
 }
 
+/** Their mouth is open on the sounds you'd see it open for (chatter.ts), not for the whole of the line. */
 function useTalking() {
-  const [talking, setTalking] = useState(isRevealing());
-  useEffect(() => subscribeReveal(setTalking), []);
-  return talking;
+  const [open, setOpen] = useState(false);
+  useEffect(() => subscribeMouth((m) => setOpen(m === "wide" || m === "round")), []);
+  return open;
 }
 
 /** Where a spoken line goes: on the panel, or on a phone on its own paper under the picture (phoneY). */

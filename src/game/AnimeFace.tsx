@@ -2,7 +2,8 @@
  * Talk faces with feeling (28 Nov 2026). Each crew member has a sheet (tools/artkit/anime_faces.py): one 64x64 row per
  * mood (content.ts Mood), three frames per row: mouth shut, mouth open, blink. In the talk box the face:
  *   - changes row with each line's mood, with a small pop (and a bounce when warm, a shake when sharp, a tilt when wry),
- *   - flaps its mouth while the line types out, and blinks now and then,
+ *   - says the line as it types out: wide, half, round or shut, by the letters (chatter.ts mouthFor), on two sheets,
+ *     and blinks now and then, in the middle of a word too,
  *   - shows an anime mark for the moods that have one: sparkles (warm), a heart (soft), a vein (sharp), a sweat drop
  *     (tired).
  * Reduced motion keeps the right face for the mood and drops the movement.
@@ -10,7 +11,7 @@
 import { useEffect, useState } from "react";
 import type { Mood } from "./content";
 import { artId } from "./bossArt";
-import { isRevealing, subscribeReveal } from "./chatter";
+import { subscribeMouth, type Mouth } from "./chatter";
 import { prefersReducedMotion } from "./reducedMotion";
 import { faceStyle, watchFaceStyle, type FaceStyle } from "./frameRate";
 
@@ -35,10 +36,10 @@ export function hasAnimeFace(id: string): boolean {
   return HAS_SHEET.has(artId(id));
 }
 
-function useTalking(on: boolean): boolean {
-  const [talking, setTalking] = useState(on && isRevealing());
-  useEffect(() => (on ? subscribeReveal(setTalking) : undefined), [on]);
-  return on && talking;
+function useMouth(on: boolean): Mouth {
+  const [m, setM] = useState<Mouth>("shut");
+  useEffect(() => (on ? subscribeMouth(setM) : undefined), [on]);
+  return on ? m : "shut";
 }
 
 export function AnimeFace({ id, mood = "even", live = false, size: asked = 192 }: { id: string; mood?: Mood; live?: boolean; size?: number }) {
@@ -48,19 +49,13 @@ export function AnimeFace({ id, mood = "even", live = false, size: asked = 192 }
   // Whole pixels: the talk box's 192 is 4x a frame; a DS frame shows at 2x (160). Small uses show 1x.
   const size = style === "ds" ? (asked >= 128 ? px * 2 : px) : asked;
   const calm = prefersReducedMotion();
-  const talking = useTalking(live && !calm);
-  const [open, setOpen] = useState(false);
+  const mouth = useMouth(live && !calm);
   const [blink, setBlink] = useState(false);
-
-  // The mouth flaps while the line types out.
+  // Only the crew's own set has the second sheet. The trainer cards have one open mouth, for all of it.
+  const says = style !== "ds";
   useEffect(() => {
-    if (!talking) {
-      setOpen(false);
-      return;
-    }
-    const t = setInterval(() => setOpen((o) => !o), 120);
-    return () => clearInterval(t);
-  }, [talking]);
+    if (live && says) new Image().src = `/art/ui/${dir}/${who}-say.png`;
+  }, [live, says, dir, who]);
 
   // A blink every few seconds.
   useEffect(() => {
@@ -80,7 +75,8 @@ export function AnimeFace({ id, mood = "even", live = false, size: asked = 192 }
   }, [live, calm]);
 
   const row = MOOD_ROW[mood] ?? 0;
-  const col = blink && !talking ? 2 : open ? 1 : 0;
+  const open = mouth !== "shut", second = says && open && (blink || mouth !== "wide");
+  const col = second ? (blink ? 2 : mouth === "half" ? 0 : 1) : open ? 1 : blink ? 2 : 0;
   const emote = live ? EMOTE[mood] : undefined;
   return (
     <div
@@ -89,7 +85,8 @@ export function AnimeFace({ id, mood = "even", live = false, size: asked = 192 }
       data-testid="anime-face"
       data-face={who}
       data-mood={mood}
-      data-frame={["idle", "talk", "blink"][col]}
+      data-frame={open ? "talk" : blink ? "blink" : "idle"}
+      data-mouth={mouth}
       data-style={style}
     >
       <div
@@ -100,7 +97,7 @@ export function AnimeFace({ id, mood = "even", live = false, size: asked = 192 }
         style={{
           backgroundColor: style === "ds" ? "#f4f6fb" : undefined,
           boxShadow: style === "ds" ? "inset 0 0 0 2px #7890b0" : undefined,
-          backgroundImage: `url(/art/ui/${dir}/${who}.png)`,
+          backgroundImage: `url(/art/ui/${dir}/${who}${second ? "-say" : ""}.png)`,
           backgroundSize: `${size * 3}px ${size * 6}px`,
           backgroundPosition: `-${col * size}px -${row * size}px`,
           imageRendering: "pixelated",

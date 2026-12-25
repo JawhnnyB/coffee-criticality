@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { playVoice } from "./audio";
-import { setRevealing, subscribeSkip } from "./chatter";
+import { MOUTHFUL, mouthFor, setMouth, setRevealing, subscribeSkip } from "./chatter";
 import { prefersReducedMotion } from "./reducedMotion";
 
 declare global {
@@ -14,6 +14,13 @@ const STEP = 28;
 
 function spoken(ch: string) {
   return /[A-Za-z0-9]/.test(ch);
+}
+
+/** A question goes up at the end, and a sentence comes down. */
+function lilt(text: string, i: number): number {
+  const end = text.slice(i).search(/[.!?]/);
+  if (end < 0 || end > 9) return 1;
+  return text[i + end] === "?" ? 1 + (10 - end) * 0.022 : 1 - (10 - end) * 0.009;
 }
 
 function holdCount() {
@@ -32,6 +39,7 @@ export function Chatter({ text, voice, className, lead = "" }: { text: string; v
   useEffect(() => {
     const id = ++gen.current;
     let i = 0;
+    let beat = 0;
     let timer = 0;
     let dead = false;
     const alive = () => !dead && gen.current === id;
@@ -61,6 +69,7 @@ export function Chatter({ text, voice, className, lead = "" }: { text: string; v
       if (!alive()) return;
       window.clearTimeout(timer);
       setCount(text.length);
+      setMouth("shut");
       setRevealing(false);
       if (!quiet && reduce && text.length) playVoice(voice);
     };
@@ -81,8 +90,14 @@ export function Chatter({ text, voice, className, lead = "" }: { text: string; v
       i += 1;
       setCount(i);
       const ch = text[i - 1] ?? "";
-      if (spoken(ch)) playVoice(voice);
+      if (spoken(ch)) {
+        // A sound for every letter ran together into a buzz. Every other one, and the first of each word.
+        if (!spoken(text[i - 2] ?? " ")) beat = 0;
+        if (beat++ % 2 === 0) playVoice(voice, lilt(text, i));
+      }
+      if ((i - 1) % MOUTHFUL === 0 || !spoken(ch)) setMouth(mouthFor(text, i - 1));
       if (i >= text.length) {
+        setMouth("shut");
         setRevealing(false);
         return;
       }
@@ -95,6 +110,7 @@ export function Chatter({ text, voice, className, lead = "" }: { text: string; v
       dead = true;
       window.clearTimeout(timer);
       off();
+      setMouth("shut");
       setRevealing(false);
     };
   }, [text, voice]);

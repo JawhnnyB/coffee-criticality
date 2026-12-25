@@ -754,17 +754,23 @@ export function playBlip(kind: "ok" | "warn" | "click") {
 const VOICE: Record<string, { f: number; type: OscillatorType; drop: number; gain: number }> = {
   mabel: { f: 186, type: "sine", drop: 0.78, gain: 0.07 },
   holt: { f: 138, type: "triangle", drop: 0.86, gain: 0.065 },
+  // The same chair, and a warmer man in it.
+  colt: { f: 152, type: "sine", drop: 0.8, gain: 0.075 },
   elena: { f: 294, type: "triangle", drop: 0.74, gain: 0.06 },
   tommy: { f: 164, type: "square", drop: 0.9, gain: 0.028 },
   marcus: { f: 246, type: "sine", drop: 0.62, gain: 0.06 },
   priya: { f: 370, type: "sine", drop: 0.8, gain: 0.055 },
   jordan: { f: 330, type: "triangle", drop: 0.7, gain: 0.055 },
   player: { f: 220, type: "sine", drop: 0.76, gain: 0.06 },
+  kid: { f: 452, type: "sine", drop: 0.76, gain: 0.05 },
   narrator: { f: 262, type: "triangle", drop: 0.8, gain: 0.05 },
 };
 
 export function voiceFor(speaker: string) {
   const s = speaker.toLowerCase();
+  // "Tommy's kid" isn't Tommy.
+  if (/\b(kid|boy|girl|child|son|daughter|addie)\b/.test(s)) return "kid";
+  if (s.includes("colt")) return "colt";
   if (s.includes("mabel")) return "mabel";
   if (s.includes("holt")) return "holt";
   if (s.includes("elena")) return "elena";
@@ -776,9 +782,9 @@ export function voiceFor(speaker: string) {
   return "narrator";
 }
 
-export function playVoice(who: string) {
+export function playVoice(who: string, lilt = 1) {
   const v = VOICE[voiceFor(who)] ?? VOICE.narrator;
-  const jitter = 0.94 + Math.random() * 0.1;
+  const jitter = (0.94 + Math.random() * 0.1) * lilt;
   const f = v.f * jitter;
   burst(f, 0.048, v.gain, v.type, Math.max(40, f * v.drop));
 }
