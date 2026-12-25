@@ -305,9 +305,16 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
         pts.push(new T.Vector3(ball * Math.cos(a), ball * Math.sin(a) * Math.cos(e), -ball * Math.sin(a) * Math.sin(e)));
       }
     }
-    fitCam(cam, pts, tilt, 1.08, zoom);
-    // Coming closer comes to the core, not to the middle of the plant.
-    if (plant && zoom < 1) core.position.y += (middleOf(reach(kind)) - core.position.y) * Math.min(1, (1 - zoom) / 0.6);
+    const far = fitCam(cam, pts, tilt, 1.08, zoom);
+    // Coming closer comes to the core, not to the middle of the plant: the core moves to the turning point, and the
+    // camera looks there.
+    if (plant && zoom < 1) {
+      const u = Math.min(1, (1 - zoom) / 0.6);
+      core.position.y += (middleOf(reach(kind)) - core.position.y) * u;
+      const at = cam.getWorldDirection(new T.Vector3()).multiplyScalar(far).add(cam.position);
+      cam.position.addScaledVector(at, -u);
+      cam.updateMatrixWorld();
+    }
     sun.position.copy(cam.position).add(new T.Vector3(-2, 4, 1));
     draw();
     last = turn;
