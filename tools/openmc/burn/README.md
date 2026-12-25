@@ -25,6 +25,26 @@ Use the Python environment and `OPENMC_CROSS_SECTIONS` of the first runs. Burnt 
 
 Every second core starts from the same end of `core1`, after 30 days of cooling. 72 assemblies (all the 1.6 % but the middle one) leave, and 72 fresh 3.5 % ones come in.
 
+## The second set: absorber rods, and a third core
+
+```bash
+python3 run_burn.py --rods --check     # a tiny test of the new cases, about ten minutes
+python3 run_burn.py --rods             # the real thing; Ctrl-C any time, run it again to carry on
+```
+
+Run it in the same folder as last time. It uses `out/core1` and `out/core2_low` from the first set and skips them. If they are gone, it burns them again first. Results land in `rods_results.zip`. The first set, ten cases, took 2 h 10 min on the owner's PC. This is four, three of them whole cores, so expect an hour or so.
+
+| Case | What it burns | What it is for |
+|---|---|---|
+| `assy_35_rods` | One 3.5 % assembly with 16 absorber rods | What the rods do to one assembly, by burn-up, for the game's solver |
+| `core2_low_rods` | `core2_low` again, with rods in all 72 fresh assemblies | How much lower the peak and the boron start |
+| `core2_holes_rods` | Fresh fuel in the holes and nothing moved, with rods | The same for the core you have to beat in the game (without rods the solver says 1.92) |
+| `core3_low` | A third core, after `core2_low` | The game's solver has never been checked past the second core. It says this one starts at 1.76 and runs 348 days |
+
+The rods are the Pyrex ones of the public BEAVRS benchmark: glass with 12.5 % boron oxide between two steel tubes, in every guide tube but the inner eight and the middle one. Each position's glass burns out at its own pace. OpenMC's burn-up chain is for fuel, so `burn.py` burns the glass itself between steps, from the neutrons each group's glass just absorbed. Each group is one lump: the outside of a rod really burns before the inside.
+
+Rehearsed on 24 December with OpenMC 0.14, few neutrons and four long steps: every case finished, the rods took about 700 ppm off the starting boron, 56 % of their boron-10 was left at 4 MWd/kg and 1 % at the end, and a run stopped halfway carried on from the same place. Those numbers only show that it works. In the rehearsal the water's scattering data was from ENDF/B-VII.1 at room temperature, because the other wasn't at hand.
+
 ## How it works
 
 - Each step: OpenMC finds where the power is, the burn-up solver ages every isotope to the next step, and the boron is set to where k should be 1.

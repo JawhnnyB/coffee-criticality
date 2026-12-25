@@ -49,7 +49,7 @@ function Paper({ words, rows, on, onPick, copy, testId }: { words: ListWords; ro
 }
 
 /** One of the day's two lists. The first one is copied down; the second is read against that copy. */
-export function ListLook({ pumps: tagged = false, same, button, lists, side, other, onDone, onMiss, onBack, onClean }: { /** Nobody stops you: the sheet is your own (plan.ts YoursText). */ onClean?: () => void; /** Tuesday of week 1: the second list is three pumps. */ pumps?: boolean; same: string; button: string; lists: DayLists; side: "a" | "b"; other: boolean; onDone: (matched: boolean) => void; onMiss: (all: boolean) => void; onBack: () => void }) {
+export function ListLook({ pumps: tagged = false, button, lists, side, other, onDone, onMiss, onBack, onClean, name }: { /** You say that it all matches, and it doesn't. A line back means somebody asked you to look again (settle.ts saidClean). */ onClean: () => string | void; /** Whose time a false alarm costs. */ name: string; /** Tuesday of week 1: the second list is three pumps. */ pumps?: boolean; button: string; lists: DayLists; side: "a" | "b"; other: boolean; onDone: (matched: boolean) => void; onMiss: (all: boolean) => void; onBack: () => void }) {
   const still = prefersReducedMotion();
   const [on, setOn] = useState<string | null>(null);
   const [line, setLine] = useState<{ text: string; tone?: "no" | "yes" } | null>(null);
@@ -94,14 +94,15 @@ export function ListLook({ pumps: tagged = false, same, button, lists, side, oth
                     playHuntHit();
                     return;
                   }
-                  setLine({ text: SAME, tone: "no" });
+                  setLine({ text: voice(`${SAME} ${name} stopped to check it, too.`), tone: "no" });
                   playHuntMiss();
                   onMiss(false);
                 }}>{pumps || !tagged ? button : "This line doesn't match"}</Btn>
                 <Btn testId="look-clean" style={{ textAlign: "center" }} onClick={() => {
-                  if (onClean) return onClean();
+                  const again = onClean();
+                  if (!again) return;
                   setOn(null);
-                  setLine({ text: same, tone: "no" });
+                  setLine({ text: voice(again), tone: "no" });
                   playHuntMiss();
                   onMiss(true);
                 }}>They all match</Btn>

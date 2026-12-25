@@ -1,13 +1,13 @@
 /**
  * What happens to the fuel at each outage (the Fridays of weeks 3, 7, 9 and 15: OUTAGES in refuel/byType.ts), and which core a flux map Friday measures.
  *
- * Week by week: the first core is the owner's OpenMC run, start to end. At the week-3 outage its 72 weakest assemblies leave,
+ * The first core is the owner's OpenMC run, start to end. At the week-3 outage its 72 weakest assemblies leave,
  * 72 new 3.5 % ones arrive, and the player lays them out. From then on every core is the player's own, burned by solver.ts from
  * the same runs' data. Pure: no React, no saving. The save keeps a Reload in the campaign (campaign.ts, lastDesk.reload).
  */
 import type { ShuffleCell } from "../plant";
 import { BURN } from "./burnData";
-import { burn, Core, hottest, nameOf, runCycle, twins, type Fuel, type Moment, type State, type Step } from "./solver";
+import { burn, Core, cycle, hottest, nameOf, runCycle, twins, type Fuel, type Moment, type State, type Step } from "./solver";
 
 export const FRESH = 3.5;
 /** Assemblies replaced at each outage, as in the OpenMC second cores. */
@@ -21,6 +21,29 @@ export interface Reload {
   trips: Record<string, number>;
   days: number;
   hot: number;
+  /** Percent of full power it may run at. Missing means all of it. */
+  held?: number;
+}
+
+/**
+ * Priya's limit on the hottest assembly at the start, times the average. The same number at every outage, so a bad core can't be
+ * signed for being less bad than a worse one. It is as tight as this fuel allows: in 32 outages played by script it was reached
+ * in 30 on her hints alone (docs/audit/2026-12-24-real-core). A real plant's limit is stricter. Its new fuel carries burnable
+ * absorbers, which these runs don't have yet (tools/openmc/burn/absorber.py).
+ */
+export const LIMIT = 1.75;
+/** A core has to outlast the lazy one by this many days. */
+export const MARGIN = 0.5;
+/** Under this much power nobody would start it up. */
+const LEAST = 75;
+/**
+ * The power a core over the limit may run at: one percent less for each percent the peak is over, as in the standard tech specs
+ * for a Westinghouse plant (NUREG-1431, LCO 3.2.1). 100 is full power. Null when it is too hot to run at all.
+ */
+export function heldTo(hot: number): number | null {
+  if (hot <= LIMIT) return 100;
+  const p = Math.floor(100 - (hot / LIMIT - 1) * 100 + 1e-9);
+  return p >= LEAST ? p : null;
 }
 
 const round = (f: Fuel): [number, number, number] => [f[0], Math.round(f[1] * 1000) / 1000, Math.round(f[2] * 1000) / 1000];
@@ -94,8 +117,8 @@ export function early(core: Core, l: Loading, from: Moment = { boron: 1450, powe
   return { ...m, hot: hottest(m.power) };
 }
 
-export function sign(outage: number, l: Loading, days: number, hot: number): Reload {
-  return { outage, fuel: Object.fromEntries(GROUPS.map((g) => [g, round(l.fuel[g])])), trips: { ...l.trips }, days: Math.round(days), hot: Math.round(hot * 1000) / 1000 };
+export function sign(outage: number, l: Loading, days: number, hot: number, held = 100): Reload {
+  return { ...(held < 100 ? { held } : {}), outage, fuel: Object.fromEntries(GROUPS.map((g) => [g, round(l.fuel[g])])), trips: { ...l.trips }, days: Math.round(days), hot: Math.round(hot * 1000) / 1000 };
 }
 
 /**
@@ -133,11 +156,15 @@ function standIn(outage: number): Reload {
   return sign(outage, h, 0, 0);
 }
 
+/** The percent of full power a signed core is held to. Undefined when it may run at all of it, or the save holds nonsense. */
+export const heldPercent = (r: Reload | null): number | undefined => (r && typeof r.held === "number" && r.held >= LEAST && r.held < 100 ? r.held : undefined);
+
 /** A reload read back from a save. Null if it is not one. */
 export function validReload(o: unknown): Reload | null {
   const r = o as Reload | null | undefined;
   if (!r || typeof r !== "object" || !(r.outage >= 1) || !r.fuel || !r.trips) return null;
   const ok = GROUPS.every((g) => Array.isArray(r.fuel[g]) && r.fuel[g].length === 3 && r.fuel[g].every((v) => Number.isFinite(v)) && BURN.tables[Number(r.fuel[g][0]).toFixed(1)] && Number.isFinite(r.trips[g]));
+  // The same object back, never a copy: the desks work the core out again whenever it changes.
   return ok ? r : null;
 }
 
@@ -190,8 +217,42 @@ export function trades(l: Loading): [string, string][] {
 }
 
 /**
- * How good a trade is, in days. More boron at the start means a longer run: about 79 days for each 1,000 ppm, and 5 days lost
- * for each step of 1.00 in the peak, fitted to 83 single trades run to the end. The peak counts for more than that here,
- * because Priya cares about it.
+ * What Priya points at. A quick look at every trade, then the best few run properly before she says a word, because a quick look
+ * misses by enough to send you in circles. More boron at the start means a longer run: about 79 days for each 1,000 ppm, and 5
+ * days lost for each step of 1.00 in the peak, fitted to 83 single trades run to the end.
+ *
+ * It stops once for each piece of work, so a screen can stay alive between them. `been` holds the layouts already stood on the
+ * desk (layoutKey): she never sends you back to one.
  */
-export const worthOf = (was: { hot: number; boron: number }, now: { hot: number; boron: number }) => 0.079 * (now.boron - was.boron) - 60 * (now.hot - was.hot);
+const TRIED = 4;
+export const layoutKey = (l: Loading) => GROUPS.map((g) => l.fuel[g].map((v) => v.toFixed(2)).join()).join("|");
+/** How far a core is from her signature, and past that, how good it is. Less is better. */
+const owes = (hot: number, days: number, need: number) => 600 * Math.max(0, hot - LIMIT + 0.01) + 12 * Math.max(0, need + 0.5 - days) - 0.2 * days + 3 * hot;
+export function* hint(core: Core, l: Loading, look: Moment & { hot: number }, days: number, need: number, been: ReadonlySet<string>): Generator<void, [string, string] | null> {
+  const b = glance(core, l, look);
+  const quick: { a: string; b: string; owed: number }[] = [];
+  for (const [x, y] of trades(l)) {
+    const n = glance(core, swap(l, x, y), look);
+    quick.push({ a: x, b: y, owed: owes(look.hot + n.hot - b.hot, days + 0.079 * (n.boron - b.boron) - 5 * (n.hot - b.hot), need) });
+    yield;
+  }
+  quick.sort((p, q) => p.owed - q.owed);
+  let best: { owed: number; pair: [string, string] } | null = null;
+  let tried = 0;
+  for (const q of quick) {
+    const next = swap(l, q.a, q.b);
+    if (been.has(layoutKey(next))) continue;
+    const e = early(core, next, look);
+    yield;
+    const it = cycle(BURN, next.fuel);
+    let r = it.next();
+    for (; !r.done; r = it.next()) yield;
+    const owed = owes(e.hot, r.value.days, need);
+    if (!best || owed < best.owed) best = { owed, pair: [q.a, q.b] };
+    tried += 1;
+    if (tried >= TRIED) break;
+  }
+  // Already good enough to sign, and nothing better: say so.
+  if (look.hot <= LIMIT && days >= need && best && best.owed >= owes(look.hot, days, need)) return null;
+  return best?.pair ?? null;
+}

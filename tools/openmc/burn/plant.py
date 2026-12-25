@@ -3,7 +3,8 @@
 Same pins, spacing, baffle, barrel and vessel as the first 60 runs (public BEAVRS dimensions). Differences, all on purpose:
   - A slice with mirrors above and below. Nothing leaks up or down, so k is a little high (the first runs say how much).
   - Each assembly burns as one lump: every pin in it ages alike.
-  - No burnable absorber rods, as in the first runs. Boron holds the whole excess, so it reads higher than a real core's.
+  - No burnable absorber rods, as in the first runs, unless a case asks for them (names ending in _rods). Without them boron holds
+    the whole excess, so it reads higher than a real core's.
 """
 import math
 
@@ -16,6 +17,12 @@ R_BI, R_BO, R_VI, R_VO = 187.96, 193.68, 219.71, 241.30
 GUIDE = {(2, 5), (2, 8), (2, 11), (3, 3), (3, 13), (5, 2), (5, 5), (5, 8), (5, 11), (5, 14), (8, 2), (8, 5), (8, 11), (8, 14),
          (11, 2), (11, 5), (11, 8), (11, 11), (11, 14), (13, 3), (13, 13), (14, 5), (14, 8), (14, 11), (8, 8)}
 PINS = 17 * 17 - len(GUIDE)
+# A burnable absorber rod (BEAVRS): a tube of borosilicate glass between two steel ones, standing in a guide tube. 16 to an assembly,
+# in every guide tube but the eight round the middle.
+R_ROD = (0.21400, 0.23051, 0.24130, 0.42672, 0.43688, 0.48387)
+RODS = {p for p in GUIDE if max(abs(p[0] - 8), abs(p[1] - 8)) > 3}
+GLASS = {"O16": .5481, "Al27": .0344, "Si28": .3787 * .91873, "Si29": .3787 * .04818, "Si30": .3787 * .03309, "B10": .0071, "B11": .0317}  # by weight
+RHO_GLASS = 2.26
 ROWS = {0: (4, 10), 1: (2, 12), 2: (1, 13), 3: (1, 13), 4: (0, 14), 5: (0, 14), 6: (0, 14), 7: (0, 14), 8: (0, 14), 9: (0, 14),
         10: (0, 14), 11: (1, 13), 12: (1, 13), 13: (2, 12), 14: (4, 10)}
 POS = [(r, c) for r, (a, b) in ROWS.items() for c in range(a, b + 1)]
@@ -105,23 +112,41 @@ def steel():
     return metal("stainless", 8.0, [("Fe", .695), ("Cr", .19), ("Ni", .095), ("Mn", .02)], T_CLAD)
 
 
+def glass(name):
+    m = openmc.Material(name=name, temperature=T_CLAD)
+    n = {k: RHO_GLASS * w * 0.602214076 / openmc.data.atomic_mass(k) for k, w in GLASS.items()}
+    for k, v in n.items():
+        m.add_nuclide(k, v / sum(n.values()))
+    m.set_density("atom/b-cm", sum(n.values()))
+    m.depletable = False                                   # burn.py burns its boron itself: OpenMC's burn-up chain is for fuel
+    return m, n
+
+
 # ------------------------------------------------------------------------------------------- geometry
 def surfaces():
     S = {k: openmc.ZCylinder(r=r) for k, r in dict(f=R_FUEL, ci=R_CI, co=R_CO, gi=R_GI, go=R_GO).items()}
+    S["rod"] = [openmc.ZCylinder(r=r) for r in R_ROD]
     S["lo"] = openmc.ZPlane(0.0, boundary_type="reflective")
     S["hi"] = openmc.ZPlane(SLICE, boundary_type="reflective")
     return S
 
 
-def assembly(S, fuel, zr, h2o):
+def assembly(S, fuel, zr, h2o, poison=None, steel_=None):
     pin = openmc.Universe(cells=[openmc.Cell(fill=fuel, region=-S["f"]), openmc.Cell(region=+S["f"] & -S["ci"]),
                                  openmc.Cell(fill=zr, region=+S["ci"] & -S["co"]), openmc.Cell(fill=h2o, region=+S["co"])])
     gt = openmc.Universe(cells=[openmc.Cell(fill=h2o, region=-S["gi"]), openmc.Cell(fill=zr, region=+S["gi"] & -S["go"]),
                                 openmc.Cell(fill=h2o, region=+S["go"])])
+    rod = gt
+    if poison:
+        a, b, c, d, e, f = S["rod"]
+        rod = openmc.Universe(cells=[openmc.Cell(region=-a), openmc.Cell(fill=steel_, region=+a & -b), openmc.Cell(region=+b & -c),
+                                     openmc.Cell(fill=poison, region=+c & -d), openmc.Cell(region=+d & -e), openmc.Cell(fill=steel_, region=+e & -f),
+                                     openmc.Cell(fill=h2o, region=+f & -S["gi"]), openmc.Cell(fill=zr, region=+S["gi"] & -S["go"]),
+                                     openmc.Cell(fill=h2o, region=+S["go"])])
     lat = openmc.RectLattice()
     lat.pitch, lat.lower_left = (PIN, PIN), (-8.5 * PIN, -8.5 * PIN)
     lat.outer = openmc.Universe(cells=[openmc.Cell(fill=h2o)])
-    lat.universes = [[gt if (r, c) in GUIDE else pin for c in range(17)] for r in range(17)]
+    lat.universes = [[rod if (r, c) in RODS else gt if (r, c) in GUIDE else pin for c in range(17)] for r in range(17)]
     return openmc.Universe(cells=[openmc.Cell(fill=lat)])
 
 
@@ -129,28 +154,44 @@ def volume(n):
     return n * PINS * math.pi * R_FUEL ** 2 * SLICE
 
 
-def one_assembly(e, ppm):
+def rod_volume(n):
+    return n * len(RODS) * math.pi * (R_ROD[3] ** 2 - R_ROD[2] ** 2) * SLICE
+
+
+def poison_for(groups):
+    """One glass for each position that has rods, so each burns out at its own pace: group -> (material, atoms per barn-cm)."""
+    out = {}
+    for g, n in groups:
+        m, dens = glass(f"glass {g}")
+        m.volume = rod_volume(n)
+        out[g] = (m, dens)
+    return out
+
+
+def one_assembly(e, ppm, rods=False):
     S, zr, h2o = surfaces(), zircaloy(), water(ppm)
     fuel = uo2(e, f"fuel {e}")
     fuel.volume = volume(1)
+    poison, ss = poison_for([("fuel", 1)] if rods else []), steel()
     h = ASSY / 2
     box = (+openmc.XPlane(-h, boundary_type="reflective") & -openmc.XPlane(h, boundary_type="reflective")
            & +openmc.YPlane(-h, boundary_type="reflective") & -openmc.YPlane(h, boundary_type="reflective") & +S["lo"] & -S["hi"])
-    root = openmc.Cell(fill=assembly(S, fuel, zr, h2o), region=box)
-    model = openmc.Model(openmc.Geometry([root]), openmc.Materials([fuel, zr, h2o]))
+    root = openmc.Cell(fill=assembly(S, fuel, zr, h2o, *((poison["fuel"][0], ss) if rods else ())), region=box)
+    model = openmc.Model(openmc.Geometry([root]), openmc.Materials([fuel, zr, h2o, *([poison["fuel"][0], ss] if rods else [])]))
     model.settings.source = openmc.Source(space=openmc.stats.Box((-h, -h, 0), (h, h, SLICE), only_fissionable=True))
-    return model, h2o, {"fuel": fuel}, MW * 1e6 / 193 * SLICE / H
+    return model, h2o, {"fuel": fuel}, MW * 1e6 / 193 * SLICE / H, poison
 
 
-def whole_core(enrich, ppm):
-    """enrich: group -> weight % (only the starting recipe; a burnt core overwrites it)."""
+def whole_core(enrich, ppm, rods=()):
+    """enrich: group -> weight % (only the starting recipe; a burnt core overwrites it). rods: the groups with absorber rods in them."""
     S, zr, h2o, ss = surfaces(), zircaloy(), water(ppm), steel()
     vessel = metal("carbon steel", 7.85, [("Fe", .99), ("Mn", .01)], T_WATER)
     fuel = {}
     for g in ORDER:
         fuel[g] = uo2(enrich[g], f"fuel {g}")
         fuel[g].volume = volume(len(GROUPS[g]))
-    asm = {g: assembly(S, fuel[g], zr, h2o) for g in ORDER}
+    poison = poison_for([(g, len(GROUPS[g])) for g in ORDER if g in rods])
+    asm = {g: assembly(S, fuel[g], zr, h2o, *((poison[g][0], ss) if g in poison else ())) for g in ORDER}
     pos, h = set(POS), ASSY / 2
     P = {"E": openmc.XPlane(h - BAFFLE), "W": openmc.XPlane(-h + BAFFLE), "N": openmc.YPlane(h - BAFFLE), "S": openmc.YPlane(-h + BAFFLE)}
     out = {"E": +P["E"], "W": -P["W"], "N": +P["N"], "S": -P["S"]}
@@ -179,7 +220,7 @@ def whole_core(enrich, ppm):
     z = +S["lo"] & -S["hi"]
     root = [openmc.Cell(fill=lat, region=-cyl[0] & z), openmc.Cell(fill=ss, region=+cyl[0] & -cyl[1] & z),
             openmc.Cell(fill=h2o, region=+cyl[1] & -cyl[2] & z), openmc.Cell(fill=vessel, region=+cyl[2] & -cyl[3] & z)]
-    model = openmc.Model(openmc.Geometry(root), openmc.Materials([*fuel.values(), zr, h2o, ss, vessel]))
+    model = openmc.Model(openmc.Geometry(root), openmc.Materials([*fuel.values(), zr, h2o, ss, vessel, *(m for m, _ in poison.values())]))
     e = 7.5 * ASSY
     model.settings.source = openmc.Source(space=openmc.stats.Box((-e, -e, 0), (e, e, SLICE), only_fissionable=True))
-    return model, h2o, fuel, MW * 1e6 * SLICE / H
+    return model, h2o, fuel, MW * 1e6 * SLICE / H, poison

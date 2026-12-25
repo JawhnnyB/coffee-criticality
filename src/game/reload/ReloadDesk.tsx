@@ -11,7 +11,7 @@ import { HeatScale, hex, Tabs, useWidth } from "../screens";
 import { TeachMeta, TeachPriya } from "../TeachFrame";
 import { BURN } from "./burnData";
 import { QuarterMap, spotsOf, WholeCore, type Cell } from "./CoreMap";
-import { early, glance, GROUPS, holes, leftOver, RELOADED, sign, swap, trades, worthOf, type Loading, type Reload } from "./outage";
+import { early, GROUPS, heldTo, hint, holes, layoutKey, leftOver, LIMIT, MARGIN, RELOADED, sign, swap, type Loading, type Reload } from "./outage";
 import { Core, cycle, runCycle, twins, type Moment, type Step } from "./solver";
 
 type Look = Moment & { hot: number };
@@ -146,28 +146,22 @@ function Desk({ outage, core, start, still, onSign, onAbort }: { outage: number;
     setTimeout(tick, 30);
   };
 
-  /** Priya tries every trade, a few at a time so the screen stays alive, and points at the best. */
+  /** Priya looks at every trade, runs the best few to the end, and points at one (outage.ts hint). The screen stays alive. */
   const ask = () => {
     setBusy("priya");
     setOn(null);
-    const all = trades(now);
-    const base = glance(core, now, look);
-    let best: { w: number; a: string; b: string } | null = null;
-    let i = 0;
+    let it: ReturnType<typeof hint> | null = null;
     const tick = () => {
       if (!live.current) return;
+      it ??= hint(core, now, look, ran ? ran.days : runCycle(BURN, now.fuel).days, start.ran.days + MARGIN, new Set([...moves, now].map(layoutKey)));
       const until = performance.now() + 40;
-      while (i < all.length && performance.now() < until) {
-        const [a, b] = all[i];
-        const w = worthOf(base, glance(core, swap(now, a, b), look));
-        if (!best || w > best.w) best = { w, a, b };
-        i += 1;
-      }
-      if (i < all.length) {
+      let n = it.next();
+      while (!n.done && performance.now() < until) n = it.next();
+      if (!n.done) {
         setTimeout(tick, 0);
         return;
       }
-      setTip(best && best.w > 0.5 ? { a: best.a, b: best.b } : { a: "", b: "" });
+      setTip(n.value ? { a: n.value[0], b: n.value[1] } : { a: "", b: "" });
       setBusy("");
     };
     setTimeout(tick, 30);
@@ -183,25 +177,27 @@ function Desk({ outage, core, start, still, onSign, onAbort }: { outage: number;
         : { text: fresh ? "new" : String(Math.round(now.fuel[g][1])), fill: fresh ? "#f6efe2" : ["#8d8594", "#5b5560", "#443d49"][Math.min(2, now.trips[g] - 1)], trips: now.trips[g] };
   }
   const base = start.ran;
-  const longer = ran ? ran.days >= base.days + 0.5 : false;
-  const flatter = ran ? ran.hot <= base.hot - 0.005 : false;
-  const good = longer && flatter;
   const moved = now !== start.holes;
+  const longer = ran ? ran.days >= base.days + MARGIN : false;
+  const flat = ran ? ran.hot <= LIMIT : false;
+  const good = longer && flat;
+  /** Over the limit, and still a core somebody could run: at less than full power. */
+  const held = ran && moved && !flat ? heldTo(ran.hot) : null;
   const line = busy === "run" ? "Here it goes. Watch the hot spots. They burn hardest, so they tire first."
     : ran
     ? !moved
       ? "That's the one we already know. Move something, then run it again."
       : good
-        ? "Longer, and flatter. I'll put my name next to yours."
-        : longer
-          ? "It runs longer, but one spot pays for it. Give the hottest one a tired neighbor."
-          : flatter
-            ? "Nice and flat, but it runs out early. See what's sitting at the edge. Good fuel out there loses its neutrons."
-            : "Shorter, and hotter. Undo it, and try one trade at a time."
+        ? "Longer, and under my limit. I'll put my name next to yours."
+        : held
+          ? `${ran.hot.toFixed(2)} is over my limit. I can sign it, but then she runs at ${held}% until the next outage. Or we keep looking.`
+          : !flat
+            ? "I can't sign that at any power. One spot does all the work. Give the hottest one a tired neighbor."
+            : "Nice and flat, but it runs out early. See what's sitting at the edge. Good fuel out there loses its neutrons."
     : tip
       ? tip.a
         ? `If it were mine? I'd trade the two I've marked. ${why(now, tip.a, tip.b)}`
-        : "I tried every single trade. Nothing beats what you have by much. Run it."
+        : "I tried every single trade. Nothing beats what you have. Run it."
       : outage === 1
         ? "The 72 weakest are out, and new fuel is standing in their holes. It would run like that. I think you can do better."
         : outage === 2
@@ -256,14 +252,15 @@ function Desk({ outage, core, start, still, onSign, onAbort }: { outage: number;
                 <h3 className="ps-h">{ran ? "How it ran" : "The one to beat"}</h3>
                 <p className="ps-p" data-testid="reload-target">
                   New fuel dropped in the holes runs {Math.round(base.days)} days. Its hottest assembly starts at {base.hot.toFixed(2)}×.{" "}
-                  {ran ? <span className="text-fg">Yours ran {Math.round(ran.days)} days, and started at {ran.hot.toFixed(2)}×.</span> : "Beat it on both, and Priya signs."}
+                  Priya signs a core that runs longer than that, with nothing over {LIMIT.toFixed(2)}×.{" "}
+                  {ran ? <span className="text-fg">Yours ran {Math.round(ran.days)} days, and started at {ran.hot.toFixed(2)}×.</span> : null}
                 </p>
                 <Compare yours={tries} base={base} runs={outage === 1} />
               </section>
             </div>
           </div>
           <p className="ps-note mt-4">
-            {RELOADED} of 193 assemblies are new, 3.5% uranium-235. Worked out from our OpenMC burn runs by a small solver. On the four cores OpenMC burned, it came within about 2% on days, and about 0.1 on the peak at the start. Teaching model, not a license.
+            {RELOADED} of 193 assemblies are new, 3.5% uranium-235. Worked out from our OpenMC burn runs by a small solver. On the four cores OpenMC burned, it came within about 2% on days, and about 0.1 on the peak at the start. A real plant&apos;s limit is stricter than {LIMIT.toFixed(2)}×. Its new fuel carries burnable absorbers that hold the hot spots down, and ours doesn&apos;t yet. Teaching model, not a license.
           </p>
         </div>
       </div>
@@ -278,6 +275,11 @@ function Desk({ outage, core, start, still, onSign, onAbort }: { outage: number;
               {busy === "run" ? "Running…" : "Run it"}
             </button>
           )}
+          {held && ran ? (
+            <button type="button" className="btn-ghost" data-testid="reload-hold" disabled={busy !== ""} onClick={() => onSign(sign(outage, now, ran.days, ran.hot, held))}>
+              Sign it at {held}% power
+            </button>
+          ) : null}
           <button type="button" className="btn-ghost" data-testid="reload-undo" disabled={working || !moves.length} onClick={() => { const back = moves[moves.length - 1]; setMoves(moves.slice(0, -1)); change(back, false); }}>
             Undo
           </button>
@@ -332,7 +334,7 @@ function Compare({ yours, base, runs }: { yours: Ran[]; base: Ran; runs: boolean
   const yt: number[] = [];
   for (let h = Math.ceil(y0 * 4) / 4; h <= y1 + 1e-9; h += y1 - y0 > 1.6 ? 0.5 : 0.25) yt.push(h);
   // A name sits over or under its square, slid sideways if it would leave the chart. A letter is about 7.9 px wide.
-  const tag = (d: number, t: string) => Math.max(t.length * 4, Math.min(w - 2 - t.length * 4, X(d)));
+  const tag = (d: number, t: string) => Math.max(L + t.length * 4, Math.min(w - 2 - t.length * 4, X(d)));
   const mine = yours[yours.length - 1];
   return (
     <div ref={box} className="mt-2 w-full min-w-0">
@@ -349,6 +351,8 @@ function Compare({ yours, base, runs }: { yours: Ran[]; base: Ran; runs: boolean
             <text key={d} x={X(d)} y={Hh - 22} textAnchor="middle" fill={ARC.steelDim} style={text}>{d}</text>
           ))}
           <text x={w - R} y={Hh - 5} textAnchor="end" fill={ARC.steelDim} style={text}>days at full power</text>
+          <line x1={L} x2={w - R} y1={Y(LIMIT)} y2={Y(LIMIT)} stroke="#c06040" strokeWidth={2} strokeDasharray="6 4" />
+          <text x={L + 6} y={Y(LIMIT) + 16} fill="#e08a68" style={text}>Priya&apos;s limit</text>
           {refs.map((p) => {
             const t = p.hot > y1 ? `${p.name}, ${p.hot.toFixed(2)} ↑` : p.name;
             return (

@@ -3,6 +3,7 @@
 
     python3 run_burn.py --check    finds OpenMC and its data, fetches any isotopes that are missing, burns a tiny test
     python3 run_burn.py            everything, in order; Ctrl-C any time, run it again to carry on
+    python3 run_burn.py --rods     the second set: burnable absorber rods, and a third core (add --check to test it first)
 
 Burnt fuel holds about 200 isotopes the first runs never needed. If your nuclear data lacks some, --check downloads them
 (public ENDF/B-VIII.0 files, from the OpenMC data project on GitHub) into data/ beside this script. Your own files are not touched.
@@ -22,6 +23,9 @@ OUT = os.path.join(HERE, "out")
 DATA = os.path.join(HERE, "data")
 URL = "https://raw.githubusercontent.com/openmc-data-storage/ENDF-B-VIII.0-NNDC/main/h5_files/neutron/{}.h5"
 CASES = ["core1", "core2_low", "assy_35", "assy_31", "assy_24", "assy_16", "assy_45", "core2_outer", "core2_middle", "assy_50"]
+RODS = "--rods" in sys.argv
+if RODS:                                                   # the first two are already on the PC from last time, and then they are skipped
+    CASES = ["core1", "core2_low", "assy_35_rods", "core2_low_rods", "core2_holes_rods", "core3_low"]
 
 
 def fetch(names):
@@ -121,26 +125,27 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             env = dict(os.environ, CC_QUICK="1", CC_OUT=tmp)
             t = time.time()
-            for c in ("assy_35", "core1", "core2_low"):
+            for c in ("assy_35", "core1", "core2_low") + (("assy_35_rods", "core2_low_rods", "core3_low") if RODS else ()):
                 if burn(c, env):
                     shutil.copy(os.path.join(tmp, c + ".log"), os.path.join(HERE, "check_failed.log"))
                     sys.exit("The test failed. Send me check_failed.log.")
-        print(f"Everything works ({time.time() - t:.0f} s). Start the real thing with: python3 run_burn.py")
+        print(f"Everything works ({time.time() - t:.0f} s). Start the real thing with: python3 run_burn.py{' --rods' if RODS else ''}")
         return
     t0, bad = time.time(), []
     for i, c in enumerate(CASES, 1):
         if done(c):
             print(f"{i}/{len(CASES)} {c}: already done")
             continue
-        if c.startswith("core2") and not done("core1"):
-            print(f"{i}/{len(CASES)} {c}: skipped, it needs core1 first")
+        first = {"core2": "core1", "core3": "core2_low"}.get(c.split("_")[0])
+        if first and not done(first):
+            print(f"{i}/{len(CASES)} {c}: skipped, it needs {first} first")
             bad.append(c)
             continue
         print(f"{i}/{len(CASES)} {c}  ({(time.time() - t0) / 3600:.1f} h so far)", flush=True)
         if burn(c):
             bad.append(c)
             print(f"  {c} stopped early, see out/{c}.log. Going on with the rest.")
-    z = os.path.join(HERE, "burn_results.zip")
+    z = os.path.join(HERE, "rods_results.zip" if RODS else "burn_results.zip")
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as f:
         for root, _, files in os.walk(OUT):
             for n in files:

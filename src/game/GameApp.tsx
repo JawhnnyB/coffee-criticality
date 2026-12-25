@@ -33,7 +33,7 @@ import { ReactorBuilder } from "./ReactorBuilder";
 import { keysOwned, pauseOwned } from "./keyOwner";
 import { FuelShuffle } from "./FuelShuffle";
 import { FluxMapDesk } from "./reload/FluxMapDesk";
-import { toPlan, validReload } from "./reload/outage";
+import { toPlan, heldPercent, validReload } from "./reload/outage";
 import { ReloadDesk } from "./reload/ReloadDesk";
 import { MaintGame } from "./MaintGame";
 import { Desktop } from "./Desktop";
@@ -159,12 +159,12 @@ import { RETURNING_FLAG, applyCrew, readCarry, snapshotCrew, writeCarry } from "
 import {
   PLANTS,
   advanceWeek,
-  firstWeekAgain,
   choosePlant,
   contextOf,
   cycleWeek,
   decideWeek,
   fridayJob,
+  firstWeekAgain,
   fuelLine,
   readCampaign,
   runOf,
@@ -206,7 +206,7 @@ import * as Days from "./flow/days";
 import { BenchCard, DayNote, DoorReveal, FridayCheck, ListLook, LockoutJob, MorningCard, NightJob, RepairCard, TellLook, ThirdLookView } from "./flow/WeekScreens";
 import { JobScreen } from "./flow/JobScreens";
 import { eveLines, fridayBeats, speak, weekText as flowWeek } from "./flow/plan";
-import { endOf, lakeLine, morningRows, passing, repair, repairable, settle, signedBlind, tellLate, yoursOf, type Yours } from "./flow/settle";
+import { endOf, lakeLine, morningRows, passing, repair, repairable, saidClean, settle, signedBlind, tellLate, yoursOf, type Yours } from "./flow/settle";
 import { closedRoom, hostOf, hostWaiting, openOn } from "./aftermath/model";
 import { deskOpen, earnDesk, watchDesk } from "./deskLock";
 import { profileGet, profileSet } from "./profile";
@@ -1183,7 +1183,7 @@ export function GameApp() {
         // Looking works on people, too: on a Monday, one of them isn't right.
         if (later && day === 1 && week && !f["flow:tell"]) return showFlow({ kind: "tell" });
         if (!f[key("morning")]) {
-          if (morningRows(s, after).length) return showFlow({ kind: "morning" });
+          if (morningsOf(s, after).length) return showFlow({ kind: "morning" });
           f[key("morning")] = true;
         }
       }
@@ -3550,6 +3550,17 @@ function WeekendLayer({ s, onDone }: { s: GameState; onDone: () => void }) {
   );
 }
 
+/** The core signed at the last outage, if it peaks over Priya's limit: the percent of full power it may run at (reload/outage.ts). */
+function heldPower(s: GameState): number | undefined {
+  return (s.plant?.type ?? "pwr") === "pwr" ? heldPercent(validReload(runOf(readCampaign(), plantOf(s.flags)).lastDesk?.reload)) : undefined;
+}
+/** What the morning has to tell you (flow/settle.ts), and on a Monday, what the core you signed is costing. */
+function morningsOf(s: GameState, after: Parameters<typeof morningRows>[1]): ReturnType<typeof morningRows> {
+  const held = s.day === 1 ? heldPower(s) : undefined;
+  const rows = morningRows(s, after);
+  return held ? [...rows, { day: 0, from: "Unit 1", text: `The unit is at ${held}% power. The core you signed peaks over Priya's limit, so that's all it gets until the next outage.`, good: false }] : rows;
+}
+
 /** Every other day's screens over the world. Like FlowLayer, it changes the shift only through sim.ts and its flags. */
 function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui: FlowUi | null) => void; apply: () => void }) {
   const f = s.flags;
@@ -3590,7 +3601,7 @@ function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui
   if (ui.kind === "morning") {
     return (
       <MorningCard
-        rows={morningRows(s, after)}
+        rows={morningsOf(s, after)}
         title={day === 1 ? "Since you were last here" : "Since yesterday"}
         onDone={() => { f[key("morning")] = true; close(); }}
         onTell={(d) => {
@@ -3632,22 +3643,27 @@ function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui
     return (
       <ListLook
         pumps={!later && day === 2}
-        same={kit.same}
         button={kit.button}
         lists={lists}
         side={side}
         other={!!f[key(`look:${lists[side === "a" ? "b" : "a"].id}`)]}
         onBack={close}
-        onMiss={(all) => addMinutes(s, all ? 10 : 5)}
-        onClean={kit.yours ? () => {
+        name={kit.name}
+        onMiss={(all) => {
+          addMinutes(s, all ? 10 : 5);
+          // Calling a good line wrong costs a little trust, too (docs/GAME-FLOW.md).
+          if (!all) bumpTrust(s, kit.who, -2);
+        }}
+        onClean={() => {
+          const said = kit.yours ? signedBlind(s, kit) : saidClean(s, kit);
+          if (typeof said === "string") return said;
           f[key(`look:${ui.id}`)] = true;
-          const said = signedBlind(s, kit);
           addMinutes(s, 4);
           show(null);
           playBlip("ok");
           talk(said.lines, said.who);
           apply();
-        } : undefined}
+        }}
         onDone={(matched) => {
           if (matched) f[key("match")] = true;
           else pushMsg(s, lists[side].words.copied);
@@ -3954,7 +3970,7 @@ function FridayDesk({
         still={!!s.desktop.reducedMotion || quiet}
         onAbort={abort}
         onSign={(r) => {
-          if (sign(r.hot, toPlan(r), `Day 5 · Core loaded: ${r.days} days at full power, hottest assembly ${r.hot.toFixed(2)} times the average. Teaching model only.`)) {
+          if (sign(r.hot, toPlan(r), `Day 5 · Core loaded: ${r.days} days of fuel, hottest assembly ${r.hot.toFixed(2)} times the average.${r.held ? ` Over the limit, so it's held to ${r.held}% power.` : ""} Teaching model only.`)) {
             s.flags.outageOpen = true;
             save((x) => ({ ...x, lastDesk: { ...x.lastDesk, reload: r } }));
           }
@@ -4035,6 +4051,7 @@ function WeekStrip({ s }: { s: GameState }) {
   const cw = cycleWeek(week, kind);
   const colt = plantOf(s.flags) === "colt";
   const standDown = !!s.flags[STANDDOWN_FLAG];
+  const held = heldPower(s);
   return (
     <div className="absolute inset-x-0 top-0 z-40 flex justify-center px-2 pt-2" data-testid="week-strip">
       <button
@@ -4056,8 +4073,10 @@ function WeekStrip({ s }: { s: GameState }) {
           <div className="mt-1 space-y-1 text-[12px] leading-snug text-[#3a2818]" data-testid="week-strip-more">
             <div>{cw.line}</div>
             <div>{fuelLine(week, kind)}</div>
+            {held ? <div data-testid="week-strip-held">The core you signed peaks over Priya&apos;s limit, so the unit runs at {held}% power until the next outage.</div> : null}
             <div className="font-mono text-[10px] text-[#6a4a32]">
               {cw.numbers} · {cw.friday}
+              {held ? ` · Held to ${held}% power` : ""}
             </div>
             <div className="text-[10px] text-[#6a4a32]">Teaching numbers, typical of a large PWR. Not any real plant&apos;s.</div>
           </div>

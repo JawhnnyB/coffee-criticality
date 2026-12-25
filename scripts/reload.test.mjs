@@ -96,6 +96,34 @@ test("four outages in a row: fuel ages, 72 leave each time, and the save survive
   for (const bad of [null, {}, { outage: 1, fuel: {}, trips: {} }, { outage: 1, fuel: { "0-0": [9, 0, 0] }, trips: {} }]) assert.equal(O.validReload(bad), null);
 });
 
+test("Priya's limit is one number: a hot core is signed at less power, or not at all", () => {
+  assert.equal(O.heldTo(O.LIMIT), 100);
+  assert.equal(O.heldTo(1.92), 90, "one percent for each percent over");
+  assert.equal(O.heldTo(2.3), null, "too hot to run at all");
+  const h = O.holes(1, O.leftOver(1, null));
+  const cool = O.validReload(JSON.parse(JSON.stringify(O.sign(1, h, 340, 1.7))));
+  assert.equal(cool.held, undefined);
+  assert.equal(O.validReload(JSON.parse(JSON.stringify(O.sign(1, h, 340, 1.92, 90)))).held, 90);
+  assert.equal(O.heldPercent(O.sign(1, h, 340, 1.92, 90)), 90);
+  assert.equal(O.heldPercent({ ...cool, held: 12 }), undefined, "a nonsense number means nothing");
+  assert.equal(O.validReload(cool), cool, "the same object, or the desk starts over on every frame"); 
+  // The first core she would sign at full power is one hint away from the lazy one, and she never points at a layout already tried.
+  const core = new S.Core(BURN);
+  const look = O.early(core, h);
+  assert.ok(look.hot > O.LIMIT, "the lazy core isn't signable");
+  const need = S.runCycle(BURN, h.fuel).days + O.MARGIN;
+  const ask = (been) => {
+    const it = O.hint(core, h, look, need - O.MARGIN, need, been);
+    let n = it.next();
+    while (!n.done) n = it.next();
+    return n.value;
+  };
+  const first = ask(new Set([O.layoutKey(h)]));
+  const next = O.swap(h, ...first);
+  assert.ok(O.early(core, next, look).hot <= O.LIMIT && S.runCycle(BURN, next.fuel).days >= need);
+  assert.notDeepEqual(ask(new Set([O.layoutKey(h), O.layoutKey(next)])), first);
+});
+
 test("the computer's outage app gets the same plan: twelve squares of each, new fuel where the new fuel is", () => {
   const h = O.holes(1, O.leftOver(1, null));
   const plan = O.toPlan(O.sign(1, h, 333, 1.9));

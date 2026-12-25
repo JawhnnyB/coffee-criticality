@@ -861,7 +861,7 @@ The owner sent the results of both runs and asked to review them, merge them and
 
 **What changed in play**
 
-- **PWR outage Fridays (weeks 3, 7, 9 and 15)** load the real 193-assembly core instead of the 6x6 puzzle. **Approved by the owner, 24 December 2026:** "I am happy with the real core replacing the 6x6 puzzle on PWR Fridays." Rule: Priya signs a layout that runs longer and starts flatter than new fuel dropped in the holes. Nothing about that rule is a number we picked.
+- **PWR outage Fridays (weeks 3, 7, 9 and 15)** load the real 193-assembly core instead of the 6x6 puzzle. **Approved by the owner, 24 December 2026:** "I am happy with the real core replacing the 6x6 puzzle on PWR Fridays." The signing rule changed the same evening, see the last section.
 - **PWR flux map Fridays** measure the real core. In week 1 the map is OpenMC's own.
 - **The 6x6 puzzle stays** for practice, the cabinet, the Academy and saves from before the campaign. `shuffleModel.ts` is untouched. To go back to it on Fridays, remove the two `if` blocks in `FridayDesk` (`GameApp.tsx`).
 - **The neutron screen** has counts for all four plants.
@@ -890,3 +890,26 @@ The owner sent the results of both runs and asked to review them, merge them and
 - **How much of the core is yours** (brief): "72 of the 193 assemblies" and "about three quarters", was a third and two thirds.
 - **One new line for Priya**, at the fourth outage: "72 out, 72 in. Everything in there is yours, and it remembers all of it. Same rules as ever. Show me what you'd trade."
 - **Bug fixed:** stopping after week 1's Friday card and starting a new shift opened week 1 as if the crew knew you. It was fixed on `c/merge-1223`, which main never took.
+
+## Finishing the expert review's list (24 December 2026, Claude)
+
+The owner asked to finish what the review started. Evidence: `docs/audit/2026-12-24-real-core/`.
+
+**What changed in play**
+
+- **Priya has one limit.** No assembly may start over 1.75 times the average, at any outage. Before, she signed anything flatter than the lazy core, and after a bad outage that let a 2.86 through.
+- **Over the limit, you can still sign, at less power.** One percent less for each percent over, as the standard Westinghouse tech specs say for a hot peak (NUREG-1431, LCO 3.2.1). It lasts until the next outage, and Monday's card says so. Under 75 % she won't sign at all.
+- **Her hints run the best four trades to the end before she points.** They take a few seconds longer.
+- **"They all match" isn't corrected any more** when it's wrong, from week 1's Tuesday on. This is "If you miss it" in `docs/GAME-FLOW.md`. They take your word, the day ends early, and you learn it at dusk. The next morning you can own up, with new words. On a floor at 1.00 or more, somebody asks you to read it back once.
+- **Pointing at a good line** costs five minutes, as before, and now a little trust.
+
+**Choices to confirm**
+
+- **1.75 is as tight as this fuel allows.** In 32 outages played by script it was reached in 30 on her hints alone. A real plant's limit is stricter (Salem Unit 1's is 1.55 for the hottest rod, which is not quite the same thing), because new fuel comes with burnable absorbers. The desk says so.
+- **Monday of week 1 is still corrected on the spot.** It is the first thing a player is ever asked to read.
+- **Friday's read-back with Priya is still corrected,** because she is standing there reading the same two pages.
+- **Owning up gets back what the slip cost, and no more.** It counted for more than reading properly did, until this was balanced.
+
+**AI-drafted words to read:** `src/game/flow/missed.ts`, and Priya's lines in `ReloadDesk.tsx`.
+
+**For the owner's PC:** `python3 tools/openmc/burn/run_burn.py --rods --check`, then without `--check`. It burns the second core again with 16 absorber rods in every new assembly, twice, and a third core. With those numbers her limit can come down toward a real one, and the third core checks the game's solver where nothing has yet.
