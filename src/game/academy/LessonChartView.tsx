@@ -34,12 +34,5 @@ export function LessonChartView({ chart, kind }: { chart: LessonChart; kind: Kin
   if (chart === "ladder") return <Pieces kind={kind} />;
   if (chart === "spectra") return <SpectraDiagram />;
   if (chart === "map") return <MapPart kind={kind} />;
-  // Only the pebble bed's neutrons have been counted one by one so far, so it stands in for all four and says so.
-  const own = LIFE[kind] ? kind : "pebble";
-  return (
-    <>
-      {own !== kind ? <p className="ps-note">This is our pebble bed. Your plant&apos;s neutrons have not been counted yet.</p> : null}
-      <FateChart kind={own} runs={Object.entries(LIFE[own] ?? {})} />
-    </>
-  );
+  return <FateChart kind={kind} runs={Object.entries(LIFE[kind] ?? {})} />;
 }

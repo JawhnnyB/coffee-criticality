@@ -36,7 +36,7 @@ function week(c, fear) {
 test("all three reloads come before the ending, and none of the starting fuel is left after it", () => {
   const phases = [];
   for (let w = 1; w <= 10; w++) phases.push(K.cycleWeek(w).phase);
-  assert.deepEqual(phases, ["boc", "eoc", "moc", "eoc", "eoc", "eq", "moc", "eoc", "boc", "moc"]);
+  assert.deepEqual(phases, ["boc", "eoc", "boc", "eoc", "eoc", "eq", "moc", "eoc", "boc", "moc"]);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((w) => K.cycleWeek(w).outageFriday), [2, 4, 5, 8]);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((w) => K.cycleWeek(w).restart), [6, 9]);
   // What a player reads: the Fridays of weeks 3, 7 and 9, then week 15.
@@ -52,6 +52,14 @@ test("all three reloads come before the ending, and none of the starting fuel is
     assert.ok(a.boronPpm > m.boronPpm && m.boronPpm > e.boronPpm);
     assert.ok(a.mtcPcmPerF > m.mtcPcmPerF && m.mtcPcmPerF > e.mtcPcmPerF);
   }
+});
+
+test("a first week whose nights were never stood starts again from the letter, even after Friday's card", () => {
+  const done = { ...K.freshCampaign(), holt: { ...K.freshRun(), week: 1, decided: { week: 1, verdict: "held" } } };
+  assert.equal(K.firstWeekAgain(K.freshCampaign(), false, false), true, "given up part-way");
+  assert.equal(K.firstWeekAgain(done, false, false), true, "Friday done, nights not stood");
+  assert.equal(K.firstWeekAgain(done, false, true), false, "the nights are stood: on to week 3");
+  assert.equal(K.firstWeekAgain(done, true, false), false, "the crew already knows you");
 });
 
 test("a good run ends once, after ten weeks on the wall, and the same campaign carries on", () => {

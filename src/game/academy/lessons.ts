@@ -98,7 +98,7 @@ export const TERM_LESSONS: Record<string, TermLesson> = {
       "A slow neutron splits a uranium-235 atom.",
       PWR.steamPath,
       "Two or three new neutrons fly out, all fast.",
-      "More uranium-235 means more splits. The chart is our PWR assembly at three enrichments.",
+      "More uranium-235 means more splits. The chart is our PWR assembly at six enrichments, and it bends: each extra percent buys less.",
     ],
     equation: "new neutrons = ν × Σ_f × φ\nν ≈ 2.4 (uranium-235, slow neutrons)",
     chart: "enrich",
