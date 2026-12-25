@@ -12,7 +12,7 @@ export type CorePlant = { h: number; states: CoreState[]; xy?: number[][]; rods?
 export type Piece = { x: number; y: number; z: number; v: number; fuel: boolean; col: number; lev: number; rad: number; edge: boolean };
 
 /** The reactors with a 3D model of the whole plant in public/models (built by tools/plant3d). */
-export const PLANTS_3D: readonly CoreKind[] = ["pwr", "bwr"];
+export const PLANTS_3D: readonly CoreKind[] = ["pwr", "bwr", "pebble"];
 
 export const CORES = raw as unknown as Record<CoreKind, CorePlant>;
 

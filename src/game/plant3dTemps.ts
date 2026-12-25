@@ -5,6 +5,7 @@
 import type { CoreKind } from "./core3dModel";
 import { bwrPresetFull, bwrReadings, ROD_TOTAL, SETPOINT, type BwrState } from "./plantModel/bwr";
 import { presetHfp, readings } from "./plantModel/model";
+import { htrPresetFull, htrReadings } from "./plantModel/pebble";
 import { tsat } from "./plantModel/steam";
 import { tLiquid } from "./plantModel/water";
 
@@ -52,8 +53,17 @@ function pwrFull(): PlantNow {
   return { temps: { hot, cross: cold, cold, steam, pzr, tubes: [hot, cold] }, flow: { loop: 1, steam: 1, feed: 1 }, range: [steam - 5, pzr], power: 1, rods: 0, level: 0 };
 }
 
+function pebbleFull(): PlantNow {
+  const r = htrReadings(htrPresetFull());
+  // The live model stops at the helium. Steam and feedwater are the design's: IAEA-TECDOC-1382 part 2, table 4-1.
+  const [feed, steam] = [104, 440];
+  const flow = r.flowPct / 100;
+  return { temps: { hot: r0(r.tOut), cold: r0(r.tIn), steam, feed, tubes: [feed, steam] }, flow: { loop: flow, steam: flow, feed: flow }, range: [100, 700], power: 1, rods: 0, level: 0 };
+}
+
 /** Every plant that has a model in public/models, at full power in its live model. */
 export const FULL: Partial<Record<CoreKind, () => PlantNow>> = {
   pwr: pwrFull,
   bwr: () => bwrNow(bwrPresetFull()),
+  pebble: pebbleFull,
 };

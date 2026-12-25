@@ -62,6 +62,13 @@ NESTED = [
     (r"(suction|discharge)_valve_\d", r"(suction|discharge)_valve_\d_motor"), (r"recirc_pump_\d(_.*)?", r"recirc_pump_\d_.*"),
     (r"manifold_\d", r"manifold_\d_nozzle_in"), (r"manifold_\d_nozzle_in", r"discharge_up_\d"),
     (r"steam_line_\d|feed_line_\d", r"drywell"),  # they leave through sleeves in the wall
+    # The pebble bed
+    (r"reflector|bricks", r"reflector|bricks|channels|cold_plenum|hot_chamber|vessel_nozzle_hot|hot_duct|barrel"),  # borings and chambers in the graphite
+    (r"hot_duct|cross_vessel", r"vessel|sg_vessel|barrel|sg|hot_chamber|sg_(case|liner)"),  # goes in through the wall of each
+    (r"vessel_nozzle_hot|channels|cold_plenum|hot_chamber", r"vessel_nozzle_hot|channels|cold_plenum|hot_chamber|bricks"),
+    (r"pebble_out|pebble_lift", r"vessel|support_plate|bricks"), (r"rod_drives|absorber_balls", r"vessel_head|reflector|bricks"), (r"vessel_head_nozzle_top", r"pebble_(in|lift)"),
+    (r"steam_line_1|feed_line_1", r"sg_(case|liner|vessel)"), (r"sg_tubes", r"sg_header_.*"), (r"sg_liner|blower_inlet", r"sg_nozzle_out"), (r"feed_line_1", r"sg_tubes"),  # the line, the ring and the tubes are welded in one place
+    (r"hot_duct", r"vessel_nozzle_hot"), (r"vessel_head", r"vessel_head_nozzle_top"), (r"blower.*", r"blower.*"),
     (r"vent_\d", r"torus_top"), (r"downcomers", r"vent_header|torus_water"),  # vents enter the torus; downcomers end under water
 ]
 

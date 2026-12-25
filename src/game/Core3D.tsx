@@ -426,7 +426,7 @@ function Core3D({ kind, onClose }: { kind: CoreKind; onClose: () => void }) {
         </button>}
         {shown && (
           <p className="text-[12px] leading-snug text-muted" data-testid="core3d-plant-note">
-            The plant is a teaching model. Its main sizes come from public documents, and its layout is by eye. Pipe temperatures are the live plant model&apos;s at full power. The rod buttons do not change them.
+            The plant is a teaching model. Its main sizes come from public documents, and its layout is by eye. Pipe temperatures are the live plant model&apos;s at full power{kind === "pebble" ? ", except steam and feedwater, which are the HTR-10 design's" : ""}. The rod buttons do not change them.
           </p>
         )}
         <p className="text-[12px] leading-snug text-muted">

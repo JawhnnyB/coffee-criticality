@@ -45,7 +45,7 @@ class Plant:
     def __init__(self, name):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         self.name, self.parts, self.pipes, self.sizes, self.ports = name, {}, [], [], {}
-        self.inside, self.heat = {}, {}
+        self.inside, self.heat, self.pace = {}, {}, {}
 
     # --- sizes -------------------------------------------------------------------------------------------------------
     def size(self, what, value, source):
@@ -149,6 +149,19 @@ class Plant:
         length = sum((q - p).length for p, q in zip(line, line[1:]))
         self.pipes.append({"name": name, "from": a.part, "to": b.part, "role": role, "od": round(od, 4), "length": round(length, 2), "line": [[round(c, 3) for c in p] for p in line]})
 
+    def sleeve(self, name, a, b, role, part, tell="", wall=0.04, door=None, flow=None, seg=SEG):
+        """
+        A straight hollow pipe from port a to port b, for a pipe that carries another one inside it. `door` opens it as in
+        `turned`. `flow` is the line the flow is drawn on, because its middle belongs to the pipe inside.
+        """
+        way = b.at - a.at
+        for p, d in ((a, way), (b, -way)):
+            if d.normalized().dot(p.out) < 0.97 or abs(p.od - a.od) > 0.12 * a.od:
+                raise ValueError(f"{name}: does not fit {p.part}.{p.name}")
+        self.turned(name, [(a.od / 2, 0), (a.od / 2, way.length)], a.at, role, part, tell, wall=wall, door=door, axis=way.normalized(), seg=seg)
+        line = lambda pts: [[round(c, 3) for c in Vector(q)] for q in pts]
+        self.pipes.append({"name": name, "from": a.part, "to": b.part, "role": role, "od": round(a.od, 4), "length": round(way.length, 2), "line": line((a.at, b.at)), **({"flow": line(flow)} if flow else {})})
+
     def through(self, loop, part, points):
         """The way the flow goes inside a part, from the pipe that brings it to the pipe that takes it on. Only drawn, never checked."""
         self.inside[f"{loop}:{part}"] = [[round(c, 3) for c in Vector(q)] for q in points]
@@ -160,7 +173,7 @@ class Plant:
     # --- out ---------------------------------------------------------------------------------------------------------
     def export(self, glb, meta, loops, about):
         bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", export_extras=True, export_yup=True, export_apply=True, export_texcoords=False, export_tangents=False, export_animations=False, export_cameras=False, export_lights=False)
-        meta.write_text(json.dumps({"plant": self.name, "about": about, "loops": loops, "inside": self.inside, "temps": self.heat, "pipes": self.pipes, "sizes": self.sizes, "parts": {n: {k: o[k] for k in ("role", "part", "tell", "door")} for n, o in self.parts.items()}}, indent=1) + "\n")
+        meta.write_text(json.dumps({"plant": self.name, "about": about, "loops": loops, "inside": self.inside, "pace": self.pace, "temps": self.heat, "pipes": self.pipes, "sizes": self.sizes, "parts": {n: {k: o[k] for k in ("role", "part", "tell", "door")} for n, o in self.parts.items()}}, indent=1) + "\n")
 
 
 # ---------------------------------------------------------------------------------------------------------------------

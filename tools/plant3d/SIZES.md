@@ -41,8 +41,13 @@ Peach Bottom's own table 4.2.2 leaves the vessel's height out as security-relate
 | Reactor vessel | 4.2 m inside, 11.1 m tall | IAEA-TECDOC-1382 part 2: https://www-pub.iaea.org/MTCD/Publications/PDF/te_1382_web/TE_1382_Part2.pdf |
 | Steam generator vessel | 2.5 m inside, about 11.3 m tall | same |
 | Core | 1.8 m across, 1.97 m mean height, 1.0 m side reflector | same |
-| Hot gas duct | A 900 mm hole in the vessel wall. Length: **find**, or placed | same |
-| Helium | 250 °C in, 700 °C out | same |
+| Hot gas duct | A 900 mm hole in the vessel wall. Its length and the hot pipe's size were not found: placed | same |
+| Helium | 250 °C in, 700 °C out | same, table 4-1 |
+| Steam and feedwater | 440 °C and 104 °C | same, table 4-1 |
+| Heights and radii in the graphite: cone, outlet tube (0.5 m), hot and cold chambers, brick | Read off the drawing's own numbers | same, figure 4.10 |
+| Helium channels | 20, 80 mm across, 1.446 m out | same, page 241 |
+| Control rods and absorber balls | 10 rods 1.021 m out, 7 ball units 0.986 m out | same, table 4-1 and figure 4.7 |
+| Steam generator | 30 bundles of coiled tube round a center tube | same, section 4.1.1.7 |
 
 The two vessels stand side by side. Helium goes up channels in the side reflector, turns at the top, comes down through the pebbles, and leaves at the bottom through the middle of the duct. Cool helium comes back in the ring round it. The blower sits on top of the steam generator vessel.
 
@@ -51,6 +56,6 @@ The two vessels stand side by side. Helium goes up channels in the side reflecto
 | What | Size | Source |
 |---|---|---|
 | Reactor vessel | About 5 ft across, 8 ft tall | ORNL slides: https://msrworkshop.ornl.gov/wp-content/uploads/2017/10/presentation-session-3-Greenwood.pdf |
-| Pump bowl, heat exchanger, salt pipe, drain tanks, freeze valve, cell | **Find** | ORNL-TM-728, Description of Reactor Design (1965): https://www.osti.gov/servlets/purl/4034157 |
+| Pump bowl, heat exchanger, salt pipe, drain tanks, freeze valve, cell | **Find** | ORNL-TM-728, Description of Reactor Design (1965): https://media.githubusercontent.com/media/openmsr/msr-archive/master/docs/ORNL-TM-0728.pdf |
 
 The fuel loop: reactor vessel, fuel pump, the shell side of the heat exchanger, and back to the vessel. The coolant salt loop: heat exchanger tubes, coolant pump, radiator. The drain tanks sit lowest, behind a freeze valve.

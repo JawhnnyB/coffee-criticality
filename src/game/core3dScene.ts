@@ -280,7 +280,8 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
     snugNow = snug;
     const rings = reach(kind);
     const pts: T.Vector3[] = [];
-    core.position.y = middle();
+    const aside = plant ? back * (1 - Math.min(1, Math.max(0, 1 - zoom) / 0.6)) : 0;
+    core.position.set(-(plant?.mid.x ?? 0) * aside, middle(), -(plant?.mid.z ?? 0) * aside);
     if (plant) {
       // Room for the plant however it is tipped, but not for its spin, so the camera holds still while it turns.
       const tip = q(0, 0, -1, turn.y).multiply(q(1, 0, 0, turn.x));

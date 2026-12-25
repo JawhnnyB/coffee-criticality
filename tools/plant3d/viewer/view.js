@@ -91,7 +91,7 @@ function addCore(core) {
 
 /** One long line per loop, through the pipes and the parts, back to where it began. */
 function addFlow() {
-  const pipe = Object.fromEntries(meta.pipes.map((p) => [p.name, p.line]));
+  const pipe = Object.fromEntries(meta.pipes.map((p) => [p.name, p.flow ?? p.line]));
   meta.loops.forEach((loop, k) => {
     const pts = loop.slice(0, -1).flatMap((n) => pipe[n] ?? meta.inside[`${k + 1}:${n}`] ?? []).map(up);
     pts.push(pts[0].clone());

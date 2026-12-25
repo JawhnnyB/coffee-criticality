@@ -12,10 +12,13 @@ type Meta = {
   about: string;
   loops: string[][];
   inside: Record<string, Vec[]>;
-  pipes: { name: string; role: string; line: Vec[] }[];
+  /** How fast a loop runs beside the others, by its number. Pebbles are slower than helium. */
+  pace?: Record<string, number>;
+  /** `flow` is where the flow is drawn, when that is not the middle of the pipe. */
+  pipes: { name: string; role: string; od: number; line: Vec[]; flow?: Vec[] }[];
 };
 type Part = { role: string; part: string; tell: string; door: number };
-type Path = { pts: T.Vector3[]; at: number[]; len: number; n: number; of: "loop" | "steam" | "feed"; gone: number };
+type Path = { pts: T.Vector3[]; at: number[]; len: number; n: number; of: "loop" | "steam" | "feed"; gone: number; pace: number };
 export type PlantLook = { open: boolean; heat: boolean; flow: boolean };
 export type PlantTap = { part: string; tell: string; temp: number | [number, number] | null };
 
@@ -27,7 +30,9 @@ const up = ([x, y, z]: Vec) => new T.Vector3(x, z, -y);
 export class PlantModel {
   /** Goes inside the core's own group: the origin of both is the middle of the bottom of the fuel. */
   readonly group = new T.Group();
-  /** [radius, height] rings round everything, for placing the camera. */
+  /** The middle of the plant seen from above, beside the core's. A plant with one steam generator stands to one side. */
+  readonly mid = { x: 0, z: 0 };
+  /** [radius, height] rings round everything, about that middle, for placing the camera. */
   readonly rings: [number, number][] = [];
   readonly about: string;
   private readonly parts: { mesh: T.Mesh<T.BufferGeometry, T.MeshLambertMaterial>; info: Part }[] = [];
@@ -42,8 +47,8 @@ export class PlantModel {
     this.about = meta.about;
     root.updateMatrixWorld(true);
     const most = new Map<number, number>();
-    let lo = Infinity;
-    let hi = -Infinity;
+    let lo = 0;
+    let hi = 0;
     const v = new T.Vector3();
     const each = (f: (p: T.Vector3) => void) =>
       this.parts.forEach(({ mesh }) => {
@@ -58,14 +63,19 @@ export class PlantModel {
       mesh.material = new T.MeshLambertMaterial({ side: T.DoubleSide });
       this.parts.push({ mesh, info: mesh.userData as Part });
     }
-    each((p) => {
-      lo = Math.min(lo, p.y);
-      hi = Math.max(hi, p.y);
-    });
+    const box = new T.Box3();
+    each((p) => box.expandByPoint(p));
+    lo = box.min.y;
+    hi = box.max.y;
+    const cx = (box.min.x + box.max.x) / 2;
+    const cz = (box.min.z + box.max.z) / 2;
+    // Turned half round, like the group below
+    this.mid.x = -cx;
+    this.mid.z = -cz;
     const N = 14;
     each((p) => {
       const k = Math.round(((p.y - lo) / (hi - lo)) * N);
-      most.set(k, Math.max(most.get(k) ?? 0, Math.hypot(p.x, p.z)));
+      most.set(k, Math.max(most.get(k) ?? 0, Math.hypot(p.x - cx, p.z - cz)));
     });
     most.forEach((r, k) => this.rings.push([r, lo + ((hi - lo) * k) / N]));
     this.level = root.getObjectByName("water_line") ?? null;
@@ -73,22 +83,24 @@ export class PlantModel {
     // The side that opens is at the back of the model file. Turned round, it lines up with the core's cut.
     this.group.rotation.y = Math.PI;
 
-    const line = Object.fromEntries(meta.pipes.map((p) => [p.name, p.line]));
+    const line = Object.fromEntries(meta.pipes.map((p) => [p.name, p.flow ?? p.line]));
     meta.loops.forEach((loop, k) => {
       const pts = loop.slice(0, -1).flatMap((n) => line[n] ?? meta.inside[`${k + 1}:${n}`] ?? []).map(up);
-      if (pts.length) this.paths.push(measured([...pts, pts[0].clone()], "loop", hi - lo));
+      if (pts.length) this.paths.push(measured([...pts, pts[0].clone()], "loop", hi - lo, meta.pace?.[k + 1]));
     });
     for (const p of meta.pipes) if (p.role === "steam" || p.role === "feed") this.paths.push(measured(p.line.map(up), p.role, hi - lo));
     const size = (hi - lo) * 0.0042;
     const paint = new T.MeshBasicMaterial({ color: 0xfff3d6, depthWrite: false, transparent: true, opacity: 0.8 });
-    // A dot rides in the middle of its pipe. Its depth is taken 0.9 m nearer, so it shows through the pipe's own wall
-    // but not through a building or a tank in front.
+    // A dot rides in the middle of its pipe. Its depth is taken a pipe's half width nearer, so it shows through the pipe's
+    // own wall but not through a building or a tank in front.
+    const lift = Math.max(...meta.pipes.filter((p) => !p.flow && (p.role === "steam" || p.role === "feed" || meta.loops.flat().includes(p.name))).map((p) => p.od)) * 0.75;
     paint.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace(
         "#include <project_vertex>",
-        "#include <project_vertex>\nvec4 nearer = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + 0.9, 1.0);\ngl_Position.z = nearer.z / nearer.w * gl_Position.w;",
+        `#include <project_vertex>\nvec4 nearer = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + ${lift.toFixed(3)}, 1.0);\ngl_Position.z = nearer.z / nearer.w * gl_Position.w;`,
       );
     };
+    paint.customProgramCacheKey = () => `plant-dots-${lift.toFixed(3)}`;
     this.dots = new T.InstancedMesh(
       new T.SphereGeometry(size, 8, 6),
       paint,
@@ -134,7 +146,7 @@ export class PlantModel {
     let i = 0;
     const p = new T.Vector3();
     for (const w of this.paths) {
-      w.gone = (w.gone + dt * (w.len / w.n) * 1.5 * (this.now?.flow[w.of] ?? 1)) % w.len;
+      w.gone = (w.gone + dt * (w.len / w.n) * 1.5 * w.pace * (this.now?.flow[w.of] ?? 1)) % w.len;
       for (let k = 0; k < w.n; k += 1) {
         const s = ((k / w.n) * w.len + w.gone) % w.len;
         let j = 1;
@@ -156,11 +168,11 @@ export class PlantModel {
   }
 }
 
-function measured(pts: T.Vector3[], of: Path["of"], tall: number): Path {
+function measured(pts: T.Vector3[], of: Path["of"], tall: number, pace = 1): Path {
   const at = [0];
   for (let i = 1; i < pts.length; i += 1) at.push(at[i - 1] + pts[i].distanceTo(pts[i - 1]));
   const len = at[at.length - 1];
-  return { pts, at, len, n: Math.max(2, Math.round((len / tall) * 20)), of, gone: 0 };
+  return { pts, at, len, n: Math.max(2, Math.round((len / tall) * 20)), of, gone: 0, pace };
 }
 
 const kept = new Map<string, Promise<ArrayBuffer>>();
