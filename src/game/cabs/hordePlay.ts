@@ -26,7 +26,9 @@ export interface Zed {
   /** How long it's been getting nowhere, and how long it's climbing for because of that. */
   stuck: number; climb: number; px: number; py: number;
 }
-export interface Shot { x: number; y: number; vx: number; vy: number; dmg: number; life: number; left: number; hit: Zed[]; bench: boolean }
+/** Where one landed: on something that minds, or on a wall. */
+export interface Struck { x: number; y: number; t: number; hit: boolean; a: number }
+export interface Shot { x0: number; y0: number; size: number; x: number; y: number; vx: number; vy: number; dmg: number; life: number; left: number; hit: Zed[]; bench: boolean }
 export interface Fall { x: number; y: number; t: number; kind: ZedKind; dir: number; crawl: boolean }
 export type DropKind = "coffee" | "heart" | "mags" | "oneshot" | "double" | "scram" | "boards";
 export interface Drop { x: number; y: number; kind: DropKind; t: number }
@@ -44,6 +46,8 @@ export interface Horde extends Base {
   round: number; first: number; due: number; wait: number; quiet: number; kills: number; banner: number; news: string; dogs: boolean; calm: number;
   zeds: Zed[]; shots: Shot[]; falls: Fall[]; drops: Drop[]; bits: Bit[]; pops: Pop[]; flash: number; flood: number; dead: number; won: number; steam: number;
   /** The magazine, bottom left: what's gone, how far the rest have to move up, how long this gun's been in your hands, and how long this load takes. */
+  /** The mouse, if it's you aiming. If it isn't, whoever's being aimed at for you. How long since you hit one, and if that was the last of it. */
+  sight: { x: number; y: number } | null; mark: Zed | null; hitT: number; hitKill: boolean; struck: Struck[];
   spent: Spent[]; slide: number; swap: number; held: string; loadOf: number;
   /** Endless. */
   points: number; earned: number; doors: Door[]; gaps: Gap[]; power: boolean; powerT: number; drunk: Partial<Record<Thing, boolean>>; decafs: number; boardsPaid: number;
@@ -149,7 +153,8 @@ function kill(s: Horde, z: Zed, dir: number, by: "shot" | "knife" | "blast" | "s
 }
 export function hurt(s: Horde, z: Zed, dmg: number, vx: number, vy: number, by: "shot" | "knife" | "blast"): void {
   if (z.hp <= 0) return;
-  z.hp -= s.one > 0 ? 999 : dmg; z.hurt = 0.12; z.kx += vx; z.ky += vy;
+  z.hp -= s.one > 0 ? 999 : dmg; z.hurt = 0.12;
+  if (by === "shot") { s.hitKill = z.hp <= 0 || (s.hitKill && s.hitT < 0.05); s.hitT = 0; } z.kx += vx; z.ky += vy;
   puff(s.bits, s.rnd, 3, z.x, z.y - (z.crawl || z.kind === "dog" ? 8 : 18), z.kind === "dog" ? ["#8a3a30", "#c8584a"] : ["#a8d070", "#6e9a48"], { v: 50, life: 0.35, g: 120 });
   if (z.hp <= 0) kill(s, z, vx < 0 ? -1 : 1, by);
   else { if (by === "shot") pay(s, 10); s.cues.push("thud"); }
@@ -163,7 +168,8 @@ function shoot(s: Horde): void {
     for (const z of s.zeds) { const dx = z.x - s.x, dy = z.y - s.y, d = Math.hypot(dx, dy) || 1; if (d > 96 || z.enter > 0.3 || Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - s.aim), Math.cos(Math.atan2(dy, dx) - s.aim))) > 0.62 || !clear(s.arena, s.x, s.y, z.x, z.y, 1)) continue; hurt(s, z, g.dmg * b * (1.2 - d / 140), (dx / d) * 260, (dy / d) * 260, "shot"); }
   } else for (let i = 0; i < g.pellets; i++) {
     const a = s.aim + (s.rnd() + s.rnd() - 1) * g.spread, v = 380 * (0.94 + s.rnd() * 0.12);
-    s.shots.push({ x: s.x + Math.cos(s.aim) * 4, y: s.y + Math.sin(s.aim) * 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, dmg: g.dmg * b, life: g.reach ?? 0.62, left: g.through, hit: [], bench: h.bench });
+    const x = s.x + Math.cos(s.aim) * 4, y = s.y + Math.sin(s.aim) * 4;
+    s.shots.push({ x0: x, y0: y, size: g.pellets > 1 ? 0.7 : h.id === "bolt" ? 1.35 : 1, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, dmg: g.dmg * b, life: g.reach ?? 0.62, left: g.through, hit: [], bench: h.bench });
   }
   h.ammo -= 1; s.slide = Math.min(2, s.slide + 1); s.spent.push({ t: 0, gun: h.id, bench: h.bench, vx: 46 + s.rnd() * 44, spin: 9 + s.rnd() * 12 }); if (s.spent.length > 12) s.spent.shift(); s.cool = every(s); s.kick = 1; s.flash = 0.06; s.shake = Math.max(s.shake, g.kick * 0.5); s.cues.push(g.sound);
   if (g.burst) { s.left = (s.left || g.burst) - 1; if (s.left <= 0) { s.cool = 0.24 * (perk(s, "redeye") ? 0.7 : 1); s.left = 0; } }
@@ -253,7 +259,7 @@ export function make(o: { level: 1 | 2 | 3; rnd: Rnd; mode: "basic" | "endless";
     ...base(), mode, level, arena, nav: navOf(arena), rnd, x: arena.start.x, y: arena.start.y, hp: hearts, most: hearts, safe: 0, rest: 9, walk: 0, face: "down", aim: Math.PI / 2, kick: 0, cam: [arena.start.x, arena.start.y],
     guns: mode === "endless" ? [take("pistol")] : ORDER.slice(0, Math.max(1, from - 1)).map((g) => take(g)), at: 0, reload: 0, cool: 0, left: 0, trigger: false, buzz: 0, knife: 0, stab: 0,
     bombs: 2, thrown: [], blasts: [], round: from, first: from, due: 0, wait: 0, quiet: 0, kills: 0, banner: 0, news: "", dogs: false, calm: 0,
-    zeds: [], shots: [], falls: [], drops: [], bits: [], pops: [], flash: 0, flood: 0, dead: 0, won: 0, steam: 0, spent: [], slide: 0, swap: 0, held: "", loadOf: 1,
+    zeds: [], shots: [], falls: [], drops: [], bits: [], pops: [], flash: 0, flood: 0, dead: 0, won: 0, steam: 0, sight: null, mark: null, hitT: 9, hitKill: false, struck: [], spent: [], slide: 0, swap: 0, held: "", loadOf: 1,
     points: START_POINTS, earned: 0, doors, gaps: mode === "endless" ? makeGaps() : [], power: mode === "basic", powerT: 0, drunk: {}, decafs: 0, boardsPaid: 0, one: 0, double: 0,
     raffle: { t: 0, gun: null, spin: 0 }, bench: { t: 0, gun: null }, prompt: null, used: 0, hold: 0, saved: 0, opened: 0, told: {}, fog: 0,
   };
@@ -294,7 +300,16 @@ export function step(s: Horde, i: In, dt: number, view: { cx: number; cy: number
   for (const z of s.zeds) { const d = Math.hypot(z.x - s.x, z.y - s.y); if (d < nd && z.enter <= 0.3 && clear(s.arena, s.x, s.y, z.x, z.y, 1)) { near = z; nd = d; } }
   const byHand = i.pointer && i.on;
   let on = false;
-  if (byHand) s.aim = Math.atan2(i.my + view.cy - (s.y - 17), i.mx + view.cx - s.x);
+  s.sight = byHand ? { x: i.mx, y: i.my } : null; s.mark = !byHand ? near : null; s.hitT += dt;
+  for (const q of s.struck) q.t += dt;
+  s.struck = s.struck.filter((q) => q.t < 0.16);
+  if (byHand) {
+    // Point at any of it, head or boots, and that's what you're shooting at.
+    const tx = i.mx + view.cx, ty = i.my + view.cy;
+    let over: Zed | null = null, best = 99;
+    for (const z of s.zeds) { const low = z.crawl || z.kind === "dog", dx = Math.abs(tx - z.x), dy = Math.abs(ty - (z.y - (low ? 9 : 20))); if (z.hp > 0 && z.enter <= 0.3 && dx < (z.kind === "dog" ? 24 : low ? 17 : 12) && dy < (low ? 16 : 27) && dx + dy * 0.4 < best) { best = dx + dy * 0.4; over = z; } }
+    s.aim = over ? Math.atan2(over.y - s.y, over.x - s.x) : Math.atan2(ty - (s.y - 17), tx - s.x);
+  }
   else if (near) { const to = Math.atan2(near.y - s.y, near.x - s.x), q = Math.atan2(Math.sin(to - s.aim), Math.cos(to - s.aim)); s.aim += clamp(q, -5.5 * dt, 5.5 * dt); on = Math.abs(q) < 0.22; }
   const v = 84 * g.slow * (s.buzz > 0 ? 1.18 : 1) * (perk(s, "coldbrew") ? 1.2 : 1), len = Math.hypot(i.ax, i.ay);
   if (len > 0.15) { const k = Math.min(1, len) / len, went = slide(s, s, i.ax * k * v * dt, i.ay * k * v * dt, 6); s.walk += went / 3; if (Math.floor(s.walk / 4) !== Math.floor((s.walk - went / 3) / 4) && r() < 0.5) puff(s.bits, r, 1, s.x, s.y, ["#c8b898"], { v: 8, life: 0.3, up: 6 }); }
@@ -341,10 +356,10 @@ export function step(s: Horde, i: In, dt: number, view: { cx: number; cy: number
   for (const b of s.shots) {
     for (let k = 0; k < 2 && b.life > 0; k++) {
       b.x += (b.vx * dt) / 2; b.y += (b.vy * dt) / 2;
-      if (solid(s.arena, b.x, b.y, 1)) { b.life = 0; puff(s.bits, r, 3, b.x, b.y - 16, ["#ffe6a8", "#c8b898"], { v: 40, life: 0.25 }); break; }
+      if (solid(s.arena, b.x, b.y, 1)) { b.life = 0; s.struck.push({ x: b.x, y: b.y - 17, t: 0, hit: false, a: Math.atan2(b.vy, b.vx) }); puff(s.bits, r, 3, b.x, b.y - 16, ["#ffe6a8", "#c8b898"], { v: 40, life: 0.25 }); break; }
       for (const z of s.zeds) {
         if (z.hp <= 0 || z.enter > 0.3 || Math.abs(b.x - z.x) > 9 || Math.abs(b.y - z.y) > 9 || b.hit.includes(z)) continue;
-        b.hit.push(z); hurt(s, z, b.dmg, b.vx * 0.12, b.vy * 0.12, "shot");
+        b.hit.push(z); s.struck.push({ x: b.x, y: b.y - 17, t: 0, hit: true, a: Math.atan2(b.vy, b.vx) }); hurt(s, z, b.dmg, b.vx * 0.12, b.vy * 0.12, "shot");
         if (z.hp > 0 && z.hp < z.full * 0.5 && r() < 0.035) legs(s, z);
         b.left -= 1; b.dmg *= 0.75; if (b.left <= 0) { b.life = 0; break; }
       }

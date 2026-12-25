@@ -22,7 +22,7 @@ import type { PlantType } from "../plant";
 import { prefersReducedMotion } from "../reducedMotion";
 import { CAB_GAMES, PRACTICE } from "./games";
 import { HOSTS, lineFor } from "./hosts";
-import { type Base, type Cab, type Extra, type In, idle, pic, point, rnd } from "./kit";
+import { type Base, type Cab, type Extra, type In, idle, pic, point, redSight, rnd } from "./kit";
 import { playCues } from "./sounds";
 
 export interface Paid {
@@ -299,7 +299,7 @@ export function CabinetGame({ id, level, day, look, back, plant, from, onPay, on
         data-testid="cab-canvas"
         aria-label={`${def.title}. ${def.how.map((h) => h.join(": ")).join(". ")}`}
         className="cab-play touch-none"
-        style={{ imageRendering: "pixelated", cursor: "crosshair" }}
+        style={{ imageRendering: "pixelated", cursor: def.sight && playing ? redSight() : "crosshair" }}
         onContextMenu={(e) => { if (def.use) e.preventDefault(); }}
         onPointerDown={onDown}
         onPointerMove={onMove}

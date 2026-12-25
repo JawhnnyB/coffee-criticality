@@ -104,6 +104,8 @@ export interface Cab<S extends Base = Base> {
   pad?: boolean;
   /** E is for using things here, and doesn't fire. */
   use?: boolean;
+  /** The mouse is a red cross hair. */
+  sight?: boolean;
   /** More than one way to play it. The first is the one that has levels. */
   modes?: { id: string; label: string; line: string; clear?: number }[];
   /** Buttons under the picture, for things a finger can't reach any other way. */
@@ -301,4 +303,15 @@ export function point(g: G, at: [number, number, number, number], t: number, w: 
   if (x1 - x > 96 && y1 - y > 56) return;
   const mx = (x + x1) / 2, up = y > 26, ty = up ? y - 5 - Math.abs(k) * 2 : y1 + 5 + Math.abs(k) * 2, d = up ? 1 : -1;
   for (const [c, r] of [["#2a1610", 9], ["#ffe080", 6.5]] as const) { g.fillStyle = c; g.beginPath(); g.moveTo(mx, ty + (r === 9 ? 2 : 0) * d); g.lineTo(mx - r, ty - r * 1.25 * d); g.lineTo(mx + r, ty - r * 1.25 * d); g.closePath(); g.fill(); }
+}
+
+let sight = "";
+/** A red cross hair for the mouse, drawn once. It's the mouse's own picture, so it's never a frame behind your hand. */
+export function redSight(): string {
+  if (sight || typeof document === "undefined") return sight || "crosshair";
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = c.height = 32;
+  if (!g) return "crosshair";
+  for (const [e, col] of [[1, "#1a0606"], [0, "#ff1f1f"]] as const) { g.fillStyle = col; for (const [x, y, w, h] of [[14, 1, 4, 9], [14, 22, 4, 9], [1, 14, 9, 4], [22, 14, 9, 4], [15, 15, 2, 2]]) g.fillRect(x - e, y - e, w + e * 2, h + e * 2); }
+  return (sight = `url(${c.toDataURL("image/png")}) 16 16, crosshair`);
 }

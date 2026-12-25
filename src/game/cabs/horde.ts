@@ -9,7 +9,7 @@ import { type Cab, clamp } from "./kit";
 
 export { ARENAS } from "./hordeWorld";
 export const horde: Cab<Horde> = {
-  id: "horde", title: "Horde", w: W, h: H, pad: true, use: true,
+  id: "horde", title: "Horde", w: W, h: H, pad: true, use: true, sight: true,
   how: [["Walk", "WASD, or the pad"], ["Fire", "point and hold. R loads"], ["Grenade", "G. The knife's V"]],
   thumbs: [["Walk", "the round pad"], ["Fire", "it does that by itself, and the knife"], ["Grenade", "its button"]],
   modes: [

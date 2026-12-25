@@ -75,11 +75,12 @@ export function draw(g: G, s: Horde, o: { now: number; calm: boolean; look?: Pla
   for (const b of s.thrown) list.push({ y: b.y, f: () => { shade(b.x, b.y, 3); put(g, kit, HORDE.bomb, b.x - 5, b.y - 12 - b.z, { turn: b.z > 0 ? b.t * 14 : 0 }); if (b.z === 0 && Math.floor(b.t * 10) % 2) disc(g, b.x + 1, b.y - 13, 2, 2, "#ff5a4a"); } });
   list.push({ y: s.y, f: () => you(g, s, o, kit) });
   for (const q of list.sort((a, b) => a.y - b.y)) q.f();
-  for (const b of s.shots) { const v = Math.hypot(b.vx, b.vy) || 1; g.strokeStyle = b.bench ? "#8fd0ff" : "#ffe6a8"; g.lineWidth = b.bench ? 2.4 : 1.6; g.beginPath(); g.moveTo(b.x - (b.vx / v) * 10, b.y - 17 - (b.vy / v) * 10); g.lineTo(b.x, b.y - 17); g.stroke(); }
   if (s.steam > 0) for (let k = 0; k < 26; k++) { const u = (k * 0.137 + s.t * 3) % 1, a = s.aim + ((k * 0.61803) % 1 - 0.5) * 1.15, d = 14 + u * 84; g.globalAlpha = (1 - u) * s.steam * 2.4; disc(g, s.x + Math.cos(a) * d, s.y - 17 + Math.sin(a) * d, 3 + u * 9, 3 + u * 9, "#e8f4fa"); g.globalAlpha = 1; }
   drawBits(g, s.bits);
   for (const b of s.blasts) { const k = b.t / 0.5; g.globalAlpha = (1 - k) * 0.7; g.strokeStyle = b.r > 100 ? "#8fd0ff" : "#ffe080"; g.lineWidth = 7 * (1 - k) + 1; g.beginPath(); g.ellipse(b.x, b.y - 8, b.r * ease(k), b.r * ease(k) * 0.72, 0, 0, Math.PI * 2); g.stroke(); if (k < 0.3) { g.globalAlpha = 0.8; disc(g, b.x, b.y - 10, 26 * (1 - k * 2), 20 * (1 - k * 2), "#fff6dc"); } g.globalAlpha = 1; }
   night(g, s, cx, cy, open);
+  // These go on top of the dark. They're the brightest thing in the room.
+  tracers(g, s);
   if (endless) tags(g, s, kit, t, open);
   drawPops(g, s.pops);
   g.restore();
@@ -87,6 +88,27 @@ export function draw(g: G, s: Horde, o: { now: number; calm: boolean; look?: Pla
 }
 const GLOW: Record<DropKind, string> = { coffee: "#ffe080", heart: "#ff9a88", mags: "#a8e070", oneshot: "#ff7060", double: "#ffd060", scram: "#70b8ff", boards: "#e0a860" };
 
+let glow: HTMLCanvasElement | null = null;
+/** Every round in the air, where they land, and the flash. A hot core with a dark edge, so it reads on a pale floor as well as a dark one. */
+function tracers(g: G, s: Horde): void {
+  if (!glow && typeof document !== "undefined") { glow = document.createElement("canvas"); glow.width = glow.height = 48; const q = glow.getContext("2d"); if (q) { const f = q.createRadialGradient(24, 24, 0, 24, 24, 24); f.addColorStop(0, "rgba(255,170,60,0.75)"); f.addColorStop(0.4, "rgba(255,130,30,0.3)"); f.addColorStop(1, "rgba(255,110,20,0)"); q.fillStyle = f; q.fillRect(0, 0, 48, 48); } }
+  const shine = (x: number, y: number, w: number, a: number) => { if (!glow) return; g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = a; g.imageSmoothingEnabled = true; g.drawImage(glow, x - w / 2, y - w / 2, w, w); g.restore(); };
+  g.lineCap = "round";
+  for (const b of s.shots) {
+    const v = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / v, uy = b.vy / v, len = Math.min(18 * b.size, Math.hypot(b.x - b.x0, b.y - b.y0)), x = b.x, y = b.y - 17, line = (back: number, w: number, c: string) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x - ux * back, y - uy * back); g.lineTo(x, y); g.stroke(); };
+    shine(x - ux * 4, y - uy * 4, 34 * b.size, 0.8);
+    line(len, 5.2 * Math.max(0.8, b.size), "rgba(34,12,4,0.85)"); line(len, 3 * b.size, b.bench ? "#2f8cff" : "#ff8a1a"); line(len * 0.62, 2.2 * b.size, b.bench ? "#a8dcff" : "#ffd84a"); line(len * 0.3, 1.6 * b.size, "#ffffff");
+  }
+  for (const q of s.struck) {
+    const k = q.t / 0.16, n = q.hit ? 6 : 5; shine(q.x, q.y, 40 * (1 - k * 0.5), 0.9 * (1 - k));
+    for (const [w, c] of [[3.4, "rgba(34,12,4,0.8)"], [1.6, q.hit ? "#fff2c0" : "#ffb040"]] as const) { g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = 1 - k; g.beginPath(); for (let m = 0; m < n; m++) { const a = q.a + Math.PI + (m - (n - 1) / 2) * (q.hit ? 1.05 : 0.5), d0 = 2 + k * 5, d1 = 5 + k * 8; g.moveTo(q.x + Math.cos(a) * d0, q.y + Math.sin(a) * d0); g.lineTo(q.x + Math.cos(a) * d1, q.y + Math.sin(a) * d1); } g.stroke(); g.globalAlpha = 1; }
+  }
+  if (s.flash > 0 && s.steam <= 0 && !s.dead) { const d = 8 + HORDE[`gun_${gunOf(s).id}`][2] * 0.75; shine(s.x + Math.cos(s.aim) * d, s.y - 17 + Math.sin(s.aim) * d, 66, Math.min(1, s.flash * 14)); }
+}
+/** Four red ticks and a dot. The mouse has its own (redSight), so this is for when the aiming's being done for you. */
+function reticle(g: G, x: number, y: number, r: number): void {
+  for (const [e, c] of [[1, "#1a0606"], [0, "#ff1f1f"]] as const) for (const [a, b, w, h] of [[-1, -r - 2, 2, 4], [-1, r - 2, 2, 4], [-r - 2, -1, 4, 2], [r - 2, -1, 4, 2]]) box(g, x + a - e, y + b - e, w + e * 2, h + e * 2, c);
+}
 function zed(g: G, s: Horde, z: Zed, sheet: HTMLImageElement | null, shade: (x: number, y: number, r?: number) => void, calm: boolean): void {
   const gap = z.gap >= 0 ? s.gaps[z.gap] : null, k = z.enter > 0 ? Math.min(1, z.enter / 0.55) : 0, low = gap && gap.dy > 0, x = Math.round(z.x + z.ox * k), y = Math.round(z.y + (low ? 18 : z.oy) * k), im = sheet && (z.hurt > 0.06 ? (wash(sheet, "#fff6dc") ?? sheet) : sheet);
   if (!im) return;
@@ -196,6 +218,9 @@ function night(g: G, s: Horde, cx: number, cy: number, open: Set<RoomId> | null)
   for (const q of s.arena.rooms) { if (open && !open.has(q.id)) continue; for (const p of ROOMS[q.id].props) if (p.kind === "lamp") hole(q.x + p.rect.x + p.rect.w / 2 - cx, q.y + p.rect.y + p.rect.h - 8 - cy, 58, 0.6); if (q.id === "reactor") hole(q.x + 184 - cx, q.y + 104 - cy, 80, 0.6); }
   for (const r of s.arena.doors) hole(r.x - cx, r.y - 14 - cy, 34, 0.35);
   if (s.mode === "endless") { for (const q of SPOTS) if (open?.has(q.room) && (s.power || q.id === "decaf" || q.id === "power" || q.id === "raffle")) hole(q.x - cx, q.y - 24 - cy, q.id === "bench" ? 58 : 40, 0.6); for (const w of WALL_GUNS) if (open?.has(w.room)) hole(w.x - cx, w.y + 4 - cy, 36, 0.55); }
+  // Each one lights its own way.
+  for (const b of s.shots) hole(b.x - cx, b.y - 14 - cy, 30 * b.size, 0.55);
+  if (s.flash > 0) hole(x + Math.cos(s.aim) * 26, y + Math.sin(s.aim) * 26, 92, 0.8);
   for (const b of s.blasts) hole(b.x - cx, b.y - 10 - cy, 120 * (1 - b.t), 0.9);
   for (const b of s.drops) hole(b.x - cx, b.y - 10 - cy, 32, 0.6);
   g.save(); g.translate(cx, cy); g.imageSmoothingEnabled = true; g.drawImage(dark, 0, 0, W, H); g.imageSmoothingEnabled = false; g.restore();
@@ -226,6 +251,10 @@ function top(g: G, s: Horde, kit: HTMLImageElement | null, o: { calm: boolean; t
     if (key) { box(g, x + 5, y + Math.floor(ht / 2) - 7, 14, 14, "#f8edd6"); words(g, "E", x + 12, y + Math.floor(ht / 2) - 5, "#2a1610", { k: 2, edge: null }); }
     lines.forEach((q, n) => words(g, q, x + key + (w - key) / 2, y + 5 + n * 13, p.why || !p.can ? "#ff9a88" : "#ffe080", { k: 2 }));
   }
+  // Who it's aiming at, if it's not you doing it, and a tick when you hit one.
+  const m = s.mark, ax = s.sight ? s.sight.x : m ? Math.round(m.x - s.cam[0]) : 0, ay = s.sight ? s.sight.y : m ? Math.round(m.y - s.cam[1]) - (m.crawl || m.kind === "dog" ? 9 : 20) : 0;
+  if (m && m.hp > 0 && !s.dead && !s.won) reticle(g, ax, ay, 9 + (calm ? 0 : Math.round(s.kick * 3)));
+  if ((s.sight || m) && s.hitT < (s.hitKill ? 0.2 : 0.11) && !s.dead) { const k = s.hitT / 0.2, a = 6 + k * 5, b = a + (s.hitKill ? 5 : 3); g.lineCap = "butt"; for (const [w, c] of [[3.4, "#1a0606"], [1.6, s.hitKill ? "#ff4a3a" : "#ffffff"]] as const) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { g.moveTo(ax + dx * a, ay + dy * a); g.lineTo(ax + dx * b, ay + dy * b); } g.stroke(); } }
   const h = gunOf(s);
   if (h.ammo <= 0 && s.reload <= 0 && h.id !== "pistol" && h.spare <= 0 && !s.dead && Math.floor(s.t * 3) % 2) words(g, "No ammo", W / 2, 132, "#ff9a88", { k: 2 });
   else if (h.ammo <= magOf(h) * 0.2 && s.reload <= 0 && h.ammo > 0 && h.spare > 0 && !o.touch && Math.floor(s.t * 3) % 2) words(g, "R", W / 2, 132, "#fff6dc", { k: 2 });
