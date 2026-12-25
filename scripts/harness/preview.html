@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coffee &amp; Criticality (playable preview)</title>
+<meta name="claude:search" content="A playable preview of Coffee &amp; Criticality, a pixel-art nuclear power plant game. Work a week of day shifts, then a week of nights: spot what doesn't match, choose who to tell, watch the plant's cameras, design a reactor and reload its core. Cozy workplace sim with a teaching model of PWR, BWR, molten salt and pebble bed reactors.">
+<link rel="icon" href="./favicon.svg">
+<script>
+// The viewer's frame may block browser storage. Fall back to memory so the game still runs
+// (progress then lasts only while the page is open).
+(function () {
+  function mem() {
+    var d = {};
+    return { getItem: function (k) { return k in d ? d[k] : null; }, setItem: function (k, v) { d[k] = String(v); },
+      removeItem: function (k) { delete d[k]; }, clear: function () { d = {}; }, key: function (i) { return Object.keys(d)[i] || null; },
+      get length() { return Object.keys(d).length; } };
+  }
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { var s = window[name]; s.setItem("__cc_probe", "1"); s.removeItem("__cc_probe"); }
+    catch (e) { try { Object.defineProperty(window, name, { value: mem(), configurable: true }); } catch (e2) {} }
+  });
+})();
+</script>
+<link rel="stylesheet" href="./app.css">
+</head>
+<body><div id="root"></div><script type="module" src="./entry.js"></script></body>
+</html>
