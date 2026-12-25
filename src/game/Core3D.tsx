@@ -5,9 +5,11 @@
  */
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { CORES, kWord, RAMP_CSS, type CoreKind, type Piece } from "./core3dModel";
+import { CORES, kWord, PLANTS_3D, RAMP_CSS, type CoreKind, type Piece } from "./core3dModel";
 import { ownKeys } from "./keyOwner";
 import { createCoreScene, type Axis, type CoreScene, type Turn } from "./core3dScene";
+import type { PlantLook } from "./plant3dModel";
+import { degrees, usePlant3d } from "./usePlant3d";
 
 const INFO: Record<CoreKind, { name: string; what: string; unit: string; note: string }> = {
   pwr: { name: "Pressurized water", what: "193 fuel assemblies. Rods drop in from the top.", unit: "Assembly", note: "The rods shown are bank D, one of nine banks." },
@@ -26,7 +28,15 @@ const VIEWS = [
   { id: "top", label: "Top down", tilt: 90, top: 50 },
 ] as const;
 const HELP = "Drag to turn. Scroll or pinch to zoom. Tap a piece to read its power.";
+const PLANT_HELP = "Drag to turn. Scroll or pinch to come closer. Tap a part to see what it does.";
 const HOME: Turn = { x: 0, y: 0, z: -75 };
+/** Facing the side of the plant that opens. */
+const PLANT_HOME: Turn = { x: 0, y: 0, z: -14 };
+const PLANT_LOOK: { id: keyof PlantLook; on: string; off: string }[] = [
+  { id: "open", on: "Close it up", off: "Open it up" },
+  { id: "heat", on: "Temperature", off: "Temperature" },
+  { id: "flow", on: "Flow", off: "Flow" },
+];
 /** The pebble bed opens at 100 cm, just past critical. */
 const firstState = (k: CoreKind) => (k === "pebble" ? 2 : 0);
 const wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
@@ -159,6 +169,25 @@ function Core3D({ kind, onClose }: { kind: CoreKind; onClose: () => void }) {
   const [hot, setHot] = useState(0);
   const [vessel, setVessel] = useState(true);
   const [line, setLine] = useState(HELP);
+  const [whole, setWhole] = useState(false);
+  const [look, setLook] = useState<PlantLook>({ open: true, heat: true, flow: !calm });
+  const from = useRef({ turn: HOME, tilt: 24 });
+  const plant = usePlant3d({
+    scene,
+    kind,
+    on: whole,
+    look,
+    calm,
+    onBack: (u) => {
+      // Turn the open side round to the front while the camera steps back, the short way about.
+      const a = from.current;
+      setTurn({ x: a.turn.x * (1 - u), y: a.turn.y * (1 - u), z: wrap(a.turn.z + wrap(PLANT_HOME.z - a.turn.z) * u) });
+      setTilt(a.tilt + (12 - a.tilt) * u);
+    },
+  });
+  const shown = plant.state === "on";
+  const nearest = useRef(0.3);
+  nearest.current = shown ? 0.1 : 0.3;
   const held = useRef(new Map<number, [number, number]>());
   const moved = useRef(0);
   const gap = useRef(0);
@@ -171,7 +200,7 @@ function Core3D({ kind, onClose }: { kind: CoreKind; onClose: () => void }) {
     if (!el) return;
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
-      setZoom((z) => Math.max(0.3, Math.min(2.2, z * Math.exp(e.deltaY * 0.001))));
+      setZoom((z) => Math.max(nearest.current, Math.min(2.2, z * Math.exp(e.deltaY * 0.001))));
     };
     el.addEventListener("wheel", wheel, { passive: false });
     return () => el.removeEventListener("wheel", wheel);
@@ -213,6 +242,26 @@ function Core3D({ kind, onClose }: { kind: CoreKind; onClose: () => void }) {
     id = requestAnimationFrame(step);
     return () => cancelAnimationFrame(id);
   }, [auto]);
+
+  const toggleWhole = () => {
+    from.current = { turn, tilt };
+    setAuto({ x: false, y: false, z: false });
+    setZoom(1);
+    setTop(100);
+    setHot(0);
+    if (whole) {
+      setTurn(HOME);
+      setTilt(VIEWS[0].tilt);
+    }
+    setLine(whole ? HELP : PLANT_HELP);
+    setWhole(!whole);
+  };
+  const tapped = (x: number, y: number) => {
+    const part = shown ? (scene.current?.pickPart(x, y) ?? null) : null;
+    if (part) return `${part.part}${look.heat && part.temp !== null ? `, ${degrees(part.temp)}` : ""}. ${part.tell}`;
+    const c = scene.current?.pick(x, y) ?? null;
+    return c ? reading(kind, si, c) : shown ? PLANT_HELP : HELP;
+  };
 
   const p = CORES[kind];
   const s = p.states[si];
@@ -258,13 +307,13 @@ function Core3D({ kind, onClose }: { kind: CoreKind; onClose: () => void }) {
             const [a, b] = [...held.current.values()];
             const g = Math.hypot(a[0] - b[0], a[1] - b[1]);
             const was = gap.current;
-            if (was && g) setZoom((z) => Math.max(0.3, Math.min(2.2, (z * was) / g)));
+            if (was && g) setZoom((z) => Math.max(nearest.current, Math.min(2.2, (z * was) / g)));
             gap.current = g;
           }}
           onPointerCancel={(e) => held.current.delete(e.pointerId)}
           onPointerUp={(e) => {
             held.current.delete(e.pointerId);
-            if (moved.current < 6) setLine(reading(kind, si, scene.current?.pick(e.clientX, e.clientY) ?? null));
+            if (moved.current < 6) setLine(tapped(e.clientX, e.clientY));
           }}
         />
         <div className="pointer-events-none absolute left-4 right-28 top-3 lg:right-4 flex flex-wrap justify-between gap-x-6 gap-y-1">
@@ -280,7 +329,7 @@ function Core3D({ kind, onClose }: { kind: CoreKind; onClose: () => void }) {
           </div>
         </div>
         <p className="pointer-events-none absolute bottom-2 left-4 right-4 text-[13px] text-fg" style={{ textShadow: "0 1px 3px #000" }} aria-live="polite" data-testid="core3d-line">
-          {broken ? "This device cannot draw 3D graphics, so the core cannot be shown here." : line}
+          {broken ? "This device cannot draw 3D graphics, so the core cannot be shown here." : plant.state === "loading" ? "Fetching the plant…" : plant.state === "failed" ? "The plant didn't load. Check the connection, then press The whole plant twice." : line}
         </p>
       </div>
       <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto border-t border-border bg-bg-elevated p-4 lg:h-full lg:flex-none lg:w-[360px] lg:shrink-0 lg:border-l lg:border-t-0">
@@ -297,7 +346,7 @@ function Core3D({ kind, onClose }: { kind: CoreKind; onClose: () => void }) {
               data-testid={`core3d-state-${i}`}
               onClick={() => {
                 setSi(i);
-                setLine(HELP);
+                setLine(shown ? PLANT_HELP : HELP);
               }}
             >
               {q.label}
@@ -311,6 +360,13 @@ function Core3D({ kind, onClose }: { kind: CoreKind; onClose: () => void }) {
             <span>Average power</span>
             <span>2× or more</span>
           </p>
+          {shown && look.heat && plant.full && (
+            <p className="flex justify-between gap-2 text-[11px] text-muted" data-testid="core3d-heat">
+              <span>{plant.full.range[0]} °C</span>
+              <span>The plant, by temperature</span>
+              <span>{plant.full.range[1]} °C</span>
+            </p>
+          )}
         </div>
         <h3 className="font-mono text-[11px] tracking-widest text-muted">VIEW</h3>
         <div className="flex flex-wrap gap-1" role="group" aria-label="View">
@@ -332,7 +388,21 @@ function Core3D({ kind, onClose }: { kind: CoreKind; onClose: () => void }) {
               {v.label}
             </button>
           ))}
+          {PLANTS_3D.includes(kind) && (
+            <button type="button" className={btn(whole)} aria-pressed={whole} data-testid="core3d-plant" onClick={toggleWhole}>
+              The whole plant
+            </button>
+          )}
         </div>
+        {shown && (
+          <div className="flex flex-wrap gap-1" role="group" aria-label="The plant">
+            {PLANT_LOOK.map((q) => (
+              <button key={q.id} type="button" className={btn(look[q.id])} aria-pressed={look[q.id]} data-testid={`core3d-plant-${q.id}`} onClick={() => setLook((l) => ({ ...l, [q.id]: !l[q.id] }))}>
+                {look[q.id] ? q.on : q.off}
+              </button>
+            ))}
+          </div>
+        )}
         <h3 className="font-mono text-[11px] tracking-widest text-muted">TURN IT</h3>
         {AXES.map((a) => (
           <div key={a.id} className="flex items-end gap-3">
@@ -351,9 +421,14 @@ function Core3D({ kind, onClose }: { kind: CoreKind; onClose: () => void }) {
         {slider("cut", "Cut a wedge", cut, setCut, 0, 180, 5, `${cut}°`)}
         {slider("top", "Slice off the top", 100 - top, (n) => setTop(100 - n), 0, 95, 1, `${100 - top}%`)}
         {slider("hot", "Show only the hottest", hot, setHot, 0, 2.4, 0.05, hot ? `over ${hot.toFixed(2)}×` : "all")}
-        <button type="button" className={btn(vessel) + " justify-self-start"} aria-pressed={vessel} data-testid="core3d-vessel" onClick={() => setVessel((v) => !v)}>
+        {!whole && <button type="button" className={btn(vessel) + " justify-self-start"} aria-pressed={vessel} data-testid="core3d-vessel" onClick={() => setVessel((v) => !v)}>
           Vessel
-        </button>
+        </button>}
+        {shown && (
+          <p className="text-[12px] leading-snug text-muted" data-testid="core3d-plant-note">
+            The plant is a teaching model. Its main sizes come from public documents, and its layout is by eye. Pipe temperatures are the live plant model&apos;s at full power. The rod buttons do not change them.
+          </p>
+        )}
         <p className="text-[12px] leading-snug text-muted">
           {INFO[kind].note} Colors are fission power from an OpenMC run of a simplified teaching model of this reactor type. Your power, flow and fuel choices do not change it, and its k is not the k on your desk. ≈ Each piece multiplies the top-down map by the height profile, so a half-inserted rod does not show its own local dip.
         </p>

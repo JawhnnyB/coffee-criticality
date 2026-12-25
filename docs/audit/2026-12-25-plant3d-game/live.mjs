@@ -1,0 +1,43 @@
+// The live boiling water board with its plant in 3D, by real clicks. node live.mjs <url> <out dir> <1280x720|390x844>
+// Two labelled hooks (bootPlay, openBench) stand in for walking to the trainer desk.
+import { chromium } from "playwright";
+const [, , URL, OUT, SIZE] = process.argv;
+const [w, h] = SIZE.split("x").map(Number);
+const b = await chromium.launch({ args: ["--use-angle=gl-egl", "--ignore-gpu-blocklist"] });
+let bad = 0;
+const ok = (n, c, x = "") => { if (!c) bad++; console.log(c ? "PASS" : "FAIL", SIZE, n, x); };
+const p = await b.newPage({ viewport: { width: w, height: h } });
+p.setDefaultTimeout(8000);
+const errs = [], models = [];
+p.on("pageerror", (e) => errs.push(e.message));
+p.on("request", (r) => r.url().includes("/models/") && models.push(r.url()));
+const g = (i) => p.getByTestId(i);
+const shot = (n) => p.screenshot({ path: `${OUT}/live-${n}-${w}.png` });
+process.on("uncaughtException", async (e) => { console.log("STOPPED", SIZE, e.message.slice(0, 300)); await shot("stopped").catch(() => {}); process.exit(1); });
+const st = () => g("lp-status").evaluate((e) => ({ n: +e.dataset.n, flow: +e.dataset.flow, void: +e.dataset.void, scram: e.dataset.scram, level: +e.dataset.level }));
+await p.goto(URL); await p.waitForFunction(() => !!window.__controlsTest); await p.waitForTimeout(800);
+await p.evaluate(() => window.__controlsTest.bootPlay()); await p.waitForTimeout(800);
+await p.evaluate(() => window.__controlsTest.openBench()); await p.waitForTimeout(600);
+await g("open-live-plant").first().click(); await g("lp-type-bwr").click();
+await p.locator("[data-testid^=lp-scenario-]", { hasText: /full|100/i }).first().click();
+ok("the plant is not fetched before it is asked for", !models.length);
+await g("lp-3d").click(); await p.waitForFunction(() => document.querySelector("[data-testid=lp-3d-canvas]")?.dataset.state === "on"); await p.waitForTimeout(1500);
+await g("lp-3d-canvas").scrollIntoViewIfNeeded(); await shot("full");
+const at = await st();
+for (let i = 0; i < 6; i++) await g("lp-flow-down5").click();
+await g("lp-speed-10").click().catch(() => {}); await p.waitForTimeout(9000);
+const slow = await st();
+ok("slower pumps: less core flow, less power", slow.flow < at.flow - 5 && slow.n < at.n - 0.05, JSON.stringify([at, slow]));
+const words = await g("lp-3d-now").textContent();
+ok("the 3D view says the same as the board", words.includes(`core flow ${slow.flow.toFixed(0)} %`) || Math.abs(+words.match(/core flow (\d+)/)[1] - slow.flow) <= 2, words);
+await g("lp-3d-canvas").scrollIntoViewIfNeeded(); await shot("slow");
+await g("lp-3d-vessel").click(); await p.waitForTimeout(500); await shot("near");
+const box = await g("lp-3d-canvas").boundingBox(); const seen = new Set();
+for (let y = 0.15; y < 0.95; y += 0.1) for (let x = 0.1; x < 0.95; x += 0.08) { await p.mouse.click(box.x + box.width * x, box.y + box.height * y); seen.add((await g("lp-3d-line").textContent()).split(/[.,]/)[0]); }
+ok("parts answer a tap", seen.size >= 6, [...seen].join(" | "));
+await g("lp-scram").click(); await p.waitForTimeout(2500); await g("lp-3d-canvas").scrollIntoViewIfNeeded(); await shot("scram");
+ok("scram: the board and the view go down together", (await st()).n < 0.1 && /power (under 1|\d) %/.test(await g("lp-3d-now").textContent()), await g("lp-3d-now").textContent());
+const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok("nothing runs off the side", over <= 0, over);
+await g("lp-3d").click(); ok("it can be put away", (await g("lp-3d-canvas").count()) === 0);
+ok("no errors", !errs.length, errs.slice(0, 3).join(" | "));
+await b.close(); console.log("bad", bad); process.exit(bad ? 1 : 0);

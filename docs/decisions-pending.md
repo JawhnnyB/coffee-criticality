@@ -950,3 +950,12 @@ Task 1 of `docs/pc/2026-12-25-plant3d.md`, built on the owner's PC. Evidence: `d
 - **My choice: six feedwater nozzles as two groups of three,** clear of the side that opens. The count is Peach Bottom's, the angles are not.
 - **Placed by eye, never to be shown as numbers:** the vessel's flange height, how high the drywell and torus stand against the vessel, the pumps and their pipes, the manifold's place, the feedwater lines' size, and how many steam separators are drawn.
 - **Nothing in the game changed.**
+
+## The whole plant in the game (25 December 2026, Claude, on `c/plant3d-game`, not merged)
+
+Task 4 of `docs/pc/2026-12-25-plant3d.md`, and the plant on the live boiling water board. Evidence: `docs/audit/2026-12-25-plant3d-game/`.
+
+- **Needs the owner's OK before it goes to `main`.**
+- **My choice: the plant opens cut away,** turned to the side that opens, with temperature and flow on.
+- **My choice: on the live board the color scale runs from 40 to 290 °C,** so that a heatup shows. In the builder it covers only the full-power range, so that the pipes differ.
+- **My choice: the pressurized water board waits.** Only the boiling water board was asked for. The same view would fit there.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BwrPlant3D } from "./LivePlant3D";
 import { Annunciators, ClockBar, Hold, Panel, Read, Section, StripChart, usePlantLoop, type ChartPanel, type ChartSample } from "./LiveParts";
 import { fmtPcm, fmtPower, fmtSur, sci, type Speed } from "./plantModel/board";
 import {
@@ -207,6 +208,8 @@ export function BwrBoard({ colorSafe }: { colorSafe: boolean }) {
           {Math.abs(r.rho.total) < 2 ? " · critical" : r.rho.total < 0 ? " · subcritical" : " · supercritical"}
         </p>
       </div>
+
+      <BwrPlant3D plantRef={plantRef} />
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Panel title="Mode switch">

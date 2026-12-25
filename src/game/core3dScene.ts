@@ -2,6 +2,7 @@
 import * as T from "three";
 import { CORES, heat, pieces, power, type CoreKind, type Piece } from "./core3dModel";
 import { fitCam } from "./fit3d";
+import type { PlantModel, PlantTap } from "./plant3dModel";
 
 export type Axis = "x" | "y" | "z";
 export type Turn = Record<Axis, number>;
@@ -15,12 +16,17 @@ export type CoreScene = {
   /** Coolant specks: moves them on by `dt` seconds. `steam` is the share of the way up that is steam (BWR). */
   flow: (dt: number, speed: number, count: number, steam: number) => void;
   pick: (px: number, py: number) => Piece | null;
+  /** Puts the whole plant round the core, or takes it away. `back` is how far the camera has stepped back, 0 to 1. */
+  plant: (p: PlantModel | null, back: number) => void;
+  /** Draw again: something in the plant has changed. */
+  touch: () => void;
+  /** The nearest part of the plant under the pointer, unless a piece of the core is in front of it. */
+  pickPart: (px: number, py: number) => PlantTap | null;
   resize: () => void;
   dispose: () => void;
 };
 
 const RADIUS: Record<CoreKind, number> = { pwr: 2.195, bwr: 2.75, msr: 0.75, pebble: 0.9 };
-const PHI = Math.PI / 4;
 const RAD = Math.PI / 180;
 
 /** How far each core reaches with its rods and vessel: [radius, height] rings, metres, up from the bottom of the fuel. */
@@ -63,6 +69,10 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
   let specks: { m: T.InstancedMesh; at: Float32Array } | null = null;
   let raf = 0;
   let morph = 0;
+  let plant: PlantModel | null = null;
+  let back = 0;
+  /** Which way the core's cut faces. With the plant round it, the cut looks out of the side of the plant that opens. */
+  let phi = Math.PI / 4;
   const m4 = new T.Matrix4();
   const col = new T.Color();
 
@@ -87,13 +97,13 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
   const slice = () => (look.top >= 100 ? Infinity : (fuelH() * look.top) / 100);
   /** Is this spot (three's x and z, metres) inside the wedge that is cut away? */
   const inCut = (x: number, z: number) => {
-    const d = Math.atan2(z, x) - PHI;
+    const d = Math.atan2(z, x) - phi;
     return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < half();
   };
   const nearCut = (x: number, z: number) => {
     const h = half();
     if (h < 0.02) return false;
-    return [1, -1].some((s) => Math.abs(-x * Math.sin(PHI + s * h) + z * Math.cos(PHI + s * h)) < 0.09);
+    return [1, -1].some((s) => Math.abs(-x * Math.sin(phi + s * h) + z * Math.cos(phi + s * h)) < 0.09);
   };
 
   function fill() {
@@ -153,9 +163,9 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
   function placeShell() {
     shell.forEach(free);
     shell = [];
-    if (look.vessel) {
+    if (look.vessel && !plant) {
       const h = half();
-      const start = PHI + h;
+      const start = phi + h;
       const len = 2 * Math.PI - 2 * h;
       // Only the far wall is drawn, so the near one never hazes the colours.
       const add = (g: T.BufferGeometry, y: number, opacity: number, side: T.Side = T.BackSide) => {
@@ -173,6 +183,13 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
     }
     draw();
   }
+
+  /** The middle of everything drawn, rods included, sits on the turning point. */
+  const middleOf = (rings: [number, number][]) => -(Math.min(...rings.map(([, y]) => y)) + Math.max(...rings.map(([, y]) => y))) / 2;
+  const middle = () => {
+    const here = middleOf(reach(kind));
+    return plant ? here + (middleOf(plant.rings) - here) * back : here;
+  };
 
   function build() {
     cancelAnimationFrame(morph);
@@ -204,9 +221,7 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
     }
     if (specks) free(specks.m);
     specks = null;
-    // The middle of everything drawn, rods included, sits on the turning point.
-    const ys = reach(kind).map(([, y]) => y);
-    core.position.y = -(Math.min(...ys) + Math.max(...ys)) / 2;
+    core.position.y = middle();
     placeShell();
     placeRods(rodLive ?? p.states[si].rod);
     fill();
@@ -225,7 +240,7 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
       for (let i = 0; i < N; i += 1) {
         // Spread evenly over the wedge; the golden ratio keeps any two apart.
         const r = R * 0.97 * Math.sqrt(((i * 0.618034) % 1) * 0.9 + 0.08);
-        const a = PHI + (((i * 0.754878) % 1) - 0.5) * half() * 1.7;
+        const a = phi + (((i * 0.754878) % 1) - 0.5) * half() * 1.7;
         at.set([r * Math.cos(a), ((i * 0.569841) % 1) * H, r * Math.sin(a)], i * 3);
       }
       specks = { m, at };
@@ -265,7 +280,19 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
     snugNow = snug;
     const rings = reach(kind);
     const pts: T.Vector3[] = [];
-    if (snug) {
+    core.position.y = middle();
+    if (plant) {
+      // Room for the plant however it is tipped, but not for its spin, so the camera holds still while it turns.
+      const tip = q(0, 0, -1, turn.y).multiply(q(1, 0, 0, turn.x));
+      const mid = middle();
+      const near = Math.max(...rings.map(([r, y]) => Math.hypot(r, y + mid)));
+      const ring = (r: number, y: number) => {
+        for (let i = 0; i < 24; i += 1) pts.push(new T.Vector3(r * Math.cos((i * Math.PI) / 12), y, r * Math.sin((i * Math.PI) / 12)).applyQuaternion(tip));
+      };
+      // From the core's own reach out to the plant's
+      for (const [r, y] of plant.rings) ring(near + (r - near) * back, (y + core.position.y) * back);
+      for (const [r, y] of rings) ring(r, y + core.position.y);
+    } else if (snug) {
       for (const [r, y] of rings)
         for (let i = 0; i < 24; i += 1) pts.push(new T.Vector3(r * Math.cos((i * Math.PI) / 12), y + core.position.y, r * Math.sin((i * Math.PI) / 12)));
     } else {
@@ -278,11 +305,20 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
       }
     }
     fitCam(cam, pts, tilt, 1.08, zoom);
+    // Coming closer comes to the core, not to the middle of the plant.
+    if (plant && zoom < 1) core.position.y += (middleOf(reach(kind)) - core.position.y) * Math.min(1, (1 - zoom) / 0.6);
     sun.position.copy(cam.position).add(new T.Vector3(-2, 4, 1));
     draw();
     last = turn;
   };
   let last: Turn = { x: 0, y: 0, z: 0 };
+  const aim = (px: number, py: number) => {
+    const r = canvas.getBoundingClientRect();
+    const ray = new T.Raycaster();
+    scene.updateMatrixWorld();
+    ray.setFromCamera(new T.Vector2(((px - r.left) / r.width) * 2 - 1, 1 - ((py - r.top) / r.height) * 2), cam);
+    return ray;
+  };
 
   return {
     show(k, i) {
@@ -332,12 +368,32 @@ export function createCoreScene(canvas: HTMLCanvasElement, calm: boolean): CoreS
     flow,
     pick(px, py) {
       if (!mesh) return null;
-      const r = canvas.getBoundingClientRect();
-      const ray = new T.Raycaster();
-      scene.updateMatrixWorld();
-      ray.setFromCamera(new T.Vector2(((px - r.left) / r.width) * 2 - 1, 1 - ((py - r.top) / r.height) * 2), cam);
-      const hit = ray.intersectObject(mesh)[0];
+      const hit = aim(px, py).intersectObject(mesh)[0];
       return hit?.instanceId === undefined ? null : list[ids[hit.instanceId]];
+    },
+    plant(p, b) {
+      if (p !== plant) {
+        if (plant) free(plant.group);
+        plant = p;
+        phi = p ? Math.PI / 2 : Math.PI / 4;
+        if (specks) free(specks.m);
+        specks = null;
+        if (p) core.add(p.group);
+        if (mesh) {
+          placeShell();
+          placeRods(rodNow);
+          fill();
+        }
+      }
+      back = b;
+      core.position.y = middle();
+      pose(last, tiltNow, zoomNow, snugNow);
+    },
+    touch: draw,
+    pickPart(px, py) {
+      if (!plant || !mesh) return null;
+      const ray = aim(px, py);
+      return plant.tap(ray, ray.intersectObject(mesh)[0]?.distance ?? Infinity);
     },
     resize() {
       const w = canvas.clientWidth || 1;
