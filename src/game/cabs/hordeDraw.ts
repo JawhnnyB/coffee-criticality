@@ -6,10 +6,11 @@ import { PAL } from "../palette";
 import { tintA6 } from "../pixel";
 import { ROOM_ATLAS } from "../roomAtlas";
 import { HORDE, SRC, WAYS } from "./art";
-import { GUNS, type GunId, magOf } from "./hordeGuns";
+import { type GunId, magOf } from "./hordeGuns";
+import { ammo } from "./hordeAmmo";
 import { type DropKind, type Horde, NIGHT, type Zed, type ZedKind, gunOf, hourOf } from "./hordePlay";
 import { type Door, PLANT_AT, PLANT_H, PLANT_W, SPOTS, WALL_GUNS, type Way, originOf, roomAt } from "./hordeWorld";
-import { type G, box, clamp, disc, drawBits, drawPops, ease, pic, put, wash, words } from "./kit";
+import { type G, box, clamp, disc, drawBits, drawPops, ease, pic, put, wash, wide, words } from "./kit";
 
 export const W = 320, H = 192;
 const SHEET: Record<ZedKind, number> = { chase: 0, flank: 1, rush: 2, wander: 3, dog: 0 }, ROW = { down: 0, left: 1, right: 1, up: 2 } as const;
@@ -173,7 +174,7 @@ function you(g: G, s: Horde, o: { look?: PlayerLook }, kit: HTMLImageElement | n
   if (!back) arm();
   const bar = (k: number, c: string) => { box(g, x - 10, y - 51, 20, 5, "#2a1610"); box(g, x - 9, y - 50, Math.round(18 * clamp(k, 0, 1)), 3, c); };
   if (s.hold > 0) bar(s.hold / (s.prompt?.text.startsWith("Hold") ? 0.55 : 1.1), "#7fd0a0");
-  else if (s.reload > 0) bar(1 - s.reload / GUNS[h.id].reload, "#ffe080");
+  else if (s.reload > 0) bar(1 - s.reload / s.loadOf, "#ffe080");
 }
 /** It's dark, and you've a torch. */
 function night(g: G, s: Horde, cx: number, cy: number, open: Set<RoomId> | null): void {
@@ -213,11 +214,21 @@ function top(g: G, s: Horde, kit: HTMLImageElement | null, o: { calm: boolean; t
   const left: [string, number, number][] = []; if (s.one > 0) left.push(["d_oneshot", s.one, 18]); if (s.double > 0) left.push(["d_double", s.double, 25]); if (s.buzz > 0) left.push(["coffee", s.buzz, 9]);
   left.forEach(([n, v, of], k) => { const x = W / 2 - left.length * 14 + k * 28; if (v < 4 && Math.floor(s.t * 6) % 2) return; icon(g, kit, n, x + 2, 4, 1); box(g, x, 27, 25, 4, "#2a1610"); box(g, x + 1, 28, Math.round(23 * (v / of)), 2, "#ffe080"); });
   if (s.mode === "endless") map(g, s);
+  // What's in the gun, and beside it whatever E does.
+  const from = s.dead || s.won ? 0 : ammo(g, s, calm);
   const p = s.prompt;
-  if (p && !s.dead) { const t = p.why ?? `${p.text}${p.cost ? `  ${p.cost}` : ""}`, key = "E", w = Math.max(60, t.length * 8 + 42), x = W / 2 - w / 2, dy = o.touch ? 0 : 1; g.globalAlpha = 0.86; box(g, x, H - 27, w, 20, "#2a1610"); g.globalAlpha = 1; if (!p.why && dy) { box(g, x + 4, H - 24, 14, 14, "#f8edd6"); words(g, key, x + 11, H - 22, "#2a1610", { k: 2, edge: null }); } words(g, t, W / 2 + (p.why || !dy ? 0 : 10), H - 22, p.why ? "#ff9a88" : p.can ? "#ffe080" : "#ff9a88", { k: 2 }); }
+  // A thumb's got a button with the same words on it.
+  if (p && !s.dead && (!o.touch || p.why)) {
+    const room = W - from - 10, key = p.why ? 0 : 18, lines: string[] = []; let l = "";
+    for (const q of `${p.why ?? p.text}${p.cost && !p.why ? ` ${p.cost}` : ""}`.split(" ")) { const next = l ? `${l} ${q}` : q; if (l && wide(next, 2) + key + 14 > room) { lines.push(l); l = q; } else l = next; }
+    lines.push(l);
+    const w = Math.max(...lines.map((q) => wide(q, 2))) + key + 14, ht = lines.length * 13 + 7, x = Math.round(from + 5 + (room - w) / 2), y = H - 4 - ht; g.globalAlpha = 0.86; box(g, x, y, w, ht, "#2a1610"); g.globalAlpha = 1;
+    if (key) { box(g, x + 5, y + Math.floor(ht / 2) - 7, 14, 14, "#f8edd6"); words(g, "E", x + 12, y + Math.floor(ht / 2) - 5, "#2a1610", { k: 2, edge: null }); }
+    lines.forEach((q, n) => words(g, q, x + key + (w - key) / 2, y + 5 + n * 13, p.why || !p.can ? "#ff9a88" : "#ffe080", { k: 2 }));
+  }
   const h = gunOf(s);
   if (h.ammo <= 0 && s.reload <= 0 && h.id !== "pistol" && h.spare <= 0 && !s.dead && Math.floor(s.t * 3) % 2) words(g, "No ammo", W / 2, 132, "#ff9a88", { k: 2 });
-  else if (h.ammo <= magOf(h) * 0.2 && s.reload <= 0 && h.ammo > 0 && h.spare > 0 && Math.floor(s.t * 3) % 2) words(g, "R", W / 2, 132, "#fff6dc", { k: 2 });
+  else if (h.ammo <= magOf(h) * 0.2 && s.reload <= 0 && h.ammo > 0 && h.spare > 0 && !o.touch && Math.floor(s.t * 3) % 2) words(g, "R", W / 2, 132, "#fff6dc", { k: 2 });
   if (s.banner > 0) {
     const k = clamp(Math.min(1, (2.6 - s.banner) * 5, s.banner * 3), 0, 1);
     g.globalAlpha = k; const title = s.dogs ? "Dogs" : s.mode === "basic" ? hourOf(s) : `Round ${s.round}`; words(g, title, W / 2, 60, s.dogs ? "#ff9a88" : "#ffe080", { k: 4 });

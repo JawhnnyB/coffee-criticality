@@ -32,6 +32,8 @@ export type DropKind = "coffee" | "heart" | "mags" | "oneshot" | "double" | "scr
 export interface Drop { x: number; y: number; kind: DropKind; t: number }
 export interface Bomb { x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number }
 export interface Blast { x: number; y: number; t: number; r: number }
+/** One that's just been fired, for the picture of the magazine. Nothing in the rules looks at it. */
+export interface Spent { t: number; gun: GunId; bench: boolean; vx: number; spin: number }
 export interface Prompt { text: string; cost: number; can: boolean; why?: string; x: number; y: number }
 export interface Horde extends Base {
   mode: "basic" | "endless"; level: number;
@@ -41,6 +43,8 @@ export interface Horde extends Base {
   bombs: number; thrown: Bomb[]; blasts: Blast[];
   round: number; first: number; due: number; wait: number; quiet: number; kills: number; banner: number; news: string; dogs: boolean; calm: number;
   zeds: Zed[]; shots: Shot[]; falls: Fall[]; drops: Drop[]; bits: Bit[]; pops: Pop[]; flash: number; flood: number; dead: number; won: number; steam: number;
+  /** The magazine, bottom left: what's gone, how far the rest have to move up, how long this gun's been in your hands, and how long this load takes. */
+  spent: Spent[]; slide: number; swap: number; held: string; loadOf: number;
   /** Endless. */
   points: number; earned: number; doors: Door[]; gaps: Gap[]; power: boolean; powerT: number; drunk: Partial<Record<Thing, boolean>>; decafs: number; boardsPaid: number;
   one: number; double: number; raffle: { t: number; gun: GunId | null; spin: number }; bench: { t: number; gun: Held | null }; prompt: Prompt | null; used: number; hold: number; saved: number; opened: number; told: Record<string, boolean>; fog: number;
@@ -161,7 +165,7 @@ function shoot(s: Horde): void {
     const a = s.aim + (s.rnd() + s.rnd() - 1) * g.spread, v = 380 * (0.94 + s.rnd() * 0.12);
     s.shots.push({ x: s.x + Math.cos(s.aim) * 4, y: s.y + Math.sin(s.aim) * 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, dmg: g.dmg * b, life: g.reach ?? 0.62, left: g.through, hit: [], bench: h.bench });
   }
-  h.ammo -= 1; s.cool = every(s); s.kick = 1; s.flash = 0.06; s.shake = Math.max(s.shake, g.kick * 0.5); s.cues.push(g.sound);
+  h.ammo -= 1; s.slide = Math.min(2, s.slide + 1); s.spent.push({ t: 0, gun: h.id, bench: h.bench, vx: 46 + s.rnd() * 44, spin: 9 + s.rnd() * 12 }); if (s.spent.length > 12) s.spent.shift(); s.cool = every(s); s.kick = 1; s.flash = 0.06; s.shake = Math.max(s.shake, g.kick * 0.5); s.cues.push(g.sound);
   if (g.burst) { s.left = (s.left || g.burst) - 1; if (s.left <= 0) { s.cool = 0.24 * (perk(s, "redeye") ? 0.7 : 1); s.left = 0; } }
   if (h.id === "pump" || h.id === "bolt") s.cues.push("pump");
   if (h.id !== "steam") s.bits.push({ x: s.x + Math.cos(s.aim) * 5, y: s.y - 18, vx: -Math.sin(s.aim) * 30 + (s.rnd() - 0.5) * 20, vy: -50 - s.rnd() * 30, g: 260, life: 0.45, max: 0.45, c: "#e8c450", s: 2 });
@@ -249,7 +253,7 @@ export function make(o: { level: 1 | 2 | 3; rnd: Rnd; mode: "basic" | "endless";
     ...base(), mode, level, arena, nav: navOf(arena), rnd, x: arena.start.x, y: arena.start.y, hp: hearts, most: hearts, safe: 0, rest: 9, walk: 0, face: "down", aim: Math.PI / 2, kick: 0, cam: [arena.start.x, arena.start.y],
     guns: mode === "endless" ? [take("pistol")] : ORDER.slice(0, Math.max(1, from - 1)).map((g) => take(g)), at: 0, reload: 0, cool: 0, left: 0, trigger: false, buzz: 0, knife: 0, stab: 0,
     bombs: 2, thrown: [], blasts: [], round: from, first: from, due: 0, wait: 0, quiet: 0, kills: 0, banner: 0, news: "", dogs: false, calm: 0,
-    zeds: [], shots: [], falls: [], drops: [], bits: [], pops: [], flash: 0, flood: 0, dead: 0, won: 0, steam: 0,
+    zeds: [], shots: [], falls: [], drops: [], bits: [], pops: [], flash: 0, flood: 0, dead: 0, won: 0, steam: 0, spent: [], slide: 0, swap: 0, held: "", loadOf: 1,
     points: START_POINTS, earned: 0, doors, gaps: mode === "endless" ? makeGaps() : [], power: mode === "basic", powerT: 0, drunk: {}, decafs: 0, boardsPaid: 0, one: 0, double: 0,
     raffle: { t: 0, gun: null, spin: 0 }, bench: { t: 0, gun: null }, prompt: null, used: 0, hold: 0, saved: 0, opened: 0, told: {}, fog: 0,
   };
@@ -259,6 +263,7 @@ export function make(o: { level: 1 | 2 | 3; rnd: Rnd; mode: "basic" | "endless";
 export function step(s: Horde, i: In, dt: number, view: { cx: number; cy: number }): void {
   const r = s.rnd;
   s.t += dt; s.shake = Math.max(0, s.shake - dt * 14); s.flash = Math.max(0, s.flash - dt); s.kick = Math.max(0, s.kick - dt * 9); s.steam = Math.max(0, s.steam - dt);
+  { const now = `${s.at}${gunOf(s).id}${gunOf(s).bench}`; if (now !== s.held) { s.held = now; s.swap = 0; s.slide = 0; s.spent = []; } s.swap += dt; s.slide = Math.max(0, s.slide - dt * (6 + s.slide * 16)); for (const q of s.spent) q.t += dt; s.spent = s.spent.filter((q) => q.t < 0.75); }
   stepBits(s.bits, dt); stepPops(s.pops, dt);
   for (const f of s.falls) f.t += dt;
   s.falls = s.falls.filter((f) => f.t < 1.6);
@@ -279,7 +284,7 @@ export function step(s: Horde, i: In, dt: number, view: { cx: number; cy: number
   // Guns.
   const h = gunOf(s), g = GUNS[h.id];
   if (s.reload > 0) { s.reload -= dt; if (s.reload <= 0) { const want = magOf(h) - h.ammo, got = h.id === "pistol" ? want : Math.min(want, h.spare); h.ammo += got; if (h.id !== "pistol") h.spare -= got; s.cues.push("ready"); } }
-  const load = () => { if (s.reload > 0 || h.ammo >= magOf(h)) return; if (h.id !== "pistol" && h.spare <= 0) { if (h.ammo <= 0) { const o = s.guns.findIndex((q) => q.ammo > 0 || q.spare > 0 || q.id === "pistol"); if (o >= 0 && o !== s.at) { s.at = o; s.cool = 0.3; s.cues.push("ready"); say(s, "dry"); } else if (s.mode === "endless" && !s.guns.some((q) => q.id === "pistol")) { say(s, "dry", true); } } return; } s.reload = reloadOf(s); s.left = 0; s.cues.push("reload"); };
+  const load = () => { if (s.reload > 0 || h.ammo >= magOf(h)) return; if (h.id !== "pistol" && h.spare <= 0) { if (h.ammo <= 0) { const o = s.guns.findIndex((q) => q.ammo > 0 || q.spare > 0 || q.id === "pistol"); if (o >= 0 && o !== s.at) { s.at = o; s.cool = 0.3; s.cues.push("ready"); say(s, "dry"); } else if (s.mode === "endless" && !s.guns.some((q) => q.id === "pistol")) { say(s, "dry", true); } } return; } s.reload = s.loadOf = reloadOf(s); s.left = 0; s.cues.push("reload"); };
   if (i.key) {
     const n = /^Digit([1-7])$/.exec(i.key), to = n ? Number(n[1]) - 1 : i.key === "KeyQ" ? (s.at + 1) % s.guns.length : -1;
     if (to >= 0 && to < s.guns.length && to !== s.at) { s.at = to; s.reload = 0; s.left = 0; s.cool = 0.25; s.cues.push("ready"); return; }

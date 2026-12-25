@@ -27,6 +27,8 @@ Branch `c/zombies`, made from `c/arcade`. `zombies.mp4` is 65 seconds of it. `en
 
 Endless pays tokens like any other run, two for 60 or more. It doesn't open Horde's levels. Mabel's board has your best round.
 
+**What's in the gun** is bottom left, on the branch `c/ammo`: every round, with the next one in the chamber. Fire, and that one goes, its case comes out, and the rest move up. The number goes down on the same step. `ammo.mp4` is 22 seconds of it.
+
 ## Being shown how
 
 All eleven games have **Show me how** on their first card. It's the real game, one thing at a time, and it waits until you've done it. Nothing in there can be lost, and it pays nothing. It's the big button until you've had it or said no, and it stays there after that. Three to nine steps each.

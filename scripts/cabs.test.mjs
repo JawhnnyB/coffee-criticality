@@ -127,6 +127,16 @@ test("Endless: grenades take their legs, the last dog has your ammo, and it gets
   const def = GAMES.horde, went = [3, 5, 9].map((k) => play(def, { level: 1, seed: k, rnd, from: "endless", most: 1500, think: make.endless(WHO.good, rnd(k + 9)) }));
   for (const q of went) { assert.ok(q.over, `round ${q.s.round} never ended`); assert.ok(q.s.opened >= 1 && q.s.round >= 4, `round ${q.s.round}, ${q.s.opened} doors`); assert.equal(q.over.best.n, q.s.round); for (const c of Object.keys(q.cues)) assert.ok(M.soundsM.hasSound(c), c); for (const c of Object.keys(q.says)) assert.ok(M.hostsM.lineFor("horde", c, 0), `nobody answers "${c}"`); }
 });
+test("Horde: pull the trigger once and one round goes, in the gun and in the picture of it, on the same step", () => {
+  const P = M.hordePlayM, view = { cx: 0, cy: 0 }, i = { mx: 300, my: 60, on: true, held: false, hit: false, let: false, ax: 0, ay: 0, key: null, use: false, pointer: true }, go = (s, held) => { i.held = held; i.hit = held; P.step(s, i, 1 / 60, view); };
+  assert.equal(M.hordeGunsM.GUNS.pistol.mag, 9);
+  for (const id of Object.keys(M.hordeGunsM.GUNS)) {
+    const s = endless(2); s.guns = [M.hordeGunsM.take(id)]; s.at = 0; s.wait = 99; for (let k = 0; k < 40; k++) go(s, false); const full = s.guns[0].ammo; assert.equal(s.spent.length, 0);
+    go(s, true); assert.equal(s.guns[0].ammo, full - 1, id); assert.equal(s.spent.length, 1, id); assert.ok(s.slide > 0 && s.spent[0].gun === id); for (let k = 0; k < 90; k++) go(s, false); assert.equal(s.spent.length, 0, `${id} tidies up`); assert.ok(s.slide < 0.01);
+  }
+  const s = endless(2); P.give(s, "mp40"); s.wait = 99; for (let k = 0; k < 20; k++) go(s, false); let was = s.guns[1].ammo, went = 0; for (let k = 0; k < 120; k++) { const n = s.spent.length ? s.spent.at(-1) : null; go(s, true); if (s.spent.at(-1) !== n && s.spent.length) went++; } assert.equal(was - s.guns[1].ammo, went, "one for one, held down");
+  i.key = "KeyQ"; go(s, false); i.key = null; go(s, false); assert.equal(s.spent.length, 0, "the other gun starts clean"); assert.ok(s.swap < 0.1);
+});
 test("Tommy answers everything Horde can tell him", () => {
   const src = readFileSync(join(root, "src/game/cabs/hordePlay.ts"), "utf8"), said = new Set([...src.matchAll(/say\(s, "([^"]+)"/g)].map((q) => q[1])); for (const r of M.hordePlayM.TOLD) said.add(`round${r}`); for (const w of M.hordeWorldM.WALL_GUNS) said.add(`gun-${w.gun}`); for (const q of M.hordeWorldM.SPOTS) if (!["power", "raffle", "bench"].includes(q.id)) said.add(`cup-${q.id}`); for (const id of ["breakroom", "engineering", "control", "tunnel"]) said.add(`open-${id}`); for (const k of ["hall", "raffle", "steamgun", "endless", "basic"]) said.add(k);
   for (const k of said) assert.ok(M.hostsM.lineFor("horde", k, 0), k); for (const g of Object.values(M.hordeGunsM.GUNS)) assert.ok(M.soundsM.hasSound(g.sound), g.name);

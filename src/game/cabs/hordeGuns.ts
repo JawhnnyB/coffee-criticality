@@ -11,7 +11,7 @@ export interface Gun {
   reach?: number;
 }
 export const GUNS: Record<GunId, Gun> = {
-  pistol: { name: "Pistol", dmg: 1.1, pellets: 1, every: 0.21, spread: 0.035, mag: 8, spare: 80, reload: 0.9, slow: 1, kick: 1, sound: "pistol", len: 14, through: 1 },
+  pistol: { name: "Pistol", dmg: 1.1, pellets: 1, every: 0.21, spread: 0.035, mag: 9, spare: 80, reload: 0.9, slow: 1, kick: 1, sound: "pistol", len: 14, through: 1 },
   bolt: { name: "Bolt rifle", dmg: 5.5, pellets: 1, every: 0.92, spread: 0.008, mag: 5, spare: 50, reload: 1.9, slow: 0.95, kick: 3, sound: "bolt", len: 32, through: 3, reach: 1 },
   carbine: { name: "M1 carbine", dmg: 2.1, pellets: 1, every: 0.19, spread: 0.025, mag: 15, spare: 120, reload: 1.35, slow: 0.97, kick: 1.3, sound: "carbine", len: 28, through: 1 },
   pump: { name: "Pump shotgun", dmg: 0.95, pellets: 7, every: 0.78, spread: 0.22, mag: 6, spare: 54, reload: 1.7, slow: 0.95, kick: 3, sound: "shotgun", len: 26, through: 1, reach: 0.36 },
