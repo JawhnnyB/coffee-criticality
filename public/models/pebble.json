@@ -397,10 +397,10 @@
    "to": "LEAVES",
    "role": "steam",
    "od": 0.18,
-   "length": 2.82,
+   "length": 2.72,
    "line": [
     [
-     7.88,
+     7.98,
      0.0,
      3.75
     ],
@@ -417,7 +417,7 @@
    "to": "sg_header_feed",
    "role": "feed",
    "od": 0.12,
-   "length": 2.85,
+   "length": 2.75,
    "line": [
     [
      10.7,
@@ -425,7 +425,7 @@
      -0.35
     ],
     [
-     7.85,
+     7.95,
      0.0,
      -0.35
     ]
@@ -891,8 +891,23 @@
    "source": "placed"
   },
   {
+   "what": "Turns in each steam generator tube",
+   "m": 92,
+   "source": "IAEA-TECDOC-1382 part 2, 4.1.1.7"
+  },
+  {
    "what": "Ring of tube bundles, radius",
-   "m": 0.7,
+   "m": 0.8,
+   "source": "placed"
+  },
+  {
+   "what": "Tube bundle case, radius",
+   "m": 0.077,
+   "source": "placed"
+  },
+  {
+   "what": "Tube coil, radius",
+   "m": 0.054,
    "source": "placed"
   },
   {
@@ -1099,10 +1114,28 @@
    "tell": "All the helium goes through here.",
    "door": 0
   },
+  "sg_bundle_cases": {
+   "role": "steel",
+   "part": "Tube bundle",
+   "tell": "One of thirty. Each holds a coil of tube, and hot helium flows down through it. A few are open, and three are taken away, so that you can see in.",
+   "door": 0
+  },
+  "sg_bundle_cases_door": {
+   "role": "steel",
+   "part": "Tube bundle",
+   "tell": "One of thirty. Each holds a coil of tube, and hot helium flows down through it. A few are open, and three are taken away, so that you can see in.",
+   "door": 1
+  },
+  "sg_bundle_pipes": {
+   "role": "dark",
+   "part": "Bundle's central pipe",
+   "tell": "The tube is wound round this, and it holds the coil up.",
+   "door": 0
+  },
   "sg_tubes": {
    "role": "tubes",
    "part": "Steam generator tubes",
-   "tell": "Thirty bundles of coiled tube. Water goes in at the bottom and leaves at the top as steam, all in one pass.",
+   "tell": "Each tube makes 92 turns. Coiling fits a long tube into a short vessel. Water goes in cool at the bottom, boils on the way, and leaves at the top as hot steam.",
    "door": 0
   },
   "sg_header_feed": {

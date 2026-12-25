@@ -136,6 +136,15 @@ export class PlantModel {
       if (on) c.setRGB(...heat((2 * ((Array.isArray(t) ? (t[0] + t[1]) / 2 : t) - lo)) / (hi - lo)));
       else c.setHex(BARE[info.role] ?? BARE.steel);
       mesh.material.emissive.copy(c).multiplyScalar(on ? 0.14 : 0.04);
+      const rise = on ? this.now?.rise?.[info.role] : undefined;
+      if (rise) {
+        shade(mesh.geometry, rise, lo, hi);
+        c.setHex(0xffffff);
+      }
+      if (mesh.material.vertexColors !== !!rise) {
+        mesh.material.vertexColors = !!rise;
+        mesh.material.needsUpdate = true;
+      }
       mesh.visible = !(open && info.door);
     }
     this.dots.visible = flow;
@@ -166,6 +175,23 @@ export class PlantModel {
     const u = hit.object.userData as Part;
     return { part: u.part, tell: u.tell, temp: this.now?.temps[u.role] ?? null };
   }
+}
+
+/** Colors a part from its bottom to its top. */
+function shade(geo: T.BufferGeometry, rise: [number, number][], lo: number, hi: number) {
+  const at = geo.getAttribute("position") as T.BufferAttribute;
+  geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox!;
+  const rgb = new Float32Array(at.count * 3);
+  for (let i = 0; i < at.count; i += 1) {
+    const h = (at.getY(i) - min.y) / (max.y - min.y || 1);
+    let k = 1;
+    while (k < rise.length - 1 && rise[k][0] < h) k += 1;
+    const [h0, t0] = rise[k - 1];
+    const [h1, t1] = rise[k];
+    rgb.set(heat((2 * (t0 + ((t1 - t0) * (h - h0)) / (h1 - h0) - lo)) / (hi - lo)), i * 3);
+  }
+  geo.setAttribute("color", new T.BufferAttribute(rgb, 3));
 }
 
 function measured(pts: T.Vector3[], of: Path["of"], tall: number, pace = 1): Path {

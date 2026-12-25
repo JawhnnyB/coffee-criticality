@@ -13,7 +13,7 @@ gas turbine that may be added later (its place is empty), the helium cleaning sy
 import math
 
 from bwr import _many, _put, _ring, _wedge
-from kit import Plant, Vector, _rounded, _sweep, bmesh, dome, on, person
+from kit import Plant, Vector, _rounded, _sweep, bmesh, dome, on, person, _spin, Matrix
 
 ABOUT = "Teaching model. Main sizes from public documents, layout by eye. Not a real plant's drawing."
 T = "IAEA-TECDOC-1382 part 2, "
@@ -102,13 +102,31 @@ def build():
     p.turned("sg_liner", [(0.3, t0 - 0.36), (1.1, t0 - 0.36), (1.1, l_top), (0.36, l_top + 0.42)], (x0, 0, 0), "cold", "Inner shell", "Cooled helium turns round at the bottom, and rises between this shell and the tube case.", wall=0.025, door=W, seg=40)
     z_n = l_top + 0.38
     p.turned("sg_nozzle_out", [(0.33, z_n), (0.33, z_n + 0.12)], (x0, 0, 0), "steel", "Way to the blower", "All the helium goes through here.", seg=24)
-    # Thirty bundles of coiled tubes in a ring
-    bm, coil, turns = bmesh.new(), 0.062, 15
-    r_mod = size("Ring of tube bundles, radius", 0.70, "placed")
+    # Thirty bundles in a ring, each a coil round its own pipe inside its own case. Four stand open. The three in front
+    # come off with the opening, so that the center tube shows.
+    turns = size("Turns in each steam generator tube", 92, T + "4.1.1.7")
+    r_mod = size("Ring of tube bundles, radius", 0.80, "placed")
+    r_case, coil, thin = size("Tube bundle case, radius", 0.077, "placed"), size("Tube coil, radius", 0.054, "placed"), 0.0125
+    c0, c1, n = t0 + 0.14, t1 - 0.17, 10
+    shut, front, tubes, cores = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
     for k in range(n_mod):
-        m = sx(6 + 12 * k, r_mod, 0)
-        _put(bm, _sweep([m + Vector((coil * math.cos(j * math.pi / 4), coil * math.sin(j * math.pi / 4), t0 + (t1 - t0) * j / (8 * turns))) for j in range(8 * turns + 1)], 0.017, 4))
-    p._add("sg_tubes", bm, "tubes", "Steam generator tubes", "Thirty bundles of coiled tube. Water goes in at the bottom and leaves at the top as steam, all in one pass.")
+        q = 6 + 12 * k
+        m = sx(q, r_mod, 0)
+        here = Matrix.Translation(m)
+        stub = lambda bm: [_put(bm, _sweep([m + Vector((0, 0, a)), m + Vector((0, 0, b))], 0.03, 8)) for a, b in ((t0, c0 + 0.02), (c1 - 0.02, t1))]
+        if q in (54, 66, 114, 126):
+            _put(shut, _spin([(r_case - 0.006, c0), (r_case, c0), (r_case, c1), (r_case - 0.006, c1)], 180, 180, 12, here))
+            _put(cores, _sweep([m + Vector((0, 0, t0)), m + Vector((0, 0, t1))], 0.028, 10))
+            _put(tubes, _sweep([m + Vector((coil * math.cos(j * math.tau / n), coil * math.sin(j * math.tau / n), c0 + 0.03 + (c1 - c0 - 0.06) * j / (n * turns))) for j in range(n * turns + 1)], thin, 4))
+        else:
+            bm = front if q in (78, 90, 102) else shut
+            _put(bm, _spin([(0, c0), (r_case - 0.02, c0), (r_case, c0 + 0.03), (r_case, c1 - 0.03), (r_case - 0.02, c1), (0, c1)], 0, 360, 14, here))
+            stub(bm)
+    say = "One of thirty. Each holds a coil of tube, and hot helium flows down through it. A few are open, and three are taken away, so that you can see in."
+    p._add("sg_bundle_cases", shut, "steel", "Tube bundle", say)
+    p._add("sg_bundle_cases_door", front, "steel", "Tube bundle", say, door=True)
+    p._add("sg_bundle_pipes", cores, "dark", "Bundle's central pipe", "The tube is wound round this, and it holds the coil up.")
+    p._add("sg_tubes", tubes, "tubes", "Steam generator tubes", "Each tube makes 92 turns. Coiling fits a long tube into a short vessel. Water goes in cool at the bottom, boils on the way, and leaves at the top as hot steam.")
     d_f, d_s = size("Feedwater pipe, outside", 0.12, "placed"), size("Steam pipe, outside", 0.18, "placed")
     for name, z, od, role, part, tell in (("sg_header_feed", t0, d_f, "feed", "Feedwater ring", "Shares the water between the thirty bundles."), ("sg_header_steam", t1, d_s, "steam", "Steam ring", "Gathers the steam from the thirty bundles.")):
         p._add(name, _sweep([sx(k * 9, r_mod, z) for k in range(41)], od / 2, 10), role, part, tell)
