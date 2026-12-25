@@ -1,0 +1,1900 @@
+{
+ "plant": "msr",
+ "about": "Teaching model. Main sizes from public documents, layout by eye. Not a real plant's drawing.",
+ "loops": [
+  [
+   "vessel",
+   "fuel_out",
+   "fuel_pump",
+   "fuel_to_hx",
+   "hx",
+   "fuel_back",
+   "vessel"
+  ],
+  [
+   "hx",
+   "coolant_out",
+   "coolant_pump",
+   "coolant_top",
+   "radiator",
+   "coolant_back",
+   "hx"
+  ]
+ ],
+ "inside": {
+  "1:vessel": [
+   [
+    0.755,
+    -0.201,
+    1.42
+   ],
+   [
+    0.658,
+    0.42,
+    1.42
+   ],
+   [
+    0.082,
+    0.777,
+    1.42
+   ],
+   [
+    0.076,
+    0.727,
+    1.32
+   ],
+   [
+    0.076,
+    0.727,
+    -0.12
+   ],
+   [
+    0.031,
+    0.298,
+    -0.2
+   ],
+   [
+    0.031,
+    0.298,
+    1.7
+   ],
+   [
+    0.0,
+    0.0,
+    1.9
+   ],
+   [
+    0.0,
+    0.0,
+    2.109
+   ],
+   [
+    0.1,
+    -0.092,
+    2.109
+   ]
+  ],
+  "1:fuel_pump": [
+   [
+    1.25,
+    -1.15,
+    3.36
+   ]
+  ],
+  "1:hx": [
+   [
+    2.503,
+    -1.15,
+    2.95
+   ],
+   [
+    2.494,
+    -0.96,
+    2.767
+   ],
+   [
+    4.327,
+    -0.96,
+    2.541
+   ],
+   [
+    4.316,
+    -1.15,
+    2.328
+   ]
+  ],
+  "2:hx": [
+   [
+    4.605,
+    -1.15,
+    2.84
+   ],
+   [
+    4.596,
+    -1.15,
+    2.667
+   ],
+   [
+    4.474,
+    -1.1,
+    2.674
+   ],
+   [
+    2.454,
+    -1.1,
+    2.779
+   ],
+   [
+    2.445,
+    -1.1,
+    2.6
+   ],
+   [
+    4.587,
+    -1.1,
+    2.487
+   ],
+   [
+    4.578,
+    -1.15,
+    2.314
+   ]
+  ],
+  "2:coolant_pump": [
+   [
+    -4.96,
+    -1.15,
+    7.25
+   ]
+  ],
+  "2:radiator": [
+   [
+    -3.7,
+    -1.15,
+    4.689
+   ],
+   [
+    -3.7,
+    -0.93,
+    4.329
+   ],
+   [
+    -6.45,
+    -0.93,
+    4.329
+   ],
+   [
+    -6.45,
+    -0.93,
+    3.731
+   ],
+   [
+    -4.0,
+    -0.93,
+    3.731
+   ],
+   [
+    -4.0,
+    -0.93,
+    3.21
+   ],
+   [
+    -6.72,
+    -0.93,
+    3.21
+   ],
+   [
+    -6.72,
+    -1.15,
+    2.782
+   ]
+  ]
+ },
+ "pace": {},
+ "temps": {
+  "C": {
+   "hot": 654,
+   "cold": 635,
+   "salt": 576,
+   "cross": 543,
+   "tubes": [
+    543,
+    576
+   ]
+  },
+  "source": "the game's live plant model at full power"
+ },
+ "pipes": [
+  {
+   "name": "fuel_out",
+   "from": "vessel",
+   "to": "fuel_pump",
+   "role": "hot",
+   "od": 0.1413,
+   "length": 2.37,
+   "line": [
+    [
+     0.093,
+     -0.086,
+     2.109
+    ],
+    [
+     1.105,
+     -1.016,
+     2.127
+    ],
+    [
+     1.142,
+     -1.051,
+     2.134
+    ],
+    [
+     1.177,
+     -1.083,
+     2.154
+    ],
+    [
+     1.208,
+     -1.111,
+     2.186
+    ],
+    [
+     1.231,
+     -1.132,
+     2.227
+    ],
+    [
+     1.245,
+     -1.145,
+     2.275
+    ],
+    [
+     1.25,
+     -1.15,
+     2.327
+    ],
+    [
+     1.25,
+     -1.15,
+     3.01
+    ]
+   ]
+  },
+  {
+   "name": "fuel_to_hx",
+   "from": "fuel_pump",
+   "to": "hx",
+   "role": "hot",
+   "od": 0.1413,
+   "length": 1.13,
+   "line": [
+    [
+     1.702,
+     -1.15,
+     3.36
+    ],
+    [
+     2.313,
+     -1.15,
+     3.36
+    ],
+    [
+     2.367,
+     -1.15,
+     3.353
+    ],
+    [
+     2.416,
+     -1.15,
+     3.332
+    ],
+    [
+     2.458,
+     -1.15,
+     3.298
+    ],
+    [
+     2.49,
+     -1.15,
+     3.254
+    ],
+    [
+     2.509,
+     -1.15,
+     3.204
+    ],
+    [
+     2.513,
+     -1.15,
+     3.15
+    ],
+    [
+     2.503,
+     -1.15,
+     2.95
+    ]
+   ]
+  },
+  {
+   "name": "fuel_back",
+   "from": "hx",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.1413,
+   "length": 4.06,
+   "line": [
+    [
+     4.316,
+     -1.15,
+     2.328
+    ],
+    [
+     4.287,
+     -1.15,
+     1.769
+    ],
+    [
+     4.277,
+     -1.148,
+     1.709
+    ],
+    [
+     4.252,
+     -1.142,
+     1.652
+    ],
+    [
+     4.215,
+     -1.133,
+     1.604
+    ],
+    [
+     4.168,
+     -1.12,
+     1.566
+    ],
+    [
+     4.113,
+     -1.106,
+     1.542
+    ],
+    [
+     4.054,
+     -1.09,
+     1.532
+    ],
+    [
+     1.035,
+     -0.276,
+     1.42
+    ]
+   ]
+  },
+  {
+   "name": "coolant_out",
+   "from": "hx",
+   "to": "coolant_pump",
+   "role": "salt",
+   "od": 0.1413,
+   "length": 16.23,
+   "line": [
+    [
+     4.578,
+     -1.15,
+     2.314
+    ],
+    [
+     4.576,
+     -1.15,
+     2.3
+    ],
+    [
+     4.569,
+     -1.16,
+     2.227
+    ],
+    [
+     4.563,
+     -1.188,
+     2.16
+    ],
+    [
+     4.558,
+     -1.232,
+     2.102
+    ],
+    [
+     4.555,
+     -1.291,
+     2.058
+    ],
+    [
+     4.554,
+     -1.358,
+     2.03
+    ],
+    [
+     4.555,
+     -1.431,
+     2.02
+    ],
+    [
+     4.57,
+     -1.992,
+     2.02
+    ],
+    [
+     4.561,
+     -2.071,
+     2.02
+    ],
+    [
+     4.532,
+     -2.145,
+     2.02
+    ],
+    [
+     4.485,
+     -2.209,
+     2.02
+    ],
+    [
+     4.422,
+     -2.258,
+     2.02
+    ],
+    [
+     4.349,
+     -2.289,
+     2.02
+    ],
+    [
+     4.27,
+     -2.3,
+     2.02
+    ],
+    [
+     -2.65,
+     -2.3,
+     2.02
+    ],
+    [
+     -2.728,
+     -2.3,
+     2.03
+    ],
+    [
+     -2.8,
+     -2.3,
+     2.06
+    ],
+    [
+     -2.862,
+     -2.3,
+     2.108
+    ],
+    [
+     -2.91,
+     -2.3,
+     2.17
+    ],
+    [
+     -2.94,
+     -2.3,
+     2.242
+    ],
+    [
+     -2.95,
+     -2.3,
+     2.32
+    ],
+    [
+     -2.95,
+     -2.3,
+     6.12
+    ],
+    [
+     -2.96,
+     -2.3,
+     6.198
+    ],
+    [
+     -2.99,
+     -2.3,
+     6.27
+    ],
+    [
+     -3.038,
+     -2.3,
+     6.332
+    ],
+    [
+     -3.1,
+     -2.3,
+     6.38
+    ],
+    [
+     -3.172,
+     -2.3,
+     6.41
+    ],
+    [
+     -3.25,
+     -2.3,
+     6.42
+    ],
+    [
+     -4.66,
+     -2.3,
+     6.42
+    ],
+    [
+     -4.738,
+     -2.29,
+     6.42
+    ],
+    [
+     -4.81,
+     -2.26,
+     6.42
+    ],
+    [
+     -4.872,
+     -2.212,
+     6.42
+    ],
+    [
+     -4.92,
+     -2.15,
+     6.42
+    ],
+    [
+     -4.95,
+     -2.078,
+     6.42
+    ],
+    [
+     -4.96,
+     -2.0,
+     6.42
+    ],
+    [
+     -4.96,
+     -1.45,
+     6.42
+    ],
+    [
+     -4.96,
+     -1.372,
+     6.43
+    ],
+    [
+     -4.96,
+     -1.3,
+     6.46
+    ],
+    [
+     -4.96,
+     -1.238,
+     6.508
+    ],
+    [
+     -4.96,
+     -1.19,
+     6.57
+    ],
+    [
+     -4.96,
+     -1.16,
+     6.642
+    ],
+    [
+     -4.96,
+     -1.15,
+     6.72
+    ],
+    [
+     -4.96,
+     -1.15,
+     6.899
+    ]
+   ]
+  },
+  {
+   "name": "coolant_top",
+   "from": "coolant_pump",
+   "to": "radiator",
+   "role": "salt",
+   "od": 0.1413,
+   "length": 3.13,
+   "line": [
+    [
+     -4.508,
+     -1.15,
+     7.25
+    ],
+    [
+     -4.0,
+     -1.15,
+     7.25
+    ],
+    [
+     -3.922,
+     -1.15,
+     7.24
+    ],
+    [
+     -3.85,
+     -1.15,
+     7.21
+    ],
+    [
+     -3.788,
+     -1.15,
+     7.162
+    ],
+    [
+     -3.74,
+     -1.15,
+     7.1
+    ],
+    [
+     -3.71,
+     -1.15,
+     7.028
+    ],
+    [
+     -3.7,
+     -1.15,
+     6.95
+    ],
+    [
+     -3.7,
+     -1.15,
+     4.793
+    ]
+   ]
+  },
+  {
+   "name": "coolant_back",
+   "from": "radiator",
+   "to": "hx",
+   "role": "cross",
+   "od": 0.1413,
+   "length": 14.72,
+   "line": [
+    [
+     -6.72,
+     -1.45,
+     2.782
+    ],
+    [
+     -6.72,
+     -2.32,
+     2.782
+    ],
+    [
+     -6.71,
+     -2.398,
+     2.782
+    ],
+    [
+     -6.68,
+     -2.47,
+     2.782
+    ],
+    [
+     -6.632,
+     -2.532,
+     2.782
+    ],
+    [
+     -6.57,
+     -2.58,
+     2.782
+    ],
+    [
+     -6.498,
+     -2.61,
+     2.782
+    ],
+    [
+     -6.42,
+     -2.62,
+     2.782
+    ],
+    [
+     4.305,
+     -2.62,
+     2.782
+    ],
+    [
+     4.383,
+     -2.62,
+     2.792
+    ],
+    [
+     4.455,
+     -2.62,
+     2.822
+    ],
+    [
+     4.517,
+     -2.62,
+     2.87
+    ],
+    [
+     4.565,
+     -2.62,
+     2.932
+    ],
+    [
+     4.595,
+     -2.62,
+     3.004
+    ],
+    [
+     4.605,
+     -2.62,
+     3.082
+    ],
+    [
+     4.605,
+     -2.62,
+     3.15
+    ],
+    [
+     4.605,
+     -2.61,
+     3.228
+    ],
+    [
+     4.606,
+     -2.58,
+     3.3
+    ],
+    [
+     4.607,
+     -2.532,
+     3.362
+    ],
+    [
+     4.608,
+     -2.47,
+     3.41
+    ],
+    [
+     4.61,
+     -2.398,
+     3.44
+    ],
+    [
+     4.611,
+     -2.32,
+     3.45
+    ],
+    [
+     4.629,
+     -1.45,
+     3.45
+    ],
+    [
+     4.63,
+     -1.373,
+     3.44
+    ],
+    [
+     4.63,
+     -1.3,
+     3.41
+    ],
+    [
+     4.629,
+     -1.238,
+     3.362
+    ],
+    [
+     4.627,
+     -1.19,
+     3.3
+    ],
+    [
+     4.624,
+     -1.16,
+     3.228
+    ],
+    [
+     4.62,
+     -1.15,
+     3.15
+    ],
+    [
+     4.605,
+     -1.15,
+     2.84
+    ]
+   ]
+  },
+  {
+   "name": "drain_1",
+   "from": "vessel",
+   "to": "freeze_valve",
+   "role": "steel",
+   "od": 0.09,
+   "length": 1.73,
+   "line": [
+    [
+     0.0,
+     0.0,
+     -0.45
+    ],
+    [
+     0.0,
+     0.0,
+     -0.68
+    ],
+    [
+     0.006,
+     0.0,
+     -0.73
+    ],
+    [
+     0.025,
+     0.0,
+     -0.777
+    ],
+    [
+     0.055,
+     0.0,
+     -0.818
+    ],
+    [
+     0.094,
+     0.0,
+     -0.85
+    ],
+    [
+     0.14,
+     0.0,
+     -0.871
+    ],
+    [
+     0.19,
+     0.0,
+     -0.88
+    ],
+    [
+     1.38,
+     0.0,
+     -0.942
+    ]
+   ]
+  },
+  {
+   "name": "drain_2",
+   "from": "freeze_valve",
+   "to": "drain_header",
+   "role": "steel",
+   "od": 0.09,
+   "length": 4.17,
+   "line": [
+    [
+     1.72,
+     0.0,
+     -0.96
+    ],
+    [
+     4.54,
+     0.0,
+     -1.108
+    ],
+    [
+     4.61,
+     -0.01,
+     -1.112
+    ],
+    [
+     4.674,
+     -0.04,
+     -1.117
+    ],
+    [
+     4.728,
+     -0.086,
+     -1.123
+    ],
+    [
+     4.766,
+     -0.146,
+     -1.129
+    ],
+    [
+     4.883,
+     -0.404,
+     -1.151
+    ],
+    [
+     4.922,
+     -0.464,
+     -1.156
+    ],
+    [
+     4.976,
+     -0.51,
+     -1.16
+    ],
+    [
+     5.041,
+     -0.54,
+     -1.163
+    ],
+    [
+     5.111,
+     -0.55,
+     -1.163
+    ],
+    [
+     5.6,
+     -0.55,
+     -1.163
+    ]
+   ]
+  },
+  {
+   "name": "drain_3",
+   "from": "drain_header",
+   "to": "freeze_valve_2",
+   "role": "steel",
+   "od": 0.09,
+   "length": 0.12,
+   "line": [
+    [
+     6.4,
+     -0.55,
+     -1.198
+    ],
+    [
+     6.4,
+     -0.55,
+     -1.313
+    ]
+   ]
+  },
+  {
+   "name": "drain_6",
+   "from": "freeze_valve_2",
+   "to": "fuel_tank_1",
+   "role": "steel",
+   "od": 0.09,
+   "length": 0.36,
+   "line": [
+    [
+     6.4,
+     -0.55,
+     -1.653
+    ],
+    [
+     6.4,
+     -0.55,
+     -2.016
+    ]
+   ]
+  },
+  {
+   "name": "drain_4",
+   "from": "drain_header",
+   "to": "freeze_valve_3",
+   "role": "steel",
+   "od": 0.09,
+   "length": 0.12,
+   "line": [
+    [
+     8.2,
+     -0.55,
+     -1.198
+    ],
+    [
+     8.2,
+     -0.55,
+     -1.313
+    ]
+   ]
+  },
+  {
+   "name": "drain_7",
+   "from": "freeze_valve_3",
+   "to": "fuel_tank_2",
+   "role": "steel",
+   "od": 0.09,
+   "length": 0.36,
+   "line": [
+    [
+     8.2,
+     -0.55,
+     -1.653
+    ],
+    [
+     8.2,
+     -0.55,
+     -2.016
+    ]
+   ]
+  },
+  {
+   "name": "drain_5",
+   "from": "drain_header",
+   "to": "freeze_valve_4",
+   "role": "steel",
+   "od": 0.09,
+   "length": 0.12,
+   "line": [
+    [
+     10.0,
+     -0.55,
+     -1.198
+    ],
+    [
+     10.0,
+     -0.55,
+     -1.313
+    ]
+   ]
+  },
+  {
+   "name": "drain_8",
+   "from": "freeze_valve_4",
+   "to": "flush_tank_1",
+   "role": "steel",
+   "od": 0.09,
+   "length": 0.41,
+   "line": [
+    [
+     10.0,
+     -0.55,
+     -1.653
+    ],
+    [
+     10.0,
+     -0.55,
+     -2.066
+    ]
+   ]
+  },
+  {
+   "name": "coolant_drain_1",
+   "from": "radiator",
+   "to": "coolant_freeze_valve",
+   "role": "steel",
+   "od": 0.09,
+   "length": 0.56,
+   "line": [
+    [
+     -6.72,
+     -1.15,
+     2.678
+    ],
+    [
+     -6.72,
+     -1.15,
+     2.12
+    ]
+   ]
+  },
+  {
+   "name": "coolant_drain_2",
+   "from": "coolant_freeze_valve",
+   "to": "coolant_tank",
+   "role": "steel",
+   "od": 0.09,
+   "length": 2.13,
+   "line": [
+    [
+     -6.72,
+     -1.15,
+     1.78
+    ],
+    [
+     -6.72,
+     -1.15,
+     1.55
+    ],
+    [
+     -6.713,
+     -1.15,
+     1.498
+    ],
+    [
+     -6.693,
+     -1.15,
+     1.45
+    ],
+    [
+     -6.661,
+     -1.15,
+     1.409
+    ],
+    [
+     -6.62,
+     -1.15,
+     1.377
+    ],
+    [
+     -6.572,
+     -1.15,
+     1.357
+    ],
+    [
+     -6.52,
+     -1.15,
+     1.35
+    ],
+    [
+     -5.5,
+     -1.15,
+     1.35
+    ],
+    [
+     -5.448,
+     -1.15,
+     1.343
+    ],
+    [
+     -5.4,
+     -1.15,
+     1.323
+    ],
+    [
+     -5.359,
+     -1.15,
+     1.291
+    ],
+    [
+     -5.327,
+     -1.15,
+     1.25
+    ],
+    [
+     -5.307,
+     -1.15,
+     1.202
+    ],
+    [
+     -5.3,
+     -1.15,
+     1.15
+    ],
+    [
+     -5.3,
+     -1.15,
+     0.896
+    ]
+   ]
+  }
+ ],
+ "sizes": [
+  {
+   "what": "Reactor vessel, inside radius",
+   "m": 0.7366,
+   "source": "ORNL-TM-728, table 5.2"
+  },
+  {
+   "what": "Reactor vessel, outside radius",
+   "m": 0.7509,
+   "source": "ORNL-TM-728, table 5.2"
+  },
+  {
+   "what": "Reactor vessel, bottom to the middle of the outlet nozzle",
+   "m": 2.5591,
+   "source": "ORNL-TM-728, table 5.2"
+  },
+  {
+   "what": "Core can, height",
+   "m": 1.7272,
+   "source": "ORNL-TM-728, table 5.2"
+  },
+  {
+   "what": "Salt pipes, 5 in sched 40, outside",
+   "m": 0.1413,
+   "source": "ORNL-TM-728, table 5.2; 5 in pipe is 5.563 in outside"
+  },
+  {
+   "what": "Fuel pump inlet, 8 in sched 40, outside",
+   "m": 0.2191,
+   "source": "ORNL-TM-728, table 5.5; 8 in pipe is 8.625 in outside"
+  },
+  {
+   "what": "Reactor access nozzle, 10 in sched 40, outside radius",
+   "m": 0.1365,
+   "source": "ORNL-TM-728, section 5.3; 10 in pipe is 10.75 in outside"
+  },
+  {
+   "what": "Pump bowl, radius",
+   "m": 0.4572,
+   "source": "ORNL-TM-728, table 5.5"
+  },
+  {
+   "what": "Pump bowl, height",
+   "m": 0.381,
+   "source": "ORNL-TM-728, table 5.5"
+  },
+  {
+   "what": "Pump and motor, height",
+   "m": 2.6213,
+   "source": "ORNL-TM-728, table 5.5"
+  },
+  {
+   "what": "Overflow tank, outside radius",
+   "m": 0.381,
+   "source": "ORNL-TM-728, section 5.4.7"
+  },
+  {
+   "what": "Overflow tank, inside radius",
+   "m": 0.2286,
+   "source": "ORNL-TM-728, section 5.4.7"
+  },
+  {
+   "what": "Overflow tank, height",
+   "m": 0.7048,
+   "source": "ORNL-TM-728, section 5.4.7"
+  },
+  {
+   "what": "Heat exchanger, outside radius",
+   "m": 0.2032,
+   "source": "ORNL-TM-728, table 5.9"
+  },
+  {
+   "what": "Heat exchanger, length",
+   "m": 2.5146,
+   "source": "ORNL-TM-728, page 163"
+  },
+  {
+   "what": "Heat exchanger, coolant header length",
+   "m": 0.2223,
+   "source": "ORNL-TM-728, page 163"
+  },
+  {
+   "what": "Heat exchanger, U-tubes",
+   "m": 159,
+   "source": "ORNL-TM-728, table 5.9"
+  },
+  {
+   "what": "Heat exchanger tube, radius",
+   "m": 0.0063,
+   "source": "ORNL-TM-728, table 5.9"
+  },
+  {
+   "what": "Drain tank, radius",
+   "m": 0.635,
+   "source": "ORNL-TM-728, table 6.1"
+  },
+  {
+   "what": "Drain tank, height",
+   "m": 2.1844,
+   "source": "ORNL-TM-728, table 6.1"
+  },
+  {
+   "what": "Flush tank, height",
+   "m": 2.1336,
+   "source": "ORNL-TM-728, table 6.3"
+  },
+  {
+   "what": "Cooling thimbles in a drain tank",
+   "m": 32,
+   "source": "ORNL-TM-728, table 6.1"
+  },
+  {
+   "what": "Coolant drain tank, radius",
+   "m": 0.508,
+   "source": "ORNL-TM-728, table 9.1"
+  },
+  {
+   "what": "Coolant drain tank, height",
+   "m": 1.9812,
+   "source": "ORNL-TM-728, table 9.1"
+  },
+  {
+   "what": "Radiator door, width",
+   "m": 3.3528,
+   "source": "ORNL-TM-728, section 8.4.1.3"
+  },
+  {
+   "what": "Radiator door, height",
+   "m": 2.4384,
+   "source": "ORNL-TM-728, section 8.4.1.3"
+  },
+  {
+   "what": "Radiator tubes, high",
+   "m": 12,
+   "source": "ORNL-TM-728, table 8.2"
+  },
+  {
+   "what": "Radiator tubes, deep",
+   "m": 10,
+   "source": "ORNL-TM-728, table 8.2"
+  },
+  {
+   "what": "Radiator tube, radius",
+   "m": 0.0095,
+   "source": "ORNL-TM-728, table 8.2"
+  },
+  {
+   "what": "Radiator tube spacing",
+   "m": 0.0381,
+   "source": "ORNL-TM-728, table 8.2"
+  },
+  {
+   "what": "Radiator main header, outside radius",
+   "m": 0.1143,
+   "source": "ORNL-TM-728, table 8.2"
+  },
+  {
+   "what": "Bottom of the reactor vessel",
+   "m": -0.45,
+   "source": "placed"
+  },
+  {
+   "what": "Slope of the salt pipes, degrees",
+   "m": 3,
+   "source": "ORNL-TM-728, section 5.1"
+  },
+  {
+   "what": "Drain pipes, drawn thicker than they are",
+   "m": 0.09,
+   "source": "placed"
+  },
+  {
+   "what": "Core can, drawn wider to clear the game's blocks",
+   "m": 0.7265,
+   "source": "placed"
+  },
+  {
+   "what": "Fuel pump bowl, height",
+   "m": 3.36,
+   "source": "placed"
+  },
+  {
+   "what": "Coolant pump bowl, height",
+   "m": 7.25,
+   "source": "placed"
+  },
+  {
+   "what": "Middle of the radiator",
+   "m": 3.66,
+   "source": "placed"
+  },
+  {
+   "what": "Bottom of the drain tanks",
+   "m": -4.1,
+   "source": "placed"
+  },
+  {
+   "what": "Heat exchanger, height",
+   "m": 2.7,
+   "source": "placed"
+  }
+ ],
+ "parts": {
+  "vessel": {
+   "role": "steel",
+   "part": "Reactor vessel",
+   "tell": "The fuel is liquid. It comes in near the top, runs down inside the wall, and rises through the graphite, where it makes its heat.",
+   "door": 0
+  },
+  "vessel_door": {
+   "role": "steel",
+   "part": "Reactor vessel",
+   "tell": "The fuel is liquid. It comes in near the top, runs down inside the wall, and rises through the graphite, where it makes its heat.",
+   "door": 1
+  },
+  "core_can": {
+   "role": "steel",
+   "part": "Core can",
+   "tell": "Keeps the salt going down apart from the salt coming up.",
+   "door": 0
+  },
+  "core_can_door": {
+   "role": "steel",
+   "part": "Core can",
+   "tell": "Keeps the salt going down apart from the salt coming up.",
+   "door": 1
+  },
+  "core_grid": {
+   "role": "dark",
+   "part": "Graphite grid",
+   "tell": "The graphite bars stand on this.",
+   "door": 0
+  },
+  "distributor": {
+   "role": "cold",
+   "part": "Flow distributor",
+   "tell": "Spreads the salt evenly round the vessel. Holes at a slant make it spiral down the wall.",
+   "door": 0
+  },
+  "vessel_nozzle_neck": {
+   "role": "hot",
+   "part": "Access nozzle",
+   "tell": "The way in for control rods and graphite samples. The hot salt leaves through its side.",
+   "door": 0
+  },
+  "rod_drives": {
+   "role": "cream",
+   "part": "Control rod drives",
+   "tell": "Three rods, close to the middle. If the power falls they are not needed much: hot salt spreads out and slows the reaction by itself.",
+   "door": 0
+  },
+  "fuel_pump": {
+   "role": "hot",
+   "part": "Fuel pump",
+   "tell": "The highest point of the fuel loop. The bowl gives the salt room to swell, and gas made by fission bubbles out here.",
+   "door": 0
+  },
+  "fuel_pump_stand": {
+   "role": "dark",
+   "part": "Shield and bearings",
+   "tell": "A long shaft keeps the motor away from the heat and the radiation.",
+   "door": 0
+  },
+  "fuel_pump_motor": {
+   "role": "cream",
+   "part": "Pump motor",
+   "tell": "Turns the pump. Stop it, and more neutrons are born in the core instead of out in the pipes.",
+   "door": 0
+  },
+  "fuel_pump_nozzle_in": {
+   "role": "hot",
+   "part": "Pump inlet",
+   "tell": "Salt is drawn in from below.",
+   "door": 0
+  },
+  "overflow_tank": {
+   "role": "steel",
+   "part": "Overflow tank",
+   "tell": "A ring round the pipe. It catches salt if the pump bowl gets too full.",
+   "door": 0
+  },
+  "fuel_out": {
+   "role": "hot",
+   "part": "Fuel salt, hot leg",
+   "tell": "Fuel salt straight from the core. It is still making delayed neutrons as it flows.",
+   "door": 0
+  },
+  "hx": {
+   "role": "steel",
+   "part": "Heat exchanger",
+   "tell": "Fuel salt flows round the tubes and clean salt flows inside them. The heat crosses, and the fuel stays behind.",
+   "door": 0
+  },
+  "hx_door": {
+   "role": "steel",
+   "part": "Heat exchanger",
+   "tell": "Fuel salt flows round the tubes and clean salt flows inside them. The heat crosses, and the fuel stays behind.",
+   "door": 1
+  },
+  "hx_header": {
+   "role": "steel",
+   "part": "Coolant header",
+   "tell": "Clean salt comes in at the top half, goes out and back through the tubes, and leaves by the bottom half.",
+   "door": 0
+  },
+  "hx_header_door": {
+   "role": "steel",
+   "part": "Coolant header",
+   "tell": "Clean salt comes in at the top half, goes out and back through the tubes, and leaves by the bottom half.",
+   "door": 1
+  },
+  "hx_tubesheet": {
+   "role": "dark",
+   "part": "Tubesheet",
+   "tell": "Holds the ends of all the tubes.",
+   "door": 0
+  },
+  "hx_tubes": {
+   "role": "tubes",
+   "part": "Heat exchanger tubes",
+   "tell": "159 tubes, each bent like a hairpin. Clean salt warms up inside them.",
+   "door": 0
+  },
+  "hx_nozzle_fuel_in": {
+   "role": "hot",
+   "part": "Fuel inlet",
+   "tell": "Hot fuel salt comes in at the high end.",
+   "door": 0
+  },
+  "hx_nozzle_fuel_out": {
+   "role": "cold",
+   "part": "Fuel outlet",
+   "tell": "Fuel salt leaves at the low end, so that it drains by itself.",
+   "door": 0
+  },
+  "hx_nozzle_salt_in": {
+   "role": "cross",
+   "part": "Coolant inlet",
+   "tell": "Clean salt comes in from the radiator.",
+   "door": 0
+  },
+  "hx_nozzle_salt_out": {
+   "role": "salt",
+   "part": "Coolant outlet",
+   "tell": "Clean salt goes off to the radiator.",
+   "door": 0
+  },
+  "fuel_to_hx": {
+   "role": "hot",
+   "part": "Fuel salt, pump to heat exchanger",
+   "tell": "At its hottest and its highest pressure.",
+   "door": 0
+  },
+  "vessel_nozzle_in": {
+   "role": "cold",
+   "part": "Vessel inlet",
+   "tell": "Cooler fuel salt comes back in here.",
+   "door": 0
+  },
+  "fuel_back": {
+   "role": "cold",
+   "part": "Fuel salt, cold leg",
+   "tell": "Not cold at all: it is hot enough to glow a dull red. The core only adds about 20 degrees each time round.",
+   "door": 0
+  },
+  "radiator": {
+   "role": "tubes",
+   "part": "Radiator tubes",
+   "tell": "120 tubes in the shape of an S. Air is blown between them. The MSRE made no electricity: all its heat went up a stack.",
+   "door": 0
+  },
+  "radiator_nozzle_in": {
+   "role": "salt",
+   "part": "Radiator header, in",
+   "tell": "Shares the hot clean salt between 120 tubes.",
+   "door": 0
+  },
+  "radiator_nozzle_out": {
+   "role": "cross",
+   "part": "Radiator header, out",
+   "tell": "Gathers the cooled salt.",
+   "door": 0
+  },
+  "radiator_case_top": {
+   "role": "steel",
+   "part": "Radiator housing",
+   "tell": "Insulated all round. If the fuel stops making heat, the doors drop and keep the salt from freezing in the tubes.",
+   "door": 0
+  },
+  "radiator_case_bottom": {
+   "role": "steel",
+   "part": "Radiator housing",
+   "tell": "Insulated all round. If the fuel stops making heat, the doors drop and keep the salt from freezing in the tubes.",
+   "door": 0
+  },
+  "radiator_case_side_1": {
+   "role": "steel",
+   "part": "Radiator housing",
+   "tell": "Insulated all round. If the fuel stops making heat, the doors drop and keep the salt from freezing in the tubes.",
+   "door": 0
+  },
+  "radiator_case_side_2": {
+   "role": "steel",
+   "part": "Radiator housing",
+   "tell": "Insulated all round. If the fuel stops making heat, the doors drop and keep the salt from freezing in the tubes.",
+   "door": 0
+  },
+  "radiator_front_door": {
+   "role": "cream",
+   "part": "Radiator door",
+   "tell": "Slides up and down. How far it is open sets how much heat the plant gives away, and the reactor follows.",
+   "door": 1
+  },
+  "radiator_shutter": {
+   "role": "cream",
+   "part": "Radiator door",
+   "tell": "The one at the back, part of the way up.",
+   "door": 0
+  },
+  "coolant_pump": {
+   "role": "salt",
+   "part": "Coolant pump",
+   "tell": "Moves the clean salt. It sits at the top of its loop, above the radiator.",
+   "door": 0
+  },
+  "coolant_pump_stand": {
+   "role": "dark",
+   "part": "Shield and bearings",
+   "tell": "A long shaft keeps the motor away from the heat and the radiation.",
+   "door": 0
+  },
+  "coolant_pump_motor": {
+   "role": "cream",
+   "part": "Pump motor",
+   "tell": "The same 75 horsepower motor as the fuel pump has.",
+   "door": 0
+  },
+  "coolant_pump_nozzle_in": {
+   "role": "salt",
+   "part": "Pump inlet",
+   "tell": "Salt is drawn in from below.",
+   "door": 0
+  },
+  "coolant_out": {
+   "role": "salt",
+   "part": "Clean salt, hot side",
+   "tell": "The same kind of salt without the uranium. It carries the heat out of the reactor's room.",
+   "door": 0
+  },
+  "coolant_top": {
+   "role": "salt",
+   "part": "Clean salt to the radiator",
+   "tell": "Goes in at the top and runs down through the tubes.",
+   "door": 0
+  },
+  "coolant_back": {
+   "role": "cross",
+   "part": "Clean salt, cool side",
+   "tell": "Back to the heat exchanger for more. It must never get cold enough to freeze.",
+   "door": 0
+  },
+  "vessel_nozzle_drain": {
+   "role": "steel",
+   "part": "Drain nozzle",
+   "tell": "The lowest point of the vessel.",
+   "door": 0
+  },
+  "freeze_valve": {
+   "role": "cream",
+   "part": "Freeze valve",
+   "tell": "The pipe squeezed flat, with a plug of frozen salt in it. Stop the cold gas and it melts in about five minutes, and all the fuel runs down to the tanks. No motor and no operator needed.",
+   "door": 0
+  },
+  "freeze_valve_jacket": {
+   "role": "steel",
+   "part": "Cooling jacket",
+   "tell": "Cold gas blown through here keeps the plug frozen.",
+   "door": 0
+  },
+  "freeze_valve_jacket_door": {
+   "role": "steel",
+   "part": "Cooling jacket",
+   "tell": "Cold gas blown through here keeps the plug frozen.",
+   "door": 1
+  },
+  "drain_1": {
+   "role": "steel",
+   "part": "Drain line",
+   "tell": "The only way out of the bottom of the reactor.",
+   "door": 0
+  },
+  "drain_header": {
+   "role": "steel",
+   "part": "Drain header",
+   "tell": "Leads to three tanks.",
+   "door": 0
+  },
+  "drain_2": {
+   "role": "steel",
+   "part": "Drain line",
+   "tell": "Slopes down all the way, so that gravity does the work.",
+   "door": 0
+  },
+  "fuel_tank_1": {
+   "role": "steel",
+   "part": "Fuel drain tank",
+   "tell": "Empty while the reactor runs. Either tank can hold all the fuel. There is no graphite in it, so the chain reaction can't go on.",
+   "door": 0
+  },
+  "fuel_tank_1_door": {
+   "role": "steel",
+   "part": "Fuel drain tank",
+   "tell": "Empty while the reactor runs. Either tank can hold all the fuel. There is no graphite in it, so the chain reaction can't go on.",
+   "door": 1
+  },
+  "freeze_valve_2": {
+   "role": "cream",
+   "part": "Freeze valve",
+   "tell": "Chooses the tank. A second plug of frozen salt, like the one under the reactor.",
+   "door": 0
+  },
+  "freeze_valve_2_jacket": {
+   "role": "steel",
+   "part": "Cooling jacket",
+   "tell": "Cold gas blown through here keeps the plug frozen.",
+   "door": 0
+  },
+  "freeze_valve_2_jacket_door": {
+   "role": "steel",
+   "part": "Cooling jacket",
+   "tell": "Cold gas blown through here keeps the plug frozen.",
+   "door": 1
+  },
+  "drain_3": {
+   "role": "steel",
+   "part": "Drain line",
+   "tell": "Down to one tank.",
+   "door": 0
+  },
+  "drain_6": {
+   "role": "steel",
+   "part": "Drain line",
+   "tell": "Into the top of the tank.",
+   "door": 0
+  },
+  "fuel_tank_1_foot": {
+   "role": "dark",
+   "part": "Tank support",
+   "tell": "Scales here weigh the salt.",
+   "door": 0
+  },
+  "fuel_tank_1_thimbles": {
+   "role": "dark",
+   "part": "Cooling thimbles",
+   "tell": "Fuel stays hot after it stops making power. Water boils inside these and takes the heat away.",
+   "door": 0
+  },
+  "fuel_tank_1_drum": {
+   "role": "cream",
+   "part": "Steam drum",
+   "tell": "Feeds water to the thimbles and collects the steam.",
+   "door": 0
+  },
+  "fuel_tank_2": {
+   "role": "steel",
+   "part": "Fuel drain tank",
+   "tell": "Empty while the reactor runs. Either tank can hold all the fuel. There is no graphite in it, so the chain reaction can't go on.",
+   "door": 0
+  },
+  "fuel_tank_2_door": {
+   "role": "steel",
+   "part": "Fuel drain tank",
+   "tell": "Empty while the reactor runs. Either tank can hold all the fuel. There is no graphite in it, so the chain reaction can't go on.",
+   "door": 1
+  },
+  "freeze_valve_3": {
+   "role": "cream",
+   "part": "Freeze valve",
+   "tell": "Chooses the tank. A second plug of frozen salt, like the one under the reactor.",
+   "door": 0
+  },
+  "freeze_valve_3_jacket": {
+   "role": "steel",
+   "part": "Cooling jacket",
+   "tell": "Cold gas blown through here keeps the plug frozen.",
+   "door": 0
+  },
+  "freeze_valve_3_jacket_door": {
+   "role": "steel",
+   "part": "Cooling jacket",
+   "tell": "Cold gas blown through here keeps the plug frozen.",
+   "door": 1
+  },
+  "drain_4": {
+   "role": "steel",
+   "part": "Drain line",
+   "tell": "Down to one tank.",
+   "door": 0
+  },
+  "drain_7": {
+   "role": "steel",
+   "part": "Drain line",
+   "tell": "Into the top of the tank.",
+   "door": 0
+  },
+  "fuel_tank_2_foot": {
+   "role": "dark",
+   "part": "Tank support",
+   "tell": "Scales here weigh the salt.",
+   "door": 0
+  },
+  "fuel_tank_2_thimbles": {
+   "role": "dark",
+   "part": "Cooling thimbles",
+   "tell": "Fuel stays hot after it stops making power. Water boils inside these and takes the heat away.",
+   "door": 0
+  },
+  "fuel_tank_2_drum": {
+   "role": "cream",
+   "part": "Steam drum",
+   "tell": "Feeds water to the thimbles and collects the steam.",
+   "door": 0
+  },
+  "flush_tank_1": {
+   "role": "steel",
+   "part": "Flush tank",
+   "tell": "Holds plain salt that rinses the loop before people work on it.",
+   "door": 0
+  },
+  "flush_tank_1_door": {
+   "role": "steel",
+   "part": "Flush tank",
+   "tell": "Holds plain salt that rinses the loop before people work on it.",
+   "door": 1
+  },
+  "freeze_valve_4": {
+   "role": "cream",
+   "part": "Freeze valve",
+   "tell": "Chooses the tank. A second plug of frozen salt, like the one under the reactor.",
+   "door": 0
+  },
+  "freeze_valve_4_jacket": {
+   "role": "steel",
+   "part": "Cooling jacket",
+   "tell": "Cold gas blown through here keeps the plug frozen.",
+   "door": 0
+  },
+  "freeze_valve_4_jacket_door": {
+   "role": "steel",
+   "part": "Cooling jacket",
+   "tell": "Cold gas blown through here keeps the plug frozen.",
+   "door": 1
+  },
+  "drain_5": {
+   "role": "steel",
+   "part": "Drain line",
+   "tell": "Down to one tank.",
+   "door": 0
+  },
+  "drain_8": {
+   "role": "steel",
+   "part": "Drain line",
+   "tell": "Into the top of the tank.",
+   "door": 0
+  },
+  "flush_tank_1_foot": {
+   "role": "dark",
+   "part": "Tank support",
+   "tell": "Scales here weigh the salt.",
+   "door": 0
+  },
+  "coolant_tank": {
+   "role": "steel",
+   "part": "Coolant drain tank",
+   "tell": "The clean salt drains down here when the plant is shut down for long.",
+   "door": 0
+  },
+  "coolant_tank_door": {
+   "role": "steel",
+   "part": "Coolant drain tank",
+   "tell": "The clean salt drains down here when the plant is shut down for long.",
+   "door": 1
+  },
+  "coolant_freeze_valve": {
+   "role": "cream",
+   "part": "Freeze valve",
+   "tell": "Another plug of frozen salt. This one holds the clean salt up.",
+   "door": 0
+  },
+  "coolant_freeze_valve_jacket": {
+   "role": "steel",
+   "part": "Cooling jacket",
+   "tell": "Cold gas blown through here keeps the plug frozen.",
+   "door": 0
+  },
+  "coolant_freeze_valve_jacket_door": {
+   "role": "steel",
+   "part": "Cooling jacket",
+   "tell": "Cold gas blown through here keeps the plug frozen.",
+   "door": 1
+  },
+  "coolant_drain_1": {
+   "role": "steel",
+   "part": "Coolant drain line",
+   "tell": "From the low end of the radiator.",
+   "door": 0
+  },
+  "coolant_drain_2": {
+   "role": "steel",
+   "part": "Coolant drain line",
+   "tell": "Down to its own tank.",
+   "door": 0
+  },
+  "floor": {
+   "role": "dark",
+   "part": "Floor of the drain tank cell",
+   "tell": "Nobody comes in here once the plant has run. Repairs are done from above, with long tools.",
+   "door": 0
+  },
+  "person": {
+   "role": "person",
+   "part": "A person, 1.75 m tall",
+   "tell": "For size.",
+   "door": 0
+  }
+ }
+}

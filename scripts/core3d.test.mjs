@@ -57,4 +57,7 @@ test("three.js loads only with the 3D view", () => {
   assert.match(builder, /lazy\(\(\) => import\("\.\/Core3D"\)/);
   for (const f of ["ReactorBuilder.tsx", "ParlorApps.tsx", "GameApp.tsx"])
     assert.doesNotMatch(readFileSync(join(root, "src/game", f), "utf8"), /from "\.\/(Core3D|core3dScene)"/);
+  for (const f of ["LivePlant3D.tsx", "LiveBwr.tsx", "usePlant3d.ts"])
+    assert.doesNotMatch(readFileSync(join(root, "src/game", f), "utf8"), /import \{[^}]*\} from "(three|\.\/(core3dScene|plant3dModel))/, f);
+  assert.doesNotMatch(readFileSync(join(root, "src/game/Core3D.tsx"), "utf8"), /import \{[^}]*\} from "\.\/plant3dModel"/);
 });

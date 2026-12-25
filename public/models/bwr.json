@@ -1,0 +1,3430 @@
+{
+ "plant": "bwr",
+ "about": "Teaching model. Main sizes from public documents, layout by eye. Not a real plant's drawing.",
+ "loops": [
+  [
+   "vessel",
+   "suction_1",
+   "suction_valve_1",
+   "suction_low_1",
+   "recirc_pump_1",
+   "discharge_1",
+   "discharge_valve_1",
+   "discharge_up_1",
+   "manifold_1",
+   "riser_1_3",
+   "vessel"
+  ],
+  [
+   "vessel",
+   "suction_2",
+   "suction_valve_2",
+   "suction_low_2",
+   "recirc_pump_2",
+   "discharge_2",
+   "discharge_valve_2",
+   "discharge_up_2",
+   "manifold_2",
+   "riser_2_3",
+   "vessel"
+  ]
+ ],
+ "inside": {
+  "1:vessel": [
+   [
+    0.0,
+    3.771,
+    -0.889
+   ],
+   [
+    0.0,
+    2.909,
+    -0.889
+   ],
+   [
+    0.0,
+    2.909,
+    2.738
+   ],
+   [
+    -0.405,
+    2.881,
+    2.738
+   ],
+   [
+    -0.405,
+    2.881,
+    -2.6
+   ],
+   [
+    0.0,
+    2.0,
+    -3.4
+   ],
+   [
+    0.0,
+    1.0,
+    -1.0
+   ],
+   [
+    0.0,
+    1.0,
+    7.6
+   ],
+   [
+    0.0,
+    1.4,
+    9.4
+   ],
+   [
+    2.157,
+    2.157,
+    8.565
+   ],
+   [
+    3.004,
+    0.53,
+    5.0
+   ],
+   [
+    3.05,
+    0.0,
+    -1.384
+   ],
+   [
+    3.971,
+    0.0,
+    -1.384
+   ]
+  ],
+  "1:suction_valve_1": [
+   [
+    5.06,
+    1.95,
+    -12.15
+   ],
+   [
+    5.06,
+    3.05,
+    -12.15
+   ]
+  ],
+  "1:recirc_pump_1": [
+   [
+    4.35,
+    6.16,
+    -10.95
+   ],
+   [
+    4.35,
+    6.16,
+    -9.8
+   ],
+   [
+    3.35,
+    6.16,
+    -9.8
+   ]
+  ],
+  "1:discharge_valve_1": [
+   [
+    2.6,
+    6.16,
+    -9.8
+   ],
+   [
+    1.5,
+    6.16,
+    -9.8
+   ]
+  ],
+  "1:manifold_1": [
+   [
+    0.0,
+    5.06,
+    -3.999
+   ],
+   [
+    0.0,
+    5.06,
+    -3.341
+   ]
+  ],
+  "2:vessel": [
+   [
+    -0.0,
+    -3.771,
+    -0.889
+   ],
+   [
+    -0.0,
+    -2.909,
+    -0.889
+   ],
+   [
+    -0.0,
+    -2.909,
+    2.738
+   ],
+   [
+    0.405,
+    -2.881,
+    2.738
+   ],
+   [
+    0.405,
+    -2.881,
+    -2.6
+   ],
+   [
+    -0.0,
+    -2.0,
+    -3.4
+   ],
+   [
+    -0.0,
+    -1.0,
+    -1.0
+   ],
+   [
+    -0.0,
+    -1.0,
+    7.6
+   ],
+   [
+    -0.0,
+    -1.4,
+    9.4
+   ],
+   [
+    -2.157,
+    -2.157,
+    8.565
+   ],
+   [
+    -3.004,
+    -0.53,
+    5.0
+   ],
+   [
+    -3.05,
+    0.0,
+    -1.384
+   ],
+   [
+    -3.971,
+    0.0,
+    -1.384
+   ]
+  ],
+  "2:suction_valve_2": [
+   [
+    -5.06,
+    -1.95,
+    -12.15
+   ],
+   [
+    -5.06,
+    -3.05,
+    -12.15
+   ]
+  ],
+  "2:recirc_pump_2": [
+   [
+    -4.35,
+    -6.16,
+    -10.95
+   ],
+   [
+    -4.35,
+    -6.16,
+    -9.8
+   ],
+   [
+    -3.35,
+    -6.16,
+    -9.8
+   ]
+  ],
+  "2:discharge_valve_2": [
+   [
+    -2.6,
+    -6.16,
+    -9.8
+   ],
+   [
+    -1.5,
+    -6.16,
+    -9.8
+   ]
+  ],
+  "2:manifold_2": [
+   [
+    -0.0,
+    -5.06,
+    -3.999
+   ],
+   [
+    -0.0,
+    -5.06,
+    -3.341
+   ]
+  ]
+ },
+ "temps": {
+  "C": {
+   "steam": 286,
+   "tubes": 286,
+   "cold": 275,
+   "feed": 191
+  },
+  "source": "the game's live plant model at full power"
+ },
+ "pipes": [
+  {
+   "name": "suction_1",
+   "from": "vessel",
+   "to": "suction_valve_1",
+   "role": "cold",
+   "od": 0.7112,
+   "length": 13.15,
+   "line": [
+    [
+     3.971,
+     0.0,
+     -1.384
+    ],
+    [
+     4.31,
+     0.0,
+     -1.384
+    ],
+    [
+     4.504,
+     0.0,
+     -1.41
+    ],
+    [
+     4.685,
+     0.0,
+     -1.485
+    ],
+    [
+     4.84,
+     0.0,
+     -1.604
+    ],
+    [
+     4.96,
+     0.0,
+     -1.759
+    ],
+    [
+     5.034,
+     0.0,
+     -1.94
+    ],
+    [
+     5.06,
+     0.0,
+     -2.134
+    ],
+    [
+     5.06,
+     0.0,
+     -11.4
+    ],
+    [
+     5.06,
+     0.026,
+     -11.594
+    ],
+    [
+     5.06,
+     0.1,
+     -11.775
+    ],
+    [
+     5.06,
+     0.22,
+     -11.93
+    ],
+    [
+     5.06,
+     0.375,
+     -12.05
+    ],
+    [
+     5.06,
+     0.556,
+     -12.124
+    ],
+    [
+     5.06,
+     0.75,
+     -12.15
+    ],
+    [
+     5.06,
+     1.95,
+     -12.15
+    ]
+   ]
+  },
+  {
+   "name": "suction_low_1",
+   "from": "suction_valve_1",
+   "to": "recirc_pump_1",
+   "role": "cold",
+   "od": 0.7112,
+   "length": 4.18,
+   "line": [
+    [
+     5.06,
+     3.05,
+     -12.15
+    ],
+    [
+     5.06,
+     4.189,
+     -12.15
+    ],
+    [
+     5.05,
+     4.298,
+     -12.15
+    ],
+    [
+     5.021,
+     4.403,
+     -12.15
+    ],
+    [
+     4.564,
+     5.599,
+     -12.15
+    ],
+    [
+     4.509,
+     5.745,
+     -12.13
+    ],
+    [
+     4.457,
+     5.88,
+     -12.07
+    ],
+    [
+     4.413,
+     5.996,
+     -11.974
+    ],
+    [
+     4.379,
+     6.085,
+     -11.85
+    ],
+    [
+     4.357,
+     6.141,
+     -11.705
+    ],
+    [
+     4.35,
+     6.16,
+     -11.55
+    ],
+    [
+     4.35,
+     6.16,
+     -10.95
+    ]
+   ]
+  },
+  {
+   "name": "discharge_1",
+   "from": "recirc_pump_1",
+   "to": "discharge_valve_1",
+   "role": "cold",
+   "od": 0.7112,
+   "length": 0.75,
+   "line": [
+    [
+     3.35,
+     6.16,
+     -9.8
+    ],
+    [
+     2.6,
+     6.16,
+     -9.8
+    ]
+   ]
+  },
+  {
+   "name": "discharge_up_1",
+   "from": "discharge_valve_1",
+   "to": "manifold_1",
+   "role": "cold",
+   "od": 0.7112,
+   "length": 7.39,
+   "line": [
+    [
+     1.5,
+     6.16,
+     -9.8
+    ],
+    [
+     0.7,
+     6.16,
+     -9.8
+    ],
+    [
+     0.519,
+     6.16,
+     -9.776
+    ],
+    [
+     0.35,
+     6.16,
+     -9.706
+    ],
+    [
+     0.205,
+     6.16,
+     -9.595
+    ],
+    [
+     0.094,
+     6.16,
+     -9.45
+    ],
+    [
+     0.024,
+     6.16,
+     -9.281
+    ],
+    [
+     0.0,
+     6.16,
+     -9.1
+    ],
+    [
+     0.0,
+     6.16,
+     -6.59
+    ],
+    [
+     0.0,
+     6.136,
+     -6.409
+    ],
+    [
+     0.0,
+     6.066,
+     -6.24
+    ],
+    [
+     0.0,
+     5.955,
+     -6.095
+    ],
+    [
+     0.0,
+     5.265,
+     -5.405
+    ],
+    [
+     0.0,
+     5.154,
+     -5.26
+    ],
+    [
+     0.0,
+     5.084,
+     -5.091
+    ],
+    [
+     0.0,
+     5.06,
+     -4.91
+    ],
+    [
+     0.0,
+     5.06,
+     -3.999
+    ]
+   ]
+  },
+  {
+   "name": "riser_1_1",
+   "from": "manifold_1",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.3238,
+   "length": 3.52,
+   "line": [
+    [
+     4.382,
+     2.53,
+     -3.341
+    ],
+    [
+     4.382,
+     2.53,
+     -1.389
+    ],
+    [
+     4.367,
+     2.521,
+     -1.26
+    ],
+    [
+     4.324,
+     2.497,
+     -1.139
+    ],
+    [
+     4.255,
+     2.457,
+     -1.035
+    ],
+    [
+     4.166,
+     2.405,
+     -0.956
+    ],
+    [
+     4.061,
+     2.345,
+     -0.906
+    ],
+    [
+     3.949,
+     2.28,
+     -0.889
+    ],
+    [
+     3.266,
+     1.886,
+     -0.889
+    ]
+   ]
+  },
+  {
+   "name": "riser_1_2",
+   "from": "manifold_1",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.3238,
+   "length": 3.52,
+   "line": [
+    [
+     2.53,
+     4.382,
+     -3.341
+    ],
+    [
+     2.53,
+     4.382,
+     -1.389
+    ],
+    [
+     2.521,
+     4.367,
+     -1.26
+    ],
+    [
+     2.497,
+     4.324,
+     -1.139
+    ],
+    [
+     2.457,
+     4.255,
+     -1.035
+    ],
+    [
+     2.405,
+     4.166,
+     -0.956
+    ],
+    [
+     2.345,
+     4.061,
+     -0.906
+    ],
+    [
+     2.28,
+     3.949,
+     -0.889
+    ],
+    [
+     1.886,
+     3.266,
+     -0.889
+    ]
+   ]
+  },
+  {
+   "name": "riser_1_3",
+   "from": "manifold_1",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.3238,
+   "length": 3.52,
+   "line": [
+    [
+     0.0,
+     5.06,
+     -3.341
+    ],
+    [
+     0.0,
+     5.06,
+     -1.389
+    ],
+    [
+     0.0,
+     5.043,
+     -1.26
+    ],
+    [
+     0.0,
+     4.993,
+     -1.139
+    ],
+    [
+     0.0,
+     4.914,
+     -1.035
+    ],
+    [
+     0.0,
+     4.81,
+     -0.956
+    ],
+    [
+     0.0,
+     4.689,
+     -0.906
+    ],
+    [
+     0.0,
+     4.56,
+     -0.889
+    ],
+    [
+     0.0,
+     3.771,
+     -0.889
+    ]
+   ]
+  },
+  {
+   "name": "riser_1_4",
+   "from": "manifold_1",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.3238,
+   "length": 3.52,
+   "line": [
+    [
+     -2.53,
+     4.382,
+     -3.341
+    ],
+    [
+     -2.53,
+     4.382,
+     -1.389
+    ],
+    [
+     -2.521,
+     4.367,
+     -1.26
+    ],
+    [
+     -2.497,
+     4.324,
+     -1.139
+    ],
+    [
+     -2.457,
+     4.255,
+     -1.035
+    ],
+    [
+     -2.405,
+     4.166,
+     -0.956
+    ],
+    [
+     -2.345,
+     4.061,
+     -0.906
+    ],
+    [
+     -2.28,
+     3.949,
+     -0.889
+    ],
+    [
+     -1.886,
+     3.266,
+     -0.889
+    ]
+   ]
+  },
+  {
+   "name": "riser_1_5",
+   "from": "manifold_1",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.3238,
+   "length": 3.52,
+   "line": [
+    [
+     -4.382,
+     2.53,
+     -3.341
+    ],
+    [
+     -4.382,
+     2.53,
+     -1.389
+    ],
+    [
+     -4.367,
+     2.521,
+     -1.26
+    ],
+    [
+     -4.324,
+     2.497,
+     -1.139
+    ],
+    [
+     -4.255,
+     2.457,
+     -1.035
+    ],
+    [
+     -4.166,
+     2.405,
+     -0.956
+    ],
+    [
+     -4.061,
+     2.345,
+     -0.906
+    ],
+    [
+     -3.949,
+     2.28,
+     -0.889
+    ],
+    [
+     -3.266,
+     1.886,
+     -0.889
+    ]
+   ]
+  },
+  {
+   "name": "suction_2",
+   "from": "vessel",
+   "to": "suction_valve_2",
+   "role": "cold",
+   "od": 0.7112,
+   "length": 13.15,
+   "line": [
+    [
+     -3.971,
+     0.0,
+     -1.384
+    ],
+    [
+     -4.31,
+     0.0,
+     -1.384
+    ],
+    [
+     -4.504,
+     0.0,
+     -1.41
+    ],
+    [
+     -4.685,
+     0.0,
+     -1.485
+    ],
+    [
+     -4.84,
+     0.0,
+     -1.604
+    ],
+    [
+     -4.96,
+     0.0,
+     -1.759
+    ],
+    [
+     -5.034,
+     0.0,
+     -1.94
+    ],
+    [
+     -5.06,
+     0.0,
+     -2.134
+    ],
+    [
+     -5.06,
+     0.0,
+     -11.4
+    ],
+    [
+     -5.06,
+     -0.026,
+     -11.594
+    ],
+    [
+     -5.06,
+     -0.1,
+     -11.775
+    ],
+    [
+     -5.06,
+     -0.22,
+     -11.93
+    ],
+    [
+     -5.06,
+     -0.375,
+     -12.05
+    ],
+    [
+     -5.06,
+     -0.556,
+     -12.124
+    ],
+    [
+     -5.06,
+     -0.75,
+     -12.15
+    ],
+    [
+     -5.06,
+     -1.95,
+     -12.15
+    ]
+   ]
+  },
+  {
+   "name": "suction_low_2",
+   "from": "suction_valve_2",
+   "to": "recirc_pump_2",
+   "role": "cold",
+   "od": 0.7112,
+   "length": 4.18,
+   "line": [
+    [
+     -5.06,
+     -3.05,
+     -12.15
+    ],
+    [
+     -5.06,
+     -4.189,
+     -12.15
+    ],
+    [
+     -5.05,
+     -4.298,
+     -12.15
+    ],
+    [
+     -5.021,
+     -4.403,
+     -12.15
+    ],
+    [
+     -4.564,
+     -5.599,
+     -12.15
+    ],
+    [
+     -4.509,
+     -5.745,
+     -12.13
+    ],
+    [
+     -4.457,
+     -5.88,
+     -12.07
+    ],
+    [
+     -4.413,
+     -5.996,
+     -11.974
+    ],
+    [
+     -4.379,
+     -6.085,
+     -11.85
+    ],
+    [
+     -4.357,
+     -6.141,
+     -11.705
+    ],
+    [
+     -4.35,
+     -6.16,
+     -11.55
+    ],
+    [
+     -4.35,
+     -6.16,
+     -10.95
+    ]
+   ]
+  },
+  {
+   "name": "discharge_2",
+   "from": "recirc_pump_2",
+   "to": "discharge_valve_2",
+   "role": "cold",
+   "od": 0.7112,
+   "length": 0.75,
+   "line": [
+    [
+     -3.35,
+     -6.16,
+     -9.8
+    ],
+    [
+     -2.6,
+     -6.16,
+     -9.8
+    ]
+   ]
+  },
+  {
+   "name": "discharge_up_2",
+   "from": "discharge_valve_2",
+   "to": "manifold_2",
+   "role": "cold",
+   "od": 0.7112,
+   "length": 7.39,
+   "line": [
+    [
+     -1.5,
+     -6.16,
+     -9.8
+    ],
+    [
+     -0.7,
+     -6.16,
+     -9.8
+    ],
+    [
+     -0.519,
+     -6.16,
+     -9.776
+    ],
+    [
+     -0.35,
+     -6.16,
+     -9.706
+    ],
+    [
+     -0.205,
+     -6.16,
+     -9.595
+    ],
+    [
+     -0.094,
+     -6.16,
+     -9.45
+    ],
+    [
+     -0.024,
+     -6.16,
+     -9.281
+    ],
+    [
+     -0.0,
+     -6.16,
+     -9.1
+    ],
+    [
+     -0.0,
+     -6.16,
+     -6.59
+    ],
+    [
+     -0.0,
+     -6.136,
+     -6.409
+    ],
+    [
+     -0.0,
+     -6.066,
+     -6.24
+    ],
+    [
+     -0.0,
+     -5.955,
+     -6.095
+    ],
+    [
+     -0.0,
+     -5.265,
+     -5.405
+    ],
+    [
+     -0.0,
+     -5.154,
+     -5.26
+    ],
+    [
+     -0.0,
+     -5.084,
+     -5.091
+    ],
+    [
+     -0.0,
+     -5.06,
+     -4.91
+    ],
+    [
+     -0.0,
+     -5.06,
+     -3.999
+    ]
+   ]
+  },
+  {
+   "name": "riser_2_1",
+   "from": "manifold_2",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.3238,
+   "length": 3.52,
+   "line": [
+    [
+     -4.382,
+     -2.53,
+     -3.341
+    ],
+    [
+     -4.382,
+     -2.53,
+     -1.389
+    ],
+    [
+     -4.367,
+     -2.521,
+     -1.26
+    ],
+    [
+     -4.324,
+     -2.497,
+     -1.139
+    ],
+    [
+     -4.255,
+     -2.457,
+     -1.035
+    ],
+    [
+     -4.166,
+     -2.405,
+     -0.956
+    ],
+    [
+     -4.061,
+     -2.345,
+     -0.906
+    ],
+    [
+     -3.949,
+     -2.28,
+     -0.889
+    ],
+    [
+     -3.266,
+     -1.886,
+     -0.889
+    ]
+   ]
+  },
+  {
+   "name": "riser_2_2",
+   "from": "manifold_2",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.3238,
+   "length": 3.52,
+   "line": [
+    [
+     -2.53,
+     -4.382,
+     -3.341
+    ],
+    [
+     -2.53,
+     -4.382,
+     -1.389
+    ],
+    [
+     -2.521,
+     -4.367,
+     -1.26
+    ],
+    [
+     -2.497,
+     -4.324,
+     -1.139
+    ],
+    [
+     -2.457,
+     -4.255,
+     -1.035
+    ],
+    [
+     -2.405,
+     -4.166,
+     -0.956
+    ],
+    [
+     -2.345,
+     -4.061,
+     -0.906
+    ],
+    [
+     -2.28,
+     -3.949,
+     -0.889
+    ],
+    [
+     -1.886,
+     -3.266,
+     -0.889
+    ]
+   ]
+  },
+  {
+   "name": "riser_2_3",
+   "from": "manifold_2",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.3238,
+   "length": 3.52,
+   "line": [
+    [
+     -0.0,
+     -5.06,
+     -3.341
+    ],
+    [
+     -0.0,
+     -5.06,
+     -1.389
+    ],
+    [
+     -0.0,
+     -5.043,
+     -1.26
+    ],
+    [
+     -0.0,
+     -4.993,
+     -1.139
+    ],
+    [
+     -0.0,
+     -4.914,
+     -1.035
+    ],
+    [
+     -0.0,
+     -4.81,
+     -0.956
+    ],
+    [
+     -0.0,
+     -4.689,
+     -0.906
+    ],
+    [
+     -0.0,
+     -4.56,
+     -0.889
+    ],
+    [
+     -0.0,
+     -3.771,
+     -0.889
+    ]
+   ]
+  },
+  {
+   "name": "riser_2_4",
+   "from": "manifold_2",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.3238,
+   "length": 3.52,
+   "line": [
+    [
+     2.53,
+     -4.382,
+     -3.341
+    ],
+    [
+     2.53,
+     -4.382,
+     -1.389
+    ],
+    [
+     2.521,
+     -4.367,
+     -1.26
+    ],
+    [
+     2.497,
+     -4.324,
+     -1.139
+    ],
+    [
+     2.457,
+     -4.255,
+     -1.035
+    ],
+    [
+     2.405,
+     -4.166,
+     -0.956
+    ],
+    [
+     2.345,
+     -4.061,
+     -0.906
+    ],
+    [
+     2.28,
+     -3.949,
+     -0.889
+    ],
+    [
+     1.886,
+     -3.266,
+     -0.889
+    ]
+   ]
+  },
+  {
+   "name": "riser_2_5",
+   "from": "manifold_2",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.3238,
+   "length": 3.52,
+   "line": [
+    [
+     4.382,
+     -2.53,
+     -3.341
+    ],
+    [
+     4.382,
+     -2.53,
+     -1.389
+    ],
+    [
+     4.367,
+     -2.521,
+     -1.26
+    ],
+    [
+     4.324,
+     -2.497,
+     -1.139
+    ],
+    [
+     4.255,
+     -2.457,
+     -1.035
+    ],
+    [
+     4.166,
+     -2.405,
+     -0.956
+    ],
+    [
+     4.061,
+     -2.345,
+     -0.906
+    ],
+    [
+     3.949,
+     -2.28,
+     -0.889
+    ],
+    [
+     3.266,
+     -1.886,
+     -0.889
+    ]
+   ]
+  },
+  {
+   "name": "steam_line_1",
+   "from": "vessel",
+   "to": "LEAVES",
+   "role": "steam",
+   "od": 0.6604,
+   "length": 31.28,
+   "line": [
+    [
+     -2.544,
+     -2.825,
+     11.24
+    ],
+    [
+     -2.59,
+     -2.877,
+     11.24
+    ],
+    [
+     -2.677,
+     -2.973,
+     11.222
+    ],
+    [
+     -2.758,
+     -3.063,
+     11.173
+    ],
+    [
+     -2.827,
+     -3.14,
+     11.093
+    ],
+    [
+     -2.88,
+     -3.199,
+     10.99
+    ],
+    [
+     -2.914,
+     -3.236,
+     10.869
+    ],
+    [
+     -2.925,
+     -3.248,
+     10.74
+    ],
+    [
+     -2.925,
+     -3.248,
+     0.85
+    ],
+    [
+     -2.925,
+     -3.265,
+     0.721
+    ],
+    [
+     -2.925,
+     -3.315,
+     0.6
+    ],
+    [
+     -2.925,
+     -3.395,
+     0.496
+    ],
+    [
+     -2.925,
+     -3.498,
+     0.417
+    ],
+    [
+     -2.925,
+     -3.619,
+     0.367
+    ],
+    [
+     -2.925,
+     -3.748,
+     0.35
+    ],
+    [
+     -2.925,
+     -23.5,
+     0.35
+    ]
+   ]
+  },
+  {
+   "name": "steam_line_2",
+   "from": "vessel",
+   "to": "LEAVES",
+   "role": "steam",
+   "od": 0.6604,
+   "length": 30.3,
+   "line": [
+    [
+     -0.984,
+     -3.672,
+     11.24
+    ],
+    [
+     -1.002,
+     -3.739,
+     11.24
+    ],
+    [
+     -1.035,
+     -3.864,
+     11.222
+    ],
+    [
+     -1.067,
+     -3.981,
+     11.173
+    ],
+    [
+     -1.093,
+     -4.081,
+     11.093
+    ],
+    [
+     -1.114,
+     -4.158,
+     10.99
+    ],
+    [
+     -1.127,
+     -4.206,
+     10.869
+    ],
+    [
+     -1.131,
+     -4.222,
+     10.74
+    ],
+    [
+     -1.131,
+     -4.222,
+     0.85
+    ],
+    [
+     -1.131,
+     -4.239,
+     0.721
+    ],
+    [
+     -1.131,
+     -4.289,
+     0.6
+    ],
+    [
+     -1.131,
+     -4.369,
+     0.496
+    ],
+    [
+     -1.131,
+     -4.472,
+     0.417
+    ],
+    [
+     -1.131,
+     -4.593,
+     0.367
+    ],
+    [
+     -1.131,
+     -4.722,
+     0.35
+    ],
+    [
+     -1.131,
+     -23.5,
+     0.35
+    ]
+   ]
+  },
+  {
+   "name": "steam_line_3",
+   "from": "vessel",
+   "to": "LEAVES",
+   "role": "steam",
+   "od": 0.6604,
+   "length": 30.3,
+   "line": [
+    [
+     0.984,
+     -3.672,
+     11.24
+    ],
+    [
+     1.002,
+     -3.739,
+     11.24
+    ],
+    [
+     1.035,
+     -3.864,
+     11.222
+    ],
+    [
+     1.067,
+     -3.981,
+     11.173
+    ],
+    [
+     1.093,
+     -4.081,
+     11.093
+    ],
+    [
+     1.114,
+     -4.158,
+     10.99
+    ],
+    [
+     1.127,
+     -4.206,
+     10.869
+    ],
+    [
+     1.131,
+     -4.222,
+     10.74
+    ],
+    [
+     1.131,
+     -4.222,
+     0.85
+    ],
+    [
+     1.131,
+     -4.239,
+     0.721
+    ],
+    [
+     1.131,
+     -4.289,
+     0.6
+    ],
+    [
+     1.131,
+     -4.369,
+     0.496
+    ],
+    [
+     1.131,
+     -4.472,
+     0.417
+    ],
+    [
+     1.131,
+     -4.593,
+     0.367
+    ],
+    [
+     1.131,
+     -4.722,
+     0.35
+    ],
+    [
+     1.131,
+     -23.5,
+     0.35
+    ]
+   ]
+  },
+  {
+   "name": "steam_line_4",
+   "from": "vessel",
+   "to": "LEAVES",
+   "role": "steam",
+   "od": 0.6604,
+   "length": 31.28,
+   "line": [
+    [
+     2.544,
+     -2.825,
+     11.24
+    ],
+    [
+     2.59,
+     -2.877,
+     11.24
+    ],
+    [
+     2.677,
+     -2.973,
+     11.222
+    ],
+    [
+     2.758,
+     -3.063,
+     11.173
+    ],
+    [
+     2.827,
+     -3.14,
+     11.093
+    ],
+    [
+     2.88,
+     -3.199,
+     10.99
+    ],
+    [
+     2.914,
+     -3.236,
+     10.869
+    ],
+    [
+     2.925,
+     -3.248,
+     10.74
+    ],
+    [
+     2.925,
+     -3.248,
+     0.85
+    ],
+    [
+     2.925,
+     -3.265,
+     0.721
+    ],
+    [
+     2.925,
+     -3.315,
+     0.6
+    ],
+    [
+     2.925,
+     -3.395,
+     0.496
+    ],
+    [
+     2.925,
+     -3.498,
+     0.417
+    ],
+    [
+     2.925,
+     -3.619,
+     0.367
+    ],
+    [
+     2.925,
+     -3.748,
+     0.35
+    ],
+    [
+     2.925,
+     -23.5,
+     0.35
+    ]
+   ]
+  },
+  {
+   "name": "feed_riser_1_1",
+   "from": "feed_header_1",
+   "to": "vessel",
+   "role": "feed",
+   "od": 0.3238,
+   "length": 1.9,
+   "line": [
+    [
+     3.941,
+     -2.276,
+     5.884
+    ],
+    [
+     3.941,
+     -2.276,
+     6.775
+    ],
+    [
+     3.93,
+     -2.269,
+     6.879
+    ],
+    [
+     3.895,
+     -2.249,
+     6.975
+    ],
+    [
+     3.84,
+     -2.217,
+     7.058
+    ],
+    [
+     3.768,
+     -2.176,
+     7.122
+    ],
+    [
+     3.685,
+     -2.127,
+     7.162
+    ],
+    [
+     3.595,
+     -2.076,
+     7.175
+    ],
+    [
+     3.266,
+     -1.886,
+     7.175
+    ]
+   ]
+  },
+  {
+   "name": "feed_riser_1_2",
+   "from": "feed_header_1",
+   "to": "vessel",
+   "role": "feed",
+   "od": 0.3238,
+   "length": 1.9,
+   "line": [
+    [
+     4.551,
+     0.0,
+     5.884
+    ],
+    [
+     4.551,
+     0.0,
+     6.775
+    ],
+    [
+     4.538,
+     0.0,
+     6.879
+    ],
+    [
+     4.498,
+     0.0,
+     6.976
+    ],
+    [
+     4.434,
+     0.0,
+     7.058
+    ],
+    [
+     4.351,
+     0.0,
+     7.122
+    ],
+    [
+     4.255,
+     0.0,
+     7.162
+    ],
+    [
+     4.151,
+     0.0,
+     7.175
+    ],
+    [
+     3.771,
+     0.0,
+     7.175
+    ]
+   ]
+  },
+  {
+   "name": "feed_riser_1_3",
+   "from": "feed_header_1",
+   "to": "vessel",
+   "role": "feed",
+   "od": 0.3238,
+   "length": 1.9,
+   "line": [
+    [
+     3.941,
+     2.276,
+     5.884
+    ],
+    [
+     3.941,
+     2.276,
+     6.775
+    ],
+    [
+     3.93,
+     2.269,
+     6.879
+    ],
+    [
+     3.895,
+     2.249,
+     6.975
+    ],
+    [
+     3.84,
+     2.217,
+     7.058
+    ],
+    [
+     3.768,
+     2.176,
+     7.122
+    ],
+    [
+     3.685,
+     2.127,
+     7.162
+    ],
+    [
+     3.595,
+     2.076,
+     7.175
+    ],
+    [
+     3.266,
+     1.886,
+     7.175
+    ]
+   ]
+  },
+  {
+   "name": "feed_line_1",
+   "from": "LEAVES",
+   "to": "feed_header_1",
+   "role": "feed",
+   "od": 0.4572,
+   "length": 27.14,
+   "line": [
+    [
+     4.396,
+     -23.5,
+     0.35
+    ],
+    [
+     4.396,
+     -1.878,
+     0.35
+    ],
+    [
+     4.396,
+     -1.697,
+     0.374
+    ],
+    [
+     4.396,
+     -1.528,
+     0.444
+    ],
+    [
+     4.396,
+     -1.383,
+     0.555
+    ],
+    [
+     4.396,
+     -1.272,
+     0.7
+    ],
+    [
+     4.396,
+     -1.202,
+     0.869
+    ],
+    [
+     4.396,
+     -1.178,
+     1.05
+    ],
+    [
+     4.396,
+     -1.178,
+     5.467
+    ]
+   ]
+  },
+  {
+   "name": "feed_riser_2_1",
+   "from": "feed_header_2",
+   "to": "vessel",
+   "role": "feed",
+   "od": 0.3238,
+   "length": 1.9,
+   "line": [
+    [
+     -3.941,
+     -2.276,
+     5.884
+    ],
+    [
+     -3.941,
+     -2.276,
+     6.775
+    ],
+    [
+     -3.93,
+     -2.269,
+     6.879
+    ],
+    [
+     -3.895,
+     -2.249,
+     6.975
+    ],
+    [
+     -3.84,
+     -2.217,
+     7.058
+    ],
+    [
+     -3.768,
+     -2.176,
+     7.122
+    ],
+    [
+     -3.685,
+     -2.127,
+     7.162
+    ],
+    [
+     -3.595,
+     -2.076,
+     7.175
+    ],
+    [
+     -3.266,
+     -1.886,
+     7.175
+    ]
+   ]
+  },
+  {
+   "name": "feed_riser_2_2",
+   "from": "feed_header_2",
+   "to": "vessel",
+   "role": "feed",
+   "od": 0.3238,
+   "length": 1.9,
+   "line": [
+    [
+     -4.551,
+     0.0,
+     5.884
+    ],
+    [
+     -4.551,
+     0.0,
+     6.775
+    ],
+    [
+     -4.538,
+     0.0,
+     6.879
+    ],
+    [
+     -4.498,
+     0.0,
+     6.976
+    ],
+    [
+     -4.434,
+     0.0,
+     7.058
+    ],
+    [
+     -4.351,
+     0.0,
+     7.122
+    ],
+    [
+     -4.255,
+     0.0,
+     7.162
+    ],
+    [
+     -4.151,
+     0.0,
+     7.175
+    ],
+    [
+     -3.771,
+     0.0,
+     7.175
+    ]
+   ]
+  },
+  {
+   "name": "feed_riser_2_3",
+   "from": "feed_header_2",
+   "to": "vessel",
+   "role": "feed",
+   "od": 0.3238,
+   "length": 1.9,
+   "line": [
+    [
+     -3.941,
+     2.276,
+     5.884
+    ],
+    [
+     -3.941,
+     2.276,
+     6.775
+    ],
+    [
+     -3.93,
+     2.269,
+     6.879
+    ],
+    [
+     -3.895,
+     2.249,
+     6.975
+    ],
+    [
+     -3.84,
+     2.217,
+     7.058
+    ],
+    [
+     -3.768,
+     2.176,
+     7.122
+    ],
+    [
+     -3.685,
+     2.127,
+     7.162
+    ],
+    [
+     -3.595,
+     2.076,
+     7.175
+    ],
+    [
+     -3.266,
+     1.886,
+     7.175
+    ]
+   ]
+  },
+  {
+   "name": "feed_line_2",
+   "from": "LEAVES",
+   "to": "feed_header_2",
+   "role": "feed",
+   "od": 0.4572,
+   "length": 27.14,
+   "line": [
+    [
+     -4.396,
+     -23.5,
+     0.35
+    ],
+    [
+     -4.396,
+     -1.878,
+     0.35
+    ],
+    [
+     -4.396,
+     -1.697,
+     0.374
+    ],
+    [
+     -4.396,
+     -1.528,
+     0.444
+    ],
+    [
+     -4.396,
+     -1.383,
+     0.555
+    ],
+    [
+     -4.396,
+     -1.272,
+     0.7
+    ],
+    [
+     -4.396,
+     -1.202,
+     0.869
+    ],
+    [
+     -4.396,
+     -1.178,
+     1.05
+    ],
+    [
+     -4.396,
+     -1.178,
+     5.467
+    ]
+   ]
+  },
+  {
+   "name": "vent_1",
+   "from": "drywell",
+   "to": "vent_header",
+   "role": "steel",
+   "od": 2.1174,
+   "length": 7.49,
+   "line": [
+    [
+     8.718,
+     3.611,
+     -10.394
+    ],
+    [
+     15.09,
+     6.25,
+     -13.32
+    ]
+   ]
+  },
+  {
+   "name": "vent_2",
+   "from": "drywell",
+   "to": "vent_header",
+   "role": "steel",
+   "od": 2.1174,
+   "length": 7.49,
+   "line": [
+    [
+     3.611,
+     8.718,
+     -10.394
+    ],
+    [
+     6.25,
+     15.09,
+     -13.32
+    ]
+   ]
+  },
+  {
+   "name": "vent_3",
+   "from": "drywell",
+   "to": "vent_header",
+   "role": "steel",
+   "od": 2.1174,
+   "length": 7.49,
+   "line": [
+    [
+     -3.611,
+     8.718,
+     -10.394
+    ],
+    [
+     -6.25,
+     15.09,
+     -13.32
+    ]
+   ]
+  },
+  {
+   "name": "vent_4",
+   "from": "drywell",
+   "to": "vent_header",
+   "role": "steel",
+   "od": 2.1174,
+   "length": 7.49,
+   "line": [
+    [
+     -8.718,
+     3.611,
+     -10.394
+    ],
+    [
+     -15.09,
+     6.25,
+     -13.32
+    ]
+   ]
+  },
+  {
+   "name": "vent_5",
+   "from": "drywell",
+   "to": "vent_header",
+   "role": "steel",
+   "od": 2.1174,
+   "length": 7.49,
+   "line": [
+    [
+     -8.718,
+     -3.611,
+     -10.394
+    ],
+    [
+     -15.09,
+     -6.25,
+     -13.32
+    ]
+   ]
+  },
+  {
+   "name": "vent_6",
+   "from": "drywell",
+   "to": "vent_header",
+   "role": "steel",
+   "od": 2.1174,
+   "length": 7.49,
+   "line": [
+    [
+     -3.611,
+     -8.718,
+     -10.394
+    ],
+    [
+     -6.25,
+     -15.09,
+     -13.32
+    ]
+   ]
+  },
+  {
+   "name": "vent_7",
+   "from": "drywell",
+   "to": "vent_header",
+   "role": "steel",
+   "od": 2.1174,
+   "length": 7.49,
+   "line": [
+    [
+     3.611,
+     -8.718,
+     -10.394
+    ],
+    [
+     6.25,
+     -15.09,
+     -13.32
+    ]
+   ]
+  },
+  {
+   "name": "vent_8",
+   "from": "drywell",
+   "to": "vent_header",
+   "role": "steel",
+   "od": 2.1174,
+   "length": 7.49,
+   "line": [
+    [
+     8.718,
+     -3.611,
+     -10.394
+    ],
+    [
+     15.09,
+     -6.25,
+     -13.32
+    ]
+   ]
+  }
+ ],
+ "sizes": [
+  {
+   "what": "Fuel height",
+   "m": 3.6576,
+   "source": "game: core3dData.json"
+  },
+  {
+   "what": "Top of the fuel above vessel zero, the lowest point inside",
+   "m": 9.144,
+   "source": "NRC R-304B course outline (ML023040322)"
+  },
+  {
+   "what": "Vessel shell, inside radius",
+   "m": 3.1877,
+   "source": "NRC R-304B course outline (ML023040322); Peach Bottom SLRA, section 4.2 (ML18193A773)"
+  },
+  {
+   "what": "Vessel shell, thickness",
+   "m": 0.1635,
+   "source": "NRC R-304B course outline (ML023040322)"
+  },
+  {
+   "what": "Vessel flange, outside radius",
+   "m": 3.5465,
+   "source": "Peach Bottom UFSAR app. K, exhibit III (ML23110A248)"
+  },
+  {
+   "what": "Vessel flange, height",
+   "m": 0.9144,
+   "source": "Peach Bottom UFSAR app. K, exhibit III (ML23110A248)"
+  },
+  {
+   "what": "Head flange, height",
+   "m": 0.7874,
+   "source": "Peach Bottom UFSAR app. K, exhibit III (ML23110A248)"
+  },
+  {
+   "what": "Recirculation outlet nozzles, above vessel zero",
+   "m": 4.1021,
+   "source": "Peach Bottom UFSAR app. K, exhibit III (ML23110A248)"
+  },
+  {
+   "what": "Recirculation inlet nozzles, above vessel zero",
+   "m": 4.5974,
+   "source": "Peach Bottom UFSAR app. K, exhibit III (ML23110A248)"
+  },
+  {
+   "what": "Steam nozzles, above vessel zero",
+   "m": 16.7259,
+   "source": "Peach Bottom UFSAR app. K, exhibit III (ML23110A248)"
+  },
+  {
+   "what": "Feedwater nozzles, above vessel zero",
+   "m": 12.6619,
+   "source": "Peach Bottom UFSAR app. K, exhibit III (ML23110A248)"
+  },
+  {
+   "what": "Support skirt, inside radius",
+   "m": 2.8893,
+   "source": "Peach Bottom UFSAR app. K, exhibit III (ML23110A248)"
+  },
+  {
+   "what": "Recirculation suction and discharge pipes, outside",
+   "m": 0.7112,
+   "source": "Peach Bottom UFSAR table 4.3.1 (ML23172A270)"
+  },
+  {
+   "what": "Recirculation manifold, outside",
+   "m": 0.5588,
+   "source": "Peach Bottom UFSAR table 4.3.1 (ML23172A270)"
+  },
+  {
+   "what": "Jet pump risers, nominal 12 in",
+   "m": 0.3238,
+   "source": "Peach Bottom UFSAR table 4.3.1 (ML23172A270); 12 in pipe is 12.75 in outside"
+  },
+  {
+   "what": "Steam lines, nominal 26 in",
+   "m": 0.6604,
+   "source": "Peach Bottom UFSAR app. K, exhibit III (ML23110A248)"
+  },
+  {
+   "what": "Feedwater nozzles, nominal 12 in",
+   "m": 0.3238,
+   "source": "Peach Bottom UFSAR app. K, exhibit III (ML23110A248); 12 in pipe is 12.75 in outside"
+  },
+  {
+   "what": "Jet pump throat, inside",
+   "m": 0.2078,
+   "source": "Peach Bottom UFSAR table 4.3.1 (ML23172A270)"
+  },
+  {
+   "what": "Jet pump diffuser, inside",
+   "m": 0.4826,
+   "source": "Peach Bottom UFSAR table 4.3.1 (ML23172A270)"
+  },
+  {
+   "what": "Top of the jet pump mixers, two thirds of the way up the core",
+   "m": 2.4384,
+   "source": "GE manual 2.1 (ML11271A022)"
+  },
+  {
+   "what": "Core shroud, outside radius",
+   "m": 2.6305,
+   "source": "Peach Bottom SLRA, section 4.2 (ML18193A773)"
+  },
+  {
+   "what": "Core shroud, thickness",
+   "m": 0.0508,
+   "source": "NRC R-304B course outline (ML023040322); GE manual 2.1 (ML11271A022)"
+  },
+  {
+   "what": "Control rod guide tube, across",
+   "m": 0.2794,
+   "source": "GE manual 2.1 (ML11271A022)"
+  },
+  {
+   "what": "Control rod guide tube, length",
+   "m": 3.9624,
+   "source": "GE manual 2.1 (ML11271A022): slightly over 13 ft"
+  },
+  {
+   "what": "Control rod drive housing, length",
+   "m": 4.2672,
+   "source": "GE manual 2.1 (ML11271A022); NRC R-304B course outline (ML023040322): 14 ft or a little more"
+  },
+  {
+   "what": "Control rod drives, how many",
+   "m": 185,
+   "source": "Peach Bottom UFSAR table 4.2.2 (ML23172A270)"
+  },
+  {
+   "what": "Drywell ball, inside radius",
+   "m": 10.2108,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Drywell ball, height of that section",
+   "m": 17.7895,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Drywell knuckle, height",
+   "m": 1.7875,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Drywell cylinder, radius at the bottom",
+   "m": 5.8674,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Drywell cylinder, radius at the top",
+   "m": 4.9276,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Drywell cylinder, height",
+   "m": 10.4204,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Drywell head, straight part",
+   "m": 2.0796,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Drywell head, dished part",
+   "m": 2.494,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Torus ring, radius to the middle of the tube",
+   "m": 16.9926,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Torus tube, inside radius",
+   "m": 4.7244,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Vents, inside",
+   "m": 2.0574,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Downcomers, inside",
+   "m": 0.6001,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Downcomer ends, below the water",
+   "m": 1.2192,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Top of the vessel flange",
+   "m": 13.1826,
+   "source": "placed"
+  },
+  {
+   "what": "Bottom of the drywell",
+   "m": -16.6,
+   "source": "placed"
+  },
+  {
+   "what": "Drywell floor",
+   "m": -13.4,
+   "source": "placed"
+  },
+  {
+   "what": "Middle of the torus tube",
+   "m": -14.6,
+   "source": "placed"
+  },
+  {
+   "what": "Water in the torus, cubic metres, middle of the allowed range",
+   "m": 3542.4375,
+   "source": "Peach Bottom UFSAR table 5.2.1 (ML23110A257)"
+  },
+  {
+   "what": "Water in the torus, depth worked out from that volume",
+   "m": 4.5253,
+   "source": "Peach Bottom UFSAR table 5.2.1 (ML23110A257); Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Water in the vessel, normal level",
+   "m": 8.8646,
+   "source": "placed"
+  },
+  {
+   "what": "Recirculation manifold, radius of its ring",
+   "m": 5.06,
+   "source": "placed"
+  },
+  {
+   "what": "Recirculation manifold, height",
+   "m": -3.6,
+   "source": "placed"
+  },
+  {
+   "what": "Recirculation pump, height",
+   "m": -9.8,
+   "source": "placed"
+  },
+  {
+   "what": "Drywell and torus walls, drawn thicker than they are",
+   "m": 0.08,
+   "source": "placed"
+  },
+  {
+   "what": "Steam separators, how many are drawn",
+   "m": 187,
+   "source": "placed"
+  },
+  {
+   "what": "Jet pumps, how many",
+   "m": 20,
+   "source": "Peach Bottom UFSAR table 4.3.1 (ML23172A270)"
+  },
+  {
+   "what": "Feedwater lines, outside",
+   "m": 0.4572,
+   "source": "placed"
+  },
+  {
+   "what": "Drywell head, inside radius",
+   "m": 4.9284,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Vent header, across",
+   "m": 1.4732,
+   "source": "Peach Bottom UFSAR 5.2.3.3 (ML23110A257)"
+  },
+  {
+   "what": "Vent header, height above the middle of the torus tube",
+   "m": 1.0,
+   "source": "placed"
+  },
+  {
+   "what": "Vents, how many",
+   "m": 8,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Downcomers, how many",
+   "m": 96,
+   "source": "Peach Bottom UFSAR table M.3.1 (ML23173A038)"
+  },
+  {
+   "what": "Torus columns, pairs",
+   "m": 16,
+   "source": "Peach Bottom UFSAR appendix M.3.2 (ML23173A038)"
+  }
+ ],
+ "parts": {
+  "vessel": {
+   "role": "steel",
+   "part": "Reactor vessel",
+   "tell": "The core boils water right in here. There is no steam generator: this steam goes straight to the turbine.",
+   "door": 0
+  },
+  "vessel_door": {
+   "role": "steel",
+   "part": "Reactor vessel",
+   "tell": "The core boils water right in here. There is no steam generator: this steam goes straight to the turbine.",
+   "door": 1
+  },
+  "vessel_head": {
+   "role": "steel",
+   "part": "Vessel head",
+   "tell": "Bolted on. It comes off at every refueling, and then the dryer and separators are lifted out.",
+   "door": 0
+  },
+  "vessel_head_door": {
+   "role": "steel",
+   "part": "Vessel head",
+   "tell": "Bolted on. It comes off at every refueling, and then the dryer and separators are lifted out.",
+   "door": 1
+  },
+  "guide_tubes": {
+   "role": "dark",
+   "part": "Control rod guide tubes",
+   "tell": "A rod pulled out of the core comes down into one of these. Each one also holds up four fuel bundles.",
+   "door": 0
+  },
+  "rod_drives": {
+   "role": "cream",
+   "part": "Control rod drives",
+   "tell": "There are 185. In a boiling water reactor they push the rods up from below, because the steam equipment is on top.",
+   "door": 0
+  },
+  "shroud": {
+   "role": "dark",
+   "part": "Core shroud",
+   "tell": "Keeps the water going down outside it apart from the water coming up through the core.",
+   "door": 0
+  },
+  "shroud_door": {
+   "role": "dark",
+   "part": "Core shroud",
+   "tell": "Keeps the water going down outside it apart from the water coming up through the core.",
+   "door": 1
+  },
+  "baffle": {
+   "role": "dark",
+   "part": "Baffle plate",
+   "tell": "The jet pumps stand on it and blow through it, into the space under the core.",
+   "door": 0
+  },
+  "core_plate": {
+   "role": "dark",
+   "part": "Core plate",
+   "tell": "Holds the bottom of the core in line.",
+   "door": 0
+  },
+  "top_guide": {
+   "role": "dark",
+   "part": "Top guide",
+   "tell": "Holds the top of the fuel in line. Only its rim is drawn, so that you can see the core.",
+   "door": 0
+  },
+  "shroud_head": {
+   "role": "dark",
+   "part": "Shroud head",
+   "tell": "The lid over the core. Steam and water leave through the pipes on top.",
+   "door": 0
+  },
+  "shroud_head_door": {
+   "role": "dark",
+   "part": "Shroud head",
+   "tell": "The lid over the core. Steam and water leave through the pipes on top.",
+   "door": 1
+  },
+  "standpipes": {
+   "role": "tubes",
+   "part": "Standpipes",
+   "tell": "Steam and water ride up these together, from the core to the separators.",
+   "door": 0
+  },
+  "separators": {
+   "role": "steam",
+   "part": "Steam separators",
+   "tell": "Fixed blades spin the mix. Water is thrown to the wall and drains back down. Steam goes on up.",
+   "door": 0
+  },
+  "dryer_skirt": {
+   "role": "dark",
+   "part": "Dryer skirt",
+   "tell": "Its edge hangs below the water, so steam can't slip round the dryer.",
+   "door": 0
+  },
+  "dryer_skirt_door": {
+   "role": "dark",
+   "part": "Dryer skirt",
+   "tell": "Its edge hangs below the water, so steam can't slip round the dryer.",
+   "door": 1
+  },
+  "dryer": {
+   "role": "steam",
+   "part": "Steam dryer",
+   "tell": "Steam turns sharp corners between bent plates. The last drops can't, so they stay behind.",
+   "door": 0
+  },
+  "water_line": {
+   "role": "water",
+   "part": "Water level",
+   "tell": "Operators watch this level more than anything else. Feedwater holds it steady.",
+   "door": 0
+  },
+  "jet_pumps_1_1": {
+   "role": "cold",
+   "part": "Jet pumps",
+   "tell": "A fast jet from the riser drags in the water round it. So two pumps outside can move three times their own flow through the core.",
+   "door": 0
+  },
+  "jet_pumps_1_2": {
+   "role": "cold",
+   "part": "Jet pumps",
+   "tell": "A fast jet from the riser drags in the water round it. So two pumps outside can move three times their own flow through the core.",
+   "door": 0
+  },
+  "jet_pumps_1_3": {
+   "role": "cold",
+   "part": "Jet pumps",
+   "tell": "A fast jet from the riser drags in the water round it. So two pumps outside can move three times their own flow through the core.",
+   "door": 0
+  },
+  "jet_pumps_1_4": {
+   "role": "cold",
+   "part": "Jet pumps",
+   "tell": "A fast jet from the riser drags in the water round it. So two pumps outside can move three times their own flow through the core.",
+   "door": 0
+  },
+  "jet_pumps_1_5": {
+   "role": "cold",
+   "part": "Jet pumps",
+   "tell": "A fast jet from the riser drags in the water round it. So two pumps outside can move three times their own flow through the core.",
+   "door": 0
+  },
+  "jet_pumps_2_1": {
+   "role": "cold",
+   "part": "Jet pumps",
+   "tell": "A fast jet from the riser drags in the water round it. So two pumps outside can move three times their own flow through the core.",
+   "door": 0
+  },
+  "jet_pumps_2_2": {
+   "role": "cold",
+   "part": "Jet pumps",
+   "tell": "A fast jet from the riser drags in the water round it. So two pumps outside can move three times their own flow through the core.",
+   "door": 0
+  },
+  "jet_pumps_2_3": {
+   "role": "cold",
+   "part": "Jet pumps",
+   "tell": "A fast jet from the riser drags in the water round it. So two pumps outside can move three times their own flow through the core.",
+   "door": 0
+  },
+  "jet_pumps_2_4": {
+   "role": "cold",
+   "part": "Jet pumps",
+   "tell": "A fast jet from the riser drags in the water round it. So two pumps outside can move three times their own flow through the core.",
+   "door": 0
+  },
+  "jet_pumps_2_5": {
+   "role": "cold",
+   "part": "Jet pumps",
+   "tell": "A fast jet from the riser drags in the water round it. So two pumps outside can move three times their own flow through the core.",
+   "door": 0
+  },
+  "skirt": {
+   "role": "steel",
+   "part": "Support skirt",
+   "tell": "The whole vessel stands on this ring.",
+   "door": 0
+  },
+  "skirt_door": {
+   "role": "steel",
+   "part": "Support skirt",
+   "tell": "The whole vessel stands on this ring.",
+   "door": 1
+  },
+  "pedestal": {
+   "role": "dark",
+   "part": "Pedestal",
+   "tell": "Concrete. Workers go in underneath to look after the rod drives.",
+   "door": 0
+  },
+  "pedestal_door": {
+   "role": "dark",
+   "part": "Pedestal",
+   "tell": "Concrete. Workers go in underneath to look after the rod drives.",
+   "door": 1
+  },
+  "nozzle_suction_1": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "suction_valve_1": {
+   "role": "steel",
+   "part": "Suction valve",
+   "tell": "Closes so that the pump can be worked on.",
+   "door": 0
+  },
+  "suction_valve_1_motor": {
+   "role": "cream",
+   "part": "Valve motor",
+   "tell": "Turns the valve when the control room asks.",
+   "door": 0
+  },
+  "suction_1": {
+   "role": "cold",
+   "part": "Recirculation suction line",
+   "tell": "About a third of the core's flow goes out this way, to the pump.",
+   "door": 0
+  },
+  "recirc_pump_1": {
+   "role": "steel",
+   "part": "Recirculation pump",
+   "tell": "Changing its speed changes the reactor's power. More flow sweeps out steam bubbles, and power goes up.",
+   "door": 0
+  },
+  "recirc_pump_1_stand": {
+   "role": "dark",
+   "part": "Pump seals and coupling",
+   "tell": "The shaft runs up through here.",
+   "door": 0
+  },
+  "recirc_pump_1_motor": {
+   "role": "cream",
+   "part": "Pump motor",
+   "tell": "Runs at the speed the operator asks for.",
+   "door": 0
+  },
+  "suction_low_1": {
+   "role": "cold",
+   "part": "Recirculation suction line",
+   "tell": "Into the bottom of the pump.",
+   "door": 0
+  },
+  "discharge_valve_1": {
+   "role": "steel",
+   "part": "Discharge valve",
+   "tell": "Closes in an accident, so that emergency water goes into the vessel and not out of a broken pipe.",
+   "door": 0
+  },
+  "discharge_valve_1_motor": {
+   "role": "cream",
+   "part": "Valve motor",
+   "tell": "Turns the valve when the control room asks.",
+   "door": 0
+  },
+  "discharge_1": {
+   "role": "cold",
+   "part": "Recirculation discharge line",
+   "tell": "Out of the pump at high pressure.",
+   "door": 0
+  },
+  "manifold_1": {
+   "role": "cold",
+   "part": "Recirculation manifold",
+   "tell": "Shares the pump's water between five risers.",
+   "door": 0
+  },
+  "manifold_1_nozzle_in": {
+   "role": "steel",
+   "part": "Tee",
+   "tell": "Where the discharge line joins the manifold.",
+   "door": 0
+  },
+  "discharge_up_1": {
+   "role": "cold",
+   "part": "Recirculation discharge line",
+   "tell": "Up to the manifold round the vessel.",
+   "door": 0
+  },
+  "nozzle_inlet_1_1": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "riser_1_1": {
+   "role": "cold",
+   "part": "Riser",
+   "tell": "Drives two jet pumps inside the vessel.",
+   "door": 0
+  },
+  "nozzle_inlet_1_2": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "riser_1_2": {
+   "role": "cold",
+   "part": "Riser",
+   "tell": "Drives two jet pumps inside the vessel.",
+   "door": 0
+  },
+  "nozzle_inlet_1_3": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "riser_1_3": {
+   "role": "cold",
+   "part": "Riser",
+   "tell": "Drives two jet pumps inside the vessel.",
+   "door": 0
+  },
+  "nozzle_inlet_1_4": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "riser_1_4": {
+   "role": "cold",
+   "part": "Riser",
+   "tell": "Drives two jet pumps inside the vessel.",
+   "door": 0
+  },
+  "nozzle_inlet_1_5": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "riser_1_5": {
+   "role": "cold",
+   "part": "Riser",
+   "tell": "Drives two jet pumps inside the vessel.",
+   "door": 0
+  },
+  "nozzle_suction_2": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "suction_valve_2": {
+   "role": "steel",
+   "part": "Suction valve",
+   "tell": "Closes so that the pump can be worked on.",
+   "door": 0
+  },
+  "suction_valve_2_motor": {
+   "role": "cream",
+   "part": "Valve motor",
+   "tell": "Turns the valve when the control room asks.",
+   "door": 0
+  },
+  "suction_2": {
+   "role": "cold",
+   "part": "Recirculation suction line",
+   "tell": "About a third of the core's flow goes out this way, to the pump.",
+   "door": 0
+  },
+  "recirc_pump_2": {
+   "role": "steel",
+   "part": "Recirculation pump",
+   "tell": "Changing its speed changes the reactor's power. More flow sweeps out steam bubbles, and power goes up.",
+   "door": 0
+  },
+  "recirc_pump_2_stand": {
+   "role": "dark",
+   "part": "Pump seals and coupling",
+   "tell": "The shaft runs up through here.",
+   "door": 0
+  },
+  "recirc_pump_2_motor": {
+   "role": "cream",
+   "part": "Pump motor",
+   "tell": "Runs at the speed the operator asks for.",
+   "door": 0
+  },
+  "suction_low_2": {
+   "role": "cold",
+   "part": "Recirculation suction line",
+   "tell": "Into the bottom of the pump.",
+   "door": 0
+  },
+  "discharge_valve_2": {
+   "role": "steel",
+   "part": "Discharge valve",
+   "tell": "Closes in an accident, so that emergency water goes into the vessel and not out of a broken pipe.",
+   "door": 0
+  },
+  "discharge_valve_2_motor": {
+   "role": "cream",
+   "part": "Valve motor",
+   "tell": "Turns the valve when the control room asks.",
+   "door": 0
+  },
+  "discharge_2": {
+   "role": "cold",
+   "part": "Recirculation discharge line",
+   "tell": "Out of the pump at high pressure.",
+   "door": 0
+  },
+  "manifold_2": {
+   "role": "cold",
+   "part": "Recirculation manifold",
+   "tell": "Shares the pump's water between five risers.",
+   "door": 0
+  },
+  "manifold_2_nozzle_in": {
+   "role": "steel",
+   "part": "Tee",
+   "tell": "Where the discharge line joins the manifold.",
+   "door": 0
+  },
+  "discharge_up_2": {
+   "role": "cold",
+   "part": "Recirculation discharge line",
+   "tell": "Up to the manifold round the vessel.",
+   "door": 0
+  },
+  "nozzle_inlet_2_1": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "riser_2_1": {
+   "role": "cold",
+   "part": "Riser",
+   "tell": "Drives two jet pumps inside the vessel.",
+   "door": 0
+  },
+  "nozzle_inlet_2_2": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "riser_2_2": {
+   "role": "cold",
+   "part": "Riser",
+   "tell": "Drives two jet pumps inside the vessel.",
+   "door": 0
+  },
+  "nozzle_inlet_2_3": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "riser_2_3": {
+   "role": "cold",
+   "part": "Riser",
+   "tell": "Drives two jet pumps inside the vessel.",
+   "door": 0
+  },
+  "nozzle_inlet_2_4": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "riser_2_4": {
+   "role": "cold",
+   "part": "Riser",
+   "tell": "Drives two jet pumps inside the vessel.",
+   "door": 0
+  },
+  "nozzle_inlet_2_5": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "riser_2_5": {
+   "role": "cold",
+   "part": "Riser",
+   "tell": "Drives two jet pumps inside the vessel.",
+   "door": 0
+  },
+  "nozzle_steam_1": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "steam_line_1": {
+   "role": "steam",
+   "part": "Main steam line",
+   "tell": "Steam straight from the core to the turbine. It is slightly radioactive, so the turbine hall is closed off while it runs.",
+   "door": 0
+  },
+  "nozzle_steam_2": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "steam_line_2": {
+   "role": "steam",
+   "part": "Main steam line",
+   "tell": "Steam straight from the core to the turbine. It is slightly radioactive, so the turbine hall is closed off while it runs.",
+   "door": 0
+  },
+  "nozzle_steam_3": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "steam_line_3": {
+   "role": "steam",
+   "part": "Main steam line",
+   "tell": "Steam straight from the core to the turbine. It is slightly radioactive, so the turbine hall is closed off while it runs.",
+   "door": 0
+  },
+  "nozzle_steam_4": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "steam_line_4": {
+   "role": "steam",
+   "part": "Main steam line",
+   "tell": "Steam straight from the core to the turbine. It is slightly radioactive, so the turbine hall is closed off while it runs.",
+   "door": 0
+  },
+  "feed_header_1": {
+   "role": "feed",
+   "part": "Feedwater header",
+   "tell": "Shares the feedwater between three nozzles.",
+   "door": 0
+  },
+  "nozzle_feed_1_1": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "feed_riser_1_1": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "Into the vessel, above the core.",
+   "door": 0
+  },
+  "nozzle_feed_1_2": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "feed_riser_1_2": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "Into the vessel, above the core.",
+   "door": 0
+  },
+  "nozzle_feed_1_3": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "feed_riser_1_3": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "Into the vessel, above the core.",
+   "door": 0
+  },
+  "sparger_1": {
+   "role": "feed",
+   "part": "Feedwater sparger",
+   "tell": "A pipe with holes. It mixes the cooler feedwater in all the way round.",
+   "door": 0
+  },
+  "feed_line_1": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "The turbine's steam, turned back into water, coming home to boil again.",
+   "door": 0
+  },
+  "feed_header_2": {
+   "role": "feed",
+   "part": "Feedwater header",
+   "tell": "Shares the feedwater between three nozzles.",
+   "door": 0
+  },
+  "nozzle_feed_2_1": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "feed_riser_2_1": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "Into the vessel, above the core.",
+   "door": 0
+  },
+  "nozzle_feed_2_2": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "feed_riser_2_2": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "Into the vessel, above the core.",
+   "door": 0
+  },
+  "nozzle_feed_2_3": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "feed_riser_2_3": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "Into the vessel, above the core.",
+   "door": 0
+  },
+  "sparger_2": {
+   "role": "feed",
+   "part": "Feedwater sparger",
+   "tell": "A pipe with holes. It mixes the cooler feedwater in all the way round.",
+   "door": 0
+  },
+  "feed_line_2": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "The turbine's steam, turned back into water, coming home to boil again.",
+   "door": 0
+  },
+  "drywell": {
+   "role": "steel",
+   "part": "Drywell",
+   "tell": "A steel shell shaped like a light bulb. If a pipe breaks, the steam is caught in here and pushed down the vents.",
+   "door": 0
+  },
+  "drywell_door": {
+   "role": "steel",
+   "part": "Drywell",
+   "tell": "A steel shell shaped like a light bulb. If a pipe breaks, the steam is caught in here and pushed down the vents.",
+   "door": 1
+  },
+  "drywell_head": {
+   "role": "cream",
+   "part": "Drywell head",
+   "tell": "Lifted off by crane to refuel.",
+   "door": 0
+  },
+  "drywell_head_door": {
+   "role": "cream",
+   "part": "Drywell head",
+   "tell": "Lifted off by crane to refuel.",
+   "door": 1
+  },
+  "floor": {
+   "role": "dark",
+   "part": "Drywell floor",
+   "tell": "Concrete fills the bottom of the ball.",
+   "door": 0
+  },
+  "person": {
+   "role": "person",
+   "part": "A person, 1.75 m tall",
+   "tell": "For size.",
+   "door": 0
+  },
+  "torus": {
+   "role": "steel",
+   "part": "Torus",
+   "tell": "A steel ring, half full of water. Steam pushed down the vents bubbles into the water and turns back to water, so the pressure stays low.",
+   "door": 0
+  },
+  "torus_door": {
+   "role": "steel",
+   "part": "Torus",
+   "tell": "A steel ring, half full of water. Steam pushed down the vents bubbles into the water and turns back to water, so the pressure stays low.",
+   "door": 1
+  },
+  "torus_top": {
+   "role": "steel",
+   "part": "Torus",
+   "tell": "A steel ring, half full of water. Steam pushed down the vents bubbles into the water and turns back to water, so the pressure stays low.",
+   "door": 0
+  },
+  "torus_top_door": {
+   "role": "steel",
+   "part": "Torus",
+   "tell": "A steel ring, half full of water. Steam pushed down the vents bubbles into the water and turns back to water, so the pressure stays low.",
+   "door": 1
+  },
+  "torus_water": {
+   "role": "water",
+   "part": "Water in the torus",
+   "tell": "It catches steam in an accident. The emergency pumps can also send it back to the core.",
+   "door": 0
+  },
+  "torus_water_door": {
+   "role": "water",
+   "part": "Water in the torus",
+   "tell": "It catches steam in an accident. The emergency pumps can also send it back to the core.",
+   "door": 1
+  },
+  "vent_header": {
+   "role": "steel",
+   "part": "Vent header",
+   "tell": "A second ring inside the torus. It shares steam from the eight vents between the 96 downcomers.",
+   "door": 0
+  },
+  "vent_1": {
+   "role": "steel",
+   "part": "Vent",
+   "tell": "Joins the drywell to the torus. It is wide enough to stand up in.",
+   "door": 0
+  },
+  "vent_2": {
+   "role": "steel",
+   "part": "Vent",
+   "tell": "Joins the drywell to the torus. It is wide enough to stand up in.",
+   "door": 0
+  },
+  "vent_3": {
+   "role": "steel",
+   "part": "Vent",
+   "tell": "Joins the drywell to the torus. It is wide enough to stand up in.",
+   "door": 0
+  },
+  "vent_4": {
+   "role": "steel",
+   "part": "Vent",
+   "tell": "Joins the drywell to the torus. It is wide enough to stand up in.",
+   "door": 0
+  },
+  "vent_5": {
+   "role": "steel",
+   "part": "Vent",
+   "tell": "Joins the drywell to the torus. It is wide enough to stand up in.",
+   "door": 0
+  },
+  "vent_6": {
+   "role": "steel",
+   "part": "Vent",
+   "tell": "Joins the drywell to the torus. It is wide enough to stand up in.",
+   "door": 0
+  },
+  "vent_7": {
+   "role": "steel",
+   "part": "Vent",
+   "tell": "Joins the drywell to the torus. It is wide enough to stand up in.",
+   "door": 0
+  },
+  "vent_8": {
+   "role": "steel",
+   "part": "Vent",
+   "tell": "Joins the drywell to the torus. It is wide enough to stand up in.",
+   "door": 0
+  },
+  "downcomers": {
+   "role": "steel",
+   "part": "Downcomers",
+   "tell": "They end four feet under the water, so steam has to bubble through it.",
+   "door": 0
+  },
+  "torus_columns": {
+   "role": "dark",
+   "part": "Torus columns",
+   "tell": "Sixteen pairs. Their feet can slide, because the steel grows when it is warm.",
+   "door": 0
+  },
+  "torus_columns_door": {
+   "role": "dark",
+   "part": "Torus columns",
+   "tell": "Sixteen pairs. Their feet can slide, because the steel grows when it is warm.",
+   "door": 1
+  }
+ }
+}

@@ -931,3 +931,38 @@ The owner asked to finish what the review started. Evidence: `docs/audit/2026-12
 - **Your best scores and which lessons you've had** are kept with the look and the campaign (`src/game/arcadeBook.ts`, in the profile), not in the save. `save.ts` isn't edited.
 - **Delay's lesson is in front of it** (`src/game/cabs/DelayDoor.tsx`). It copies the game's numbers, so if `DelayGame.tsx` is ever changed, `src/game/cabs/delay.ts` has to be changed with it.
 - **Real gun names:** MP-40, M1 carbine, M-16 and AK are the owner's list and one more. The others are plain words.
+
+## The plant in 3D (24 December 2026, Claude, on `c/plant3d`, merged with the owner's OK on 25 December 2026)
+
+The owner asked for 3D models his PC can build with Claude Code, or a MOOSE run, and which is better. **The kit is `tools/plant3d/`,** with tomorrow's tasks in `docs/pc/2026-12-25-plant3d.md`. The PWR is built and checked. The evidence files were removed at the owner's request and are in the git history.
+
+- **My choice: the whole plant round the core,** not characters or rooms. The rooms are pixel art and stay so. The game already has four 3D cores with nothing round them.
+- **My choice: 3D before MOOSE.** MOOSE needs a 3D power map that no run has saved yet, and the live plant already gives temperatures.
+- **Nothing in the game changed.** Task 4 puts it in, after the owner has looked at it.
+- **Placed by eye, never to be shown as numbers:** where the parts stand, the wall of the vessel, the control rod drives, and the steam, feedwater and spray lines' sizes.
+
+## The boiling water reactor in 3D (25 December 2026, Claude, on `c/plant3d-bwr`, merged with the owner's OK on 25 December 2026)
+
+Task 1 of `docs/pc/2026-12-25-plant3d.md`, built on the owner's PC. The evidence files were removed at the owner's request and are in the git history.
+
+- **Needs the owner's eye:** does it look like a Mark I to somebody who works at one?
+- **My choice: the concrete shield round the vessel, the platforms, relief valves and isolation valves are left out,** so that the vessel and the loops can be seen.
+- **My choice: six feedwater nozzles as two groups of three,** clear of the side that opens. The count is Peach Bottom's, the angles are not.
+- **Placed by eye, never to be shown as numbers:** the vessel's flange height, how high the drywell and torus stand against the vessel, the pumps and their pipes, the manifold's place, the feedwater lines' size, and how many steam separators are drawn.
+- **Nothing in the game changed.**
+
+## The whole plant in the game (25 December 2026, Claude, on `c/plant3d-game`, merged with the owner's OK on 25 December 2026)
+
+Task 4 of `docs/pc/2026-12-25-plant3d.md`, and the plant on the live boiling water board. The evidence files were removed at the owner's request and are in the git history.
+
+- **My choice: the plant opens cut away,** turned to the side that opens, with temperature and flow on.
+- **My choice: on the live board the color scale runs from 40 to 290 °C,** so that a heatup shows. In the builder it covers only the full-power range, so that the pipes differ.
+- **My choice: the pressurized water board waits.** Only the boiling water board was asked for. The same view would fit there.
+
+## The pebble bed and the molten salt reactor in 3D (25 December 2026, Claude, on `c/plant3d-pebble` and `c/plant3d-msr`, merged with the owner's OK on 25 December 2026)
+
+Tasks 2 and 3 of `docs/pc/2026-12-25-plant3d.md`. The evidence files were removed at the owner's request and are in the git history. `c/plant3d-msr` holds everything: the kit, all four plants, the button and the live board.
+
+- **My choice: these branches start from the button's branch,** not from `main`, which has no kit yet.
+- **My choice: steam and feedwater on the pebble bed show the HTR-10 design's temperatures,** because the live model stops at the helium.
+- **My choice: the MSRE's drain tanks stand closer to the reactor than they did,** so that the freeze valve and the tanks fit on a phone with the rest.

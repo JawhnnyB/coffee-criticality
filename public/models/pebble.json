@@ -1,0 +1,1238 @@
+{
+ "plant": "pebble",
+ "about": "Teaching model. Main sizes from public documents, layout by eye. Not a real plant's drawing.",
+ "loops": [
+  [
+   "vessel",
+   "hot_duct",
+   "sg",
+   "blower_inlet",
+   "blower",
+   "blower_outlet_1",
+   "sg_vessel",
+   "cross_vessel",
+   "vessel"
+  ],
+  [
+   "reflector",
+   "pebble_out",
+   "pebble_machine",
+   "pebble_lift",
+   "vessel_head",
+   "pebble_in",
+   "reflector"
+  ]
+ ],
+ "inside": {
+  "1:vessel": [
+   [
+    2.02,
+    0.35,
+    -1.282
+   ],
+   [
+    1.547,
+    1.298,
+    -1.582
+   ],
+   [
+    0.316,
+    1.995,
+    -2.632
+   ],
+   [
+    0.226,
+    1.428,
+    -2.632
+   ],
+   [
+    0.226,
+    1.428,
+    2.518
+   ],
+   [
+    0.07,
+    0.444,
+    2.518
+   ],
+   [
+    0.07,
+    0.444,
+    -0.369
+   ],
+   [
+    0.102,
+    0.642,
+    -1.282
+   ],
+   [
+    0.46,
+    0.46,
+    -1.282
+   ],
+   [
+    0.8,
+    0.0,
+    -1.282
+   ]
+  ],
+  "1:sg": [
+   [
+    7.1,
+    0.0,
+    -1.282
+   ],
+   [
+    7.1,
+    0.0,
+    4.35
+   ],
+   [
+    7.1,
+    0.5,
+    4.35
+   ],
+   [
+    7.1,
+    0.5,
+    -0.55
+   ],
+   [
+    7.1,
+    1.04,
+    -0.55
+   ],
+   [
+    7.1,
+    1.04,
+    4.8
+   ],
+   [
+    7.1,
+    0.0,
+    5.18
+   ]
+  ],
+  "1:blower": [
+   [
+    7.1,
+    0.0,
+    5.76
+   ]
+  ],
+  "1:sg_vessel": [
+   [
+    7.688,
+    1.018,
+    4.65
+   ],
+   [
+    7.688,
+    1.018,
+    -1.082
+   ],
+   [
+    6.2,
+    0.755,
+    -1.282
+   ]
+  ],
+  "2:reflector": [
+   [
+    0.0,
+    0.0,
+    3.518
+   ],
+   [
+    0.0,
+    0.0,
+    -2.582
+   ]
+  ],
+  "2:pebble_machine": [
+   [
+    0.0,
+    0.0,
+    -3.95
+   ],
+   [
+    0.0,
+    0.0,
+    -4.65
+   ]
+  ],
+  "2:vessel_head": [
+   [
+    0.0,
+    0.0,
+    6.15
+   ],
+   [
+    0.0,
+    0.0,
+    5.68
+   ]
+  ]
+ },
+ "pace": {
+  "2": 0.2
+ },
+ "temps": {
+  "C": {
+   "hot": 693,
+   "cold": 250,
+   "steam": 440,
+   "feed": 104,
+   "tubes": [
+    104,
+    440
+   ]
+  },
+  "source": "the game's live plant model at full power; steam and feedwater from IAEA-TECDOC-1382, table 4-1"
+ },
+ "pipes": [
+  {
+   "name": "pebble_out",
+   "from": "reflector",
+   "to": "pebble_machine",
+   "role": "steel",
+   "od": 0.56,
+   "length": 1.37,
+   "line": [
+    [
+     0.0,
+     0.0,
+     -2.582
+    ],
+    [
+     0.0,
+     0.0,
+     -3.95
+    ]
+   ]
+  },
+  {
+   "name": "pebble_lift",
+   "from": "pebble_machine",
+   "to": "vessel_head",
+   "role": "cream",
+   "od": 0.13,
+   "length": 23.43,
+   "line": [
+    [
+     0.0,
+     0.0,
+     -4.65
+    ],
+    [
+     0.0,
+     0.0,
+     -5.35
+    ],
+    [
+     -0.017,
+     0.0,
+     -5.479
+    ],
+    [
+     -0.067,
+     0.0,
+     -5.6
+    ],
+    [
+     -0.146,
+     0.0,
+     -5.704
+    ],
+    [
+     -0.25,
+     0.0,
+     -5.783
+    ],
+    [
+     -0.371,
+     0.0,
+     -5.833
+    ],
+    [
+     -0.5,
+     0.0,
+     -5.85
+    ],
+    [
+     -2.6,
+     0.0,
+     -5.85
+    ],
+    [
+     -2.729,
+     0.0,
+     -5.833
+    ],
+    [
+     -2.85,
+     0.0,
+     -5.783
+    ],
+    [
+     -2.954,
+     0.0,
+     -5.704
+    ],
+    [
+     -3.033,
+     0.0,
+     -5.6
+    ],
+    [
+     -3.083,
+     0.0,
+     -5.479
+    ],
+    [
+     -3.1,
+     0.0,
+     -5.35
+    ],
+    [
+     -3.1,
+     0.0,
+     8.1
+    ],
+    [
+     -3.083,
+     0.0,
+     8.229
+    ],
+    [
+     -3.033,
+     0.0,
+     8.35
+    ],
+    [
+     -2.954,
+     0.0,
+     8.454
+    ],
+    [
+     -2.85,
+     0.0,
+     8.533
+    ],
+    [
+     -2.729,
+     0.0,
+     8.583
+    ],
+    [
+     -2.6,
+     0.0,
+     8.6
+    ],
+    [
+     -0.5,
+     0.0,
+     8.6
+    ],
+    [
+     -0.371,
+     0.0,
+     8.583
+    ],
+    [
+     -0.25,
+     0.0,
+     8.533
+    ],
+    [
+     -0.146,
+     0.0,
+     8.454
+    ],
+    [
+     -0.067,
+     0.0,
+     8.35
+    ],
+    [
+     -0.017,
+     0.0,
+     8.229
+    ],
+    [
+     0.0,
+     0.0,
+     8.1
+    ],
+    [
+     0.0,
+     0.0,
+     6.15
+    ]
+   ]
+  },
+  {
+   "name": "pebble_in",
+   "from": "vessel_head",
+   "to": "reflector",
+   "role": "cream",
+   "od": 0.13,
+   "length": 2.16,
+   "line": [
+    [
+     0.0,
+     0.0,
+     5.68
+    ],
+    [
+     0.0,
+     0.0,
+     3.518
+    ]
+   ]
+  },
+  {
+   "name": "steam_line_1",
+   "from": "sg_header_steam",
+   "to": "LEAVES",
+   "role": "steam",
+   "od": 0.18,
+   "length": 2.72,
+   "line": [
+    [
+     7.98,
+     0.0,
+     3.75
+    ],
+    [
+     10.7,
+     0.0,
+     3.75
+    ]
+   ]
+  },
+  {
+   "name": "feed_line_1",
+   "from": "LEAVES",
+   "to": "sg_header_feed",
+   "role": "feed",
+   "od": 0.12,
+   "length": 2.75,
+   "line": [
+    [
+     10.7,
+     0.0,
+     -0.35
+    ],
+    [
+     7.95,
+     0.0,
+     -0.35
+    ]
+   ]
+  },
+  {
+   "name": "blower_inlet",
+   "from": "sg",
+   "to": "blower",
+   "role": "cold",
+   "od": 0.62,
+   "length": 0.2,
+   "line": [
+    [
+     7.1,
+     0.0,
+     5.3
+    ],
+    [
+     7.1,
+     0.0,
+     5.5
+    ]
+   ]
+  },
+  {
+   "name": "blower_outlet_1",
+   "from": "blower",
+   "to": "sg_vessel",
+   "role": "cold",
+   "od": 0.13,
+   "length": 1.46,
+   "line": [
+    [
+     7.485,
+     0.667,
+     5.76
+    ],
+    [
+     7.628,
+     0.914,
+     5.76
+    ],
+    [
+     7.643,
+     0.941,
+     5.756
+    ],
+    [
+     7.658,
+     0.966,
+     5.744
+    ],
+    [
+     7.67,
+     0.987,
+     5.725
+    ],
+    [
+     7.679,
+     1.004,
+     5.7
+    ],
+    [
+     7.685,
+     1.014,
+     5.671
+    ],
+    [
+     7.688,
+     1.018,
+     5.64
+    ],
+    [
+     7.688,
+     1.018,
+     4.65
+    ]
+   ]
+  },
+  {
+   "name": "blower_outlet_2",
+   "from": "blower",
+   "to": "sg_vessel",
+   "role": "cold",
+   "od": 0.13,
+   "length": 1.46,
+   "line": [
+    [
+     6.715,
+     0.667,
+     5.76
+    ],
+    [
+     6.572,
+     0.914,
+     5.76
+    ],
+    [
+     6.557,
+     0.941,
+     5.756
+    ],
+    [
+     6.542,
+     0.966,
+     5.744
+    ],
+    [
+     6.53,
+     0.987,
+     5.725
+    ],
+    [
+     6.521,
+     1.004,
+     5.7
+    ],
+    [
+     6.515,
+     1.014,
+     5.671
+    ],
+    [
+     6.512,
+     1.018,
+     5.64
+    ],
+    [
+     6.512,
+     1.018,
+     4.65
+    ]
+   ]
+  },
+  {
+   "name": "blower_outlet_3",
+   "from": "blower",
+   "to": "sg_vessel",
+   "role": "cold",
+   "od": 0.13,
+   "length": 1.46,
+   "line": [
+    [
+     6.715,
+     -0.667,
+     5.76
+    ],
+    [
+     6.572,
+     -0.914,
+     5.76
+    ],
+    [
+     6.557,
+     -0.941,
+     5.756
+    ],
+    [
+     6.542,
+     -0.966,
+     5.744
+    ],
+    [
+     6.53,
+     -0.987,
+     5.725
+    ],
+    [
+     6.521,
+     -1.004,
+     5.7
+    ],
+    [
+     6.515,
+     -1.014,
+     5.671
+    ],
+    [
+     6.512,
+     -1.018,
+     5.64
+    ],
+    [
+     6.512,
+     -1.018,
+     4.65
+    ]
+   ]
+  },
+  {
+   "name": "blower_outlet_4",
+   "from": "blower",
+   "to": "sg_vessel",
+   "role": "cold",
+   "od": 0.13,
+   "length": 1.46,
+   "line": [
+    [
+     7.485,
+     -0.667,
+     5.76
+    ],
+    [
+     7.628,
+     -0.914,
+     5.76
+    ],
+    [
+     7.643,
+     -0.941,
+     5.756
+    ],
+    [
+     7.658,
+     -0.966,
+     5.744
+    ],
+    [
+     7.67,
+     -0.987,
+     5.725
+    ],
+    [
+     7.679,
+     -1.004,
+     5.7
+    ],
+    [
+     7.685,
+     -1.014,
+     5.671
+    ],
+    [
+     7.688,
+     -1.018,
+     5.64
+    ],
+    [
+     7.688,
+     -1.018,
+     4.65
+    ]
+   ]
+  },
+  {
+   "name": "cross_vessel",
+   "from": "sg_vessel",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.98,
+   "length": 3.75,
+   "line": [
+    [
+     5.86,
+     0.0,
+     -1.282
+    ],
+    [
+     2.11,
+     0.0,
+     -1.282
+    ]
+   ],
+   "flow": [
+    [
+     5.86,
+     0.35,
+     -1.282
+    ],
+    [
+     2.11,
+     0.35,
+     -1.282
+    ]
+   ]
+  },
+  {
+   "name": "hot_duct",
+   "from": "vessel",
+   "to": "sg",
+   "role": "hot",
+   "od": 0.5,
+   "length": 5.61,
+   "line": [
+    [
+     1.1,
+     0.0,
+     -1.282
+    ],
+    [
+     6.71,
+     0.0,
+     -1.282
+    ]
+   ]
+  }
+ ],
+ "sizes": [
+  {
+   "what": "Core, radius",
+   "m": 0.9,
+   "source": "IAEA-TECDOC-1382 part 2, table 4-1"
+  },
+  {
+   "what": "Graphite and brick, outside radius",
+   "m": 1.9,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.10"
+  },
+  {
+   "what": "Where the bricks begin, radius",
+   "m": 1.6779,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.10"
+  },
+  {
+   "what": "Top of the brick",
+   "m": 3.5182,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.10"
+  },
+  {
+   "what": "Top of the space over the pebbles",
+   "m": 2.2182,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.10"
+  },
+  {
+   "what": "Cold helium chamber, bottom",
+   "m": 2.4682,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.10"
+  },
+  {
+   "what": "Cold helium chamber, top",
+   "m": 2.5682,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.10"
+  },
+  {
+   "what": "Bottom of the cone",
+   "m": -0.3695,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.10"
+  },
+  {
+   "what": "Hot helium chamber, bottom",
+   "m": -1.4318,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.10"
+  },
+  {
+   "what": "Hot helium chamber, top",
+   "m": -1.1318,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.10"
+  },
+  {
+   "what": "Bottom of the brick",
+   "m": -2.5818,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.10"
+  },
+  {
+   "what": "Tube that lets the pebbles out, inside radius",
+   "m": 0.25,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.10"
+  },
+  {
+   "what": "Helium channel, radius",
+   "m": 0.04,
+   "source": "IAEA-TECDOC-1382 part 2, page 241"
+  },
+  {
+   "what": "Helium channels, distance out",
+   "m": 1.446,
+   "source": "IAEA-TECDOC-1382 part 2, page 241"
+  },
+  {
+   "what": "Helium channels, how many",
+   "m": 20,
+   "source": "IAEA-TECDOC-1382 part 2, page 241"
+  },
+  {
+   "what": "Control rods, distance out",
+   "m": 1.021,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.7"
+  },
+  {
+   "what": "Control rods, how many",
+   "m": 10,
+   "source": "IAEA-TECDOC-1382 part 2, table 4-1"
+  },
+  {
+   "what": "Absorber ball channels, distance out",
+   "m": 0.986,
+   "source": "IAEA-TECDOC-1382 part 2, figure 4.7"
+  },
+  {
+   "what": "Absorber ball units, how many",
+   "m": 7,
+   "source": "IAEA-TECDOC-1382 part 2, table 4-1"
+  },
+  {
+   "what": "Reactor vessel, inside radius",
+   "m": 2.1,
+   "source": "IAEA-TECDOC-1382 part 2, 4.1.1.6"
+  },
+  {
+   "what": "Reactor vessel, height",
+   "m": 11.1,
+   "source": "IAEA-TECDOC-1382 part 2, 4.1.1.6"
+  },
+  {
+   "what": "Steam generator vessel, inside radius",
+   "m": 1.25,
+   "source": "IAEA-TECDOC-1382 part 2, 4.1.1.6"
+  },
+  {
+   "what": "Steam generator vessel, height",
+   "m": 11.3,
+   "source": "IAEA-TECDOC-1382 part 2, 4.1.1.6"
+  },
+  {
+   "what": "Opening in the vessel for the hot gas duct, across",
+   "m": 0.9,
+   "source": "IAEA-TECDOC-1382 part 2, 4.1.1.6"
+  },
+  {
+   "what": "Steam generator modules, how many",
+   "m": 30,
+   "source": "IAEA-TECDOC-1382 part 2, 4.1.1.7"
+  },
+  {
+   "what": "Vessel walls",
+   "m": 0.08,
+   "source": "placed"
+  },
+  {
+   "what": "Bottom of the reactor vessel",
+   "m": -5.3,
+   "source": "placed"
+  },
+  {
+   "what": "Reactor vessel flange, height",
+   "m": 3.55,
+   "source": "placed"
+  },
+  {
+   "what": "Steam generator, distance from the reactor",
+   "m": 7.1,
+   "source": "placed"
+  },
+  {
+   "what": "Bottom of the steam generator vessel",
+   "m": -3.4,
+   "source": "placed"
+  },
+  {
+   "what": "Hot gas duct, outside",
+   "m": 0.5,
+   "source": "placed"
+  },
+  {
+   "what": "Pebble lift pipe, drawn thicker than it is",
+   "m": 0.13,
+   "source": "placed"
+  },
+  {
+   "what": "Floor",
+   "m": -6.7,
+   "source": "placed"
+  },
+  {
+   "what": "Turns in each steam generator tube",
+   "m": 92,
+   "source": "IAEA-TECDOC-1382 part 2, 4.1.1.7"
+  },
+  {
+   "what": "Ring of tube bundles, radius",
+   "m": 0.8,
+   "source": "placed"
+  },
+  {
+   "what": "Tube bundle case, radius",
+   "m": 0.077,
+   "source": "placed"
+  },
+  {
+   "what": "Tube coil, radius",
+   "m": 0.054,
+   "source": "placed"
+  },
+  {
+   "what": "Feedwater pipe, outside",
+   "m": 0.12,
+   "source": "placed"
+  },
+  {
+   "what": "Steam pipe, outside",
+   "m": 0.18,
+   "source": "placed"
+  }
+ ],
+ "parts": {
+  "vessel": {
+   "role": "steel",
+   "part": "Reactor vessel",
+   "tell": "Cool helium runs down inside this wall, so the steel never sees the heat of the core.",
+   "door": 0
+  },
+  "vessel_door": {
+   "role": "steel",
+   "part": "Reactor vessel",
+   "tell": "Cool helium runs down inside this wall, so the steel never sees the heat of the core.",
+   "door": 1
+  },
+  "vessel_head": {
+   "role": "steel",
+   "part": "Vessel head",
+   "tell": "Bolted on. It stays on for refueling, because pebbles go in and out while the reactor runs.",
+   "door": 0
+  },
+  "vessel_head_door": {
+   "role": "steel",
+   "part": "Vessel head",
+   "tell": "Bolted on. It stays on for refueling, because pebbles go in and out while the reactor runs.",
+   "door": 1
+  },
+  "reflector": {
+   "role": "dark",
+   "part": "Graphite reflector",
+   "tell": "A meter of graphite and brick all round. It bounces neutrons back into the pebbles, and it soaks up heat if the cooling stops.",
+   "door": 0
+  },
+  "reflector_door": {
+   "role": "dark",
+   "part": "Graphite reflector",
+   "tell": "A meter of graphite and brick all round. It bounces neutrons back into the pebbles, and it soaks up heat if the cooling stops.",
+   "door": 1
+  },
+  "bricks": {
+   "role": "cream",
+   "part": "Carbon bricks",
+   "tell": "Boron in the bricks catches the neutrons that get through the graphite.",
+   "door": 0
+  },
+  "bricks_door": {
+   "role": "cream",
+   "part": "Carbon bricks",
+   "tell": "Boron in the bricks catches the neutrons that get through the graphite.",
+   "door": 1
+  },
+  "barrel": {
+   "role": "steel",
+   "part": "Core barrel",
+   "tell": "A steel can that holds the graphite together.",
+   "door": 0
+  },
+  "barrel_door": {
+   "role": "steel",
+   "part": "Core barrel",
+   "tell": "A steel can that holds the graphite together.",
+   "door": 1
+  },
+  "support_plate": {
+   "role": "steel",
+   "part": "Support plate",
+   "tell": "The graphite stands on this.",
+   "door": 0
+  },
+  "channels": {
+   "role": "cold",
+   "part": "Helium channels",
+   "tell": "Twenty holes in the graphite. Cool helium goes up them to the top.",
+   "door": 0
+  },
+  "cold_plenum": {
+   "role": "cold",
+   "part": "Cold helium chamber",
+   "tell": "The helium turns round here, and goes down through the pebbles.",
+   "door": 0
+  },
+  "cold_plenum_door": {
+   "role": "cold",
+   "part": "Cold helium chamber",
+   "tell": "The helium turns round here, and goes down through the pebbles.",
+   "door": 1
+  },
+  "hot_chamber": {
+   "role": "hot",
+   "part": "Hot helium chamber",
+   "tell": "Helium drops out of the pebbles into here, at its hottest.",
+   "door": 0
+  },
+  "hot_chamber_door": {
+   "role": "hot",
+   "part": "Hot helium chamber",
+   "tell": "Helium drops out of the pebbles into here, at its hottest.",
+   "door": 1
+  },
+  "vessel_nozzle_hot": {
+   "role": "hot",
+   "part": "Way out for the hot helium",
+   "tell": "Where the hot chamber opens into the duct.",
+   "door": 0
+  },
+  "rod_drives": {
+   "role": "cream",
+   "part": "Control rod drives",
+   "tell": "Ten rods. They go down into the graphite beside the pebbles, never into the pebbles.",
+   "door": 0
+  },
+  "absorber_balls": {
+   "role": "cream",
+   "part": "Absorber balls",
+   "tell": "The second way to shut down. Small balls that eat neutrons drop into holes in the graphite.",
+   "door": 0
+  },
+  "pebble_machine": {
+   "role": "cream",
+   "part": "Pebble machine",
+   "tell": "Lets out one pebble at a time. Each one is checked. A worn pebble leaves for good, and a good one is blown back to the top.",
+   "door": 0
+  },
+  "pebble_out": {
+   "role": "steel",
+   "part": "Pebble outlet tube",
+   "tell": "Pebbles sink slowly through the core and leave down here.",
+   "door": 0
+  },
+  "vessel_head_nozzle_top": {
+   "role": "steel",
+   "part": "Pebble inlet",
+   "tell": "Where pebbles come back into the vessel.",
+   "door": 0
+  },
+  "pebble_lift": {
+   "role": "cream",
+   "part": "Pebble lift",
+   "tell": "Helium blows the pebbles back up this pipe, one by one. A pebble goes round about five times before it is used up.",
+   "door": 0
+  },
+  "pebble_in": {
+   "role": "cream",
+   "part": "Pebble inlet tube",
+   "tell": "Drops pebbles onto the top of the pile.",
+   "door": 0
+  },
+  "sg_vessel": {
+   "role": "steel",
+   "part": "Steam generator vessel",
+   "tell": "The heat leaves the helium here. The helium stays in its own closed loop, and only heat crosses into the water.",
+   "door": 0
+  },
+  "sg_vessel_door": {
+   "role": "steel",
+   "part": "Steam generator vessel",
+   "tell": "The heat leaves the helium here. The helium stays in its own closed loop, and only heat crosses into the water.",
+   "door": 1
+  },
+  "sg": {
+   "role": "hot",
+   "part": "Center tube",
+   "tell": "Hot helium goes up the middle first, then down over the tubes.",
+   "door": 0
+  },
+  "sg_case": {
+   "role": "steel",
+   "part": "Tube case",
+   "tell": "Turns the hot helium round at the top, and keeps it against the tubes on the way down.",
+   "door": 0
+  },
+  "sg_case_door": {
+   "role": "steel",
+   "part": "Tube case",
+   "tell": "Turns the hot helium round at the top, and keeps it against the tubes on the way down.",
+   "door": 1
+  },
+  "sg_liner": {
+   "role": "cold",
+   "part": "Inner shell",
+   "tell": "Cooled helium turns round at the bottom, and rises between this shell and the tube case.",
+   "door": 0
+  },
+  "sg_liner_door": {
+   "role": "cold",
+   "part": "Inner shell",
+   "tell": "Cooled helium turns round at the bottom, and rises between this shell and the tube case.",
+   "door": 1
+  },
+  "sg_nozzle_out": {
+   "role": "steel",
+   "part": "Way to the blower",
+   "tell": "All the helium goes through here.",
+   "door": 0
+  },
+  "sg_bundle_cases": {
+   "role": "steel",
+   "part": "Tube bundle",
+   "tell": "One of thirty. Each holds a coil of tube, and hot helium flows down through it. A few are open, and three are taken away, so that you can see in.",
+   "door": 0
+  },
+  "sg_bundle_cases_door": {
+   "role": "steel",
+   "part": "Tube bundle",
+   "tell": "One of thirty. Each holds a coil of tube, and hot helium flows down through it. A few are open, and three are taken away, so that you can see in.",
+   "door": 1
+  },
+  "sg_bundle_pipes": {
+   "role": "dark",
+   "part": "Bundle's central pipe",
+   "tell": "The tube is wound round this, and it holds the coil up.",
+   "door": 0
+  },
+  "sg_tubes": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "Each tube makes 92 turns. Coiling fits a long tube into a short vessel. Water goes in cool at the bottom, boils on the way, and leaves at the top as hot steam.",
+   "door": 0
+  },
+  "sg_header_feed": {
+   "role": "feed",
+   "part": "Feedwater ring",
+   "tell": "Shares the water between the thirty bundles.",
+   "door": 0
+  },
+  "sg_header_steam": {
+   "role": "steam",
+   "part": "Steam ring",
+   "tell": "Gathers the steam from the thirty bundles.",
+   "door": 0
+  },
+  "steam_line_1": {
+   "role": "steam",
+   "part": "Steam line",
+   "tell": "Steam to the turbine. No helium goes with it.",
+   "door": 0
+  },
+  "feed_line_1": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "Water coming back from the turbine to be boiled again.",
+   "door": 0
+  },
+  "blower": {
+   "role": "cold",
+   "part": "Helium blower",
+   "tell": "The only pump in the loop. Slow it down and the core gets hotter, so its power falls by itself.",
+   "door": 0
+  },
+  "blower_motor": {
+   "role": "cream",
+   "part": "Blower motor",
+   "tell": "Sits inside the vessel, in the helium, so no shaft has to pass through the wall.",
+   "door": 0
+  },
+  "blower_inlet": {
+   "role": "cold",
+   "part": "Blower inlet",
+   "tell": "Cool helium going into the blower.",
+   "door": 0
+  },
+  "blower_outlet_1": {
+   "role": "cold",
+   "part": "Blower outlet",
+   "tell": "Helium goes back down the inside of the vessel wall and keeps the steel cool.",
+   "door": 0
+  },
+  "blower_outlet_2": {
+   "role": "cold",
+   "part": "Blower outlet",
+   "tell": "Helium goes back down the inside of the vessel wall and keeps the steel cool.",
+   "door": 0
+  },
+  "blower_outlet_3": {
+   "role": "cold",
+   "part": "Blower outlet",
+   "tell": "Helium goes back down the inside of the vessel wall and keeps the steel cool.",
+   "door": 0
+  },
+  "blower_outlet_4": {
+   "role": "cold",
+   "part": "Blower outlet",
+   "tell": "Helium goes back down the inside of the vessel wall and keeps the steel cool.",
+   "door": 0
+  },
+  "cross_vessel": {
+   "role": "cold",
+   "part": "Connecting vessel",
+   "tell": "Cool helium goes back to the reactor in the gap between this pipe and the hot one inside it. If the hot one leaks, it leaks into cool helium.",
+   "door": 0
+  },
+  "cross_vessel_door": {
+   "role": "cold",
+   "part": "Connecting vessel",
+   "tell": "Cool helium goes back to the reactor in the gap between this pipe and the hot one inside it. If the hot one leaks, it leaks into cool helium.",
+   "door": 1
+  },
+  "hot_duct": {
+   "role": "hot",
+   "part": "Hot gas duct",
+   "tell": "Hot helium on its way to the steam generator, inside the cool helium coming back.",
+   "door": 0
+  },
+  "floor": {
+   "role": "dark",
+   "part": "Floor",
+   "tell": "Both vessels hang in concrete rooms, which are not drawn.",
+   "door": 0
+  },
+  "person": {
+   "role": "person",
+   "part": "A person, 1.75 m tall",
+   "tell": "For size.",
+   "door": 0
+  }
+ }
+}

@@ -1,0 +1,2855 @@
+{
+ "plant": "pwr",
+ "about": "Teaching model. Main sizes from public documents, layout by eye. Not a real plant's drawing.",
+ "loops": [
+  [
+   "vessel",
+   "hot_leg_1",
+   "sg_1",
+   "crossover_1",
+   "rcp_1",
+   "cold_leg_1",
+   "vessel"
+  ],
+  [
+   "vessel",
+   "hot_leg_2",
+   "sg_2",
+   "crossover_2",
+   "rcp_2",
+   "cold_leg_2",
+   "vessel"
+  ],
+  [
+   "vessel",
+   "hot_leg_3",
+   "sg_3",
+   "crossover_3",
+   "rcp_3",
+   "cold_leg_3",
+   "vessel"
+  ],
+  [
+   "vessel",
+   "hot_leg_4",
+   "sg_4",
+   "crossover_4",
+   "rcp_4",
+   "cold_leg_4",
+   "vessel"
+  ]
+ ],
+ "inside": {
+  "1:vessel": [
+   [
+    1.3,
+    3.063,
+    5.3
+   ],
+   [
+    0.792,
+    1.866,
+    5.3
+   ],
+   [
+    0.792,
+    1.866,
+    -0.8
+   ],
+   [
+    0.352,
+    0.828,
+    -1.35
+   ],
+   [
+    0.649,
+    0.262,
+    -0.5
+   ],
+   [
+    0.649,
+    0.262,
+    4.7
+   ],
+   [
+    2.037,
+    0.823,
+    5.3
+   ],
+   [
+    2.897,
+    1.17,
+    5.3
+   ]
+  ],
+  "1:sg_1": [
+   [
+    8.369,
+    3.381,
+    7.244
+   ],
+   [
+    9.75,
+    3.024,
+    7.964
+   ],
+   [
+    9.75,
+    3.024,
+    9.064
+   ],
+   [
+    9.75,
+    3.024,
+    17.664
+   ],
+   [
+    9.828,
+    3.971,
+    18.565
+   ],
+   [
+    9.906,
+    4.918,
+    17.664
+   ],
+   [
+    9.906,
+    4.918,
+    9.064
+   ],
+   [
+    9.906,
+    4.918,
+    7.964
+   ],
+   [
+    8.485,
+    4.79,
+    7.244
+   ]
+  ],
+  "1:rcp_1": [
+   [
+    3.36,
+    7.916,
+    4.05
+   ],
+   [
+    3.36,
+    7.916,
+    5.3
+   ],
+   [
+    2.923,
+    6.885,
+    5.3
+   ]
+  ],
+  "2:vessel": [
+   [
+    -1.3,
+    3.063,
+    5.3
+   ],
+   [
+    -0.792,
+    1.866,
+    5.3
+   ],
+   [
+    -0.792,
+    1.866,
+    -0.8
+   ],
+   [
+    -0.352,
+    0.828,
+    -1.35
+   ],
+   [
+    -0.649,
+    0.262,
+    -0.5
+   ],
+   [
+    -0.649,
+    0.262,
+    4.7
+   ],
+   [
+    -2.037,
+    0.823,
+    5.3
+   ],
+   [
+    -2.897,
+    1.17,
+    5.3
+   ]
+  ],
+  "2:sg_2": [
+   [
+    -8.369,
+    3.381,
+    7.244
+   ],
+   [
+    -9.75,
+    3.024,
+    7.964
+   ],
+   [
+    -9.75,
+    3.024,
+    9.064
+   ],
+   [
+    -9.75,
+    3.024,
+    17.664
+   ],
+   [
+    -9.828,
+    3.971,
+    18.565
+   ],
+   [
+    -9.906,
+    4.918,
+    17.664
+   ],
+   [
+    -9.906,
+    4.918,
+    9.064
+   ],
+   [
+    -9.906,
+    4.918,
+    7.964
+   ],
+   [
+    -8.485,
+    4.79,
+    7.244
+   ]
+  ],
+  "2:rcp_2": [
+   [
+    -3.36,
+    7.916,
+    4.05
+   ],
+   [
+    -3.36,
+    7.916,
+    5.3
+   ],
+   [
+    -2.923,
+    6.885,
+    5.3
+   ]
+  ],
+  "3:vessel": [
+   [
+    -1.3,
+    -3.063,
+    5.3
+   ],
+   [
+    -0.792,
+    -1.866,
+    5.3
+   ],
+   [
+    -0.792,
+    -1.866,
+    -0.8
+   ],
+   [
+    -0.352,
+    -0.828,
+    -1.35
+   ],
+   [
+    -0.649,
+    -0.262,
+    -0.5
+   ],
+   [
+    -0.649,
+    -0.262,
+    4.7
+   ],
+   [
+    -2.037,
+    -0.823,
+    5.3
+   ],
+   [
+    -2.897,
+    -1.17,
+    5.3
+   ]
+  ],
+  "3:sg_3": [
+   [
+    -8.369,
+    -3.381,
+    7.244
+   ],
+   [
+    -9.75,
+    -3.024,
+    7.964
+   ],
+   [
+    -9.75,
+    -3.024,
+    9.064
+   ],
+   [
+    -9.75,
+    -3.024,
+    17.664
+   ],
+   [
+    -9.828,
+    -3.971,
+    18.565
+   ],
+   [
+    -9.906,
+    -4.918,
+    17.664
+   ],
+   [
+    -9.906,
+    -4.918,
+    9.064
+   ],
+   [
+    -9.906,
+    -4.918,
+    7.964
+   ],
+   [
+    -8.485,
+    -4.79,
+    7.244
+   ]
+  ],
+  "3:rcp_3": [
+   [
+    -3.36,
+    -7.916,
+    4.05
+   ],
+   [
+    -3.36,
+    -7.916,
+    5.3
+   ],
+   [
+    -2.923,
+    -6.885,
+    5.3
+   ]
+  ],
+  "4:vessel": [
+   [
+    1.3,
+    -3.063,
+    5.3
+   ],
+   [
+    0.792,
+    -1.866,
+    5.3
+   ],
+   [
+    0.792,
+    -1.866,
+    -0.8
+   ],
+   [
+    0.352,
+    -0.828,
+    -1.35
+   ],
+   [
+    0.649,
+    -0.262,
+    -0.5
+   ],
+   [
+    0.649,
+    -0.262,
+    4.7
+   ],
+   [
+    2.037,
+    -0.823,
+    5.3
+   ],
+   [
+    2.897,
+    -1.17,
+    5.3
+   ]
+  ],
+  "4:sg_4": [
+   [
+    8.369,
+    -3.381,
+    7.244
+   ],
+   [
+    9.75,
+    -3.024,
+    7.964
+   ],
+   [
+    9.75,
+    -3.024,
+    9.064
+   ],
+   [
+    9.75,
+    -3.024,
+    17.664
+   ],
+   [
+    9.828,
+    -3.971,
+    18.565
+   ],
+   [
+    9.906,
+    -4.918,
+    17.664
+   ],
+   [
+    9.906,
+    -4.918,
+    9.064
+   ],
+   [
+    9.906,
+    -4.918,
+    7.964
+   ],
+   [
+    8.485,
+    -4.79,
+    7.244
+   ]
+  ],
+  "4:rcp_4": [
+   [
+    3.36,
+    -7.916,
+    4.05
+   ],
+   [
+    3.36,
+    -7.916,
+    5.3
+   ],
+   [
+    2.923,
+    -6.885,
+    5.3
+   ]
+  ]
+ },
+ "temps": {
+  "C": {
+   "hot": 325,
+   "cross": 292,
+   "cold": 292,
+   "steam": 285,
+   "pzr": 345,
+   "tubes": [
+    325,
+    292
+   ]
+  },
+  "source": "the game's live plant model at full power"
+ },
+ "pipes": [
+  {
+   "name": "hot_leg_1",
+   "from": "vessel",
+   "to": "sg_1",
+   "role": "hot",
+   "od": 0.8809,
+   "length": 6.57,
+   "line": [
+    [
+     2.897,
+     1.17,
+     5.3
+    ],
+    [
+     5.749,
+     2.323,
+     5.3
+    ],
+    [
+     6.048,
+     2.443,
+     5.338
+    ],
+    [
+     6.331,
+     2.558,
+     5.449
+    ],
+    [
+     6.583,
+     2.66,
+     5.628
+    ],
+    [
+     8.369,
+     3.381,
+     7.244
+    ]
+   ]
+  },
+  {
+   "name": "crossover_1",
+   "from": "sg_1",
+   "to": "rcp_1",
+   "role": "cross",
+   "od": 0.9393,
+   "length": 11.02,
+   "line": [
+    [
+     8.485,
+     4.79,
+     7.244
+    ],
+    [
+     8.129,
+     5.007,
+     6.894
+    ],
+    [
+     7.915,
+     5.138,
+     6.613
+    ],
+    [
+     7.779,
+     5.221,
+     6.271
+    ],
+    [
+     7.733,
+     5.249,
+     5.898
+    ],
+    [
+     7.733,
+     5.249,
+     3.6
+    ],
+    [
+     7.695,
+     5.272,
+     3.264
+    ],
+    [
+     7.584,
+     5.34,
+     2.95
+    ],
+    [
+     7.407,
+     5.448,
+     2.681
+    ],
+    [
+     7.178,
+     5.588,
+     2.474
+    ],
+    [
+     6.91,
+     5.751,
+     2.344
+    ],
+    [
+     6.623,
+     5.926,
+     2.3
+    ],
+    [
+     4.47,
+     7.239,
+     2.3
+    ],
+    [
+     4.183,
+     7.415,
+     2.344
+    ],
+    [
+     3.915,
+     7.578,
+     2.474
+    ],
+    [
+     3.685,
+     7.718,
+     2.681
+    ],
+    [
+     3.509,
+     7.826,
+     2.95
+    ],
+    [
+     3.398,
+     7.893,
+     3.264
+    ],
+    [
+     3.36,
+     7.916,
+     3.6
+    ],
+    [
+     3.36,
+     7.916,
+     4.05
+    ]
+   ]
+  },
+  {
+   "name": "cold_leg_1",
+   "from": "rcp_1",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.8352,
+   "length": 4.15,
+   "line": [
+    [
+     2.923,
+     6.885,
+     5.3
+    ],
+    [
+     1.3,
+     3.063,
+     5.3
+    ]
+   ]
+  },
+  {
+   "name": "steam_line_1",
+   "from": "sg_1",
+   "to": "LEAVES",
+   "role": "steam",
+   "od": 0.82,
+   "length": 8.85,
+   "line": [
+    [
+     9.828,
+     3.971,
+     27.475
+    ],
+    [
+     9.828,
+     3.971,
+     27.975
+    ],
+    [
+     9.869,
+     3.971,
+     28.285
+    ],
+    [
+     9.989,
+     3.971,
+     28.575
+    ],
+    [
+     10.18,
+     3.971,
+     28.823
+    ],
+    [
+     10.428,
+     3.971,
+     29.014
+    ],
+    [
+     10.718,
+     3.971,
+     29.134
+    ],
+    [
+     11.028,
+     3.971,
+     29.175
+    ],
+    [
+     17.5,
+     3.971,
+     29.175
+    ]
+   ]
+  },
+  {
+   "name": "feed_line_1",
+   "from": "LEAVES",
+   "to": "sg_1",
+   "role": "feed",
+   "od": 0.42,
+   "length": 5.79,
+   "line": [
+    [
+     17.5,
+     5.807,
+     21.45
+    ],
+    [
+     14.509,
+     5.807,
+     21.45
+    ],
+    [
+     14.375,
+     5.794,
+     21.45
+    ],
+    [
+     14.247,
+     5.756,
+     21.45
+    ],
+    [
+     11.898,
+     4.807,
+     21.45
+    ]
+   ]
+  },
+  {
+   "name": "hot_leg_2",
+   "from": "vessel",
+   "to": "sg_2",
+   "role": "hot",
+   "od": 0.8809,
+   "length": 6.57,
+   "line": [
+    [
+     -2.897,
+     1.17,
+     5.3
+    ],
+    [
+     -5.749,
+     2.323,
+     5.3
+    ],
+    [
+     -6.048,
+     2.443,
+     5.338
+    ],
+    [
+     -6.331,
+     2.558,
+     5.449
+    ],
+    [
+     -6.583,
+     2.66,
+     5.628
+    ],
+    [
+     -8.369,
+     3.381,
+     7.244
+    ]
+   ]
+  },
+  {
+   "name": "crossover_2",
+   "from": "sg_2",
+   "to": "rcp_2",
+   "role": "cross",
+   "od": 0.9393,
+   "length": 11.02,
+   "line": [
+    [
+     -8.485,
+     4.79,
+     7.244
+    ],
+    [
+     -8.129,
+     5.007,
+     6.894
+    ],
+    [
+     -7.915,
+     5.138,
+     6.613
+    ],
+    [
+     -7.779,
+     5.221,
+     6.271
+    ],
+    [
+     -7.733,
+     5.249,
+     5.898
+    ],
+    [
+     -7.733,
+     5.249,
+     3.6
+    ],
+    [
+     -7.695,
+     5.272,
+     3.264
+    ],
+    [
+     -7.584,
+     5.34,
+     2.95
+    ],
+    [
+     -7.407,
+     5.448,
+     2.681
+    ],
+    [
+     -7.178,
+     5.588,
+     2.474
+    ],
+    [
+     -6.91,
+     5.751,
+     2.344
+    ],
+    [
+     -6.623,
+     5.926,
+     2.3
+    ],
+    [
+     -4.47,
+     7.239,
+     2.3
+    ],
+    [
+     -4.183,
+     7.415,
+     2.344
+    ],
+    [
+     -3.915,
+     7.578,
+     2.474
+    ],
+    [
+     -3.685,
+     7.718,
+     2.681
+    ],
+    [
+     -3.509,
+     7.826,
+     2.95
+    ],
+    [
+     -3.398,
+     7.893,
+     3.264
+    ],
+    [
+     -3.36,
+     7.916,
+     3.6
+    ],
+    [
+     -3.36,
+     7.916,
+     4.05
+    ]
+   ]
+  },
+  {
+   "name": "cold_leg_2",
+   "from": "rcp_2",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.8352,
+   "length": 4.15,
+   "line": [
+    [
+     -2.923,
+     6.885,
+     5.3
+    ],
+    [
+     -1.3,
+     3.063,
+     5.3
+    ]
+   ]
+  },
+  {
+   "name": "steam_line_2",
+   "from": "sg_2",
+   "to": "LEAVES",
+   "role": "steam",
+   "od": 0.82,
+   "length": 8.85,
+   "line": [
+    [
+     -9.828,
+     3.971,
+     27.475
+    ],
+    [
+     -9.828,
+     3.971,
+     27.975
+    ],
+    [
+     -9.869,
+     3.971,
+     28.285
+    ],
+    [
+     -9.989,
+     3.971,
+     28.575
+    ],
+    [
+     -10.18,
+     3.971,
+     28.823
+    ],
+    [
+     -10.428,
+     3.971,
+     29.014
+    ],
+    [
+     -10.718,
+     3.971,
+     29.134
+    ],
+    [
+     -11.028,
+     3.971,
+     29.175
+    ],
+    [
+     -17.5,
+     3.971,
+     29.175
+    ]
+   ]
+  },
+  {
+   "name": "feed_line_2",
+   "from": "LEAVES",
+   "to": "sg_2",
+   "role": "feed",
+   "od": 0.42,
+   "length": 5.79,
+   "line": [
+    [
+     -17.5,
+     5.807,
+     21.45
+    ],
+    [
+     -14.509,
+     5.807,
+     21.45
+    ],
+    [
+     -14.375,
+     5.794,
+     21.45
+    ],
+    [
+     -14.247,
+     5.756,
+     21.45
+    ],
+    [
+     -11.898,
+     4.807,
+     21.45
+    ]
+   ]
+  },
+  {
+   "name": "hot_leg_3",
+   "from": "vessel",
+   "to": "sg_3",
+   "role": "hot",
+   "od": 0.8809,
+   "length": 6.57,
+   "line": [
+    [
+     -2.897,
+     -1.17,
+     5.3
+    ],
+    [
+     -5.749,
+     -2.323,
+     5.3
+    ],
+    [
+     -6.048,
+     -2.443,
+     5.338
+    ],
+    [
+     -6.331,
+     -2.558,
+     5.449
+    ],
+    [
+     -6.583,
+     -2.66,
+     5.628
+    ],
+    [
+     -8.369,
+     -3.381,
+     7.244
+    ]
+   ]
+  },
+  {
+   "name": "crossover_3",
+   "from": "sg_3",
+   "to": "rcp_3",
+   "role": "cross",
+   "od": 0.9393,
+   "length": 11.02,
+   "line": [
+    [
+     -8.485,
+     -4.79,
+     7.244
+    ],
+    [
+     -8.129,
+     -5.007,
+     6.894
+    ],
+    [
+     -7.915,
+     -5.138,
+     6.613
+    ],
+    [
+     -7.779,
+     -5.221,
+     6.271
+    ],
+    [
+     -7.733,
+     -5.249,
+     5.898
+    ],
+    [
+     -7.733,
+     -5.249,
+     3.6
+    ],
+    [
+     -7.695,
+     -5.272,
+     3.264
+    ],
+    [
+     -7.584,
+     -5.34,
+     2.95
+    ],
+    [
+     -7.407,
+     -5.448,
+     2.681
+    ],
+    [
+     -7.178,
+     -5.588,
+     2.474
+    ],
+    [
+     -6.91,
+     -5.751,
+     2.344
+    ],
+    [
+     -6.623,
+     -5.926,
+     2.3
+    ],
+    [
+     -4.47,
+     -7.239,
+     2.3
+    ],
+    [
+     -4.183,
+     -7.415,
+     2.344
+    ],
+    [
+     -3.915,
+     -7.578,
+     2.474
+    ],
+    [
+     -3.685,
+     -7.718,
+     2.681
+    ],
+    [
+     -3.509,
+     -7.826,
+     2.95
+    ],
+    [
+     -3.398,
+     -7.893,
+     3.264
+    ],
+    [
+     -3.36,
+     -7.916,
+     3.6
+    ],
+    [
+     -3.36,
+     -7.916,
+     4.05
+    ]
+   ]
+  },
+  {
+   "name": "cold_leg_3",
+   "from": "rcp_3",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.8352,
+   "length": 4.15,
+   "line": [
+    [
+     -2.923,
+     -6.885,
+     5.3
+    ],
+    [
+     -1.3,
+     -3.063,
+     5.3
+    ]
+   ]
+  },
+  {
+   "name": "steam_line_3",
+   "from": "sg_3",
+   "to": "LEAVES",
+   "role": "steam",
+   "od": 0.82,
+   "length": 8.85,
+   "line": [
+    [
+     -9.828,
+     -3.971,
+     27.475
+    ],
+    [
+     -9.828,
+     -3.971,
+     27.975
+    ],
+    [
+     -9.869,
+     -3.971,
+     28.285
+    ],
+    [
+     -9.989,
+     -3.971,
+     28.575
+    ],
+    [
+     -10.18,
+     -3.971,
+     28.823
+    ],
+    [
+     -10.428,
+     -3.971,
+     29.014
+    ],
+    [
+     -10.718,
+     -3.971,
+     29.134
+    ],
+    [
+     -11.028,
+     -3.971,
+     29.175
+    ],
+    [
+     -17.5,
+     -3.971,
+     29.175
+    ]
+   ]
+  },
+  {
+   "name": "feed_line_3",
+   "from": "LEAVES",
+   "to": "sg_3",
+   "role": "feed",
+   "od": 0.42,
+   "length": 5.79,
+   "line": [
+    [
+     -17.5,
+     -5.807,
+     21.45
+    ],
+    [
+     -14.509,
+     -5.807,
+     21.45
+    ],
+    [
+     -14.375,
+     -5.794,
+     21.45
+    ],
+    [
+     -14.247,
+     -5.756,
+     21.45
+    ],
+    [
+     -11.898,
+     -4.807,
+     21.45
+    ]
+   ]
+  },
+  {
+   "name": "hot_leg_4",
+   "from": "vessel",
+   "to": "sg_4",
+   "role": "hot",
+   "od": 0.8809,
+   "length": 6.57,
+   "line": [
+    [
+     2.897,
+     -1.17,
+     5.3
+    ],
+    [
+     5.749,
+     -2.323,
+     5.3
+    ],
+    [
+     6.048,
+     -2.443,
+     5.338
+    ],
+    [
+     6.331,
+     -2.558,
+     5.449
+    ],
+    [
+     6.583,
+     -2.66,
+     5.628
+    ],
+    [
+     8.369,
+     -3.381,
+     7.244
+    ]
+   ]
+  },
+  {
+   "name": "crossover_4",
+   "from": "sg_4",
+   "to": "rcp_4",
+   "role": "cross",
+   "od": 0.9393,
+   "length": 11.02,
+   "line": [
+    [
+     8.485,
+     -4.79,
+     7.244
+    ],
+    [
+     8.129,
+     -5.007,
+     6.894
+    ],
+    [
+     7.915,
+     -5.138,
+     6.613
+    ],
+    [
+     7.779,
+     -5.221,
+     6.271
+    ],
+    [
+     7.733,
+     -5.249,
+     5.898
+    ],
+    [
+     7.733,
+     -5.249,
+     3.6
+    ],
+    [
+     7.695,
+     -5.272,
+     3.264
+    ],
+    [
+     7.584,
+     -5.34,
+     2.95
+    ],
+    [
+     7.407,
+     -5.448,
+     2.681
+    ],
+    [
+     7.178,
+     -5.588,
+     2.474
+    ],
+    [
+     6.91,
+     -5.751,
+     2.344
+    ],
+    [
+     6.623,
+     -5.926,
+     2.3
+    ],
+    [
+     4.47,
+     -7.239,
+     2.3
+    ],
+    [
+     4.183,
+     -7.415,
+     2.344
+    ],
+    [
+     3.915,
+     -7.578,
+     2.474
+    ],
+    [
+     3.685,
+     -7.718,
+     2.681
+    ],
+    [
+     3.509,
+     -7.826,
+     2.95
+    ],
+    [
+     3.398,
+     -7.893,
+     3.264
+    ],
+    [
+     3.36,
+     -7.916,
+     3.6
+    ],
+    [
+     3.36,
+     -7.916,
+     4.05
+    ]
+   ]
+  },
+  {
+   "name": "cold_leg_4",
+   "from": "rcp_4",
+   "to": "vessel",
+   "role": "cold",
+   "od": 0.8352,
+   "length": 4.15,
+   "line": [
+    [
+     2.923,
+     -6.885,
+     5.3
+    ],
+    [
+     1.3,
+     -3.063,
+     5.3
+    ]
+   ]
+  },
+  {
+   "name": "steam_line_4",
+   "from": "sg_4",
+   "to": "LEAVES",
+   "role": "steam",
+   "od": 0.82,
+   "length": 8.85,
+   "line": [
+    [
+     9.828,
+     -3.971,
+     27.475
+    ],
+    [
+     9.828,
+     -3.971,
+     27.975
+    ],
+    [
+     9.869,
+     -3.971,
+     28.285
+    ],
+    [
+     9.989,
+     -3.971,
+     28.575
+    ],
+    [
+     10.18,
+     -3.971,
+     28.823
+    ],
+    [
+     10.428,
+     -3.971,
+     29.014
+    ],
+    [
+     10.718,
+     -3.971,
+     29.134
+    ],
+    [
+     11.028,
+     -3.971,
+     29.175
+    ],
+    [
+     17.5,
+     -3.971,
+     29.175
+    ]
+   ]
+  },
+  {
+   "name": "feed_line_4",
+   "from": "LEAVES",
+   "to": "sg_4",
+   "role": "feed",
+   "od": 0.42,
+   "length": 5.79,
+   "line": [
+    [
+     17.5,
+     -5.807,
+     21.45
+    ],
+    [
+     14.509,
+     -5.807,
+     21.45
+    ],
+    [
+     14.375,
+     -5.794,
+     21.45
+    ],
+    [
+     14.247,
+     -5.756,
+     21.45
+    ],
+    [
+     11.898,
+     -4.807,
+     21.45
+    ]
+   ]
+  },
+  {
+   "name": "surge_line",
+   "from": "pressurizer",
+   "to": "hot_leg_2",
+   "role": "pzr",
+   "od": 0.4267,
+   "length": 8.95,
+   "line": [
+    [
+     -8.4,
+     9.6,
+     7.5
+    ],
+    [
+     -8.4,
+     9.6,
+     7.15
+    ],
+    [
+     -8.393,
+     9.581,
+     6.995
+    ],
+    [
+     -8.373,
+     9.524,
+     6.85
+    ],
+    [
+     -8.341,
+     9.434,
+     6.726
+    ],
+    [
+     -8.3,
+     9.317,
+     6.63
+    ],
+    [
+     -8.252,
+     9.181,
+     6.57
+    ],
+    [
+     -8.2,
+     9.034,
+     6.55
+    ],
+    [
+     -6.041,
+     2.926,
+     6.55
+    ],
+    [
+     -5.989,
+     2.779,
+     6.53
+    ],
+    [
+     -5.941,
+     2.643,
+     6.47
+    ],
+    [
+     -5.9,
+     2.526,
+     6.374
+    ],
+    [
+     -5.868,
+     2.436,
+     6.25
+    ],
+    [
+     -5.848,
+     2.379,
+     6.105
+    ],
+    [
+     -5.841,
+     2.36,
+     5.95
+    ],
+    [
+     -5.841,
+     2.36,
+     5.71
+    ]
+   ]
+  },
+  {
+   "name": "spray_line",
+   "from": "cold_leg_2",
+   "to": "pressurizer",
+   "role": "cold",
+   "od": 0.17,
+   "length": 26.88,
+   "line": [
+    [
+     -2.188,
+     5.155,
+     5.698
+    ],
+    [
+     -2.188,
+     5.155,
+     6.4
+    ],
+    [
+     -2.198,
+     5.165,
+     6.504
+    ],
+    [
+     -2.225,
+     5.193,
+     6.6
+    ],
+    [
+     -2.27,
+     5.239,
+     6.683
+    ],
+    [
+     -2.327,
+     5.298,
+     6.746
+    ],
+    [
+     -2.395,
+     5.368,
+     6.786
+    ],
+    [
+     -2.467,
+     5.442,
+     6.8
+    ],
+    [
+     -6.221,
+     9.313,
+     6.8
+    ],
+    [
+     -6.294,
+     9.387,
+     6.814
+    ],
+    [
+     -6.361,
+     9.456,
+     6.854
+    ],
+    [
+     -6.418,
+     9.516,
+     6.917
+    ],
+    [
+     -6.463,
+     9.562,
+     7.0
+    ],
+    [
+     -6.491,
+     9.59,
+     7.096
+    ],
+    [
+     -6.5,
+     9.6,
+     7.2
+    ],
+    [
+     -6.5,
+     9.6,
+     23.978
+    ],
+    [
+     -6.514,
+     9.6,
+     24.082
+    ],
+    [
+     -6.554,
+     9.6,
+     24.178
+    ],
+    [
+     -6.617,
+     9.6,
+     24.261
+    ],
+    [
+     -6.7,
+     9.6,
+     24.325
+    ],
+    [
+     -6.796,
+     9.6,
+     24.365
+    ],
+    [
+     -6.9,
+     9.6,
+     24.378
+    ],
+    [
+     -8.0,
+     9.6,
+     24.378
+    ],
+    [
+     -8.104,
+     9.6,
+     24.365
+    ],
+    [
+     -8.2,
+     9.6,
+     24.325
+    ],
+    [
+     -8.283,
+     9.6,
+     24.261
+    ],
+    [
+     -8.346,
+     9.6,
+     24.178
+    ],
+    [
+     -8.386,
+     9.6,
+     24.082
+    ],
+    [
+     -8.4,
+     9.6,
+     23.978
+    ],
+    [
+     -8.4,
+     9.6,
+     23.578
+    ]
+   ]
+  }
+ ],
+ "sizes": [
+  {
+   "what": "Hot leg, outside",
+   "m": 0.8809,
+   "source": "WTSM 3.2 (ML11223A213), table 3.2-1"
+  },
+  {
+   "what": "Crossover leg, outside",
+   "m": 0.9393,
+   "source": "WTSM 3.2 (ML11223A213), table 3.2-1"
+  },
+  {
+   "what": "Cold leg, outside",
+   "m": 0.8352,
+   "source": "WTSM 3.2 (ML11223A213), table 3.2-1"
+  },
+  {
+   "what": "Surge line, outside",
+   "m": 0.4267,
+   "source": "WTSM 3.2 (ML11223A213), table 3.2-2"
+  },
+  {
+   "what": "Vessel shell, inside radius",
+   "m": 2.1971,
+   "source": "Westinghouse PWR Nuclear Power Plant, table 3.1-1"
+  },
+  {
+   "what": "Vessel, overall length",
+   "m": 13.589,
+   "source": "Westinghouse PWR Nuclear Power Plant, table 3.1-1"
+  },
+  {
+   "what": "Vessel middle to outlet nozzle face",
+   "m": 3.1242,
+   "source": "Westinghouse PWR Nuclear Power Plant, table 3.1-1"
+  },
+  {
+   "what": "Vessel middle to inlet nozzle face",
+   "m": 3.3274,
+   "source": "Westinghouse PWR Nuclear Power Plant, table 3.1-1"
+  },
+  {
+   "what": "Steam generator, overall height",
+   "m": 20.6248,
+   "source": "Westinghouse PWR Nuclear Power Plant, table 3.4-1; WTSM 3.2 (ML11223A213) says 67.75 ft"
+  },
+  {
+   "what": "Steam generator, upper shell radius",
+   "m": 2.232,
+   "source": "Westinghouse PWR Nuclear Power Plant, table 3.4-1"
+  },
+  {
+   "what": "Steam generator, lower shell radius",
+   "m": 1.7145,
+   "source": "Westinghouse PWR Nuclear Power Plant, table 3.4-1"
+  },
+  {
+   "what": "Reactor coolant pump, overall height",
+   "m": 8.6868,
+   "source": "WTSM 3.2 (ML11223A213), table 3.2-8; Westinghouse PWR Nuclear Power Plant says 28 ft"
+  },
+  {
+   "what": "Pressurizer, overall height",
+   "m": 16.0782,
+   "source": "Westinghouse PWR Nuclear Power Plant, table 3.5-1"
+  },
+  {
+   "what": "Pressurizer, radius",
+   "m": 1.1684,
+   "source": "Westinghouse PWR Nuclear Power Plant, table 3.5-1"
+  },
+  {
+   "what": "Pressurizer water at full power, share of the volume",
+   "m": 0.6,
+   "source": "WTSM 3.2 (ML11223A213), table 3.2-2"
+  },
+  {
+   "what": "Fuel height",
+   "m": 3.6576,
+   "source": "game: core3dData.json"
+  },
+  {
+   "what": "Vessel wall",
+   "m": 0.22,
+   "source": "placed"
+  },
+  {
+   "what": "Nozzle middle above the bottom of the fuel",
+   "m": 5.3,
+   "source": "placed"
+  },
+  {
+   "what": "Top of the vessel head",
+   "m": 10.0,
+   "source": "placed"
+  },
+  {
+   "what": "Vessel middle to steam generator",
+   "m": 10.6,
+   "source": "placed"
+  },
+  {
+   "what": "Vessel middle to pump",
+   "m": 8.6,
+   "source": "placed"
+  },
+  {
+   "what": "Control rod drives, how many are drawn and where",
+   "m": 13,
+   "source": "placed"
+  },
+  {
+   "what": "Steam line 1, outside",
+   "m": 0.82,
+   "source": "placed"
+  },
+  {
+   "what": "Steam line 2, outside",
+   "m": 0.82,
+   "source": "placed"
+  },
+  {
+   "what": "Steam line 3, outside",
+   "m": 0.82,
+   "source": "placed"
+  },
+  {
+   "what": "Steam line 4, outside",
+   "m": 0.82,
+   "source": "placed"
+  },
+  {
+   "what": "Spray line, outside",
+   "m": 0.17,
+   "source": "placed"
+  }
+ ],
+ "parts": {
+  "vessel": {
+   "role": "steel",
+   "part": "Reactor vessel",
+   "tell": "Holds the core. Water comes in at the cold nozzles, goes down the outside of the barrel, and up through the fuel.",
+   "door": 0
+  },
+  "vessel_door": {
+   "role": "steel",
+   "part": "Reactor vessel",
+   "tell": "Holds the core. Water comes in at the cold nozzles, goes down the outside of the barrel, and up through the fuel.",
+   "door": 1
+  },
+  "vessel_head": {
+   "role": "steel",
+   "part": "Vessel head",
+   "tell": "Bolted on. It comes off at every refueling.",
+   "door": 0
+  },
+  "vessel_head_door": {
+   "role": "steel",
+   "part": "Vessel head",
+   "tell": "Bolted on. It comes off at every refueling.",
+   "door": 1
+  },
+  "core_barrel": {
+   "role": "dark",
+   "part": "Core barrel",
+   "tell": "Keeps the water going down apart from the water going up.",
+   "door": 0
+  },
+  "core_barrel_door": {
+   "role": "dark",
+   "part": "Core barrel",
+   "tell": "Keeps the water going down apart from the water going up.",
+   "door": 1
+  },
+  "core_plate": {
+   "role": "dark",
+   "part": "Lower core plate",
+   "tell": "The fuel stands on it.",
+   "door": 0
+  },
+  "rod_drive_1": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "rod_drive_2": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "rod_drive_3": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "rod_drive_4": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "rod_drive_5": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "rod_drive_6": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "rod_drive_7": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "rod_drive_8": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "rod_drive_9": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "rod_drive_10": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "rod_drive_11": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "rod_drive_12": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "rod_drive_13": {
+   "role": "cream",
+   "part": "Control rod drive",
+   "tell": "Lifts one cluster of control rods. Cut its power and the rods fall in.",
+   "door": 0
+  },
+  "nozzle_hot_1": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "nozzle_cold_1": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "sg_1": {
+   "role": "steel",
+   "part": "Steam generator",
+   "tell": "Hot water from the core runs through thousands of thin tubes. The water outside them boils. The two never mix.",
+   "door": 0
+  },
+  "sg_1_door": {
+   "role": "steel",
+   "part": "Steam generator",
+   "tell": "Hot water from the core runs through thousands of thin tubes. The water outside them boils. The two never mix.",
+   "door": 1
+  },
+  "sg_1_tubesheet": {
+   "role": "dark",
+   "part": "Tubesheet",
+   "tell": "Every tube ends here. Below it is the core's water, above it is the water that boils.",
+   "door": 0
+  },
+  "sg_1_divider": {
+   "role": "dark",
+   "part": "Divider plate",
+   "tell": "Hot water comes in on one side and leaves on the other. The only way across is through the tubes.",
+   "door": 0
+  },
+  "sg_1_tube_1": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_2": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_3": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_4": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_5": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_6": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_7": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_8": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_9": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_10": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_11": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_12": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_13": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_tube_14": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_1_nozzle_in": {
+   "role": "steel",
+   "part": "Steam generator nozzle",
+   "tell": "Where a pipe joins the bowl at the bottom.",
+   "door": 0
+  },
+  "sg_1_nozzle_out": {
+   "role": "steel",
+   "part": "Steam generator nozzle",
+   "tell": "Where a pipe joins the bowl at the bottom.",
+   "door": 0
+  },
+  "rcp_1": {
+   "role": "steel",
+   "part": "Reactor coolant pump",
+   "tell": "Pushes the water round the loop.",
+   "door": 0
+  },
+  "rcp_1_stand": {
+   "role": "dark",
+   "part": "Pump seals and coupling",
+   "tell": "The shaft runs up through here. Its seals are cooled all the time.",
+   "door": 0
+  },
+  "rcp_1_motor": {
+   "role": "cream",
+   "part": "Pump motor",
+   "tell": "A heavy flywheel on top keeps the water moving for a while if the power is lost.",
+   "door": 0
+  },
+  "hot_leg_1": {
+   "role": "hot",
+   "part": "Hot leg",
+   "tell": "Water straight from the core, on its way to the steam generator.",
+   "door": 0
+  },
+  "crossover_1": {
+   "role": "cross",
+   "part": "Crossover leg",
+   "tell": "Cooled water, dipping down on its way to the pump.",
+   "door": 0
+  },
+  "cold_leg_1": {
+   "role": "cold",
+   "part": "Cold leg",
+   "tell": "Back to the vessel.",
+   "door": 0
+  },
+  "steam_line_1": {
+   "role": "steam",
+   "part": "Main steam line",
+   "tell": "Steam to the turbine.",
+   "door": 0
+  },
+  "feed_line_1": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "The turbine's steam, turned back into water, coming home to boil again.",
+   "door": 0
+  },
+  "nozzle_hot_2": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "nozzle_cold_2": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "sg_2": {
+   "role": "steel",
+   "part": "Steam generator",
+   "tell": "Hot water from the core runs through thousands of thin tubes. The water outside them boils. The two never mix.",
+   "door": 0
+  },
+  "sg_2_door": {
+   "role": "steel",
+   "part": "Steam generator",
+   "tell": "Hot water from the core runs through thousands of thin tubes. The water outside them boils. The two never mix.",
+   "door": 1
+  },
+  "sg_2_tubesheet": {
+   "role": "dark",
+   "part": "Tubesheet",
+   "tell": "Every tube ends here. Below it is the core's water, above it is the water that boils.",
+   "door": 0
+  },
+  "sg_2_divider": {
+   "role": "dark",
+   "part": "Divider plate",
+   "tell": "Hot water comes in on one side and leaves on the other. The only way across is through the tubes.",
+   "door": 0
+  },
+  "sg_2_tube_1": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_2": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_3": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_4": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_5": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_6": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_7": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_8": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_9": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_10": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_11": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_12": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_13": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_tube_14": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_2_nozzle_in": {
+   "role": "steel",
+   "part": "Steam generator nozzle",
+   "tell": "Where a pipe joins the bowl at the bottom.",
+   "door": 0
+  },
+  "sg_2_nozzle_out": {
+   "role": "steel",
+   "part": "Steam generator nozzle",
+   "tell": "Where a pipe joins the bowl at the bottom.",
+   "door": 0
+  },
+  "rcp_2": {
+   "role": "steel",
+   "part": "Reactor coolant pump",
+   "tell": "Pushes the water round the loop.",
+   "door": 0
+  },
+  "rcp_2_stand": {
+   "role": "dark",
+   "part": "Pump seals and coupling",
+   "tell": "The shaft runs up through here. Its seals are cooled all the time.",
+   "door": 0
+  },
+  "rcp_2_motor": {
+   "role": "cream",
+   "part": "Pump motor",
+   "tell": "A heavy flywheel on top keeps the water moving for a while if the power is lost.",
+   "door": 0
+  },
+  "hot_leg_2": {
+   "role": "hot",
+   "part": "Hot leg",
+   "tell": "Water straight from the core, on its way to the steam generator.",
+   "door": 0
+  },
+  "crossover_2": {
+   "role": "cross",
+   "part": "Crossover leg",
+   "tell": "Cooled water, dipping down on its way to the pump.",
+   "door": 0
+  },
+  "cold_leg_2": {
+   "role": "cold",
+   "part": "Cold leg",
+   "tell": "Back to the vessel.",
+   "door": 0
+  },
+  "steam_line_2": {
+   "role": "steam",
+   "part": "Main steam line",
+   "tell": "Steam to the turbine.",
+   "door": 0
+  },
+  "feed_line_2": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "The turbine's steam, turned back into water, coming home to boil again.",
+   "door": 0
+  },
+  "nozzle_hot_3": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "nozzle_cold_3": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "sg_3": {
+   "role": "steel",
+   "part": "Steam generator",
+   "tell": "Hot water from the core runs through thousands of thin tubes. The water outside them boils. The two never mix.",
+   "door": 0
+  },
+  "sg_3_door": {
+   "role": "steel",
+   "part": "Steam generator",
+   "tell": "Hot water from the core runs through thousands of thin tubes. The water outside them boils. The two never mix.",
+   "door": 1
+  },
+  "sg_3_tubesheet": {
+   "role": "dark",
+   "part": "Tubesheet",
+   "tell": "Every tube ends here. Below it is the core's water, above it is the water that boils.",
+   "door": 0
+  },
+  "sg_3_divider": {
+   "role": "dark",
+   "part": "Divider plate",
+   "tell": "Hot water comes in on one side and leaves on the other. The only way across is through the tubes.",
+   "door": 0
+  },
+  "sg_3_tube_1": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_2": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_3": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_4": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_5": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_6": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_7": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_8": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_9": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_10": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_11": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_12": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_13": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_tube_14": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_3_nozzle_in": {
+   "role": "steel",
+   "part": "Steam generator nozzle",
+   "tell": "Where a pipe joins the bowl at the bottom.",
+   "door": 0
+  },
+  "sg_3_nozzle_out": {
+   "role": "steel",
+   "part": "Steam generator nozzle",
+   "tell": "Where a pipe joins the bowl at the bottom.",
+   "door": 0
+  },
+  "rcp_3": {
+   "role": "steel",
+   "part": "Reactor coolant pump",
+   "tell": "Pushes the water round the loop.",
+   "door": 0
+  },
+  "rcp_3_stand": {
+   "role": "dark",
+   "part": "Pump seals and coupling",
+   "tell": "The shaft runs up through here. Its seals are cooled all the time.",
+   "door": 0
+  },
+  "rcp_3_motor": {
+   "role": "cream",
+   "part": "Pump motor",
+   "tell": "A heavy flywheel on top keeps the water moving for a while if the power is lost.",
+   "door": 0
+  },
+  "hot_leg_3": {
+   "role": "hot",
+   "part": "Hot leg",
+   "tell": "Water straight from the core, on its way to the steam generator.",
+   "door": 0
+  },
+  "crossover_3": {
+   "role": "cross",
+   "part": "Crossover leg",
+   "tell": "Cooled water, dipping down on its way to the pump.",
+   "door": 0
+  },
+  "cold_leg_3": {
+   "role": "cold",
+   "part": "Cold leg",
+   "tell": "Back to the vessel.",
+   "door": 0
+  },
+  "steam_line_3": {
+   "role": "steam",
+   "part": "Main steam line",
+   "tell": "Steam to the turbine.",
+   "door": 0
+  },
+  "feed_line_3": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "The turbine's steam, turned back into water, coming home to boil again.",
+   "door": 0
+  },
+  "nozzle_hot_4": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "nozzle_cold_4": {
+   "role": "steel",
+   "part": "Vessel nozzle",
+   "tell": "Where a pipe joins the vessel.",
+   "door": 0
+  },
+  "sg_4": {
+   "role": "steel",
+   "part": "Steam generator",
+   "tell": "Hot water from the core runs through thousands of thin tubes. The water outside them boils. The two never mix.",
+   "door": 0
+  },
+  "sg_4_door": {
+   "role": "steel",
+   "part": "Steam generator",
+   "tell": "Hot water from the core runs through thousands of thin tubes. The water outside them boils. The two never mix.",
+   "door": 1
+  },
+  "sg_4_tubesheet": {
+   "role": "dark",
+   "part": "Tubesheet",
+   "tell": "Every tube ends here. Below it is the core's water, above it is the water that boils.",
+   "door": 0
+  },
+  "sg_4_divider": {
+   "role": "dark",
+   "part": "Divider plate",
+   "tell": "Hot water comes in on one side and leaves on the other. The only way across is through the tubes.",
+   "door": 0
+  },
+  "sg_4_tube_1": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_2": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_3": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_4": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_5": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_6": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_7": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_8": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_9": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_10": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_11": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_12": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_13": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_tube_14": {
+   "role": "tubes",
+   "part": "Steam generator tubes",
+   "tell": "A few of the 3,388 in each one. All the heat goes through their walls.",
+   "door": 0
+  },
+  "sg_4_nozzle_in": {
+   "role": "steel",
+   "part": "Steam generator nozzle",
+   "tell": "Where a pipe joins the bowl at the bottom.",
+   "door": 0
+  },
+  "sg_4_nozzle_out": {
+   "role": "steel",
+   "part": "Steam generator nozzle",
+   "tell": "Where a pipe joins the bowl at the bottom.",
+   "door": 0
+  },
+  "rcp_4": {
+   "role": "steel",
+   "part": "Reactor coolant pump",
+   "tell": "Pushes the water round the loop.",
+   "door": 0
+  },
+  "rcp_4_stand": {
+   "role": "dark",
+   "part": "Pump seals and coupling",
+   "tell": "The shaft runs up through here. Its seals are cooled all the time.",
+   "door": 0
+  },
+  "rcp_4_motor": {
+   "role": "cream",
+   "part": "Pump motor",
+   "tell": "A heavy flywheel on top keeps the water moving for a while if the power is lost.",
+   "door": 0
+  },
+  "hot_leg_4": {
+   "role": "hot",
+   "part": "Hot leg",
+   "tell": "Water straight from the core, on its way to the steam generator.",
+   "door": 0
+  },
+  "crossover_4": {
+   "role": "cross",
+   "part": "Crossover leg",
+   "tell": "Cooled water, dipping down on its way to the pump.",
+   "door": 0
+  },
+  "cold_leg_4": {
+   "role": "cold",
+   "part": "Cold leg",
+   "tell": "Back to the vessel.",
+   "door": 0
+  },
+  "steam_line_4": {
+   "role": "steam",
+   "part": "Main steam line",
+   "tell": "Steam to the turbine.",
+   "door": 0
+  },
+  "feed_line_4": {
+   "role": "feed",
+   "part": "Feedwater line",
+   "tell": "The turbine's steam, turned back into water, coming home to boil again.",
+   "door": 0
+  },
+  "pressurizer": {
+   "role": "steel",
+   "part": "Pressurizer",
+   "tell": "The one place in the loops where water is let boil. The steam at the top is a spring that holds the pressure.",
+   "door": 0
+  },
+  "pressurizer_door": {
+   "role": "steel",
+   "part": "Pressurizer",
+   "tell": "The one place in the loops where water is let boil. The steam at the top is a spring that holds the pressure.",
+   "door": 1
+  },
+  "pressurizer_water": {
+   "role": "pzr",
+   "part": "Water in the pressurizer",
+   "tell": "Kept just at boiling by heaters at the bottom.",
+   "door": 0
+  },
+  "heater_1": {
+   "role": "dark",
+   "part": "Pressurizer heater",
+   "tell": "On when the pressure is low.",
+   "door": 0
+  },
+  "heater_2": {
+   "role": "dark",
+   "part": "Pressurizer heater",
+   "tell": "On when the pressure is low.",
+   "door": 0
+  },
+  "heater_3": {
+   "role": "dark",
+   "part": "Pressurizer heater",
+   "tell": "On when the pressure is low.",
+   "door": 0
+  },
+  "heater_4": {
+   "role": "dark",
+   "part": "Pressurizer heater",
+   "tell": "On when the pressure is low.",
+   "door": 0
+  },
+  "heater_5": {
+   "role": "dark",
+   "part": "Pressurizer heater",
+   "tell": "On when the pressure is low.",
+   "door": 0
+  },
+  "heater_6": {
+   "role": "dark",
+   "part": "Pressurizer heater",
+   "tell": "On when the pressure is low.",
+   "door": 0
+  },
+  "heater_7": {
+   "role": "dark",
+   "part": "Pressurizer heater",
+   "tell": "On when the pressure is low.",
+   "door": 0
+  },
+  "heater_8": {
+   "role": "dark",
+   "part": "Pressurizer heater",
+   "tell": "On when the pressure is low.",
+   "door": 0
+  },
+  "heater_9": {
+   "role": "dark",
+   "part": "Pressurizer heater",
+   "tell": "On when the pressure is low.",
+   "door": 0
+  },
+  "heater_10": {
+   "role": "dark",
+   "part": "Pressurizer heater",
+   "tell": "On when the pressure is low.",
+   "door": 0
+  },
+  "surge_line": {
+   "role": "pzr",
+   "part": "Surge line",
+   "tell": "When the water in the loops swells, it goes up this pipe.",
+   "door": 0
+  },
+  "spray_line": {
+   "role": "cold",
+   "part": "Spray line",
+   "tell": "Cold water sprayed into the steam, to bring the pressure down.",
+   "door": 0
+  },
+  "floor": {
+   "role": "dark",
+   "part": "Floor",
+   "tell": "A piece of it, to stand on.",
+   "door": 0
+  },
+  "person": {
+   "role": "person",
+   "part": "A person, 1.75 m tall",
+   "tell": "For size.",
+   "door": 0
+  }
+ }
+}
