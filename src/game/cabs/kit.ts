@@ -24,17 +24,21 @@ export interface In {
   ay: number;
   /** The key that has just gone down. */
   key: string | null;
+  /** E, or the Use button, being held. Only for a game that asks for it (Cab.use). */
+  use: boolean;
   /** You last used a pointer. False once you touch the keyboard. */
   pointer: boolean;
   /** The pointer is on the picture. */
   on: boolean;
 }
-export const idle = (): In => ({ mx: 160, my: 90, held: false, hit: false, let: false, ax: 0, ay: 0, key: null, pointer: true, on: false });
+export const idle = (): In => ({ mx: 160, my: 90, held: false, hit: false, let: false, ax: 0, ay: 0, key: null, use: false, pointer: true, on: false });
 
 export interface Over {
   score: number;
   head: string;
   line: string;
+  /** What your best is counted in, when it isn't the score: a name for it, how many, and what they are. */
+  best?: { id: string; n: number; what: string };
 }
 /** What a game tells the cabinet as it goes: sounds to play, things for the host to say something about. */
 export interface Base {
@@ -55,11 +59,28 @@ export interface Fresh {
   /** Which part of it to start at, if you've come for that part. */
   from?: string;
 }
+/** One thing to learn. It waits until you've done it. */
+export interface Lesson<S> {
+  say: string;
+  /** The same thing for a thumb, when the words are different. */
+  touch?: string;
+  /** What to look at, in the picture's own pixels. */
+  at?: (s: S, t: number) => [number, number, number, number] | null;
+  /** Set the scene for it, once. */
+  set?: (s: S) => void;
+  /** Keep it set, every step. */
+  keep?: (s: S, dt: number) => void;
+  /** Just something to read. The picture stops until you press. */
+  read?: boolean;
+  done?: (s: S, i: In) => boolean;
+}
 export interface Extra {
   id: string;
   label: string;
   /** The key that does the same. */
   key: string;
+  /** It's held, not pressed: this is the Use button. */
+  use?: boolean;
 }
 export interface Cab<S extends Base = Base> {
   id: string;
@@ -72,15 +93,23 @@ export interface Cab<S extends Base = Base> {
   h: number;
   /** How to play, in three lines or fewer. The bold word first. */
   how: [string, string][];
+  /** The same for a phone, when it's not the same. */
+  thumbs?: [string, string][];
   fresh(o: Fresh): S;
   step(s: S, i: In, dt: number): void;
-  draw(g: G, s: S, o: { now: number; calm: boolean; look?: PlayerLook }): void;
+  draw(g: G, s: S, o: { now: number; calm: boolean; look?: PlayerLook; touch?: boolean }): void;
   /** The line of figures over the picture. Short: it has to fit a phone. */
   hud(s: S): string[];
   /** The thumb pad, on a phone. */
   pad?: boolean;
+  /** E is for using things here, and doesn't fire. */
+  use?: boolean;
+  /** More than one way to play it. The first is the one that has levels. */
+  modes?: { id: string; label: string; line: string; clear?: number }[];
   /** Buttons under the picture, for things a finger can't reach any other way. */
   extra?(s: S): Extra[];
+  /** Being shown how. Every step's something you do, in the game itself, with nothing at stake. */
+  lesson?: { fresh?(o: Fresh): S; steps: Lesson<S>[] };
   /** Pictures to have ready before the first frame. */
   art: string[];
 }
@@ -261,4 +290,15 @@ export function meter(g: G, x: number, y: number, w: number, h: number, v: numbe
   if (good) box(g, x + Math.round(w * good[0]), y, Math.max(2, Math.round(w * (good[1] - good[0]))), h, "#7fae5a");
   box(g, x, y + (good ? Math.floor(h / 2) - 1 : 0), Math.round(w * clamp(v, 0, 1)), good ? 3 : h, c);
   box(g, x, y, w, 1, "rgba(255,240,210,0.28)");
+}
+
+/** Brackets round the thing you're being shown, and an arrow at it. */
+export function point(g: G, at: [number, number, number, number], t: number, w: number, h: number): void {
+  const k = Math.sin(t * 5) * 1.5, x = clamp(at[0] - 3 - k, 2, w - 8), y = clamp(at[1] - 3 - k, 2, h - 8), x1 = clamp(at[0] + at[2] + 3 + k, 8, w - 2), y1 = clamp(at[1] + at[3] + 3 + k, 8, h - 2), q = Math.min(9, (x1 - x) / 3, (y1 - y) / 3);
+  const run = (c: string, lw: number) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); for (const [px, py, sx, sy] of [[x, y, 1, 1], [x1, y, -1, 1], [x, y1, 1, -1], [x1, y1, -1, -1]]) { g.moveTo(px + sx * q, py); g.lineTo(px, py); g.lineTo(px, py + sy * q); } g.stroke(); };
+  g.lineCap = "square"; run("#2a1610", 4.5); run("#ffe080", 2.2);
+  // Something big enough doesn't need an arrow as well, and the arrow would only cover what's next to it.
+  if (x1 - x > 96 && y1 - y > 56) return;
+  const mx = (x + x1) / 2, up = y > 26, ty = up ? y - 5 - Math.abs(k) * 2 : y1 + 5 + Math.abs(k) * 2, d = up ? 1 : -1;
+  for (const [c, r] of [["#2a1610", 9], ["#ffe080", 6.5]] as const) { g.fillStyle = c; g.beginPath(); g.moveTo(mx, ty + (r === 9 ? 2 : 0) * d); g.lineTo(mx - r, ty - r * 1.25 * d); g.lineTo(mx + r, ty - r * 1.25 * d); g.closePath(); g.fill(); }
 }

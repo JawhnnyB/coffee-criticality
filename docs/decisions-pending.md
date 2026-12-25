@@ -862,3 +862,13 @@ The owner asked for all three on 23 December: fix the reactor lessons, put the n
 - **A big fish counts for two.** Catfish and up.
 - **Load is eight turns** and Phys has three boards. `sim.ts` isn't edited, so its line about five turns is reworded after it's written (`payCab` in `GameApp.tsx`).
 - **Levels carry into next week.** They used to start again every Monday.
+
+## Endless zombies, and being shown how (24 December 2026)
+
+- **What opens Horde's levels** went from 40 and 55 to 60 and 75, because a night's longer now. Endless doesn't open levels. (`src/game/cabLevels.ts`)
+- **Rods isn't critical in the same place twice.** The physics is the same (`academy/physics.ts` isn't edited). Each run adds its own bit of boron, from 220 pcm less to 760 pcm more, and gives you an estimate that's out by up to 18 steps.
+- **Pebble has a bit of helium you can steer with.** Real pebbles aren't steered, and the end card says so.
+- **Load's three points for keeping it cool** come off one for every two warm turns, not one for each.
+- **Your best scores and which lessons you've had** are kept with the look and the campaign (`src/game/arcadeBook.ts`, in the profile), not in the save. `save.ts` isn't edited.
+- **Delay's lesson is in front of it** (`src/game/cabs/DelayDoor.tsx`). It copies the game's numbers, so if `DelayGame.tsx` is ever changed, `src/game/cabs/delay.ts` has to be changed with it.
+- **Real gun names:** MP-40, M1 carbine, M-16 and AK are the owner's list and one more. The others are plain words.

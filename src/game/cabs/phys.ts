@@ -71,7 +71,7 @@ export function measure(c: Cell, r: Rnd, histories = 6000): number {
   }
   return kOf(t);
 }
-const start = (at: { x: number; y: number }, r: Rnd): Neutron => { const a = r() * Math.PI * 2; return { x: at.x, y: at.y, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, hot: true }; };
+export const start = (at: { x: number; y: number }, r: Rnd): Neutron => { const a = r() * Math.PI * 2; return { x: at.x, y: at.y, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, hot: true }; };
 
 // The core board: one line across it, by diffusion. dφ/dt = D φ'' + (what it makes − what it eats) φ, kept at the same total.
 const NX = 56, X0 = 16, WX = 288;
@@ -100,7 +100,7 @@ export interface Phys extends Base {
 export const HOLD = { pin: 10, core: 9 }, BAND = { pin: 0.06, core: 0.09 }, HIST = 240, BUDGET = 18;
 export const GOAL = { k: 0.045, sd: 0.045 };
 export function stats(s: Phys): { k: number; sd: number } { const g = s.gens, n = g.length; if (!n) return { k: 1, sd: 1 }; const m = g.reduce((a, b) => a + b, 0) / n; if (n < 2) return { k: m, sd: 0.2 }; return { k: m, sd: Math.sqrt(g.reduce((a, b) => a + (b - m) ** 2, 0) / (n - 1) / n) }; }
-function board(s: Phys, to: Phys["board"]): void {
+export function board(s: Phys, to: Phys["board"]): void {
   s.board = to; s.hold = 0; s.bad = 0; s.bt = 0; s.ev = 0; s.note = ""; s.noteT = 0; s.flash = [];
   if (to === "mc") { s.cell = { ...s.cell, xe: 0, heat: 0, steam: 0, insert: s.rnd() < 0.5 ? 0.12 : 0.9 }; s.list = []; s.gens = []; s.gen = { fis: 0, cap: 0 }; s.sites = [{ x: CX, y: CY }]; s.flying = false; s.fired = 0; s.at = s.cell.insert; }
   s.says.push(to);

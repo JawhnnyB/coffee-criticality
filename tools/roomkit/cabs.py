@@ -75,7 +75,7 @@ def zed_sheet(k):
     for i, view in enumerate(('front', 'side', 'back')): sh.alpha_composite(chibi.render(make(view, 0), pal), (i * 32, 192))
     chibi.STRIDE = 1.0; chibi.pal_for = _pal; return sh
 def horde():
-    s = Sheet(192); S, D, B = STEEL, hx('#4a5458'), hx('#2e3438')
+    s = Sheet(256); S, D, B = STEEL, hx('#4a5458'), hx('#2e3438')
     def gun(name, w, f): s.draw(f'gun_{name}', w, 12, f)
     gun('pistol', 14, lambda c: (c.r(1, 3, 12, 5, INK), c.r(2, 4, 10, 2, S), c.r(2, 4, 10, 1, lit(S, .5)), c.r(2, 7, 5, 5, INK), c.r(3, 6, 3, 5, WOOD)))
     gun('pump', 26, lambda c: (c.r(0, 4, 8, 6, INK), c.r(1, 5, 6, 4, WOODL), c.r(1, 5, 6, 1, lit(WOODL, .4)), c.r(7, 3, 18, 4, INK), c.r(8, 4, 16, 2, D), c.r(8, 4, 16, 1, S), c.r(14, 6, 7, 4, INK), c.r(15, 7, 5, 2, WOOD)))
@@ -87,10 +87,139 @@ def horde():
     s.draw('heart_off', 13, 12, lambda c: (c.r(1, 1, 5, 3, INK), c.r(7, 1, 5, 3, INK), c.r(0, 2, 13, 5, INK), c.r(1, 6, 11, 2, INK), c.r(2, 8, 9, 1, INK), c.r(3, 9, 7, 1, INK), c.r(4, 10, 5, 1, INK), c.r(5, 11, 3, 1, INK), c.r(2, 2, 3, 2, hx('#5a4a48')), c.r(8, 2, 3, 2, hx('#5a4a48')), c.r(1, 3, 11, 3, hx('#5a4a48')), c.r(2, 6, 9, 1, hx('#5a4a48')), c.r(3, 7, 7, 1, hx('#4a3c3a')), c.r(4, 8, 5, 1, hx('#4a3c3a')), c.r(5, 9, 3, 1, hx('#4a3c3a'))))
     s.draw('coffee', 16, 16, lambda c: (c.r(2, 4, 11, 12, INK), c.r(3, 5, 9, 10, PAPER), c.r(3, 8, 9, 4, hx('#c8503e')), c.r(1, 2, 13, 4, INK), c.r(2, 3, 11, 2, hx('#6a3a20')), c.r(2, 3, 11, 1, hx('#a06a3c')), c.r(4, 5, 1, 9, hx('#ffffff'))))
     s.draw('crate', 26, 24, lambda c: (c.r(0, 0, 26, 24, INK), c.r(1, 1, 24, 9, WOODL), c.r(1, 1, 24, 1, lit(WOODL, .4)), c.r(1, 10, 24, 13, WOOD), c.r(1, 10, 24, 1, INK), c.r(4, 12, 18, 9, INK), c.r(5, 13, 16, 7, hx('#e8b830')), words(c, 8, 14, 'NEW', INK)))
+    more_horde(s)
     return s
 
 def zeds():
     out = Image.new('RGBA', (256 * 4, 256), (0, 0, 0, 0)); [out.paste(zed_sheet(k), (i * 256, 0)) for i, k in enumerate(ZEDS)]; return out
+
+# ------------------------------------------------------------------------------------------------ Horde, all of the plant
+def inked(im, line=None):
+    """One dark line round whatever's been drawn, the way everything in the plant has one."""
+    line = tuple(line or INK)[:3] + (255,); W, H = im.size; out = Image.new('RGBA', (W + 2, H + 2), (0, 0, 0, 0)); a = im.getchannel('A').point(lambda v: 255 if v > 100 else 0); ink = Image.new('RGBA', im.size, line)
+    for dx, dy in ((0, 1), (2, 1), (1, 0), (1, 2)): out.paste(ink, (dx, dy), a)
+    out.alpha_composite(im, (1, 1)); return out
+class Draw:
+    """Plain filled shapes, for inked() to go round."""
+    def __init__(s, w, h): s.im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); s.d = ImageDraw.Draw(s.im)
+    def p(s, pts, c): s.d.polygon([(round(x), round(y)) for x, y in pts], fill=tuple(hx(c)) if isinstance(c, str) else tuple(c)); return s
+    def e(s, x, y, rx, ry, c): s.d.ellipse([round(x - rx), round(y - ry), round(x + rx), round(y + ry)], fill=tuple(hx(c)) if isinstance(c, str) else tuple(c)); return s
+    def l(s, pts, c, w=2): s.d.line([(round(x), round(y)) for x, y in pts], fill=tuple(hx(c)) if isinstance(c, str) else tuple(c), width=w); return s
+    def r(s, x, y, w, h, c): s.d.rectangle([x, y, x + w - 1, y + h - 1], fill=tuple(hx(c)) if isinstance(c, str) else tuple(c)); return s
+def crawl_sheet():
+    """The ones a grenade didn't quite finish. Four of them, three ways round, eight frames, 40 by 40."""
+    out = Image.new('RGBA', (320 * 4, 120), (0, 0, 0, 0))
+    for n, k in enumerate(ZEDS):
+        sh = zed_sheet(k); skin, skinS, _, top, pants, _, _ = ZEDS[k]; topS = mix(hx(top), hx('#201828'), .32); topL = lit(hx(top), .2)
+        head = lambda row: sh.crop((0, row * 64 + 20, 32, row * 64 + 43))
+        for f in range(8):
+            a, b = math.sin(f / 8 * math.tau), math.sin(f / 8 * math.tau + math.pi); bob = round(abs(a))
+            # coming at you: shoulders behind the head, and a hand each side, one reaching while the other drags
+            d = Draw(38, 38); d.p([(11, 9), (27, 9), (28, 20), (10, 20)], topS).p([(12, 4), (25, 3), (28, 12), (10, 12)], pants); d.r(13, 1, 4, 4, '#8a2a3a').r(20, 0, 4, 4, '#8a2a3a')
+            for x, q in ((6, a), (28, b)): y = 24 + round(q * 5); d.p([(x + 1 if x < 19 else x, 14), (x + 5, 14), (x + 5, y), (x, y)], topL); d.r(x, y, 5, 5, skin).r(x, y + 3, 5, 2, skinS)
+            im = inked(d.im); im.alpha_composite(head(0), (4, 14 + bob)); out.alpha_composite(im, (n * 320 + f * 40, 0))
+            # side on: flat out, head up, arm over arm
+            d = Draw(38, 38); d.p([(4, 27), (16, 22), (24, 24), (24, 34), (14, 35), (4, 34)], topS).p([(6, 27), (16, 23), (23, 25), (22, 28), (8, 30)], topL).p([(0, 29), (6, 27), (6, 34), (1, 34)], pants).r(0, 30, 2, 3, '#8a2a3a')
+            im = inked(d.im); im.alpha_composite(head(1), (8, 8 + bob)); d = Draw(38, 38)
+            for q, c in ((b, topS), (a, topL)): x = 27 + round(q * 5); d.p([(20, 29), (x, 30), (x, 34), (20, 34)], c); d.r(x, 30, 5, 4, skin).r(x, 33, 5, 1, skinS)
+            im.alpha_composite(inked(d.im), (0, 0)); out.alpha_composite(im, (n * 320 + f * 40, 40))
+            # going away: the head's further off, and the rest of it follows
+            d = Draw(38, 38); d.p([(11, 20), (27, 20), (28, 30), (22, 34), (18, 31), (14, 35), (10, 30)], topS).p([(12, 20), (26, 20), (26, 25), (12, 25)], topL).r(14, 31, 4, 4, '#8a2a3a').r(21, 31, 4, 4, '#8a2a3a')
+            for x, q in ((5, a), (29, b)): y = 12 - round(q * 5); d.p([(x, y), (x + 5, y), (x + 5, 24), (x + 1, 24)], topL); d.r(x, y - 3, 5, 4, skin)
+            im = inked(d.im); im.alpha_composite(head(2), (4, bob)); out.alpha_composite(im, (n * 320 + f * 40, 80))
+    return out
+def dogs():
+    """The lot's dogs, after. Three ways round, six frames of a run, 56 by 40."""
+    B, L, D, T, R = '#4a3c44', '#6e5a60', '#33282e', '#c8584a', '#e8dcc0'; out = Image.new('RGBA', (56 * 6, 120), (0, 0, 0, 0))
+    for f in range(6):
+        q = f / 6 * math.tau; s, c = math.sin(q), math.cos(q); up = round(-abs(math.sin(q)) * 3)
+        d = Draw(54, 38); y = 16 + up      # side on. A gallop: gathered, then stretched
+        def leg(x, reach, col, hind):
+            kx, ky = x + reach * 5 + (3 if hind else -1), y + 13; fx, fy = x + reach * 11, min(36, y + 21 - max(0, -reach) * 3); d.l([(x, y + 7), (kx, ky), (fx, fy)], col, 4); d.r(round(fx) - 1, round(fy) - 1, 5, 3, col)
+        leg(14, s * .8 - .2, D, True); leg(35, -s * .9 + .1, D, False)
+        d.l([(9, y + 3), (3, y - 2 + round(c * 2)), (0, y - 1 + round(c * 3))], B, 3)
+        d.p([(8, y), (16, y - 3), (30, y - 4), (40, y - 3), (42, y + 6), (36, y + 11), (26, y + 7), (16, y + 9), (8, y + 7)], B); d.p([(11, y), (17, y - 2), (30, y - 3), (39, y - 2), (37, y + 1), (18, y + 2)], L)
+        [d.l([(x, y + 1), (x - 1, y + 6)], R, 1) for x in (24, 28, 32)]; d.p([(18, y + 2), (22, y + 1), (22, y + 6), (18, y + 7)], T)
+        leg(12, s, B, True); leg(38, -s, B, False)
+        d.p([(37, y - 3), (43, y - 11), (48, y - 10), (53, y - 5), (53, y - 2), (47, y), (43, y + 4)], B); d.p([(42, y - 9), (41, y - 15), (46, y - 11)], D); d.p([(47, y - 2), (53, y - 1), (52, y + 2), (47, y + 1)], T); [d.r(x, y - 2, 1, 2, R) for x in (49, 51)]
+        im = inked(d.im); im.putpixel((48, y - 7), (255, 208, 80, 255)); im.putpixel((49, y - 7), (255, 208, 80, 255)); out.alpha_composite(im, (f * 56, 0))
+        for row, back in ((1, False), (2, True)):      # head on, and going away
+            d = Draw(54, 38); y = 12 + up
+            for x, r_ in ((19, s), (32, -s)): d.l([(x + 1, y + 8), (x, y + 15), (x, y + 21 + round(r_ * 3))], D if back else B, 4)
+            d.e(27, y + 6, 9, 9, B); d.e(27, y + 3, 7, 5, L if back else B)
+            for x, r_ in ((21, -s), (30, s)): d.l([(x + 1, y + 10), (x + 1, y + 17), (x + 1, y + 23 + round(r_ * 3))], B if back else D, 4)
+            if back: d.l([(27, y - 1), (27 + round(c * 3), y - 7), (27 + round(c * 6), y - 10)], B, 3); d.e(27, y - 3, 6, 4, D); d.p([(21, y - 4), (21, y - 10), (25, y - 6)], D); d.p([(33, y - 4), (33, y - 10), (29, y - 6)], D)
+            else: d.e(27, y + 3, 7, 7, B); d.p([(20, y), (18, y - 8), (24, y - 3)], D); d.p([(34, y), (36, y - 8), (30, y - 3)], D); d.p([(23, y + 5), (31, y + 5), (30, y + 11), (24, y + 11)], T); d.e(27, y + 4, 4, 2, L); d.r(26, y + 3, 3, 2, D); [d.r(x, y + 6, 1, 2, R) for x in (24, 26, 28, 30)]
+            im = inked(d.im)
+            if not back: [im.putpixel((x, y + 2), (255, 208, 80, 255)) for x in (24, 25, 31, 32)]
+            out.alpha_composite(im, (f * 56, row * 40))
+    return out
+def more_horde(s):
+    S, D, B, BR = STEEL, hx('#4a5458'), hx('#2e3438'), hx('#c8a040')
+    def gun(name, w, f): s.draw(f'gun_{name}', w, 12, f)
+    gun('bolt', 34, lambda c: (c.r(0, 4, 11, 7, INK), c.r(1, 5, 9, 5, WOODL), c.r(1, 5, 9, 1, lit(WOODL, .4)), c.r(9, 4, 14, 5, INK), c.r(10, 5, 12, 3, WOOD), c.r(12, 3, 22, 3, INK), c.r(13, 4, 20, 1, S), c.r(15, 1, 9, 3, INK), c.r(16, 2, 7, 1, hx('#8fd0e0')), c.r(12, 6, 3, 4, INK), c.r(13, 7, 1, 2, S)))
+    gun('carbine', 30, lambda c: (c.r(0, 4, 10, 6, INK), c.r(1, 5, 8, 4, WOODL), c.r(1, 5, 8, 1, lit(WOODL, .4)), c.r(9, 3, 12, 5, INK), c.r(10, 5, 10, 2, WOOD), c.r(10, 4, 11, 1, S), c.r(20, 3, 10, 3, INK), c.r(21, 4, 8, 1, S), c.r(12, 7, 4, 5, INK), c.r(13, 8, 2, 3, D), c.r(27, 1, 2, 3, INK)))
+    gun('mp40', 26, lambda c: (c.r(0, 4, 8, 2, INK), c.r(0, 6, 2, 4, INK), c.r(1, 8, 7, 2, INK), c.r(6, 3, 12, 5, INK), c.r(7, 4, 10, 2, D), c.r(7, 4, 10, 1, S), c.r(17, 3, 9, 3, INK), c.r(18, 4, 7, 1, S), c.r(13, 7, 4, 5, INK), c.r(14, 7, 2, 4, D), c.r(8, 7, 3, 5, INK), c.r(9, 8, 1, 3, WOOD)))
+    gun('steam', 28, lambda c: (c.r(0, 3, 9, 7, INK), c.r(1, 4, 7, 5, hx('#c8503e')), c.r(1, 4, 7, 1, hx('#ff9a88')), c.r(8, 4, 12, 5, INK), c.r(9, 5, 10, 3, BR), c.r(9, 5, 10, 1, lit(BR, .5)), c.r(19, 2, 9, 8, INK), c.r(20, 3, 7, 6, BR), c.r(20, 3, 7, 1, lit(BR, .5)), c.r(26, 4, 2, 4, hx('#c8e8f0')), c.r(12, 8, 3, 4, INK), c.r(11, 1, 5, 4, INK), c.circle(13, 2, 1, hx('#e0483a'), False)))
+    s.draw('bomb', 11, 13, lambda c: (c.r(4, 0, 4, 4, INK), c.r(5, 1, 2, 2, S), c.r(8, 1, 3, 5, INK), c.r(9, 2, 1, 3, S), c.circle(5, 8, 4, hx('#5a6a3c')), c.r(3, 6, 2, 1, hx('#a8b878')), c.r(2, 8, 7, 1, hx('#3e4a2a')), c.r(5, 5, 1, 7, hx('#3e4a2a'))))
+    for i, (w, t) in enumerate(((36, -1), (34, 2), (37, 1), (33, -2))):
+        def plank(c, w=w, t=t): poly(c, [(0, 3 + max(0, -t)), (w - 1, 3 + max(0, t) - (0 if t > 0 else 0)), (w - 1, 9 + max(0, t)), (0, 9 + max(0, -t))], [WOODL, WOOD, lit(WOODL, .08), mix(WOOD, WOODL, .5)][i]); c.d.line([(3, 6 + max(0, -t)), (w - 5, 6 + max(0, t))], fill=tuple(WOODD)); [c.r(x, 5 + (max(0, -t) if x < 9 else max(0, t)), 2, 2, S) for x in (3, w - 6)]
+        s.draw(f'plank{i}', 38, 13, plank)
+    s.draw('gap_h', 44, 20, lambda c: (poly(c, [(0, 5), (6, 0), (13, 3), (22, 0), (33, 2), (40, 0), (43, 6), (43, 19), (0, 19)], hx('#120c10')), [c.r(x, y, w, 3, hx('#8a7a6a')) or c.r(x, y, w, 1, hx('#b8a894')) for x, y, w in ((1, 3, 5), (11, 1, 4), (24, 0, 6), (37, 2, 5))]))
+    s.draw('gap_v', 20, 48, lambda c: (poly(c, [(4, 0), (17, 4), (14, 12), (19, 22), (15, 33), (18, 42), (4, 47), (0, 47), (0, 0)], hx('#120c10')), [c.r(x, y, 3, h, hx('#8a7a6a')) or c.r(x, y, 1, h, hx('#b8a894')) for x, y, h in ((15, 3, 5), (15, 15, 6), (14, 28, 5), (15, 39, 4))]))
+    # what's in the way: everything somebody could drag there
+    def crate(c, x, y, w, h, col): c.r(x, y, w, h, INK); c.r(x + 1, y + 1, w - 2, 5, lit(hx(col), .28)); c.r(x + 1, y + 6, w - 2, h - 7, hx(col)); c.r(x + 1, y + 6, w - 2, 1, INK); c.d.line([(x + 2, y + 8), (x + w - 3, y + h - 3)], fill=tuple(drk(hx(col), .3))); c.d.line([(x + w - 3, y + 8), (x + 2, y + h - 3)], fill=tuple(drk(hx(col), .3)))
+    def cabinet(c, x, y, w, h): k = hx('#7f949c'); c.r(x, y, w, h, INK); c.r(x + 1, y + 1, w - 2, h - 2, k); c.r(x + 1, y + 1, w - 2, 3, lit(k, .35)); [(c.r(x + 2, yy, w - 4, 1, INK), c.r(x + w // 2 - 2, yy + 3, 5, 2, INK)) for yy in range(y + 5, y + h - 5, 8)]
+    def chair(c, x, y): r_ = hx('#c8503e'); c.r(x, y, 13, 9, INK); c.r(x + 1, y + 1, 11, 7, r_); c.r(x + 1, y + 1, 11, 1, lit(r_, .4)); [c.d.line([(x + a, y + 9), (x + a + b, y + 16)], fill=tuple(INK), width=2) for a, b in ((2, -2), (10, 3))]
+    def tape(c, pts): c.d.line(pts, fill=tuple(INK), width=6); c.d.line(pts, fill=tuple(hx('#e8b830')), width=4); (x0, y0), (x1, y1) = pts; n = int(math.hypot(x1 - x0, y1 - y0) // 7); [c.r(round(x0 + (x1 - x0) * (i + .5) / n) - 1, round(y0 + (y1 - y0) * (i + .5) / n) - 2, 3, 4, INK) for i in range(n)]
+    s.draw('pile_h', 72, 46, lambda c: (c.ellipse_shadow(36, 42, 34, 4, .3), cabinet(c, 4, 6, 18, 36), crate(c, 20, 20, 24, 22, '#b07a42'), chair(c, 25, 5), crate(c, 43, 10, 20, 32, '#96683a'), c.r(58, 26, 12, 16, INK), c.r(59, 27, 10, 14, hx('#5f8fa8')), c.r(59, 27, 10, 2, hx('#a8d0e0')), tape(c, [(1, 34), (70, 26)])))
+    s.draw('pile_v', 34, 84, lambda c: (c.ellipse_shadow(17, 80, 16, 4, .3), cabinet(c, 5, 2, 20, 34), crate(c, 9, 26, 22, 24, '#96683a'), chair(c, 3, 34), crate(c, 3, 48, 26, 26, '#b07a42'), c.r(16, 62, 16, 18, INK), c.r(17, 63, 14, 16, hx('#5f8fa8')), c.r(17, 63, 14, 2, hx('#a8d0e0')), tape(c, [(1, 60), (32, 44)])))
+    # four coffees, and each machine's lit once there's power to light it
+    for name, col, cup in (('espresso', '#c8503e', '#3a2018'), ('redeye', '#8a3a6a', '#c83a3a'), ('dark', '#5a3a28', '#1e120c'), ('coldbrew', '#3f7aa8', '#a8d8f0')):
+        for on in (0, 1):
+            def machine(c, col=col, cup=cup, on=on):
+                k = hx(col); c.ellipse_shadow(15, 49, 14, 3, .3); c.r(2, 8, 26, 42, INK); c.r(3, 9, 24, 40, k); c.r(3, 9, 2, 40, lit(k, .35)); c.r(25, 9, 2, 40, drk(k, .3)); c.r(0, 0, 30, 11, INK); c.r(1, 1, 28, 9, hx('#ffe6a8') if on else hx('#6a5a50')); c.circle(15, 5, 3, hx(cup), False); c.r(12, 2, 7, 2, hx(cup)); c.r(18, 3, 3, 3, INK); c.r(19, 4, 1, 1, hx('#ffe6a8') if on else hx('#6a5a50'))
+                c.r(6, 14, 18, 18, INK); c.r(7, 15, 16, 16, hx('#2a2024') if not on else hx('#4a3038')); c.r(12, 15, 6, 5, STEELD); c.r(14, 20, 2, 3, STEEL); c.r(11, 25, 8, 6, PAPER if on else hx('#8a8078')); c.r(11, 25, 8, 1, hx(cup)); on and [c.r(x, 22, 1, 2, hx('#ffffff')) for x in (13, 17)]; c.r(5, 35, 20, 9, INK); c.r(6, 36, 18, 7, drk(k, .3)); [c.r(8 + i * 5, 38, 3, 3, (hx(('#7fd0a0', '#ffe080', '#ff9a88')[i]) if on else hx('#4a4044'))) for i in range(3)]
+            s.draw(f'{name}{on}', 31, 53, machine)
+    def raffle(c):
+        c.ellipse_shadow(23, 49, 22, 3, .3); c.r(1, 34, 44, 16, INK); c.r(2, 35, 42, 14, hx('#a8482e')); c.r(2, 35, 42, 2, hx('#e08a5a')); c.r(7, 39, 32, 8, INK); c.r(8, 40, 30, 6, hx('#ffe080')); say(c, 23, 40, 'RAFFLE', INK, 1, True); [c.r(x, 14, 3, 21, INK) or c.r(x + 1, 15, 1, 19, WOODL) for x in (5, 39)]
+        c.circle(23, 20, 15, hx('#c8a040')); c.circle(23, 20, 12, hx('#5a3040')); [c.r(round(23 + math.cos(a) * 8 * (.5 + a % .6)) - 1, round(21 + math.sin(a) * 7) - 1, 4, 3, hx(q)) for a, q in ((.3, '#ffffff'), (1.2, '#ffe080'), (2.1, '#ff9a88'), (3, '#a8d8f0'), (4, '#ffffff'), (5.2, '#a8e0a0'))]; [c.d.line([(23, 20), (round(23 + math.cos(a) * 14), round(20 + math.sin(a) * 14))], fill=tuple(hx('#e8c870'))) for a in (.8, 2.4, 3.9, 5.5)]; c.circle(23, 20, 3, hx('#e8c870')); c.r(42, 18, 5, 4, INK); c.r(44, 12, 3, 8, INK); c.circle(45, 11, 2, hx('#e0483a'))
+    s.draw('raffle', 48, 53, raffle)
+    def bench(c, on):
+        g = hx('#8fd0ff') if on else hx('#4a5a68'); c.ellipse_shadow(29, 47, 28, 3, .3); c.r(1, 22, 56, 10, INK); c.r(2, 23, 54, 7, hx('#8a9aa0')); c.r(2, 23, 54, 1, hx('#d8e4e8')); c.r(3, 31, 52, 17, INK); c.r(4, 32, 50, 15, hx('#4a5a60')); [c.r(x, 34, 11, 11, INK) or c.r(x + 1, 35, 9, 9, hx('#5f7278')) or c.r(x + 4, 39, 3, 1, INK) for x in (6, 41)]; c.r(20, 34, 18, 11, INK); c.r(21, 35, 16, 9, hx('#0e2a4a') if on else hx('#22303a')); [c.r(23 + i * 4, 37, 2, 6, g) for i in range(4)]
+        c.r(11, 4, 5, 20, INK); c.r(12, 5, 3, 18, STEEL); c.r(42, 4, 5, 20, INK); c.r(43, 5, 3, 18, STEEL); c.r(8, 0, 42, 7, INK); c.r(9, 1, 40, 5, hx('#e8b830')); [c.r(x, 1, 3, 5, INK) for x in range(12, 48, 8)]; c.r(26, 6, 6, 6, INK); c.r(27, 7, 4, 4, g); on and (c.blend(16, 12, 26, 11, (143, 208, 255), .28), c.blend(24, 12, 10, 11, (220, 240, 255), .5)); c.r(17, 20, 24, 3, INK); c.r(18, 20, 22, 2, hx('#c8d4d8'))
+    s.draw('bench0', 58, 50, lambda c: bench(c, 0)); s.draw('bench1', 58, 50, lambda c: bench(c, 1))
+    def coin(col): return lambda c: (c.circle(10, 10, 9, hx(col)), c.circle(9, 9, 6, lit(hx(col), .2), False), c.r(5, 4, 4, 1, hx('#ffffff')), c.r(4, 5, 1, 2, hx('#ffffff')))
+    def token_(name, col, f): s.draw(f'd_{name}', 21, 21, lambda c: (coin(col)(c), f(c)))
+    token_('mags', '#5f9a48', lambda c: [(c.r(5 + i * 4, 6, 4, 9, INK), c.r(6 + i * 4, 8, 2, 6, hx('#e8c450')), c.r(6 + i * 4, 6, 2, 2, hx('#f0a060'))) for i in range(3)])
+    token_('oneshot', '#c8403a', lambda c: (c.circle(10, 9, 4, hx('#f8edd6')), c.r(8, 12, 5, 3, INK), c.r(9, 12, 3, 2, hx('#f8edd6')), c.r(8, 8, 2, 2, INK), c.r(11, 8, 2, 2, INK)))
+    token_('double', '#d89a30', lambda c: say(c, 10, 5, 'X2', INK, 2, True))
+    token_('scram', '#3a7ac8', lambda c: (c.r(6, 9, 9, 6, INK), c.r(7, 10, 7, 4, hx('#8a9aa0')), c.r(7, 5, 7, 5, INK), c.r(8, 5, 5, 4, hx('#ff5a4a')), c.r(8, 5, 5, 1, hx('#ffc0b0'))))
+    token_('boards', '#a0703c', lambda c: (c.r(9, 6, 3, 10, INK), c.r(10, 8, 1, 7, WOODL), c.r(5, 4, 11, 5, INK), c.r(6, 5, 9, 3, STEEL)))
+WAYS = {'gallery': (232, 112), 'tunnel': (232, 112), 'stair': (64, 340), 'way_n': (64, 100), 'way_break': (54, 104), 'way_e': (36, 82)}
+def ways():
+    """The bits between the rooms, which nobody had drawn because nobody could go in them."""
+    s = Sheet(560); P1, P2 = hx('#5a6468'), hx('#646e72')
+    def plate(c, x0, y0, w, h, seed=1):
+        c.r(x0, y0, w, h, P1)
+        for y in range(y0, y0 + h, 16):
+            for x in range(x0, x0 + w, 24): q = P2 if ((x - x0) // 24 + (y - y0) // 16) % 2 else P1; c.r(x, y, min(24, x0 + w - x), min(16, y0 + h - y), q)
+        [c.d.line([(x0 + (i * 13) % w, y0 + 2 + (i * 7) % max(1, h - 4)), (min(x0 + w - 1, x0 + (i * 13) % w + 2), y0 + 1 + (i * 7) % max(1, h - 4))], fill=tuple(lit(P2, .2))) for i in range(w * h // 60)]
+        [c.r(x, y0, 1, h, drk(P1, .22)) for x in range(x0 + 24, x0 + w, 24)]; [c.r(x0, y, w, 1, drk(P1, .22)) for y in range(y0 + 16, y0 + h, 16)]
+    def sill(c, x, y, w, h): c.r(x, y, w, h, INK); c.r(x + (1 if w < h else 0), y + (0 if w < h else 1), w - (2 if w < h else 0), h - (0 if w < h else 2), hx('#e8b830')); [c.r(x + (1 if w < h else i), y + (i if w < h else 1), 4 if w < h else 4, 4 if w < h else 4, INK) for i in range(2, max(w, h) - 3, 9)]
+    def hall(c, W, H, wall, pipe, sign_):
+        # y 0-46 the wall you can see, 46-102 the floor, then the lip
+        k = hx(wall); c.r(0, 0, W, H, INK); c.r(0, 1, W, 44, k); [c.r(x, 1, 1, 44, drk(k, .14)) for x in range(0, W, 29)]; c.r(0, 32, W, 13, drk(k, .24)); c.r(0, 31, W, 2, INK); c.r(0, 31, W, 1, lit(k, .5))
+        for y, col in ((6, pipe), (17, '#c8d0d0')): q = hx(col); c.r(0, y, W, 8, INK); c.r(0, y + 1, W, 6, q); c.r(0, y + 1, W, 2, lit(q, .4)); c.r(0, y + 5, W, 2, drk(q, .25)); [(c.r(x, y - 2, 6, 12, INK), c.r(x + 1, y - 1, 4, 10, STEEL), c.r(x + 1, y - 1, 1, 10, hx('#ffffff'))) for x in range(18 if y < 10 else 44, W, 58)]
+        plate(c, 0, 46, W, 58); soft(c, 0, 46, W, 5, .28); c.r(0, 103, W, 3, INK); c.r(0, 105, W, 7, drk(k, .4)); c.r(0, 105, W, 1, lit(k, .2)); c.r(W // 2 - 30, 33, 60, 10, INK); c.r(W // 2 - 29, 34, 58, 8, hx('#2a1c30')); say(c, W // 2, 35, sign_, hx('#ffe6a8'), 1, True)
+        [(c.r(x, 1, 22, 4, INK), c.r(x + 1, 1, 20, 3, hx('#fff0c0'))) for x in (30, W - 52)]; sill(c, 0, 46, 5, 57); sill(c, W - 5, 46, 5, 57)
+    s.draw('gallery', *WAYS['gallery'], lambda c: hall(c, *WAYS['gallery'], '#4a6a84', '#5f9a78', 'REACTOR HALL')); s.draw('tunnel', *WAYS['tunnel'], lambda c: hall(c, *WAYS['tunnel'], '#8a6a4a', '#c86a4a', 'MAINTENANCE'))
+    def shaft(c, W, H, wall, sills=True):
+        k = hx(wall); c.r(0, 0, W, H, INK); c.r(1, 0, 6, H, k); c.r(W - 7, 0, 6, H, k); c.r(5, 0, 2, H, drk(k, .3)); c.r(W - 7, 0, 2, H, lit(k, .2)); plate(c, 7, 0, W - 14, H); soft(c, 7, 0, 4, H, .22); sills and (sill(c, 7, 0, W - 14, 5), sill(c, 7, H - 5, W - 14, 5))
+    s.draw('stair', *WAYS['stair'], lambda c: (shaft(c, *WAYS['stair'], '#5a6a72'), [(c.r(7, y, 50, 2, drk(P1, .4)), c.r(7, y + 2, 50, 1, lit(P2, .3))) for y in range(70, 270, 9)], [(c.r(1, y, 6, 14, INK), c.r(2, y + 1, 4, 12, hx('#e0483a')), c.r(2, y + 1, 4, 2, hx('#ffb0a0'))) for y in (40, 170, 290)]))
+    s.draw('way_n', *WAYS['way_n'], lambda c: shaft(c, *WAYS['way_n'], '#7a6a5a')); s.draw('way_break', *WAYS['way_break'], lambda c: shaft(c, *WAYS['way_break'], '#7a6a5a'))
+    s.draw('way_e', *WAYS['way_e'], lambda c: (c.r(0, 0, 36, 82, INK), c.r(0, 1, 36, 18, hx('#7a6a5a')), c.r(0, 1, 36, 3, hx('#a8947c')), plate(c, 0, 20, 36, 60), soft(c, 0, 20, 36, 5, .28), sill(c, 0, 20, 5, 60), sill(c, 31, 20, 5, 60)))
+    return s
 
 # ------------------------------------------------------------------------------------------------ golf
 HOLES = json.load(open(f'{ROOT}/src/game/cabs/golf-holes.json'))
@@ -420,13 +549,13 @@ def card(i):
     """The cabinet out of the parlor (furnish.py), on its own, for the list of them."""
     import furnish; cv = Cv(384, 256); furnish.cab(cv, i); return cut(cv.im)
 CARDS = ('catch', 'delay', 'rods', 'load', 'phys', 'pebble', 'fish', 'golf', 'bowl', 'horde', 'plot')
-SHEETS = {'horde': horde, 'golf': golf, 'bowl': bowl, 'fish': fish, 'plot': plot, 'catch': catch}
-PLAIN = {'bowl-back': bowl_back, 'fish-back': fish_back, 'plot-back': plot_back, 'catch-back': catch_back, 'zeds': zeds, 'token': token, **{f'card-{n}': (lambda i=i: card(i)) for i, n in enumerate(CARDS)}, **{f'golf-{i + 1}': (lambda i=i: green(i)) for i in range(5)}}                                  # pictures the game cuts up for itself
+SHEETS = {'horde': horde, 'ways': ways, 'golf': golf, 'bowl': bowl, 'fish': fish, 'plot': plot, 'catch': catch}
+PLAIN = {'bowl-back': bowl_back, 'fish-back': fish_back, 'plot-back': plot_back, 'catch-back': catch_back, 'zeds': zeds, 'crawl': crawl_sheet, 'dogs': dogs, 'token': token, **{f'card-{n}': (lambda i=i: card(i)) for i, n in enumerate(CARDS)}, **{f'golf-{i + 1}': (lambda i=i: green(i)) for i in range(5)}}                                  # pictures the game cuts up for itself
 def everything():
     files, frames = {}, {}
     for n, f in SHEETS.items(): files[n], frames[n] = f().pack()
     for n, f in PLAIN.items(): files[n] = f()
-    lines = ['/** Written by tools/roomkit/cabs.py. Where each picture is on its sheet: x, y, width, height. */', 'import type { Frames } from "./kit";', '', 'export const V = "?v=cabs1";', 'export const SRC = (name: string) => `/art/cabs/${name}.png${V}`;', '']
+    lines = ['/** Written by tools/roomkit/cabs.py. Where each picture is on its sheet: x, y, width, height. */', 'import type { Frames } from "./kit";', '', 'export const V = "?v=cabs2";', 'export const SRC = (name: string) => `/art/cabs/${name}.png${V}`;', '']
     for n, fr in frames.items(): lines.append(f'export const {n.upper()}: Frames = {{'); lines += [f'  {k}: [{", ".join(map(str, v))}],' for k, v in fr.items()]; lines += ['};', '']
     return files, '\n'.join(lines[:-1]) + '\n'
 if __name__ == '__main__':

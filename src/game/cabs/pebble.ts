@@ -3,6 +3,9 @@
  * looked at, and back up to the top until it's used up. Here a pebble that lands beside the core goes up the lift for
  * another pass, three at most. The middle of the bed is where the neutrons are.
  *
+ * You get a bit of helium to push it with on the way down. Nobody does that to a real one, and it says so at the end:
+ * they fall where they fall, and the helium only carries them back up.
+ *
  * It's the plant's own screen, so it keeps the plant's own colours (docs/STYLE-RULES.md).
  */
 import { ARC, arcFade } from "../arcadePalette";
@@ -12,12 +15,17 @@ import { type Base, type Bit, type Cab, type G, type Pop, type Rnd, base, box, c
 const W = 320, H = 180, L = 26, RT = 268, FLOOR = 150;
 export const BINS = [0, 2, 4, 8, 4, 2, 0];
 export const DROPS = 7, PASSES = 3;
+/** Seconds of helium for each pebble each time down, by level, and how hard it pushes. */
+export const PUFF = [0.42, 0.34, 0.27], PUSH = 200;
 const BIN = (RT - L) / 7;
-export interface Ball { x: number; y: number; vx: number; vy: number; pass: number; spin: number; lift: number; hot: number; trail: [number, number][] }
+export const PER = 5.5;
+export interface Ball { x: number; y: number; vx: number; vy: number; pass: number; spin: number; lift: number; hot: number; trail: [number, number][]; gas: number }
 export interface Pebble extends Base {
   /** Waiting at the top, with how many passes each has had. */
   hand: { pass: number; hot: number }[];
   rnd: Rnd; gateX: number; gateV: number; gateW: number; aim: number; left: number; score: number; balls: Ball[]; finished: number; passes: number; core: number; pegs: { x: number; y: number; lit: number }[]; bins: number[]; bits: Bit[]; pops: Pop[]; ready: number; stay: number;
+  /** Which way the helium's blowing, and on what. */
+  blow: number; at: Ball | null; most: number;
 }
 export function pegs(): { x: number; y: number; lit: number }[] {
   const p: { x: number; y: number; lit: number }[] = [];
@@ -26,10 +34,10 @@ export function pegs(): { x: number; y: number; lit: number }[] {
 }
 export const pebble: Cab<Pebble> = {
   id: "pebble", title: "Pebble bed", tag: "Teaching only", w: W, h: H,
-  how: [["Drop", "point, or left and right, and press when the gate's open under you"], ["The core", "is the middle. Eight for that, less for either side"], ["Round again", "near the middle comes back up to you, for up to three passes"]],
+  how: [["Drop", "point, or left and right, and press when the gate's open under you"], ["Steer", "hold, and helium blows it the way you point. There isn't much"], ["The core", "is the middle, and pays 8. Near it goes round again, up to three times"]],
   art: [],
   fresh({ level, rnd }) {
-    return { ...base(), rnd, gateX: 60, gateV: 52 * TUNE.pebbleGateSpeed[level - 1], gateW: TUNE.pebbleGate[level - 1], aim: (L + RT) / 2, left: DROPS, hand: Array.from({ length: DROPS }, () => ({ pass: 0, hot: 0 })), score: 0, balls: [], finished: 0, passes: 0, core: 0, pegs: pegs(), bins: BINS.map(() => 0), bits: [], pops: [], ready: 0, stay: 0 };
+    return { ...base(), rnd, gateX: 60, gateV: 52 * TUNE.pebbleGateSpeed[level - 1], gateW: TUNE.pebbleGate[level - 1], aim: (L + RT) / 2, left: DROPS, hand: Array.from({ length: DROPS }, () => ({ pass: 0, hot: 0 })), score: 0, balls: [], finished: 0, passes: 0, core: 0, pegs: pegs(), bins: BINS.map(() => 0), bits: [], pops: [], ready: 0, stay: 0, blow: 0, at: null, most: PUFF[level - 1] };
   },
   step(s, i, dt) {
     const r = s.rnd;
@@ -41,7 +49,13 @@ export const pebble: Cab<Pebble> = {
     if (s.gateX < L + 4 || s.gateX > RT - 4 - s.gateW) { s.gateV *= -1; s.gateX = clamp(s.gateX, L + 4, RT - 4 - s.gateW); }
     if (i.pointer && i.on) s.aim += (clamp(i.mx, L + 8, RT - 8) - s.aim) * (1 - Math.exp(-20 * dt));
     if (i.ax) s.aim = clamp(s.aim + i.ax * dt * 150, L + 8, RT - 8);
-    if (i.hit && s.hand.length && s.ready <= 0) { const p = s.hand.shift() as { pass: number; hot: number }; s.ready = 0.5; s.balls.push({ x: s.aim, y: 12, vx: (r() - 0.5) * 6, vy: 20, pass: p.pass, spin: 0, lift: -1, hot: p.hot, trail: [] }); s.cues.push("tick"); }
+    // One at a time. While it's falling, the button's the helium.
+    s.at = s.balls.find((b) => b.lift < 0) ?? null; s.blow = 0;
+    if (s.at && i.held && !i.hit && s.at.gas > 0 && s.at.y > 27) {
+      const b = s.at, to = i.pointer && i.on ? (Math.abs(i.mx - b.x) < 4 ? 0 : Math.sign(i.mx - b.x)) : Math.sign(i.ax);
+      if (to) { s.blow = to; b.gas = Math.max(0, b.gas - dt); b.vx += to * PUSH * dt; if (Math.floor(b.gas * 9) !== Math.floor((b.gas + dt) * 9)) s.cues.push("puff"); puff(s.bits, r, 1, b.x - to * 9, b.y, ["#c8d8ff", "#ffffff"], { v: 16, life: 0.3 }); if (b.gas <= 0) s.says.push("gas"); }
+    }
+    if (i.hit && s.hand.length && s.ready <= 0 && !s.at) { const p = s.hand.shift() as { pass: number; hot: number }; s.ready = 0.5; s.balls.push({ x: s.aim, y: 12, vx: (r() - 0.5) * 6, vy: 20, pass: p.pass, spin: 0, lift: -1, hot: p.hot, trail: [], gas: s.most }); s.cues.push("tick"); }
     s.left = s.hand.length;
     for (const b of s.balls) {
       if (b.lift >= 0) {
@@ -76,7 +90,7 @@ export const pebble: Cab<Pebble> = {
       if (core) { s.core += 1; s.says.push("core"); s.shake = 2; puff(s.bits, r, 22, b.x, FLOOR + 6, [ARC.green, "#ffffff", ARC.blue], { v: 80, life: 0.7, up: 30, g: 60 }); } else if (edge) s.says.push("out");
     }
     s.balls = s.balls.filter((b) => b.lift !== -2);
-    if (!s.hand.length && !s.balls.length) { s.stay += dt; if (s.stay > 0.9 && !s.over) s.over = { score: Math.min(10, Math.floor(s.score / 5)), head: `${s.score} points`, line: `${s.core} of ${s.finished} finished in the core, after ${(s.passes / Math.max(1, s.finished)).toFixed(1)} passes each. A fuel rod gets one place and stays there. It's one for every five points.` }; }
+    if (!s.hand.length && !s.balls.length) { s.stay += dt; if (s.stay > 0.9 && !s.over) s.over = { score: Math.min(10, Math.floor(s.score / PER)), head: `${s.score} points`, line: `${s.core} of ${s.finished} finished in the core, after ${(s.passes / Math.max(1, s.finished)).toFixed(1)} passes each. Nobody steers a real one. They fall where they fall, and the helium carries them back up. It scores one for every five and a half points.` }; }
   },
   hud: (s) => [`${s.left} left`, `${s.score} points`, `${s.passes} pass${s.passes === 1 ? "" : "es"}`],
   draw,
@@ -117,8 +131,10 @@ function draw(g: G, s: Pebble, o: { calm: boolean }): void {
     b.trail.forEach(([x, y], k) => { g.globalAlpha = (k / b.trail.length) * 0.3; disc(g, x, y, 4, 4, heat(b.hot)); }); g.globalAlpha = 1;
     ball(g, b.x, b.y, 5.5, b.hot, b.spin);
   }
+  // What helium it's got left, round it, and which way it's going.
+  if (s.at && s.at.y > 27) { const b = s.at, k = b.gas / s.most; g.strokeStyle = "rgba(20,24,40,0.8)"; g.lineWidth = 3.4; g.beginPath(); g.arc(b.x, b.y, 10.5, -Math.PI / 2, Math.PI * 1.5); g.stroke(); if (k > 0) { g.strokeStyle = k < 0.3 ? "#ff8a90" : "#a8c4ff"; g.lineWidth = 2; g.beginPath(); g.arc(b.x, b.y, 10.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); g.stroke(); } if (s.blow) for (let q = 0; q < 4; q++) { const u = (s.t * 5 + q / 4) % 1; g.globalAlpha = 1 - u; box(g, b.x - s.blow * (30 - u * 18) - 4, b.y - 5 + q * 3, 8, 1, "#ffffff"); g.globalAlpha = 1; } }
   // The next one, waiting to go, and the rest of them.
-  if (s.hand.length && s.ready <= 0.2) { ball(g, s.aim, 12 + (o.calm ? 0 : Math.sin(t * 4)), 5.5, s.hand[0].hot, t); if (s.hand[0].pass) words(g, s.hand[0].pass === 1 ? "2nd pass" : "3rd pass", s.aim > 200 ? s.aim - 74 : s.aim + 12, 6, "#a8c4ff", { k: 2, mid: false }); g.globalAlpha = 0.35; for (let y = 34; y < 60; y += 6) box(g, s.aim - 0.5, y, 1, 3, ARC.light); g.globalAlpha = 1; }
+  if (s.hand.length && s.ready <= 0.2 && !s.at) { ball(g, s.aim, 12 + (o.calm ? 0 : Math.sin(t * 4)), 5.5, s.hand[0].hot, t); if (s.hand[0].pass) words(g, s.hand[0].pass === 1 ? "2nd pass" : "3rd pass", s.aim > 200 ? s.aim - 74 : s.aim + 12, 6, "#a8c4ff", { k: 2, mid: false }); g.globalAlpha = 0.35; for (let y = 34; y < 60; y += 6) box(g, s.aim - 0.5, y, 1, 3, ARC.light); g.globalAlpha = 1; }
   s.hand.slice(1).forEach((p, k) => ball(g, 9, 40 + k * 15, 4.5, p.hot, k));
   drawBits(g, s.bits); drawPops(g, s.pops);
   g.restore();

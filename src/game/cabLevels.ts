@@ -26,7 +26,7 @@ export const LADDERS: Record<string, LevelLadder> = {
   fish: { clear: [4, 5], what: ["calm water", "quicker fish", "quickest fish"] },
   golf: { clear: [8, 8], host: "mabel", what: ["slow greens", "quicker greens", "fast greens"] },
   bowl: { clear: [7, 8], host: "jordan", what: ["dry lane", "the lane drifts", "the lane drifts hard"] },
-  horde: { clear: [40, 55], what: ["from round 1", "from round 3", "from round 5"] },
+  horde: { clear: [60, 75], what: ["from round 1", "from round 3", "from round 5"] },
   plot: { clear: [9, 10], what: ["45 s, pests slow", "40 s, more pests", "35 s, pests everywhere"] },
 };
 

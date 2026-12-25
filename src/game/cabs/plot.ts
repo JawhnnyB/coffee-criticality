@@ -41,7 +41,7 @@ function act(s: Plot, n: number, what: string): void {
     s.cut += 1; s.basket.push(b.crop); s.fly.push({ x, y: y - 8, t: 0, crop: b.crop }); s.cues.push("cut"); if (s.cut % 4 === 1) s.says.push("ripe"); puff(s.bits, r, 8, x, y - 6, ["#7fb050", "#ffe080"], { v: 40, life: 0.5, up: 20, g: 80 }); s.beds[n] = bare();
   } else if (what === "clear") { s.cues.push("dig"); puff(s.bits, r, 6, x, y, ["#8a7a4a", "#6e4526"], { v: 30, life: 0.4, g: 120, up: 24 }); s.beds[n] = bare(); }
 }
-const bare = (): Bed => ({ stage: "bare", crop: 0, grow: 0, wet: 0, ripe: 0, bug: 0, jig: 0 });
+export const bare = (): Bed => ({ stage: "bare", crop: 0, grow: 0, wet: 0, ripe: 0, bug: 0, jig: 0 });
 
 export const plot: Cab<Plot> = {
   id: "plot", title: "Mabel's patch", w: 320, h: 180,

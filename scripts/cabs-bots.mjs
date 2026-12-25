@@ -15,7 +15,7 @@ export * from "./cabs-players.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export async function load() {
   const dir = mkdtempSync(join(tmpdir(), "cc-cabs-")), entry = join(dir, "in.ts"), at = (f) => JSON.stringify(join(root, "src/game", f));
-  writeFileSync(entry, ["games", "kit", "golf", "bowl", "fish", "plot", "catch", "rods", "pebble", "horde", "load", "phys", "hosts", "sounds", "art"].map((n) => `export * as ${n}M from ${at(`cabs/${n}`)};`).join("\n") + `\nexport * as loadRules from ${at("loadRules")};\nexport * as levels from ${at("cabLevels")};\nexport * as prizes from ${at("parlorPrizes")};\nexport * as crew from ${at("crewCarry")};\nexport * as content from ${at("content")};`);
+  writeFileSync(entry, ["games", "kit", "golf", "bowl", "fish", "plot", "catch", "rods", "pebble", "horde", "hordePlay", "hordeWorld", "hordeGuns", "load", "phys", "hosts", "sounds", "art"].map((n) => `export * as ${n}M from ${at(`cabs/${n}`)};`).join("\n") + `\nexport * as loadRules from ${at("loadRules")};\nexport * as levels from ${at("cabLevels")};\nexport * as prizes from ${at("parlorPrizes")};\nexport * as crew from ${at("crewCarry")};\nexport * as content from ${at("content")};`);
   const esb = await loadEsbuild();
   await esb.build({ entryPoints: [entry], bundle: true, platform: "node", format: "esm", outfile: join(dir, "out.mjs"), loader: { ".png": "empty" }, logLevel: "error", define: { "import.meta.env": "{}" }, absWorkingDir: root, nodePaths: [join(root, "node_modules")], plugins: [{ name: "chatter-stem", setup(b) { b.onResolve({ filter: /^\.\/chatter$/ }, () => ({ path: join(root, "src/game/chatter.ts") })); } }] });
   globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };

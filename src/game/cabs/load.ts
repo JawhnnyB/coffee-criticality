@@ -78,7 +78,7 @@ export const load: Cab<Load> = {
       return;
     }
     if (s.phase === "rest") { if (s.wait > 0.18) { s.phase = "choose"; s.act = null; s.out = null; s.wait = 0; } return; }
-    if (s.phase === "held" && s.wait > 1.3 && !s.over) s.over = { score: scoreOf(true, s.turn, s.warm), head: "Held the load", line: `Eight turns, ${s.caught} leak${s.caught === 1 ? "" : "s"} fixed. ${s.warm ? `It got to three on ${s.warm} of them, and every one of those costs a point, up to three.` : "It never got warmer than two anywhere."}` };
+    if (s.phase === "held" && s.wait > 1.3 && !s.over) s.over = { score: scoreOf(true, s.turn, s.warm), head: "Held the load", line: `Eight turns, ${s.caught} leak${s.caught === 1 ? "" : "s"} fixed. ${s.warm ? `It got to three on ${s.warm} of them. Every two of those cost a point, up to three.` : "It never got warmer than two anywhere."}` };
     if (s.phase === "lost" && s.wait > (s.undo && s.was ? 4 : 1.6) && !s.over) s.over = { score: scoreOf(false, s.turn, s.warm), head: s.out?.fail === "leak" ? "The leak got away" : "Too hot", line: s.out?.fail === "leak" ? "A leak waits three turns. It's cheaper to stop and fix one early than to go looking for it after." : "One assembly got to four. Look at where this turn's line crosses the next one, and put the rods there first." };
   },
   hud: (s) => [`Turn ${Math.min(TURNS, s.turn + 1)} of ${TURNS}`, `Power ${powerOf(s.cells)}`, `Hottest ${peakOf(s.cells)} of ${HOT}`],

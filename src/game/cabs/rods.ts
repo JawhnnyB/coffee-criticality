@@ -5,6 +5,8 @@
  *   Level 1, startup: pull A to D in overlap and go critical on a startup rate between 0.2 and 1 DPM.
  *   Levels 2 and 3, at power: hold the core critical with the banks while boron and xenon drift.
  * Over 1 DPM the rate trip comes in.
+ * The boron's a bit different every time, so it isn't critical in the same place twice. You get an estimate, the way you
+ * would for a real startup, and it's an estimate.
  *
  * It's the plant's own screen, so it keeps the plant's own colours (docs/STYLE-RULES.md).
  */
@@ -16,7 +18,7 @@ import type { Rnd } from "./kit";
 const W = 320, H = 180;
 export interface Rods extends Base {
   rnd: Rnd; level: number; steps: number[]; shown: number[]; pick: number; cool: number; hold: number; held: number; clock: number; n: number; rho: number; tau: number; sur: number; blocked: number;
-  trace: number[]; tr: number; click: number; marks: number; ended: number; ok: boolean; bits: Bit[]; good: boolean; drop: number; told: Record<string, number>;
+  trace: number[]; tr: number; click: number; marks: number; ended: number; ok: boolean; bits: Bit[]; good: boolean; drop: number; boron: number; guess: { bank: number; at: number }; par: number; fast: number; told: Record<string, number>;
 }
 export const HOLD = { startup: 10, power: 12 };
 export const need = (s: Rods) => (s.level === 1 ? HOLD.startup : HOLD.power);
@@ -42,6 +44,16 @@ export function turnOf(steps: number[], dir: number): number {
   }
   return -1;
 }
+/** The banks with this many steps out in all, one after another. */
+const after = (steps: number) => [0, 1, 2, 3].map((k) => clamp(steps - k * STEPS_OUT, 0, STEPS_OUT));
+/** Where it'll go critical at this boron: how many steps out in all. */
+export function criticalAt(boron: number): number {
+  let lo = 0, hi = 4 * STEPS_OUT;
+  for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (rhoForBanks(after(m)) + boron < 0) lo = m; else hi = m; }
+  return hi;
+}
+/** Ten for doing it about as fast as it can safely be done. It costs you to dawdle, and to run it up at the trip. */
+export const scoreRods = (s: Rods) => clamp(10 - Math.floor(Math.max(0, s.clock - s.par) / 5) - Math.min(2, s.fast), 7, 10);
 const colX = (i: number) => 14 + i * 40;
 
 export const rods: Cab<Rods> = {
@@ -49,8 +61,8 @@ export const rods: Cab<Rods> = {
   how: [["Pull", "hold up, or the top half of a bank. Down puts it back"], ["In order", "A, B, C, D, each starting before the last one's out"], ["Wait", "it lags. Keep the rate in the green for ten seconds"]],
   art: [],
   fresh({ level, rnd }) {
-    const steps = level === 1 ? [0, 0, 0, 0] : [228, 228, 228, 180];
-    return { ...base(), rnd, level, steps, shown: [...steps], pick: level === 1 ? 0 : 3, cool: 0, hold: 0, held: 0, clock: 0, n: 1, rho: 0, tau: 0, sur: 0, blocked: 0, trace: [], tr: 0, click: 0, marks: 0, ended: 0, ok: false, bits: [], good: false, drop: 0, told: {} };
+    const steps = level === 1 ? [0, 0, 0, 0] : [228, 228, 228, 180], boron = level === 1 ? Math.round(-220 + rnd() * 980) : 0, want = criticalAt(boron), near = after(clamp(want + (rnd() - 0.5) * 36, 0, 4 * STEPS_OUT - 8)), bank = near[3] > 0 ? 3 : near[2] > 0 ? 2 : 1;
+    return { ...base(), rnd, level, steps, shown: [...steps], pick: level === 1 ? 0 : 3, cool: 0, hold: 0, held: 0, clock: 0, n: 1, rho: 0, tau: 0, sur: 0, blocked: 0, trace: [], tr: 0, click: 0, marks: 0, ended: 0, ok: false, bits: [], good: false, drop: 0, boron, guess: { bank, at: Math.round(near[bank] / 4) * 4 }, par: level === 1 ? want * 0.03 + HOLD.startup + 4 : HOLD.power + 3, fast: 0, told: {} };
   },
   step(s, i, dt) {
     const startup = s.level === 1;
@@ -61,7 +73,7 @@ export const rods: Cab<Rods> = {
       s.ended += dt;
       if (!s.ok) s.steps = s.steps.map((v) => Math.max(0, v - dt * 420));
       if (s.ended > 1.7 && !s.over) s.over = s.ok
-        ? { score: 7 + (s.clock < 45 ? 3 : s.clock < 70 ? 2 : s.clock < 100 ? 1 : 0), head: startup ? "Critical" : "Held critical", line: startup ? `Critical in ${Math.round(s.clock)} seconds, and rising on a steady period of ${Math.round(Math.abs(s.tau))} seconds. You pulled in sequence and let the counts tell you where it was.` : "You held it while boron and xenon drifted. Rods are for minutes. Boron's for months." }
+        ? { score: scoreRods(s), head: startup ? "Critical" : "Held critical", line: startup ? `Critical in ${Math.round(s.clock)} seconds, and rising on a steady period of ${Math.round(Math.abs(s.tau))} seconds. The estimate said ${"ABCD"[s.guess.bank]} at ${s.guess.at}, and it was ${"ABCD"[s.pick]} at ${Math.round(s.steps[s.pick])}.${s.fast ? ` It got close to the trip ${s.fast === 1 ? "once" : `${s.fast} times`}, and that costs a point each, up to two.` : ""}` : "You held it while boron and xenon drifted. Rods are for minutes. Boron's for months." }
         : { score: Math.min(6, Math.round(s.held / 2)), head: "Rate trip", line: `The startup rate went past 1 DPM, so the trip put every rod in. That's what it's for. Smaller pulls near critical, and a wait after each.` };
       return;
     }
@@ -81,12 +93,12 @@ export const rods: Cab<Rods> = {
         if (top && startup) { const to = turnOf(s.steps, dir); if (to >= 0) s.pick = to; }
       } else { if (s.blocked <= 0) { s.cues.push("no"); s.says.push("sequence"); } s.blocked = 1.2; const to = turnOf(s.steps, dir); if (to >= 0 && startup) s.pick = to; }
     }
-    s.rho = startup ? rhoForBanks(s.steps) : rhoForBanks(s.steps) + BASE + drift(s.level, s.clock);
+    s.rho = startup ? rhoForBanks(s.steps) + s.boron : rhoForBanks(s.steps) + BASE + drift(s.level, s.clock);
     s.tau = stablePeriod(s.rho / 1e5);
     s.sur = s.rho === 0 ? 0 : startupRate(s.tau);
     const was = s.n;
     if (startup) {
-      if (s.rho < 0) { const to = multiplication(kOfRho(s.rho / 1e5)) / multiplication(kOfRho(STARTUP_RHO_ALL_IN / 1e5)); s.n += (to - s.n) * Math.min(1, dt / 1.5); }
+      if (s.rho < 0) { const to = multiplication(kOfRho(s.rho / 1e5)) / multiplication(kOfRho((STARTUP_RHO_ALL_IN + s.boron) / 1e5)); s.n += (to - s.n) * Math.min(1, dt / 1.5); }
       else s.n *= Math.exp((dt * 4) / s.tau);
     } else s.n = clamp(s.n * Math.exp((dt * 1.2) / s.tau), 0.4, 2.5);
     const lg = Math.log2(Math.max(1, s.n));
@@ -101,11 +113,11 @@ export const rods: Cab<Rods> = {
     s.good = startup ? s.sur >= 0.2 && s.sur <= 1 : Math.abs(s.rho) <= bandOf(s.level);
     if (s.good) { if (s.hold <= 0) s.says.push(startup ? "critical" : "hold"); s.hold += dt; s.held = Math.max(s.held, s.hold); if (Math.floor(s.hold) !== Math.floor(s.hold - dt)) s.cues.push("tick"); }
     else s.hold = Math.max(0, s.hold - dt * 0.3);
-    if (s.sur > 0.82 && s.sur <= 1 && (!s.told.fast || s.t - s.told.fast > 5)) { s.told.fast = s.t; s.says.push("fast"); s.cues.push("tock"); }
+    if (s.sur > 0.82 && s.sur <= 1 && (!s.told.fast || s.t - s.told.fast > 5)) { s.told.fast = s.t; s.fast += 1; s.says.push("fast"); s.cues.push("tock"); }
     if (s.sur > 1) { s.ended = dt; s.ok = false; s.shake = 5; s.cues.push("alarm"); s.says.push("trip"); return; }
     if (s.hold >= need(s)) { s.ended = dt; s.ok = true; s.cues.push("great"); puff(s.bits, s.rnd, 30, 92, 96, [ARC.green, ARC.blue, ARC.purple, "#ffffff"], { v: 90, life: 1 }); }
   },
-  hud: (s) => [s.level === 1 ? `Rate ${s.sur.toFixed(2)} DPM` : `Reactivity ${s.rho >= 0 ? "+" : ""}${Math.round(s.rho)} pcm`, `Period ${Math.abs(s.tau) > 999 ? "infinite" : `${Math.round(s.tau)} s`}`, s.level === 1 ? `Counts x${s.n < 1000 ? s.n.toFixed(1) : Math.round(s.n)}` : `Band ${bandOf(s.level)} pcm`],
+  hud: (s) => [s.level === 1 ? `Rate ${s.sur.toFixed(2)} DPM` : `Reactivity ${s.rho >= 0 ? "+" : ""}${Math.round(s.rho)} pcm`, `Period ${Math.abs(s.tau) > 999 ? "infinite" : `${Math.round(s.tau)} s`}`, s.level === 1 ? `Counts x${s.n < 1000 ? s.n.toFixed(1) : Math.round(s.n)}` : `Band ${bandOf(s.level)} pcm`, ...(s.level === 1 ? [`Estimate ${"ABCD"[s.guess.bank]} ${s.guess.at}`] : [])],
   draw,
 };
 
@@ -133,6 +145,8 @@ function draw(g: G, s: Rods, o: { calm: boolean }): void {
     box(g, x + 2, 46 - out * 16, 33, 6, ARC.outline); box(g, x + 3, 47 - out * 16, 31, 4, on ? ARC.light : ARC.steelDim);
     words(g, "ABCD"[k], x + 18, 6, on ? "#ffffff" : ARC.steelDim, { k: 2, edge: null });
     words(g, String(Math.round(s.steps[k])), x + 18, 158, on ? "#ffffff" : ARC.steelDim, { k: 2, edge: null });
+    // Where the estimate puts it.
+    if (startup && s.guess.bank === k) { const y = 50 + 92 * (1 - s.guess.at / STEPS_OUT), b = o.calm ? 0 : Math.sin(s.t * 4) * 1; g.fillStyle = "#ffe080"; for (const d of [-1, 1]) { const ex = d < 0 ? x - 3 - b : x + 39 + b; g.beginPath(); g.moveTo(ex - d * 5, y); g.lineTo(ex, y - 4); g.lineTo(ex, y + 4); g.closePath(); g.fill(); } g.globalAlpha = 0.6; for (let q = x + 3; q < x + 36; q += 5) box(g, q, y, 2, 1, "#ffe080"); g.globalAlpha = 1; }
     if (hot > 0.55 && s.steps[k] > 0 && s.steps[k] < STEPS_OUT) box(g, x + 2, 171, Math.round(32 * clamp(hot, 0, 1)), 2, ARC.purple);
     if (on) { const b = o.calm ? 0 : Math.sin(s.t * 5) * 1.5; g.fillStyle = ARC.light; for (const [y, d] of [[27 - b, -1], [143 + b, 1]]) { g.beginPath(); g.moveTo(x + 18, y + d * 4); g.lineTo(x + 11, y - d * 3); g.lineTo(x + 25, y - d * 3); g.closePath(); g.fill(); } }
   }

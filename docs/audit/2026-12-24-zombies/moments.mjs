@@ -1,0 +1,22 @@
+// The big moments of endless, set up and photographed: a wave, dogs, the lock board, the reactor hall, the bench, the raffle.
+import { chromium, open, cab } from "./lib.mjs";
+const OUT = process.env.OUT ?? "/tmp";
+const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const page = await open(b, {}), w = (ms) => page.waitForTimeout(ms);
+await cab(page, "horde"); await w(500); await page.getByTestId("cab-mode-endless").click(); await w(300);
+const shot = async (n, f, ms = 500, after) => { await page.evaluate(f); await w(ms); if (after) await page.evaluate(after); await page.screenshot({ path: `${OUT}/${n}.png` }); };
+await page.evaluate(async () => { window.P = await import("/src/game/cabs/hordePlay.ts"); window.W = await import("/src/game/cabs/hordeWorld.ts"); window.G = await import("/src/game/cabs/hordeGuns.ts"); window.S = () => window.__cab().s; window.hold = () => { const s = S(); s.wait = 99; s.due = 1; s.hp = s.most; s.zeds = []; s.banner = 0; s.says.length = 0; }; window.to = (id, x, y, a) => { const s = S(), [ox, oy] = W.originOf(id); s.x = ox + x; s.y = oy + y; if (a !== undefined) s.aim = a; }; window.zed = (dx, dy, kind = "chase", crawl = false, v = 1) => { const s = S(); P.send(s, kind === "dog"); const z = s.zeds[s.zeds.length - 1]; z.gap = -1; z.enter = 0; z.kind = kind; z.crawl = crawl; z.x = s.x + dx; z.y = s.y + dy; z.v = v; z.hp = z.full = 9; z.face = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "left" : "right") : dy > 0 ? "up" : "down"; }; });
+await shot("wave", () => { hold(); for (const g of S().gaps.slice(0, 3)) g.boards = 1; for (const [a, c, k, cr] of [[80, 20, "chase"], [96, 40, "rush"], [70, 48, "wander"], [-70, 30, "flank"], [-84, 6, "chase"], [30, 60, "wander", true], [60, -10, "rush"]]) zed(a, c, k, cr, 6); P.give(S(), "mp40"); }, 700);
+await shot("dogs", () => { hold(); const s = S(); s.dogs = true; for (const [a, c] of [[86, 20], [100, -8], [-80, 30], [-96, 8], [20, 62]]) zed(a, c, "dog", false, 9); }, 2600, () => 0);
+await page.evaluate(() => { S().dogs = false; });
+await shot("maint", () => { hold(); const s = S(); for (const id of ["engineering", "tunnel"]) P.openDoor(s, s.doors.find((d) => d.id === id)); to("maintenance", 262, 156); }, 900);
+await shot("power", () => { hold(); const s = S(); s.power = true; s.powerT = 3; s.points = 9000; to("maintenance", 70, 200); }, 700);
+await shot("hall", () => { hold(); const s = S(); P.openDoor(s, s.doors.find((d) => d.id === "stair")); to("reactor", 110, 96); }, 900);
+await shot("bench", () => { hold(); const s = S(); s.guns = [G.take("lmg"), G.take("m16")]; s.at = 0; to("reactor", 214, 206); }, 700);
+await shot("critical", () => { hold(); const s = S(); s.guns = [G.take("lmg", true), G.take("m16")]; s.at = 0; s.drunk = { dark: true, decaf: true, redeye: true }; s.most = 7; s.hp = 6; s.one = 12; s.double = 20; to("reactor", 200, 180); for (const [a, c, k, cr] of [[90, 10, "chase"], [100, 24, "rush"], [84, -20, "wander"], [110, 4, "flank"], [70, 30, "chase", true]]) zed(a, c, k, cr, 6); s.drops.push({ x: s.x - 40, y: s.y + 16, kind: "scram", t: 0 }, { x: s.x - 60, y: s.y - 6, kind: "mags", t: 0 }); }, 500);
+await shot("raffle", () => { hold(); const s = S(); s.one = 0; s.double = 0; s.raffle = { t: 8, gun: "steam", spin: 0 }; to("engineering", 130, 200); }, 500);
+await shot("break", () => { hold(); const s = S(); s.raffle.gun = null; P.openDoor(s, s.doors.find((d) => d.id === "breakroom")); P.openDoor(s, s.doors.find((d) => d.id === "control")); to("breakroom", 60, 110); }, 900);
+await shot("control", () => { hold(); to("control", 60, 110); }, 700);
+await shot("boom", () => { hold(); const s = S(); to("corridor", 190, 150); for (const [a, c] of [[80, 0], [90, 12], [76, 16], [96, -6]]) zed(a, c, "chase", false, 5); s.bombs = 3; P.throwBomb(s, s.x + 84, s.y + 4); s.thrown[0].t = 0.05; }, 130);
+await shot("steam", () => { hold(); const s = S(); s.guns = [G.take("steam")]; s.at = 0; for (const [a, c] of [[60, 0], [70, 12], [56, 16]]) zed(a, c, "chase", false, 5); }, 700);
+console.log("errs", page.errs.length, page.errs[0] ?? ""); await b.close();

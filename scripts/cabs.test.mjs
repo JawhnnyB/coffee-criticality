@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { WHO, bots, load, play } from "./cabs-bots.mjs";
+import { teach } from "./cabs-lessons.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."), M = await load(), { make, golfPlan } = bots(M), rnd = M.kitM.rnd, GAMES = M.gamesM.CAB_GAMES, IDS = Object.keys(GAMES), need = (id, l) => M.levels.LADDERS[id]?.clear[Math.min(l, 2) - 1] ?? GAMES[id].clear;
 const runs = (id, level, who, n) => Array.from({ length: n }, (_, k) => play(GAMES[id], { level, day: 1 + (k % 5), seed: k * 7 + 1, rnd, think: make[id](WHO[who], rnd(k + 31)), most: id === "horde" ? 260 : 420 }));
@@ -76,12 +77,68 @@ test("Catch: the rule never gives it away, and a clean board really is clean", (
   assert.ok(clean / boards > 0.2 && clean / boards < 0.45);
 });
 test("Horde: you're never stood in a wall, every door leads to you, and a round always ends", () => {
-  const H = M.hordeM; assert.equal(H.ARENAS.length, 8);
+  const H = M.hordeWorldM; assert.equal(H.ARENAS.length, 8);
   for (const a of H.ARENAS) {
     assert.ok(!H.solid(a, a.start.x, a.start.y, 6), `${a.name}: you start in something`); const nav = H.navOf(a); H.flood(a, nav, a.start.x, a.start.y);
     for (const d of a.doors) { const c = Math.floor((d.x - a.area.x) / 8), r = Math.floor((d.y - a.area.y) / 8); let ok = false; for (let y = -2; y < 3; y++) for (let x = -2; x < 3; x++) { const v = nav.dist[(r + y) * nav.cols + c + x]; if (r + y >= 0 && r + y < nav.rows && c + x >= 0 && c + x < nav.cols && v >= 0 && v < 30000) ok = true; } assert.ok(ok, `${a.name}: a door at ${d.x},${d.y} goes nowhere`); }
   }
-  for (const q of runs("horde", 1, "ok", 10)) assert.ok(q.s.round >= 3, `round ${q.s.round} in ${q.s.arena.name}`);
+  const all = [1, 2, 3].flatMap((l) => runs("horde", l, "ok", 10));
+  for (const q of all) { assert.ok(q.over, `stuck in ${q.s.arena.name}, round ${q.s.round}, with ${q.s.zeds.length} left`); assert.ok(q.s.round - q.s.first <= M.hordePlayM.NIGHT - 1, "it's one night"); }
+  assert.ok(all.some((q) => q.s.won) && all.some((q) => !q.s.won), "it can go either way");
+  assert.ok(all.some((q) => q.says.crawler) && all.every((q) => q.s.round - q.s.first < 3 || q.says.dogs), "crawlers and dogs, in the basic one too");
+});
+const endless = (k = 1) => M.hordePlayM.make({ level: 1, rnd: rnd(k), mode: "endless" });
+test("Endless: the guns you were promised, on the walls, and the LMG last, in the reactor hall", () => {
+  const W = M.hordeWorldM, s = endless(); assert.deepEqual(s.guns.map((g) => g.id), ["pistol"]);
+  assert.deepEqual(W.WALL_GUNS.map((w) => w.gun).sort(), ["bolt", "carbine", "lmg", "m16", "mp40", "pump"]);
+  const lmg = W.WALL_GUNS.find((w) => w.gun === "lmg"); assert.equal(lmg.room, "reactor"); assert.equal(Math.max(...W.WALL_GUNS.map((w) => w.cost)), lmg.cost);
+  for (const d of s.doors) assert.equal(d.power, d.joins.includes("reactor"), `${d.id}: only the hall waits on the power`);
+});
+test("Endless: you can walk to everything, but only once you've paid to get there", () => {
+  const W = M.hordeWorldM, P = M.hordePlayM, s = endless(); s.points = 1e6; s.zeds = [];
+  const reach = (x, y) => { const n = W.navOf(s.arena); W.flood(s.arena, n, s.arena.start.x, s.arena.start.y); let best = 32000; for (let j = -2; j < 4; j++) for (let i = -2; i < 3; i++) best = Math.min(best, n.dist[W.cellOf(s.arena, n, x + i * 8, y + j * 8)]); return best < 32000; };
+  const far = () => W.WALL_GUNS.filter((w) => w.room !== "corridor").map((w) => reach(...w.at)); assert.ok(far().every((q) => !q), "shut is shut");
+  /** Stand somewhere, see what E would do, and do it. */
+  const press = (x, y, want) => { s.x = x; s.y = y; const o = P.offer(s); assert.ok(o && want.test(o.p.text), `at ${x},${y}: ${o?.p.text} for ${want}`); if (!o.p.why) o.go(); return o.p; };
+  const door = (id) => { const d = s.doors.find((q) => q.id === id), p = d.pile, was = s.points, o = press(p.x + p.w / 2 + (p.h > p.w ? -(p.w / 2 + 8) : 0), p.y + (p.h > p.w ? p.h / 2 : id === "engineering" || id === "reactor-break" ? -8 : p.h + 8), /Open/); return { d, o, paid: was - s.points }; };
+  const shut = door("reactor-break"); assert.ok(shut.o.why && !shut.d.open, "the hall's sealed"); for (const id of ["breakroom", "engineering", "control", "tunnel"]) { const q = door(id); assert.ok(q.d.open, id); assert.equal(q.paid, q.d.cost); }
+  assert.ok(!reach(...W.WALL_GUNS.find((w) => w.gun === "lmg").at)); const pw = W.SPOTS.find((q) => q.id === "power"); press(pw.x, pw.y + 10, /Power/); assert.ok(s.power);
+  assert.ok(door("stair").d.open); for (const w of W.WALL_GUNS) { assert.ok(reach(...w.at), w.gun); press(...w.at, new RegExp(M.hordeGunsM.GUNS[w.gun].name)); assert.ok(s.guns.some((g) => g.id === w.gun), w.gun); assert.ok(s.guns.length <= 2, "two hands"); }
+  for (const q of W.SPOTS) { assert.ok(reach(q.x, q.y + 12), q.id); if (!["power", "raffle", "bench"].includes(q.id)) { s.x = q.x; s.y = q.y + 8; P.offer(s).go(); assert.ok(s.drunk[q.id], q.id); } }
+  assert.equal(s.hp, 7); for (const g of s.gaps) assert.ok(reach(g.x - g.dx * 14, g.y - g.dy * 14), `gap in ${g.room}`);
+});
+test("Endless: wherever one ends up, wall edges and furniture and all, it gets to you", () => {
+  // They come in crowds here on purpose. Two of them in a gap used to be able to hold each other up for ever.
+  const P = M.hordePlayM, view = { cx: 0, cy: 0 }, s = endless(5), i = { mx: 0, my: 0, on: false, held: false, hit: false, let: false, ax: 0, ay: 0, key: null, use: false, pointer: false }, pts = []; s.power = true; for (const d of s.doors) P.openDoor(s, d);
+  for (const w of s.arena.walk) for (let x = w.x + 1; x < w.x + w.w; x += 24) for (let y = w.y + 1; y < w.y + w.h; y += 24) pts.push([x, y]); pts.push([593, 233], [728, 582], [164, 583], [165, 583], [789, 71]);
+  for (let k = 0; k < pts.length; k += 20) {
+    s.zeds = []; for (const [x, y] of pts.slice(k, k + 20)) { P.send(s, false); Object.assign(s.zeds[s.zeds.length - 1], { gap: -1, enter: 0, x, y, px: x, py: y, v: 72, kind: "chase", crawl: false, hp: 1e9, full: 1e9 }); }
+    for (let t = 0; t < 60 * 40 && s.zeds.length; t++) { Object.assign(s, { x: 192, y: 406, hp: 4, safe: 1, due: 1, wait: 9 }); P.step(s, i, 1 / 60, view); s.zeds = s.zeds.filter((z) => Math.hypot(z.x - s.x, z.y - s.y) > 26); }
+    assert.deepEqual(s.zeds.map((z) => [Math.round(z.x), Math.round(z.y)]), [], "stood about");
+  }
+});
+test("Endless: grenades take their legs, the last dog has your ammo, and it gets you in the end", () => {
+  const P = M.hordePlayM, view = { cx: 0, cy: 0 }, idle = () => ({ mx: 0, my: 0, on: false, held: false, hit: false, let: false, ax: 0, ay: 0, key: null, use: false, pointer: false }), run = (s, secs, f) => { for (let k = 0; k < secs * 60; k++) { f?.(s); P.step(s, idle(), 1 / 60, view); } };
+  let crawled = 0; for (let k = 0; k < 12; k++) { const s = endless(k + 1); s.due = 1; s.wait = 99; P.send(s, false); const z = s.zeds[0]; Object.assign(z, { gap: -1, enter: 0, crawl: false, hp: 40, full: 40, v: 1, x: s.x + 60, y: s.y }); P.throwBomb(s, z.x, z.y); run(s, 1.6); if (s.zeds[0]?.crawl) crawled++; } assert.ok(crawled >= 10, `${crawled} of 12`);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 9, 10, 15].filter((r) => P.dogRound({ mode: "endless", first: 1 }, r)), [5, 10, 15]);
+  const s = endless(3); P.give(s, "mp40"); s.guns[1].spare = 0; s.guns[1].ammo = 3; s.bombs = 0; P.begin(s, 5); assert.ok(s.dogs); s.due = 0; s.wait = 0; for (let k = 0; k < 3; k++) P.send(s, true); assert.ok(s.zeds.length && s.zeds.every((z) => z.kind === "dog")); for (const z of [...s.zeds]) P.hurt(s, z, 999, 1, 0, "shot");
+  const drop = s.drops.find((d) => d.kind === "mags"); assert.ok(drop, "the last one drops mags"); s.x = drop.x; s.y = drop.y; s.zeds = []; run(s, 0.1); assert.equal(s.guns[1].ammo, 32); assert.equal(s.guns[1].spare, M.hordeGunsM.GUNS.mp40.spare); assert.equal(s.bombs, P.MOST_BOMBS);
+  // Someone who shops, right through to the end of it.
+  const def = GAMES.horde, went = [3, 5, 9].map((k) => play(def, { level: 1, seed: k, rnd, from: "endless", most: 1500, think: make.endless(WHO.good, rnd(k + 9)) }));
+  for (const q of went) { assert.ok(q.over, `round ${q.s.round} never ended`); assert.ok(q.s.opened >= 1 && q.s.round >= 4, `round ${q.s.round}, ${q.s.opened} doors`); assert.equal(q.over.best.n, q.s.round); for (const c of Object.keys(q.cues)) assert.ok(M.soundsM.hasSound(c), c); for (const c of Object.keys(q.says)) assert.ok(M.hostsM.lineFor("horde", c, 0), `nobody answers "${c}"`); }
+});
+test("Tommy answers everything Horde can tell him", () => {
+  const src = readFileSync(join(root, "src/game/cabs/hordePlay.ts"), "utf8"), said = new Set([...src.matchAll(/say\(s, "([^"]+)"/g)].map((q) => q[1])); for (const r of M.hordePlayM.TOLD) said.add(`round${r}`); for (const w of M.hordeWorldM.WALL_GUNS) said.add(`gun-${w.gun}`); for (const q of M.hordeWorldM.SPOTS) if (!["power", "raffle", "bench"].includes(q.id)) said.add(`cup-${q.id}`); for (const id of ["breakroom", "engineering", "control", "tunnel"]) said.add(`open-${id}`); for (const k of ["hall", "raffle", "steamgun", "endless", "basic"]) said.add(k);
+  for (const k of said) assert.ok(M.hostsM.lineFor("horde", k, 0), k); for (const g of Object.values(M.hordeGunsM.GUNS)) assert.ok(M.soundsM.hasSound(g.sound), g.name);
+});
+for (const id of [...IDS, "delay"]) test(`${id}: you can be shown how, and doing what it says always works`, () => {
+  const def = GAMES[id] ?? M.gamesM.PRACTICE[id], q = teach(M, id, { most: 60 }); assert.deepEqual(q.bad, []); assert.ok(q.steps >= 3 && q.steps <= 9, `${q.steps} steps`);
+  for (const l of def.lesson.steps) for (const t of [l.say, l.touch].filter(Boolean)) { assert.ok(t.length <= 175, `${t.length}: ${t}`); assert.ok(!/[!\u2013\u2014]/.test(t), t); assert.ok(!/\b(winter|summer|autumn|christmas|snow|Holt|Colt)\b/i.test(t), t); }
+  for (const l of def.lesson.steps) if (/\b(WASD|Space|mouse|press [A-Z]\b|hold [A-Z]\b|[WS] (lets|puts))/.test(l.say)) assert.ok(l.touch, `a thumb can't do this: ${l.say}`);
+});
+test("Rods: it isn't critical in the same place twice, and the estimate's a fair one", () => {
+  const R = M.rodsM, s = Array.from({ length: 60 }, (_, k) => R.rods.fresh({ level: 1, day: 1, rnd: rnd(k + 1) })), at = s.map((q) => Math.round(R.criticalAt(q.boron))); assert.ok(new Set(at).size > 40); assert.ok(Math.max(...at) - Math.min(...at) > 150);
+  for (const [k, q] of s.entries()) { const said = q.guess.bank * 228 + q.guess.at; assert.ok(Math.abs(said - at[k]) <= 24, `said ${said}, was ${at[k]}`); assert.ok(at[k] < 900, "there has to be some rod left to pull"); }
 });
 test("the plot: you water it, it ripens once, and one tap is one thing", () => {
   const P = M.plotM, s = P.plot.fresh({ level: 1, day: 1, rnd: () => 0.99 }), i = { mx: 0, my: 0, held: false, hit: false, let: false, ax: 0, ay: 0, key: null, pointer: true, on: true }, tap = (n) => { [i.mx, i.my] = P.spot(n); i.hit = true; P.plot.step(s, i, 1 / 60); i.hit = false; for (let k = 0; k < 60 && (s.todo || s.doing > 0); k++) P.plot.step(s, i, 1 / 60); };

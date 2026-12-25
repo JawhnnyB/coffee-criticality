@@ -73,4 +73,4 @@ export function moves(cells: Cell[]): Action[] {
   return out;
 }
 /** 7 for getting to the end, and up to 3 more for how cool you kept it. */
-export const scoreOf = (held: boolean, turns: number, warm: number) => (held ? 10 - Math.min(3, warm) : Math.min(6, turns));
+export const scoreOf = (held: boolean, turns: number, warm: number) => (held ? 10 - Math.min(3, Math.floor(warm / 2)) : Math.min(6, turns));

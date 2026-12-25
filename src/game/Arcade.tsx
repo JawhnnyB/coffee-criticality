@@ -35,8 +35,9 @@ export function CabLevelFrame({ level, children }: { level: number; children: Re
   return <ShownLevel.Provider value={level}>{children}</ShownLevel.Provider>;
 }
 
-/** `tag` is what it says on the right of the marquee. Some of these are for teaching, and Horde isn't. */
-export function Bezel({ children, tag = "CRT · teaching only" }: { children: ReactNode; tag?: string }) {
+/** `tag` is what it says on the right of the marquee. Some of these are for teaching, and Horde isn't. `badge` goes
+ *  where the level does, when what you're playing hasn't got one. */
+export function Bezel({ children, tag = "CRT · teaching only", badge }: { children: ReactNode; tag?: string; badge?: string }) {
   const level = useContext(ShownLevel);
   return (
     <div
@@ -50,9 +51,9 @@ export function Bezel({ children, tag = "CRT · teaching only" }: { children: Re
         </div>
         <div className="cabinet-screen">
           {children}
-          {level ? (
+          {level || badge ? (
             <span data-testid="cab-level" className="cab-level">
-              Level {level}
+              {badge ?? `Level ${level}`}
             </span>
           ) : null}
         </div>

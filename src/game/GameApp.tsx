@@ -150,6 +150,7 @@ import { cabLevel, LADDERS, recordCab } from "./cabLevels";
 import { hostDayTrust } from "./hostTrust";
 import { ShiftBar } from "./ShiftBar";
 import { PrizeShelf } from "./PrizeShelf";
+import { bestOf } from "./arcadeBook";
 import { readJar, TOYS, tokensForRun, toyState, writeJar } from "./parlorPrizes";
 import { CULTURE_INFO, cultureAxes, cultureOf } from "./floorCulture";
 import { RETURNING_FLAG, applyCrew, readCarry, snapshotCrew, writeCarry } from "./crewCarry";
@@ -419,7 +420,7 @@ function later(load: () => Promise<{ default: (props: any) => ReactNode }>) {
 
 const CabinetGame = later(() => import("./cabs/Cabinet").then((m) => ({ default: m.CabinetGame })));
 const PrizeRoom = later(() => import("./PrizeShelf").then((m) => ({ default: m.PrizeRoom })));
-const DelayGame = later(() => import("./DelayGame").then((m) => ({ default: m.DelayGame })));
+const DelayGame = later(() => import("./cabs/DelayDoor").then((m) => ({ default: m.DelayDoor })));
 const NightRotation = later(() => import("./NightWatch").then((m) => ({ default: m.NightRotation })));
 
 export function GameApp() {
@@ -2106,7 +2107,7 @@ export function GameApp() {
               plant={s.plant?.type}
               from={s.flags.physMc ? "mc" : undefined}
               back={s.returnMode === "eod" ? "Back" : "Leave"}
-              onPay={(score: number, left: number) => { const got = payCab(s, cab, score, left); refresh(); return got; }}
+              onPay={(score: number, left: number, way?: string) => { const got = payCab(s, cab, score, left, way); refresh(); return got; }}
               onLeave={leaveCab}
               onPrizes={() => { setPrizes(true); s.mode = "cabs"; applyMode("cabs"); refresh(); }}
             />
@@ -2114,6 +2115,9 @@ export function GameApp() {
         ) : null}
         {mode === "delay" && (
           <DelayGame
+            day={s.day}
+            look={look}
+            back={s.returnMode === "eod" ? "Back" : "Leave"}
             onDone={stableHandler("ov9:onDone", (score: number) => {
               payDelay(s, score);
               finishLeisure(s, score);
@@ -4188,6 +4192,7 @@ function ScoresBoard({ scores, onClose }: { scores: ParlorScores; onClose: () =>
         <div className="mt-4">
           {row("CATCH", scores.catchBest ? `${scores.catchBest}/5  leftover ${scores.catchTime.toFixed(1)}s` : "—")}
           {row("HORDE", scores.hordeBest ? String(scores.hordeBest) : "—")}
+          {bestOf("horde:endless") ? row("ENDLESS", `Round ${bestOf("horde:endless")}`) : null}
           {row("GOLF", scores.golfBest ? String(scores.golfBest) : "—")}
           {row("DELAY", scores.delayEvents ? `wave ${scores.delayEvents}` : "—")}
           {row("PHYS", scores.physBest ? String(scores.physBest) : "—")}
@@ -4220,9 +4225,10 @@ const CAB_OF: Partial<Record<Mode, string>> = { fish: "fish", plot: "plot", hord
  * A finished run at a cabinet: the level it opens, the tokens, the host's day, and what sim.ts does with a score. The
  * player is still standing at the machine, so the mode sim.ts moves on to is put back until they walk away.
  */
-function payCab(s: GameState, id: string, score: number, left = 0): { tokens: number; jar: number; opened: string | null } {
+function payCab(s: GameState, id: string, score: number, left = 0, way?: string): { tokens: number; jar: number; opened: string | null } {
   const { mode, returnMode } = s;
-  const got = noteCab(s, id, score);
+  // Endless Horde pays its own way. It's got rounds, not levels.
+  const got = way === "endless" ? { ...payTokens(s, id, score, score >= 60), opened: null } : noteCab(s, id, score);
   if (id === "catch") finishArcade(s, score, left);
   else {
     // sim.ts keeps golf's lowest score, from when a score was strokes. It's higher-is-better now, so the board keeps the best.

@@ -1,20 +1,58 @@
 /** Written by tools/roomkit/cabs.py. Where each picture is on its sheet: x, y, width, height. */
 import type { Frames } from "./kit";
 
-export const V = "?v=cabs1";
+export const V = "?v=cabs2";
 export const SRC = (name: string) => `/art/cabs/${name}.png${V}`;
 
 export const HORDE: Frames = {
-  gun_pistol: [154, 0, 14, 12],
-  gun_pump: [0, 24, 26, 12],
-  gun_db: [70, 0, 24, 12],
-  gun_ak: [42, 0, 28, 12],
-  gun_m16: [126, 0, 28, 12],
-  gun_lmg: [94, 0, 32, 12],
-  heart: [26, 24, 13, 12],
-  heart_off: [39, 24, 13, 12],
-  coffee: [26, 0, 16, 16],
-  crate: [0, 0, 26, 24],
+  gun_pistol: [140, 199, 14, 12],
+  gun_pump: [154, 199, 26, 12],
+  gun_db: [30, 199, 24, 12],
+  gun_ak: [179, 183, 28, 12],
+  gun_m16: [86, 199, 28, 12],
+  gun_lmg: [54, 199, 32, 12],
+  heart: [208, 199, 13, 12],
+  heart_off: [221, 199, 13, 12],
+  coffee: [0, 183, 16, 16],
+  crate: [72, 137, 26, 24],
+  gun_bolt: [207, 183, 34, 12],
+  gun_carbine: [0, 199, 30, 12],
+  gun_mp40: [114, 199, 26, 12],
+  gun_steam: [180, 199, 28, 12],
+  bomb: [16, 183, 11, 13],
+  plank0: [27, 183, 38, 13],
+  plank1: [65, 183, 38, 13],
+  plank2: [103, 183, 38, 13],
+  plank3: [141, 183, 38, 13],
+  gap_h: [203, 137, 44, 20],
+  gap_v: [226, 84, 20, 48],
+  pile_h: [0, 137, 72, 46],
+  pile_v: [0, 0, 34, 84],
+  espresso0: [158, 0, 31, 53],
+  espresso1: [189, 0, 31, 53],
+  redeye0: [48, 84, 31, 53],
+  redeye1: [79, 84, 31, 53],
+  dark0: [96, 0, 31, 53],
+  dark1: [127, 0, 31, 53],
+  coldbrew0: [34, 0, 31, 53],
+  coldbrew1: [65, 0, 31, 53],
+  raffle: [0, 84, 48, 53],
+  bench0: [110, 84, 58, 50],
+  bench1: [168, 84, 58, 50],
+  d_mags: [140, 137, 21, 21],
+  d_oneshot: [161, 137, 21, 21],
+  d_double: [119, 137, 21, 21],
+  d_scram: [182, 137, 21, 21],
+  d_boards: [98, 137, 21, 21],
+};
+
+export const WAYS: Frames = {
+  gallery: [64, 0, 232, 112],
+  tunnel: [296, 0, 232, 112],
+  stair: [0, 0, 64, 340],
+  way_n: [54, 340, 64, 100],
+  way_break: [0, 340, 54, 104],
+  way_e: [118, 340, 36, 82],
 };
 
 export const GOLF: Frames = {
