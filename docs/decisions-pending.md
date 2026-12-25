@@ -934,7 +934,7 @@ The owner asked to finish what the review started. Evidence: `docs/audit/2026-12
 
 ## The plant in 3D (24 December 2026, Claude, on `c/plant3d`, not merged)
 
-The owner asked for 3D models his PC can build with Claude Code, or a MOOSE run, and which is better. **The kit is `tools/plant3d/`,** with tomorrow's tasks in `docs/pc/2026-12-25-plant3d.md`. The PWR is built and checked. Evidence: `docs/audit/2026-12-24-plant3d/`.
+The owner asked for 3D models his PC can build with Claude Code, or a MOOSE run, and which is better. **The kit is `tools/plant3d/`,** with tomorrow's tasks in `docs/pc/2026-12-25-plant3d.md`. The PWR is built and checked. The evidence files were removed at the owner's request and are in the git history.
 
 - **My choice: the whole plant round the core,** not characters or rooms. The rooms are pixel art and stay so. The game already has four 3D cores with nothing round them.
 - **My choice: 3D before MOOSE.** MOOSE needs a 3D power map that no run has saved yet, and the live plant already gives temperatures.
@@ -943,7 +943,7 @@ The owner asked for 3D models his PC can build with Claude Code, or a MOOSE run,
 
 ## The boiling water reactor in 3D (25 December 2026, Claude, on `c/plant3d-bwr`, not merged)
 
-Task 1 of `docs/pc/2026-12-25-plant3d.md`, built on the owner's PC. Evidence: `docs/audit/2026-12-25-plant3d-bwr/`.
+Task 1 of `docs/pc/2026-12-25-plant3d.md`, built on the owner's PC. The evidence files were removed at the owner's request and are in the git history.
 
 - **Needs the owner's eye:** does it look like a Mark I to somebody who works at one?
 - **My choice: the concrete shield round the vessel, the platforms, relief valves and isolation valves are left out,** so that the vessel and the loops can be seen.
@@ -953,7 +953,7 @@ Task 1 of `docs/pc/2026-12-25-plant3d.md`, built on the owner's PC. Evidence: `d
 
 ## The whole plant in the game (25 December 2026, Claude, on `c/plant3d-game`, not merged)
 
-Task 4 of `docs/pc/2026-12-25-plant3d.md`, and the plant on the live boiling water board. Evidence: `docs/audit/2026-12-25-plant3d-game/`.
+Task 4 of `docs/pc/2026-12-25-plant3d.md`, and the plant on the live boiling water board. The evidence files were removed at the owner's request and are in the git history.
 
 - **Needs the owner's OK before it goes to `main`.**
 - **My choice: the plant opens cut away,** turned to the side that opens, with temperature and flow on.
