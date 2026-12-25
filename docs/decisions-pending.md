@@ -855,14 +855,14 @@ The owner asked for all three on 23 December: fix the reactor lessons, put the n
 - **Holt in his chair on Thursday** is `scene-control-sat.png`, made by moving pixels that were already in his picture (`tools/artkit/scene_holt_sits.py`). No image model.
 - **No Navy or plant procedure was used.** The four steps follow OSHA's public lockout rule (29 CFR 1910.147: isolate, lock or tag, then check), and Tommy's four words were already in the game.
 
-## The burn runs in the game: a real fuel shuffle (23 December 2026, Claude, on `c/burn-data`, merged 24 December)
+## The burn runs in the game: a real fuel shuffle (23 December 2026, Claude, on `c/burn-data`; joined to main's calendar on `c/join-1224`)
 
 The owner sent the results of both runs and asked to review them, merge them and use them in the game. Evidence: `docs/audit/2026-12-23-burn-data/`.
 
 **What changed in play**
 
-- **PWR outage Fridays (weeks 3, 7, 9 and 15)** load the real 193-assembly core instead of the 6x6 puzzle. The signing rule changed on 24 December, see the last section.
-- **PWR flux map Fridays** measure the real core. In weeks 1 and 2 the map is OpenMC's own.
+- **PWR outage Fridays (weeks 3, 7, 9 and 15)** load the real 193-assembly core instead of the 6x6 puzzle. **Approved by the owner, 24 December 2026:** "I am happy with the real core replacing the 6x6 puzzle on PWR Fridays." The signing rule changed the same evening, see the last section.
+- **PWR flux map Fridays** measure the real core. In week 1 the map is OpenMC's own.
 - **The 6x6 puzzle stays** for practice, the cabinet, the Academy and saves from before the campaign. `shuffleModel.ts` is untouched. To go back to it on Fridays, remove the two `if` blocks in `FridayDesk` (`GameApp.tsx`).
 - **The neutron screen** has counts for all four plants.
 - **Results** (on the computer) shows the four burned cores.
@@ -879,6 +879,18 @@ The owner sent the results of both runs and asked to review them, merge them and
 
 **Would make it better, none needed:** a burn run with burnable absorber rods, so the boron and the peaks read like a real plant's; a BWR blades run near 77 % and a pebble run near 97 cm, so both can sign closer to k = 1.
 
+### Joined to main (24 December 2026, Claude, on `c/join-1224`, not merged)
+
+`main` was built on from `c/week-one`, so the work above never reached it. The owner asked which files differ and what is missing. Evidence, and a verdict on every other branch: `docs/audit/2026-12-24-join/`.
+
+**Changed to fit main's ten weeks, please check**
+
+- **Words people say about a PWR's fuel** now match the core on the desk. Week 7: 72 assemblies go to the pool, was 64. Week 9 Friday: 72 new, 72 second time, 49 third time, was 64, 64 and 65; the slip in Priya's list is 49 written as 94. Week 9 Thursday and the night after it: 1,430 ppm written as 1,340, was 1,200 as 1,020.
+- **Week 5 is the start of cycle 2** in the brief, was the middle. Priya calls that Friday's map the core's first at full power.
+- **How much of the core is yours** (brief): "72 of the 193 assemblies" and "about three quarters", was a third and two thirds.
+- **One new line for Priya**, at the fourth outage: "72 out, 72 in. Everything in there is yours, and it remembers all of it. Same rules as ever. Show me what you'd trade."
+- **Bug fixed:** stopping after week 1's Friday card and starting a new shift opened week 1 as if the crew knew you. It was fixed on `c/merge-1223`, which main never took.
+
 ## Finishing the expert review's list (24 December 2026, Claude)
 
 The owner asked to finish what the review started. Evidence: `docs/audit/2026-12-24-real-core/`.
@@ -890,7 +902,6 @@ The owner asked to finish what the review started. Evidence: `docs/audit/2026-12
 - **Her hints run the best four trades to the end before she points.** They take a few seconds longer.
 - **"They all match" isn't corrected any more** when it's wrong, from week 1's Tuesday on. This is "If you miss it" in `docs/GAME-FLOW.md`. They take your word, the day ends early, and you learn it at dusk. The next morning you can own up, with new words. On a floor at 1.00 or more, somebody asks you to read it back once.
 - **Pointing at a good line** costs five minutes, as before, and now a little trust.
-- **Stopping after week 1's Friday card** and starting a new shift goes back to the letter.
 
 **Choices to confirm**
 

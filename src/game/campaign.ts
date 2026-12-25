@@ -170,6 +170,14 @@ export function decideWeek(c: Campaign, flags: Record<string, boolean>, fear: bo
 }
 
 /**
+ * Whether starting a new shift now would be week 1 all over again, with a crew that has never met you: a first week given
+ * up part-way, or one whose nights were never stood, even after its Friday card.
+ */
+export function firstWeekAgain(c: Campaign, returning: boolean, stood: boolean, plant: PlantId = c.plant): boolean {
+  return !returning && runOf(advanceWeek(c, stood, plant), plant).week <= 1;
+}
+
+/**
  * A new day week. If the last one reached its ending and its nights were stood, move on (after part 10 a new campaign
  * starts, the crew still remembering you); a stand-down verdict makes the next one a stand-down. One abandoned
  * part-way replays, and so does one whose nights were never stood: `stood` is about `plant`, the shift being left.
@@ -193,11 +201,6 @@ function advanceRun(run: PlantRun, stood: boolean): PlantRun {
     decided: null,
     ...(v === "finale" ? { finished: true } : {}),
   };
-}
-
-/** A first week with no ending yet: starting again goes back to the letter, and nobody has met you. Friday's card alone isn't an ending: the nights come first. */
-export function firstWeekAgain(c: Campaign, returning: boolean, stood: boolean): boolean {
-  return !returning && runOf(advanceWeek(c, stood)).week <= 1;
 }
 
 /** Leave Holt's plant. Colt's crew don't know you yet; Holt's plant starts over if you ever go back. */
@@ -320,7 +323,8 @@ function saltWeek(week: number): Pick<CycleWeek, "line" | "numbers" | "label" | 
 const CORE: readonly { cycle: number; phase: Phase; restart?: boolean }[] = [
   { cycle: 1, phase: "boc" },
   { cycle: 1, phase: "eoc" },
-  { cycle: 2, phase: "moc" },
+  // Two weeks after the reload, so this is the new core's first full power map (flow/weeks/w05.ts).
+  { cycle: 2, phase: "boc" },
   { cycle: 2, phase: "eoc" },
   { cycle: 3, phase: "eoc" },
   { cycle: 4, phase: "eq", restart: true },
@@ -380,8 +384,8 @@ export function fuelLine(week: number, kind: PlantType = "pwr"): string {
     return "None of the starting bundles are left. Every bundle in the core is one you designed.";
   }
   if (t >= 3) return "All of the fuel in the core is the fuel the plant started with.";
-  if (t === 2) return "A third of the core is fuel you placed at the last outage.";
-  if (t === 1) return "Two thirds of the core is fuel you placed.";
+  if (t === 2) return "72 of the 193 assemblies are fuel you placed at the last outage.";
+  if (t === 1) return "About three quarters of the core is fuel you placed.";
   return "None of the starting fuel is left. Every assembly in the core is one you placed.";
 }
 

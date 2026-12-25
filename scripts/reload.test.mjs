@@ -76,16 +76,20 @@ test("one sensible trade beats the lazy core on both counts, and only like sets 
   assert.ok(S.runCycle(BURN, O.swap(O.swap(h, "3-1", "7-1"), "4-2", "7-2").fuel).days < lazy.days);
 });
 
-test("three outages in a row: fuel ages, 72 leave each time, and the save survives a round trip", () => {
+test("four outages in a row: fuel ages, 72 leave each time, and the save survives a round trip", () => {
   let last = null;
-  for (const n of [1, 2, 3]) {
+  for (const n of [1, 2, 3, 4]) {
     const h = O.holes(n, O.leftOver(n, last));
     const count = O.GROUPS.filter((k) => h.trips[k] === 0).reduce((a, k) => a + S.twins(k), 0);
     assert.equal(count, 72);
     const r = S.runCycle(BURN, h.fuel);
     assert.ok(r.days > 200 && r.days < 420, `outage ${n}: ${r.days}`);
     assert.ok(Math.max(...Object.values(r.after).map((f) => f[1])) < 60, "no assembly burns far past the runs");
-    if (n === 3) assert.ok(Object.values(h.trips).every((t) => t <= 2), "nothing from the first core is left");
+    if (n >= 3) {
+      assert.ok(Object.values(h.trips).every((t) => t <= 2), "nothing from the first core is left");
+      // What Priya's two lists say on the Friday of week 9 (flow/weeks/w09.ts).
+      assert.deepEqual([0, 1, 2].map((t) => O.GROUPS.filter((k) => h.trips[k] === t).reduce((a, k) => a + S.twins(k), 0)), [72, 72, 49]);
+    }
     last = O.validReload(JSON.parse(JSON.stringify(O.sign(n, h, r.days, 1.9))));
     assert.ok(last);
   }
@@ -138,13 +142,18 @@ test("a flux map Friday measures the right core: OpenMC's in the first cycle, th
 });
 
 test("the brief's days and boron are the runs'", () => {
-  // Parts of the campaign (calendar.ts), the run each one sits in, and how far along it is.
-  for (const [w, run, step] of [[1, "core1", 3], [2, "core1", 12], [3, "core2_low", 8], [4, "core2_low", 12], [5, "core2_low", 12]]) {
+  for (let w = 1; w <= 10; w++) {
     const cw = cycleWeek(w);
-    const s = BURN.runs[run].steps[step];
+    const run = cw.cycle === 1 ? "core1" : "core2_low";
+    const s = BURN.runs[run].steps[{ boc: 3, eq: 3, moc: 8, eoc: 12 }[cw.phase]];
     assert.ok(Math.abs(cw.boronPpm - s.boron) <= 5, `part ${w}: ${cw.boronPpm} against ${s.boron}`);
     assert.ok(Math.abs(cw.efpd - s.days) <= 1, `part ${w}: ${cw.efpd} against ${s.days}`);
   }
+});
+
+test("every outage on the calendar has the fuel desk for it, one cycle after the last", () => {
+  const parts = Array.from({ length: 10 }, (_, i) => cycleWeek(i + 1)).filter((c) => c.outageFriday);
+  assert.deepEqual(parts.map((c) => c.cycle), [1, 2, 3, 4]);
 });
 
 test("signing says what the number is", () => {

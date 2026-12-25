@@ -287,13 +287,13 @@ test("your own number: a floor at 1.00 tells you, and any other floor doesn't", 
 });
 
 test("you say it matches, and it doesn't: a strong floor asks once, any other takes your word, and dusk tells you", () => {
-  const at = (part, day, flags = {}, extra = {}) => ({ day, flags: { [`cw:${part}`]: true, ...flags }, plant: { type: "pwr" }, trust: { mabel: 10, holt: 12, elena: 60, tommy: 20, marcus: 5, priya: 30, jordan: 11 }, residue: { valve: "caught", tag: "caught", dose: "caught", log: "caught", [M.RESIDUE[day]]: "open" }, reports: 0, catches: 0, hides: 0, incidentOpen: true, incidentResolved: false, floatText: [], messages: [], weekLog: [], ...extra });
+  const at = (part, day, flags = {}, extra = {}, kind = "pwr") => ({ day, flags: { [`cw:${part}`]: true, ...flags }, plant: { type: kind }, trust: { mabel: 10, holt: 12, elena: 60, tommy: 20, marcus: 5, priya: 30, jordan: 11 }, residue: { valve: "caught", tag: "caught", dose: "caught", log: "caught", [M.RESIDUE[day]]: "open" }, reports: 0, catches: 0, hides: 0, incidentOpen: true, incidentResolved: false, floatText: [], messages: [], weekLog: [], ...extra });
   const texts = new Set();
-  for (let part = 1; part <= 10; part++) for (let day = part === 1 ? 2 : 1; day <= 4; day++) {
-    const kit = P.dayKit(part, day, "pwr");
+  for (const kind of KINDS) for (let part = 1; part <= 10; part++) for (let day = part === 1 ? 2 : 1; day <= 4; day++) {
+    const kit = P.dayKit(part, day, kind);
     if (kit.yours) continue;
-    const where = `part ${part} day ${day}`;
-    const s = at(part, day);
+    const where = `part ${part} day ${day} ${kind}`;
+    const s = at(part, day, {}, {}, kind);
     const said = S.saidClean(s, kit);
     assert.equal(typeof said, "object", where);
     assert.ok(s.incidentResolved && s.residue[M.RESIDUE[day]] === "hid" && s.hides === 0, `${where}: it isn't hiding`);

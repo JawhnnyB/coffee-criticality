@@ -484,9 +484,9 @@ export const WEEK_9: WeekText = {
       stops: [["sheet", "your sheet", "control", "board"], ["plan", "the core design", "reactor", "core"], ["book", "your notebook, Monday's page", "engineering", "shuffle"]],
       a: ["Your sheet", "Setpoints for {the restart|full power}", "Prepared by: you", "It looks very official, typed. Copy it down.", "The core design is beside it. They're both yours. Read them anyway."],
       b: ["The core design", "What the core requires", "In your own writing", "Your own page, with a coffee ring on it. Copy it down.", "Your sheet is beside it. They're both yours. Read them anyway."],
-      rows: [["power", "Full power", "100 %", "100 %"], ["num", "{Critical boron|Feedwater temp|Helium outlet|Salt outlet}", "{1,020 ppm|128 °C|570 °C|560 °C}", "{1,200 ppm|218 °C|750 °C|650 °C}"], ["rods", "Rods left in", "{none|4|6|1}", "{none|4|6|1}"], ["next", "Next {outage|half power}", "in 18 months", "in 18 months"]],
+      rows: [["power", "Full power", "100 %", "100 %"], ["num", "{Critical boron|Feedwater temp|Helium outlet|Salt outlet}", "{1,340 ppm|128 °C|570 °C|560 °C}", "{1,430 ppm|218 °C|750 °C|650 °C}"], ["rods", "Rods left in", "{none|4|6|1}", "{none|4|6|1}"], ["next", "Next {outage|half power}", "in 18 months", "in 18 months"]],
       wrong: "num",
-      got: "The core design says {1,200|218|750|650}. Your sheet says {1,020|128|570|560}. It's your number, and the digits are transposed.",
+      got: "The core design says {1,430|218|750|650}. Your sheet says {1,340|128|570|560}. It's your number, and the digits are transposed.",
       same: "They all match.",
       button: "This one's wrong",
       third: {
@@ -505,10 +505,10 @@ export const WEEK_9: WeekText = {
         yes: "You checked the calculation twice, and you never checked the copy. You've caught everybody else on this floor doing that.",
       },
       thing: "your number",
-      saw: "Your own sheet says {boron 1,020 ppm. The core design says 1,200|feedwater 128 °C. The core design says 218|helium at 570 °C. The core design says 750|salt at 560 °C. The core design says 650}. The plant is about to be set to it.",
+      saw: "Your own sheet says {boron 1,340 ppm. The core design says 1,430|feedwater 128 °C. The core design says 218|helium at 570 °C. The core design says 750|salt at 560 °C. The core design says 650}. The plant is about to be set to it.",
       sign: "Nobody has signed the sheet yet. The line at the bottom is yours.",
       ask: "Nothing's been set to it yet. It's your number. Who hears about it?",
-      log: "My sheet. {Boron 1,020, should be 1,200|Feedwater 128, should be 218|Helium 570, should be 750|Salt 560, should be 650}. My error.",
+      log: "My sheet. {Boron 1,340, should be 1,430|Feedwater 128, should be 218|Helium 570, should be 750|Salt 560, should be 650}. My error.",
       costs: {
         who: ["It's corrected today, and she hears it from you.", "Your evening, and being the one nobody ever has to check."],
         holt: "It goes in the system with your name on it, and the whole floor can read it.",
@@ -517,7 +517,7 @@ export const WEEK_9: WeekText = {
       },
       told: [
         ["You put your own sheet down in front of her. You find you're still holding the corner of it.", "even", "you"],
-        ["{Ten-twenty. ...It's twelve hundred|One twenty-eight. ...It's two eighteen|Five seventy. ...It's seven fifty|Five sixty. ...It's six fifty}. I typed that. I remember thinking it looked low.", "tired"],
+        ["{Thirteen forty. ...It's fourteen thirty|One twenty-eight. ...It's two eighteen|Five seventy. ...It's seven fifty|Five sixty. ...It's six fifty}. I typed that. I remember thinking it looked low.", "tired"],
         ["And then I saw whose it was, and I stopped thinking. I've told you never to let anybody do that for you. And I did it.", "soft"],
         ["Do you understand what you just did, though? Every person out there is going to hear that you brought your own. Give me that pen.", "warm"],
       ],
@@ -615,37 +615,37 @@ export const WEEK_9: WeekText = {
         tells: {
           priya: [
             ["You're reaching for the good pen when Priya puts her hand flat on the page.", "even", "you"],
-            ["Wait. Ten past nine, at this desk. Your sheet says {1,020|128|570|560}, and the core design says {1,200|218|750|650}.", "even"],
+            ["Wait. Ten past nine, at this desk. Your sheet says {1,340|128|570|560}, and the core design says {1,430|218|750|650}.", "even"],
             ["I know whose it is. That's why I nearly didn't say anything, and that's the reason I have to.", "warm"],
           ],
           elena: [
             ["You're halfway to the pen when Elena catches your elbow. She's come from the control room, and she's out of breath.", "even", "you"],
-            ["Nine twenty, Board A. Your sheet says {1,020|128|570|560}, and the core design says {1,200|218|750|650}. I read it three times, because it was yours.", "even"],
+            ["Nine twenty, Board A. Your sheet says {1,340|128|570|560}, and the core design says {1,430|218|750|650}. I read it three times, because it was yours.", "even"],
             ["Two sets of eyes. You've done it for all of us. Did you think you were the one person who didn't get any?", "warm"],
           ],
           tommy: [
             ["Tommy's in the doorway with his purple glasses on. You've never seen him up here before.", "even", "you"],
-            ["Quarter past nine, boss, on that board. Yours says {1,020|128|570|560}. The core design says {1,200|218|750|650}. I read it twice.", "even"],
+            ["Quarter past nine, boss, on that board. Yours says {1,340|128|570|560}. The core design says {1,430|218|750|650}. I read it twice.", "even"],
             ["I almost let it go. I figured you'd know better than me. Then I thought about that O-ring, and you coming all the way down to the shop.", "warm"],
           ],
           marcus: [
             ["Marcus is standing closer to you than he realizes. His pencil's tapping.", "even", "you"],
-            ["Nine twenty-two, Board A. Your sheet has {1,020|128|570|560}. The core design has {1,200|218|750|650}. The digits are transposed. I'm sorry.", "even"],
+            ["Nine twenty-two, Board A. Your sheet has {1,340|128|570|560}. The core design has {1,430|218|750|650}. The digits are transposed. I'm sorry.", "even"],
             ["I practiced that on the way over. I wanted to say the number first, and I wanted to say it to you and not to anybody else.", "warm"],
           ],
           jordan: [
             ["Jordan has run the whole way. He has to hold on to the rail before he can say anything.", "even", "you"],
-            ["Nine fifteen, Board A. Yours says {1,020|128|570|560}, and the core design says {1,200|218|750|650}. Please don't sign it yet.", "even"],
+            ["Nine fifteen, Board A. Yours says {1,340|128|570|560}, and the core design says {1,430|218|750|650}. Please don't sign it yet.", "even"],
             ["I stood there thinking, somebody else must've seen it. That's what everybody thought at my last plant. So I ran.", "warm"],
           ],
           holt: [
             ["Holt is standing by the core desk with his jacket buttoned wrong.", "even", "you"],
-            [["A quarter past nine, Board A. Your sheet says {1,020|128|570|560}. The core design says {1,200|218|750|650}.", "Quarter past nine, Board A. Your sheet says {1,020|128|570|560}, and the core design says {1,200|218|750|650}."], "even"],
+            [["A quarter past nine, Board A. Your sheet says {1,340|128|570|560}. The core design says {1,430|218|750|650}.", "Quarter past nine, Board A. Your sheet says {1,340|128|570|560}, and the core design says {1,430|218|750|650}."], "even"],
             [["A time, a place, and what I saw. I asked you for that on your first morning. I had not realized how long the walk is.", "I hated that walk over here. You've been making it to my office for nine weeks. I had no idea."], "warm"],
           ],
           mabel: [
             ["Mabel is in the reactor hall. She has a visitor's badge on, and she's holding your cup.", "even", "you"],
-            ["You left this at mine. So I came by Board A, and I can still read, love. Yours says {1,020|128|570|560}. The core design says {1,200|218|750|650}.", "even"],
+            ["You left this at mine. So I came by Board A, and I can still read, love. Yours says {1,340|128|570|560}. The core design says {1,430|218|750|650}.", "even"],
             ["Twenty years I ran this floor, and nobody ever told me when I was wrong. I found out after. Put the pen down.", "warm"],
           ],
         },
@@ -674,7 +674,7 @@ export const WEEK_9: WeekText = {
       a: ["Last cycle", "What was loaded"],
       b: ["This cycle", "What's being loaded"],
       rows: {
-        pwr: [["a", "New fuel", "64", "64"], ["b", "Second time in", "64", "64"], ["c", "Third time in", "65", "56"], ["d", "Taken out", "64", "64"]],
+        pwr: [["a", "New fuel", "72", "72"], ["b", "Second time in", "72", "72"], ["c", "Third time in", "49", "94"], ["d", "Taken out", "72", "72"]],
         bwr: [["a", "New fuel", "240", "240"], ["b", "Second time in", "240", "240"], ["c", "Third time in", "284", "248"], ["d", "Taken out", "240", "240"]],
         pebble: [["a", "New pebbles a day", "400", "400"], ["b", "Sent round again", "4,600", "4,600"], ["d", "Taken out", "400", "400"], ["c", "Broken", "13", "31"]],
         msr: [["a", "Uranium fed in", "2.4 kg", "2.4 kg"], ["b", "Gas taken off", "1.7 kg", "1.7 kg"], ["d", "Salt cleaned", "40 L", "40 L"], ["c", "Salt topped up", "3.1 L", "1.3 L"]],
@@ -682,7 +682,7 @@ export const WEEK_9: WeekText = {
       wrong: "c",
       ask: "Last cycle is on the left, and this one is on the right. At equilibrium they're the same. Tap the line that isn't.",
       got: {
-        pwr: "65 assemblies went in for a third cycle last time. This list has 56. That's nine empty positions in the core.",
+        pwr: "49 assemblies went in for a third cycle last time. This list has 94. That's forty-five more than the core has room for.",
         bwr: "284 bundles went in for a third cycle last time. This list has 248. That's thirty-six empty positions in the core.",
         pebble: "13 pebbles broke last cycle. This list says 31. If that were true, something in there would be grinding them up.",
         msr: "3.1 liters of salt were added last cycle. This list says 1.3. If that were true, nobody could say where the rest had gone.",

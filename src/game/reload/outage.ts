@@ -1,5 +1,5 @@
 /**
- * What happens to the fuel at each outage (weeks 3, 7 and 9, calendar.ts), and which core a flux map Friday measures.
+ * What happens to the fuel at each outage (the Fridays of weeks 3, 7, 9 and 15: OUTAGES in refuel/byType.ts), and which core a flux map Friday measures.
  *
  * The first core is the owner's OpenMC run, start to end. At the week-3 outage its 72 weakest assemblies leave,
  * 72 new 3.5 % ones arrive, and the player lays them out. From then on every core is the player's own, burned by solver.ts from

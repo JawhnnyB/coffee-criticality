@@ -4,7 +4,7 @@ The last open items of the expert review of 23 December.
 
 ## What was missing from `main`
 
-The real 193-assembly shuffle, the flux map and the neutron counts (`c/burn-data`, three commits), and the fix for week 1's Friday. All in now, on the ten-week calendar: outages on the Fridays of weeks 3, 7, 9 and 15.
+When this started, the real 193-assembly shuffle, the flux map and the neutron counts (`c/burn-data`), and the fix for week 1's Friday. Another chat joined the same work the same evening (`docs/audit/2026-12-24-join/`). This branch is built on that join and keeps its side wherever both did the same thing.
 
 ## Priya's limit
 
@@ -21,7 +21,7 @@ Reduced power: one percent for each percent over, NUREG-1431 LCO 3.2.1, Required
 
 ## Wrong calls by day
 
-Every day of every part (39 of them) is run by a test at a PWR: the wrong "they all match" stands, dusk says so, the next morning lists it, owning up fixes it, and nobody says you knew.
+Every day of every part (38 of them, all but the first Monday and the day that is your own) is run by a test at all four reactors: the wrong "they all match" stands, dusk says so, the next morning lists it, owning up fixes it, and nobody says you knew.
 
 What a week is worth to the floor, Monday to Thursday, from week 3 on: telling everyone 0.95 to 1.10, missing one a week 0.90 to 1.00, leaving one a week 0.85 to 0.90, leaving all four 0.70 to 0.50.
 

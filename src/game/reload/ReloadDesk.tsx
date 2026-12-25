@@ -204,7 +204,7 @@ function Desk({ outage, core, start, still, onSign, onAbort }: { outage: number;
           ? "The 72 weakest are out again. Some of what's left is yours from last time. Fuel remembers how it was treated."
           : outage === 3
             ? "The last of the first core is out. From here on, every assembly in there is one you placed."
-            : "The 72 weakest are out. You know this part. So do I, and I still check it twice.";
+            : "72 out, 72 in. Everything in there is yours, and it remembers all of it. Same rules as ever. Show me what you'd trade.";
   const hotAt = GROUPS.reduce((a, g) => (power[g] > power[a] ? g : a));
 
   return (

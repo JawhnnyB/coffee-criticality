@@ -3386,9 +3386,9 @@ function noteFor(s: GameState): NpcId | null {
   return null;
 }
 
-/** A first week with no ending yet: starting again goes back to the letter, and nobody has met you. */
+/** A first week whose nights were never stood: starting again goes back to the letter, and nobody has met you. */
 function startsOver(flags: Record<string, boolean>): boolean {
-  return firstWeekAgain(readCampaign(), !!flags[RETURNING_FLAG], !!flags[NIGHTS_STOOD]);
+  return firstWeekAgain(readCampaign(), !!flags[RETURNING_FLAG], !!flags[NIGHTS_STOOD], plantOf(flags));
 }
 
 /** The flow's screen over the world (flow/FlowScreens.tsx). It reads the shift, and changes it only through sim.ts. */

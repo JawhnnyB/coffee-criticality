@@ -47,14 +47,6 @@ test("there is no way round the nights", () => {
   assert.ok(!CAL.nightsUnfinished({ "rot:nights": true, "rot:complete": true }) && !CAL.nightsUnfinished({}));
 });
 
-test("a first week whose nights were never stood starts again from the letter, even after Friday's card", () => {
-  const done = { ...K.freshCampaign(), holt: { ...K.freshRun(), week: 1, decided: { week: 1, verdict: "held" } } };
-  assert.equal(K.firstWeekAgain(K.freshCampaign(), false, false), true, "given up part-way");
-  assert.equal(K.firstWeekAgain(done, false, false), true, "Friday done, nights not stood");
-  assert.equal(K.firstWeekAgain(done, false, true), false, "the nights are stood: on to week 3");
-  assert.equal(K.firstWeekAgain(done, true, false), false, "the crew already knows you");
-});
-
 test("starting a night week again keeps the days", () => {
   const flags = { "rot:nights": true, "rot:reported": true, "rot:dawn": true, "night:1:done": true, "night:2:try:1": true, "pair:left": true, "held:tommy:tag": true, "cw:3": true };
   CAL.restartNights(flags);
