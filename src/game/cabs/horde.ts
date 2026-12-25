@@ -29,7 +29,7 @@ export const horde: Cab<Horde> = {
     if (s.mode === "endless") s.cam = [clamp(s.cam[0], s.x - W + 40, s.x - 40), clamp(s.cam[1], s.y - H + 24, s.y - 60)];
   },
   hud: (s) => {
-    const h = gunOf(s), gun = `${nameOf(h)}${s.reload > 0 ? ", loading" : h.id === "pistol" ? "" : `, ${h.spare} spare`}`;
+    const h = gunOf(s), gun = `${nameOf(h)}${s.reload > 0 ? ", loading" : h.id === "pistol" ? "" : `, ${h.ammo + h.spare} rounds`}`;
     return s.mode === "basic" ? [`${hourOf(s)}, hour ${Math.min(NIGHT, s.round - s.first + 1)} of ${NIGHT}`, gun, `${s.kills} down`] : [`Round ${s.round}`, `${s.points.toLocaleString("en-US")} points`, gun, `${s.kills} down`];
   },
   extra: (s) => [

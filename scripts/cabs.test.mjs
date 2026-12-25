@@ -131,8 +131,8 @@ test("Horde: pull the trigger once and one round goes, in the gun and in the pic
   const P = M.hordePlayM, view = { cx: 0, cy: 0 }, i = { mx: 300, my: 60, on: true, held: false, hit: false, let: false, ax: 0, ay: 0, key: null, use: false, pointer: true }, go = (s, held) => { i.held = held; i.hit = held; P.step(s, i, 1 / 60, view); };
   assert.equal(M.hordeGunsM.GUNS.pistol.mag, 9);
   for (const id of Object.keys(M.hordeGunsM.GUNS)) {
-    const s = endless(2); s.guns = [M.hordeGunsM.take(id)]; s.at = 0; s.wait = 99; for (let k = 0; k < 40; k++) go(s, false); const full = s.guns[0].ammo; assert.equal(s.spent.length, 0);
-    go(s, true); assert.equal(s.guns[0].ammo, full - 1, id); assert.equal(s.spent.length, 1, id); assert.ok(s.slide > 0 && s.spent[0].gun === id); for (let k = 0; k < 90; k++) go(s, false); assert.equal(s.spent.length, 0, `${id} tidies up`); assert.ok(s.slide < 0.01);
+    const s = endless(2); s.guns = [M.hordeGunsM.take(id)]; s.at = 0; s.wait = 99; for (let k = 0; k < 40; k++) go(s, false); const full = s.guns[0].ammo, all = full + s.guns[0].spare; assert.equal(s.spent.length, 0);
+    go(s, true); assert.equal(s.guns[0].ammo, full - 1, id); assert.equal(s.guns[0].ammo + s.guns[0].spare, all - 1, `${id}, all of them`); assert.equal(s.spent.length, 1, id); assert.ok(s.slide > 0 && s.spent[0].gun === id); for (let k = 0; k < 90; k++) go(s, false); assert.equal(s.spent.length, 0, `${id} tidies up`); assert.ok(s.slide < 0.01);
   }
   const s = endless(2); P.give(s, "mp40"); s.wait = 99; for (let k = 0; k < 20; k++) go(s, false); let was = s.guns[1].ammo, went = 0; for (let k = 0; k < 120; k++) { const n = s.spent.length ? s.spent.at(-1) : null; go(s, true); if (s.spent.at(-1) !== n && s.spent.length) went++; } assert.equal(was - s.guns[1].ammo, went, "one for one, held down");
   i.key = "KeyQ"; go(s, false); i.key = null; go(s, false); assert.equal(s.spent.length, 0, "the other gun starts clean"); assert.ok(s.swap < 0.1);
