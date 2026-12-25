@@ -107,7 +107,7 @@ function laterBeat(s: FlowShift): Beat {
     if (!has(s, "design") && designs(s)) return "call";
     return s.shuffleDone ? "dusk" : "job";
   }
-  // You signed your own sheet, and nobody stopped you (settle.ts signedBlind). There is nothing left to look for.
+  // You said that it all matches, and nobody stopped you (settle.ts saidClean, signedBlind). There is nothing left to look for.
   if (has(s, "missed")) return "dusk";
   if (!dayFound(s)) return "rounds";
   if (!s.incidentResolved) return "call";

@@ -16,6 +16,9 @@ Raw output of the full run of the Coffee & Criticality OpenMC model set: the fou
 | `summary.csv` | One row per case: k-eff, σ, settings, time, and the case's state point (enrichment, boron, temperatures, rods, voids...) |
 | `derived.json` | Coefficients, worths, critical points and kinetics worked out from the cases |
 | `game_data.json` | All of the above plus every power map and neutron spectrum |
+| `neutron_life_results.zip` | 23 December 2026: where every neutron goes, 19 cases, 2 h (`tools/openmc/neutron_life`). Read by `to_game.py` there |
+| `neutron_life.csv` | k of those 19 cases, one row each. Three are new fuels: 3.5, 4.5 and 5.0 % |
+| `burn_results.zip` | 23 December 2026: four whole PWR cores and six assemblies burned, 2 h 10 min (`tools/openmc/burn`). Read by `to_game.py` there |
 | `checks.json`, `compare.py` | Each derived number beside the range expected before the run, and the script that made it |
 | `run.log` | The run's own log (local only: `*.log` is git-ignored) |
 

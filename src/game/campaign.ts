@@ -35,6 +35,7 @@ import { profileGet, profileSet } from "./profile";
 import { dayWeek, inWords, nightWeek, STORY_PARTS, weekName, weekOnWall } from "./calendar";
 import { afterDay, pairDay } from "./aftermath/brief";
 import { afterFor, readLedger, type After } from "./aftermath/model";
+import type { Reload } from "./reload/outage";
 
 export { PLANT_FLAG, plantOf, type PlantId };
 
@@ -52,7 +53,7 @@ export interface PlantRun {
   /** The last fuel map you signed at an outage: what Flux map Fridays measure. */
   lastMap: ShuffleCell[] | null;
   /** The other types' last signed Friday (refuel/): a BWR bundle, a pebble pass plan, a salt plan. */
-  lastDesk?: { bundle?: string[][]; passes?: { passes: number; burnup: number }; salt?: { feed: number; sparge: number; cleanup: number } };
+  lastDesk?: { bundle?: string[][]; passes?: { passes: number; burnup: number }; salt?: { feed: number; sparge: number; cleanup: number }; /** The last PWR core signed at an outage (reload/outage.ts). */ reload?: Reload };
   /** The story has ended here, and they carried on. It ends once. */
   finished?: boolean;
   /** The verdict for the week that reached its ending. A week that's abandoned part-way replays. */
@@ -194,6 +195,11 @@ function advanceRun(run: PlantRun, stood: boolean): PlantRun {
   };
 }
 
+/** A first week with no ending yet: starting again goes back to the letter, and nobody has met you. Friday's card alone isn't an ending: the nights come first. */
+export function firstWeekAgain(c: Campaign, returning: boolean, stood: boolean): boolean {
+  return !returning && runOf(advanceWeek(c, stood)).week <= 1;
+}
+
 /** Leave Holt's plant. Colt's crew don't know you yet; Holt's plant starts over if you ever go back. */
 export function transferTo(c: Campaign): Campaign {
   return { plant: "colt", transferred: true, holt: freshRun(), colt: { ...freshRun(), lastMap: null } };
@@ -328,8 +334,10 @@ function pwrWeek(week: number): CycleWeek {
   const w = Math.max(1, Math.min(CAMPAIGN_WEEKS, Math.floor(week)));
   const { cycle, phase, restart = false } = CORE[w - 1];
   const pos = phase === "moc" ? 1 : phase === "eoc" ? 2 : 0;
-  const boronPpm = [1200, 620, 40][pos];
-  const efpd = [15, 250, 480][pos];
+  // Days and boron come from the owner's OpenMC burn runs (reload/burnData.ts): the first core, and for every later one the
+  // low-leakage second core. scripts/reload.test.mjs checks them against the runs.
+  const boronPpm = (cycle === 1 ? [1150, 660, 125] : [1430, 730, 120])[pos];
+  const efpd = [24, 179, 322][pos];
   const mtcPcmPerF = [-8, -20, -34][pos];
   const startingFuelThirds = Math.max(0, 3 - (cycle - 1));
   const outageFriday = isOutageWeek(w);
@@ -341,7 +349,7 @@ function pwrWeek(week: number): CycleWeek {
           ? `Restart week. The core went critical again after the reload. Boron is back up near ${boronPpm} ppm to hold the fresh fuel down, and xenon is still building, so expect rods and boron to move more than usual for a couple of days.`
           : `Start of cycle ${cycle}. Boron near ${boronPpm} ppm holds the fresh fuel down. The moderator temperature coefficient is only slightly negative, so a temperature swing moves power less than it will later.`
         : phase === "moc"
-          ? `Middle of cycle. Boron is down to about ${boronPpm} ppm and falling a couple of ppm a day as the fuel burns. The quiet week, and the best one for getting to know people.`
+          ? `Middle of cycle. Boron is down to about ${boronPpm} ppm and falling about 4 ppm a day as the fuel burns. The quiet week, and the best one for getting to know people.`
           : `End of cycle. Boron is nearly gone, about ${boronPpm} ppm. Temperature does most of the work now, and the coefficient is at its most negative. Friday the reactor comes down for refuelling.`;
   return {
     week: w,

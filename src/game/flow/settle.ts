@@ -13,6 +13,7 @@ import { callOf, dk, floorK, kitFor, leftOver, planned, RESIDUE } from "./model"
 import { dayKit, FIRST_NEXT, speak, weekText, type DayKit } from "./plan";
 import type { MorningRow } from "./WeekScreens";
 import { DAY_NAME } from "./days";
+import { missedEnd, missedMorning, missedTell, readBack, took } from "./missed";
 import { two } from "./two";
 
 /** Whom sim.ts pays for each day's slot, and what. */
@@ -73,7 +74,7 @@ export function signedBlind(s: GameState, kit: DayKit, away: NpcId | null = null
   const f = s.flags;
   const own = kit.yours!;
   if (floorK(s).k >= 1) {
-    const who = CREW.filter((id) => id !== away).reduce((a, b) => ((s.trust[b] ?? 0) > (s.trust[a] ?? 0) ? b : a));
+    const who = closest(s, [away]);
     f[dk(s.day, "match")] = true;
     f[dk(s.day, BY + who)] = true;
     bumpTrust(s, who, 6);
@@ -87,16 +88,42 @@ export function signedBlind(s: GameState, kit: DayKit, away: NpcId | null = null
   return { who: kit.who, lines: own.missed.talk };
 }
 const missed = (s: Pick<GameState, "flags">, day: number) => !!s.flags[dk(day, "missed")];
+/** Your own sheet is the one you never hear about: nobody else knows either (YoursText). Anything else, you learn at dusk. */
+const unaware = (s: GameState, day: number) => missed(s, day) && !!dayKit(Math.max(1, partOf(s.flags)), day, s.plant?.type)?.yours;
+
+/**
+ * You said that somebody else's two lists match, and they don't (missed.ts). On a floor whose k has reached 1.00, the person
+ * you are closest to asks you to read it back, once: returns the line. Anywhere else they take your word for it, and the day
+ * is over: returns the talk. It isn't hiding, because you don't know.
+ */
+export function saidClean(s: GameState, kit: DayKit, away: NpcId | null = null): string | { who: NpcId; lines: Line[] } {
+  const f = s.flags;
+  const part = Math.max(1, partOf(f));
+  const again = dk(s.day, "again");
+  if (floorK(s).k >= 1 && !f[again]) {
+    f[again] = true;
+    return readBack(closest(s, [kit.who, away]), kit.same);
+  }
+  s.incidentOpen = false;
+  s.incidentResolved = true;
+  s.residue[RESIDUE[s.day]] = "hid";
+  f[dk(s.day, "missed")] = true;
+  s.weekLog = [...s.weekLog, { day: s.day, kind: "note", text: `Day ${s.day} · Read both. Said they match.` }];
+  if (part > 1 && pairOf(part).day === s.day) f[PAIR_LEFT] = true;
+  return { who: kit.who, lines: took(part, kit) };
+}
+const closest = (s: GameState, not: (NpcId | null)[]): NpcId => CREW.filter((id) => !not.includes(id)).reduce((a, b) => ((s.trust[b] ?? 0) > (s.trust[a] ?? 0) ? b : a));
 /** What the afternoon says, and what the floor writes back in the evening. */
 export function endOf(s: GameState, kit: DayKit): { later: string; back: { plant: string; person: string } } {
   if (kit.yours && missed(s, kit.day)) return { later: kit.yours.missed.later, back: kit.yours.missed.back };
+  if (missed(s, kit.day)) return missedEnd(Math.max(1, partOf(s.flags)), kit);
   const call = callOf(s.flags, kit.day);
   return { later: kit.later[call], back: kit.back[call] };
 }
 /** What Holt can pay to have fixed on a Friday: the one waiting for the last night if you left it, or else the first. */
 export function repairable(s: GameState): { day: number; thing: string } | null {
   const part = Math.max(1, partOf(s.flags));
-  const days = leftOver(s).map((k) => Number(Object.keys(RESIDUE).find((d) => RESIDUE[Number(d)] === k))).filter((d) => !missed(s, d));
+  const days = leftOver(s).map((k) => Number(Object.keys(RESIDUE).find((d) => RESIDUE[Number(d)] === k))).filter((d) => !unaware(s, d));
   const day = part > 1 && days.includes(pairOf(part).day) ? pairOf(part).day : days[0];
   const n = day ? nextOf(part, day, s.plant?.type) : null;
   return n ? { day, thing: `${n.next.thing[0].toUpperCase()}${n.next.thing.slice(1)}` } : null;
@@ -139,11 +166,12 @@ export function morningRows(s: GameState, after: After | null): MorningRow[] {
     const n = nextOf(part, d, kind);
     if (!n || how === "open") continue;
     const yesterday = d === s.day - 1;
-    if (how === "hid" && missed(s, d)) {
+    if (how === "hid" && unaware(s, d)) {
       // You don't know about this one, so the morning doesn't either.
       if (yesterday) rows.push({ day: d, from: `${DAY_NAME[d]} · ${n.next.thing}`, text: dayKit(part, d, kind)!.yours!.missed.next, good: true });
     } else if (how === "hid") {
-      const text = n.next.left[Math.min(s.day - 1 - d, n.next.left.length - 1)];
+      const old = s.day - 1 - d;
+      const text = missed(s, d) ? missedMorning(part, d, n.next.left, old) : n.next.left[Math.min(old, n.next.left.length - 1)];
       const name = kitName(n.who);
       rows.push({ day: d, from: `${DAY_NAME[d]} · ${n.next.thing}, still`, text, good: false, tell: { who: n.who, label: `Go and tell ${name} about ${n.next.thing}` } });
     } else if (yesterday && !s.flags[dk(d, "late")]) rows.push({ day: d, from: `${DAY_NAME[d]} · ${n.next.thing}`, text: n.next.fixed, good: true });
@@ -157,16 +185,18 @@ export function tellLate(s: GameState, day: number): { who: NpcId; lines: Line[]
   const part = Math.max(1, partOf(s.flags));
   const n = nextOf(part, day, s.plant?.type);
   if (!n || s.residue[RESIDUE[day]] !== "hid") return null;
+  const { own, late } = missed(s, day) ? missedTell(part, day, s.day, n.who, n.next) : n.next;
   s.residue[RESIDUE[day]] = "caught";
-  if (!s.flags[dk(day, "hour:lost")]) s.hides = Math.max(0, s.hides - 1);
+  // Giving somebody an hour wasn't hiding it, and neither was reading it too fast.
+  if (!s.flags[dk(day, "hour:lost")] && !missed(s, day)) s.hides = Math.max(0, s.hides - 1);
   s.catches += 1;
   s.flags[dk(day, "late")] = true;
   s.flags[`choice:flow-late-${day}`] = true;
   bumpCulture(s, 6);
   bumpTrust(s, n.who, 5);
   mendPair(s, day);
-  s.weekLog = [...s.weekLog, { day: s.day, kind: "peer", text: `Day ${s.day} · Said it late. ${n.next.own}` }];
-  return { who: n.who, lines: [{ speaker: "", text: `“${n.next.own}”`, mood: "even" }, ...n.next.late] };
+  s.weekLog = [...s.weekLog, { day: s.day, kind: "peer", text: `Day ${s.day} · Said it late. ${own}` }];
+  return { who: n.who, lines: [{ speaker: "", text: `“${own}”`, mood: "even" }, ...late] };
 }
 
 /** A word on the way past, once a week has its own (weeks/). The person whose day it is says their own line. */

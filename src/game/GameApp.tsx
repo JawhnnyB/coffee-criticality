@@ -32,6 +32,9 @@ import { ReactorTrainer } from "./ReactorTrainer";
 import { ReactorBuilder } from "./ReactorBuilder";
 import { keysOwned, pauseOwned } from "./keyOwner";
 import { FuelShuffle } from "./FuelShuffle";
+import { FluxMapDesk } from "./reload/FluxMapDesk";
+import { toPlan, validReload } from "./reload/outage";
+import { ReloadDesk } from "./reload/ReloadDesk";
 import { MaintGame } from "./MaintGame";
 import { Desktop } from "./Desktop";
 import { LakeScene } from "./LakeScene";
@@ -161,6 +164,7 @@ import {
   cycleWeek,
   decideWeek,
   fridayJob,
+  firstWeekAgain,
   fuelLine,
   readCampaign,
   runOf,
@@ -202,7 +206,7 @@ import * as Days from "./flow/days";
 import { BenchCard, DayNote, DoorReveal, FridayCheck, ListLook, LockoutJob, MorningCard, NightJob, RepairCard, TellLook, ThirdLookView } from "./flow/WeekScreens";
 import { JobScreen } from "./flow/JobScreens";
 import { eveLines, fridayBeats, speak, weekText as flowWeek } from "./flow/plan";
-import { endOf, lakeLine, morningRows, passing, repair, repairable, settle, signedBlind, tellLate, yoursOf, type Yours } from "./flow/settle";
+import { endOf, lakeLine, morningRows, passing, repair, repairable, saidClean, settle, signedBlind, tellLate, yoursOf, type Yours } from "./flow/settle";
 import { closedRoom, hostOf, hostWaiting, openOn } from "./aftermath/model";
 import { deskOpen, earnDesk, watchDesk } from "./deskLock";
 import { profileGet, profileSet } from "./profile";
@@ -3384,7 +3388,7 @@ function noteFor(s: GameState): NpcId | null {
 
 /** A first week with no ending yet: starting again goes back to the letter, and nobody has met you. */
 function startsOver(flags: Record<string, boolean>): boolean {
-  return !flags[RETURNING_FLAG] && runOf(advanceWeek(readCampaign())).week <= 1;
+  return firstWeekAgain(readCampaign(), !!flags[RETURNING_FLAG], !!flags[NIGHTS_STOOD]);
 }
 
 /** The flow's screen over the world (flow/FlowScreens.tsx). It reads the shift, and changes it only through sim.ts. */
@@ -3628,22 +3632,27 @@ function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui
     return (
       <ListLook
         pumps={!later && day === 2}
-        same={kit.same}
         button={kit.button}
         lists={lists}
         side={side}
         other={!!f[key(`look:${lists[side === "a" ? "b" : "a"].id}`)]}
         onBack={close}
-        onMiss={(all) => addMinutes(s, all ? 10 : 5)}
-        onClean={kit.yours ? () => {
+        name={kit.name}
+        onMiss={(all) => {
+          addMinutes(s, all ? 10 : 5);
+          // Calling a good line wrong costs a little trust, too (docs/GAME-FLOW.md).
+          if (!all) bumpTrust(s, kit.who, -2);
+        }}
+        onClean={() => {
+          const said = kit.yours ? signedBlind(s, kit) : saidClean(s, kit);
+          if (typeof said === "string") return said;
           f[key(`look:${ui.id}`)] = true;
-          const said = signedBlind(s, kit);
           addMinutes(s, 4);
           show(null);
           playBlip("ok");
           talk(said.lines, said.who);
           apply();
-        } : undefined}
+        }}
         onDone={(matched) => {
           if (matched) f[key("match")] = true;
           else pushMsg(s, lists[side].words.copied);
@@ -3856,6 +3865,7 @@ function FridayDesk({
   done: () => void;
   abort: () => void;
 }) {
+  const quiet = usePrefersReducedMotion();
   const kind = s.plant?.type ?? "pwr";
   const week = weekOf(s.flags);
   const academy = s.returnMode === "academy";
@@ -3870,11 +3880,11 @@ function FridayDesk({
     setCamp(c1);
   };
   /** Sign through the sim, then reword its week-log line for this desk. */
-  const sign = (figure: number, map: ShuffleCell[]) => {
+  const sign = (figure: number, map: ShuffleCell[], says?: string) => {
     const wasDone = s.shuffleDone;
     finishShuffle(s, figure, map);
     const fresh = s.shuffleDone && !wasDone;
-    const line = fresh ? fridayLog(job, figure) : null;
+    const line = fresh ? says ?? fridayLog(job, figure) : null;
     if (line) {
       const last = [...s.weekLog].reverse().find((e) => e.kind === "shuffle");
       if (last) last.text = line;
@@ -3938,13 +3948,42 @@ function FridayDesk({
       />
     );
   }
-  // The PWR: the fuel shuffle at an outage, the flux map in between, the original shuffle in week 0.
-  const flux = !practice && job === "fluxmap";
+  // The PWR loads the real core at an outage and reads its flux map in between (reload/). Practice and week 0 keep the 6x6 puzzle.
+  const cw = cycleWeek(week);
+  const reload = validReload(run.lastDesk?.reload);
+  if (!practice && job === "shuffle")
+    return (
+      <ReloadDesk
+        outage={cw.cycle}
+        last={reload}
+        still={!!s.desktop.reducedMotion || quiet}
+        onAbort={abort}
+        onSign={(r) => {
+          if (sign(r.hot, toPlan(r), `Day 5 · Core loaded: ${r.days} days of fuel, hottest assembly ${r.hot.toFixed(2)} times the average.${r.held ? ` Over the limit, so it's held to ${r.held}% power.` : ""} Teaching model only.`)) {
+            s.flags.outageOpen = true;
+            save((x) => ({ ...x, lastDesk: { ...x.lastDesk, reload: r } }));
+          }
+          done();
+        }}
+      />
+    );
+  if (!practice && job === "fluxmap")
+    return (
+      <FluxMapDesk
+        cycleNo={cw.cycle}
+        part={cw.phase === "moc" ? 0.5 : 0.07}
+        last={reload}
+        onAbort={abort}
+        onSign={(hot) => {
+          sign(hot, keepMap);
+          done();
+        }}
+      />
+    );
   return (
     <FuelShuffle
       plant={s.plant ?? DEFAULT_PLANT}
       practice={practice}
-      review={flux ? { map: run.lastMap, where: run.lastMap ? cycleWeek(week).label : "the starting core" } : undefined}
       onDone={(fq, map) => {
         const fresh = sign(fq, map);
         if (fresh && (job === "shuffle" || job === "legacy")) {
@@ -4001,6 +4040,7 @@ function WeekStrip({ s }: { s: GameState }) {
   const cw = cycleWeek(week, kind);
   const colt = plantOf(s.flags) === "colt";
   const standDown = !!s.flags[STANDDOWN_FLAG];
+  const held = kind === "pwr" ? validReload(runOf(readCampaign(), plantOf(s.flags)).lastDesk?.reload)?.held : undefined;
   return (
     <div className="absolute inset-x-0 top-0 z-40 flex justify-center px-2 pt-2" data-testid="week-strip">
       <button
@@ -4022,8 +4062,10 @@ function WeekStrip({ s }: { s: GameState }) {
           <div className="mt-1 space-y-1 text-[12px] leading-snug text-[#3a2818]" data-testid="week-strip-more">
             <div>{cw.line}</div>
             <div>{fuelLine(week, kind)}</div>
+            {held ? <div data-testid="week-strip-held">The core you signed peaks over Priya&apos;s limit, so the unit runs at {held}% power until the next outage.</div> : null}
             <div className="font-mono text-[10px] text-[#6a4a32]">
               {cw.numbers} · {cw.friday}
+              {held ? ` · Held to ${held}% power` : ""}
             </div>
             <div className="text-[10px] text-[#6a4a32]">Teaching numbers, typical of a large PWR. Not any real plant&apos;s.</div>
           </div>

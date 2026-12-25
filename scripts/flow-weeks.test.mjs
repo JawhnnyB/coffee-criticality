@@ -285,3 +285,51 @@ test("your own number: a floor at 1.00 tells you, and any other floor doesn't", 
   assert.deepEqual(S.yoursOf(good.flags), { how: "told", by: "elena" });
   for (const own of [{ how: "told", by: "elena" }, { how: "found" }, { how: "late" }, { how: "alone" }]) assert.ok(Q.verdictCard("finale", 5, "holt", "pwr", false, own).body.some((t) => t.includes("mistake of the ten weeks was yours")));
 });
+
+test("you say it matches, and it doesn't: a strong floor asks once, any other takes your word, and dusk tells you", () => {
+  const at = (part, day, flags = {}, extra = {}) => ({ day, flags: { [`cw:${part}`]: true, ...flags }, plant: { type: "pwr" }, trust: { mabel: 10, holt: 12, elena: 60, tommy: 20, marcus: 5, priya: 30, jordan: 11 }, residue: { valve: "caught", tag: "caught", dose: "caught", log: "caught", [M.RESIDUE[day]]: "open" }, reports: 0, catches: 0, hides: 0, incidentOpen: true, incidentResolved: false, floatText: [], messages: [], weekLog: [], ...extra });
+  const texts = new Set();
+  for (let part = 1; part <= 10; part++) for (let day = part === 1 ? 2 : 1; day <= 4; day++) {
+    const kit = P.dayKit(part, day, "pwr");
+    if (kit.yours) continue;
+    const where = `part ${part} day ${day}`;
+    const s = at(part, day);
+    const said = S.saidClean(s, kit);
+    assert.equal(typeof said, "object", where);
+    assert.ok(s.incidentResolved && s.residue[M.RESIDUE[day]] === "hid" && s.hides === 0, `${where}: it isn't hiding`);
+    assert.equal(!!s.flags["pair:left"], part > 1 && R.pairOf(part).day === day, `${where}: the one that waits for the last night still waits`);
+    said.lines.forEach((l) => texts.add(l.text));
+    const end = S.endOf(s, kit);
+    for (const t of [end.later, end.back.plant, end.back.person]) texts.add(t);
+    // It's on the list the next morning, and every morning until you say it.
+    s.day += 1;
+    const [row] = S.morningRows(s, null).filter((r) => r.day === day);
+    assert.ok(row && !row.good && row.tell, where);
+    assert.match(row.text, /^You said it all matched\. /, where);
+    texts.add(row.text);
+    if (s.day < 5) {
+      s.day += 1;
+      const older = S.morningRows(s, null).find((r) => r.day === day);
+      assert.ok(older.tell && !older.text.startsWith("You said"), where);
+      s.day -= 1;
+    }
+    assert.ok(S.repairable(s), `${where}: Holt can pay for it on Friday`);
+    const told = S.tellLate(s, day);
+    told.lines.forEach((l) => texts.add(l.text));
+    // Nothing you say may claim that you knew, and nobody may hold it against you that you did.
+    assert.doesNotMatch(told.lines[0].text, /\b(I knew|I've known|I saw|I didn't (say|tell))\b/i, `${where}: ${told.lines[0].text}`);
+    assert.doesNotMatch(told.lines.slice(1).map((l) => l.text).join(" "), /\b(you knew|you had (this|it) on|you saw it|you could have told|you didn't (say|tell))\b/i, where);
+    assert.ok(s.residue[M.RESIDUE[day]] === "caught" && s.hides === 0 && !s.flags["pair:left"], where);
+  }
+  for (const t of texts) {
+    assert.ok(!t.includes("!") && !/[—–]/.test(t), t);
+    assert.ok(t.length <= 220, `${t.length}: ${t}`);
+  }
+  const strong = { "flow:base:coffee:3": true, "flow:base:criticality:3": true, "choice:flow-told": true, "choice:flow-told-2": true, "choice:flow-told-3": true };
+  const kit = P.dayKit(3, 4, "pwr");
+  const s = at(3, 4, strong, { catches: 3 });
+  assert.ok(M.floorK(s).k >= 1);
+  assert.match(S.saidClean(s, kit), /^Elena's on the radio\. She asks you to read it back\. /, "the one you are closest to");
+  assert.ok(!s.incidentResolved);
+  assert.equal(typeof S.saidClean(s, kit), "object", "once");
+});
