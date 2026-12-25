@@ -967,10 +967,9 @@ Tasks 2 and 3 of `docs/pc/2026-12-25-plant3d.md`. The evidence files were remove
 - **My choice: steam and feedwater on the pebble bed show the HTR-10 design's temperatures,** because the live model stops at the helium.
 - **My choice: the MSRE's drain tanks stand closer to the reactor than they did,** so that the freeze valve and the tanks fit on a phone with the rest.
 
-## The boiling water core's power map, evened out (25 December 2026, Claude, on `c/bwr-even-map`, not merged)
+## The boiling water core's power map, evened out (25 December 2026, Claude, on `c/bwr-even-map`, merged with the owner's OK on 25 December 2026)
 
 The first run's map was lopsided and its peak read low. The map with all blades out now comes from two longer runs, averaged over both and over the core's eight matching eighths (`reference/openmc/bwr_even_map.json`, details in the README there). It is on the 3D core and in the Academy. The peak went from 2.04 to 2.18.
 
-- **Needs the owner's OK before it goes to `main`.**
 - **My choice: k stays 1.1324,** the first run's, because the Academy cites that run. The longer runs gave 1.1330.
 - **Not redone:** the maps with blades part of the way in are still from the shorter runs, folded over four quarters.
