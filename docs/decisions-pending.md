@@ -931,3 +931,22 @@ The owner asked to finish what the review started. Evidence: `docs/audit/2026-12
 - **Your best scores and which lessons you've had** are kept with the look and the campaign (`src/game/arcadeBook.ts`, in the profile), not in the save. `save.ts` isn't edited.
 - **Delay's lesson is in front of it** (`src/game/cabs/DelayDoor.tsx`). It copies the game's numbers, so if `DelayGame.tsx` is ever changed, `src/game/cabs/delay.ts` has to be changed with it.
 - **Real gun names:** MP-40, M1 carbine, M-16 and AK are the owner's list and one more. The others are plain words.
+
+## The plant in 3D (24 December 2026, Claude, on `c/plant3d`, not merged)
+
+The owner asked for 3D models his PC can build with Claude Code, or a MOOSE run, and which is better. **The kit is `tools/plant3d/`,** with tomorrow's tasks in `docs/pc/2026-12-25-plant3d.md`. The PWR is built and checked. Evidence: `docs/audit/2026-12-24-plant3d/`.
+
+- **My choice: the whole plant round the core,** not characters or rooms. The rooms are pixel art and stay so. The game already has four 3D cores with nothing round them.
+- **My choice: 3D before MOOSE.** MOOSE needs a 3D power map that no run has saved yet, and the live plant already gives temperatures.
+- **Nothing in the game changed.** Task 4 puts it in, after the owner has looked at it.
+- **Placed by eye, never to be shown as numbers:** where the parts stand, the wall of the vessel, the control rod drives, and the steam, feedwater and spray lines' sizes.
+
+## The boiling water reactor in 3D (25 December 2026, Claude, on `c/plant3d-bwr`, not merged)
+
+Task 1 of `docs/pc/2026-12-25-plant3d.md`, built on the owner's PC. Evidence: `docs/audit/2026-12-25-plant3d-bwr/`.
+
+- **Needs the owner's eye:** does it look like a Mark I to somebody who works at one?
+- **My choice: the concrete shield round the vessel, the platforms, relief valves and isolation valves are left out,** so that the vessel and the loops can be seen.
+- **My choice: six feedwater nozzles as two groups of three,** clear of the side that opens. The count is Peach Bottom's, the angles are not.
+- **Placed by eye, never to be shown as numbers:** the vessel's flange height, how high the drywell and torus stand against the vessel, the pumps and their pipes, the manifold's place, the feedwater lines' size, and how many steam separators are drawn.
+- **Nothing in the game changed.**
