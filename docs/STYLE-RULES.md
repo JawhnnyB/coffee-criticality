@@ -16,6 +16,8 @@ Rooms, people, furniture, faces, paper, menus.
 
 Anything the plant displays: 3D cores, plant loops, diagrams, charts, arcade cabinet screens.
 
+One exception, 24 December, still to be approved by the owner: the after-shift games in Mabel's parlor (Horde, Golf, Bowl, Fish, Plot) and Catch are painted like the world, because they're places and things rather than readings. Rods, Pebble, Load, Phys and Delay keep the colours below.
+
 | Use | Colour |
 |---|---|
 | Ground | `#100c14` |

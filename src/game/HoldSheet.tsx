@@ -37,22 +37,22 @@ export function HoldSheet({ onResume, onLeave }: { onResume: () => void; onLeave
 
   return (
     <div className="absolute inset-0 z-50 flex items-center justify-center bg-bg/80" data-testid="hold-pause">
-      <div className="cc-sheet" role="dialog" aria-modal="true" aria-labelledby="hold-title">
-        <h2 className="cc-title" id="hold-title">
+      <div className="cab-ticket hold-card" role="dialog" aria-modal="true" aria-labelledby="hold-title">
+        <h2 id="hold-title">
           {UI.paused}
         </h2>
-        <p className="mt-2 text-sm text-fg">{UI.clockStopped}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button ref={resumeRef} type="button" className="btn-primary" data-testid="hold-resume" onClick={onResume}>
+        <p>{UI.clockStopped}</p>
+        <div className="cab-row">
+          <button ref={resumeRef} type="button" className="cab-go" data-testid="hold-resume" onClick={onResume}>
             {UI.resume}
           </button>
           {onLeave ? (
-            <button ref={leaveRef} type="button" className="btn-ghost" data-testid="hold-leave" onClick={onLeave}>
+            <button ref={leaveRef} type="button" className="cab-btn" data-testid="hold-leave" onClick={onLeave}>
               {UI.leaveCabinet}
             </button>
           ) : null}
         </div>
-        <p className="mt-2 text-xs text-muted">{onLeave ? UI.holdKeysLeave : UI.holdKeys}</p>
+        <p className="hold-keys">{onLeave ? UI.holdKeysLeave : UI.holdKeys}</p>
       </div>
     </div>
   );

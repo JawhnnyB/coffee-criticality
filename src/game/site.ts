@@ -124,5 +124,5 @@ export function roomLinks(id: RoomId): string {
 }
 
 export function glimpseSrc(to: RoomId): string {
-  return `/art/gen/stills/glimpse_${to}.png?v=p1`;
+  return `/art/gen/stills/glimpse_${to}.png?v=${to === "parlor" ? "p2" : "p1"}`;
 }

@@ -629,7 +629,7 @@ const EVE_WHO: Record<Exclude<Evening, "home">, string> = { mabel: "Mabel", elen
 const eveName = (id: Evening) => EVE[id]?.name ?? EVE_NAME[id] ?? "";
 
 /** Where the evening goes. One choice; the others stay closed. */
-export function EveningCard({ call, day = 1, kit = null, noGames = false, rested = false, onPick }: { call: Call; day?: number; /** After week 1. */ kit?: DayKit | null; /** You slept all weekend (weekend/socials.ts). */ rested?: boolean; /** The parlor is roped off. */ noGames?: boolean; onPick: (id: Evening) => void }) {
+export function EveningCard({ call, day = 1, kit = null, noGames = false, rested = false, jar, onPrizes, onPick }: { /** Tokens in your jar, and the way to Mabel's prize case. Neither while the parlor's shut. */ jar?: number; onPrizes?: () => void; call: Call; day?: number; /** After week 1. */ kit?: DayKit | null; /** You slept all weekend (weekend/socials.ts). */ rested?: boolean; /** The parlor is roped off. */ noGames?: boolean; onPick: (id: Evening) => void }) {
   const list = evenings(call, day, kit, rested);
   const words = kit ? kit.gone : day === 1 ? { spent: EVENING.spent, gone: EVENING.gone } : GONE[day as 2];
   return (
@@ -651,6 +651,11 @@ export function EveningCard({ call, day = 1, kit = null, noGames = false, rested
             );
           })}
         </div>
+        {onPrizes ? (
+          <button type="button" className="paper-btn flow-btn mt-4" data-testid="eve-prizes" onClick={onPrizes} style={{ fontFamily: "var(--font-body)", minHeight: 44, width: "100%", textAlign: "center" }}>
+            Look in the prize case. {jar ? `${jar} token${jar === 1 ? "" : "s"} in your jar` : "No tokens yet"}
+          </button>
+        ) : null}
       </div>
     </Shade>
   );

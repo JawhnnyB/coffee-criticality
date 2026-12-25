@@ -4,7 +4,7 @@
  * A cabinet draws in its own small coordinates (320 x 180 and so on). The backing store is
  * CAB_BACKING times larger and the context is scaled to match, so text and edges are drawn at
  * screen resolution and not blown up from a tiny bitmap. On screen the canvas is its drawing size
- * times a half-step scale, and it keeps its aspect ratio. The games map the pointer through
+ * times a quarter-step scale, and it keeps its aspect ratio. The games map the pointer through
  * getBoundingClientRect, so the box and the picture have to be the same shape.
  */
 export const CAB_BACKING = 4;
@@ -12,19 +12,20 @@ export const CAB_BACKING = 4;
 const observers = new WeakMap<HTMLCanvasElement, ResizeObserver>();
 
 /**
- * The largest scale, in half steps, that fits the space the cabinet screen has left for the canvas.
- * Half steps are safe because the backing store is already CAB_BACKING times the drawing.
+ * The largest scale, in quarter steps, that fits the space the cabinet screen has left for the canvas.
+ * Quarter steps are safe because the backing store is already CAB_BACKING times the drawing.
  */
 export function cabDisplayScale(availW: number, availH: number, w: number, h: number): number {
   const fit = Math.min(availW / Math.max(1, w), availH / Math.max(1, h));
-  return Math.max(1, Math.min(CAB_BACKING, Math.floor(fit * 2) / 2));
+  return Math.max(1, Math.min(CAB_BACKING, Math.floor(fit * 4) / 4));
 }
 
 function fit(canvas: HTMLCanvasElement, w: number, h: number) {
   const host = (canvas.closest(".cabinet-screen") as HTMLElement | null) ?? canvas.parentElement;
   if (!host) return;
   let content = 0;
-  for (const child of Array.from(host.children)) content += (child as HTMLElement).offsetHeight;
+  // A card laid over the glass (cabs/Cabinet.tsx) takes no room from it.
+  for (const child of Array.from(host.children)) if (getComputedStyle(child).position !== "absolute") content += (child as HTMLElement).offsetHeight;
   const other = Math.max(0, content - canvas.offsetHeight);
   const availW = host.clientWidth - 36;
   const availH = host.clientHeight - other - 48;
