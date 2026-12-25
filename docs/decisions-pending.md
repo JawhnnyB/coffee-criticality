@@ -983,3 +983,10 @@ Tasks 2 and 3 of `docs/pc/2026-12-25-plant3d.md`. The evidence files were remove
 - **The sound pauses when you change tabs,** unless the Music app is playing.
 - **The AK has a sound of its own.** It used to borrow the M-16's.
 - **The mix is a few numbers** at the top of `src/game/audio.ts`, and each effect's `level`. Every song and effect is finished to a set loudness first, so turning one down doesn't move the others.
+
+## The boiling water core's power map, evened out (25 December 2026, Claude, on `c/bwr-even-map`, merged with the owner's OK on 25 December 2026)
+
+The first run's map was lopsided and its peak read low. The map with all blades out now comes from two longer runs, averaged over both and over the core's eight matching eighths (`reference/openmc/bwr_even_map.json`, details in the README there). It is on the 3D core and in the Academy. The peak went from 2.04 to 2.18.
+
+- **My choice: k stays 1.1324,** the first run's, because the Academy cites that run. The longer runs gave 1.1330.
+- **Not redone:** the maps with blades part of the way in are still from the shorter runs, folded over four quarters.
