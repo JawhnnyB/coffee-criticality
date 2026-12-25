@@ -28,15 +28,17 @@ What a week is worth to the floor, Monday to Thursday, from week 3 on: telling e
 ## Played with real keys and taps
 
 - Outage 1 at 1280 × 720: one hint, 344 days, 1.72, signed. At 390 × 844: over the limit, signed at 90 %, and the next Monday says so.
+- Outage 2 at 390 × 844, on hints alone: from the core signed at outage 1 (three hints, 356 days, 1.74), and from a save that never signed one. The second stalls at 1.76, so it can only be signed at 99 %.
+- That play found a bug in this branch before it shipped: the desk started over on every frame from the second outage on, and wiped her hints. A test holds it now.
 - Week 1, Monday to the start of the night week, twice: clean at 1280 × 720, and at 390 × 844 with Wednesday missed and owned up to on Thursday.
-- A missed Monday in week 5 at both sizes, and a missed Wednesday in week 7.
+- A missed Monday in week 5 at both sizes and at the molten salt plant, and a missed Wednesday in week 7.
 - No errors in any of them.
 
 The week, the day and the walk to the desk were set by hand for everything but week 1.
 
 ## Not covered
 
-Outages 2 to 4 played by hand, a missed call at the other three reactors in a browser, a real phone, and a person who hasn't seen it.
+Outages 3 and 4 played by hand, a missed call at the boiling water and pebble bed plants past the evening, a real phone, and a person who hasn't seen it.
 
 ## Pictures
 

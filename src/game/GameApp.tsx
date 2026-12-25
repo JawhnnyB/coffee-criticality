@@ -33,7 +33,7 @@ import { ReactorBuilder } from "./ReactorBuilder";
 import { keysOwned, pauseOwned } from "./keyOwner";
 import { FuelShuffle } from "./FuelShuffle";
 import { FluxMapDesk } from "./reload/FluxMapDesk";
-import { toPlan, validReload } from "./reload/outage";
+import { toPlan, heldPercent, validReload } from "./reload/outage";
 import { ReloadDesk } from "./reload/ReloadDesk";
 import { MaintGame } from "./MaintGame";
 import { Desktop } from "./Desktop";
@@ -3552,7 +3552,7 @@ function WeekendLayer({ s, onDone }: { s: GameState; onDone: () => void }) {
 
 /** The core signed at the last outage, if it peaks over Priya's limit: the percent of full power it may run at (reload/outage.ts). */
 function heldPower(s: GameState): number | undefined {
-  return (s.plant?.type ?? "pwr") === "pwr" ? validReload(runOf(readCampaign(), plantOf(s.flags)).lastDesk?.reload)?.held : undefined;
+  return (s.plant?.type ?? "pwr") === "pwr" ? heldPercent(validReload(runOf(readCampaign(), plantOf(s.flags)).lastDesk?.reload)) : undefined;
 }
 /** What the morning has to tell you (flow/settle.ts), and on a Monday, what the core you signed is costing. */
 function morningsOf(s: GameState, after: Parameters<typeof morningRows>[1]): ReturnType<typeof morningRows> {

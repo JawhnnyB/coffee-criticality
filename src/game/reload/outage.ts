@@ -156,14 +156,16 @@ function standIn(outage: number): Reload {
   return sign(outage, h, 0, 0);
 }
 
+/** The percent of full power a signed core is held to. Undefined when it may run at all of it, or the save holds nonsense. */
+export const heldPercent = (r: Reload | null): number | undefined => (r && typeof r.held === "number" && r.held >= LEAST && r.held < 100 ? r.held : undefined);
+
 /** A reload read back from a save. Null if it is not one. */
 export function validReload(o: unknown): Reload | null {
   const r = o as Reload | null | undefined;
   if (!r || typeof r !== "object" || !(r.outage >= 1) || !r.fuel || !r.trips) return null;
   const ok = GROUPS.every((g) => Array.isArray(r.fuel[g]) && r.fuel[g].length === 3 && r.fuel[g].every((v) => Number.isFinite(v)) && BURN.tables[Number(r.fuel[g][0]).toFixed(1)] && Number.isFinite(r.trips[g]));
-  if (!ok) return null;
-  const { held, ...rest } = r;
-  return typeof held === "number" && held >= LEAST && held < 100 ? { ...rest, held } : rest;
+  // The same object back, never a copy: the desks work the core out again whenever it changes.
+  return ok ? r : null;
 }
 
 /* ------------------------------------------------------------------ flux map Fridays */

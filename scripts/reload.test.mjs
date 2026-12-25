@@ -104,7 +104,9 @@ test("Priya's limit is one number: a hot core is signed at less power, or not at
   const cool = O.validReload(JSON.parse(JSON.stringify(O.sign(1, h, 340, 1.7))));
   assert.equal(cool.held, undefined);
   assert.equal(O.validReload(JSON.parse(JSON.stringify(O.sign(1, h, 340, 1.92, 90)))).held, 90);
-  assert.equal(O.validReload({ ...cool, held: 12 }).held, undefined, "a nonsense number is dropped");
+  assert.equal(O.heldPercent(O.sign(1, h, 340, 1.92, 90)), 90);
+  assert.equal(O.heldPercent({ ...cool, held: 12 }), undefined, "a nonsense number means nothing");
+  assert.equal(O.validReload(cool), cool, "the same object, or the desk starts over on every frame"); 
   // The first core she would sign at full power is one hint away from the lazy one, and she never points at a layout already tried.
   const core = new S.Core(BURN);
   const look = O.early(core, h);
