@@ -931,6 +931,10 @@ The owner asked to finish what the review started. Evidence: `docs/audit/2026-12
 - **Your best scores and which lessons you've had** are kept with the look and the campaign (`src/game/arcadeBook.ts`, in the profile), not in the save. `save.ts` isn't edited.
 - **Delay's lesson is in front of it** (`src/game/cabs/DelayDoor.tsx`). It copies the game's numbers, so if `DelayGame.tsx` is ever changed, `src/game/cabs/delay.ts` has to be changed with it.
 - **Real gun names:** MP-40, M1 carbine, M-16 and AK are the owner's list and one more. The others are plain words.
+- **The magazine is on the screen, bottom left** (`src/game/cabs/hordeAmmo.ts`), because the owner asked for it: every round in it, the next one up in the chamber, and one goes for each shot. The one number is all the rounds you've got, loaded or not, and he asked for no second one. An MP-40's thirty-two all fit. The LMG's belt is longer, so the rest of it is little marks underneath. **The pistol holds nine**, from his example. It held eight.
+- **Bullets are drawn over the dark, not in it,** and the mouse is a red cross hair (`redSight` in `src/game/cabs/kit.ts`). The owner asked for both. Pointing anywhere on a zombie aims at the middle of it.
+- **The bench loads guns with uranium,** the owner's idea. It used to be called "critical". Three times the damage, where it was two and a half. The blue is Cherenkov, and Tommy says so. You'd need to be under water to see that for real, and the light's cone is drawn at water's angle, 41 degrees off the round's path. It's an arcade game, and nothing in it teaches this.
+- **The last hour of One night** has uranium in the LMG. There was no new gun that hour.
 
 ## The plant in 3D (24 December 2026, Claude, on `c/plant3d`, merged with the owner's OK on 25 December 2026)
 
@@ -966,3 +970,16 @@ Tasks 2 and 3 of `docs/pc/2026-12-25-plant3d.md`. The evidence files were remove
 - **My choice: these branches start from the button's branch,** not from `main`, which has no kit yet.
 - **My choice: steam and feedwater on the pebble bed show the HTR-10 design's temperatures,** because the live model stops at the helium.
 - **My choice: the MSRE's drain tanks stand closer to the reactor than they did,** so that the freeze valve and the tanks fit on a phone with the rest.
+
+## Sound (25 December 2026, Claude, on `c/sound`, merged with the owner's OK the same day)
+
+- **Whether any of it sounds good.** Claude can't hear. The levels, the tuning and the joins are measured. The evidence is on the branch `c/sound`, in `docs/audit/2026-12-25-sound/`, and not on `main`, because the owner asked for the audit folder to stay as it is. The rest needs the owner's ears.
+- **The Steam label.** Valve asks about sound a player hears that was made with AI. This was written by Claude, so it counts, the same as the pictures and the words. The label is needed while any of it ships.
+- **No audio files,** as the roadmap asked (item 56). The game makes its music in code when it loads.
+- **The songs rest.** Twice round, then 25 to 50 seconds of just the building, so nobody hears the same minute and a half all shift. (`REST` in `src/game/sound/jukebox.ts`)
+- **Night weeks have their own song** in the halls and the lot. The cafe keeps its waltz.
+- **The page over the speakers** comes every 75 seconds, not every 22, because now you can hear it.
+- **The Music app stops the game's song.** It used to leave a hum under it, and two songs at once is a noise.
+- **The sound pauses when you change tabs,** unless the Music app is playing.
+- **The AK has a sound of its own.** It used to borrow the M-16's.
+- **The mix is a few numbers** at the top of `src/game/audio.ts`, and each effect's `level`. Every song and effect is finished to a set loudness first, so turning one down doesn't move the others.

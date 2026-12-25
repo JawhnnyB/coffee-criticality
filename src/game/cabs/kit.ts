@@ -6,6 +6,7 @@
 import type { PlantType } from "../plant";
 import type { CabLevel } from "../cabLevels";
 import type { PlayerLook } from "../artSpec";
+import type { EffectName } from "../sound/names";
 
 export type G = CanvasRenderingContext2D;
 export type Rnd = () => number;
@@ -48,6 +49,9 @@ export interface Base {
   over: Over | null;
   shake: number;
 }
+/** A cue with a place: how far across the picture it is from you, and how far off. sounds.ts reads it back. */
+export const there = (name: EffectName, dx: number, dy: number, reach = 260): string =>
+  `${name}@${clamp(dx / 170, -0.85, 0.85).toFixed(2)},${Math.max(0.14, 1 - Math.hypot(dx, dy) / reach).toFixed(2)}`;
 export const base = (): Base => ({ t: 0, cues: [], says: [], over: null, shake: 0 });
 
 export interface Fresh {
@@ -104,8 +108,12 @@ export interface Cab<S extends Base = Base> {
   pad?: boolean;
   /** E is for using things here, and doesn't fire. */
   use?: boolean;
+  /** The mouse is a red cross hair. */
+  sight?: boolean;
   /** More than one way to play it. The first is the one that has levels. */
   modes?: { id: string; label: string; line: string; clear?: number }[];
+  /** How bad it's getting, 0 to 1. The music leans on it. */
+  heat?(s: S): number;
   /** Buttons under the picture, for things a finger can't reach any other way. */
   extra?(s: S): Extra[];
   /** Being shown how. Every step's something you do, in the game itself, with nothing at stake. */
@@ -301,4 +309,15 @@ export function point(g: G, at: [number, number, number, number], t: number, w: 
   if (x1 - x > 96 && y1 - y > 56) return;
   const mx = (x + x1) / 2, up = y > 26, ty = up ? y - 5 - Math.abs(k) * 2 : y1 + 5 + Math.abs(k) * 2, d = up ? 1 : -1;
   for (const [c, r] of [["#2a1610", 9], ["#ffe080", 6.5]] as const) { g.fillStyle = c; g.beginPath(); g.moveTo(mx, ty + (r === 9 ? 2 : 0) * d); g.lineTo(mx - r, ty - r * 1.25 * d); g.lineTo(mx + r, ty - r * 1.25 * d); g.closePath(); g.fill(); }
+}
+
+let sight = "";
+/** A red cross hair for the mouse, drawn once. It's the mouse's own picture, so it's never a frame behind your hand. */
+export function redSight(): string {
+  if (sight || typeof document === "undefined") return sight || "crosshair";
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = c.height = 32;
+  if (!g) return "crosshair";
+  for (const [e, col] of [[1, "#1a0606"], [0, "#ff1f1f"]] as const) { g.fillStyle = col; for (const [x, y, w, h] of [[14, 1, 4, 9], [14, 22, 4, 9], [1, 14, 9, 4], [22, 14, 9, 4], [15, 15, 2, 2]]) g.fillRect(x - e, y - e, w + e * 2, h + e * 2); }
+  return (sight = `url(${c.toDataURL("image/png")}) 16 16, crosshair`);
 }

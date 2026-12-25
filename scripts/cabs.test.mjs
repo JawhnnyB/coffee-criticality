@@ -127,6 +127,38 @@ test("Endless: grenades take their legs, the last dog has your ammo, and it gets
   const def = GAMES.horde, went = [3, 5, 9].map((k) => play(def, { level: 1, seed: k, rnd, from: "endless", most: 1500, think: make.endless(WHO.good, rnd(k + 9)) }));
   for (const q of went) { assert.ok(q.over, `round ${q.s.round} never ended`); assert.ok(q.s.opened >= 1 && q.s.round >= 4, `round ${q.s.round}, ${q.s.opened} doors`); assert.equal(q.over.best.n, q.s.round); for (const c of Object.keys(q.cues)) assert.ok(M.soundsM.hasSound(c), c); for (const c of Object.keys(q.says)) assert.ok(M.hostsM.lineFor("horde", c, 0), `nobody answers "${c}"`); }
 });
+test("Horde: pull the trigger once and one round goes, in the gun and in the picture of it, on the same step", () => {
+  const P = M.hordePlayM, view = { cx: 0, cy: 0 }, i = { mx: 300, my: 60, on: true, held: false, hit: false, let: false, ax: 0, ay: 0, key: null, use: false, pointer: true }, go = (s, held) => { i.held = held; i.hit = held; P.step(s, i, 1 / 60, view); };
+  assert.equal(M.hordeGunsM.GUNS.pistol.mag, 9);
+  for (const id of Object.keys(M.hordeGunsM.GUNS)) {
+    const s = endless(2); s.guns = [M.hordeGunsM.take(id)]; s.at = 0; s.wait = 99; for (let k = 0; k < 40; k++) go(s, false); const full = s.guns[0].ammo, all = full + s.guns[0].spare; assert.equal(s.spent.length, 0);
+    go(s, true); assert.equal(s.guns[0].ammo, full - 1, id); assert.equal(s.guns[0].ammo + s.guns[0].spare, all - 1, `${id}, all of them`); assert.equal(s.spent.length, 1, id); assert.ok(s.slide > 0 && s.spent[0].gun === id); for (let k = 0; k < 90; k++) go(s, false); assert.equal(s.spent.length, 0, `${id} tidies up`); assert.ok(s.slide < 0.01);
+  }
+  const s = endless(2); P.give(s, "mp40"); s.wait = 99; for (let k = 0; k < 20; k++) go(s, false); let was = s.guns[1].ammo, went = 0; for (let k = 0; k < 120; k++) { const n = s.spent.length ? s.spent.at(-1) : null; go(s, true); if (s.spent.at(-1) !== n && s.spent.length) went++; } assert.equal(was - s.guns[1].ammo, went, "one for one, held down");
+  i.key = "KeyQ"; go(s, false); i.key = null; go(s, false); assert.equal(s.spent.length, 0, "the other gun starts clean"); assert.ok(s.swap < 0.1);
+});
+test("Horde: point at any of a zombie and the shot goes into it, head, chest or boots", () => {
+  const P = M.hordePlayM, W = M.hordeWorldM, view = { cx: 0, cy: 0 }; let tries = 0;
+  for (const kind of ["chase", "crawl", "dog"]) for (let n = 0; n < 16; n++) for (const part of kind === "chase" ? [40, 20, 1] : [16, 9, 2]) {
+    const s = endless(n + 1), a = (n / 16) * Math.PI * 2, x = s.x + Math.cos(a) * 70, y = s.y + Math.sin(a) * 42; if (W.solid(s.arena, x, y, 5) || !W.clear(s.arena, s.x, s.y, x, y, 2)) continue;
+    s.guns = [{ ...M.hordeGunsM.take("bolt") }]; s.at = 0; s.due = 1; s.wait = 99; P.send(s, false); const z = s.zeds[0]; Object.assign(z, { gap: -1, enter: 0, x, y, px: x, py: y, v: 0.01, kind: kind === "dog" ? "dog" : "chase", crawl: kind === "crawl", hp: 50, full: 50 });
+    const i = { mx: x + 3, my: y - part, on: true, held: true, hit: true, let: false, ax: 0, ay: 0, key: null, use: false, pointer: true }; for (let k = 0; k < 30; k++) { P.step(s, i, 1 / 60, view); i.held = i.hit = false; } tries++; assert.ok(z.hp < 50, `${kind}, ${part} up, from ${Math.round((a * 180) / Math.PI)} degrees`); assert.ok(s.sight && !s.mark);
+  }
+  assert.ok(tries > 80, String(tries));
+  // With nobody pointing, it picks one and says who.
+  const s = endless(3); s.due = 1; s.wait = 99; P.send(s, false); Object.assign(s.zeds[0], { gap: -1, enter: 0, x: s.x + 60, y: s.y, v: 0.01 }); P.step(s, { mx: 0, my: 0, on: false, held: false, hit: false, let: false, ax: 0, ay: 0, key: null, use: false, pointer: true }, 1 / 60, view); assert.equal(s.mark, s.zeds[0]); assert.equal(s.sight, null);
+});
+test("Uranium: the bench loads what you're holding, it hits three times as hard, and it leaves them blue", () => {
+  const P = M.hordePlayM, G = M.hordeGunsM, W = M.hordeWorldM, view = { cx: 0, cy: 0 }, idle = { mx: 0, my: 0, on: false, held: false, hit: false, let: false, ax: 0, ay: 0, key: null, use: false, pointer: false }, at = W.SPOTS.find((q) => q.id === "bench");
+  const s = endless(4); s.power = true; for (const d of s.doors) P.openDoor(s, d); s.guns = [G.take("carbine"), G.take("pistol")]; s.at = 0; s.points = at.cost; s.wait = 99; s.x = at.x; s.y = at.y + 14;
+  const o = P.offer(s); assert.match(o.p.text, /^Uranium for the M1 carbine$/); assert.equal(o.p.cost, at.cost); o.go(); assert.equal(s.points, 0); assert.deepEqual(s.guns.map((g) => g.id), ["pistol"]); for (let k = 0; k < 200; k++) P.step(s, idle, 1 / 60, view);
+  const back = P.offer(s); assert.match(back.p.text, /uranium M1 carbine/); back.go(); const gun = s.guns.find((g) => g.id === "carbine"); assert.ok(gun.bench); assert.equal(gun.ammo, Math.round(G.GUNS.carbine.mag * G.BENCH.mag)); s.x = at.x; s.y = at.y + 14; assert.ok(P.offer(s).p.why, "once is enough");
+  const hit = (bench) => { const q = endless(6); q.guns = [G.take("carbine", bench)]; q.at = 0; q.due = 1; q.wait = 99; P.send(q, false); const z = q.zeds[0]; Object.assign(z, { gap: -1, enter: 0, x: q.x + 60, y: q.y, v: 0.01, hp: 100, full: 100, kind: "chase", crawl: false }); const i = { ...idle, mx: z.x, my: z.y - 20, on: true, pointer: true, held: true, hit: true }; for (let k = 0; k < 14; k++) { P.step(q, i, 1 / 60, view); i.held = i.hit = false; } return [100 - z.hp, z.glow, q.struck.length ? q.struck[0].blue : null]; };
+  const plain = hit(false), blue = hit(true); assert.ok(plain[0] > 0); assert.ok(Math.abs(blue[0] / plain[0] - 3) < 0.01, `${blue[0]} against ${plain[0]}`); assert.equal(plain[1], 0); assert.ok(blue[1] > 0);
+  assert.equal(G.nameOf({ id: "pump", bench: true }), "Uranium pump shotgun"); assert.equal(G.nameOf({ id: "mp40", bench: true }), "Uranium MP-40");
+  // And one night ends with it, whatever level it's on.
+  for (const level of [1, 2, 3]) { const n = P.make({ level, rnd: rnd(level), mode: "basic" }); for (let r = n.first + 1; r < n.first + P.NIGHT; r++) { assert.ok(!n.guns.some((g) => g.bench)); P.begin(n, r); } assert.ok(n.guns[n.at].bench && n.guns[n.at].id === "lmg", `level ${level}`); assert.equal(n.news, "Uranium LMG"); }
+});
 test("Tommy answers everything Horde can tell him", () => {
   const src = readFileSync(join(root, "src/game/cabs/hordePlay.ts"), "utf8"), said = new Set([...src.matchAll(/say\(s, "([^"]+)"/g)].map((q) => q[1])); for (const r of M.hordePlayM.TOLD) said.add(`round${r}`); for (const w of M.hordeWorldM.WALL_GUNS) said.add(`gun-${w.gun}`); for (const q of M.hordeWorldM.SPOTS) if (!["power", "raffle", "bench"].includes(q.id)) said.add(`cup-${q.id}`); for (const id of ["breakroom", "engineering", "control", "tunnel"]) said.add(`open-${id}`); for (const k of ["hall", "raffle", "steamgun", "endless", "basic"]) said.add(k);
   for (const k of said) assert.ok(M.hostsM.lineFor("horde", k, 0), k); for (const g of Object.values(M.hordeGunsM.GUNS)) assert.ok(M.soundsM.hasSound(g.sound), g.name);

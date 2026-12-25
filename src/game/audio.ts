@@ -1,19 +1,32 @@
-/** Pillar F — the plant has a voice. Web Audio only. No sample library. */
-import { hallDistance, hallTone, type HallTone } from "./siteAudio";
+/**
+ * Pillar F: the plant has a voice. This file is the mixing desk: what plays, where, how loud, and what gets out of
+ * the way of what. The sounds themselves are made by the game as it loads (sound/). No recordings, and no audio files.
+ *
+ * Levels. Every song, room and effect is finished to a set loudness before it gets here (sound/dsp.ts), so the numbers
+ * below are the whole mix: music around -24 LUFS, a footstep under it, a voice over it, and a shotgun over everything.
+ */
 import { mixLevels } from "./frameRate";
 import type { SiteKind } from "./plantLoops";
+import { hallDistance, hallTone, type HallTone } from "./siteAudio";
+import { bankSize, prepare, sound } from "./sound/bank";
+import { Jukebox, type Scene, sceneFor, toneFor } from "./sound/jukebox";
+import { type EffectName, NAMES } from "./sound/names";
 
 export type BedKind = "cafe" | "plant" | "menu" | "lot";
 export type FootKind = "wood" | "stone" | "grass" | "asphalt" | "metal" | "curb" | "stripe" | "water";
 
 type Period = "morning" | "midday" | "afternoon";
 
-const MASTER = 0.18;
-const DUCK = 0.28;
-/** While a Music track plays, the existing bed sits this low. The two never play at full volume together. */
-const MUSIC_HOLD_DUCK = 0.2;
-/** Gain of the Music app's own bus, before the master. */
-const TRACKS_GAIN = 0.55;
+/** The game's own songs, before the slider. */
+const MUSIC = 0.7;
+/** The Music app's bus. */
+const TRACKS = 0.9;
+/** The live hum of the reactor, which follows its power. */
+const HALL = 0.13;
+/** How far the music steps back. A talk leaves it in the room. A pause nearly puts it out. */
+const DUCK: Record<string, number> = { pause: 0.35, dialogue: 0.55, incident: 0.5, academy: 0.5, still: 0.5 };
+/** While a Music track plays, the game's own song waits. Two songs at once is a noise. */
+const MUSIC_HOLD_DUCK = 0;
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -21,9 +34,11 @@ let music: GainNode | null = null;
 let sfx: GainNode | null = null;
 let tracks: GainNode | null = null;
 let ambience: GainNode | null = null;
+let box: Jukebox | null = null;
 let musicHold = false;
 let lastMode = "play";
 let lastDuck = 1;
+let duckAmt = 1;
 let muted = false;
 try {
   muted = localStorage.getItem("cc.mute") === "1";
@@ -33,32 +48,9 @@ try {
 let lastFoot = -1;
 let unlocked = false;
 let gesturing = false;
-let duckAmt = 1;
-let kettleAcc = 0;
-let noise: AudioBuffer | null = null;
-
-type Voice = {
-  kind: BedKind;
-  period: Period;
-  nodes: AudioNode[];
-  osc: OscillatorNode[];
-  gain: GainNode;
-};
-let bed: Voice | null = null;
-let dying: Voice | null = null;
-let steamGain: GainNode | null = null;
-let steamSrc: AudioBufferSourceNode | null = null;
-let coreOsc: OscillatorNode | null = null;
-let coreGain: GainNode | null = null;
-let hallHum: OscillatorNode | null = null;
-let hallHumGain: GainNode | null = null;
-let hallHiss: AudioBufferSourceNode | null = null;
-let hallHissFilter: BiquadFilterNode | null = null;
-let hallHissGain: GainNode | null = null;
-let hallTickAcc = 0;
-let paAcc = 0;
-let officeGain: GainNode | null = null;
-let coffeeGain: GainNode | null = null;
+/** A screen that isn't a room or a mode of its own, and has its own music: Night Watch, the weekend. */
+let held: Scene | null = null;
+let period: Period = "midday";
 
 /** Which day layers a room should hear. Office, the machine, and a distant page. */
 export function dayLayers(room: string, mode: string): { office: boolean; coffee: boolean; pa: boolean } {
@@ -71,7 +63,7 @@ export function dayLayers(room: string, mode: string): { office: boolean; coffee
 }
 
 /** Seconds between distant pages. */
-export const PA_GAP = 22;
+export const PA_GAP = 75;
 
 /** Advance the page timer. A page fires once, then the wait starts over. Off resets it. */
 export function stepPa(acc: number, dt: number, on: boolean): { acc: number; fire: boolean } {
@@ -93,39 +85,36 @@ function ac() {
   music = ctx.createGain();
   sfx = ctx.createGain();
   tracks = ctx.createGain();
-  const mix = mixLevels();
-  master.gain.value = muted ? 0 : MASTER * mix.master;
-  music.gain.value = mix.music;
-  sfx.gain.value = mix.sound;
-  tracks.gain.value = TRACKS_GAIN * mix.music;
   ambience = ctx.createGain();
+  const mix = mixLevels();
+  master.gain.value = masterTarget();
+  music.gain.value = MUSIC * mix.music;
+  sfx.gain.value = mix.sound;
+  tracks.gain.value = TRACKS * mix.music;
   ambience.gain.value = mix.ambience;
-  music.connect(master);
-  sfx.connect(master);
-  tracks.connect(master);
-  ambience.connect(master);
-  master.connect(ctx.destination);
+  for (const b of [music, sfx, tracks, ambience]) b.connect(master);
+  // A hand on the top: when five guns and a grenade land together, it leans on the peak instead of letting it crack.
+  const top = ctx.createDynamicsCompressor();
+  top.threshold.value = -5;
+  top.knee.value = 3;
+  top.ratio.value = 20;
+  top.attack.value = 0.002;
+  top.release.value = 0.12;
+  // The browser's compressor turns everything up by about this much. Take it back off.
+  const trim = ctx.createGain();
+  trim.gain.value = 0.74;
+  master.connect(top).connect(trim).connect(ctx.destination);
+  box = new Jukebox(ctx, music, ambience);
   return ctx;
 }
 
 function bus() {
   ac();
-  return { c: ctx!, master: master!, music: music!, sfx: sfx! };
-}
-
-function noiseBuf() {
-  const c = ac();
-  if (noise) return noise;
-  const n = Math.floor(c.sampleRate * 1.2);
-  const buf = c.createBuffer(1, n, c.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-  noise = buf;
-  return buf;
+  return { c: ctx!, music: music!, sfx: sfx!, air: ambience!, master: master! };
 }
 
 function masterTarget() {
-  return muted ? 0 : MASTER * mixLevels().master;
+  return muted ? 0 : mixLevels().master;
 }
 
 export function isMuted() {
@@ -137,9 +126,9 @@ export function refreshMix() {
   if (!ctx || !master || !music || !sfx || !tracks || !ambience) return;
   const m = mixLevels();
   master.gain.setTargetAtTime(masterTarget(), ctx.currentTime, 0.03);
-  music.gain.setTargetAtTime(lastDuck * m.music, ctx.currentTime, 0.03);
+  music.gain.setTargetAtTime(MUSIC * lastDuck * m.music, ctx.currentTime, 0.03);
   sfx.gain.setTargetAtTime(m.sound, ctx.currentTime, 0.03);
-  tracks.gain.setTargetAtTime(TRACKS_GAIN * m.music, ctx.currentTime, 0.03);
+  tracks.gain.setTargetAtTime(TRACKS * m.music, ctx.currentTime, 0.03);
   ambience.gain.setTargetAtTime(m.ambience, ctx.currentTime, 0.03);
 }
 
@@ -155,11 +144,27 @@ export function setMuted(v: boolean) {
   }
 }
 
+/** Starts making the sounds, on another thread. The menu's come first, and the title song. */
+let warmed = false;
+function warm() {
+  if (warmed || typeof window === "undefined") return;
+  warmed = true;
+  prepare("fx", NAMES);
+  prepare("songs", ["title"]);
+}
+if (typeof window !== "undefined" && typeof document !== "undefined") window.setTimeout(warm, 1200);
+
 function onGesture() {
-  if (gesturing) return;
+  // A phone doesn't count a finger going down, only one coming up, so the first try can be refused. Every touch asks
+  // again until it's running, and so does the first one after a call has taken the sound away.
+  if (gesturing) {
+    if (ctx && ctx.state !== "running") void ctx.resume();
+    return;
+  }
   gesturing = true;
+  warm();
   const c = ac();
-  if (c.state === "suspended") void c.resume();
+  if (c.state !== "running") void c.resume();
   try {
     if (localStorage.getItem("cc.mute") === "1") setMuted(true);
   } catch {
@@ -178,8 +183,12 @@ export function unlockAudio() {
     window.addEventListener("pointerdown", onGesture, { capture: true });
     window.addEventListener("keydown", onGesture, { capture: true });
     window.addEventListener("touchend", onGesture, { capture: true });
+    // Nobody wants music from a tab they can't see. The Music app is the exception: you put that on.
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && ctx?.state === "suspended") void ctx.resume();
+      if (!ctx) return;
+      if (document.visibilityState === "visible") {
+        if (ctx.state !== "running") void ctx.resume();
+      } else if (!musicHold) void ctx.suspend();
     });
   }
   // A context built on load, before any gesture, is the warning Chrome prints.
@@ -187,165 +196,92 @@ export function unlockAudio() {
   if (act?.isActive) onGesture();
 }
 
-function killVoice(v: Voice, when: number) {
-  const { c } = bus();
-  v.gain.gain.cancelScheduledValues(c.currentTime);
-  v.gain.gain.setTargetAtTime(0.0001, c.currentTime, 0.06);
-  window.setTimeout(() => {
-    for (const o of v.osc) {
-      try {
-        o.stop();
-      } catch {
-        /* stopped */
-      }
-      try {
-        o.disconnect();
-      } catch {
-        /* */
-      }
-    }
-    for (const n of v.nodes) {
-      try {
-        n.disconnect();
-      } catch {
-        /* */
-      }
-    }
-    try {
-      v.gain.disconnect();
-    } catch {
-      /* */
-    }
-    if (dying === v) dying = null;
-  }, when);
+// ---------------------------------------------------------------------------------------------- one sound
+
+export interface Say {
+  /** Left -1, right 1. */
+  pan?: number;
+  gain?: number;
+  /** Speed and pitch together. */
+  rate?: number;
+  /** How far the pitch drifts each time, so the same shoe never lands twice. */
+  wander?: number;
+  /** Part of the place, not part of what you did. It goes on the ambience slider. */
+  air?: boolean;
+  after?: number;
 }
-
-function periodFilter(kind: BedKind, period: Period) {
-  const base = kind === "plant" ? 260 : kind === "lot" ? 380 : kind === "menu" ? 420 : 520;
-  if (period === "morning") return base * 1.18;
-  if (period === "afternoon") return base * 0.72;
-  return base;
-}
-
-function periodGain(kind: BedKind, period: Period) {
-  const base = kind === "plant" ? 0.034 : kind === "lot" ? 0.028 : kind === "menu" ? 0.04 : 0.048;
-  if (period === "afternoon") return base * 0.82;
-  if (period === "morning") return base * 1.06;
-  return base;
-}
-
-function makeBed(kind: BedKind, period: Period): Voice {
-  const { c, music: dest } = bus();
-  const gain = c.createGain();
-  gain.gain.value = 0.0001;
-  const filter = c.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.value = periodFilter(kind, period);
-  filter.Q.value = 0.7;
-  filter.connect(gain);
-  gain.connect(dest);
-  const osc: OscillatorNode[] = [];
-  const nodes: AudioNode[] = [filter];
-
-  const tone = (freq: number, type: OscillatorType, g = 1) => {
-    const o = c.createOscillator();
-    const og = c.createGain();
-    o.type = type;
-    o.frequency.value = freq;
-    og.gain.value = g;
-    o.connect(og);
-    og.connect(filter);
-    o.start();
-    osc.push(o);
-    nodes.push(og);
+const last = new Map<string, { at: number; take: number }>();
+let live = 0;
+export function playEffect(name: EffectName, o: Say = {}): void {
+  if (muted || typeof window === "undefined" || (!ctx && !gesturing)) return;
+  const takes = sound("fx", name);
+  if (!takes) return;
+  const { c, sfx: hand, air } = bus();
+  if (c.state !== "running") return;
+  const was = last.get(name);
+  const now = c.currentTime;
+  if (was && now - was.at < 0.02 && !o.after) return;
+  if (live > 30) return;
+  let take = Math.floor(Math.random() * takes.length);
+  if (takes.length > 1 && was?.take === take) take = (take + 1) % takes.length;
+  last.set(name, { at: now, take });
+  const s = c.createBufferSource();
+  s.buffer = takes[take];
+  s.playbackRate.value = (o.rate ?? 1) * (1 + (Math.random() * 2 - 1) * (o.wander ?? 0));
+  const g = c.createGain();
+  g.gain.value = o.gain ?? 1;
+  s.connect(g);
+  let end: AudioNode = g;
+  if (o.pan && typeof c.createStereoPanner === "function") {
+    const p = c.createStereoPanner();
+    p.pan.value = Math.max(-1, Math.min(1, o.pan));
+    g.connect(p);
+    end = p;
+  }
+  end.connect(o.air ? air : hand);
+  live += 1;
+  s.onended = () => {
+    live -= 1;
+    end.disconnect();
+    g.disconnect();
   };
-
-  if (kind === "cafe") {
-    tone(110, "sine", 1);
-    tone(165, "sine", 0.22);
-    tone(330, "triangle", 0.05);
-  } else if (kind === "plant") {
-    tone(58, "sine", 1);
-    tone(87, "sine", 0.18);
-    const lfo = c.createOscillator();
-    const lfoG = c.createGain();
-    lfo.frequency.value = 0.11;
-    lfoG.gain.value = 0.008;
-    lfo.connect(lfoG);
-    lfoG.connect(gain.gain);
-    lfo.start();
-    osc.push(lfo);
-    nodes.push(lfoG);
-  } else if (kind === "lot") {
-    tone(48, "sine", 0.7);
-    const src = c.createBufferSource();
-    src.buffer = noiseBuf();
-    src.loop = true;
-    const lp = c.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 240;
-    const ng = c.createGain();
-    ng.gain.value = 0.35;
-    src.connect(lp);
-    lp.connect(ng);
-    ng.connect(filter);
-    src.start();
-    nodes.push(src, lp, ng);
-  } else {
-    tone(82, "triangle", 1);
-    tone(123, "sine", 0.15);
-  }
-
-  return { kind, period, nodes, osc, gain };
+  s.start(now + (o.after ?? 0));
 }
 
-function playBedNow(kind: BedKind, period: Period) {
-  const { c } = bus();
-  if (bed && bed.kind === kind) {
-    if (bed.period !== period) {
-      bed.period = period;
-      const f = bed.nodes[0];
-      if (f instanceof BiquadFilterNode) {
-        f.frequency.setTargetAtTime(periodFilter(kind, period), c.currentTime, 0.2);
-      }
-      bed.gain.gain.setTargetAtTime(periodGain(kind, period), c.currentTime, 0.2);
-    }
-    return;
-  }
-  if (dying) killVoice(dying, 20);
-  if (bed) {
-    dying = bed;
-    killVoice(bed, 320);
-    bed = null;
-  }
-  const v = makeBed(kind, period);
-  v.gain.gain.setTargetAtTime(periodGain(kind, period), c.currentTime, 0.08);
-  bed = v;
-}
-
-export function playBed(kind: BedKind) {
-  playBedNow(kind, "midday");
-}
+// ---------------------------------------------------------------------------------------------- the music
 
 function duckTo(mode: string) {
   const { c, music: m } = bus();
   lastMode = mode;
-  const base =
-    mode === "pause" || mode === "dialogue" || mode === "incident" || mode === "academy" || mode === "still"
-      ? DUCK
-      : 1;
-  duckAmt = base;
-  const next = musicHold ? Math.min(base, MUSIC_HOLD_DUCK) : base;
+  duckAmt = DUCK[mode] ?? 1;
+  const next = musicHold ? Math.min(duckAmt, MUSIC_HOLD_DUCK) : duckAmt;
   if (Math.abs(next - lastDuck) < 0.01) return;
   lastDuck = next;
   m.gain.cancelScheduledValues(c.currentTime);
-  m.gain.setTargetAtTime(next * mixLevels().music, c.currentTime, 0.07);
+  m.gain.setTargetAtTime(MUSIC * next * mixLevels().music, c.currentTime, 0.18);
+}
+
+const SCENE: Record<BedKind, Scene> = { cafe: "cafe", plant: "plant", menu: "title", lot: "lot" };
+/** Puts a song on now, for a screen that's about to open. */
+export function playBed(kind: BedKind) {
+  if (!ctx && !gesturing) return;
+  ac();
+  box?.play(held ?? SCENE[kind], false);
+}
+/** A screen with music of its own holds it until it lets go. */
+export function setScene(scene: Scene | null) {
+  held = scene;
+  if (ctx) box?.play(scene ?? sceneFor("", lastMode), false);
+}
+/** How bad it's getting, 0 to 1. Only the zombie game asks. */
+export function setHeat(x: number) {
+  if (ctx) box?.setHeat(x);
 }
 
 /** The Music app's output bus. Tracks connect here, not to the bed. */
 export function playbackBus(): { c: AudioContext; dest: GainNode } {
-  const b = bus();
-  return { c: b.c, dest: tracks! };
+  ac();
+  return { c: ctx!, dest: tracks! };
 }
 
 /** Room tone and the hall hum. The ambience slider is this bus. Mute is still the master. */
@@ -354,107 +290,19 @@ export function ambienceBus(): { c: AudioContext; dest: GainNode } {
   return { c: ctx!, dest: ambience! };
 }
 
-/** On while a Music track plays. Ducks the existing bed to a low level and holds it there. */
+/** On while a Music track plays. The game's own song stops for it. */
 export function setMusicHold(on: boolean) {
   musicHold = on;
   duckTo(lastMode);
 }
 
-function stopSteam() {
-  if (steamSrc) {
-    try {
-      steamSrc.stop();
-    } catch {
-      /* */
-    }
-    try {
-      steamSrc.disconnect();
-    } catch {
-      /* */
-    }
-    steamSrc = null;
-  }
-  if (steamGain) {
-    try {
-      steamGain.disconnect();
-    } catch {
-      /* */
-    }
-    steamGain = null;
-  }
-}
-
-function setSteam(level: number) {
-  const { c, sfx: dest } = bus();
-  const target = Math.max(0.0001, level);
-  if (!steamSrc || !steamGain) {
-    const src = c.createBufferSource();
-    src.buffer = noiseBuf();
-    src.loop = true;
-    const hp = c.createBiquadFilter();
-    hp.type = "bandpass";
-    hp.frequency.value = 1400;
-    hp.Q.value = 0.6;
-    const g = c.createGain();
-    g.gain.value = 0.0001;
-    src.connect(hp);
-    hp.connect(g);
-    g.connect(dest);
-    src.start();
-    steamSrc = src;
-    steamGain = g;
-  }
-  steamGain.gain.setTargetAtTime(target, c.currentTime, 0.12);
-}
-
-function setCore(on: boolean) {
-  const { c, music: dest } = bus();
-  const target = on ? 0.016 : 0.0001;
-  if (!coreOsc || !coreGain) {
-    if (!on) return;
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.type = "sine";
-    o.frequency.value = 42;
-    g.gain.value = 0.0001;
-    const lfo = c.createOscillator();
-    const lfoG = c.createGain();
-    lfo.frequency.value = 0.35;
-    lfoG.gain.value = 0.006;
-    lfo.connect(lfoG);
-    lfoG.connect(g.gain);
-    o.connect(g);
-    g.connect(dest);
-    o.start();
-    lfo.start();
-    coreOsc = o;
-    coreGain = g;
-  }
-  coreGain.gain.setTargetAtTime(target, c.currentTime, 0.12);
-}
-
-function playKettle() {
-  if (muted) return;
-  const { c, sfx: dest } = bus();
-  const t0 = c.currentTime;
-  const o = c.createOscillator();
-  const g = c.createGain();
-  o.type = "sine";
-  o.frequency.value = 1760;
-  g.gain.setValueAtTime(0.012, t0);
-  g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.05);
-  o.connect(g);
-  g.connect(dest);
-  o.start(t0);
-  o.stop(t0 + 0.06);
-  o.onended = () => {
-    try {
-      o.disconnect();
-      g.disconnect();
-    } catch {
-      /* */
-    }
-  };
+/** Music ducks on a DELAY event. */
+export function duckHit() {
+  const { c, music: m } = bus();
+  const k = MUSIC * mixLevels().music;
+  m.gain.cancelScheduledValues(c.currentTime);
+  m.gain.setTargetAtTime(Math.min(0.35, lastDuck) * k, c.currentTime, 0.03);
+  m.gain.setTargetAtTime(lastDuck * k, c.currentTime + 0.28, 0.14);
 }
 
 export function bedForRoom(room: string, mode: string): BedKind {
@@ -477,6 +325,80 @@ export function bedForRoom(room: string, mode: string): BedKind {
   return "plant";
 }
 
+// ---------------------------------------------------------------------------------------------- the place
+
+let noise: AudioBuffer | null = null;
+function noiseBuf() {
+  const c = ac();
+  if (noise) return noise;
+  const n = Math.floor(c.sampleRate * 2.4);
+  noise = c.createBuffer(1, n, c.sampleRate);
+  const d = noise.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  return noise;
+}
+/** Noise through one band, held at a level until told otherwise. */
+function rush(hertz: number, q: number, dest: AudioNode) {
+  const c = ac();
+  const src = c.createBufferSource();
+  src.buffer = noiseBuf();
+  src.loop = true;
+  const band = c.createBiquadFilter();
+  band.type = "bandpass";
+  band.frequency.value = hertz;
+  band.Q.value = q;
+  const gain = c.createGain();
+  gain.gain.value = 0;
+  src.connect(band).connect(gain).connect(dest);
+  src.start();
+  return { band, gain };
+}
+let leak: ReturnType<typeof rush> | null = null;
+/** The valve in maintenance, while it's letting by. */
+function setSteam(on: boolean) {
+  if (!leak && !on) return;
+  leak ??= rush(3400, 0.5, bus().sfx);
+  leak.gain.gain.setTargetAtTime(on ? 0.05 : 0, ctx!.currentTime, 0.2);
+}
+
+let hall: { hum: OscillatorNode; gain: GainNode; hiss: ReturnType<typeof rush> } | null = null;
+let hallTick = 0;
+/** The reactor's own note. It goes up with power, and it stops being a note at all after a scram. */
+function applyHall(tone: HallTone, dt: number) {
+  const c = ac();
+  if (!hall) {
+    const hum = c.createOscillator();
+    // Overtones, because a small speaker can't play 60 Hz. It can play what 60 Hz brings with it.
+    hum.setPeriodicWave(c.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0, 0]), new Float32Array([0, 0.7, 0.6, 0.34, 0.24, 0.1, 0.1])));
+    const gain = c.createGain();
+    gain.gain.value = 0;
+    hum.connect(gain).connect(ambience!);
+    hum.start();
+    hall = { hum, gain, hiss: rush(1200, 0.7, ambience!) };
+  }
+  const g = tone.gain * HALL;
+  hall.hum.frequency.setTargetAtTime(Math.max(30, tone.humHz || 42), c.currentTime, 0.2);
+  hall.gain.gain.setTargetAtTime(g, c.currentTime, 0.15);
+  if (tone.hissHz > 0) hall.hiss.band.frequency.setTargetAtTime(tone.hissHz, c.currentTime, 0.2);
+  hall.hiss.gain.gain.setTargetAtTime(tone.hissHz > 0 ? g * 1.2 : 0, c.currentTime, 0.15);
+  hallTick = tone.tickHz > 0 && g > 0.0005 ? hallTick + dt : 0;
+  if (hallTick >= 1 / Math.max(1, tone.tickHz)) {
+    hallTick = 0;
+    playEffect("tick", { gain: 0.3, wander: 0.05, air: true });
+  }
+}
+
+/** Things that happen now and then without you: a cup, a bird, a pipe a long way off. Seconds between, least and most. */
+const NOW_AND_THEN: { name: EffectName; gap: [number, number]; gain: number; where: (l: ReturnType<typeof dayLayers>, room: string) => boolean }[] = [
+  { name: "cups", gap: [4, 13], gain: 1, where: (l) => l.coffee },
+  { name: "drip", gap: [2, 7], gain: 0.8, where: (l) => l.coffee },
+  { name: "pour", gap: [22, 48], gain: 0.4, where: (l) => l.coffee },
+  { name: "bird", gap: [3, 11], gain: 1, where: (l, room) => room === "gate" && !l.pa },
+  { name: "clank", gap: [12, 34], gain: 1, where: (l, room) => l.pa && !l.coffee && room !== "parlor" },
+];
+const due = new Map<EffectName, number>();
+let paAcc = 0;
+
 export function syncWorld(w: {
   room: string;
   period: Period;
@@ -487,289 +409,43 @@ export function syncWorld(w: {
   power?: number;
   scram?: boolean;
   soundOn?: boolean;
+  /** A night week, or walking to your shift. The halls have their own song after dark. */
+  night?: boolean;
 }) {
   if (!ctx && !gesturing) return;
   const c = ac();
-  if (c.state === "suspended") return;
-  const kind = bedForRoom(w.room, w.mode);
-  playBedNow(kind, w.period);
+  if (c.state !== "running" || !box) return;
+  period = w.period;
+  const walking = w.mode === "play" || w.mode === "dialogue";
+  box.play(held ?? sceneFor(w.room, w.mode, w.night), walking && !held);
+  box.setRoom(held ? null : toneFor(w.room, w.mode));
   duckTo(w.mode);
-  const cafe = w.room === "cafe" || w.room === "breakroom";
-  const steam =
-    w.room === "cafe"
-      ? 0.014
-      : w.room === "breakroom"
-        ? 0.01
-        : w.valveSteam
-          ? 0.05
-          : w.room === "reactor"
-            ? 0.018
-            : 0;
-  setSteam(steam);
-  setCore(w.room === "reactor" && (w.mode === "play" || w.mode === "pause" || w.mode === "dialogue"));
-  if (cafe && (w.mode === "play" || w.mode === "dialogue")) {
-    kettleAcc += w.dt;
-    if (kettleAcc >= 2.6) {
-      kettleAcc = 0;
-      playKettle();
-    }
-  } else {
-    kettleAcc = 0;
-  }
-  const tone = hallTone(w.site ?? "pwr", w.power ?? 0, !!w.scram, hallDistance(w.room), w.soundOn !== false && !muted);
-  applyHall(tone, w.dt);
-  const layers = dayLayers(w.room, w.mode);
-  setOffice(layers.office);
-  setCoffee(layers.coffee);
+  setSteam(w.valveSteam && !held);
+  applyHall(hallTone(w.site ?? "pwr", w.power ?? 0, !!w.scram, held ? 1 : hallDistance(w.room), w.soundOn !== false && !muted), w.dt);
+  const layers = dayLayers(w.room, held ? "held" : w.mode);
   const page = stepPa(paAcc, w.dt, layers.pa);
   paAcc = page.acc;
-  if (page.fire) playPa();
-}
-
-function layerGain(node: GainNode | null, on: boolean, level: number) {
-  if (!node || !ctx) return;
-  node.gain.setTargetAtTime(on && !muted ? level : 0.0001, ctx.currentTime, 0.2);
-}
-
-function setOffice(on: boolean) {
-  const c = ac();
-  const dest = ambience!;
-  if (!officeGain) {
-    const g = c.createGain();
-    g.gain.value = 0.0001;
-    const hum = c.createOscillator();
-    hum.type = "sine";
-    hum.frequency.value = 120;
-    const hg = c.createGain();
-    hg.gain.value = 0.55;
-    const src = c.createBufferSource();
-    src.buffer = noiseBuf();
-    src.loop = true;
-    const lp = c.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 180;
-    const ng = c.createGain();
-    ng.gain.value = 0.22;
-    hum.connect(hg);
-    hg.connect(g);
-    src.connect(lp);
-    lp.connect(ng);
-    ng.connect(g);
-    g.connect(dest);
-    hum.start();
-    src.start();
-    officeGain = g;
-  }
-  layerGain(officeGain, on, 0.02);
-}
-
-function setCoffee(on: boolean) {
-  const c = ac();
-  const dest = ambience!;
-  if (!coffeeGain) {
-    const g = c.createGain();
-    g.gain.value = 0.0001;
-    const src = c.createBufferSource();
-    src.buffer = noiseBuf();
-    src.loop = true;
-    const bp = c.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.value = 420;
-    bp.Q.value = 0.8;
-    const lfo = c.createOscillator();
-    const lfoG = c.createGain();
-    lfo.frequency.value = 3.2;
-    lfoG.gain.value = 0.35;
-    const base = c.createGain();
-    base.gain.value = 0.55;
-    lfo.connect(lfoG);
-    lfoG.connect(base.gain);
-    src.connect(bp);
-    bp.connect(base);
-    base.connect(g);
-    g.connect(dest);
-    src.start();
-    lfo.start();
-    coffeeGain = g;
-  }
-  layerGain(coffeeGain, on, 0.016);
-}
-
-/** A distant page: two tones, then three formant bursts. No sample. */
-function playPa() {
-  const c = ac();
-  const dest = ambience!;
-  const t0 = c.currentTime + 0.02;
-  const beep = (freq: number, at: number) => {
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.type = "sine";
-    o.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(0.03, at + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
-    o.connect(g);
-    g.connect(dest);
-    o.start(at);
-    o.stop(at + 0.2);
-  };
-  beep(880, t0);
-  beep(660, t0 + 0.22);
-  const burst = (freq: number, at: number) => {
-    const src = c.createBufferSource();
-    src.buffer = noiseBuf();
-    const bp = c.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.value = freq;
-    bp.Q.value = 6;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(0.02, at + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.28);
-    src.connect(bp);
-    bp.connect(g);
-    g.connect(dest);
-    src.start(at);
-    src.stop(at + 0.3);
-  };
-  burst(700, t0 + 0.5);
-  burst(1100, t0 + 0.82);
-  burst(520, t0 + 1.1);
-}
-
-function applyHall(tone: HallTone, dt: number) {
-  const c = ac();
-  const dest = ambience!;
-  if (!hallHum || !hallHumGain) {
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.type = "sine";
-    o.frequency.value = 55;
-    g.gain.value = 0.0001;
-    o.connect(g);
-    g.connect(dest);
-    o.start();
-    hallHum = o;
-    hallHumGain = g;
-  }
-  if (!hallHiss || !hallHissGain || !hallHissFilter) {
-    const src = c.createBufferSource();
-    src.buffer = noiseBuf();
-    src.loop = true;
-    const hp = c.createBiquadFilter();
-    hp.type = "bandpass";
-    hp.frequency.value = 1200;
-    hp.Q.value = 0.7;
-    const g = c.createGain();
-    g.gain.value = 0.0001;
-    src.connect(hp);
-    hp.connect(g);
-    g.connect(dest);
-    src.start();
-    hallHiss = src;
-    hallHissFilter = hp;
-    hallHissGain = g;
-  }
-  const gain = muted ? 0 : tone.gain;
-  hallHum.frequency.setTargetAtTime(Math.max(30, tone.humHz || 42), c.currentTime, 0.2);
-  hallHumGain.gain.setTargetAtTime(Math.max(0.0001, gain), c.currentTime, 0.15);
-  if (tone.hissHz > 0) hallHissFilter.frequency.setTargetAtTime(tone.hissHz, c.currentTime, 0.2);
-  hallHissGain.gain.setTargetAtTime(tone.hissHz > 0 ? Math.max(0.0001, gain * 0.45) : 0.0001, c.currentTime, 0.15);
-  if (tone.tickHz > 0 && gain > 0.001) {
-    hallTickAcc += dt;
-    if (hallTickAcc >= 1 / tone.tickHz) {
-      hallTickAcc = 0;
-      burst(880, 0.03, Math.min(0.02, gain), "square");
+  if (page.fire) playEffect("page", { air: true, pan: 0.3 });
+  for (const t of NOW_AND_THEN) {
+    if (!walking || held || !t.where(layers, w.room)) {
+      due.delete(t.name);
+      continue;
     }
-  } else {
-    hallTickAcc = 0;
+    const left = (due.get(t.name) ?? t.gap[0] + Math.random() * (t.gap[1] - t.gap[0])) - w.dt;
+    if (left <= 0) {
+      playEffect(t.name, { air: true, gain: t.gain * (0.6 + Math.random() * 0.4), pan: Math.random() * 1.4 - 0.7, wander: 0.04 });
+      due.delete(t.name);
+    } else due.set(t.name, left);
   }
 }
 
-function burst(freq: number, dur: number, gain: number, type: OscillatorType = "triangle", freqTo?: number) {
-  if (muted) return;
-  const { c, sfx: dest } = bus();
-  const t0 = c.currentTime;
-  const o = c.createOscillator();
-  const g = c.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, t0);
-  if (freqTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, freqTo), t0 + dur * 0.75);
-  g.gain.setValueAtTime(gain, t0);
-  g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
-  o.connect(g);
-  g.connect(dest);
-  o.start(t0);
-  o.stop(t0 + dur + 0.02);
-  o.onended = () => {
-    try {
-      o.disconnect();
-      g.disconnect();
-    } catch {
-      /* */
-    }
-  };
-}
-
-function rustle(dur: number, gain: number, hp: number) {
-  if (muted) return;
-  const { c, sfx: dest } = bus();
-  const t0 = c.currentTime;
-  const src = c.createBufferSource();
-  src.buffer = noiseBuf();
-  const f = c.createBiquadFilter();
-  f.type = "bandpass";
-  f.frequency.value = hp;
-  f.Q.value = 0.8;
-  const g = c.createGain();
-  g.gain.setValueAtTime(gain, t0);
-  g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
-  src.connect(f);
-  f.connect(g);
-  g.connect(dest);
-  src.start(t0);
-  src.stop(t0 + dur + 0.02);
-  src.onended = () => {
-    try {
-      src.disconnect();
-      f.disconnect();
-      g.disconnect();
-    } catch {
-      /* */
-    }
-  };
-}
-
-/** One note and one breath of noise, for the cabinets to build their sounds from (cabs/sounds.ts). */
-export const playNote = burst;
-export const playHiss = rustle;
+// ---------------------------------------------------------------------------------------------- what you do
 
 export function playBlip(kind: "ok" | "warn" | "click") {
-  if (kind === "ok") burst(520, 0.16, 0.07);
-  else if (kind === "warn") burst(220, 0.18, 0.07, "triangle", 160);
-  else burst(340, 0.1, 0.05);
+  playEffect(kind, { wander: kind === "click" ? 0.03 : 0 });
 }
 
-/**
- * Animal Crossing-style mouth blip. Procedural on purpose: this file is Web Audio only,
- * and a pitch is the whole "voice." No sample, no phonemes.
- * Drop is the pitch envelope so it reads as a tick, not a beep.
- */
-const VOICE: Record<string, { f: number; type: OscillatorType; drop: number; gain: number }> = {
-  mabel: { f: 186, type: "sine", drop: 0.78, gain: 0.07 },
-  holt: { f: 138, type: "triangle", drop: 0.86, gain: 0.065 },
-  // The same chair, and a warmer man in it.
-  colt: { f: 152, type: "sine", drop: 0.8, gain: 0.075 },
-  elena: { f: 294, type: "triangle", drop: 0.74, gain: 0.06 },
-  tommy: { f: 164, type: "square", drop: 0.9, gain: 0.028 },
-  marcus: { f: 246, type: "sine", drop: 0.62, gain: 0.06 },
-  priya: { f: 370, type: "sine", drop: 0.8, gain: 0.055 },
-  jordan: { f: 330, type: "triangle", drop: 0.7, gain: 0.055 },
-  player: { f: 220, type: "sine", drop: 0.76, gain: 0.06 },
-  kid: { f: 452, type: "sine", drop: 0.76, gain: 0.05 },
-  narrator: { f: 262, type: "triangle", drop: 0.8, gain: 0.05 },
-};
-
+/** Who a line belongs to. Each has a throat of their own (sound/effects.ts): a syllable at a time, and no words in it. */
 export function voiceFor(speaker: string) {
   const s = speaker.toLowerCase();
   // "Tommy's kid" isn't Tommy.
@@ -786,112 +462,54 @@ export function voiceFor(speaker: string) {
   return "narrator";
 }
 
-export function playVoice(who: string, lilt = 1) {
-  const v = VOICE[voiceFor(who)] ?? VOICE.narrator;
-  const jitter = (0.94 + Math.random() * 0.1) * lilt;
-  const f = v.f * jitter;
-  burst(f, 0.048, v.gain, v.type, Math.max(40, f * v.drop));
-}
 
-const FOOT: Record<FootKind, { f: number; n: number }> = {
-  wood: { f: 186, n: 0.028 },
-  stone: { f: 142, n: 0.034 },
-  metal: { f: 248, n: 0.022 },
-  asphalt: { f: 118, n: 0.04 },
-  grass: { f: 96, n: 0.045 },
-  water: { f: 80, n: 0.02 },
-  curb: { f: 128, n: 0.036 },
-  stripe: { f: 118, n: 0.04 },
-};
+export function playVoice(who: string, lilt = 1) {
+  playEffect(`voice.${voiceFor(who)}` as EffectName, { rate: lilt, wander: 0.05 });
+}
 
 export function playFoot(floor: FootKind | boolean, phase: number) {
   const step = Math.floor(phase);
   if (step === lastFoot || step % 2 !== 1) return;
   lastFoot = step;
   const kind: FootKind = typeof floor === "boolean" ? (floor ? "wood" : "asphalt") : floor;
-  const spec = FOOT[kind] ?? FOOT.wood;
-  const jitter = 0.92 + Math.random() * 0.16;
-  burst(spec.f * jitter, 0.055, 0.035 * (0.85 + Math.random() * 0.3), "triangle");
-  rustle(0.04, spec.n * jitter, kind === "metal" ? 1800 : 700);
+  playEffect(`foot.${kind}`, { wander: 0.06, gain: 0.8 + Math.random() * 0.3, pan: step % 4 === 1 ? -0.08 : 0.08 });
 }
 
-export function playDoor() {
-  burst(88, 0.16, 0.06, "triangle", 62);
-  rustle(0.12, 0.03, 400);
-}
-
-export function playSit() {
-  burst(96, 0.14, 0.05, "sine", 70);
-  rustle(0.1, 0.025, 500);
-}
-
-export function playStand() {
-  burst(140, 0.1, 0.04, "triangle", 180);
-}
-
-export function playTalk() {
-  rustle(0.08, 0.03, 2100);
-  burst(420, 0.07, 0.025, "sine");
-}
-
-export function playCatch() {
-  burst(392, 0.18, 0.055, "sine");
-  burst(588, 0.16, 0.045, "sine");
-  rustle(0.06, 0.02, 1600);
-}
-
-export function playReport() {
-  burst(392, 0.22, 0.06, "triangle", 523);
-  rustle(0.14, 0.028, 1800);
-}
-
-export function playHide() {
-  burst(220, 0.2, 0.06, "triangle", 140);
-  rustle(0.16, 0.03, 300);
-}
-
+export const playDoor = () => playEffect("door", { wander: 0.03 });
+export const playSit = () => playEffect("sit", { wander: 0.04 });
+export const playStand = () => playEffect("stand", { wander: 0.04 });
+export const playTalk = () => playEffect("talk");
+export const playCatch = () => playEffect("catch");
+export const playReport = () => playEffect("report");
+export const playHide = () => playEffect("hide");
 /** CATCH hit. */
-export function playHuntHit() {
-  playCatch();
-}
-
+export const playHuntHit = playCatch;
 /** CATCH miss. */
-export function playHuntMiss() {
-  burst(160, 0.2, 0.08, "triangle", 90);
-  rustle(0.1, 0.04, 280);
-}
-
-/** Music ducks on a DELAY event. */
-export function duckHit() {
-  const { c, music: m } = bus();
-  m.gain.cancelScheduledValues(c.currentTime);
-  m.gain.setTargetAtTime(0.32, c.currentTime, 0.03);
-  m.gain.setTargetAtTime(Math.max(0.32, duckAmt), c.currentTime + 0.28, 0.14);
-}
+export const playHuntMiss = () => playEffect("miss");
 
 let lastPeriodTick = 0;
-/** Tick rate follows period T — long T is a slow clock. */
+/** Tick rate follows period T: long T is a slow clock. */
 export function playPeriodTick(T: number) {
   const interval = Math.max(0.11, Math.min(1.35, (T > 40 ? 24 : T) / 14));
   const now = (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000;
   if (now - lastPeriodTick < interval) return;
   lastPeriodTick = now;
-  const f = T > 20 ? 170 : T > 8 ? 240 : 390;
-  burst(f, 0.07, 0.028, "sine");
+  playEffect("period", { rate: T > 20 ? 0.75 : T > 8 ? 1 : 1.5 });
 }
 
 export function getAudioProbe() {
   return {
     muted,
-    bed: bed?.kind ?? null,
-    period: bed?.period ?? null,
+    /** What's playing, and the sound of the place under it. */
+    song: box?.playing ?? null,
+    room: box?.room ?? null,
+    period,
     duck: duckAmt,
-    /** The bed's gain as it is set now. A track holds it down, so this is below duck while one plays. */
+    /** The song's gain as it is set now. A Music track holds it down, so this is below duck while one plays. */
     bedGain: lastDuck,
     hold: musicHold,
     ctx: ctx?.state ?? "none",
-    steam: steamGain ? steamGain.gain.value : 0,
-    core: coreGain ? coreGain.gain.value : 0,
+    made: bankSize(),
     unlocked: gesturing,
   };
 }

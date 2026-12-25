@@ -13,6 +13,7 @@ import { binds } from "../binds";
 import { ownPause } from "../keyOwner";
 import { noteCodexCamera, noteCodexCatch } from "../codex";
 import { juiceClass, prefersReducedMotion } from "../reducedMotion";
+import { setScene } from "../audio";
 import { startAmbience, stopAmbience } from "./ambience";
 import { CAM_H, CAM_PX, CAM_W, paintCamera, resetFrameCaches } from "./cameras";
 import { DESK_PICTURES, loadPictures, picturesFor, plateUrl, releasePictures } from "./plates";
@@ -180,6 +181,7 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
   useEffect(() => {
     calm.current = prefersReducedMotion() || !!s.desktop.reducedMotion;
     startAmbience();
+    setScene("night");
     load();
     const release = ownPause();
     const api = window.__controlsTest;
@@ -194,6 +196,7 @@ export function NightShift({ s, nightNo: asked, onLeave, onStay, replay = false,
       document.removeEventListener("visibilitychange", hidden);
       release();
       stopAmbience();
+      setScene(null);
       resetFrameCaches();
       releasePictures();
       if (window.__controlsTest) delete window.__controlsTest.setNightSpeed;

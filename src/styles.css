@@ -1357,6 +1357,8 @@
   padding-block: 4px;
 }
 .cab-btn[data-use] {
+  font-size: 13px;
+  line-height: 1.15;
   background: #e8a03c;
 }
 .cab-pad {

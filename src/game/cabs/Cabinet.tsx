@@ -10,7 +10,7 @@ import { AnimeFace } from "../AnimeFace";
 import { bestOf, markShown, noteBest, wasShown } from "../arcadeBook";
 import { Bezel } from "../Arcade";
 import type { PlayerLook } from "../artSpec";
-import { unlockAudio } from "../audio";
+import { setHeat, unlockAudio } from "../audio";
 import { actHeld, binds } from "../binds";
 import { cabContext } from "../cabCanvas";
 import { type CabLevel, LADDERS } from "../cabLevels";
@@ -22,7 +22,7 @@ import type { PlantType } from "../plant";
 import { prefersReducedMotion } from "../reducedMotion";
 import { CAB_GAMES, PRACTICE } from "./games";
 import { HOSTS, lineFor } from "./hosts";
-import { type Base, type Cab, type Extra, type In, idle, pic, point, rnd } from "./kit";
+import { type Base, type Cab, type Extra, type In, idle, pic, point, redSight, rnd } from "./kit";
 import { playCues } from "./sounds";
 
 export interface Paid {
@@ -163,6 +163,7 @@ export function CabinetGame({ id, level, day, look, back, plant, from, onPay, on
           if (s.over && def.lesson) { state.current = (def.lesson.fresh ?? def.fresh)({ level: 1, day: 1, rnd: rnd((now * 7) | 0), plant: props.current.plant }); q.on = false; q.good = 0; }
         }
         if (s.cues.length) { playCues(s.cues); s.cues.length = 0; }
+        if (def.heat) setHeat(def.heat(s) * 0.6);
         s.says.length = 0;
         if (now - shown > 90) { shown = now; const h = def.hud(s), e = def.extra?.(s) ?? []; setHud((was) => (same(was, h) ? was : h)); setExtra((was) => (same(was.map((q0) => q0.id + q0.label), e.map((q0) => q0.id + q0.label)) ? was : e)); }
       } else if (phaseRef.current === "play" && !shiftHeld()) {
@@ -177,6 +178,7 @@ export function CabinetGame({ id, level, day, look, back, plant, from, onPay, on
           if (s.over) break;
         }
         if (s.cues.length) { playCues(s.cues); s.cues.length = 0; }
+        if (def.heat) setHeat(def.heat(s));
         if (s.says.length) { for (const q of s.says) say(q, now / 1000); s.says.length = 0; }
         if (now - shown > 90) {
           shown = now;
@@ -299,7 +301,7 @@ export function CabinetGame({ id, level, day, look, back, plant, from, onPay, on
         data-testid="cab-canvas"
         aria-label={`${def.title}. ${def.how.map((h) => h.join(": ")).join(". ")}`}
         className="cab-play touch-none"
-        style={{ imageRendering: "pixelated", cursor: "crosshair" }}
+        style={{ imageRendering: "pixelated", cursor: def.sight && playing ? redSight() : "crosshair" }}
         onContextMenu={(e) => { if (def.use) e.preventDefault(); }}
         onPointerDown={onDown}
         onPointerMove={onMove}
