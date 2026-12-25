@@ -30,6 +30,21 @@ test("each core has the right number of columns, and power averages 1", () => {
     }
 });
 
+test("the boiling water core with its blades out is the same in every eighth, and matches the Academy's map", () => {
+  const { xy, w, states } = C.CORES.bwr;
+  const E = JSON.parse(readFileSync(join(root, "reference/openmc/bwr_even_map.json"), "utf8")).grid;
+  const n = E.length;
+  const at = E.map(() => Array(n).fill(0)); // bundle centers sit half a width off the middle
+  xy.forEach(([x, y], i) => (at[Math.round(y / w - 0.5) + n / 2][Math.round(x / w - 0.5) + n / 2] = states[0].r[i]));
+  for (let j = 0; j < n; j += 1)
+    for (let i = 0; i < n; i += 1) {
+      assert.ok(Math.abs(at[j][i] - E[j][i]) < 0.002, `${i},${j} is the reference map's`);
+      for (const twin of [at[j][n - 1 - i], at[n - 1 - j][i], at[i][j]]) assert.ok(Math.abs(at[j][i] - twin) < 0.0011, `${i},${j} and its twin`);
+    }
+  const academy = readFileSync(join(root, "src/game/academy/openmcResults.ts"), "utf8").match(/"radialPower":.*?"bwr":\{"pitchCm":[\d.]+,"grid":(\[\[.*?\]\])/)[1];
+  assert.deepEqual(JSON.parse(academy), E.map((row) => row.map((v) => Number(v.toFixed(3)))));
+});
+
 test("rods going in always lower k, and the pebble bed goes critical between 80 and 100 cm", () => {
   for (const kind of ["pwr", "bwr", "msr"]) {
     const k = C.CORES[kind].states.map((s) => s.k);
