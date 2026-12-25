@@ -1,0 +1,18 @@
+import { launch, open, cab, take } from "./rec.mjs"; import { mkdirSync } from "node:fs"; const D = process.argv[2] ?? "/tmp/cabs/new"; mkdirSync(D, { recursive: true });
+const b = await launch(), page = await open(b, { boot: false }), w = (ms) => page.waitForTimeout(ms); page.on("console", (m) => m.type() === "error" && console.log("console", m.text().slice(0, 160)));
+const probe = () => page.evaluate(async () => { const p = window.__controlsTest.getAudio(); return `${p.song}/${p.room} duck ${p.duck} made ${p.made}`; });
+const say = async (n, q) => console.log(n.padEnd(34), "loudness", q.loudness, "LUFS   peak", q.peak, "dB   ", await probe());
+const until = async (song, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms) { if ((await page.T("getAudio")).song === song) return ((Date.now() - t) / 1000).toFixed(1); await w(100); } return "never"; };
+await page.mouse.click(640, 300); console.log("title ready after", await until("title"), "s"); await w(800);
+await say("Title", await take(page, `${D}/title.wav`, 6000));
+await page.T("bootPlay"); await page.T("warp", "cafe", 160, 190); console.log("cafe ready after", await until("cafe"), "s"); await w(1500);
+await say("Standing in the cafe", await take(page, `${D}/cafe.wav`, 8000));
+await page.T("warp", "corridor", 100, 150); console.log("plant ready after", await until("plant"), "s"); await w(2500);
+await say("Walking in the main hall", await take(page, `${D}/walk.wav`, 200, async () => { await page.keyboard.down("KeyD"); await w(5000); await page.keyboard.up("KeyD"); }));
+await page.T("warp", "reactor", 208, 180); await w(1500); await say("Reactor hall", await take(page, `${D}/reactor.wav`, 5000));
+await page.T("warp", "gate", 336, 220); console.log("lot ready after", await until("lot"), "s"); await w(1500); await say("Parking lot", await take(page, `${D}/lot.wav`, 6000));
+await cab(page, "horde"); await w(500); if ((await page.T("getMode")) !== "horde") { await page.screenshot({ path: "/tmp/cabs/stuck.png" }); console.log("stuck", await page.T("getRoom"), await page.T("getX"), await page.T("getY")); await cab(page, "horde"); await w(500); } console.log("mode", await page.T("getMode"), "horde ready after", await until("horde"), "s"); await page.getByTestId("cab-mode-endless").click(); await w(800); const r = await page.getByTestId("cab-canvas").boundingBox(); await page.mouse.move(r.x + r.width * 0.7, r.y + r.height * 0.5);
+await say("Horde, standing still", await take(page, `${D}/horde.wav`, 5000));
+await say("Horde, firing the pistol", await take(page, `${D}/pistol.wav`, 500, async () => { for (let k = 0; k < 9; k++) { await page.mouse.down(); await w(60); await page.mouse.up(); await w(230); } }));
+await say("Horde, a grenade", await take(page, `${D}/bomb.wav`, 2500, async () => { await page.keyboard.press("KeyG"); }));
+console.log("page errors", page.errs.length, page.errs.slice(0, 3)); await b.close();

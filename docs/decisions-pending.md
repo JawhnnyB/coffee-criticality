@@ -935,3 +935,16 @@ The owner asked to finish what the review started. Evidence: `docs/audit/2026-12
 - **Bullets are drawn over the dark, not in it,** and the mouse is a red cross hair (`redSight` in `src/game/cabs/kit.ts`). The owner asked for both. Pointing anywhere on a zombie aims at the middle of it.
 - **The bench loads guns with uranium,** the owner's idea. It used to be called "critical". Three times the damage, where it was two and a half. The blue is Cherenkov, and Tommy says so. You'd need to be under water to see that for real, and the light's cone is drawn at water's angle, 41 degrees off the round's path. It's an arcade game, and nothing in it teaches this.
 - **The last hour of One night** has uranium in the LMG. There was no new gun that hour.
+
+## Sound (25 December 2026)
+
+- **Whether any of it sounds good.** Claude can't hear. The levels, the tuning and the joins are measured (`docs/audit/2026-12-25-sound/`). The rest needs the owner's ears.
+- **The Steam label.** Valve asks about sound a player hears that was made with AI. This was written by Claude, so it counts, the same as the pictures and the words. The label is needed while any of it ships.
+- **No audio files,** as the roadmap asked (item 56). The game makes its music in code when it loads.
+- **The songs rest.** Twice round, then 25 to 50 seconds of just the building, so nobody hears the same minute and a half all shift. (`REST` in `src/game/sound/jukebox.ts`)
+- **Night weeks have their own song** in the halls and the lot. The cafe keeps its waltz.
+- **The page over the speakers** comes every 75 seconds, not every 22, because now you can hear it.
+- **The Music app stops the game's song.** It used to leave a hum under it, and two songs at once is a noise.
+- **The sound pauses when you change tabs,** unless the Music app is playing.
+- **The AK has a sound of its own.** It used to borrow the M-16's.
+- **The mix is a few numbers** at the top of `src/game/audio.ts`, and each effect's `level`. Every song and effect is finished to a set loudness first, so turning one down doesn't move the others.
