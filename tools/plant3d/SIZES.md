@@ -56,6 +56,16 @@ The two vessels stand side by side. Helium goes up channels in the side reflecto
 | What | Size | Source |
 |---|---|---|
 | Reactor vessel | About 5 ft across, 8 ft tall | ORNL slides: https://msrworkshop.ornl.gov/wp-content/uploads/2017/10/presentation-session-3-Greenwood.pdf |
-| Pump bowl, heat exchanger, salt pipe, drain tanks, freeze valve, cell | **Find** | ORNL-TM-728, Description of Reactor Design (1965): https://media.githubusercontent.com/media/openmsr/msr-archive/master/docs/ORNL-TM-0728.pdf |
+| Reactor vessel, exactly | 58 in inside, 59-1/8 in outside, 100-3/4 in to the outlet nozzle | ORNL-TM-728, MSRE Design and Operations Report, Part I, table 5.2: https://media.githubusercontent.com/media/openmsr/msr-archive/master/docs/ORNL-TM-0728.pdf |
+| Core can | 68 in tall | same, table 5.2 |
+| Salt pipes | 5 in sched 40. Pump inlet 8 in | same, tables 5.2 and 5.5 |
+| Pump bowl, and the pump with its motor | 36 in across, 15 in high. 8.6 ft over all | same, table 5.5 |
+| Overflow tank | A ring, 30 in outside, 18 in inside, 27-3/4 in high | same, section 5.4.7 |
+| Heat exchanger | 16 in across, 8 ft 3 in long, 159 U-tubes of 1/2 in | same, page 163 and table 5.9 |
+| Drain tanks | Two of 50 in by 86 in with 32 thimbles. A flush tank 2 in shorter | same, tables 6.1 and 6.3 |
+| Freeze valve | The 1-1/2 in drain pipe pressed flat for about 2 in. Melts in about 5 minutes | same, section 5.6.5 |
+| Radiator | 120 tubes of 3/4 in, 12 high and 10 deep. Doors 8 ft by 11 ft | same, table 8.2 and section 8.4 |
+| Coolant drain tank | 40 in by 78 in | same, table 9.1 |
+| Reactor cell (not drawn) | 24 ft across, 33 ft high | same, section 4.3.1 |
 
 The fuel loop: reactor vessel, fuel pump, the shell side of the heat exchanger, and back to the vessel. The coolant salt loop: heat exchanger tubes, coolant pump, radiator. The drain tanks sit lowest, behind a freeze valve.

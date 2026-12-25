@@ -5,6 +5,7 @@
 import type { CoreKind } from "./core3dModel";
 import { bwrPresetFull, bwrReadings, ROD_TOTAL, SETPOINT, type BwrState } from "./plantModel/bwr";
 import { presetHfp, readings } from "./plantModel/model";
+import { msrPresetFull, msrReadings } from "./plantModel/msr";
 import { htrPresetFull, htrReadings } from "./plantModel/pebble";
 import { tsat } from "./plantModel/steam";
 import { tLiquid } from "./plantModel/water";
@@ -61,9 +62,17 @@ function pebbleFull(): PlantNow {
   return { temps: { hot: r0(r.tOut), cold: r0(r.tIn), steam, feed, tubes: [feed, steam] }, flow: { loop: flow, steam: flow, feed: flow }, range: [100, 700], power: 1, rods: 0, level: 0 };
 }
 
+function msrFull(): PlantNow {
+  const r = msrReadings(msrPresetFull());
+  const c = (f: number) => r0((f - 32) / 1.8);
+  const [salt, cross] = [c(r.coolHot), c(r.coolCold)];
+  return { temps: { hot: c(r.tOut), cold: c(r.tIn), salt, cross, tubes: [cross, salt] }, flow: { loop: r.flowPct / 100, steam: 0, feed: 0 }, range: [cross - 5, c(r.tOut)], power: 1, rods: 0, level: 0 };
+}
+
 /** Every plant that has a model in public/models, at full power in its live model. */
 export const FULL: Partial<Record<CoreKind, () => PlantNow>> = {
   pwr: pwrFull,
   bwr: () => bwrNow(bwrPresetFull()),
   pebble: pebbleFull,
+  msr: msrFull,
 };

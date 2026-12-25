@@ -69,6 +69,13 @@ NESTED = [
     (r"pebble_out|pebble_lift", r"vessel|support_plate|bricks"), (r"rod_drives|absorber_balls", r"vessel_head|reflector|bricks"), (r"vessel_head_nozzle_top", r"pebble_(in|lift)"),
     (r"steam_line_1|feed_line_1", r"sg_(case|liner|vessel)"), (r"sg_tubes", r"sg_header_.*"), (r"sg_liner|blower_inlet", r"sg_nozzle_out"), (r"feed_line_1", r"sg_tubes"),  # the line, the ring and the tubes are welded in one place
     (r"hot_duct", r"vessel_nozzle_hot"), (r"vessel_head", r"vessel_head_nozzle_top"), (r"blower.*", r"blower.*"),
+    # The molten salt reactor
+    (r"vessel", r"distributor|vessel_nozzle_.*"), (r"distributor", r"vessel_nozzle_in"), (r"vessel_nozzle_(neck|in|drain)", r"fuel_out|fuel_back|rod_drives|drain_1"),
+    (r"(fuel|coolant)_pump_.*", r"(fuel|coolant)_pump(_.*)?"), (r"(fuel|coolant)_pump_nozzle_in", r"fuel_out|coolant_out"),
+    (r"hx_.*", r"hx(_.*)?"), (r"hx_nozzle_.*", r"fuel_to_hx|fuel_back|coolant_out|coolant_back"),
+    (r"radiator.*", r"radiator.*"), (r"coolant_top|coolant_back|coolant_drain_1", r"radiator_.*"),
+    (r"freeze_valve(_.*)?|coolant_freeze_valve(_.*)?", r"freeze_valve(_.*)?|coolant_freeze_valve(_.*)?|drain_.*|coolant_drain_\d"),  # the pipe runs into its cooling jacket
+    (r"(fuel|flush|coolant)_tank.*", r"(fuel|flush|coolant)_tank.*"), (r"tank_foot|person", r"floor|.*_tank_\d|coolant_tank"),
     (r"vent_\d", r"torus_top"), (r"downcomers", r"vent_header|torus_water"),  # vents enter the torus; downcomers end under water
 ]
 

@@ -959,3 +959,12 @@ Task 4 of `docs/pc/2026-12-25-plant3d.md`, and the plant on the live boiling wat
 - **My choice: the plant opens cut away,** turned to the side that opens, with temperature and flow on.
 - **My choice: on the live board the color scale runs from 40 to 290 °C,** so that a heatup shows. In the builder it covers only the full-power range, so that the pipes differ.
 - **My choice: the pressurized water board waits.** Only the boiling water board was asked for. The same view would fit there.
+
+## The pebble bed and the molten salt reactor in 3D (25 December 2026, Claude, on `c/plant3d-pebble` and `c/plant3d-msr`, not merged)
+
+Tasks 2 and 3 of `docs/pc/2026-12-25-plant3d.md`. Evidence: `docs/audit/2026-12-25-plant3d-pebble/` and `docs/audit/2026-12-25-plant3d-msr/`. `c/plant3d-msr` holds everything: the kit, all four plants, the button and the live board.
+
+- **Needs the owner's OK before it goes to `main`.**
+- **My choice: these branches start from the button's branch,** not from `main`, which has no kit yet.
+- **My choice: steam and feedwater on the pebble bed show the HTR-10 design's temperatures,** because the live model stops at the helium.
+- **My choice: the MSRE's drain tanks stand closer to the reactor than they did,** so that the freeze valve and the tanks fit on a phone with the rest.

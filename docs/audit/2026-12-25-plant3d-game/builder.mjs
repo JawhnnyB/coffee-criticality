@@ -24,7 +24,6 @@ await g("reactor-builder").waitFor(); if (w > 700) await g("max-design").click()
 for (const [k, card] of [["pwr", /^PWR/], ["bwr", /^BWR/], ["pebble", /^Pebble bed/], ["msr", /^Molten salt/]].filter(([k]) => !process.env.ONLY || process.env.ONLY.includes(k))) {
   await p.getByRole("button", { name: card }).first().click(); await p.waitForTimeout(500);
   await g("core-preview").first().click(); await g("core3d").waitFor(); await p.waitForTimeout(900);
-  if (k === "msr") { ok(`${k}: no button without a model`, (await g("core3d-plant").count()) === 0); await g("core3d-close").click(); continue; }
   ok(`${k}: nothing fetched before the press`, !models.some((m) => m.startsWith(k)));
   await g("core3d-plant").click();
   await g("core3d-plant-open").waitFor(); await p.waitForTimeout(1700);
