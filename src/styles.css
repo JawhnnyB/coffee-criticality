@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* The desktop build starts from src/desktop, and Tailwind only looks for class names where the build starts. Without this
+   line the Windows and Mac versions have no layout: everything lands in the top left corner. */
+@source "./";
 
 @font-face {
   font-family: "CCPixel3x5";

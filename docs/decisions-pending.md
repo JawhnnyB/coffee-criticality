@@ -1009,4 +1009,4 @@ The owner asked for steps 1 and 2 of the list: fix the opening and Monday's even
 - **My choice: Elena's two cups on Thursday are on the tailgate now,** not the hood, so the line fits the picture.
 - **The floor's k stays off Monday's page.** Monday's last card says what it is, the first time you see it.
 - **The three choices and what they cost are bigger,** 16 pixels at the smallest, on every day.
-- **Windows builds again.** It had failed since November, because two files had the same name except for a capital letter. A test now catches that. The installer isn't signed, so Windows warns before it runs.
+- **Windows builds again.** It had failed since November, because two files had the same name except for a capital letter. A test now catches that. The build that came out had none of the game's layout, because the desktop version starts from its own folder and Tailwind only read that one. That's fixed too, with a test that builds it and looks. The installer isn't signed, so Windows warns before it runs.
