@@ -229,6 +229,9 @@ export function wroteBack(call: Call, tight: boolean): { plant: string; person: 
     person: "Elena's name is still under the line that says it isn't. She doesn't know.",
   };
 }
+/** The first time you see it, at the end of the first day. */
+export const K_FIRST = "In a reactor, a number called k says whether the reaction keeps itself going. At 1.00, it does. Honesty on a floor works the same way, and so this floor has a k of its own.";
+export const K_SHORT = "Below 1.00, honesty fades when you stop pushing. At 1.00, it keeps itself going.";
 export const K_LINE = "Below 1.00, honesty fades when you stop pushing. At 1.00 it keeps itself going. It's about people, not the reactor.";
 export const TOMORROW = "Tomorrow your badge opens Maintenance. That's Tommy's.";
 export const LAPTOP_LOCKED = [

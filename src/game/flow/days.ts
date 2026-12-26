@@ -557,7 +557,7 @@ export function laterEvening(day: 2 | 3 | 4, who: Evening, call: Call): EveLine[
     ? [{ who: null, text: "Mabel is polishing the golf cabinet with a tea towel." }, { who: "mabel", text: "You've got chalk on your sleeve, love. Leave it. It suits you.", mood: "warm" }]
     : [{ who: null, text: "Mabel has kept you a chair and a coin." }, { who: "mabel", text: "Second night running that you're here after hours. I did that for forty years. Go home sometimes.", mood: "wry" }];
   if (who === "elena") return day === 4
-    ? [{ who: null, text: "Elena has two paper cups on the hood of the van. One is for you." }, { who: "elena", text: "One more day. Fridays are when I slow down on purpose. Everybody else speeds up.", mood: "even" }]
+    ? [{ who: null, text: "Elena has two paper cups on the tailgate. One is for you." }, { who: "elena", text: "One more day. Fridays are when I slow down on purpose. Everybody else speeds up.", mood: "even" }]
     : [{ who: null, text: "The lake is flat. Elena drops the tailgate." }, { who: "elena", text: "She drew the plant for school. Three towers and a dragon. I said we only have the two towers.", mood: "soft" }];
   if (who === "holt") return [
     { who: null, text: "Holt's door is open. He is sitting down, but he stands when he sees you." },

@@ -1,6 +1,8 @@
 /** Player-facing chrome. Story lines stay in their scene files. No line over two phone rows. */
 
 export const UI = {
+  /** Under the game's name. */
+  hook: "Something at Unit 1 is quietly wrong. Find it, and decide who hears about it.",
   menuBegin: "Begin",
   menuContinue: "Continue",
   menuSettings: "Settings",

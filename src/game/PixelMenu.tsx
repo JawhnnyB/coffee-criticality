@@ -1,41 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { integerCover, integerScale } from "./artScale";
+/**
+ * The title screen: one painting, the game's name, one line, and a way in. Nobody has to choose anything before they've
+ * met anybody: which plant only comes up once you've been to one.
+ */
+import { useEffect, useState, type ReactNode } from "react";
 import { isMuted, setMuted, unlockAudio } from "./audio";
+import { TITLE } from "./content";
 import { frameChoice, setFrameChoice, bootSettings, type FrameChoice } from "./frameRate";
 import { SettingsFields } from "./SettingsFields";
 import { UI } from "./uiStrings";
 import { GAME_VERSION } from "./version";
 import { KnownIssues } from "./KnownIssues";
 import { hostOwnsKey } from "./keyGate";
+import { LivePainting } from "./motion/LivePainting";
 import { Paintings } from "./Paintings";
 
-/** Native layout from tools/artkit/menu.py. Do not redraw it. */
-const MW = 384;
-const MH = 216;
-const BTN_X = 150;
-const BTN_W = 84;
-const BTN_H = 14;
-const BTN_Y = [84, 103, 122] as const;
-const SPRITE_W = 100;
-const SPRITE_H = 16;
-const SOUND = { x: 332, y: 5, w: 46, h: 11 };
-
-const ACTIONS = ["begin", "continue", "settings"] as const;
-
-function useBox(ref: { current: HTMLElement | null }) {
-  const [box, setBox] = useState({ w: 384, h: 216 });
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const read = () => setBox({ w: el.clientWidth, h: el.clientHeight });
-    read();
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-  return box;
+const DAWN = "/art/scenes/title-dawn.png";
+const DAWN_ALT = "A lake at sunrise, seen from a wooden dock. A copper coffee mug steams on the rail, with five chalk marks on it. Across the water, two cooling towers are steaming too.";
+/** On a phone the painting is cropped to the mug and the first tower. */
+function Dawn() {
+  return <LivePainting src={DAWN} alt={DAWN_ALT} className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: "68% 50%" }} />;
 }
 
 export function PixelMenu({
@@ -56,75 +41,35 @@ export function PixelMenu({
   onCredits: () => void;
   /** The computer, once it is unlocked (deskLock.ts). */
   onDesk?: () => void;
-  /** Holt's plant or Colt's (campaign.ts), above New shift. */
+  /** Holt's plant or Colt's (campaign.ts). Left out until you've been to one. */
   plantPick?: ReactNode;
 }) {
-  const host = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const box = useBox(host);
-  const phone = box.w > 0 && box.w < 720;
-  const scale = phone ? integerCover(box.w, box.h, MW, MH) : integerScale(box.w, box.h, MW, MH);
-  const [sel, setSel] = useState(0);
   const [mute, setMute] = useState(isMuted());
   const [sheet, setSheet] = useState(false);
   const [paintings, setPaintings] = useState(false);
   const [issues, setIssues] = useState(false);
   const [fps, setFps] = useState<FrameChoice>("auto");
-  const sceneRef = useRef<HTMLImageElement | null>(null);
-  const partsRef = useRef<HTMLImageElement | null>(null);
-  const chipsRef = useRef<HTMLImageElement | null>(null);
+  const [sel, setSel] = useState(0);
+  // With a shift saved, going on with it comes first.
+  const rows = saved ? (["continue", "begin", "settings"] as const) : (["begin", "settings"] as const);
 
+  useEffect(() => bootSettings(), []);
+  // The first touch of any kind starts the music, wherever it lands.
   useEffect(() => {
-    bootSettings();
-    const load = (src: string) => {
-      const im = new Image();
-      im.src = src;
-      return im;
+    const on = () => unlockAudio();
+    window.addEventListener("pointerdown", on, { once: true });
+    window.addEventListener("keydown", on, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", on);
+      window.removeEventListener("keydown", on);
     };
-    sceneRef.current = load("/art/ui/menu-scene.png");
-    partsRef.current = load("/art/ui/menu-parts.png");
-    chipsRef.current = load("/art/ui/menu-chips.png");
   }, []);
 
-  useEffect(() => {
-    const c = canvasRef.current;
-    const scene = sceneRef.current;
-    const parts = partsRef.current;
-    const chips = chipsRef.current;
-    if (!c) return;
-    const ctx = c.getContext("2d");
-    if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, MW, MH);
-    const paint = () => {
-      ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, MW, MH);
-      if (sel !== 0 && scene && parts && scene.complete && parts.complete) {
-        const x = BTN_X - 6;
-        const y = BTN_Y[0];
-        ctx.drawImage(scene, x, y, SPRITE_W, SPRITE_H, x, y, SPRITE_W, SPRITE_H);
-        ctx.drawImage(parts, 0, SPRITE_H, SPRITE_W, SPRITE_H, x, y, SPRITE_W, SPRITE_H);
-        const by = BTN_Y[sel];
-        ctx.drawImage(parts, 0, sel * 32, SPRITE_W, SPRITE_H, BTN_X - 6, by, SPRITE_W, SPRITE_H);
-      }
-      if (mute && chips && chips.complete) {
-        ctx.drawImage(chips, 0, 11, SOUND.w, SOUND.h, SOUND.x, SOUND.y, SOUND.w, SOUND.h);
-      }
-    };
-    paint();
-    const imgs = [scene, parts, chips];
-    for (const im of imgs) im?.addEventListener("load", paint);
-    return () => {
-      for (const im of imgs) im?.removeEventListener("load", paint);
-    };
-  }, [sel, mute]);
-
-  const activate = (i: number) => {
+  const activate = (id: (typeof rows)[number]) => {
     unlockAudio();
-    if (i === 0) onBegin();
-    else if (i === 1) {
-      if (saved) onContinue();
-    } else {
+    if (id === "begin") onBegin();
+    else if (id === "continue") onContinue();
+    else {
       setFps(frameChoice());
       setSheet(true);
     }
@@ -147,9 +92,9 @@ export function PixelMenu({
         }
         return;
       }
-      if (e.code === "ArrowDown") setSel((s) => Math.min(2, s + 1));
+      if (e.code === "ArrowDown") setSel((s) => Math.min(rows.length - 1, s + 1));
       else if (e.code === "ArrowUp") setSel((s) => Math.max(0, s - 1));
-      else if (e.code === "Enter" || e.code === "Space") activate(sel);
+      else if (e.code === "Enter" || e.code === "Space") activate(rows[Math.min(sel, rows.length - 1)]);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -162,70 +107,53 @@ export function PixelMenu({
     setMute(next);
   };
 
+  const begin = (
+    <button key="begin" type="button" data-testid="new-shift" className={saved ? "btn-ghost" : "btn-primary cc-begin"} onClick={() => activate("begin")}>
+      {UI.menuBegin}
+    </button>
+  );
+  const [name, rest] = TITLE.split(" & ");
   return (
-    <div ref={host} className="absolute inset-0 z-30" style={{ background: "#16110d", overflow: "clip" }} data-testid="pixel-menu" role="menu" aria-label="Main menu">
-      <img
-        src="/art/ui/menu-scene.png"
-        alt=""
-        width={MW}
-        height={MH}
-        draggable={false}
-        style={{
-          position: "absolute",
-          left: scale.ox,
-          top: scale.oy,
-          width: scale.dw,
-          height: scale.dh,
-          maxWidth: "none",
-          maxHeight: "none",
-          imageRendering: "pixelated",
-        }}
-      />
-      <div
-        className="absolute z-10 flex flex-col gap-2 p-2"
-        style={
-          phone
-            ? { left: 12, right: 12, bottom: 16, background: "#16110d" }
-            : {
-                left: scale.ox + Math.max(0, Math.round((scale.dw - 280) / 2)),
-                width: 280,
-                bottom: Math.max(12, box.h - (scale.oy + scale.dh) + 16),
-                background: "#16110d",
-              }
-        }
-      >
-        {plantPick}
-        <button type="button" data-testid="new-shift" className="btn-primary" onClick={() => activate(0)}>
-          {UI.menuBegin}
-        </button>
-        <button type="button" data-testid="continue-shift" className="btn-ghost" disabled={!saved} onClick={() => activate(1)}>
-          {UI.menuContinue}
-        </button>
-        {saveNote ? (
-          <p data-testid="save-note" style={{ fontFamily: "var(--font-body)", fontSize: "var(--text-small)", color: "#f3e6d0", margin: 0 }}>
-            {saveNote}
+    <div className="absolute inset-0 z-30 bg-[#16110d]" style={{ overflow: "clip" }} data-testid="pixel-menu" role="menu" aria-label="Main menu">
+      <Dawn />
+      <div className="absolute inset-0 z-10 flex flex-col justify-between gap-4 overflow-y-auto p-5 sm:p-8 lg:px-12 lg:py-10">
+        <header>
+          <h1 className="cc-logo" data-testid="game-title">
+            <span className="block">{name}</span>
+            <span className="block">& {rest}</span>
+          </h1>
+          <p className="cc-logo-line" data-testid="game-line">{UI.hook}</p>
+        </header>
+        <div className="flex w-full flex-col gap-2 p-2 sm:w-[300px]" style={{ background: "#16110d" }}>
+          {saved ? (
+            <button type="button" data-testid="continue-shift" className="btn-primary cc-begin" onClick={() => activate("continue")}>
+              {UI.menuContinue}
+            </button>
+          ) : begin}
+          {saved && saveNote ? <p data-testid="save-note" className="cc-menu-note">{saveNote}</p> : null}
+          {plantPick}
+          {saved ? begin : null}
+          {onDesk ? (
+            <button type="button" data-testid="menu-desk" className="btn-ghost" onClick={onDesk}>
+              {UI.deskOpen}
+            </button>
+          ) : null}
+          <div className="grid grid-cols-3 gap-2">
+            <button type="button" data-testid="menu-settings" className="btn-ghost cc-menu-small" onClick={() => activate("settings")}>
+              {UI.menuSettings}
+            </button>
+            <button type="button" data-testid="open-paintings" className="btn-ghost cc-menu-small" onClick={() => setPaintings(true)}>
+              Paintings
+            </button>
+            <button type="button" data-testid="mute" className="btn-ghost cc-menu-small" onClick={toggleMute}>
+              {mute ? UI.soundOff : UI.soundOn}
+            </button>
+          </div>
+          <p className="cc-menu-note flex justify-between gap-2">
+            <span>{UI.teaching}</span>
+            <span data-testid="game-version">{GAME_VERSION}</span>
           </p>
-        ) : null}
-        {onDesk ? (
-          <button type="button" data-testid="menu-desk" className="btn-ghost" onClick={onDesk}>
-            {UI.deskOpen}
-          </button>
-        ) : null}
-        <button type="button" data-testid="menu-settings" className="btn-ghost" onClick={() => activate(2)}>
-          {UI.menuSettings}
-        </button>
-        <button type="button" data-testid="open-paintings" className="btn-ghost" onClick={() => setPaintings(true)}>
-          Paintings
-        </button>
-        <button type="button" data-testid="mute" className="btn-ghost" onClick={toggleMute}>
-          {mute ? UI.soundOff : UI.soundOn}
-        </button>
-        <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--text-small)", color: "#f3e6d0", margin: 0 }}>
-          {UI.teaching}
-        </p>
-        <p data-testid="game-version" style={{ fontFamily: "var(--font-body)", fontSize: "var(--text-small)", color: "#f3e6d0", margin: 0 }}>
-          {GAME_VERSION}
-        </p>
+        </div>
       </div>
       {paintings ? <Paintings onClose={() => setPaintings(false)} /> : null}
       {sheet ? (
@@ -280,28 +208,9 @@ export function PixelMenu({
 }
 
 export function PixelRead({ title, children, onBack }: { title: string; children: ReactNode; onBack: () => void }) {
-  const host = useRef<HTMLDivElement>(null);
-  const box = useBox(host);
-  const scale = integerScale(box.w, box.h, MW, MH);
   return (
-    <div ref={host} className="absolute inset-0 z-30" style={{ background: "#16110d", overflow: "clip" }}>
-      <img
-        src="/art/ui/menu-scene.png"
-        alt=""
-        width={MW}
-        height={MH}
-        draggable={false}
-        style={{
-          position: "absolute",
-          left: scale.ox,
-          top: scale.oy,
-          width: scale.dw,
-          height: scale.dh,
-          maxWidth: "none",
-          maxHeight: "none",
-          imageRendering: "pixelated",
-        }}
-      />
+    <div className="absolute inset-0 z-30 bg-[#16110d]" style={{ overflow: "clip" }}>
+      <Dawn />
       <div className="absolute inset-0 flex items-center justify-center p-4" style={{ background: "rgba(22,17,13,0.55)" }}>
         <div className="cc-sheet max-h-full overflow-y-auto">
           <h2 className="cc-title">{title}</h2>

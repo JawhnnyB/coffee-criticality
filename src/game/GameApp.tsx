@@ -48,7 +48,6 @@ import { applyWorldKey, CABINET_MODES, getKeyOwner, setKeyOwner } from "./keyGat
 import { binds } from "./binds";
 import { setShiftHeld, shiftHeld } from "./hold";
 import { applyPad, arrowNav, dirOf, emptyPad, isKeyMode, isPadEcho, moveFocus, readPad } from "./screenNav";
-import { BootLog } from "./ParlorApps";
 import { CornerMonitor } from "./PlantMonitorApp";
 import { isMuted, playBed, playBlip, setMuted, unlockAudio, syncWorld, getAudioProbe, bedForRoom } from "./audio";
 import { isRevealing, requestSkip } from "./chatter";
@@ -259,7 +258,7 @@ import {
 } from "./flow/model";
 import { ELENA_BEAT, HOLT_BEAT, LAPTOP_LOCKED, LATER, LEFT, MABEL_AFTER, MABEL_BEAT, NOT_YOU, TOLD, wroteBack } from "./flow/monday";
 import { CafeLook, DuskCard, EveningCard, EveningScene, LaterCard, NoteCard, Notebook, setFlowVoice, SheetLook, ValveJob, ValveLook } from "./flow/FlowScreens";
-import { LetterScreen, readYou, writeYou, type You } from "./flow/Letter";
+import { LetterScreen, NEWCOMER, readYou, writeYou, type You } from "./flow/Letter";
 import { lockedDoorAt, ropeAt, setLaptopOpen, setLocks, setMarks, setThings } from "./flow/world";
 import type { AppId } from "./parlorOS";
 
@@ -303,7 +302,7 @@ const DESK_HOSTS: Mode[] = [
 
 /** Where a new week goes after the wipe question: the setup screen, a new shift from the desktop, or the desktop. */
 /** The flow's screens (flow/FlowScreens.tsx). "later" is the jump to the end of the shift. */
-type FlowUi = { kind: "look"; at: "cafe" | Stop } | { kind: "stop"; id: string } | { kind: "note" } | { kind: "job" } | { kind: "later" } | { kind: "reveal" } | { kind: "design" } | { kind: "repair" } | { kind: "weekend" } | { kind: "tell" } | { kind: "morning" } | { kind: "check" };
+type FlowUi = { kind: "look"; at: "cafe" | Stop } | { kind: "stop"; id: string } | { kind: "note" } | { kind: "job" } | { kind: "later" } | { kind: "reveal" } | { kind: "design" } | { kind: "repair" } | { kind: "weekend" } | { kind: "tell" } | { kind: "morning" } | { kind: "check" } | { kind: "letter" };
 
 /** The time on Monday's note, as the week log kept it. */
 const NOTE_LOG = /^Day 1 · (\d\d:\d\d) · Control\. 14-B/;
@@ -510,7 +509,6 @@ export function GameApp() {
   /** The plant's taskbar asked the desktop to open one app (or the start menu). n changes per click. */
   const [deskReq, setDeskReq] = useState<{ app: AppId | "start"; n: number } | null>(null);
   const [askWipe, setAskWipe] = useState(false);
-  const [booted, setBooted] = useState(false);
   const [look, setLook] = useState<PlayerLook>(DEFAULT_PLAYER_LOOK);
   /** Mabel's prize case is open, not the list of cabinets. */
   const [prizes, setPrizes] = useState(false);
@@ -1340,6 +1338,10 @@ export function GameApp() {
       if (s.mode === "incident") s.mode = "play";
       if (s.mode !== "play" || s.pendingRoom || roomBeatRef.current || flowRef.current) return;
       const free = s.fade === 0;
+      if (free && s.flags[F.letter] && s.flags[F.cup]) {
+        showFlow({ kind: "letter" });
+        return;
+      }
       if (free && beat === "coffee" && s.room === "cafe") {
         startRoomBeat(s, flowIntro("mabel", "cafe", "cafe", MABEL_BEAT), () => showFlow({ kind: "look", at: "cafe" }));
         return;
@@ -1883,12 +1885,14 @@ export function GameApp() {
   /**
    * Straight into the week: your badge and your plant carry over, and Monday starts. A first week opens in the café on
    * the flow (flow/model.ts); a week with people who know you opens on Holt's brief.
+   *
+   * `unread`: nobody has asked you anything yet. You meet Mabel, and she hands you the letter (`openLetter`).
    */
-  const walkIn = (you: You, plant?: PlantDesign | null) => {
+  const walkIn = (you: You, plant?: PlantDesign | null, unread = false) => {
     unlockAudio();
     playBlip("ok");
     playBed("cafe");
-    writeYou(you);
+    if (!unread) writeYou(you);
     setLook(you.look);
     const c = readCampaign();
     const run = runOf(c);
@@ -1914,6 +1918,7 @@ export function GameApp() {
       s.plant = unit;
       s.flags.built = true;
       s.flags[F.on] = true;
+      if (unread) s.flags[F.letter] = true;
       rollSeed(s.flags);
       // Monday's meetings have their own beats (flow/monday.ts). Everyone else is met later in the week.
       for (const id of ["mabel", "elena", "door", "holt"] as const) s.flags[introFlag(id)] = true;
@@ -1936,6 +1941,28 @@ export function GameApp() {
     setAskWipe(false);
     applyMode(s.mode);
     // Saved from the first minute: closing the tab over Mabel's first line used to lose the whole start.
+    setSaved(writeSave(s, true));
+    refresh();
+  };
+
+  /** A first Monday: nobody knows you, and you haven't chosen anything. Later weeks can't start this way. */
+  const meetMabel = () => {
+    if (runOf(readCampaign()).week > 1) {
+      applyMode("setup");
+      refresh();
+      return;
+    }
+    walkIn(readYou() ?? NEWCOMER, null, true);
+  };
+  /** The letter Mabel hands you, once you've read it: what kind of plant this is, and who you are. */
+  const openLetter = (you: You) => {
+    playBlip("ok");
+    writeYou(you);
+    setLook(you.look);
+    s.playerLook = { ...you.look };
+    s.role = you.role;
+    s.plant = withTypeDefaults(DEFAULT_PLANT, you.type);
+    delete s.flags[F.letter];
     setSaved(writeSave(s, true));
     refresh();
   };
@@ -1979,8 +2006,7 @@ export function GameApp() {
     s.deskHost = false;
     const you = readYou();
     if (over || !you) {
-      applyMode("setup");
-      refresh();
+      meetMabel();
       return;
     }
     walkIn(unit ? { ...you, type: unit.type } : you, unit);
@@ -2010,8 +2036,7 @@ export function GameApp() {
     unlockAudio();
     playBlip("ok");
     playBed("menu");
-    applyMode("setup");
-    refresh();
+    meetMabel();
   };
 
   /** Pick a plant from the title screen. Each keeps its own week and its own crew memory. */
@@ -2402,14 +2427,7 @@ export function GameApp() {
           </div>
         )}
 
-        {mode === "splash" && !booted && (
-          <BootLog
-            reduced={s.desktop.reducedMotion || quietMotion}
-            onDone={() => setBooted(true)}
-          />
-        )}
-
-        {ART.menu && (mode === "menu" || (mode === "splash" && booted)) && (
+        {ART.menu && (mode === "menu" || mode === "splash") && (
           <PixelMenu
             saved={saved}
             saveNote={formatSaveNote(saved ? peekSave() : null)}
@@ -2436,11 +2454,12 @@ export function GameApp() {
             onHow={() => goMenu("how")}
             onCredits={() => goMenu("credits")}
             onDesk={desk ? openDeskFromTitle : undefined}
-            plantPick={<PlantPick plant={camp.plant} week={runOf(camp).week} nights={savedOnNights(camp.plant)} standDown={camp.plant === "holt" && runOf(camp).standDown} onPick={pickPlant} dark />}
+            // Two plants mean nothing before you have been to one.
+            plantPick={(saved ? !peekSave()?.flags[F.letter] : readYou()) ? <PlantPick plant={camp.plant} week={runOf(camp).week} nights={savedOnNights(camp.plant)} standDown={camp.plant === "holt" && runOf(camp).standDown} onPick={pickPlant} dark /> : undefined}
           />
         )}
 
-        {!ART.menu && mode === "splash" && booted && (
+        {!ART.menu && mode === "splash" && (
           <Panel onActivate={() => goMenu("menu")} hint="Click anywhere · Enter">
             <p className="font-display text-xs uppercase tracking-[0.2em] text-muted">Lake Master</p>
             <h1 className="font-display mt-2 max-w-xl text-4xl leading-[1.05] text-fg sm:text-5xl">{TITLE}</h1>
@@ -2657,7 +2676,7 @@ export function GameApp() {
           </div>
         )}
 
-        {mode === "play" && flowUi && flowOn(s) ? <FlowLayer s={s} ui={flowUi} show={showFlow} apply={() => { applyMode(s.mode); writeSave(s, true); refresh(); }} say={say} /> : null}
+        {mode === "play" && flowUi && flowOn(s) ? <FlowLayer s={s} ui={flowUi} show={showFlow} apply={() => { applyMode(s.mode); writeSave(s, true); refresh(); }} say={say} onLetter={(you) => { showFlow(null); openLetter(you); }} /> : null}
 
         {mode === "brief" && <WeekStrip s={s} />}
         {mode === "brief" && (
@@ -3239,7 +3258,7 @@ function startsOver(flags: Record<string, boolean>): boolean {
 }
 
 /** The flow's screen over the world (flow/FlowScreens.tsx). It reads the shift, and changes it only through sim.ts. */
-function FlowLayer({ s, ui, show, apply, say }: { s: GameState; ui: FlowUi; show: (ui: FlowUi | null) => void; apply: () => void; say: (t: string) => string }) {
+function FlowLayer({ s, ui, show, apply, say, onLetter }: { onLetter: (you: You) => void; s: GameState; ui: FlowUi; show: (ui: FlowUi | null) => void; apply: () => void; say: (t: string) => string }) {
   setFlowVoice(say);
   if (s.day > 1 || planned(s)) return <WeekLayer s={s} ui={ui} show={show} apply={apply} />;
   const f = s.flags;
@@ -3254,6 +3273,7 @@ function FlowLayer({ s, ui, show, apply, say }: { s: GameState; ui: FlowUi; show
     show({ kind: "note" });
     apply();
   };
+  if (ui.kind === "letter") return <LetterScreen week={1} boss={say("Holt")} fromMabel onBegin={onLetter} />;
   if (ui.kind === "look" && ui.at === "cafe") {
     return (
       <CafeLook
@@ -3680,6 +3700,8 @@ function FlowEvening({ s, say, who, setWho, onCab, onPrizes, onNext, refresh }: 
         call={call}
         day={day}
         said={kit && week ? eveLines(week, day, who, nth) : undefined}
+        look={s.playerLook}
+        shut={parlorShut}
         onPlay={cab ? () => { go(); onCab(cab); } : undefined}
         onEnd={() => { go(); refresh(); }}
       />
@@ -3692,7 +3714,7 @@ function FlowEvening({ s, say, who, setWho, onCab, onPrizes, onNext, refresh }: 
     : day === 5 ? Days.fridayBack(DESIGN_WORD[s.plant?.type ?? "pwr"], coreRun(s.plant ?? DEFAULT_PLANT).k.toFixed(3), s.trust.priya ?? 0)
     : Days.BACK[day as 2][call as "told"];
   const start = kAtDawn(f) ?? floorK({ flags: f["plant:colt"] ? { "plant:colt": true } : {}, reports: 0, catches: 0, hides: 0 }).k;
-  return <DuskCard day={day} plant={back.plant} person={back.person} score={floorK(s)} before={start} marks={chalkMarks(s)} call={day === 5 ? "left" : call} tomorrow={kit?.tomorrow} onNext={onNext} />;
+  return <DuskCard day={day} plant={back.plant} person={back.person} score={floorK(s)} before={start} marks={chalkMarks(s)} call={day === 5 ? "left" : call} tomorrow={kit?.tomorrow} meet={day === 1 && !kit} onNext={onNext} />;
 }
 const DESIGN_WORD: Record<PlantDesign["type"], string> = { pwr: "core", bwr: "core", pebble: "pebble bed", msr: "salt" };
 

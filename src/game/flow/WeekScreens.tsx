@@ -16,7 +16,7 @@ import { paintPic, paintTrend, PIC_BOX } from "./art3";
 import { BENCH, LOCKOUT, NIGHT, REPAIR, REVEAL, SAME, THIRD, type DayLists, type ListRow, type ListWords } from "./days";
 import { NAMES, type CallId, type FridayText, type NoteKit, type PicLook, type PickLook, type TellText, type Third, type TrendLook } from "./plan";
 import { NOTE } from "./monday";
-import { body, BROWN, Btn, EDGE, Head, INK, longest, Picture, PictureLook, Say, Shade, small, Spoken, spot, title, voice } from "./FlowScreens";
+import { body, BROWN, Btn, CallBtn, EDGE, Head, INK, longest, Picture, PictureLook, Say, Shade, small, Spoken, spot, title, voice } from "./FlowScreens";
 import type { Repair } from "./model";
 
 type Day = 2 | 3 | 4;
@@ -329,25 +329,21 @@ export function FridayCheck({ check, rows, got, onDone, onMiss }: { check: Frida
 export function DayNote({ words, time, chosen, know, onChoose, onClose }: { words: NoteKit; time: string; chosen: CallId | null; /** How well the two of you know each other, once an hour is something you can give. */ know?: string; onChoose: (id: CallId) => void; onClose: () => void }) {
   return (
     <Shade testId="flow-note" label="Your note">
-      <div className={`paper cc-paper-in w-full p-4 sm:p-6 ${words.calls.length > 3 ? "max-w-[780px]" : "max-w-[600px]"}`}>
-        <p style={small}>{NOTE.head}</p>
-        <div style={{ margin: "8px 0 12px", padding: "10px 12px", background: "#f8f0de", border: `1px solid ${BROWN}` }}>
-          <p style={{ ...body, fontSize: 17 }} data-testid="note-text">{time} · {words.place}</p>
-          <p style={{ ...body, fontSize: 16 }}>{voice(words.saw)}</p>
-          <p style={{ ...small, marginTop: 6 }}>{voice(words.who)}</p>
+      <div className={`paper cc-paper-in w-full p-4 sm:p-6 ${words.calls.length > 3 ? "max-w-[960px]" : "max-w-[760px]"}`}>
+        <p style={{ ...small, fontSize: 15 }}>{NOTE.head}</p>
+        <div style={{ margin: "8px 0 14px", padding: "12px 14px", background: "#f8f0de", border: `1px solid ${BROWN}` }}>
+          <p style={{ ...body, fontSize: 18 }} data-testid="note-text">{time} · {words.place}</p>
+          <p style={{ ...body, fontSize: 17 }}>{voice(words.saw)}</p>
+          <p style={{ ...body, fontSize: 16, color: BROWN, marginTop: 4 }}>{voice(words.who)}</p>
         </div>
-        <p style={{ ...body, marginBottom: 10 }}>{voice(words.ask)}</p>
+        <p style={{ ...body, fontSize: 17, marginBottom: 12 }}>{voice(words.ask)}</p>
         {know ? <p style={{ ...small, marginBottom: 8 }} data-testid="note-know">{voice(know)}</p> : null}
-        <div className={`grid grid-cols-1 gap-2 ${words.calls.length > 3 ? "sm:grid-cols-2" : ""}`}>
+        <div className={`grid grid-cols-1 gap-3 ${words.calls.length > 3 ? "sm:grid-cols-2" : ""}`}>
           {words.calls.map((c, i) => (
-            <button key={c.id} type="button" className="paper-btn flow-btn" data-testid={`call-${c.id}`} data-first={i === 0 ? "" : undefined} aria-pressed={chosen === c.id} onClick={() => onChoose(c.id)} style={{ fontFamily: "var(--font-body)", padding: "10px 12px", outline: chosen === c.id ? `2px solid ${EDGE}` : undefined }}>
-              <span style={{ ...body, display: "block", fontSize: 16 }}>{voice(c.title)}</span>
-              <span style={{ ...small, display: "block", color: "#2f4a36" }}>+ {voice(c.gain)}</span>
-              <span style={{ ...small, display: "block", color: "#8a2f22" }}>- {voice(c.cost)}</span>
-            </button>
+            <CallBtn key={c.id} id={c.id} name={c.title} gain={c.gain} cost={c.cost} first={i === 0} on={chosen === c.id} onClick={() => onChoose(c.id)} />
           ))}
         </div>
-        <p style={{ ...small, marginTop: 10 }}>{NOTE.after}</p>
+        <p style={{ ...small, fontSize: 15, marginTop: 12 }}>{NOTE.after}</p>
         {chosen ? <Btn testId="note-close" style={{ marginTop: 8, textAlign: "center" }} onClick={onClose}>Put it back in your pocket</Btn> : null}
       </div>
     </Shade>

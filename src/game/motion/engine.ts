@@ -499,6 +499,38 @@ export function bowling(alley: Alley, throws: { lane: number; t: number; col: Rg
 }
 
 /** Little pictures cut from one sheet, see-through where there's nothing. */
+/** Something seen through a gap: nothing it does shows outside `gap`. */
+export function through(gap: Shape, effects: Effect[]): Effect {
+  const seen = maskOf(gap);
+  return (f) => {
+    const had = f.px.slice();
+    for (const e of effects) e(f);
+    for (let i = 0; i < seen.length; i++) if (!seen[i]) copy(f.px, i % W, Math.floor(i / W), had, i % W, Math.floor(i / W));
+  };
+}
+
+/** Mabel's cabinets with nobody on them, playing to themselves: the windmill, the bucket, the rods, the pebbles. */
+export function playing([golf, catching, rods, pebble]: Box[]): Effect {
+  const dot = (px: Pixels, [x0, y0, x1, y1]: Box, x: number, y: number, c: Rgb) => { const a = Math.round(x), b = Math.round(y); if (a >= x0 && a < x1 && b >= y0 && b < y1) lay(px, a, b, c, 1); };
+  return ({ px, t }) => {
+    // The mill goes round, and a ball rolls up to it and through.
+    const cx = (golf[0] + golf[2]) / 2 - 0.5, cy = golf[1] + 10;
+    for (let k = 0; k < 4; k++) { const a = TAU * (k / 4 + (t * 8) / LOOP); for (let r = 1; r <= 8; r += 0.5) dot(px, golf, cx + Math.cos(a) * r, cy + Math.sin(a) * r, [206, 194, 172]); }
+    const roll = (t % 6) / 6;
+    if (roll > 0.15 && roll < 0.9 && Math.abs(roll - 0.5) > 0.06) dot(px, golf, golf[0] + 8 + 28 * smooth((roll - 0.15) / 0.75), golf[1] + 21, [240, 236, 224]);
+    // Four things fall, one after the other, and the bucket gets under each of them.
+    const drops: [number, Rgb][] = [[8, [226, 190, 106]], [33, [214, 122, 98]], [17, [214, 206, 190]], [27, [226, 190, 106]]], beat = 1.25, n = Math.floor(t / beat), q = t / beat - n;
+    const to = catching[0] + drops[n % 4][0], was = catching[0] + drops[(n + 3) % 4][0], at = was + (to - was) * smooth(q * 1.4);
+    for (let k = 0; k < 2; k++) { const [dx, c] = drops[(n + k) % 4], y = catching[1] + 25 * (q - k); if (y > catching[1]) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [0, -1]]) dot(px, catching, catching[0] + dx + a, y + b, c); }
+    for (let y = 0; y < 4; y++) for (let x = -5 + (y >> 1); x <= 5 - (y >> 1); x++) dot(px, catching, at + x, catching[3] - 5 + y, y ? [150, 142, 146] : [196, 188, 184]);
+    // The rods go up and down in banks, slowly.
+    for (let k = 0; k < 7; k++) { const h = 11 + 7 * wave(t, 3, ((k * 3) % 7) / 7); for (let y = 0; y < h; y++) for (let x = 0; x < 3; x++) dot(px, rods, rods[0] + 5 + k * 5.2 + x, rods[1] + 3 + y, [122, 170, 196]); }
+    // One pebble at a time comes down to the top of the pile.
+    const p = (t % 3) / 3, px0 = pebble[0] + 6 + ((Math.floor(t / 3) * 7) % 32);
+    if (p < 0.8) for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) dot(px, pebble, px0 + a, pebble[1] + 1 + 9 * p * p, [206, 176, 196]);
+  };
+}
+
 export interface Sheet { px: Pixels; w: number; h: number }
 /** Where a lap goes (tools/roomkit/karts.py writes it): the middle of the track, and from there across it. */
 export interface Lap { cell: number[]; foot: number[]; every: number; columns: number; lap: number[][] }

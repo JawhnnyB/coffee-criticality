@@ -7,7 +7,7 @@
  */
 import {
   beacon, birds, blink, bowling, bulbs, crowd, falling, film, fire, flag, floats, glints, green, lamp, leaf, leaning, mist, moth, motes, net, passing, peaks,
-  opening, piece, played, race, rain, rect, rings, round, rustle, screen, shade, stars, steam, strung, swap, sway, warm, water, windowOn,
+  opening, piece, playing, through, played, race, rain, rect, rings, round, rustle, screen, shade, stars, steam, strung, swap, sway, warm, water, windowOn,
   type Alley, type Box, type Effect, type Is, type Lap, type Pixels, type Rgb, type Shape, type Sheet, type Shot,
 } from "./engine";
 import karts from "./karts.json";
@@ -59,6 +59,18 @@ const turn = () => [
   sway([0, 31, 74, 36], { amp: 0.8, turns: 13 }), sway([181, 48, 259, 53], { amp: 0.8, turns: 11 }), rustle([0, 140, 320, 180], green, 14, 0.5), rustle([0, 76, 180, 100], green, 8, 0.4),
   birds([{ t: 31, y: 16, n: 4 }], undefined, [[0, 28, 76, 66]]),
 ];
+
+/** The back of Elena's van, and what goes on outside it: the lake, both towers, and the lamp in the lot. */
+const DOORWAY: Shape = pts("65,126 57,100 54,72 58,42 64,30 74,24 88,23 160,21 232,23 246,24 256,30 262,42 266,72 263,100 255,126");
+const bay = (src: Pixels, skip: Box[] = [], rise = 30): Effect[] => {
+  const lake = rect([0, 88, 320, 109]), things: Box[] = [[80, 44, 84, 118], [195, 78, 320, 93], ...skip];
+  return [
+    water(lake, { amp: 1.4, turns: 12, skip: things }), glints(lake, 26, [255, 236, 196], 0.7, things), stars(peaks(src, [60, 14, 256, 38], 175, 4, 14)),
+    steam(222, 47, { n: 13, rise, lean: 13, r0: 3.4, r1: 9, col: [236, 176, 164], a: 0.5, every: 10 }), steam(246, 40, { n: 13, rise, lean: 13, r0: 4, r1: 10, col: [236, 176, 164], a: 0.5, every: 10 }),
+    beacon(222, 48, 3, RED, 4), beacon(246, 41, 3, RED, 4, 0.5), rustle([0, 108, 320, 118], () => true, 12, 0.4, things), birds([{ t: 13, y: 40, n: 3, for: 22 }], [74, 52, 78], [[196, 0, 320, 120], ...skip]),
+  ];
+};
+const cabin = (): Effect[] => [bulbs([...strung(52, 16, 160, 7, 4, 7), ...strung(160, 7, 268, 16, 4, 7)], 7, 0.3), motes([70, 126, 250, 178], 9, [255, 224, 176], 0.45)];
 
 export const MOVING: Record<string, Moving> = {
   // ---- the weekends
@@ -168,6 +180,23 @@ export const MOVING: Record<string, Moving> = {
     glints(pts("218,98 230,98 186,114 160,119 184,128 170,128 143,120 152,112"), 12, [250, 250, 240], 0.9), steam(224, 92, { n: 9, rise: 17, lean: 3, r0: 0.8, r1: 2.2, col: [255, 250, 240], a: 0.8, every: 10, sway: 1 }), birds([{ t: 5, y: 40, n: 2, for: 30 }, { t: 40, y: 28, left: true, for: 19 }], undefined, [[0, 50, 58, 130]]),
   ] },
   "out-supper": { make: () => [sway([107, 31, 215, 71], { amp: 1.5, turns: 5 }), bulbs([...strung(-6, 20, 108, 20, 9, 11), ...strung(108, 20, 212, 20, 7, 11), ...strung(212, 20, 326, 20, 9, 11)], 6, 0.36), lamp(160, 44, 150, 0.035)] },
+
+  // ---- the title: your steam, and the plant's
+  "title-dawn": { base: pic("title-dawn-m"), make: (src) => {
+    const lake = rect([0, 103, 320, 138]), things: Box[] = [[162, 108, 200, 140], [206, 96, 320, 109]];
+    return [
+      water(lake, { amp: 1.7, turns: 12, skip: things }), glints(lake, 34, [255, 242, 208], 0.75, things), stars(peaks(src, [0, 0, 320, 34], 120, 4, 12)), mist([0, 96, 320, 112], [255, 232, 200], 0.34, 1, 6),
+      steam(238, 50, { n: 15, rise: 40, lean: 24, r0: 4.4, r1: 14, col: [244, 226, 208], a: 0.62, every: 10 }), steam(270, 42, { n: 15, rise: 42, lean: 24, r0: 5, r1: 15, col: [248, 232, 214], a: 0.62, every: 10 }),
+      steam(177, 111, { n: 14, rise: 44, lean: 10, r0: 2.6, r1: 7, col: [255, 248, 236], a: 0.8, every: 5, sway: 3 }), beacon(238, 51, 3, RED, 4), beacon(270, 43, 3, RED, 4, 0.5), birds([{ t: 9, y: 58, n: 5, for: 34 }], [70, 72, 96], [[150, 60, 200, 140], [206, 44, 320, 110]]),
+    ];
+  } },
+  // ---- where an evening goes (flow/eveningPlaces.ts), painted by tools/roomkit/evenings.py
+  "eve-tailgate": { base: pic("eve-tailgate-m"), make: (src) => [through(DOORWAY, bay(src, [[107, 40, 156, 122]])), sway([108, 60, 117, 84], { amp: 1, turns: 9 }), ...cabin()] },
+  "eve-van": { base: pic("eve-van-m"), make: (src) => [through(DOORWAY, bay(src)), ...cabin()] },
+  "eve-lot": { base: pic("eve-lot-m"), make: (src) => [...bay(src, [[97, 103, 147, 124], [158, 90, 262, 150]], 34), lamp(92, 138, 46, 0.05, 0.34), moth(93, 49, 8), windowOn([{ box: [275, 81, 278, 84], on: 21, off: 44 }])] },
+  "eve-parlor": { base: pic("eve-parlor-m"), make: () => [playing([[28, 62, 72, 92], [102, 62, 146, 92], [176, 62, 220, 92], [250, 62, 294, 92]]), lamp(160, 16, 110, 0.06, 0.3), motes([10, 100, 310, 170], 9, [220, 200, 240], 0.4)] },
+  "eve-office": { make: () => [lamp(90, 104, 100, 0.07), beacon(129, 33, 3, RED, 4), moth(90, 94, 10), motes([64, 76, 128, 124], 8)] },
+  "eve-home": { make: () => [sway([150, 6, 166, 96], { amp: 1.2, turns: 5 }), sway([234, 6, 250, 96], { amp: 1.2, turns: 4, ph: 0.4 }), shade([44, 104, 296, 180], 0.42, 150, 0.14, { crossings: 1 }), motes([120, 40, 236, 160], 16, [255, 236, 190], 0.65)] },
 
   // ---- the crew's places, painted by Grok
   "crew-together": { make: () => [

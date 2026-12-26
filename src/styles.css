@@ -1951,6 +1951,73 @@ video[poster*="/art/gen/stills/"] {
     min-height: 130px;
   }
 }
+/* The title screen (PixelMenu.tsx). The letters are a pixel font, so they grow in whole steps of it. */
+h1.cc-logo.cc-logo {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 46px !important;
+  line-height: 1;
+  color: #fff4dc;
+  text-shadow: 3px 3px 0 #3b2318, 0 0 18px rgba(22, 17, 13, 0.45);
+}
+.cc-logo-line {
+  width: fit-content;
+  max-width: 500px;
+  text-wrap: balance;
+  margin: 14px 0 0;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.5;
+  color: #fff4dc;
+  background: rgba(22, 17, 13, 0.78);
+  padding: 8px 12px;
+}
+.cc-menu-note {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  color: #f3e6d0;
+}
+.btn-ghost.cc-menu-small {
+  padding: 6px 4px;
+  font-size: 14px;
+}
+.btn-primary.cc-begin {
+  min-height: 56px;
+  font-size: 22px;
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  h1.cc-logo.cc-logo {
+    font-size: 80px !important;
+    text-shadow: 5px 5px 0 #3b2318, 0 0 26px rgba(22, 17, 13, 0.45);
+  }
+  .cc-logo-line {
+    font-size: 18px;
+  }
+}
+@media (min-width: 1700px) and (min-height: 900px) {
+  h1.cc-logo.cc-logo {
+    font-size: 128px !important;
+    text-shadow: 8px 8px 0 #3b2318, 0 0 40px rgba(22, 17, 13, 0.45);
+  }
+  .cc-logo-line {
+    max-width: 640px;
+    font-size: 24px;
+  }
+}
+/* Words over a painting. */
+@media (min-width: 640px) {
+  .eve-go > button {
+    width: auto;
+    min-width: 180px;
+    padding-inline: 20px;
+  }
+}
+.eve-words .flow-line,
+.weekend-words .flow-line {
+  font-size: 17px;
+}
 .flow-line {
   font-family: var(--font-body);
   font-size: 15px;

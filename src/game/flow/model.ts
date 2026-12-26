@@ -29,6 +29,8 @@ export const F = {
   tight: "flow:job:tight",
   told: "flow:told",
   wrote: "flow:wrote",
+  /** You haven't had your letter yet: the kind of plant, and what you look like. Mabel has it. */
+  letter: "flow:letter",
 } as const;
 
 /** The flags of one shift's flow that a new day must not inherit. */
