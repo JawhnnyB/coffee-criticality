@@ -2,34 +2,36 @@
 name: desktop
 
 on:
+  # By hand, from the Actions tab or the API. A build of all three takes a lot of Actions minutes, so Windows is the default.
   workflow_dispatch:
-  push:
-    branches: [g/value-100]
-    paths:
-      - "src/**"
-      - "public/**"
-      - "src-tauri/**"
-      - "package.json"
-      - "package-lock.json"
-      - "vite.desktop.config.ts"
-      - "scripts/desktop.mjs"
-      - ".github/workflows/desktop.yml"
+    inputs:
+      which:
+        description: "Which computers to build for"
+        type: choice
+        options: [windows, linux, mac, all]
+        default: windows
 
 jobs:
+  pick:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.p.outputs.list }}
+    steps:
+      - id: p
+        env:
+          WHICH: ${{ inputs.which || 'windows' }}
+        run: |
+          W='{"os":"windows-latest","target":"x86_64-pc-windows-msvc","bundles":"nsis"}'
+          L='{"os":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu","bundles":"deb"}'
+          M='{"os":"macos-latest","target":"aarch64-apple-darwin","bundles":"dmg"}'
+          case "$WHICH" in linux) A="[$L]";; mac) A="[$M]";; all) A="[$W,$L,$M]";; *) A="[$W]";; esac
+          echo "list=$A" >> "$GITHUB_OUTPUT"
   build:
+    needs: pick
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            bundles: nsis
-          - os: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-            bundles: deb
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            bundles: dmg
+        include: ${{ fromJSON(needs.pick.outputs.list) }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
