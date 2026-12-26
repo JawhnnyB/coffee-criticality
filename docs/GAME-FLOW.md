@@ -124,14 +124,15 @@ A shift is six beats and should take 10 to 12 minutes. Finishing a beat moves th
 
 The first thing you do in the game is notice something, inside two minutes.
 
-1. **0:00 The letter.** One screen: pick your plant from four pictures, set your look, begin. The season follows the real date and can be changed in Settings.
+1. **0:00 The title.** The game's name, one line, Begin. You walk straight into Mabel's café. (Changed 25 December 2026. It used to open on the letter.)
 2. **0:45 The café.** Mabel hands you a cup. “Before you go in, love. One thing in this room is wrong. Find it.” The clock, the cups or the chalk wall. You tap it, she laughs, and she chalks your first mark. That was the tutorial.
-3. **2:00 The lot.** Elena at her van, with the night log. Her approved lines, trimmed to four taps.
-4. **3:00 Control.** Holt wants a time, a place and what you saw.
-5. **4:00 Your rounds.** Board A, the paper log and the valve. Nobody says which one is wrong.
-6. **6:30 The call.** The bad line is in the log Elena handed you, and her name is at the bottom. You choose.
-7. **8:00 The job.** You and Elena walk the valve down and close it by hand. The hiss stops.
-8. **10:00 Dusk.** Three lines, a chalk mark, and the parlor lights come on.
+3. **After Mabel's wall: the letter.** She hands it to you: pick your plant from four pictures, put the hoodie on, go in. The season follows the real date and can be changed in Settings.
+4. **2:00 The lot.** Elena at her van, with the night log. Her approved lines, trimmed to four taps.
+5. **3:00 Control.** Holt wants a time, a place and what you saw.
+6. **4:00 Your rounds.** Board A, the paper log and the valve. Nobody says which one is wrong.
+7. **6:30 The call.** The bad line is in the log Elena handed you, and her name is at the bottom. You choose.
+8. **8:00 The job.** You and Elena walk the valve down and close it by hand. The hiss stops.
+9. **10:00 Dusk.** Three lines, a chalk mark, and the parlor lights come on.
 
 The reactor builder moves to Friday, where it gets a proper stage. Until then you run the standard version of the plant you picked. Anyone who came only for the reactor can open the computer early with a switch in Settings.
 

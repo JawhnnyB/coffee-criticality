@@ -19,8 +19,12 @@ const PEOPLE = ["mabel", "elena", "holt", "tommy", "marcus", "jordan", "priya"];
 /** Every evening there is: who, the line you arrive on, and where that is. */
 const all = [];
 for (const who of ["mabel", "elena", "holt", "home"]) for (const call of ["told", "left"]) all.push([1, 1, who, M.eveningScene(who, call)[0].text]);
-for (const day of [2, 3, 4]) for (const who of [...PEOPLE, "home"]) for (const call of ["told", "left"]) all.push([1, day, who, D.laterEvening(day, who, call)[0].text]);
-for (let w = 3; w <= 19; w += 2) {
+for (const day of [2, 3, 4]) for (const who of [...PEOPLE, "home"]) for (const call of ["told", "left"]) {
+  const first = D.laterEvening(day, who, call)[0].text;
+  // Nobody offers an evening with Priya in the first week, so there's nothing written for one.
+  if (who === "home" || !/^You go home/.test(first)) all.push([1, day, who, first]);
+}
+for (let w = 2; w <= 10; w++) {
   const text = L.weekText(w, "pwr");
   assert.ok(text, `week ${w}`);
   for (const day of [1, 2, 3, 4]) for (const who of Object.keys(text.days[day].eve)) all.push([w, day, who, L.eveLines(text, day, who, 0)[0].text]);
@@ -60,6 +64,10 @@ test("the title says what the game is called, and there's no terminal before it"
   const menu = read("PixelMenu.tsx"), app = read("GameApp.tsx");
   assert.match(menu, /data-testid="game-title"/);
   assert.match(read("content.ts"), /TITLE = "Coffee & Criticality"/);
+  // The page is sent before the browser's save has been read: nothing that depends on it is drawn until it has.
+  assert.match(menu, /\{up \? <div [^\n]*data-testid="menu-ways"/);
+  assert.ok(menu.indexOf("{plantPick}") > menu.indexOf('data-testid="menu-ways"'));
+  assert.match(menu, /useState\(false\);\n {2}const \[sheet/);
   assert.ok(!/BootLog|BOOT_LINES/.test(app + read("ParlorApps.tsx")));
   // Two plants are only offered to somebody who has been to one.
   assert.match(app, /plantPick=\{\(saved \? !peekSave\(\)\?\.flags\[F\.letter\] : readYou\(\)\) \?/);
@@ -68,7 +76,7 @@ test("the title says what the game is called, and there's no terminal before it"
 test("Mabel first, then the letter; and it comes back if you close the game before reading it", () => {
   const app = read("GameApp.tsx");
   assert.match(app, /walkIn\(readYou\(\) \?\? NEWCOMER, null, true\)/);
-  const step = app.indexOf("s.flags[F.letter] && s.flags[F.cup]"), coffee = app.indexOf('beat === "coffee" && s.room === "cafe"');
+  const step = app.indexOf("s.flags[F.letter] && s.flags[F.cup]"), coffee = app.indexOf('free && beat === "coffee" && s.room === "cafe"');
   assert.ok(step > 0 && step < coffee);
   assert.match(app, /delete s\.flags\[F\.letter\];\s+setSaved\(writeSave\(s, true\)\)/);
 });

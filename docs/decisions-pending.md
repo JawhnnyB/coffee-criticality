@@ -997,3 +997,16 @@ Two longer runs at each of 25, 50, 75 and 100 % in, treated the same way as the 
 
 - **My choice: k now comes from the longer runs everywhere it is shown,** blades out included (1.1330, was 1.1324). This replaces the earlier choice to keep the first run's.
 - **Then updated too, at the owner's request (`c/bwr-numbers`, merged with the owner's OK on 25 December 2026):** "Cooling down" goes from 2,271 to 2,224 pcm and the delayed neutron share from 0.0067 to 0.0073, because both are worked out from that k. Results and the Academy now say the longer runs happened.
+
+## The first look (25 December 2026, Claude, on `c/first-look`, waiting for the owner)
+
+The owner asked for steps 1 and 2 of the list: fix the opening and Monday's evening, and get the Windows version building again.
+
+- **The start-up terminal is gone.** The game opens on its name, one line and Begin. My draft of the line: "Something at Unit 1 is quietly wrong. Find it, and decide who hears about it."
+- **You meet Mabel before you choose anything.** She hands you the letter after you've found what's wrong on her wall. The reactor, the hoodie, the hair and who you are all come then. If you close the game before reading it, it's waiting when you come back.
+- **My choice: Holt's plant or Colt's isn't offered to a new player.** Everybody starts at Holt's. The two buttons show up on the title once you've had your letter.
+- **Every evening has a painting,** in all ten weeks. Six are new: the tailgate, the van, the lot, the parlor, the office and your room. The café, the lanes and the rest were painted already. You sit down beside Elena in the hoodie you picked. When the words are about somebody's porch, the break room or the control room, you see the lot from outside.
+- **My choice: Elena's two cups on Thursday are on the tailgate now,** not the hood, so the line fits the picture.
+- **The floor's k stays off Monday's page.** Monday's last card says what it is, the first time you see it.
+- **The three choices and what they cost are bigger,** 16 pixels at the smallest, on every day.
+- **Windows builds again.** It had failed since November, because two files had the same name except for a capital letter. A test now catches that. The installer isn't signed, so Windows warns before it runs.

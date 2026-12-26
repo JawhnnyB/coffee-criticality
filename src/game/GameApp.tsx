@@ -3124,7 +3124,7 @@ export function GameApp() {
             {wipeNights ? null : (
               <p className="mt-2 text-sm leading-relaxed text-[#3a2818]" data-testid="wipe-crew-note">
                 {wipeOver
-                  ? "You haven't finished a week yet, so nobody will remember you. You start at the letter."
+                  ? "You haven't finished a week yet, so nobody will remember you. You start at Mabel's."
                   : "The crew remembers you: who you've met, what you've been through together, and what they gave you. Your badge and your plant stay too."}
               </p>
             )}

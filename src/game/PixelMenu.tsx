@@ -44,7 +44,10 @@ export function PixelMenu({
   /** Holt's plant or Colt's (campaign.ts). Left out until you've been to one. */
   plantPick?: ReactNode;
 }) {
-  const [mute, setMute] = useState(isMuted());
+  // The web version sends this page before it has seen what's saved in the browser, so whatever depends on that waits
+  // until the page is up. Drawing it straight away put the error screen in front of everybody coming back.
+  const [up, setUp] = useState(false);
+  const [mute, setMute] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [paintings, setPaintings] = useState(false);
   const [issues, setIssues] = useState(false);
@@ -53,7 +56,11 @@ export function PixelMenu({
   // With a shift saved, going on with it comes first.
   const rows = saved ? (["continue", "begin", "settings"] as const) : (["begin", "settings"] as const);
 
-  useEffect(() => bootSettings(), []);
+  useEffect(() => {
+    bootSettings();
+    setMute(isMuted());
+    setUp(true);
+  }, []);
   // The first touch of any kind starts the music, wherever it lands.
   useEffect(() => {
     const on = () => unlockAudio();
@@ -124,7 +131,7 @@ export function PixelMenu({
           </h1>
           <p className="cc-logo-line" data-testid="game-line">{UI.hook}</p>
         </header>
-        <div className="flex w-full flex-col gap-2 p-2 sm:w-[300px]" style={{ background: "#16110d" }}>
+        {up ? <div className={`flex w-full flex-col gap-2 p-2 ${plantPick ? "sm:w-[440px]" : "sm:w-[320px]"}`} style={{ background: "#16110d" }} data-testid="menu-ways">
           {saved ? (
             <button type="button" data-testid="continue-shift" className="btn-primary cc-begin" onClick={() => activate("continue")}>
               {UI.menuContinue}
@@ -153,7 +160,7 @@ export function PixelMenu({
             <span>{UI.teaching}</span>
             <span data-testid="game-version">{GAME_VERSION}</span>
           </p>
-        </div>
+        </div> : null}
       </div>
       {paintings ? <Paintings onClose={() => setPaintings(false)} /> : null}
       {sheet ? (

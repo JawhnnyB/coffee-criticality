@@ -28,12 +28,14 @@ async function monday(page, { id, hook, look }) {
     await page.waitForTimeout(700);
   };
   const set = (names) => page.evaluate((list) => list.forEach((n) => window.__controlsTest.setFlag(n, true)), names);
-  await id("letter-begin").click();
-  await page.waitForTimeout(700);
   await space(4);
   await look("Mabels wall");
   await set(["flow:cup", "mabelTalked", "flow:met:elena", "elenaTalked", "flow:met:holt", "holtTalked", "plantEntered", "flow:look:board"]);
   await resume();
+  // Mabel hands you the letter once her wall is done.
+  await look("Letter");
+  await id("letter-begin").click();
+  await page.waitForTimeout(500);
   await hook(() => window.__controlsTest.warp("control", 192, 116));
   await page.waitForTimeout(500);
   await look("Notebook");

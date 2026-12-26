@@ -111,7 +111,7 @@ export function Shade({ children, testId, dark = false, lake = false, clear = fa
       className="cc-fade-in absolute inset-0 z-40 overflow-y-auto"
       style={{ background: clear ? "transparent" : dark ? "#16110d" : lake ? "rgba(22,17,13,0.25)" : "rgba(22,17,13,0.86)", outline: "none" }}
     >
-      <div className={`flex min-h-full flex-col items-center p-3 sm:p-6 ${low ? "justify-end" : "justify-center"} ${aside ? "lg:items-start lg:pl-[4%]" : ""}`}>{children}</div>
+      <div className={`flex min-h-full flex-col items-center p-3 sm:p-6 ${low ? "justify-end" : "justify-center"} ${aside ? "portrait:justify-end lg:items-start lg:pl-[4%]" : ""}`}>{children}</div>
     </div>
   );
 }
