@@ -69,13 +69,13 @@ async function monday(page, { id, hook, look }) {
   await id("job-done").waitFor();
   await page.waitForTimeout(1500);
   await id("job-done").click();
-  await look("Later");
-  await id("later-next").click();
+  await id("flow-evening").waitFor();
   await look("Evening");
   await id("eve-holt").click();
   await look("Evening scene");
-  for (let i = 0; i < 12 && (await id("eve-next").count()); i++) {
-    await id("eve-next").click();
+  for (let i = 0; i < 12 && ((await id("eve-next").count()) || (await id("talk-choices").count())); i++) {
+    if (await id("talk-choices").count()) await id("talk-choices").locator("button").first().click();
+    else await id("eve-next").click();
     await page.waitForTimeout(200);
   }
   await id("eve-end").click();

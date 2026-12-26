@@ -12,6 +12,14 @@ Approved by the owner on 22 December 2026, all six decisions, with one addition 
 - Two plants sign slightly above k = 1, at the closest setting that has a finished run: the BWR at 1.015 and the pebble bed at 1.014.
 - The floor’s k carries over now. Half of what a week built is there on the next Monday, and from week 3 each new thing counts for a little less (`keepFloor` and `stampFloor` in `flow/model.ts`).
 
+**Changed after the owner played week 1 (26 December 2026).** Where this disagrees with the plan below, this wins:
+
+- **The parlor is open every evening from Monday,** every cabinet, before and after the person you spend it with. "One evening a shift" is still one person.
+- **A talk is something they say, something you say, and something they say back.** Everybody you pass has one a day in week 1, and everybody at the lake has one every Friday. The limit of four taps is for talk between two things to do; an answer you pick counts as a thing to do.
+- **One talk box everywhere,** and the person is in the room with you. No framed pictures on black, and no black "15:30" screen.
+- **The morning knows about the evening before,** and Holt knows about yesterday's note.
+- **Friday is on the shore,** west of the plant door, and it ends when you press E at Elena's van.
+
 **How the later weeks are built (23 December 2026):** the owner asked for "the future weeks like the first week we have honed a ton of detail on", with each mistake "made to continue on the next day".
 
 - Every day has its own person, two lists that disagree on one line, a third thing that says why, the four choices ("Give them an hour" is one of them now), a hands-on job, evenings, and lines for every person you walk past.
@@ -162,7 +170,7 @@ In week 1 your badge opens one more place each day, so you meet people a few at 
 | **Lot and lake** | Monday | The way in and the way home | Who’s waiting at dusk |
 | **Hall** | Monday | The hub: every door leads off it | The notice board |
 | **Control** | Monday | Looking and nights | Board A, the camera wall |
-| **Parlor** | Monday evening | Evenings | Toys leave the shelf as you give them |
+| **Parlor** | Monday evening, all of it | Every evening | Toys leave the shelf as you give them |
 | **Maintenance** | Tuesday | Hands-on work | Tommy’s lock board, steam |
 | **Engineering** | Wednesday | Numbers | Marcus’s gauge, the drawings |
 | **Break room** | Thursday | Hearing the truth | Who sits next to whom |

@@ -8,13 +8,14 @@ import { partOf } from "../calendar";
 import { fromTheNights, whereTheyWait } from "../aftermath/words";
 import { caughtInTime, hostWaiting, type After } from "../aftermath/model";
 import { PAIR_FIXED, PAIR_LEFT, pairOf } from "../aftermath/pairs";
-import { bumpCulture, bumpTrust, resolveIncident, type GameState } from "../sim";
+import { bumpCulture, bumpTrust, resolveIncident, slotOf, type GameState } from "../sim";
 import { callOf, dk, floorK, kitFor, leftOver, planned, RESIDUE } from "./model";
 import { dayKit, FIRST_NEXT, speak, weekText, type DayKit } from "./plan";
 import type { MorningRow } from "./WeekScreens";
 import { DAY_NAME } from "./days";
 import { missedEnd, missedMorning, missedTell, readBack, took } from "./missed";
 import { two } from "./two";
+import { LAKE_AGAIN, LAKE_WEEKS, lakeTalk } from "./lakeTalk";
 
 /** Whom sim.ts pays for each day's slot, and what. */
 const SIM_OWNER: Record<number, NpcId> = { 1: "elena", 2: "tommy", 3: "marcus", 4: "holt" };
@@ -214,10 +215,37 @@ export function passing(s: GameState, npc: NpcId): Line | null {
   return { speaker: kitName(npc), text: typeof text === "string" ? text : two(text), mood: "even" };
 }
 
-/** By the lake on Friday: one line each, about this week and not another one. */
-export function lakeLine(s: GameState, npc: NpcId): Line | null {
-  const w = weekText(partOf(s.flags), s.plant?.type);
-  if (!w || s.ended !== "a") return null;
-  const text = w.lake[npc];
-  return { speaker: kitName(npc), text: typeof text === "string" ? text : two(text), mood: "warm" };
+// ---------------------------------------------------------------------------------------------------------------
+// Friday, by the lake (lakeTalk.ts)
+
+/** The order you reach them in, walking west. Elena is by the van, so she's last. */
+const ALONG: NpcId[] = ["priya", "tommy", "jordan", "marcus", "holt", "mabel", "elena"];
+const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+/** sim.ts counts in figures. People say the word. */
+const spoken = (t: string) => t.replace(/\b\d\b/g, (d) => COUNT[Number(d)]).replace(/^[a-z]/, (c) => c.toUpperCase());
+/** You've said good night to them. */
+export const lakeKey = (npc: NpcId): string => `flow:lake:${npc}`;
+/** Everybody who came down to the water, and the ones you haven't got to yet. */
+export const byTheLake = (s: GameState): NpcId[] => ALONG.filter((id) => slotOf(s, id).room === "gate");
+export const lakeLeft = (s: GameState): NpcId[] => byTheLake(s).filter((id) => !s.flags[lakeKey(id)]);
+
+const DAY_OF: Partial<Record<NpcId, 1 | 2 | 3 | 4>> = { elena: 1, tommy: 2, marcus: 3, jordan: 4 };
+export function lakeLines(s: GameState, npc: NpcId, sim: Line[], again: boolean): Line[] {
+  if (again) return [{ speaker: kitName(npc), text: LAKE_AGAIN[npc], mood: "warm" }];
+  const first = sim[0] ?? { text: "", mood: "even" as const };
+  const w = planned(s) ? weekText(partOf(s.flags), s.plant?.type) : null;
+  const text = w?.lake[npc];
+  const answers = w ? LAKE_WEEKS[w.part]?.[npc] : undefined;
+  const day = DAY_OF[npc];
+  return lakeTalk(
+    { npc, held: s.ended === "a", call: day ? callOf(s.flags, day) : "told", line: spoken(first.text), mood: first.mood },
+    text && answers ? { open: typeof text === "string" ? text : two(text), answers } : null,
+  );
+}
+/** The notebook on Friday evening. It names who is still waiting, and never says everyone when it isn't. */
+export function lakeNote(s: GameState): string {
+  const left = lakeLeft(s).map((id) => kitName(id));
+  if (!left.length) return "That's everybody. Elena's van, when you're ready.";
+  const list = left.length === 1 ? left[0] : `${left.slice(0, -1).join(", ")} and ${left[left.length - 1]}`;
+  return `Along the water, west. Say good night to ${list}.`;
 }

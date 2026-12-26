@@ -11,7 +11,10 @@ import { Chatter } from "../ChatterLine";
 import { isRevealing, requestSkip } from "../chatter";
 import { playBlip, playCatch, playHuntHit, playHuntMiss } from "../audio";
 import { prefersReducedMotion } from "../reducedMotion";
-import type { Line, NpcId } from "../content";
+import { NPCS, type Line, type NpcId } from "../content";
+import { ChoiceList } from "../ChoiceList";
+import { PlayerFace } from "../PlayerFace";
+import { GoOn, HeartRow, TalkBox } from "../TalkBox";
 import type { PlayerLook } from "../artSpec";
 import { fetchPainting } from "../motion/LivePainting";
 import { EVE_PLACES, evePlace } from "./eveningPlaces";
@@ -633,32 +636,43 @@ export function Spoken({ line, room }: { line: string; room?: string }) {
 }
 
 /** A jump in the day: the time, one line, go on. */
-export function LaterCard({ time, line, onDone }: { time: string; line: string; onDone: () => void }) {
-  return (
-    <Shade testId="flow-later" dark label={time}>
-      <p style={{ fontFamily: "var(--font-title)", fontSize: 56, color: "#e8a860", margin: 0, lineHeight: 1 }}>{time}</p>
-      <p style={{ ...body, color: PAPER, maxWidth: 420, textAlign: "center", margin: "18px 0 22px" }}>{V(line)}</p>
-      <Btn first primary testId="later-next" style={{ width: 220 }} onClick={onDone}>Go on</Btn>
-    </Shade>
-  );
-}
-
 const EVE_WHO: Record<Exclude<Evening, "home">, string> = { mabel: "Mabel", elena: "Elena", holt: "Holt", tommy: "Tommy", marcus: "Marcus", jordan: "Jordan", priya: "Priya" };
 /** `first`: Monday of the first week, when nobody knows you yet. On Tuesday Elena is only as far as her van. */
 const eveName = (id: Evening, day = 0) => (day === 1 && id === "mabel" ? EVE_NAME_FIRST : day === 2 && id === "elena" ? "Walk out with Elena" : EVE[id]?.name ?? EVE_NAME[id] ?? "");
 
-/** Where the evening goes. One choice; the others stay closed. */
-export function EveningCard({ call, day = 1, kit = null, noGames = false, rested = false, jar, onPrizes, onPick }: { /** Tokens in your jar, and the way to Mabel's prize case. Neither while the parlor's shut. */ jar?: number; onPrizes?: () => void; call: Call; day?: number; /** After week 1. */ kit?: DayKit | null; /** You slept all weekend (weekend/socials.ts). */ rested?: boolean; /** The parlor is roped off. */ noGames?: boolean; onPick: (id: Evening) => void }) {
+/** Down the stairs from the café, any evening: every cabinet, the prize case, and no clock. */
+function ParlorDoor({ jar = 0, onParlor }: { jar?: number; onParlor: () => void }) {
+  return (
+    <button type="button" className="paper-btn flow-btn mt-3" data-testid="eve-parlor" onClick={onParlor} style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: "var(--font-body)", background: "#2a1f33", color: "#f3e6d0", borderColor: "#16110d" }}>
+      <span aria-hidden className="flex shrink-0 gap-1" style={{ width: 48, justifyContent: "center" }}>
+        {["#4f8a5b", "#c4783a", "#3f6fb0"].map((c) => <span key={c} style={{ width: 13, height: 24, background: c, borderTop: "6px solid #f3e6d0", borderBottom: "5px solid #16110d" }} />)}
+      </span>
+      <span>
+        <span style={{ ...body, fontSize: 17, display: "block", color: "#f3e6d0" }}>Mabel's parlor is open</span>
+        <span style={{ ...small, display: "block", color: "#cdb8d6" }}>Play anything, for as long as you like.{jar ? ` ${jar} token${jar === 1 ? "" : "s"} in your jar.` : ""}</span>
+      </span>
+    </button>
+  );
+}
+
+/** Where the evening goes. One person; the others stay closed. The parlor is there before and after. */
+export function EveningCard({ call, day = 1, kit = null, noGames = false, rested = false, later, jar, onParlor, onPick }: { /** How the rest of the shift went. */ later?: string; /** Tokens in your jar. */ jar?: number; /** Not while the parlor's roped off. */ onParlor?: () => void; call: Call; day?: number; /** After week 1. */ kit?: DayKit | null; /** You slept all weekend (weekend/socials.ts). */ rested?: boolean; /** The parlor is roped off. */ noGames?: boolean; onPick: (id: Evening) => void }) {
   const list = evenings(call, day, kit, rested);
   const firstDay = day === 1 && !kit, on = kit ? 0 : day;
   const words = kit ? kit.gone : day === 1 ? { spent: EVENING.spent, gone: EVENING.gone } : GONE[day as 2];
   return (
-    <div className="absolute inset-0 z-40 overflow-hidden bg-[#16110d]">
+    <div className="cc-dusk-in absolute inset-0 z-40 overflow-hidden bg-[#16110d]">
       <Backing place={EVE_PLACES["eve-lot"]} at={72} />
       <Shade clear aside testId="flow-evening" label={EVENING.title}>
         <div className="paper cc-paper-in w-full max-w-[560px] p-4 sm:p-6">
+          {later ? (
+            <div className="mb-3 pb-3" style={{ borderBottom: "1px solid #cbb693" }}>
+              <p style={{ fontFamily: "var(--font-title)", fontSize: 24, lineHeight: 1.1, color: "#8a4820", margin: 0 }}>15:30</p>
+              <p style={{ ...body, marginTop: 4 }} data-testid="eve-later">{V(later)}</p>
+            </div>
+          ) : null}
           <h2 style={title}>{EVENING.title}</h2>
-          <p style={{ ...body, fontSize: 17, margin: "6px 0 14px" }}>{EVENING.ask}</p>
+          <p style={{ ...body, fontSize: 17, margin: "4px 0 10px" }}>{EVENING.ask}</p>
           <div className="flex flex-col gap-2">
             {list.map((o, i) => {
               const why = o.open ? "" : call === "told" ? (firstDay && EVE_SHUT[o.id]) || words.spent : words.gone;
@@ -673,23 +687,22 @@ export function EveningCard({ call, day = 1, kit = null, noGames = false, rested
               );
             })}
           </div>
-          {onPrizes ? (
-            <button type="button" className="paper-btn flow-btn mt-4" data-testid="eve-prizes" onClick={onPrizes} style={{ fontFamily: "var(--font-body)", minHeight: 44, width: "100%", textAlign: "center" }}>
-              Look in the prize case. {jar ? `${jar} token${jar === 1 ? "" : "s"} in your jar` : "No tokens yet"}
-            </button>
-          ) : null}
+          {onParlor ? <ParlorDoor jar={jar} onParlor={onParlor} /> : null}
         </div>
       </Shade>
     </div>
   );
 }
 
-/** A few lines with someone, in the place it happens, then their game or goodnight. */
-export function EveningScene({ who, call, day = 1, said, look, shut = false, onPlay, onEnd }: { who: Evening; call: Call; day?: number; /** After week 1 (plan.ts eveLines). */ said?: EveLine[]; /** Your hoodie and hair, for when you sit down in the picture. */ look?: PlayerLook; /** The parlor is roped off. */ shut?: boolean; onPlay?: () => void; onEnd: () => void }) {
+/** A few lines with someone, in the place it happens, then their game or goodnight. They ask you things, and you answer. */
+export function EveningScene({ who, call, day = 1, said, look, hearts, shut = false, onPlay, onEnd }: { who: Evening; call: Call; day?: number; /** After week 1 (plan.ts eveLines). */ said?: EveLine[]; /** Your hoodie and hair, for when you sit down in the picture. */ look?: PlayerLook; hearts?: number; /** The parlor is roped off. */ shut?: boolean; onPlay?: () => void; onEnd: () => void }) {
   const lines: EveLine[] = said ?? (day === 1 ? eveningScene(who, call) : laterEvening(day as 2, who, call as "told"));
   const [i, setI] = useState(0);
+  // What you said to this line. Their answer takes its place.
+  const [reply, setReply] = useState<string | null>(null);
   const l = lines[Math.min(i, lines.length - 1)];
-  const lastLine = i >= lines.length - 1;
+  const asks = l.ask && reply === null ? l.ask : null;
+  const lastLine = i >= lines.length - 1 && !asks;
   const play = EVE[who]?.play ?? PLAY_LABEL[who];
   // Where you are, unless a line says it has changed: Elena goes, and there's an empty stool.
   const at = lines.slice(0, i + 1).reduce<string | undefined>((now, x) => x.at ?? now, undefined);
@@ -703,25 +716,32 @@ export function EveningScene({ who, call, day = 1, said, look, shut = false, onP
   // You arrive while the first line is read. By the second, you've sat down.
   const { back, top } = painted(place, i > 0 ? look : undefined);
   const face = l.who ?? who;
+  const next = () => {
+    if (isRevealing()) return requestSkip();
+    setReply(null);
+    setI(i + 1);
+  };
   return (
-    <div className="absolute inset-0 z-40 overflow-hidden bg-[#16110d]" data-testid="evening-out" data-place={place.id}>
+    <div className="cc-dusk-in absolute inset-0 z-40 overflow-hidden bg-[#16110d]" data-testid="evening-out" data-place={place.id}>
       {back}
       <Shade clear low testId="flow-evening-scene" label={V(eveName(who, said ? 0 : day))}>
         {top}
-        <div className="paper cc-paper-in flex w-full max-w-[800px] items-start gap-3 p-3 sm:gap-5 sm:p-4">
-          {face !== "home" ? (
-            <>
-              <div className="hidden shrink-0 sm:block"><AnimeFace key={face} id={face} mood={(l.mood ?? "even") as Line["mood"] & string} live={!!l.who} size={96} /></div>
-              <div className="shrink-0 sm:hidden"><AnimeFace key={face} id={face} mood={(l.mood ?? "even") as Line["mood"] & string} live={!!l.who} size={48} /></div>
-            </>
-          ) : null}
-          <div className="min-w-0 flex-1">
-            <p style={{ ...small, fontSize: 15, color: "#8a4820", minHeight: 22 }}>{l.who ? V(EVE_WHO[l.who as "mabel"]) : ""}</p>
-            {/* As tall as the longest line, so the button stays where your thumb is. */}
-            <div className="eve-words grid">
-              <div style={{ gridArea: "1 / 1" }}><Chatter key={`${who}-${i}`} text={V(l.text)} voice={l.who ? l.who : "narrator"} className="flow-line" /></div>
-              {lines.map((x) => <p key={x.text} aria-hidden="true" className="flow-line" style={{ gridArea: "1 / 1", visibility: "hidden" }}>{V(x.text)}</p>)}
-            </div>
+        <TalkBox
+          testId="eve-talk"
+          face={face === "home" ? null : face}
+          name={l.who ? V(EVE_WHO[l.who as "mabel"]) : ""}
+          role={l.who ? NPCS[l.who].role : undefined}
+          hearts={l.who === who && hearts !== undefined ? <HeartRow n={hearts} /> : undefined}
+          text={V(reply ?? l.text)}
+          voice={l.who ?? "narrator"}
+          mood={reply ? "soft" : l.mood}
+          live={!!l.who}
+          reserve={lines.flatMap((x) => [x.text, ...(x.ask ?? []).map((a) => a[1])]).map(V)}
+          onTap={lastLine || asks ? undefined : next}
+        >
+          {asks ? (
+            <ChoiceList choices={asks.map(([label], k) => ({ id: `${who}-${i}-${k}`, label: V(label), k }))} onChoice={(c) => setReply(asks[c.k][1])} you={look ? <PlayerFace look={look} /> : undefined} />
+          ) : (
             <div className="eve-go mt-2 flex flex-col gap-2 sm:flex-row sm:justify-end">
               {lastLine ? (
                 <>
@@ -729,11 +749,11 @@ export function EveningScene({ who, call, day = 1, said, look, shut = false, onP
                   {onPlay && play ? <Btn primary first testId="eve-play" style={{ textAlign: "center", fontSize: 16 }} onClick={onPlay}>{play}</Btn> : null}
                 </>
               ) : (
-                <Btn primary first testId="eve-next" style={{ textAlign: "center", fontSize: 16 }} onClick={() => (isRevealing() ? requestSkip() : setI(i + 1))}>Go on</Btn>
+                <GoOn first testId="eve-next" onClick={next} />
               )}
             </div>
-          </div>
-        </div>
+          )}
+        </TalkBox>
       </Shade>
     </div>
   );
@@ -756,15 +776,16 @@ function Pips({ name, n, note }: { name: string; n: number; note: string }) {
 }
 
 /** The day in three lines: the plant, the person, the floor. Then a chalk mark, if you earned one. */
-export function DuskCard({ plant, person, score, before, marks, call, day = 1, tomorrow, meet = false, onNext }: { /** The first evening of all: the floor's k is new to you, so it's explained. */ meet?: boolean; day?: number; tomorrow?: string; plant: string; person: string; score: FloorScore; before: number; marks: number; call: Call; onNext: () => void }) {
+export function DuskCard({ plant, person, score, before, marks, call, day = 1, tomorrow, meet = false, later, onParlor, onNext }: { /** Friday has no evening, so how the day went on is said here. */ later?: string; onParlor?: () => void; /** The first evening of all: the floor's k is new to you, so it's explained. */ meet?: boolean; day?: number; tomorrow?: string; plant: string; person: string; score: FloorScore; before: number; marks: number; call: Call; onNext: () => void }) {
   const mood = score.k > before ? "Up" : score.k < before ? "Down" : "No change";
   return (
-    <div className="absolute inset-0 z-40 overflow-hidden bg-[#16110d]">
+    <div className="cc-dusk-in absolute inset-0 z-40 overflow-hidden bg-[#16110d]">
     <Backing place={EVE_PLACES["eve-lot"]} at={72} />
     <Shade clear aside testId="flow-dusk" label="The floor writes back">
       <div className="paper cc-paper-in w-full max-w-[600px] p-4 sm:p-6">
         <p style={small}>{DAY_NAME[day]} · Day {day}</p>
         <h2 style={{ ...title, margin: "4px 0 12px" }}>The floor writes back</h2>
+        {later ? <p style={{ ...body, marginBottom: 8 }} data-testid="eve-later">{V(later)}</p> : null}
         <p style={{ ...body, marginBottom: 8 }} data-testid="dusk-plant">{V(plant)}</p>
         <p style={{ ...body, marginBottom: 14 }} data-testid="dusk-person">{V(person)}</p>
         <div style={{ background: "#33473f", border: `3px solid ${BROWN}`, padding: "10px 14px", marginBottom: 14 }}>
@@ -784,6 +805,7 @@ export function DuskCard({ plant, person, score, before, marks, call, day = 1, t
         <p style={{ ...body, fontSize: 14, color: BROWN, margin: "4px 0 14px" }}>The lower of the two rows sets it. {meet ? K_SHORT : K_LINE}</p>
         <p style={{ ...body, marginBottom: 12 }}>{V(tomorrow ?? (day === 1 ? TOMORROW : LATER_TOMORROW[day]))}</p>
         <Btn primary first testId="eod-next" onClick={onNext}>{day === 5 ? "Walk out to the lake" : "Clock out"}</Btn>
+        {onParlor ? <Btn testId="dusk-parlor" style={{ textAlign: "center", marginTop: 8 }} onClick={onParlor}>Stay in the parlor a while</Btn> : null}
       </div>
     </Shade>
     </div>

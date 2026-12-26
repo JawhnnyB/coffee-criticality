@@ -86,7 +86,7 @@ test("the notebook always knows the way from any room", () => {
   for (const day of [2, 3, 4, 5]) for (const room of rooms) for (const keys of [[], ["cup"], ["cup", "brief"], ["cup", "brief", "inside"]]) assert.ok(M.notebookLine({ ...shift(day, keys), room }).length > 8);
 });
 
-const talk = (day) => [...Object.values(D.BEAT[day]).flatMap((b) => [b.title, ...b.exchanges.map((e) => e.line)]), ...Object.values(D.SMALL[day]).map((l) => l.text)];
+const talk = (day) => [...Object.values(D.BEAT[day]).flatMap((b) => [b.title, ...b.exchanges.map((e) => e.line)])]; // What people say on the way past is in week-joined.test.mjs.
 test("rule 1: nobody names the problem before you have looked", () => {
   const names = { 2: /in service|2A|\btags?\b|card/i, 3: /40|forty|micro|milli|unit|sticker/i, 4: /blank|initial|signed?\b|03:00|at three/i, 5: /^$/ };
   for (const day of [2, 3, 4, 5]) for (const t of talk(day)) if (!/four words out loud|Isolate\. Lock\. Tag\. Try/.test(t)) assert.doesNotMatch(t, names[day], `day ${day}: ${t}`);

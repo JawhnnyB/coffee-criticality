@@ -5,6 +5,8 @@
  */
 import type { IntroBeat, Line, NpcId } from "../content";
 import type { CafeWrong, Call, Evening } from "./model";
+import { two } from "./two";
+import type { Ask } from "./weekTalk";
 
 const shot = (focus: string, zoom: number, lean = 0) => ({ focus, zoom, lean });
 
@@ -183,6 +185,8 @@ export interface EveLine {
   mood?: Line["mood"];
   /** Where you are from this line on (eveningPlaces.ts), if the words alone don't say. */
   at?: string;
+  /** Two things you can say to it, and what they say back (weekTalk.ts Ask). */
+  ask?: Ask;
 }
 /**
  * Monday. The first one used to be a sunset with Elena, and that's a lot for somebody you met at seven that morning (the
@@ -194,28 +198,44 @@ export function eveningScene(who: Evening, call: Call): EveLine[] {
       { who: null, text: "Mabel has kept the kettle on for the two of you. Elena's keys are already on the counter.", at: "eve-cafe" },
       // OWNER, both. Only "I'm my daughter's, in ten minutes." is new.
       { who: "elena", text: "That's the whole reason for two sets of eyes. Everybody here is somebody's ride home.", mood: "even" },
-      { who: "elena", text: "I'm my daughter's, in ten minutes. She's six. She thinks I drive the reactor. I've stopped correcting her.", mood: "soft" },
+      { who: "elena", text: "I'm my daughter's, in ten minutes. She's six. She thinks I drive the reactor. I've stopped correcting her.", mood: "soft",
+        ask: [
+          ["What did you use to say?", "That it's more like looking after somebody who's very strong, and never sleeps. She said, like Grandma."],
+          ["I won't tell her.", "Thank you. One day she'll ask me for a turn, and I don't know what I'm going to do."],
+        ] },
       { who: "mabel", text: "Off she goes. She's never once been late for that child. Five holes, love? I don't let new people win.", mood: "wry", at: "eve-counter" },
     ];
   }
   if (who === "mabel" && call === "left") {
     return [
       { who: null, text: "Mabel has the kettle on. Elena is at the counter, and her keys are already out.", at: "eve-cafe" },
-      { who: "elena", text: "Good first day? Mine was easy. Clean log, quiet board. I could get used to that.", mood: "warm" },
+      { who: "elena", text: "Good first day? Mine was easy. Clean log, quiet board. I could get used to that.", mood: "warm",
+        ask: [
+          ["It was a good day.", "I'm glad. If that ever changes, come and find me. Any hour. I mean that."],
+          ["I'm still finding my feet.", "That takes a month. Nobody'll tell you that, so I'm telling you."],
+        ] },
       { who: "mabel", text: "Off she goes, to pick up her little girl. Five holes, love? I don't let new people win.", mood: "wry", at: "eve-counter" },
     ];
   }
   if (who === "mabel") {
     return [
       { who: null, text: "Mabel has the kettle on. There's a cup on the counter that somebody left half full.", at: "eve-counter" },
-      { who: "mabel", text: "That's Elena's. She's gone to get her daughter. She'd sooner have heard it from you, that's all. Sit down.", mood: "even" },
+      { who: "mabel", text: "That's Elena's. She's gone to get her daughter. She'd sooner have heard it from you, that's all. Sit down.", mood: "even",
+        ask: [
+          ["Is she angry?", "No. She's proud, and she's tired. It'll be gone in a day or two. Say good morning to her."],
+          ["It had to go on paper.", "It did. And telling her as well would have taken four minutes, love. Next time, do both."],
+        ] },
       { who: "mabel", text: "Five holes, love, and I don't let new people win. I did it once and he never shut up about it.", mood: "wry" },
     ];
   }
   if (who === "holt") {
     return [
       { who: null, text: "Holt's door is open. He stands up when you come in." },
-      { who: "holt", text: "You don't need a reason. Most people who sit there have brought one.", mood: "even" },
+      { who: "holt", text: "You don't need a reason. Most people who sit there have brought one.", mood: "even",
+        ask: [
+          ["What are you reading?", two(["A book about bridges that did not fall down. Hardly anyone writes about those, so it is a short one.", "Book about bridges that didn't fall down. Nobody writes about those, so it's pretty short."])],
+          ["I just wanted to sit down.", two(["That is the best reason that anyone has brought to that chair.", "Best reason I've heard in that chair all year."])],
+        ] },
       { who: "holt", text: "Stay as long as you like. I'm only reading.", mood: "soft" },
     ];
   }

@@ -6,6 +6,8 @@
  */
 import type { IntroBeat, Line, NpcId } from "../content";
 import type { Call, Evening, Repair } from "./model";
+import type { EveLine } from "./monday";
+import { two } from "./two";
 
 /** Week 1 has three calls. "Give them an hour" comes after it (plan.ts). */
 type FirstCall = Exclude<Call, "hour">;
@@ -36,7 +38,7 @@ export const BEAT: Record<2 | 3 | 4 | 5, Beat3> = {
     mabel: mabel(
       "One cup has gone cold.",
       "“Morning, love. I like to see who comes back.”", // OWNER, shortened
-      "“Tommy poured that one at six and never touched it. He always tells me how his pumps slept. Not a word today.”",
+      "“That cold one's Tommy's. He poured it at six. He always tells me how his pumps slept, and today, not a word.”",
     ),
     holt: holt(
       HALL,
@@ -516,56 +518,104 @@ export const GONE: Record<2 | 3 | 4, { spent: string; gone: string }> = {
   3: { spent: "You stayed late with Marcus", gone: "He went home early" },
   4: { spent: "You stayed late with Jordan", gone: "He said good night, politely" },
 };
-type EveLine = { who: NpcId | null; text: string; mood?: Line["mood"]; at?: string };
+
 /** Evenings from Tuesday on. Mabel, Elena and Holt have a new thing to say each time you choose them. */
 export function laterEvening(day: 2 | 3 | 4, who: Evening, call: Call): EveLine[] {
   if (who === "tommy") {
     if (day === 2 && call === "left") return [
       { who: null, text: "Tommy has the CATCH cabinet to himself. He isn't talking to it." },
-      { who: "tommy", text: "They moved my job today and nobody'd tell me why. Bugs me a little. Anyway. Your go.", mood: "tired" },
+      { who: "tommy", text: "They moved my job today and nobody'd tell me why. Bugs me a little. Anyway. Your go.", mood: "tired",
+        ask: [
+          ["Did you ask?", "I asked. I got a shrug. I've been here twenty-eight years, I know what a shrug sounds like over the phone."],
+          ["It'll get sorted.", "Yeah. Things do. Usually by me, at two in the morning."],
+        ] },
     ];
     if (day === 2) return [
       { who: null, text: "The parlor lights are on. Tommy is telling the CATCH cabinet about his day." },
-      { who: "tommy", text: "Same rule as the shop, boss. Look before you grab. Loser buys the coffee.", mood: "wry" },
+      { who: "tommy", text: "Same rule as the shop, boss. Look before you grab. Loser buys the coffee.", mood: "wry",
+        ask: [
+          ["Do you talk to this one, too?", "Sure. She cheats, so I'm extra polite."],
+          ["How long have you been losing to it?", "Since they plugged it in. I figure she's about due for a bad day."],
+        ] },
     ];
     return [
       { who: null, text: "Tommy waves you over with a wrench he forgot to put down." },
-      { who: "tommy", text: "I told 2A about you. She's not impressed yet. Give it time.", mood: "wry" },
+      { who: "tommy", text: "I told 2A about you. She's not impressed yet. Give it time.", mood: "wry",
+        ask: [
+          ["What did you say?", "That you look before you touch. That's the best thing I say about anybody."],
+          ["What would impress her?", "New bearings. Failing that, somebody who says good morning."],
+        ] },
     ];
   }
   if (who === "marcus") {
     if (call === "left") return [
       { who: null, text: "Marcus has ROD.BANK on the hardest setting. His pencil is behind his ear." },
-      { who: "marcus", text: "Somebody told me people walk around the north stair. I keep meaning to ask why. It's probably nothing.", mood: "tired" },
+      { who: "marcus", text: "Somebody told me people walk around the north stair. I keep meaning to ask why. It's probably nothing.", mood: "tired",
+        ask: [
+          ["Maybe you should go and look.", "Yes. I will. It's on my list, under “probably nothing”. That's my longest list."],
+          ["It's probably nothing.", "That's what I said. It sounded worse when you said it, for some reason."],
+        ] },
     ];
     return [
       { who: null, text: "Marcus has ROD.BANK on the hardest setting, and his sleeves rolled up." },
-      { who: "marcus", text: "It's a game about moving slowly. I'm terrible at it. Sit down, you can watch me learn something.", mood: "wry" },
+      { who: "marcus", text: "It's a game about moving slowly. I'm terrible at it. Sit down, you can watch me learn something.", mood: "wry",
+        ask: [
+          ["What are you learning?", "That I don't like waiting. I could have told myself that for free."],
+          ["Shall I read you the numbers?", "Would you? With units. I'm completely serious."],
+        ] },
     ];
   }
   if (who === "jordan") {
     if (call === "left") return [
       { who: null, text: "Jordan has a lane ready. He holds the door for you." },
-      { who: "jordan", text: "Thank you for coming. How was your day? Good. That's good. Mine was fine, thank you.", mood: "soft" },
+      { who: "jordan", text: "Thank you for coming. How was your day? Good. That's good. Mine was fine, thank you.", mood: "soft",
+        ask: [
+          ["You can tell me if it wasn't.", "No, it was fine. Really. I think it's your turn to bowl."],
+          ["Mine was fine, too.", "Great. That's great. It's your turn, I think."],
+        ] },
     ];
     return [
       { who: null, text: "Jordan has already put your name up on the screen. It's spelled wrong." },
-      { who: "jordan", text: "I owe you one, so I'm only going to win by a little. Honestly. Maybe not honestly.", mood: "warm" },
+      { who: "jordan", text: "I owe you one, so I'm only going to win by a little. Honestly. Maybe not honestly.", mood: "warm",
+        ask: [
+          ["You spelled my name wrong.", "I wanted to see if you'd catch it. You caught it. That's a point. That's how I'm scoring this."],
+          ["Loser signs the log?", "Too soon. No, okay, that's actually funny. I'm telling Elena."],
+        ] },
     ];
   }
   if (who === "mabel") return day === 3
-    ? [{ who: null, text: "Mabel is polishing the golf cabinet with a tea towel." }, { who: "mabel", text: "You've got chalk on your sleeve, love. Leave it. It suits you.", mood: "warm" }]
-    : [{ who: null, text: "Mabel has kept you a chair and a coin." }, { who: "mabel", text: "Second night running that you're here after hours. I did that for forty years. Go home sometimes.", mood: "wry" }];
+    ? [{ who: null, text: "Mabel is polishing the golf cabinet with a tea towel." }, { who: "mabel", text: "You've got chalk on your sleeve, love. Leave it. It suits you.", mood: "warm",
+        ask: [
+          ["Why golf?", "Because you can't hurry it. I've watched some very clever people try."],
+          ["Is it off your wall?", "If it is, love, you've earned it."],
+        ] }]
+    : [{ who: null, text: "Mabel has kept you a chair and a coin." }, { who: "mabel", text: "Second night running that you're here after hours. I did that for forty years. Go home sometimes.", mood: "wry",
+        ask: [
+          ["Is it so bad, being here?", "It's how it starts. Then one day they give you a clock, and you've missed all the birthdays."],
+          ["You're still here.", "I am. I'm paid in cake. It's quite different."],
+        ] }];
   if (who === "elena") return day === 4
-    ? [{ who: null, text: "Elena has two paper cups on the tailgate. One is for you." }, { who: "elena", text: "I do this most Thursdays, with whoever's still here. Last week it was Tommy. He talked to the fish.", mood: "wry" }, { who: "elena", text: "One more day. Fridays are when I slow down on purpose. Everybody else speeds up.", mood: "even" }]
+    ? [{ who: null, text: "Elena has two paper cups on the tailgate. One is for you." }, { who: "elena", text: "I do this most Thursdays, with whoever's still here. Last week it was Tommy. He talked to the fish.", mood: "wry",
+        ask: [
+          ["What did he say to them?", "He wouldn't tell me. He said it was between him and the fish."],
+          ["Do you ever come out here alone?", "Sometimes. It's the one quarter of an hour in the week when nobody needs me to be anything."],
+        ] }, { who: "elena", text: "One more day. Fridays are when I slow down on purpose. Everybody else speeds up.", mood: "even" }]
     : [
       { who: null, text: "Elena's in the van, hunting under a seat for a crayon. There's a toy dragon buckled in beside her." },
-      { who: "elena", text: "She drew the plant for school. Three towers and a dragon. I said we only have the two towers.", mood: "soft" },
+      { who: "elena", text: "She drew the plant for school. Three towers and a dragon. I said we only have the two towers.", mood: "soft",
+        ask: [
+          ["What did she say?", "That the third one's where the dragon lives. I couldn't fault it."],
+          ["Who's the dragon?", "Me, before coffee. She was very clear about that."],
+        ] },
       { who: "elena", text: "The sitter has her until seven tonight. That's one game of FISH, if you're not tired.", mood: "warm" },
     ];
   if (who === "holt") return [
     { who: null, text: "Holt's door is open. He is sitting down, but he stands when he sees you." },
-    { who: "holt", text: "I tidied a log once. Years ago. It was a very neat page. Sit, please.", mood: "soft" },
+    { who: "holt", text: "I tidied a log once. Years ago. It was a very neat page. Sit, please.", mood: "soft",
+        ask: [
+          ["What happened to it?", two(["Nothing happened to it. That was the trouble. It sat in a drawer for years, being wrong, very neatly.", "Nothing. That was the trouble. Sat in a drawer for years. Neatest lie you ever saw."])],
+          ["Is that why you sat down today?", two(["Yes. I had the pen in my hand, and I know what I once did with a pen. So I sat.", "Yeah. I had the pen in my hand, and I know what I did with a pen once. So I sat."])],
+        ] },
   ];
   return [{ who: null, text: day === 4 ? "You go home. You set your boots out by the door." : "You go home while it's still light. You sleep well." }];
 }
@@ -626,39 +676,3 @@ export function fridayBack(kind: string, k: string, trust: number): { plant: str
     person: trust >= 30 ? "Priya walked the rail with you and didn't look at the clock once." : `Priya signed under you. Her boots are scuffed from walking your ${kind} all day.`,
   };
 }
-
-// ---------------------------------------------------------------------------------------------------------------
-// A word with someone on the way past. It never says what's wrong.
-
-export const SMALL: Record<2 | 3 | 4 | 5, Partial<Record<NpcId, Line>>> = {
-  2: {
-    mabel: say("mabel", "Mabel", "Go on, love. It won't walk up and introduce itself.", "wry"),
-    elena: say("elena", "Elena", "Tommy didn't say good morning. He always says good morning.", "even"),
-    holt: say("holt", "Holt", "Through Engineering. Take your time.", "even"),
-    tommy: say("tommy", "Tommy", "Don't mind me, boss. Look at whatever you like.", "tired"),
-  },
-  3: {
-    mabel: say("mabel", "Mabel", "Still tapping. Go and see him.", "even"),
-    elena: say("elena", "Elena", "Long night. My daughter had a fever. She's fine. I'm running on Mabel's coffee.", "tired"), // OWNER
-    holt: say("holt", "Holt", "If you see something today, that page is where it goes.", "even"), // OWNER
-    tommy: say("tommy", "Tommy", "Everybody's walking around the stair today. Adds a minute each way. I counted.", "wry"),
-    marcus: say("marcus", "Marcus", "Sorry, one second. I'm mid-calculation, and if I stop now I lose the whole thing.", "tired"), // OWNER, trimmed
-  },
-  4: {
-    mabel: say("mabel", "Mabel", "I put sugar in his. He didn't notice. He always notices.", "soft"),
-    elena: say("elena", "Elena", "There's soup in the break room fridge. Nobody's going to claim it.", "even"), // OWNER
-    holt: say("holt", "Holt", "I'm all right. I'm only sitting down.", "soft"),
-    tommy: say("tommy", "Tommy", "Knees are bad today. Rain last night. Twenty-eight years on concrete does that.", "wry"), // OWNER, "coming" to "last night"
-    marcus: say("marcus", "Marcus", "I'm told I'm a lot before lunch.", "wry"), // OWNER
-    jordan: say("jordan", "Jordan", "Is there anything I can get you? No? Okay. Thank you.", "soft"),
-  },
-  5: {
-    mabel: say("mabel", "Mabel", "I always liked Fridays on the floor. Tired people are more honest.", "warm"), // OWNER, trimmed
-    elena: say("elena", "Elena", "Last day. Everybody's rushing. That's when I slow down on purpose.", "even"), // OWNER, trimmed
-    holt: say("holt", "Holt", "She has been looking forward to this since Monday. She won't say so.", "wry"),
-    tommy: say("tommy", "Tommy", "Do me a favour. Wear the good boots. Not those.", "wry"), // OWNER
-    marcus: say("marcus", "Marcus", "I'd come and watch, but I'd only correct your units.", "wry"),
-    jordan: say("jordan", "Jordan", "Go see it! It's the best room in the building. It's also the only one with no snacks.", "warm"),
-    priya: say("priya", "Priya", "Come and stand here. Everything's easier to understand standing next to it.", "warm"), // OWNER, "find me at the tank" to "stand here"
-  },
-};

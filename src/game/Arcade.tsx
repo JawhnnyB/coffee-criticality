@@ -85,7 +85,7 @@ export function ArcadeHall({
       <div className="hall">
         <header>
           <h2>Mabel&rsquo;s arcade</h2>
-          <button type="button" className="cab-btn cab-quiet" onClick={onAbort}>{fromEod ? "Back to clock-out" : "Back"}</button>
+          <button type="button" className="cab-btn cab-quiet" onClick={onAbort}>{fromEod ? "Back to the evening" : "Back"}</button>
         </header>
         {WALLS.map((w) => (
           <section key={w.id}>

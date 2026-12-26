@@ -527,7 +527,7 @@ function firstKit(day: 2 | 3 | 4): DayKit {
     tomorrow: D.TOMORROW[day],
     next: { thing: nx.thing, fixed: nx.fixed, left: nx.left, own: nx.own, late: speak(FIRST_NEXT[day].who, nx.late) },
     night: null,
-    small: D.SMALL[day],
+    small: {},
     yours: null,
   };
 }

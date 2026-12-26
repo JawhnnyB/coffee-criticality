@@ -78,6 +78,8 @@ export interface Line {
   text: string;
   mood?: Mood;
   choices?: Choice[];
+  /** What a morning's talk is called, over the words (flow/monday.ts and the rest). */
+  head?: string;
   /** Something held up over the talk box while this line plays (an image under /art), e.g. a gift toy. */
   item?: string;
   /** A painted place behind the talk from this line on (socialPlaces.ts BACKDROPS id); "" takes it away. */
