@@ -19,6 +19,8 @@ const { M, LIFE } = await import(out);
 const csv = readFileSync(new URL("../reference/openmc/summary.csv", import.meta.url), "utf8").trim().split("\n");
 const head = csv[0].split(",");
 const FIRST = Object.fromEntries(csv.slice(1).map((l) => { const c = l.split(","); return [c[0], { k: Number(c[head.indexOf("keff")]), s: Number(c[head.indexOf("sigma")]) }]; }));
+// The boiling water core's blade positions were run twice more, for longer; the game shows the average of the two.
+const LONG = Object.fromEntries(JSON.parse(readFileSync(new URL("../reference/openmc/bwr_even_map.json", import.meta.url), "utf8")).states.map((q) => [q.blades, q]));
 const lives = Object.entries(LIFE).flatMap(([kind, by]) => Object.entries(by).map(([x, l]) => ({ kind, x: Number(x), l })));
 
 test("every stop on every control is a finished run with that k", () => {
@@ -26,7 +28,9 @@ test("every stop on every control is a finished run with that k", () => {
     for (const [x, k] of knob.pts) {
       const run = FIRST[`${kind}/${knob.deck(x)}`];
       assert.ok(run, `${kind} ${x}: no run called ${knob.deck(x)}`);
-      assert.ok(Math.abs(run.k - k) < 1e-4, `${kind} ${x}`);
+      const long = kind === "bwr" ? LONG[x] : null;
+      assert.ok(Math.abs((long ?? run).k - k) < 1e-5, `${kind} ${x}`);
+      if (long) assert.ok(Math.abs(long.k - run.k) < 3 * Math.hypot(long.s, run.s), `${kind} ${x}: the longer runs agree with the first one`);
     }
   }
 });

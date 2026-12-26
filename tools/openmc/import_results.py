@@ -114,8 +114,9 @@ data = {
                    "msr": axial("msr/msr_core_base", "mesh_f24"), "pebble": axial("pebble/pebble_core_h175", "mesh_f24")},
 }
 
-# The BWR's map comes from two longer runs of the same core, evened out by bwr_even.py: the first run's was lopsided.
-even = json.load(open(os.path.join(REF, "bwr_even_map.json")))
+# The BWR's map and k come from two longer runs of the same core, evened out by bwr_even.py: the first run's map was lopsided.
+even = json.load(open(os.path.join(REF, "bwr_even_map.json")))["states"][0]
+data["bwr"]["coreKeff"] = {"v": even["k"], "s": even["s"]}
 data["radialPower"]["bwr"]["grid"] = [[round(v, 3) for v in row] for row in even["grid"]]
 data["axialPower"]["bwr"]["power"] = [round(v, 3) for v in even["axial"]]
 
@@ -134,7 +135,7 @@ with open(OUT, "w") as f:
             " * Every value is {v, s}: the result and its 1σ statistical error (s is null where none applies).\n"
             " * Spectra: fuel-region flux per unit lethargy, peak 1, [upper energy in eV, value].\n"
             " * Power maps: fission rate normalised to mean 1 over fuelled cells; 0 is no fuel.\n"
-            " * The BWR's map is the evened average of two longer runs (reference/openmc/bwr_even_map.json).\n"
+            " * The BWR's map and core k are the evened average of two longer runs (reference/openmc/bwr_even_map.json).\n"
             " * Teaching models from public benchmark data, not design or licensing calculations.\n */\n")
     f.write("export type OmcValue = { v: number; s: number | null };\n\n")
     f.write("export const OPENMC = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + " as const;\n")
