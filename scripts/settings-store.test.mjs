@@ -72,6 +72,7 @@ test("a new load keeps the settings and can turn shake back on", async () => {
   second.setReducedMotion(false);
   second.bootSettings();
   assert.equal(second.shakeOn(), true);
-  assert.equal(dataset.motion, undefined);
+  // Off by name beats the computer's own setting (reducedMotion.ts, 26 December 2026).
+  assert.equal(dataset.motion, "full");
   assert.equal(JSON.parse(store.get("cc.settings")).frameRate, "30");
 });

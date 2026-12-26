@@ -56,7 +56,7 @@ import { heartCount } from "./pixel";
 import { drawWorld, glyphWidth, paintGlyphs, playerOnScreen, preloadRoomArt } from "./render";
 import { DEFAULT_PLANT, withTypeDefaults, plantTitle, thermalState, type PlantDesign, type PlantType, type ShuffleCell } from "./plant";
 import { prefersReducedMotion, usePrefersReducedMotion } from "./reducedMotion";
-import { bootSettings, frameChoice, setFrameChoice, type FrameChoice } from "./frameRate";
+import { bootSettings, frameChoice } from "./frameRate";
 import { hasSave, hydrateSave, peekSave, wipeSave, writeSave } from "./save";
 import { setNextNightSeed } from "./nightwatch/model";
 import { NeutronLife } from "./neutrons/NeutronLife";
@@ -73,7 +73,7 @@ import { BrowserOverlay } from "./browser/BrowserApp";
 import { readFlag, topicForDay, type Bench, type TopicId } from "./academy/curriculum";
 import { ART } from "./artFlags";
 import { PixelMenu, PixelRead } from "./PixelMenu";
-import { SettingsFields } from "./SettingsFields";
+import { SettingsSheet } from "./SettingsFields";
 import { ControlsCard } from "./ControlsCard";
 import { UI } from "./uiStrings";
 import { HoldSheet } from "./HoldSheet";
@@ -3692,6 +3692,8 @@ function FlowEvening({ s, say, who, setWho, onCab, onPrizes, onNext, refresh }: 
       if (who !== "home") {
         f[day === 1 ? `choice:flow-eve-${who}` : `choice:flow-eve-${who}-${day}`] = true;
         bumpTrust(s, who, 3);
+        // On Monday she's at the counter too, if you stayed late with her.
+        if (day === 1 && !kit && who === "mabel" && call === "told") bumpTrust(s, "elena", 3);
       }
     };
     return (
@@ -4034,7 +4036,7 @@ function PixelPortrait({ npc, mood }: { npc: NpcId; mood?: Mood }) {
 /** Not a face: the sheet, the printout or the log you are looking at, with what it says. */
 function SheetCard({ text }: { text: string }) {
   return (
-    <div className="cc-sheet" data-testid="talk-sheet" aria-hidden>
+    <div className="talk-sheet" data-testid="talk-sheet" aria-hidden>
       {text.split("\n").map((l, i) => (
         <span key={i}>{l || "\u00a0"}</span>
       ))}
@@ -4485,35 +4487,6 @@ function MuteToggle() {
   );
 }
 
-function FrameRateRow() {
-  const [fps, setFps] = useState<FrameChoice>(() => frameChoice());
-  const pick = (v: FrameChoice) => {
-    setFrameChoice(v);
-    setFps(v);
-  };
-  const chip = (id: FrameChoice, label: string) => (
-    <button
-      type="button"
-      className={fps === id ? "btn-primary" : "btn-ghost"}
-      data-testid={`fps-${id}`}
-      aria-pressed={fps === id}
-      onClick={() => pick(id)}
-    >
-      {label}
-    </button>
-  );
-  return (
-    <div className="flex flex-col gap-2" data-testid="pause-frame-rate">
-      <p className="font-mono text-[10px] tracking-widest text-subtle">{UI.frameRate}</p>
-      <div className="grid grid-cols-3 gap-2">
-        {chip("auto", "Auto")}
-        {chip("60", "60")}
-        {chip("30", "30")}
-      </div>
-    </div>
-  );
-}
-
 function PauseStage({
   s,
   desk,
@@ -4544,6 +4517,7 @@ function PauseStage({
 }) {
   const [focus, setFocus] = useState<RoomId>(s.room);
   const [help, setHelp] = useState(false);
+  const [settings, setSettings] = useState(false);
   const [book, setBook] = useState(false);
   const [paintings, setPaintings] = useState(false);
   const album = useMemo(() => {
@@ -4561,11 +4535,16 @@ function PauseStage({
   // On a shift the flow runs, the day has one thread: no arcade, no Academy, no closing early.
   const flow = flowOn(s);
   return (
-    // Solid enough to read on: the room showed through behind the words. And the way back to the game is at the top.
+    <>
+    {settings ? <SettingsSheet onClose={() => setSettings(false)} /> : null}
+    {/* Solid enough to read on: the room showed through behind the words. And the way back to the game is at the top. */}
     <div className="absolute inset-0 z-30 overflow-y-auto bg-bg/95 px-4 pb-28 pt-16 sm:px-8 sm:pt-6" data-testid="pause-stage">
       <div className="mx-auto mb-4 flex max-w-5xl items-center gap-3 pr-0 sm:pr-28">
         <button type="button" className="btn-primary" onClick={onResume}>
           Resume
+        </button>
+        <button type="button" className="btn-ghost" data-testid="pause-settings" onClick={() => setSettings(true)}>
+          {UI.menuSettings}
         </button>
         <span className="hidden text-[11px] text-subtle sm:inline">Esc works too.</span>
       </div>
@@ -4697,8 +4676,6 @@ function PauseStage({
               {UI.controls}
             </button>
             {help ? <ControlsCard onClose={() => setHelp(false)} /> : null}
-            <SettingsFields />
-            <FrameRateRow />
             {flow ? null : (
               <>
                 <button type="button" className="btn-ghost" onClick={onAcademy}>
@@ -4737,6 +4714,7 @@ function PauseStage({
         </div>
       </div>
     </div>
+    </>
   );
 }
 

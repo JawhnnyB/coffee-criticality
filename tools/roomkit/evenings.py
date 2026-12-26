@@ -76,9 +76,9 @@ def elena(s, x, y):
     with inside(s, tail): [s.curve([(x - 13 - i, y - 59), (x - 18 - i, y - 56), (x - 20 - i * .4, y - 48), (x - 20, y - 38)], .6, dark if i % 2 else lit, .8) for i in range(5)]
     s.oval(x - 13.4, y - 58, 2.3, 3, '#d04a3c', .45)
 
-def shade_back(s, x, y):
+def shade_back(s, x, y, a=.62):
     """The sun's in front of them, so what you see of them is in shadow."""
-    g = s.g; g.push_group(); elena(s, x, y); mask = g.pop_group(); g.save(); g.set_operator(cairo.OPERATOR_MULTIPLY); s.ink('#8a6a86', .62); g.mask(mask); g.restore()
+    g = s.g; g.push_group(); elena(s, x, y); mask = g.pop_group(); g.save(); g.set_operator(cairo.OPERATOR_MULTIPLY); s.ink('#8a6a86', a); g.mask(mask); g.restore()
 
 def cup(s, x, y): s.poly([(x - 2.6, y - 7), (x + 2.6, y - 7), (x + 2, y), (x - 2, y)], '#f4ead8', .4); s.rect(x - 2.5, y - 5, 5, 2.4, '#8a5a38', .2)
 
@@ -214,10 +214,10 @@ def you():
 
 def camper(s, x, y):
     """Her van from the side, the back open and a light on."""
-    s.oval(x + 38, y + 1, 48, 4, INK, 0, .5); body, trim = '#e4d4b4', '#f6ead0'
+    s.oval(x + 38, y + 1, 48, 4, INK, 0, .5); body, trim = '#2c6e6a', '#f4e6c8'
     shape(s, [(x, y - 4), (x, y - 34), (x + 2, y - 42, x + 6, y - 44), (x + 58, y - 44), (x + 66, y - 43, x + 72, y - 32, x + 74, y - 22), (x + 82, y - 20, x + 84, y - 14, x + 84, y - 4)], body, .6)
     shape(s, [(x, y - 24), (x, y - 34), (x + 2, y - 42, x + 6, y - 44), (x + 58, y - 44), (x + 66, y - 43, x + 71, y - 33, x + 73, y - 24)], trim, .4)
-    s.poly([(x, y - 24), (x + 73, y - 24), (x + 74.4, y - 20.4), (x, y - 20.4)], '#3a6e6a', .3)
+    s.poly([(x, y - 24), (x + 73, y - 24), (x + 74.4, y - 20.4), (x, y - 20.4)], '#d8b04a', .3)
     for a, w in ((8, 17), (29, 17)): s.rect(x + a, y - 39, w, 12, '#3a2c3a', .4); s.rect(x + a + 1, y - 38, w - 2, 10, '#ffd890', 0); [s.rect(x + a + 1 + k * (w - 6), y - 38, 4, 10, '#6a7a4e', 0) for k in (0, 1)]
     shape(s, [(x + 50, y - 27), (x + 50, y - 39), (x + 57, y - 39), (x + 63, y - 38, x + 66, y - 32, x + 67.4, y - 27)], '#5a6a86', .4); s.line(x + 48, y - 26, x + 48, y - 6, .5, tone(body, -.35)); s.rect(x + 51, y - 17.6, 5, 1.4, '#8a8078', .2)
     s.rect(x - 2, y - 7, 88, 3.4, '#8a8078', .3); s.oval(x + 82, y - 13, 1.6, 2.4, '#fff0c8', .2); s.rect(x + 4, y - 48, 46, 2, '#4a3a34', .2); [s.rect(x + 6 + k * 14, y - 46.6, 1.4, 3, '#4a3a34', 0) for k in range(4)]; s.box(x + 12, y - 54, 18, 6, '#a04a44'); s.line(x + 6, y - 50, x + 58, y - 51, 1, '#7a4a2c')
@@ -329,6 +329,82 @@ def parlor():
     s.glow(52, 120, 90, '#c8f0a0', .16)
     return s.picture(.44)
 
+def mabel(s, x, y):
+    """Mabel from the front, behind her counter, pouring. `y` is the counter top; `x` is the middle of her."""
+    hair, dark, lit = '#c8c4c4', '#8e8a94', '#f0ece6'; card, fold = '#b0552e', '#7e3820'; skin = '#e8b890'
+    # her far arm, then the cardigan and the blouse
+    shape(s, [(x + 11, y - 26), (x + 20, y - 24, x + 22, y - 12, x + 20, y), (x + 13, y), (x + 11, y - 12)], tone(card, -.12))
+    body = [(x - 17, y + 2), (x - 18, y - 14, x - 17, y - 26, x - 10, y - 29), (x - 5, y - 31), (x + 5, y - 31), (x + 10, y - 29), (x + 17, y - 26, x + 18, y - 14, x + 17, y + 2)]
+    shape(s, body, card)
+    with inside(s, body):
+        s.rect(x + 7, y - 32, 14, 40, fold, 0, .5); s.rect(x - 18, y - 32, 6, 40, tone(card, .18), 0, .7)
+        s.poly([(x - 5, y - 32), (x + 5, y - 32), (x + 6, y + 4), (x - 6, y + 4)], '#f6ead4', .3); [s.oval(x, y - 22 + k * 7, .9, .9, '#d8a030', 0) for k in range(4)]
+        s.line(x - 5, y - 30, x - 6.4, y + 2, .8, fold); s.line(x + 5, y - 30, x + 6.4, y + 2, .8, fold)
+    s.rect(x - 3, y - 36, 6, 7, '#d8a078', .3); s.poly([(x - 6, y - 31), (x, y - 27), (x - 1, y - 33)], '#fff6e4', .3); s.poly([(x + 6, y - 31), (x, y - 27), (x + 1, y - 33)], '#fff6e4', .3)
+    # hair behind, face, hair in front, and the bun
+    s.oval(x, y - 63, 6.6, 5.6, hair, .5); s.oval(x - 1.6, y - 64.4, 3.4, 2.4, lit, 0, .8); s.oval(x, y - 49, 14, 13, hair, .55)
+    face = [(x - 10.6, y - 50), (x - 11, y - 40, x - 6, y - 34.6, x, y - 34.6), (x + 6, y - 34.6, x + 11, y - 40, x + 10.6, y - 50), (x + 9, y - 57, x - 9, y - 57, x - 10.6, y - 50)]
+    shape(s, face, skin, .4)
+    with inside(s, face): s.rect(x + 5, y - 60, 8, 30, '#c8895e', 0, .4)
+    fringe = [(x - 13.4, y - 46), (x - 14, y - 60, x - 6, y - 62.4, x, y - 62.4), (x + 6, y - 62.4, x + 14, y - 60, x + 13.4, y - 46), (x + 11, y - 48, x + 10.6, y - 54, x + 5, y - 56), (x, y - 52, x - 8, y - 54, x - 10.8, y - 50), (x - 11.4, y - 48), (x - 12, y - 46)]
+    shape(s, fringe, hair, .45); [s.curve([(x - 10 + k * 4.4, y - 61 + abs(k - 2.4) * 1.1), (x - 8 + k * 3.6, y - 58), (x - 8.4 + k * 3.8, y - 56), (x - 9 + k * 4, y - 54.6)], .55, lit if k % 2 else dark, .8) for k in range(6)]
+    # looking down at what she's pouring, and pleased about it
+    for d in (-1, 1): s.curve([(x + d * 4.6 - 2.2, y - 46.4), (x + d * 4.6 - 1, y - 45), (x + d * 4.6 + 1, y - 45), (x + d * 4.6 + 2.2, y - 46.4)], .95, '#3a2418'); s.oval(x + d * 7, y - 42, 1.9, 1.1, '#e08a70', 0, .6)
+    s.curve([(x - 2.6, y - 40), (x - 1, y - 38.6), (x + 1, y - 38.6), (x + 2.6, y - 40)], .8, '#8a3a2c')
+    # the near arm comes across to the kettle
+    shape(s, [(x - 14, y - 26), (x - 22, y - 22, x - 27, y - 18, x - 29, y - 13), (x - 25, y - 8), (x - 20, y - 11, x - 14, y - 13, x - 11, y - 14)], tone(card, .06)); s.oval(x - 28, y - 11, 3, 2.8, skin, .4)
+
+def kettle(s, x, y):
+    """Her copper one, tipped."""
+    g = s.g; g.save(); g.translate(x, y); g.rotate(-.3)
+    g.arc(0, -12, 8.4, math.pi * 1.08, math.pi * 1.92); s.ink(INK, .9); g.set_line_width(2.6); g.stroke(); g.arc(0, -12, 8.4, math.pi * 1.08, math.pi * 1.92); s.ink('#4a2a1c'); g.set_line_width(1.5); g.stroke()
+    shape(s, [(-9, -5), (-16, -10), (-17, -9), (-10, 0)], '#b8683a', .45); pot = [(-10, 0), (-12, -9, -6, -13, 0, -13), (6, -13, 12, -9, 10, 0)]; shape(s, pot, '#c87840', .5)
+    with inside(s, pot): s.oval(-4, -8, 3.4, 4, '#ffc890', 0, .75); s.rect(4, -14, 8, 16, '#8a4628', 0, .55)
+    s.oval(0, -13, 4, 1.3, '#a85c34', .3); s.oval(0, -14.6, 1.2, 1.2, '#e8b070', .25); g.restore()
+
+def cafe(her=True):
+    """Mabel's, after she's turned the sign round. Three cups out, and the kettle still going."""
+    s = Art(67); g = s.g; outings.room(s, '#7a5a44', 112, None); [s.line(x, 0, x, 112, .5, '#5e4232', .7) for x in range(3, W, 13)]; s.rect(0, 0, W, 3, '#4a3020', 0)
+    # the window: the lake again, and the same two towers
+    s.box(8, 14, 74, 66, '#6a4028'); g.save(); g.rectangle(12, 18, 66, 58); g.clip(); p = cairo.LinearGradient(0, 18, 0, 64)
+    for t, c in ((0, '#34406e'), (.45, '#8a5a86'), (.8, '#e08c78'), (1, '#ffcc90')): p.add_color_stop_rgb(t, *rgb(c))
+    g.set_source(p); g.paint(); s.ridge(56, 3, '#5a4a6e', 5, 1, 2); s.rect(12, 58, 66, 20, '#6a5a84', 0); [s.line(12 + s.rnd.uniform(0, 56), 59 + i * .8, 20 + s.rnd.uniform(0, 58), 59 + i * .8, .5, ('#f0b090', '#4a4a74')[i % 2], .7) for i in range(22)]
+    tower(s, 58, 59, 11, 18, '#5e4c66', '#f0a884'); tower(s, 69, 60, 13, 22, '#6a5470', '#f8b48c'); s.rect(44, 55, 8, 4, '#4a4058', 0); [s.glow(x, 57, 3, '#ffc860', .8) for x in (46, 50, 64)]; g.restore(); s.line(45, 18, 45, 76, 1.8, '#6a4028'); s.line(12, 47, 78, 47, 1.8, '#6a4028'); s.rect(5, 79, 80, 4, '#8a5a38', .4)
+    s.oval(20, 77, 5, 2, '#a85a3a', .4); [s.oval(20 + math.cos(a) * 5, 71 + math.sin(a) * 4, 2.6, 2, '#4f7a44', .25) for a in (0, .8, 1.6, 2.4, 3.2, 4.2, 5.2)]
+    # the wall: everything anybody ever said out loud
+    s.box(94, 10, 96, 56, '#6a4028'); s.rect(98, 14, 88, 48, '#2a3230', .3); w = 13 * 4 - 1; s.words(round(142 - w / 2), 18, 'SAID OUT LOUD', '#f0e6d0')
+    for r_ in range(4):
+        for c in range(7 if r_ < 3 else 4):
+            x, y = 104 + c * 11.4, 28 + r_ * 8.4; [s.line(x + k * 1.9, y, x + k * 1.9 - .3, y + 5, .6, '#e8dcc4', .85) for k in range(4)]; s.line(x - 1.2, y + 4, x + 6.8, y + 1, .6, '#e8dcc4', .85)
+    s.rect(98, 63, 88, 2.4, '#8a5a38', .3); s.rect(110, 61.6, 6, 1.6, '#fff4e0', .2)
+    # shelves of mugs behind her
+    for y in (34, 60):
+        s.rect(204, y, 112, 3, '#8a5a38', .4)
+        for i in range(9): x = 209 + i * 12.2; c = ('#c46e3e', '#4e7a78', '#e8d8b8', '#a04a44', '#6a7a4e', '#d8a040')[(i * 5 + y) % 6]; s.rect(x, y - 8, 7.4, 8, c, .35); s.rect(x, y - 8, 2, 8, tone(c, .25), 0, .7); s.g.arc(x + 8, y - 4, 2.3, -1.5, 1.5); s.ink(tone(c, -.1)); s.g.set_line_width(1); s.g.stroke()
+    s.rect(204, 6, 112, 2.4, '#8a5a38', .3); [s.rect(210 + i * 21, 8.4, 15, 9, ('#d8c8a0', '#a86a3a', '#8a9a7a')[i % 3], .35) for i in range(5)]
+    mabel(s, 254, 106)
+    # the counter: a cake under glass, the cups, the kettle
+    s.poly([(-4, 104), (324, 104), (324, 113), (-4, 113)], '#b8824e', .4); s.rect(-4, 104, 330, 1.6, '#ffd8a0', 0, .8); s.rect(-4, 113, 330, 70, '#7a4a2e', .4); [s.rect(-2 + i * 41, 120, 35, 50, '#8a5636', .4) for i in range(8)]; s.rect(-4, 113, 330, 3, '#4a2c1c', 0, .8)
+    s.oval(298, 103, 17, 2.6, '#e8dcc4', .4); s.rect(286, 91, 24, 11, '#6a3a24', .4); s.rect(286, 91, 24, 3, '#f0c8b0', .3); s.rect(286, 97, 24, 1.6, '#f0c8b0', 0); g.arc(298, 101, 16, math.pi, 0); s.ink('#e8f4f4', .26); g.fill_preserve(); s.ink('#ffffff', .7); g.set_line_width(.8); g.stroke(); s.oval(298, 84, 1.6, 1.6, '#e8dcc4', .3); s.line(287, 95, 290, 89, 1.1, '#ffffff', .6)
+    kettle(s, 222, 97); s.line(207.6, 95, 206, 103, 1.2, '#6a3a20', .9)
+    for x, c in ((205, '#e8d8b8'), (92, '#4e7a78')): s.rect(x - 4, 100, 8, 9, c, .4); s.rect(x - 4, 100, 2.2, 9, tone(c, .3), 0, .7); s.oval(x, 100, 4, 1.2, '#3a2018', .3); s.g.arc(x + 4.6, 104.4, 2.4, -1.5, 1.5); s.ink(c); s.g.set_line_width(1.2); s.g.stroke()
+    if not outings.MOMENT:
+        for x in (205, 92):
+            for i in range(9): t = i / 8; s.oval(x + math.sin(t * 5 + x) * 2, 97 - t * 17, 1 + 2.6 * t, 1.6 + 2 * t, '#fff0dc', 0, .32 * (1 - t))
+    # her keys, with the little plastic dragon on them
+    if her: s.oval(68, 107.6, 3.4, 1.9, '#d8dcd8', .4); s.oval(68, 107.6, 2, .9, '#a87848', 0); s.line(71, 108, 79, 109.6, 1.5, '#e8e8e0'); s.line(70, 109, 75, 111.4, 1.5, '#d8b050'); s.oval(61, 108.6, 3.4, 2.4, '#6ab064', .4)
+    # stools, and who's on them
+    for x in (120, 184): s.oval(x, 178, 20, 3, INK, 0, .4); s.rect(x - 1.6, 156, 3.2, 26, '#5a5a60', .3); s.oval(x, 153, 17, 4.6, '#6a2a28', .5); s.oval(x, 151, 17, 4.4, '#a83a38', .4)
+    if her: elena(s, 120, 150); shade_back(s, 120, 150, .22)
+    # three lamps on long cords
+    s.dim('#8a6a78', .5)
+    for x in (88, 197, 312):
+        s.line(x, 0, x, 20, .9, '#2a1a14'); s.poly([(x - 4, 20), (x + 4, 20), (x + 11, 29), (x - 11, 29)], '#b06a38', .5); s.line(x - 8, 26.4, x - 4, 21.4, 1.1, '#ffcf98', .8); s.oval(x, 29, 11, 1.7, '#fff2cc', .2); s.glow(x, 31, 60, '#ffc878', .55, .9); s.glow(x, 104, 62, '#ffc070', .34, .4)
+    if her:
+        for pts in ([(123, 76.4), (130, 77.6, 134, 85, 133, 94)], [(135, 111), (139, 115, 139.4, 123, 138, 130)]): g.move_to(*pts[0]); g.curve_to(*pts[1]); s.ink('#ffd090', .8); g.set_line_width(1); g.stroke()
+    s.glow(46, 46, 50, '#f0a088', .22)
+    return s.picture(.4)
+
 def office():
     """Holt's, with the door open. He isn't in the picture, so it's Colt's as well."""
     s = Art(63); outings.room(s, '#6a5440', 108, '#6a4028', 150); s.rect(0, 72, W, 36, '#5a3a26', .3); [s.rect(6 + i * 32, 77, 26, 26, '#6a4630', .35) for i in range(10)]; s.rect(0, 70, W, 2.4, '#8a5e3c', .3)
@@ -374,8 +450,8 @@ def home():
     s.dim('#a08a90', .3); s.poly([(162, 104), (238, 104), (150, 184), (40, 184)], '#ffd890', 0, .3); s.poly([(172, 112), (236, 112), (206, 164), (130, 164)], '#ffe8a8', 0, .32); s.line(196, 104, 90, 184, 2.4, '#8a6a50', .3); s.glow(212, 56, 120, '#ffd890', .42); s.glow(150, 140, 100, '#ffc878', .22)
     return s.picture(.4)
 
-PLACES = {'title-dawn': title, 'eve-tailgate': tailgate, 'eve-van': lambda: tailgate(False), 'eve-lot': lot, 'eve-parlor': parlor, 'eve-office': office, 'eve-home': home}
-MOVING = ['title-dawn', 'eve-tailgate', 'eve-van', 'eve-lot', 'eve-parlor']
+PLACES = {'title-dawn': title, 'eve-tailgate': tailgate, 'eve-van': lambda: tailgate(False), 'eve-lot': lot, 'eve-cafe': cafe, 'eve-counter': lambda: cafe(False), 'eve-parlor': parlor, 'eve-office': office, 'eve-home': home}
+MOVING = ['title-dawn', 'eve-tailgate', 'eve-van', 'eve-lot', 'eve-cafe', 'eve-counter', 'eve-parlor']
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

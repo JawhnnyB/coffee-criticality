@@ -81,8 +81,12 @@ test("Mabel's wall has exactly one thing wrong, whichever it is", () => {
 test("rule 2: every call costs something, and the choice changes the evening", () => {
   assert.equal(W.CALLS.length, 3);
   for (const c of W.CALLS) assert.ok(c.gain && c.cost);
-  assert.deepEqual(M.evenings("told").filter((e) => e.open).map((e) => e.id), ["elena"], "telling her costs the evening");
-  assert.ok(!M.evenings("wrote").find((e) => e.id === "elena").open, "writing it up costs her company");
+  assert.deepEqual(M.evenings("told").filter((e) => e.open).map((e) => e.id), ["mabel"], "telling her costs the evening: you both end up at Mabel's counter");
+  // A sunset with somebody you met that morning is a lot (the owner, 26 December 2026).
+  assert.ok(!M.evenings("left").some((e) => e.id === "elena"), "Elena isn't an evening of her own on the first day");
+  assert.ok(M.evenings("left", 4).some((e) => e.id === "elena"), "she is by Thursday");
+  assert.ok(W.eveningScene("mabel", "told").some((l) => l.who === "elena"), "telling her gets you ten minutes with her");
+  assert.ok(!W.eveningScene("mabel", "wrote").some((l) => l.who === "elena"), "writing it up costs her company");
   assert.ok(M.evenings("left").every((e) => e.open));
 });
 

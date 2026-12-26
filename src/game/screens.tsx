@@ -226,7 +226,7 @@ export function LineChart({
   const ticks: number[] = [];
   for (let y = lo; y <= hi + step / 2; y += step) ticks.push(y);
   const d = Math.max(0, Math.min(3, Math.ceil(-Math.log10(step) - 1e-9) + (step / 10 ** Math.floor(Math.log10(step)) === 2.5 ? 1 : 0)));
-  const text = { fontFamily: "var(--font-body)", fontSize: 13 } as const;
+  const text = { fontFamily: "var(--font-body)", fontSize: 14 } as const;
   // The word on the level goes to whichever end the line is further from.
   const off = (p: Pt | undefined) => (p && mark ? Math.abs(Y(p[1]) - Y(mark.v)) : 0);
   const atEnd = off(pts[pts.length - 1]) >= off(pts[0]);

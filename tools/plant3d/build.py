@@ -26,7 +26,7 @@ def view(name, glb, meta):
         shutil.copy(f, to / f.name)
     for f in (glb, meta):
         shutil.copy(f, to / "models" / f.name)
-    font = HERE.parents[1] / "public" / "fonts" / "departure-mono-400.woff2"
+    font = HERE.parents[1] / "tools" / "artkit" / "faces" / "departure-mono-400.woff2"
     shutil.copy(font, to / font.name)
     core = json.loads((HERE.parents[1] / "src" / "game" / "core3dData.json").read_text())[name]
     s = core["states"][0]

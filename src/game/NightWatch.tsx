@@ -143,12 +143,12 @@ function LiveFeeds({ s }: { s: GameState }) {
               <span style={{ position: "relative", display: "block", aspectRatio: "16 / 9", overflow: "hidden" }}>
               <img src={file} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
               <span aria-hidden style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px)" }} />
-                <span style={{ position: "absolute", right: 4, bottom: 3, padding: "0 4px", background: PAL.ink, color: PAL.cream, fontFamily: "var(--font-mono, monospace)", fontSize: 13 }}>
+                <span style={{ position: "absolute", right: 4, bottom: 3, padding: "0 4px", background: PAL.ink, color: PAL.cream, fontFamily: "var(--font-mono, monospace)", fontSize: 14 }}>
                   <span aria-hidden style={{ color: "#ff5a4e" }}>● </span>
                   {stamp}
                 </span>
               </span>
-              <span style={{ display: "block", padding: "3px 6px", color: PAL.cream, fontFamily: "var(--font-mono, monospace)", fontSize: 13, lineHeight: 1.3 }}>
+              <span style={{ display: "block", padding: "3px 6px", color: PAL.cream, fontFamily: "var(--font-mono, monospace)", fontSize: 14, lineHeight: 1.3 }}>
                 CAM {String(n).padStart(2, "0")} · {c.name}
               </span>
             </button>

@@ -328,7 +328,7 @@ function Compare({ yours, base, runs }: { yours: Ran[]; base: Ran; runs: boolean
   const Hh = 230, L = 44, R = 14, T = 24, B = 40;
   const X = (d: number) => L + ((d - x0) / (x1 - x0)) * (w - L - R);
   const Y = (h: number) => T + ((y1 - Math.min(h, y1)) / (y1 - y0)) * (Hh - T - B);
-  const text = { fontFamily: "var(--font-body)", fontSize: 13 } as const;
+  const text = { fontFamily: "var(--font-body)", fontSize: 14 } as const;
   const xt: number[] = [];
   for (let d = x0; d <= x1; d += Math.max(20, Math.ceil((x1 - x0) / 80) * 20)) xt.push(d);
   const yt: number[] = [];

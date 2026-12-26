@@ -5,7 +5,7 @@
 
 @font-face {
   font-family: "CCPixel3x5";
-  src: url("/art/ui/CCPixel3x5.ttf") format("truetype");
+  src: url("/art/ui/CCPixel3x5-thick.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: block;
@@ -13,21 +13,22 @@
 
 @font-face {
   font-family: "CCPixel5x7";
-  src: url("/art/ui/CCPixel5x7.ttf") format("truetype");
+  src: url("/art/ui/CCPixel5x7-thick.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: block;
 }
 
 /* Departure Mono, SIL OFL 1.1. Files and licence: public/fonts/. It replaced the older body face on 22 December
-   2026, whose B read as G and whose 5 and 2 read as S. This one also carries Greek and the maths signs. */
+   2026, whose B read as G and whose 5 and 2 read as S. This one also carries Greek and the maths signs.
+   All three faces are thicker cuts since 26 December 2026 ("too thin in some places"): tools/artkit/thicker.py. */
 @font-face {
   font-family: "Departure Mono";
   font-style: normal;
   font-weight: 400;
   font-display: block;
-  src: url("/fonts/departure-mono-400.woff2") format("woff2"),
-    url("/fonts/departure-mono-400.woff") format("woff");
+  src: url("/fonts/cc-departure-500.woff2") format("woff2"),
+    url("/fonts/cc-departure-500.woff") format("woff");
 }
 
 @theme {
@@ -70,7 +71,7 @@
   --font-title: "CCPixel5x7", monospace;
   --font-tag: "CCPixel3x5", monospace;
   --text-body: 16px;
-  --text-small: 14px;
+  --text-small: 15px;
   --text-title: 30px;
   --text-title-sm: 20px;
   --text-tag: 20px;
@@ -118,9 +119,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    html:not([data-motion="full"]) *,
+    html:not([data-motion="full"]) *::before,
+    html:not([data-motion="full"]) *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -130,7 +131,7 @@
   html[data-text="small"] {
     font-size: 14px;
     --text-body: 14px;
-    --text-small: 12px;
+    --text-small: 13px;
     --text-title: 24px;
     --text-title-sm: 16px;
   }
@@ -415,7 +416,7 @@
 /* Small labels were the 3x5 face at 10 px, which nobody could read. They use the body face now. */
 .art-on .cc-label-sm {
   font-family: var(--font-body) !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
   line-height: 1.2 !important;
   letter-spacing: 0 !important;
   text-transform: uppercase;
@@ -473,17 +474,35 @@
   text-rendering: optimizeSpeed;
 }
 .cc-sheet {
-  width: min(420px, 100%);
+  width: min(880px, 100%);
   background: #2a1610;
   color: #f3e6d0;
-  border: 1px solid #3b2318;
+  border: 2px solid #c8a078;
   border-radius: 0;
-  padding: 12px;
+  padding: 20px 24px;
   box-shadow: none;
 }
 .cc-sheet .cc-title {
   display: block;
   margin-bottom: 8px;
+}
+.art-on .cc-sheet h2.cc-title {
+  font-size: 40px !important;
+}
+.cc-set-h {
+  margin: 0 0 8px;
+  font-family: var(--font-title);
+  font-size: 24px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #f0c878;
+}
+.cc-set-note {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+  color: #dccbb0;
 }
 .cc-hit {
   position: absolute;
@@ -725,7 +744,7 @@
   100% { transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cc-juice {
+  html:not([data-motion="full"]) .cc-juice {
     animation: none;
     box-shadow: none;
   }
@@ -767,11 +786,11 @@
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .cc-paper-in,
-  .cc-fade-in,
-  .cc-plant-in,
-  .cc-plant-out,
-  [data-testid="scene-line"] {
+  html:not([data-motion="full"]) .cc-paper-in,
+  html:not([data-motion="full"]) .cc-fade-in,
+  html:not([data-motion="full"]) .cc-plant-in,
+  html:not([data-motion="full"]) .cc-plant-out,
+  html:not([data-motion="full"]) [data-testid="scene-line"] {
     animation: none !important;
   }
 }
@@ -1085,7 +1104,7 @@
   background: #c4783a;
   padding: 6px 10px;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   text-transform: uppercase;
   color: #1a1410;
 }
@@ -1122,7 +1141,7 @@
   background: #c4783a;
   color: #1a1410;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   text-transform: uppercase;
   line-height: 1.2;
 }
@@ -1243,7 +1262,7 @@
 }
 .cab-coach small {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   color: #8a4820;
 }
 .cab-learn {
@@ -1360,7 +1379,7 @@
   padding-block: 4px;
 }
 .cab-btn[data-use] {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.15;
   background: #e8a03c;
 }
@@ -1500,12 +1519,12 @@
   40% { transform: translateY(-4px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cab-ticket,
-  .cab-ticket.cab-out,
-  .cab-coins i,
-  .cab-host p,
-  .cab-face,
-  .cab-bar i {
+  html:not([data-motion="full"]) .cab-ticket,
+  html:not([data-motion="full"]) .cab-ticket.cab-out,
+  html:not([data-motion="full"]) .cab-coins i,
+  html:not([data-motion="full"]) .cab-host p,
+  html:not([data-motion="full"]) .cab-face,
+  html:not([data-motion="full"]) .cab-bar i {
     animation: none;
   }
 }
@@ -1516,7 +1535,7 @@
   }
   .cabinet-screen .cab-host p,
   .cabinet-screen .cab-hud {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 /* Mabel's prize case (PrizeShelf.tsx): glass, a velvet shelf, and a jar with your tokens in it. */
@@ -1795,7 +1814,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .prize .prize-stand img {
+  html:not([data-motion="full"]) .prize .prize-stand img {
     animation: none !important;
   }
 }
@@ -1895,8 +1914,8 @@ video[poster*="/art/gen/stills/"] {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .cc-backdrop-in,
-  .cc-backdrop-out {
+  html:not([data-motion="full"]) .cc-backdrop-in,
+  html:not([data-motion="full"]) .cc-backdrop-out {
     animation: none;
   }
 }
@@ -1931,9 +1950,9 @@ video[poster*="/art/gen/stills/"] {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .cc-face,
-  .cc-face-pop,
-  .cc-emote {
+  html:not([data-motion="full"]) .cc-face,
+  html:not([data-motion="full"]) .cc-face-pop,
+  html:not([data-motion="full"]) .cc-emote {
     animation: none !important;
   }
 }
@@ -2163,7 +2182,7 @@ h1.cc-logo.cc-logo {
 .nw-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .nw-calls { display: grid; gap: 6px; }
 .nw-call { text-align: left; }
-.nw-call small { display: block; margin-top: 1px; font-size: 13px; line-height: 1.25; color: #dcc8aa; }
+.nw-call small { display: block; margin-top: 1px; font-size: 14px; line-height: 1.25; color: #dcc8aa; }
 
 .nw-say { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 12px; align-items: center; min-height: 84px; padding: 8px 12px; border: 2px solid #8a4820; background: #221c16; }
 .nw-say img { flex: none; width: 48px; height: 48px; image-rendering: pixelated; background: #e9dcc3; }
@@ -2196,7 +2215,9 @@ h1.cc-logo.cc-logo {
 .nw-left h3 { font-family: var(--font-body); font-size: 15px; font-weight: 400; color: #6a2a14; margin: 0 0 4px; }
 .nw-left p + p { margin-top: 4px; }
 .nw-left p[data-kind="accident"] { padding: 6px 8px; margin: 4px -4px; background: #f0c22e; color: #16110d; border-left: 6px solid #b01f6e; }
-.cc-sheet { width: 192px; height: 192px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 14px; border: 4px solid #3b2318; background: repeating-linear-gradient(#fbf3dc 0 22px, #d9cba8 22px 24px); color: #3b2318; font-family: var(--font-mono, monospace); font-size: 22px; line-height: 1.15; text-align: center; transform: rotate(-1.5deg); }
+/* The sheet, the printout or the log in a talk (GameApp SheetCard). It was called cc-sheet too, and squeezed the settings
+   menu into 192 pixels. */
+.talk-sheet { width: 192px; height: 192px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 14px; border: 4px solid #3b2318; background: repeating-linear-gradient(#fbf3dc 0 22px, #d9cba8 22px 24px); color: #3b2318; font-family: var(--font-mono, monospace); font-size: 22px; line-height: 1.15; text-align: center; transform: rotate(-1.5deg); }
 .nw-halves { margin: 0 0 10px; padding: 0 0 10px; border-bottom: 2px solid #c9b28d; }
 .nw-halves b { display: block; font-weight: 400; font-size: 14px; color: #a3321c; }
 .nw-halves p[data-good="1"] b { color: #3f6b46; }
@@ -2222,10 +2243,10 @@ h1.cc-logo.cc-logo {
   .nw-board { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 6px; gap: 6px; }
   .nw-group { gap: 4px; }
   .nw-h { font-size: 14px; }
-  .nw-tile { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 42px; padding: 3px 6px; font-size: 13px; line-height: 1.2; }
+  .nw-tile { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 42px; padding: 3px 6px; font-size: 14px; line-height: 1.2; }
   .nw-tile span { min-width: 0; }
   .nw-tile b { flex: none; font-size: 16px; text-align: right; }
-  .nw-tile u { display: block; font-size: 13px; line-height: 1; }
+  .nw-tile u { display: block; font-size: 14px; line-height: 1; }
   .nw-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .nw-log { grid-column: 1 / -1; order: 3; }
   .nw-mugbox { padding: 8px; gap: 8px; }
@@ -2236,7 +2257,7 @@ h1.cc-logo.cc-logo {
   .nw-long { display: none; }
   .nw-short { display: inline; }
   .nw-cams { gap: 4px; margin-top: 6px; }
-  .nw-cam { font-size: 13px; padding: 3px 4px; text-align: center; }
+  .nw-cam { font-size: 14px; padding: 3px 4px; text-align: center; }
   .nw-side { gap: 6px; }
   .nw-calls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .nw-call:last-child { grid-column: 1 / -1; }
@@ -2248,7 +2269,8 @@ h1.cc-logo.cc-logo {
   .nw-row img { max-width: 260px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nw-tile[data-alarm="1"], .nw-cam[data-alarm="1"] { animation: none; }
+  html:not([data-motion="full"]) .nw-tile[data-alarm="1"],
+ html:not([data-motion="full"]) .nw-cam[data-alarm="1"] { animation: none; }
 }
 
 /* Two lists read against each other (flow/WeekScreens.tsx): every row sits beside its own copy, however it wraps. */

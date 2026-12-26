@@ -70,6 +70,11 @@ const bay = (src: Pixels, skip: Box[] = [], rise = 30): Effect[] => {
     beacon(222, 48, 3, RED, 4), beacon(246, 41, 3, RED, 4, 0.5), rustle([0, 108, 320, 118], () => true, 12, 0.4, things), birds([{ t: 13, y: 40, n: 3, for: 22 }], [74, 52, 78], [[196, 0, 320, 120], ...skip]),
   ];
 };
+/** Mabel's counter after hours: two cups steaming, three lamps, and the lake in the window. */
+const counter = (): Effect[] => [
+  steam(205, 98, { n: 7, rise: 20, lean: 3, r0: 1, r1: 3.6, col: [255, 236, 212], a: 0.5, every: 5, sway: 2 }), steam(92, 98, { n: 7, rise: 20, lean: 3, r0: 1, r1: 3.6, col: [255, 236, 212], a: 0.5, every: 5, sway: 2 }),
+  lamp(88, 31, 40, 0.05), lamp(197, 31, 40, 0.05, 0.33), lamp(312, 31, 30, 0.05, 0.6), glints(rect([12, 59, 44, 75]), 7, [255, 214, 176], 0.5), motes([60, 34, 270, 100], 10, [255, 226, 180], 0.4), moth(197, 32, 9),
+];
 const cabin = (): Effect[] => [bulbs([...strung(52, 16, 160, 7, 4, 7), ...strung(160, 7, 268, 16, 4, 7)], 7, 0.3), motes([70, 126, 250, 178], 9, [255, 224, 176], 0.45)];
 
 export const MOVING: Record<string, Moving> = {
@@ -194,6 +199,8 @@ export const MOVING: Record<string, Moving> = {
   "eve-tailgate": { base: pic("eve-tailgate-m"), make: (src) => [through(DOORWAY, bay(src, [[107, 40, 156, 122]])), sway([108, 60, 117, 84], { amp: 1, turns: 9 }), ...cabin()] },
   "eve-van": { base: pic("eve-van-m"), make: (src) => [through(DOORWAY, bay(src)), ...cabin()] },
   "eve-lot": { base: pic("eve-lot-m"), make: (src) => [...bay(src, [[97, 103, 147, 124], [158, 90, 262, 150]], 34), lamp(92, 138, 46, 0.05, 0.34), moth(93, 49, 8), windowOn([{ box: [275, 81, 278, 84], on: 21, off: 44 }])] },
+  "eve-cafe": { base: pic("eve-cafe-m"), make: () => counter() },
+  "eve-counter": { base: pic("eve-counter-m"), make: () => counter() },
   "eve-parlor": { base: pic("eve-parlor-m"), make: () => [playing([[28, 62, 72, 92], [102, 62, 146, 92], [176, 62, 220, 92], [250, 62, 294, 92]]), lamp(160, 16, 110, 0.06, 0.3), motes([10, 100, 310, 170], 9, [220, 200, 240], 0.4)] },
   "eve-office": { make: () => [lamp(90, 104, 100, 0.07), beacon(129, 33, 3, RED, 4), moth(90, 94, 10), motes([64, 76, 128, 124], 8)] },
   "eve-home": { make: () => [sway([150, 6, 166, 96], { amp: 1.2, turns: 5 }), sway([234, 6, 250, 96], { amp: 1.2, turns: 4, ph: 0.4 }), shade([44, 104, 296, 180], 0.42, 150, 0.14, { crossings: 1 }), motes([120, 40, 236, 160], 16, [255, 236, 190], 0.65)] },

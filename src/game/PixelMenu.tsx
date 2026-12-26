@@ -7,8 +7,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { isMuted, setMuted, unlockAudio } from "./audio";
 import { TITLE } from "./content";
-import { frameChoice, setFrameChoice, bootSettings, type FrameChoice } from "./frameRate";
-import { SettingsFields } from "./SettingsFields";
+import { bootSettings, motionChoice, setReducedMotion } from "./frameRate";
+import { prefersReducedMotion } from "./reducedMotion";
+import { SettingsSheet } from "./SettingsFields";
 import { UI } from "./uiStrings";
 import { GAME_VERSION } from "./version";
 import { KnownIssues } from "./KnownIssues";
@@ -51,7 +52,8 @@ export function PixelMenu({
   const [sheet, setSheet] = useState(false);
   const [paintings, setPaintings] = useState(false);
   const [issues, setIssues] = useState(false);
-  const [fps, setFps] = useState<FrameChoice>("auto");
+  // The computer has animations off and the player hasn't said. Everything here would sit still, and nobody would know why.
+  const [held, setHeld] = useState(false);
   const [sel, setSel] = useState(0);
   // With a shift saved, going on with it comes first.
   const rows = saved ? (["continue", "begin", "settings"] as const) : (["begin", "settings"] as const);
@@ -59,6 +61,7 @@ export function PixelMenu({
   useEffect(() => {
     bootSettings();
     setMute(isMuted());
+    setHeld(prefersReducedMotion() && motionChoice() === null);
     setUp(true);
   }, []);
   // The first touch of any kind starts the music, wherever it lands.
@@ -76,10 +79,7 @@ export function PixelMenu({
     unlockAudio();
     if (id === "begin") onBegin();
     else if (id === "continue") onContinue();
-    else {
-      setFps(frameChoice());
-      setSheet(true);
-    }
+    else setSheet(true);
   };
 
   useEffect(() => {
@@ -131,7 +131,7 @@ export function PixelMenu({
           </h1>
           <p className="cc-logo-line" data-testid="game-line">{UI.hook}</p>
         </header>
-        {up ? <div className={`flex w-full flex-col gap-2 p-2 ${plantPick ? "sm:w-[440px]" : "sm:w-[320px]"}`} style={{ background: "#16110d" }} data-testid="menu-ways">
+        {up ? <div className={`flex w-full flex-col gap-2 p-2 ${plantPick || held ? "sm:w-[440px]" : "sm:w-[340px]"}`} style={{ background: "#16110d" }} data-testid="menu-ways">
           {saved ? (
             <button type="button" data-testid="continue-shift" className="btn-primary cc-begin" onClick={() => activate("continue")}>
               {UI.menuContinue}
@@ -156,6 +156,14 @@ export function PixelMenu({
               {mute ? UI.soundOff : UI.soundOn}
             </button>
           </div>
+          {held ? (
+            <div className="flex items-center gap-3 border border-[#c8a078] p-2" data-testid="motion-ask">
+              <p className="cc-menu-note">{UI.motionAsk}</p>
+              <button type="button" className="btn-ghost cc-menu-small shrink-0" data-testid="motion-ask-on" onClick={() => { setReducedMotion(false); setHeld(false); }}>
+                {UI.motionAskOn}
+              </button>
+            </div>
+          ) : null}
           <p className="cc-menu-note flex justify-between gap-2">
             <span>{UI.teaching}</span>
             <span data-testid="game-version">{GAME_VERSION}</span>
@@ -164,50 +172,17 @@ export function PixelMenu({
       </div>
       {paintings ? <Paintings onClose={() => setPaintings(false)} /> : null}
       {sheet ? (
-        <div className="absolute inset-0 z-10 flex items-center justify-center" style={{ background: "rgba(22,17,13,0.72)" }}>
-          <div className="cc-sheet" style={{ maxHeight: "92vh", overflowY: "auto" }}>
-            <h2 className="cc-title">SETTINGS</h2>
-            <p style={{ fontFamily: "var(--font-body)", fontSize: 16, margin: "10px 0 0", color: "#f3e6d0" }}>{UI.frameRate}</p>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  ["auto", "Auto"],
-                  ["60", "60"],
-                  ["30", "30"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={fps === id ? "btn-primary" : "btn-ghost"}
-                  data-testid={`fps-${id}`}
-                  aria-pressed={fps === id}
-                  onClick={() => {
-                    setFrameChoice(id);
-                    setFps(id);
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <SettingsFields />
-            <div style={{ display: "flex", gap: 8 }}>
-              <button type="button" className="cc-btn" style={{ flex: 1, width: "auto" }} onClick={onHow}>
-                HOW TO PLAY
-              </button>
-              <button type="button" className="cc-btn" style={{ flex: 1, width: "auto" }} data-testid="known-issues" onClick={() => setIssues(true)}>
-                {UI.knownIssues}
-              </button>
-            </div>
-            <button type="button" className="cc-btn" onClick={onCredits}>
-              CREDITS
-            </button>
-            <button type="button" className="cc-btn" onClick={() => setSheet(false)}>
-              BACK
-            </button>
-          </div>
-        </div>
+        <SettingsSheet onClose={() => { setSheet(false); setHeld(prefersReducedMotion() && motionChoice() === null); }}>
+          <button type="button" className="btn-ghost flex-1" onClick={onHow}>
+            {UI.howTitle}
+          </button>
+          <button type="button" className="btn-ghost flex-1" data-testid="known-issues" onClick={() => setIssues(true)}>
+            {UI.knownIssues}
+          </button>
+          <button type="button" className="btn-ghost flex-1" onClick={onCredits}>
+            {UI.credits}
+          </button>
+        </SettingsSheet>
       ) : null}
       {issues ? <KnownIssues onClose={() => setIssues(false)} /> : null}
     </div>

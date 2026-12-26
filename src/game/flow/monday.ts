@@ -171,31 +171,44 @@ export const EVENING = {
   spent: "You stayed late with Elena",
   gone: "She went home early",
 };
+/** Monday, when you've stayed late with her. Why the others aren't an option. */
+export const EVE_SHUT: Partial<Record<Evening, string>> = { holt: "It's late. His light is off", home: "Mabel has already poured yours" };
 export const EVE_NAME: Partial<Record<Evening, string>> = { mabel: "An hour in Mabel's parlor", elena: "Sit by the lake with Elena", holt: "Sit with Holt", home: "Go home" };
+/** Your first evening. Everybody's still a stranger, so it's a cup at the counter. */
+export const EVE_NAME_FIRST = "A cup at Mabel's";
 
 export interface EveLine {
   who: NpcId | null;
   text: string;
   mood?: Line["mood"];
+  /** Where you are from this line on (eveningPlaces.ts), if the words alone don't say. */
+  at?: string;
 }
+/**
+ * Monday. The first one used to be a sunset with Elena, and that's a lot for somebody you met at seven that morning (the
+ * owner, 26 December 2026). So she has ten minutes and her keys out, and Mabel's there too. The tailgate is Thursday's.
+ */
 export function eveningScene(who: Evening, call: Call): EveLine[] {
-  if (who === "elena" && call === "left") {
+  if (who === "mabel" && call === "told") {
     return [
-      { who: null, text: "Elena's sitting on the tailgate with her boots off. She moves over to make room." },
-      { who: "elena", text: "Good first day? Mine was easy. Clean log, quiet board. I could get used to that.", mood: "warm" },
+      { who: null, text: "Mabel has kept the kettle on for the two of you. Elena's keys are already on the counter.", at: "eve-cafe" },
+      // OWNER, both. Only "I'm my daughter's, in ten minutes." is new.
+      { who: "elena", text: "That's the whole reason for two sets of eyes. Everybody here is somebody's ride home.", mood: "even" },
+      { who: "elena", text: "I'm my daughter's, in ten minutes. She's six. She thinks I drive the reactor. I've stopped correcting her.", mood: "soft" },
+      { who: "mabel", text: "Off she goes. She's never once been late for that child. Five holes, love? I don't let new people win.", mood: "wry", at: "eve-counter" },
     ];
   }
-  if (who === "elena") {
+  if (who === "mabel" && call === "left") {
     return [
-      { who: null, text: "The lot is nearly empty. Elena drops the tailgate, and there's room for two." },
-      // OWNER, both
-      { who: "elena", text: "That's the whole reason for two sets of eyes. Everybody here is somebody's ride home.", mood: "even" },
-      { who: "elena", text: "She's six. She thinks I drive the reactor. I've stopped correcting her.", mood: "soft" },
+      { who: null, text: "Mabel has the kettle on. Elena is at the counter, and her keys are already out.", at: "eve-cafe" },
+      { who: "elena", text: "Good first day? Mine was easy. Clean log, quiet board. I could get used to that.", mood: "warm" },
+      { who: "mabel", text: "Off she goes, to pick up her little girl. Five holes, love? I don't let new people win.", mood: "wry", at: "eve-counter" },
     ];
   }
   if (who === "mabel") {
     return [
-      { who: null, text: "The parlor lights are on. Mabel has the golf cabinet warmed up and two coins on the glass." },
+      { who: null, text: "Mabel has the kettle on. There's a cup on the counter that somebody left half full.", at: "eve-counter" },
+      { who: "mabel", text: "That's Elena's. She's gone to get her daughter. She'd sooner have heard it from you, that's all. Sit down.", mood: "even" },
       { who: "mabel", text: "Five holes, love, and I don't let new people win. I did it once and he never shut up about it.", mood: "wry" },
     ];
   }

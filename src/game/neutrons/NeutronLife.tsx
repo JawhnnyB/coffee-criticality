@@ -93,7 +93,7 @@ export function FateChart({ kind, runs }: { kind: Kind; runs: [string, Life][] }
   const row = title + runs.length * (bar + gap) + pad;
   const H = 4 * row + 22;
   const ticks = Array.from({ length: max / 100 + 1 }, (_, i) => i * 100).filter((t) => max <= 300 || t % 200 === 0 || max === 500);
-  const text = { fontFamily: "var(--font-body)", fontSize: 13 } as const;
+  const text = { fontFamily: "var(--font-body)", fontSize: 14 } as const;
   return (
     <div ref={box} className="mt-3" data-testid="fates">
       {runs.length > 1 ? (
@@ -275,7 +275,7 @@ export function HillChart({ kind }: { kind: Kind }) {
     }
     return pts.join(" ");
   };
-  const text = { fontFamily: "var(--font-body)", fontSize: 13 } as const;
+  const text = { fontFamily: "var(--font-body)", fontSize: 14 } as const;
   const small = h.H < 300;
   return (
     <div ref={box} className="mt-2">

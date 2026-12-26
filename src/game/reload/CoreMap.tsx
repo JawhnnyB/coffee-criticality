@@ -69,7 +69,7 @@ export function QuarterMap({ cells, on, ok, onPick, label, ringed, testId }: {
               outline: picked ? "3px solid #ffffff" : ringed === g ? "3px solid #f6efe2" : "none",
               outlineOffset: -3,
               fontFamily: "var(--font-body)",
-              fontSize: 13,
+              fontSize: 14,
               lineHeight: 1,
             }}
           >

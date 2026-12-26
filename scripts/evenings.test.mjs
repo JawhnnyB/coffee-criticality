@@ -18,9 +18,11 @@ const [P, M, D, L, { MOVING }] = await Promise.all(["flow/eveningPlaces", "flow/
 const PEOPLE = ["mabel", "elena", "holt", "tommy", "marcus", "jordan", "priya"];
 /** Every evening there is: who, the line you arrive on, and where that is. */
 const all = [];
-for (const who of ["mabel", "elena", "holt", "home"]) for (const call of ["told", "left"]) all.push([1, 1, who, M.eveningScene(who, call)[0].text]);
+const firstWeek = [];
+for (const who of ["mabel", "holt", "home"]) for (const call of ["told", "wrote", "left"]) { const l = M.eveningScene(who, call); firstWeek.push([1, l]); if (!l[0].at) all.push([1, 1, who, l[0].text]); }
 for (const day of [2, 3, 4]) for (const who of [...PEOPLE, "home"]) for (const call of ["told", "left"]) {
   const first = D.laterEvening(day, who, call)[0].text;
+  firstWeek.push([day, D.laterEvening(day, who, call)]);
   // Nobody offers an evening with Priya in the first week, so there's nothing written for one.
   if (who === "home" || !/^You go home/.test(first)) all.push([1, day, who, first]);
 }
@@ -40,7 +42,7 @@ test("every evening has a painted place, with a picture and something moving in 
     assert.ok(MOVING[p.id], p.id);
     assert.ok(p.alt.length > 40, p.id);
   }
-  for (const id of Object.keys(P.EVE_PLACES)) assert.ok(all.some(([, , who, first]) => P.evePlace(who, first).id === id), `${id} is never seen`);
+  for (const id of Object.keys(P.EVE_PLACES)) assert.ok(all.some(([, , who, first]) => P.evePlace(who, first).id === id) || firstWeek.some(([, l]) => l.some((x) => x.at === id)), `${id} is never seen`);
 });
 
 test("the place fits the words", () => {
@@ -55,9 +57,25 @@ test("the place fits the words", () => {
     if (who === "home") assert.equal(id, "eve-home", first);
   }
   assert.equal(where("holt", M.eveningScene("holt", "told")[0].text), "eve-office");
-  assert.equal(where("mabel", M.eveningScene("mabel", "told")[0].text), "eve-parlor");
-  // Roped off after a bad night: you don't sit in it.
-  assert.notEqual(where("mabel", M.eveningScene("mabel", "told")[0].text, true), "eve-parlor");
+  // Roped off after a bad night: you don't sit in the parlor.
+  const golf = all.find(([, , who, first]) => who === "mabel" && where(who, first) === "eve-parlor");
+  assert.notEqual(where("mabel", golf[3], true), "eve-parlor");
+});
+
+test("Monday ends at Mabel's counter, and Elena is out of the picture once she's gone", () => {
+  for (const [day, lines] of firstWeek) for (const l of lines) if (l.at) { assert.ok(P.EVE_PLACES[l.at], l.at); assert.ok(MOVING[l.at], l.at); assert.ok(existsSync(join(root, "public", P.EVE_PLACES[l.at].src)), l.at); assert.equal(day, 1); }
+  for (const call of ["told", "left"]) {
+    let at = null;
+    for (const l of M.eveningScene("mabel", call)) { at = l.at ?? at; if (l.who === "elena") assert.equal(at, "eve-cafe", l.text); }
+    assert.equal(at, "eve-counter", "she's off to get her daughter");
+  }
+  assert.ok(M.eveningScene("mabel", "wrote").every((l) => (l.at ?? "eve-counter") === "eve-counter"));
+  // No tailgate before Thursday of the first week.
+  for (const [day, lines] of firstWeek) if (day < 4) for (const l of lines) assert.doesNotMatch(l.text, /tailgate/);
+  // The owner's lines, word for word.
+  const told = M.eveningScene("mabel", "told").map((l) => l.text).join(" ");
+  assert.ok(told.includes("That's the whole reason for two sets of eyes. Everybody here is somebody's ride home."));
+  assert.ok(told.includes("She's six. She thinks I drive the reactor. I've stopped correcting her."));
 });
 
 test("the title says what the game is called, and there's no terminal before it", () => {

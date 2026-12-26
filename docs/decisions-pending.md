@@ -1010,3 +1010,12 @@ The owner asked for steps 1 and 2 of the list: fix the opening and Monday's even
 - **The floor's k stays off Monday's page.** Monday's last card says what it is, the first time you see it.
 - **The three choices and what they cost are bigger,** 16 pixels at the smallest, on every day.
 - **Windows builds again.** It had failed since November, because two files had the same name except for a capital letter. A test now catches that. The build that came out had none of the game's layout, because the desktop version starts from its own folder and Tailwind only read that one. That's fixed too, with a test that builds it and looks. The installer isn't signed, so Windows warns before it runs.
+
+## The owner's first play on Windows (26 December 2026, Claude, on `c/first-look`, waiting for the owner)
+
+His notes after day one, and what changed:
+
+- **"We spend a night with the single mom looking at the sunset day one. That's a bit odd for a first time meeting someone."** Monday now ends at Mabel's counter. If you told Elena, she's there for ten minutes with her keys out, says his two lines, and goes to get her daughter. My choices: Tuesday is a word at her van, and the tailgate waits until Thursday, where she says she does it most weeks with whoever is still there.
+- **"The font is still overall too thin in some places to read."** All three faces are thicker, at the same widths, so no line moved. The smallest text went up a size.
+- **"The settings menu when I first open the game is too small."** It was a mistake: the night shift's paper note had the same style name and squeezed the menu to 192 pixels. It's 880 now, in two columns. "How to play", "Credits" and "Known issues" had the same problem. The pause menu opens the same screen from a button at the top.
+- **"The American flag is not waving 24/7."** It stopped whenever Windows had "Animation effects" off, along with everything else that moves, and the game had no way to turn it back on. The flag now waves whatever the setting says. Settings has Movement: Full or Less, and it beats Windows. If Windows asks for less and you've never chosen, the title offers to turn the movement on.

@@ -438,7 +438,8 @@ export function callOf(flags: Flags, day = 1): Call {
   return "left";
 }
 const EVENINGS: Record<number, Evening[]> = {
-  1: ["mabel", "elena", "holt", "home"],
+  // Monday is a first meeting, so Elena isn't an evening of her own yet. She's at Mabel's counter for ten minutes.
+  1: ["mabel", "holt", "home"],
   2: ["tommy", "mabel", "elena", "home"],
   3: ["marcus", "tommy", "mabel", "home"],
   4: ["jordan", "elena", "holt", "home"],
@@ -450,7 +451,7 @@ export function evenings(call: Call, day = 1, kit: DayKit | null = null, rested 
   return (kit?.eves ?? EVENINGS[day] ?? EVENINGS[1]).map((id) => ({
     id,
     // Holt and Mabel don't go home early over a note.
-    open: rested ? true : call === "told" ? id === who : call === "wrote" ? id !== who || id === "mabel" || id === "holt" : true,
+    open: rested ? true : call === "told" ? id === (day === 1 && !kit ? "mabel" : who) : call === "wrote" ? id !== who || id === "mabel" || id === "holt" : true,
     ...(EVE_CAB[id] ? { cab: EVE_CAB[id] } : {}),
   }));
 }

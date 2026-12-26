@@ -516,7 +516,7 @@ export const GONE: Record<2 | 3 | 4, { spent: string; gone: string }> = {
   3: { spent: "You stayed late with Marcus", gone: "He went home early" },
   4: { spent: "You stayed late with Jordan", gone: "He said good night, politely" },
 };
-type EveLine = { who: NpcId | null; text: string; mood?: Line["mood"] };
+type EveLine = { who: NpcId | null; text: string; mood?: Line["mood"]; at?: string };
 /** Evenings from Tuesday on. Mabel, Elena and Holt have a new thing to say each time you choose them. */
 export function laterEvening(day: 2 | 3 | 4, who: Evening, call: Call): EveLine[] {
   if (who === "tommy") {
@@ -557,8 +557,12 @@ export function laterEvening(day: 2 | 3 | 4, who: Evening, call: Call): EveLine[
     ? [{ who: null, text: "Mabel is polishing the golf cabinet with a tea towel." }, { who: "mabel", text: "You've got chalk on your sleeve, love. Leave it. It suits you.", mood: "warm" }]
     : [{ who: null, text: "Mabel has kept you a chair and a coin." }, { who: "mabel", text: "Second night running that you're here after hours. I did that for forty years. Go home sometimes.", mood: "wry" }];
   if (who === "elena") return day === 4
-    ? [{ who: null, text: "Elena has two paper cups on the tailgate. One is for you." }, { who: "elena", text: "One more day. Fridays are when I slow down on purpose. Everybody else speeds up.", mood: "even" }]
-    : [{ who: null, text: "The lake is flat. Elena drops the tailgate." }, { who: "elena", text: "She drew the plant for school. Three towers and a dragon. I said we only have the two towers.", mood: "soft" }];
+    ? [{ who: null, text: "Elena has two paper cups on the tailgate. One is for you." }, { who: "elena", text: "I do this most Thursdays, with whoever's still here. Last week it was Tommy. He talked to the fish.", mood: "wry" }, { who: "elena", text: "One more day. Fridays are when I slow down on purpose. Everybody else speeds up.", mood: "even" }]
+    : [
+      { who: null, text: "Elena's in the van, hunting under a seat for a crayon. There's a toy dragon buckled in beside her." },
+      { who: "elena", text: "She drew the plant for school. Three towers and a dragon. I said we only have the two towers.", mood: "soft" },
+      { who: "elena", text: "The sitter has her until seven tonight. That's one game of FISH, if you're not tired.", mood: "warm" },
+    ];
   if (who === "holt") return [
     { who: null, text: "Holt's door is open. He is sitting down, but he stands when he sees you." },
     { who: "holt", text: "I tidied a log once. Years ago. It was a very neat page. Sit, please.", mood: "soft" },

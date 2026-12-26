@@ -40,6 +40,8 @@ import {
   cafeParts,
   CALLS,
   EVE_NAME,
+  EVE_NAME_FIRST,
+  EVE_SHUT,
   EVENING,
   eveningScene,
   type EveLine,
@@ -63,8 +65,8 @@ export const INK = "#16110d";
 export const BROWN = "#6a4a32";
 export const EDGE = "#3b2318";
 export const PAPER = "#f3e6d0";
-export const body: CSSProperties = { fontFamily: "var(--font-body)", fontSize: 15, lineHeight: 1.5, color: INK, margin: 0 };
-export const small: CSSProperties = { ...body, fontSize: 13, color: BROWN };
+export const body: CSSProperties = { fontFamily: "var(--font-body)", fontSize: 16, lineHeight: 1.5, color: INK, margin: 0 };
+export const small: CSSProperties = { ...body, fontSize: 15, color: BROWN };
 export const title: CSSProperties = { fontFamily: "var(--font-title)", fontSize: 24, lineHeight: 1.2, color: INK, margin: 0, fontWeight: 400 };
 
 /** At Colt's plant, Holt's lines are Colt's (coltVoice.ts). GameApp hands over the same voice the dialogue uses. */
@@ -642,11 +644,13 @@ export function LaterCard({ time, line, onDone }: { time: string; line: string; 
 }
 
 const EVE_WHO: Record<Exclude<Evening, "home">, string> = { mabel: "Mabel", elena: "Elena", holt: "Holt", tommy: "Tommy", marcus: "Marcus", jordan: "Jordan", priya: "Priya" };
-const eveName = (id: Evening) => EVE[id]?.name ?? EVE_NAME[id] ?? "";
+/** `first`: Monday of the first week, when nobody knows you yet. On Tuesday Elena is only as far as her van. */
+const eveName = (id: Evening, day = 0) => (day === 1 && id === "mabel" ? EVE_NAME_FIRST : day === 2 && id === "elena" ? "Walk out with Elena" : EVE[id]?.name ?? EVE_NAME[id] ?? "");
 
 /** Where the evening goes. One choice; the others stay closed. */
 export function EveningCard({ call, day = 1, kit = null, noGames = false, rested = false, jar, onPrizes, onPick }: { /** Tokens in your jar, and the way to Mabel's prize case. Neither while the parlor's shut. */ jar?: number; onPrizes?: () => void; call: Call; day?: number; /** After week 1. */ kit?: DayKit | null; /** You slept all weekend (weekend/socials.ts). */ rested?: boolean; /** The parlor is roped off. */ noGames?: boolean; onPick: (id: Evening) => void }) {
   const list = evenings(call, day, kit, rested);
+  const firstDay = day === 1 && !kit, on = kit ? 0 : day;
   const words = kit ? kit.gone : day === 1 ? { spent: EVENING.spent, gone: EVENING.gone } : GONE[day as 2];
   return (
     <div className="absolute inset-0 z-40 overflow-hidden bg-[#16110d]">
@@ -657,12 +661,12 @@ export function EveningCard({ call, day = 1, kit = null, noGames = false, rested
           <p style={{ ...body, fontSize: 17, margin: "6px 0 14px" }}>{EVENING.ask}</p>
           <div className="flex flex-col gap-2">
             {list.map((o, i) => {
-              const why = o.open ? "" : call === "told" ? words.spent : words.gone;
+              const why = o.open ? "" : call === "told" ? (firstDay && EVE_SHUT[o.id]) || words.spent : words.gone;
               return (
                 <button key={o.id} type="button" className="paper-btn flow-btn" data-testid={`eve-${o.id}`} data-first={o.open && list.findIndex((x) => x.open) === i ? "" : undefined} disabled={!o.open} onClick={() => onPick(o.id)} style={{ fontFamily: "var(--font-body)", fontSize: 17, display: "flex", alignItems: "center", gap: 14 }}>
                   {o.id === "home" ? <span aria-hidden style={{ width: 48, height: 48, flexShrink: 0 }} /> : <AnimeFace id={o.id} size={48} />}
                   <span>
-                    <span style={{ ...body, fontSize: 17, display: "block" }}>{V(noGames && o.id === "mabel" ? "Help Mabel close up" : noGames ? eveName(o.id).replace("in the parlor", "in the café").replace("Bowling with Jordan", "Sit with Jordan") : eveName(o.id))}</span>
+                    <span style={{ ...body, fontSize: 17, display: "block" }}>{V(noGames && o.id === "mabel" && !firstDay ? "Help Mabel close up" : noGames ? eveName(o.id, on).replace("in the parlor", "in the café").replace("Bowling with Jordan", "Sit with Jordan") : eveName(o.id, on))}</span>
                     {why ? <span style={{ ...small, fontSize: 15, display: "block" }}>{why}</span> : null}
                   </span>
                 </button>
@@ -687,20 +691,28 @@ export function EveningScene({ who, call, day = 1, said, look, shut = false, onP
   const l = lines[Math.min(i, lines.length - 1)];
   const lastLine = i >= lines.length - 1;
   const play = EVE[who]?.play ?? PLAY_LABEL[who];
-  const place = evePlace(who, lines[0].text, shut);
-  useEffect(() => fetchPainting(place.src), [place.src]);
+  // Where you are, unless a line says it has changed: Elena goes, and there's an empty stool.
+  const at = lines.slice(0, i + 1).reduce<string | undefined>((now, x) => x.at ?? now, undefined);
+  const place = at ? EVE_PLACES[at] : evePlace(who, lines[0].text, shut);
+  useEffect(() => {
+    fetchPainting(place.src);
+    for (const x of lines) if (x.at) fetchPainting(EVE_PLACES[x.at].src);
+    // The lines don't change while you're here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [place.src]);
   // You arrive while the first line is read. By the second, you've sat down.
-  const { back, top } = painted(place, i > 0 && place.id === "eve-tailgate" ? look : undefined);
+  const { back, top } = painted(place, i > 0 ? look : undefined);
+  const face = l.who ?? who;
   return (
     <div className="absolute inset-0 z-40 overflow-hidden bg-[#16110d]" data-testid="evening-out" data-place={place.id}>
       {back}
-      <Shade clear low testId="flow-evening-scene" label={V(eveName(who))}>
+      <Shade clear low testId="flow-evening-scene" label={V(eveName(who, said ? 0 : day))}>
         {top}
         <div className="paper cc-paper-in flex w-full max-w-[800px] items-start gap-3 p-3 sm:gap-5 sm:p-4">
-          {who !== "home" ? (
+          {face !== "home" ? (
             <>
-              <div className="hidden shrink-0 sm:block"><AnimeFace id={who} mood={(l.mood ?? "even") as Line["mood"] & string} live={!!l.who} size={96} /></div>
-              <div className="shrink-0 sm:hidden"><AnimeFace id={who} mood={(l.mood ?? "even") as Line["mood"] & string} live={!!l.who} size={48} /></div>
+              <div className="hidden shrink-0 sm:block"><AnimeFace key={face} id={face} mood={(l.mood ?? "even") as Line["mood"] & string} live={!!l.who} size={96} /></div>
+              <div className="shrink-0 sm:hidden"><AnimeFace key={face} id={face} mood={(l.mood ?? "even") as Line["mood"] & string} live={!!l.who} size={48} /></div>
             </>
           ) : null}
           <div className="min-w-0 flex-1">
@@ -795,7 +807,7 @@ export function Notebook({ time, room, beat, line, k, seen, day = 1, first = tru
       <p style={{ ...small, marginTop: 4 }}>{beatName(beat, day, first)}{seen ? ` · ${seen}` : ""}</p>
       <p style={{ ...body, fontSize: 14, marginTop: 4 }} data-testid="notebook-line">{V(line)}</p>
       {onNote ? (
-        <button type="button" className="paper-btn pointer-events-auto flow-btn" data-testid="open-note" onClick={(e) => { onNote(); (e.target as HTMLElement).blur(); }} style={{ fontFamily: "var(--font-body)", fontSize: 13, minHeight: 36, padding: "4px 8px", marginTop: 6, textAlign: "center" }}>
+        <button type="button" className="paper-btn pointer-events-auto flow-btn" data-testid="open-note" onClick={(e) => { onNote(); (e.target as HTMLElement).blur(); }} style={{ fontFamily: "var(--font-body)", fontSize: 14, minHeight: 36, padding: "4px 8px", marginTop: 6, textAlign: "center" }}>
           Your note (N)
         </button>
       ) : null}

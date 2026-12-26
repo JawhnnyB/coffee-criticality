@@ -115,6 +115,12 @@ export function textSize(): TextSize {
   return current().text;
 }
 
+/** What the player chose here: less motion, all of it, or nothing yet (then the computer's own setting decides). */
+export function motionChoice(): "less" | "full" | null {
+  const v = readStore().reducedMotion;
+  return v === true ? "less" : v === false ? "full" : null;
+}
+
 export function reducedMotionOn(): boolean {
   return current().reduced;
 }
@@ -152,7 +158,7 @@ export function setTextSize(v: TextSize) {
 
 export function setReducedMotion(on: boolean) {
   patch({ reducedMotion: on });
-  applyMotion(on);
+  applyMotion();
 }
 
 export function setShakeOn(on: boolean) {
@@ -184,9 +190,11 @@ function applyText(v: TextSize) {
   document.documentElement.dataset.text = v;
 }
 
-function applyMotion(on: boolean) {
+/** `full` beats the computer's own setting (styles.css), because somebody asked for it by name. */
+function applyMotion() {
   if (typeof document === "undefined") return;
-  if (on) document.documentElement.dataset.motion = "reduce";
+  const chose = motionChoice();
+  if (chose) document.documentElement.dataset.motion = chose === "less" ? "reduce" : "full";
   else delete document.documentElement.dataset.motion;
   if (typeof window !== "undefined") window.dispatchEvent(new Event("cc-settings"));
 }
@@ -194,7 +202,7 @@ function applyMotion(on: boolean) {
 /** Paint the saved text size and motion onto the page. Call once at startup. */
 export function bootSettings() {
   applyText(textSize());
-  applyMotion(reducedMotionOn());
+  applyMotion();
 }
 
 export { TEXT };

@@ -106,6 +106,30 @@ export function drawTowerSteam(g: Pen, t: number, still: boolean, running: boole
   }
   g.globalAlpha = was;
 }
+const FLAG_ROWS = 15, FLAG_LONG = 27;
+/** Red, cream and blue, on the side of a fold that's turned to the light, flat, and turned away. */
+const CLOTH = { red: ["#e05a4c", "#c8403a", "#9c2c30"], cream: ["#ffffff", "#fff4e0", "#d8c8b4"], blue: ["#4668a8", "#33508a", "#243a68"] } as const;
+/**
+ * The flag in the lot. It waves all the time (the owner, 26 December 2026: "not waving 24/7"). With less movement asked
+ * for it goes slower and not as far, but it never stops. Thirteen stripes won't fit in fifteen rows with a border, so
+ * there are seven, and the stars are dots.
+ */
+export function drawFlag(g: Pen, x0: number, y0: number, t: number, calm: boolean) {
+  const speed = calm ? 1.3 : 5.4, gust = 0.82 + 0.18 * Math.sin(t * (calm ? 0.3 : 0.8)), far = (calm ? 1.3 : 2.4) * gust;
+  // The free end snaps in and out a little as each fold runs off it.
+  const long = FLAG_LONG - (Math.sin(FLAG_LONG * 0.36 - t * speed) > 0.3 ? 1 : 0);
+  for (let x = 0; x < long; x++) {
+    const a = x * 0.36 - t * speed, loose = Math.min(1, x / 9), dy = Math.round(Math.sin(a) * far * loose + loose * 1.2), turn = Math.cos(a) * loose, k = turn > 0.45 ? 2 : turn < -0.45 ? 0 : 1, X = x0 + x, Y = y0 + dy;
+    px(g, X, Y - 1, "#3b2318", 1, FLAG_ROWS + 1);
+    for (let r = 0; r < 7; r++) px(g, X, Y + r * 2, CLOTH[r % 2 ? "cream" : "red"][k], 1, 2);
+    if (x < 12) {
+      px(g, X, Y, CLOTH.blue[k], 1, 8);
+      if (x % 3 === 1) { px(g, X, Y + 1, CLOTH.cream[k]); px(g, X, Y + 5, CLOTH.cream[k]); }
+      else if (x % 3 === 2) px(g, X, Y + 3, CLOTH.cream[k]);
+    }
+    if (x === long - 1) px(g, X + 1, Y - 1, "#3b2318", 1, FLAG_ROWS + 1);
+  }
+}
 /** Smoke from the two kitchens, the flag, and one lamp that wants a new tube. */
 export function drawLotLife(g: Pen, t: number, still: boolean) {
   const was = g.globalAlpha;
@@ -116,14 +140,7 @@ export function drawLotLife(g: Pen, t: number, still: boolean) {
   }
   g.globalAlpha = was;
   if (!still && Math.floor(t * 5) % 23 === 0) px(g, 579, 82, "#8a7a5a", 10, 4);
-  // Thirteen stripes won't fit in thirteen rows with a border, so there are seven, and the stars are three dots.
-  for (let x = 0; x < 22; x++) {
-    const dy = Math.round((still ? Math.sin(x / 4) : Math.sin(x / 4 - t * 5)) * 1.6 * Math.min(1, x / 8)), X = 807 + x, Y = 241 + dy;
-    px(g, X, Y - 1, "#3b2318", 1, 16);
-    for (let k = 0; k < 7; k++) px(g, X, Y + k * 2, k % 2 ? "#fff4e0" : "#c8403a", 1, 2);
-    if (x < 10) { px(g, X, Y, "#33508a", 1, 8); if (x % 3 === 1) { px(g, X, Y + 1, "#fff4e0"); px(g, X, Y + 5, "#fff4e0"); } }
-    if (x === 21) px(g, X + 1, Y - 1, "#3b2318", 1, 16);
-  }
+  drawFlag(g, 807, 241, t, still);
 }
 export function drawReactorLife(g: Pen, t: number, still: boolean) {
   const x = still ? 140 : 80 + Math.floor(t * 18) % 160;
