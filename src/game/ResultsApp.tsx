@@ -257,7 +257,7 @@ function OpenmcResults({ own }: { own: OmcPlant }) {
         <Tabs value={p} onPick={pick} label="Plant" testId="omc-plant" options={(["pwr", "bwr", "msr", "pebble"] as const).map((k) => [k, k === own ? `${NAMES[k]} (yours)` : NAMES[k]] as const)} />
       </div>
       <p className="ps-note">
-        {OPENMC.run.cases} cases on {OPENMC.run.date}, {OPENMC.run.hours} hours, with OpenMC and real nuclear data. k says whether the chain reaction grows (above 1), holds (1) or dies out (below 1).
+        {OPENMC.run.cases} cases on {OPENMC.run.date}, {OPENMC.run.hours} hours, with OpenMC and real nuclear data. {p === "bwr" ? `This core's k and power maps come from ${OPENMC.run.longer.runs} longer runs, finished ${OPENMC.run.longer.date}, ${OPENMC.run.longer.hours} hours. ` : ""}k says whether the chain reaction grows (above 1), holds (1) or dies out (below 1).
       </p>
 
       <div className="ps-grid ps-main mt-3">

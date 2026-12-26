@@ -775,7 +775,7 @@ export const CURRICULUM: Topic[] = [
       { label: "Fick's law", value: "J = −D ∇φ", cites: [{ ref: "NRCDIFF", page: "slide 7" }] },
       { label: "Monte Carlo error", value: "σ ∝ 1/√N (active batches)", cites: [{ ref: "OPENMC", page: "§7.2.1" }] },
       { label: "Inactive batches", value: "50–100 for small models, hundreds for large", cites: [{ ref: "OPENMC", page: "§7.2.2" }] },
-      { label: "This game's own OpenMC runs", value: `${O.run.cases} cases of the four plants in ${n(O.run.hours, 1)} h on ${O.run.threads} threads; each full core's k to about ± 0.0003`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
+      { label: "This game's own OpenMC runs", value: `${O.run.cases} cases of the four plants in ${n(O.run.hours, 1)} h on ${O.run.threads} threads; each full core's k to about ± 0.0003. ${O.run.longer.runs} longer runs of the boiling water core took ${n(O.run.longer.hours, 1)} h more, its k to about ± ${n(O.bwr.coreKeff.s ?? 0, 4)}`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
     ],
     questions: [
       {

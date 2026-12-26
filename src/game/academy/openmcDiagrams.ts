@@ -8,7 +8,7 @@ type Grid = readonly (readonly number[])[];
 
 /**
  * Fold a radial power map onto one quarter by averaging the four mirror-image cells, centre at q[0][0].
- * Empty (0) cells don't count. The full PWR and BWR maps carry a ~3 % Monte Carlo tilt; folding averages it out,
+ * Empty (0) cells don't count. The full PWR map carries a ~3 % Monte Carlo tilt (the BWR's is evened already); folding averages it out,
  * as core designers do with a symmetric core.
  */
 export function quarterFold(grid: Grid): { q: number[][]; peak: number; peakAt: [number, number]; mean: number } {
