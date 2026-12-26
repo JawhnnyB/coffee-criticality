@@ -30,6 +30,8 @@ def read(path):
         g = t.get_values(scores=["fission"]).reshape(ny, nx)
         a = h.get_values(scores=["fission"]).ravel()
         info = {"run": path.split("/statepoint")[0], "k": round(s.keff.n, 5), "sigma": round(s.keff.s, 5), "warm_up": int(s.n_inactive), "counted": int(s.n_batches - s.n_inactive), "neutrons": int(s.n_particles)}
+    done = json.load(open(os.path.join(SRC, "followup/runs", os.path.dirname(path), "result.json")))
+    info["seconds"] = done["seconds"]
     assert (g > 0).sum() == len(core)
     return g * len(core) / g.sum(), a / a.mean(), info
 
@@ -52,7 +54,8 @@ def state(blades, paths):
             "grid": [[round(float(v), 4) for v in row] for row in even], "axial": [round(float(v), 4) for v in sum(high) / 2]}
 
 
-out = {"states": [state(b, p) for b, p in RUNS.items()]}
+FINISHED = "2026-12-25"                                    # the day the last of them ended (followup/queue.log)
+out = {"finished": FINISHED, "states": [state(b, p) for b, p in RUNS.items()]}
 json.dump(out, open(OUT, "w"), separators=(",", ":"))
 for q in out["states"]:
     print({k: v for k, v in q.items() if k not in ("grid", "axial", "runs")})

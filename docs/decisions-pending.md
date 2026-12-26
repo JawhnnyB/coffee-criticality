@@ -996,4 +996,4 @@ The first run's map was lopsided and its peak read low. The map with all blades 
 Two longer runs at each of 25, 50, 75 and 100 % in, treated the same way as the blades-out map. The numbers and their measured errors are in `reference/openmc/README.md`. This replaces the first run's maps on the 3D core and the k values in "Blades going in" and the neutron pages. With the blades fully in, the hottest bundle goes from 1.98 to 2.22 times average.
 
 - **My choice: k now comes from the longer runs everywhere it is shown,** blades out included (1.1330, was 1.1324). This replaces the earlier choice to keep the first run's.
-- **My choice: the cold-to-hot difference stays the first run's,** 2,271 ± 31 pcm. The new k would make it about 2,224.
+- **Then updated too, at the owner's request (`c/bwr-numbers`, merged with the owner's OK on 25 December 2026):** "Cooling down" goes from 2,271 to 2,224 pcm and the delayed neutron share from 0.0067 to 0.0073, because both are worked out from that k. Results and the Academy now say the longer runs happened.

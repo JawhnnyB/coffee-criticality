@@ -10,6 +10,7 @@ never edit the .ts by hand.
 """
 import csv
 import json
+import math
 import os
 import shutil
 import sys
@@ -115,8 +116,16 @@ data = {
 }
 
 # The BWR's map and k come from two longer runs of the same core, evened out by bwr_even.py: the first run's map was lopsided.
-even = json.load(open(os.path.join(REF, "bwr_even_map.json")))["states"][0]
+longer = json.load(open(os.path.join(REF, "bwr_even_map.json")))
+even = longer["states"][0]
+runs = [q for s in longer["states"] for q in s["runs"]]
+data["run"]["longer"] = {"date": longer["finished"], "runs": len(runs), "hours": round(sum(q["seconds"] for q in runs) / 3600, 1)}
 data["bwr"]["coreKeff"] = {"v": even["k"], "s": even["s"]}
+# Two more numbers are worked out from that k: cold minus hot, and the delayed share (extract.py's formulas).
+k, s = even["k"], even["s"]
+cold, prompt = ({q: float(summary[d][q]) for q in ("keff", "sigma")} for d in ("bwr/bwr_core_cold_aro", "bwr/bwr_core_hot_aro_prompt"))
+data["bwr"]["coldMinusHotPcm"] = {"v": r(1e5 * (1 / k - 1 / cold["keff"]), 4), "s": r(1e5 * math.hypot(s / k**2, cold["sigma"] / cold["keff"] ** 2), 2)}
+data["bwr"]["kinetics"]["betaEff"] = {"v": r((k - prompt["keff"]) / k, 3), "s": r(math.hypot(s * prompt["keff"] / k**2, prompt["sigma"] / k), 2)}
 data["radialPower"]["bwr"]["grid"] = [[round(v, 3) for v in row] for row in even["grid"]]
 data["axialPower"]["bwr"]["power"] = [round(v, 3) for v in even["axial"]]
 
@@ -135,7 +144,7 @@ with open(OUT, "w") as f:
             " * Every value is {v, s}: the result and its 1σ statistical error (s is null where none applies).\n"
             " * Spectra: fuel-region flux per unit lethargy, peak 1, [upper energy in eV, value].\n"
             " * Power maps: fission rate normalised to mean 1 over fuelled cells; 0 is no fuel.\n"
-            " * The BWR's map and core k are the evened average of two longer runs (reference/openmc/bwr_even_map.json).\n"
+            " * The BWR's map and core k (and its cold-minus-hot and betaEff, worked out from k) are the evened average of two longer runs (reference/openmc/bwr_even_map.json).\n"
             " * Teaching models from public benchmark data, not design or licensing calculations.\n */\n")
     f.write("export type OmcValue = { v: number; s: number | null };\n\n")
     f.write("export const OPENMC = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + " as const;\n")

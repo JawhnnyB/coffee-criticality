@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -50,6 +50,17 @@ test("the physics has the signs and sizes a reactor physicist expects", () => {
     assert.ok(k.genTimeUs.v > 10 && k.genTimeUs.v < 5000, `${p} Λ`);
   }
   assert.ok(O.pebble.kinetics.genTimeUs.v > 10 * O.pwr.kinetics.genTimeUs.v, "graphite lifetimes are far longer than water's");
+});
+
+test("the boiling water core's k, and the numbers worked out from it, come from the longer runs", () => {
+  const { finished, states } = JSON.parse(readFileSync(join(root, "reference/openmc/bwr_even_map.json"), "utf8"));
+  const [head, ...rows] = readFileSync(join(root, "reference/openmc/summary.csv"), "utf8").trim().split(/\r?\n/).map((l) => l.split(","));
+  const first = (deck) => Number(rows.find((r) => r[0] === deck)[head.indexOf("keff")]);
+  const k = states[0].k;
+  assert.equal(O.bwr.coreKeff.v, k);
+  assert.ok(Math.abs(O.bwr.coldMinusHotPcm.v - 1e5 * (1 / k - 1 / first("bwr/bwr_core_cold_aro"))) < 1, "cold minus hot");
+  assert.ok(Math.abs(O.bwr.kinetics.betaEff.v - (1 - first("bwr/bwr_core_hot_aro_prompt") / k)) < 1e-5, "β_eff");
+  assert.deepEqual([O.run.longer.runs, O.run.longer.date], [states.flatMap((s) => s.runs).length, finished]);
 });
 
 test("power maps average 1 over fuel, and spectra peak at 1", () => {
