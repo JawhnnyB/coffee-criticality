@@ -6,7 +6,7 @@ game_data.json: reference/openmc/ on the branch g/openmc-results (run of 20 Dece
 gen/:           tools/mcnp/ on the branch c/mcnp-models (core layouts and dimensions).
 
 PWR and BWR maps are averaged over their four quarters: the loading is symmetric, so the 3 % tilt in the raw maps is
-Monte Carlo noise. The BWR with its blades out comes from two longer runs (bwr_even.py). Molten salt and pebble maps are corrected for map squares only partly inside the core.
+Monte Carlo noise. The BWR comes from two longer runs at each blade position (bwr_even.py). Molten salt and pebble maps are corrected for map squares only partly inside the core.
 """
 import json,math,os,sys
 sys.path.insert(0,sys.argv[2])
@@ -44,7 +44,9 @@ for f,c in [(0,'hot_aro')]+[(f/100,'hot_blades_%03d'%f) for f in(25,50,75,100)]:
     c='bwr/bwr_core_'+c; g,_,x0,w,n=rad(c,'mesh_f4'); g=rot4(g)
     S.append(st(c,'%d%% in'%(f*100) if f else 'Blades out',rod=f,r=nz([g[int(((j+.5)*A-x0)/w)][int(((i+.5)*A-x0)/w)] for i,j in b]),a=nz(ax(c,'mesh_f14'))))
 E=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../reference/openmc/bwr_even_map.json')))
-S[0].update(r=nz([E['grid'][int(((j+.5)*A-x0)/w)][int(((i+.5)*A-x0)/w)] for i,j in b]),a=nz(E['axial']))
+for s,e in zip(S,E['states'],strict=True):
+    assert round(s['rod']*100)==e['blades']
+    s.update(k=round(e['k'],4),s=e['s'],r=nz([e['grid'][int(((j+.5)*A-x0)/w)][int(((i+.5)*A-x0)/w)] for i,j in b]),a=nz(e['axial']))
 O['bwr']=dict(xy=[[(i+.5)*A,(j+.5)*A] for i,j in b],rods=[[gx*2*A,gy*2*A] for gx,gy in cells],w=A,h=bwr.H,states=S)
 P=5.08;R=70.485;S=[];I=[(i,j) for i in range(-14,15) for j in range(-14,15) if math.hypot(i*P,j*P)<R-1.5 and (i,j) not in[(1,1),(-1,1),(1,-1)]]
 for f,c in [(0,'base')]+[(f/100,'rods_%03d'%f) for f in(25,50,75,100)]:
