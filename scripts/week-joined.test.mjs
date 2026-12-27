@@ -252,8 +252,23 @@ test("Mabel's parlor is open every evening from Monday, before and after whoever
   // The one thing that shuts it is a rope across the door.
   assert.equal((evening.match(/onParlor=\{parlorShut \? undefined : onParlor\}/g) ?? []).length, 2);
   assert.match(app, /onParlor=\{\(\) => \{ openArcade\(s, "eod"\)/);
-  assert.match(flow, /data-testid="eve-parlor"/);
+  assert.match(flow, /testId = "eve-parlor"/);
   assert.match(flow, /testId="dusk-parlor"/);
+  // It's the first thing on the card, over the people, and it says that it doesn't use the evening up.
+  const card = flow.slice(flow.indexOf("export function EveningCard("), flow.indexOf("export function EveningScene("));
+  assert.ok(card.indexOf("<ParlorDoor") < card.indexOf("list.filter((o) => o.open || !late)"), "the arcade comes before the people");
+  assert.match(flow, /doesn't use up your evening/);
+  // Staying late with somebody costs you the other visits. They aren't listed as a row of grey buttons.
+  assert.match(card, /list\.filter\(\(o\) => o\.open \|\| !late\)/);
+});
+
+test("a game you picked off the arcade's list gives you the list back, and it's open between nights too", () => {
+  const app = read("GameApp.tsx"), nights = read("NightWatch.tsx"), hall = read("Arcade.tsx");
+  assert.match(app, /if \(hall\) openArcade\(s, from\);/);
+  assert.match(app, /if \(fromHall\.current\) openArcade\(s, from\);/);
+  assert.match(nights, /testId="night-parlor"/);
+  assert.match(nights, /if \(playing\) return null;/);
+  assert.ok(hall.indexOf('id: "after"') < hall.indexOf('id: "unit"'), "the ones for after a shift are at the top");
 });
 
 test("the van closes the week with E, and says so once if somebody is still waiting", () => {
@@ -275,6 +290,6 @@ test("one day goes into the next: the sun comes up with the day's name on it, an
 
 test("week 1 shows you nobody who isn't in the room, and whoever's day it is doesn't tell stories first", () => {
   const app = read("GameApp.tsx"), social = read("social.ts");
-  assert.match(app, /if \(who === owner && talk\) s\.dialogue = \[\{ \.\.\.talk\[0\], choices: undefined \}\];\s+else addScene\(s, false, true\);/);
-  assert.match(social, /const floor = alone \? null : dueFloorTalk/);
+  assert.match(app, /if \(who === owner && talk\) s\.dialogue = \[\{ \.\.\.talk\[0\], choices: undefined \}\];\s+else addScene\(s, false, \[\]\);/);
+  assert.match(social, /beside && !beside\.includes\(due\.with\) \? null : due/);
 });

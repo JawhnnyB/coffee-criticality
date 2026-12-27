@@ -1256,7 +1256,11 @@ export function GameApp() {
       if (s.mode === "dialogue" || roomBeatRef.current) hushUntil = performance.now() + 900;
       const f = s.flags;
       const key = (name: string) => dk(day, name);
-      if (s.mode === "brief") openFlowDay(s);
+      if (s.mode === "brief") {
+        openFlowDay(s);
+        // A new week starts here, with no sunrise for Mabel to cross the room in.
+        comeOver(s);
+      }
       if (sunriseRef.current) {
         a.interact = a.confirm = a.back = a.pause = false;
         a.moveX = a.moveY = 0;

@@ -1491,7 +1491,8 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { rect: t(16, 1, 2, 2), kind: "poster", block: false },
       { rect: t(17, 4, 2, 3), kind: "plant" },
       { rect: t(1, 10, 2, 2), kind: "plant" },
-      { rect: t(17, 10, 2, 2), kind: "lamp", block: false },
+      // A floor lamp is solid as far back as its shade would hang in front of your face. The same in the hall and Engineering.
+      { rect: t(17, 10, 2, 2), kind: "lamp", hit: [{ x: 278, y: 173, w: 20, h: 18 }] },
       // The little table between the first two armchairs, and the record player in the corner (cafe_candy.py).
       { rect: { x: 178, y: 172, w: 14, h: 12 }, kind: "table" },
       { rect: t(1, 13, 2, 2), kind: "shelf" },
@@ -1622,7 +1623,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     props: [
       // Off the runner (see roomAtlas.ts). Hit boxes are the feet, not the whole picture: the lamp's two legs and
       // the machine's bottom edge, so the player can pass behind them as in any top-down room.
-      { rect: { x: 64, y: 156, w: 32, h: 32 }, kind: "lamp", hit: [{ x: 73, y: 178, w: 15, h: 11 }] },
+      { rect: { x: 64, y: 156, w: 32, h: 32 }, kind: "lamp", hit: [{ x: 71, y: 171, w: 20, h: 17 }] },
       { rect: t(4, 1, 2, 2), kind: "poster", block: false },
       { rect: t(18, 1, 2, 2), kind: "poster", block: false },
       { rect: { x: 288, y: 150, w: 32, h: 48 }, kind: "cabinet", hit: [{ x: 288, y: 182, w: 34, h: 18 }] },
@@ -1693,7 +1694,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { rect: t(15, 1, 4, 2), kind: "board", label: "Whiteboard", block: false },
       { rect: t(1, 1, 2, 2), kind: "poster", block: false },
       { rect: t(19, 4, 2, 2), kind: "plant", hit: [{ x: 303, y: 54, w: 34, h: 44 }] },
-      { rect: t(8, 10, 2, 2), kind: "lamp", hit: [{ x: 140, y: 184, w: 13, h: 7 }] },
+      { rect: t(8, 10, 2, 2), kind: "lamp", hit: [{ x: 137, y: 171, w: 20, h: 20 }] },
     ],
     interacts: [
       { id: "trainer", rect: t(12, 6, 4, 3), label: "ΔT bench", kind: "trainer" },
