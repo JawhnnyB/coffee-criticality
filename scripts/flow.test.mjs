@@ -90,18 +90,11 @@ test("rule 2: every call costs something, and the choice changes the evening", (
   assert.ok(M.evenings("left").every((e) => e.open));
 });
 
-test("the floor's k: the weaker of the two sets it, and 1.00 is where Respect starts", () => {
-  const none = { flags: {}, reports: 0, catches: 0, hides: 0 };
-  assert.equal(M.floorK(none).k, 0.8);
-  const told = M.floorK({ flags: { "choice:flow-told": true, "choice:flow-eve-elena": true }, reports: 0, catches: 1, hides: 0 });
-  const wrote = M.floorK({ flags: { "choice:flow-wrote": true, "choice:flow-eve-mabel": true }, reports: 1, catches: 1, hides: 0 });
-  const left = M.floorK({ flags: {}, reports: 0, catches: 0, hides: 1 });
-  assert.ok(told.coffee > told.criticality, "telling someone yourself is mostly trust");
-  assert.ok(wrote.criticality > wrote.coffee, "writing it up is mostly candor");
-  assert.deepEqual([told.k, wrote.k, left.k], [0.85, 0.85, 0.7]);
-  const four = M.floorK({ flags: {}, reports: 0, catches: 4, hides: 0 });
-  assert.equal(four.k, 1);
-  assert.equal(M.floorK({ flags: {}, reports: 9, catches: 0, hides: 0 }).k, 0.8, "candor alone does not carry a floor");
+test("the floor's k: 1.000 to begin with, straight heats it, kind cools it, and hiding shuts it down", () => {
+  const k = (flags, hides = 0) => M.floorK({ flags: Object.fromEntries(flags.map((f) => [`choice:${f}`, true])), reports: 0, catches: 0, hides });
+  assert.equal(k([]), 1);
+  assert.deepEqual([k(["flow-told"]), k(["flow-wrote"]), k(["flow-eve-elena"]), k([], 1)], [1.001, 1.002, 0.999, 0.996]);
+  assert.equal(k(["flow-told", "flow-eve-elena"]), 1, "a straight thing and a kind one leave it level");
 });
 
 test("the valve: shut has a window you can hit, and past it is tight", () => {

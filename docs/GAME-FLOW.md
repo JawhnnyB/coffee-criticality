@@ -10,7 +10,7 @@ Approved by the owner on 22 December 2026, all six decisions, with one addition 
 - The core desk stands beside the vessel on Fridays, so the job is in the room you were just shown.
 - “A camera that stops flickering” became “new screens”: nothing flickers in Night Watch, but the picture does blur when you stare at it.
 - Two plants sign slightly above k = 1, at the closest setting that has a finished run: the BWR at 1.015 and the pebble bed at 1.014.
-- The floor’s k carries over. A floor at 1.00 or more is at 1.00 on the next Monday, and below that half of it fades (`overWeekend` in `floorCulture.ts`). Everything is worth the same in every week.
+- The floor’s k carries over, settled toward 1.000 by the weekend, and so does how long it has been steady (`overWeekend` in `floorCulture.ts`).
 
 **Changed after the owner played week 1 (26 December 2026).** Where this disagrees with the plan below, this wins:
 
@@ -18,7 +18,7 @@ Approved by the owner on 22 December 2026, all six decisions, with one addition 
 - **A talk is something they say, something you say, and something they say back.** Everybody you pass has one a day, in every day week, and everybody at the lake has one every Friday. The limit of four taps is for talk between two things to do; an answer you pick counts as a thing to do.
 - **One talk box everywhere,** and the person is in the room with you. No framed pictures on black, and no black "15:30" screen.
 - **Friday's builder offers all four reactors,** whichever one the letter was signed for. A different one goes in when the week changes over (`plant.next`, `changeOver` in `plant.ts`).
-- **The floor's k says what moved it** (27 December). When something you do moves it, it says what, by how much, and what k did. The end of the day lists all of it. K, or the notebook, opens a page with everything that raises it and lowers it (`flow/floorMoves.ts`, `flow/FloorK.tsx`).
+- **The floor's k is a balance, and 1.000 is the middle** (27 December). Being straight with people heats it, being kind cools it, and hiding something shuts it down until you say it. It comes halfway back overnight. At 1.006 Mabel stops it, so it can't run away. Steady two mornings running, and somebody stops you when you've read something wrong. A note says what pushed it, the end of the day lists all of it, and K opens a page about it (`floorCulture.ts`, `flow/floorMoves.ts`, `flow/FloorK.tsx`).
 - **The morning knows about the evening before,** and Holt knows about yesterday's note.
 - **Friday is on the shore,** west of the plant door, and it ends when you press E at Elena's van.
 
@@ -28,7 +28,7 @@ Approved by the owner on 22 December 2026, all six decisions, with one addition 
 - Every mistake has a morning after. Put it right, and the next morning shows what that did. Leave it, and it is worse each morning until Friday, and you can still go and say it, late.
 - Three of each week's mistakes are on nights one, two and three if you left them. The fourth waits for the last night.
 - On the Monday, Mabel asks who isn't right this morning. That is the tell.
-- Week 9's Thursday is your own number. Say that it all matches, and on a floor whose k has reached 1.00 the person you are closest to stops you. On any other floor nobody does, and the game doesn't tell you either. The ending card has a line for each way it can go.
+- Week 9's Thursday is your own number. Say that it all matches, and on a floor that has been steady for two mornings the person you are closest to stops you. On any other floor nobody does, and the game doesn't tell you either. The ending card has a line for each way it can go.
 - No week repeats a kind of job inside the week, and the four words come back harder: three points and a crew on the way in week 3, a breaker that isn't on the drawing in week 7, you leading in week 9, you teaching somebody new in week 19.
 
 ## The short version

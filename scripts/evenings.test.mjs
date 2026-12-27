@@ -103,7 +103,7 @@ test("the floor's k isn't on Monday's page until Monday's last card says what it
   assert.match(read("GameApp.tsx"), /floor=\{s\.day === 1 && !planned\(s\) \? null : <FloorLine/);
   assert.ok(!read("flow/FlowScreens.tsx").includes("The floor's k "), "the notebook only shows what it's handed");
   assert.match(M.K_FIRST, /^In a reactor, a number called k/);
-  for (const t of [M.K_FIRST, M.K_SHORT]) assert.ok(!/[!—–]/.test(t));
+  assert.ok(!/[!—–]/.test(M.K_FIRST) && M.K_FIRST.includes("1.000"));
 });
 
 test("what a choice costs is in letters as big as the rest of it", () => {

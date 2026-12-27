@@ -14,7 +14,9 @@ const SETTLE_MS = 450;
  * uses, so the Space that picks a choice does not also skip the reply line that follows. Focus moves with W/S
  * and the arrows through screenNav.ts, which already owns those keys in the talk box.
  */
-export function ChoiceList<C extends { id: string; label: string }>({ choices, onChoice, you }: { choices: C[]; onChoice: (c: C) => void; /** Your face, beside what you could say. */ you?: ReactNode }) {
+/** What sort of thing it is to say: it heats the floor or it cools it (floorCulture.ts). Never which one is right. */
+export type Tone = { word: string; color: string };
+export function ChoiceList<C extends { id: string; label: string }>({ choices, onChoice, you, tag }: { choices: C[]; onChoice: (c: C) => void; tag?: (id: string) => Tone | null; /** Your face, beside what you could say. */ you?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const list = choices.slice(0, 3);
   const latest = useRef({ list, onChoice });
@@ -58,14 +60,15 @@ export function ChoiceList<C extends { id: string; label: string }>({ choices, o
     <div className="mt-3 flex items-start gap-2">
     {you}
     <div ref={box} className="flex min-w-0 flex-1 flex-col gap-2" data-testid="talk-choices">
-      {list.map((c, i) => (
+      {list.map((c, i) => { const tone = tag?.(c.id); return (
         <button key={c.id} type="button" className="paper-btn text-left" onClick={() => onChoice(c)}>
           <span className="mr-2 font-mono text-[11px] opacity-60" aria-hidden="true">
             {i + 1}
           </span>
           {c.label}
+          {tone ? <span data-testid="tone" className="float-right ml-3" style={{ color: tone.color, background: "#fff6e2", border: `1px solid ${tone.color}`, padding: "0 6px", fontSize: 14, lineHeight: 1.4 }}>{tone.word}</span> : null}
         </button>
-      ))}
+      ); })}
       <p className="text-[11px] text-[#6a4a32]">Press 1–{list.length}, or W/S and Enter.</p>
     </div>
     </div>

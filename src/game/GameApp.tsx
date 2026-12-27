@@ -78,7 +78,7 @@ import { ControlsCard } from "./ControlsCard";
 import { UI } from "./uiStrings";
 import { HoldSheet } from "./HoldSheet";
 import { makeStableHandlers } from "./stableHandlers";
-import { ChoiceList } from "./ChoiceList";
+import { ChoiceList, type Tone } from "./ChoiceList";
 import { GoOn, HeartRow, TalkBox } from "./TalkBox";
 import { callName, nearPrompt, npcOverObject } from "./nearLabel";
 import { GAME_VERSION } from "./version";
@@ -155,8 +155,9 @@ import { ShiftBar } from "./ShiftBar";
 import { PrizeShelf } from "./PrizeShelf";
 import { bestOf } from "./arcadeBook";
 import { readJar, TOYS, tokensForRun, toyState, writeJar } from "./parlorPrizes";
-import { capRows, CULTURE_INFO, cultureOf, dawnOf, floorRows, stampDawn } from "./floorCulture";
-import { DuskFloor, FloorLine, KNews, KPage } from "./flow/FloorK";
+import { CULTURE_INFO, cultureOf, dawnOf, floorKept, floorX, pushOf, stampDawn, tripFloor } from "./floorCulture";
+import { TRIP_LINE } from "./flow/floorMoves";
+import { DuskFloor, FloorLine, KNews, KPage, WAY_COLOR } from "./flow/FloorK";
 import { RETURNING_FLAG, applyCrew, readCarry, snapshotCrew, writeCarry } from "./crewCarry";
 import {
   PLANTS,
@@ -225,7 +226,7 @@ import {
   eveningOf,
   evenings,
   F,
-  floorK,
+  kOf,
   flowOn,
   flowPins,
   neededNow,
@@ -1260,7 +1261,11 @@ export function GameApp() {
         counted = things;
         // A save from before mornings were kept: today starts now.
         if (s.mode !== "brief" && !dawnOf(s.flags) && (day > 1 || planned(s))) stampDawn(s);
-        capRows(s);
+        // It can't run away. Mabel is the trip.
+        if (tripFloor(s)) {
+          pushMsg(s, TRIP_LINE);
+          playBlip("warn");
+        }
       }
       if (s.mode === "dialogue" || roomBeatRef.current) hushUntil = performance.now() + 900;
       const f = s.flags;
@@ -2142,7 +2147,7 @@ export function GameApp() {
         s.flags[F.on] = true;
         rollSeed(s.flags);
         const kept = (profileGet("floor") as Partial<Record<PlantId, FloorBase | null>> | undefined)?.[c.plant];
-        if (kept && typeof kept.coffee === "number" && typeof kept.criticality === "number") stampFloor(s.flags, kept);
+        if (kept) stampFloor(s.flags, floorKept(kept));
       }
     } else {
       s.plant = unit;
@@ -2213,7 +2218,7 @@ export function GameApp() {
     const unit = over || !was.plant ? null : changeOver(was.plant);
     writeCarry(over ? null : snapshotCrew(was, readCarry(wasPlant)), wasPlant);
     // Half of what the floor built goes with it (flow/model.ts).
-    profileSet("floor", { ...((profileGet("floor") as Record<string, unknown> | undefined) ?? {}), [wasPlant]: over ? null : keepFloor(floorK(was), wasPlant === "colt") });
+    profileSet("floor", { ...((profileGet("floor") as Record<string, unknown> | undefined) ?? {}), [wasPlant]: over ? null : keepFloor(was) });
     // The campaign moves on if the week reached its ending; a week abandoned part-way replays.
     const part = weekOf(was.flags);
     const nextCamp = advanceWeek(readCampaign(), !!was.flags[NIGHTS_STOOD], wasPlant);
@@ -2948,6 +2953,7 @@ export function GameApp() {
             bar={!deskShown && desk && barShown(mode, s.flags)}
             reserve={s.dialogue.map((l) => l.text)}
             pendingChoices={pendingChoices}
+            tones={flowOn(s) && (s.day > 1 || planned(s))}
             onChoice={(c) => {
               pickChoice(s, c);
               // The sim gives every answer a warm face. A door shut in yours isn't one.
@@ -4220,15 +4226,13 @@ function VerdictBlock({ verdict, week, plant, kind, friday = false, hallShut = f
 
 function FloorCultureCard({ s }: { s: GameState }) {
   const c = cultureOf(s);
-  const { coffee: trust, criticality: candor } = floorRows(s);
-  const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+  const k = kOf(floorX(s)).toFixed(3);
   return (
     <div className="mt-3 border border-border bg-surface px-2 py-1.5 text-[11px]" data-testid="floor-culture" data-culture={c}>
       <div className="font-mono tracking-wide text-fg">FLOOR CULTURE · {CULTURE_INFO[c].name.toUpperCase()}</div>
       <div className="text-muted">{CULTURE_INFO[c].line}</div>
       <div className="mt-0.5 text-subtle">
-        Trust {sign(trust)} · calling each other out {sign(candor)}. Backing people up builds trust; naming the problem builds calling out;
-        hiding costs both. Respect needs both.
+        k {k}. 1.000 is steady. Being straight heats it, being kind cools it, and hiding something shuts it down.
       </div>
     </div>
   );
@@ -4263,6 +4267,9 @@ function heldItem(lines: Line[], i: number): string | undefined {
   return undefined;
 }
 
+/** When two people ask what you think, one answer is kind and one is straight (floorTalks.ts). Both are honest. */
+const toneOf = (id: string): Tone | null => (!id.startsWith("floor-") ? null : pushOf(id) < 0 ? { word: "Kind", color: WAY_COLOR.kind } : { word: "Straight", color: WAY_COLOR.straight });
+
 function DialogueStage({
   line,
   item,
@@ -4278,7 +4285,10 @@ function DialogueStage({
   pendingChoices,
   onChoice,
   onContinue,
+  tones = false,
 }: {
+  /** Say which answers are kind and which are straight, once you know what that does. */
+  tones?: boolean;
   /** The computer's bar is along the bottom. */
   bar: boolean;
   look?: PlayerLook;
@@ -4325,7 +4335,7 @@ function DialogueStage({
           onTap={go}
         >
           {pendingChoices.length > 0 ? (
-            <ChoiceList choices={pendingChoices} onChoice={onChoice} you={look ? <PlayerFace look={look} /> : undefined} />
+            <ChoiceList choices={pendingChoices} onChoice={onChoice} tag={tones ? toneOf : undefined} you={look ? <PlayerFace look={look} /> : undefined} />
           ) : (
             <div className="eve-go mt-2 flex flex-col sm:flex-row sm:justify-end"><GoOn keys testId="talk-next" onClick={go} /></div>
           )}

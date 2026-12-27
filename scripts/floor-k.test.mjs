@@ -1,6 +1,8 @@
 /**
- * The floor's k: what raises it and what lowers it (floorCulture.ts, flow/floorMoves.ts, flow/FloorK.tsx).
- * The owner, 27 December 2026: "its good to have but make it clear what raises and lowers the K-eff".
+ * The floor's k (floorCulture.ts, flow/floorMoves.ts, flow/FloorK.tsx).
+ * The owner, 27 December 2026: "make it clear what raises and lowers the K-eff", and "the perfect K-eff is 1.0000 so we
+ * should make it easier to stay steady and keep it without seeing something and saying nothing or lying ... it can't reach
+ * exponential growth. We need a balance of nice and harsh personality."
  */
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -27,151 +29,213 @@ const { M, K, F, S, P, T } = await import(out);
 const shift = (part, day, flags = {}) => ({ day, room: "corridor", npcLive: {}, minutes: 600, period: "morning", timeLabel: "10:00", scores: {}, dialogue: [], culture: 28, setup: {}, desktop: {}, flags: { "flow:on": true, [`cw:${part}`]: true, ...flags }, plant: { type: "pwr" }, trust: { mabel: 10, holt: 12, elena: 60, tommy: 20, marcus: 5, priya: 30, jordan: 11 }, residue: { valve: "open", tag: "open", dose: "open", log: "open" }, reports: 0, catches: 0, hides: 0, incidentOpen: true, incidentResolved: false, floatText: [], messages: [], weekLog: [], logEntries: [], goals: [] });
 const dawn = (s) => K.stampDawn(s, s.day === 1);
 const next = (s) => { s.day += 1; s.incidentOpen = true; s.incidentResolved = false; dawn(s); };
-const call = (s, how) => S.settle(s, P.dayKit(Math.max(1, Number(Object.keys(s.flags).find((k) => k.startsWith("cw:")).slice(3))), s.day, "pwr"), how);
-const sum = (moves) => moves.reduce((a, m) => ({ coffee: a.coffee + m.coffee, criticality: a.criticality + m.criticality }), { coffee: 0, criticality: 0 });
+const part = (s) => Math.max(1, Number(Object.keys(s.flags).find((k) => k.startsWith("cw:")).slice(3)));
+const call = (s, how) => S.settle(s, P.dayKit(part(s), s.day, "pwr"), how);
+const talk = (s, id) => { s.flags[`choice:floor-${id}`] = true; return K.tripFloor(s); };
+const eve = (s) => { s.flags[`choice:flow-eve-mabel${s.day === 1 ? "" : `-${s.day}`}`] = true; };
+const sum = (moves) => moves.reduce((a, m) => a + m.x, 0);
 
-test("what the page says a thing is worth is what it's worth, on every day of every week", () => {
-  for (let part = 1; part <= 10; part++) for (let day = part === 1 ? 2 : 1; day <= 4; day++) for (const how of ["told", "wrote", "kept", "left"]) {
-    const s = shift(part, day);
+test("what the page says a thing does is what it does, on every day of every week", () => {
+  for (let w = 1; w <= 10; w++) for (let day = w === 1 ? 2 : 1; day <= 4; day++) for (const how of ["told", "wrote", "kept", "left"]) {
+    const s = shift(w, day);
     dawn(s);
-    const before = K.floorRows(s);
+    const before = K.floorX(s);
     call(s, how);
-    const now = K.floorRows(s), want = F.CALLS[how === "kept" ? "hour" : how], where = `part ${part} day ${day} ${how}`;
-    assert.deepEqual({ coffee: now.coffee - before.coffee, criticality: now.criticality - before.criticality }, { ...want }, where);
+    const want = F.CALLS[how === "kept" ? "hour" : how], where = `part ${w} day ${day} ${how}`;
+    assert.equal(K.floorX(s) - before, want, where);
     const moves = F.movesToday(s);
     assert.equal(moves.length, 1, `${where}: one thing you did is one line`);
-    assert.deepEqual(sum(moves), { ...want }, where);
+    assert.equal(sum(moves), want, where);
   }
   // Monday of week 1 is the same as any other day, and it has no morning of its own.
   const s = shift(1, 1, { "choice:flow-told": true, "flow:told": true });
-  s.catches = 1;
   s.residue.valve = "caught";
-  assert.deepEqual(F.movesToday(s).map((m) => [m.text, m.coffee, m.criticality]), [["You told Elena yourself.", 2, 1]]);
+  assert.deepEqual(F.movesToday(s).map((m) => [m.text, m.x]), [["You told Elena yourself.", 1]]);
+  for (const r of F.HEATS) assert.ok(r.x > 0, r.text);
+  for (const r of [...F.COOLS, ...F.SHUTS]) assert.ok(r.x < 0, r.text);
 });
 
-test("the day's list always adds up to what the rows did", () => {
-  const ids = Object.keys(K.CHOICE_AXES).filter((id) => !/^flow-(told|wrote|hour|late)/.test(id));
+test("the day's list always adds up to what the needle did", () => {
+  const ids = Object.keys(K.CHOICE_AXES).filter((id) => !/^flow-(told|wrote)/.test(id) && K.pushOf(id));
   let seed = 7;
   const rnd = (n) => (seed = (seed * 16807) % 2147483647) % n;
   for (let run = 0; run < 400; run++) {
-    const s = shift(2 + rnd(9), 1);
+    const s = shift(2 + rnd(9), 1, run % 3 ? {} : { "plant:colt": true });
     dawn(s);
     for (;;) {
-      const raw = K.cultureAxes(s);
-      const how = ["told", "wrote", "kept", "left", "lost"][rnd(5)];
-      call(s, how);
-      if (s.day > 1 && rnd(2) && S.tellLate(s, s.day - 1)) assert.ok(F.movesToday(s).some((m) => m.id === "late"));
-      for (let i = rnd(4); i > 0; i--) s.flags[`choice:${ids[rnd(ids.length)]}`] = true;
-      if (rnd(3) === 0) s.flags["choice:floor-c2-holt-marcus-c"] = true;
+      const from = K.floorX(s);
+      call(s, ["told", "wrote", "kept", "left", "lost"][rnd(5)]);
+      if (s.day > 1 && rnd(2)) S.tellLate(s, s.day - 1);
+      for (let i = rnd(3); i > 0; i--) { s.flags[`choice:${ids[rnd(ids.length)]}`] = true; K.tripFloor(s); }
       if (rnd(6) === 0) s.flags["gift:tommy"] = true;
-      const now = K.cultureAxes(s);
-      assert.deepEqual(sum(F.movesToday(s)), { coffee: now.trust - raw.trust, criticality: now.candor - raw.candor }, `run ${run} day ${s.day} ${how}`);
-      for (const m of F.movesToday(s)) assert.ok(m.id !== "other", `run ${run}: something moved that has no name: ${JSON.stringify(m)}`);
+      K.tripFloor(s);
+      if (K.floorX(s) > K.FLOOR.lo) assert.equal(from + sum(F.movesToday(s)), K.floorX(s), `run ${run} day ${s.day}: ${JSON.stringify(F.movesToday(s))}`);
       if (s.day === 4) break;
       next(s);
     }
   }
 });
 
-test("hiding something always shows, however good the week has been", () => {
-  const s = shift(1, 1, { "choice:flow-told": true });
-  s.catches = 1;
-  for (let d = 2; d <= 3; d++) { next(s); call(s, "told"); s.flags[`choice:flow-eve-elena-${d}`] = true; s.flags[`choice:floor-x${d}-c`] = true; s.flags[`choice:floor-y${d}-c`] = true; }
-  next(s);
-  s.flags["choice:floor-z-c"] = s.flags["choice:floor-z-t"] = true;
-  K.capRows(s);
-  const good = M.floorK(s).k;
-  assert.ok(good >= 1.05, String(good));
-  call(s, "left");
-  assert.ok(M.floorK(s).k <= good - 0.05, `${good} to ${M.floorK(s).k}`);
-  // At the very top, one more kindness first doesn't soften it.
-  const top = shift(3, 2, { "flow:base:coffee:4": true, "flow:base:criticality:4": true });
-  dawn(top);
-  for (const id of ["a", "b", "c", "d"]) { top.flags[`choice:floor-${id}-c`] = true; top.flags[`choice:floor-${id}-t`] = true; K.capRows(top); }
-  assert.equal(M.floorK(top).k, 1.1);
-  call(top, "left");
-  K.capRows(top);
-  assert.equal(M.floorK(top).k, 1, "two steps down from the top");
-});
-
-test("an honest week climbs a step at a time and reaches 1.00 by Thursday", () => {
-  for (const how of ["told", "wrote"]) {
-    const s = shift(1, 1, { [`choice:flow-${how}`]: true, "choice:flow-eve-mabel": true });
-    s.catches = 1;
-    s.reports = how === "wrote" ? 1 : 0;
-    const ks = [M.floorK(s).k];
-    for (let d = 2; d <= 4; d++) { next(s); call(s, how); s.flags[`choice:flow-eve-mabel-${d}`] = true; ks.push(M.floorK(s).k); }
-    assert.deepEqual(ks, [0.85, 0.9, 0.95, 1], how);
+test("steady is easy: any honest way of handling a problem holds it, with an evening spent with somebody", () => {
+  for (const how of ["told", "wrote", "kept"]) {
+    const s = shift(3, 1);
+    dawn(s);
+    for (let d = 1; d <= 4; d++) {
+      call(s, how);
+      eve(s);
+      assert.ok(K.steady(K.floorX(s)), `${how}, day ${d}: ${M.floorK(s)}`);
+      if (d < 4) next(s);
+    }
+    assert.equal(K.cultureOf(s), "respect", how);
   }
 });
 
-test("a weekend does what the game says it does: at 1.00 it holds, below that half of it fades", () => {
-  const kOf = (coffee, criticality) => M.kOfRow(Math.min(coffee, criticality));
-  for (let c = K.ROW.lo; c <= K.ROW.hi; c++) for (let k = K.ROW.lo; k <= K.ROW.hi; k++) {
-    const was = kOf(c, k), base = M.keepFloor({ coffee: c, criticality: k, k: was }), now = kOf(base.coffee, base.criticality);
-    if (was >= 1) assert.equal(now, 1, `${c}/${k}`);
-    else assert.ok(now < 1 && now >= 0.75 && (was < 0.8 || now <= was), `${c}/${k}: ${was} to ${now}`);
-    // What Monday says about it, and that it's true.
-    const flags = {};
-    M.stampFloor(flags, base);
-    const line = F.weekendLine(flags);
-    assert.ok(line.includes(was.toFixed(2)), line);
-    if (/holds at 1\.00|it held/.test(line)) assert.equal(now, 1);
-    if (/fades/.test(line)) assert.ok(now < was);
-    if (/took the edge off/.test(line)) assert.ok(now > was);
+test("it takes both: only kind goes soft, only straight goes hard, and the notebook says what would level it", () => {
+  const week = (way, how) => {
+    const s = shift(3, 1);
+    dawn(s);
+    for (let d = 1; ; d++) {
+      call(s, how);
+      if (way === "t") eve(s);
+      for (const n of [1, 2]) if (K.floorX(s) < K.FLOOR.trip - 1) talk(s, `${d}${n}-${way}`);
+      if (d === 4) return s;
+      next(s);
+    }
+  };
+  const soft = week("t", "told"), hard = week("c", "told");
+  assert.ok(K.floorX(soft) < -1 && K.floorX(hard) > 1, `${M.floorK(soft)} ${M.floorK(hard)}`);
+  assert.equal(K.cultureOf(hard), "distrust");
+  assert.match(F.bandOf(K.floorX(hard)).next, /kind/i);
+  assert.match(F.bandOf(K.floorX(soft)).next, /straight/i);
+  // Do what it says, and it comes back.
+  for (const [s, way] of [[soft, "c"], [hard, "t"]]) {
+    for (let n = 0; n < 12 && !K.steady(K.floorX(s)); n++) talk(s, `fix${n}-${way}`);
+    assert.ok(K.steady(K.floorX(s)));
+  }
+  // Nothing on the page tells you to hide anything to bring it down.
+  for (let x = K.FLOOR.lo; x <= K.FLOOR.trip; x++) assert.doesNotMatch(F.bandOf(x).next, /hide|leave|quiet|nothing/i);
+});
+
+test("it can't run away: at 1.006 it's stopped, once, and starts again from below", () => {
+  const s = shift(4, 2);
+  dawn(s);
+  let trips = 0;
+  for (let n = 0; n < 40; n++) {
+    if (talk(s, `hot${n}-c`)) trips += 1;
+    assert.ok(K.floorX(s) < K.FLOOR.trip, String(K.floorX(s)));
+    if (trips === 1 && F.movesToday(s).at(-1)?.id === "trip") assert.ok(sum(F.movesToday(s)) === K.floorX(s));
+  }
+  assert.ok(trips > 1);
+  const once = shift(4, 2);
+  dawn(once);
+  for (let n = 0; n < 6; n++) talk(once, `one${n}-c`);
+  assert.equal(M.floorK(once), 0.998);
+  assert.ok(F.holds(false).some((t) => t.includes("1.006") && t.includes("0.998")));
+  next(once);
+  assert.equal(K.floorX(once), -1, "the next day doesn't remember the trip twice");
+  assert.equal(K.steadyDays(once.flags), 0, "but it wasn't a steady day");
+});
+
+test("hiding something shows, stays, and goes when you say it", () => {
+  const s = shift(1, 3);
+  dawn(s);
+  call(s, "left");
+  assert.equal(M.floorK(s), 0.996);
+  assert.equal(F.bandOf(K.floorX(s), true).next, "Go back and say what you left.");
+  next(s);
+  assert.equal(M.floorK(s), 0.996, "it doesn't settle while it's hidden");
+  assert.equal(F.overnightLine(s.flags), null);
+  assert.equal(K.steadyDays(s.flags), 0);
+  assert.notEqual(K.cultureOf(s), "respect");
+  S.tellLate(s, 3);
+  assert.equal(M.floorK(s), 1, "all of it back");
+  assert.deepEqual(F.movesToday(s).map((m) => [m.id, m.x, m.way]), [["late", 4, "level"]]);
+  // Two in a week and heads go down. At Colt's it's three.
+  for (const [flags, n] of [[{}, 2], [{ "plant:colt": true }, 3]]) {
+    const at = (hides) => K.cultureOf({ flags, reports: 0, catches: 0, hides });
+    assert.ok(at(n) === "fear" && at(n - 1) !== "fear");
+    assert.ok(F.downLine(n === 3).includes(n === 3 ? "three" : "two"));
+  }
+});
+
+test("nights and weekends bring it back toward 1.000, and Monday says so truthfully", () => {
+  for (const colt of [false, true]) for (let x = K.FLOOR.lo; x < K.FLOOR.trip; x++) {
+    const flags = { "flow:on": true, "cw:3": true, [`flow:dawn:x${x}:0:0:${x}`]: true, ...(colt ? { "plant:colt": true } : {}) };
+    const s = { flags, reports: 0, catches: 0, hides: 0 };
+    const base = K.overWeekend(s);
+    K.stampDawn(s);
+    const now = K.floorX(s);
+    assert.ok(Math.abs(now) <= Math.abs(x) / 2 && Math.sign(now) * Math.sign(x) >= 0 && !Object.is(now, -0), `${x} to ${now}`);
+    assert.ok(Math.abs(base.x) <= Math.abs(now) + 0 || colt, `a weekend is at least a night: ${x} to ${base.x}`);
+    if (now !== x) assert.ok(F.overnightLine(s.flags).includes(F.kText(now)));
+    const monday = {};
+    K.stampBase(monday, base);
+    assert.equal(K.weekStart(monday).x, base.x);
+    assert.ok(F.weekendLine(monday).includes(F.kText(x)));
+    assert.equal(/held/.test(F.weekendLine(monday)), base.x === x);
   }
   assert.equal(F.weekendLine({}), null, "a first week has no Friday behind it");
-  assert.equal(F.weekendLine({ "flow:base:coffee:3": true, "flow:base:criticality:3": true }), null, "nor has a save from before this");
+  // Saves from before: two rows, where four was 1.00.
+  assert.deepEqual(K.floorKept({ coffee: 4, criticality: 4, k: 1.1 }), { x: 0, days: 2 });
+  assert.equal(K.floorKept({ coffee: 3, criticality: 2 }).x, -2);
+  assert.equal(K.weekStart({ "flow:base:coffee:-1": true, "flow:base:criticality:3": true }).x, -4);
   // What you gave people in other weeks isn't this Monday's news.
-  const s = shift(4, 1, { "gift:tommy": true, "gift:elena": true, "flow:base:coffee:2": true, "flow:base:criticality:2": true });
+  const s = shift(4, 1, { "gift:tommy": true, "gift:elena": true, "flow:base:x:-1": true });
   dawn(s);
-  assert.deepEqual([K.floorRows(s), F.movesToday(s)], [{ coffee: 2, criticality: 2 }, []]);
+  assert.deepEqual([K.floorX(s), F.movesToday(s)], [-1, []]);
 });
 
 test("how people talk and what k says never disagree", () => {
-  for (const colt of [false, true]) for (let c = K.ROW.lo; c <= K.ROW.hi; c++) for (let k = K.ROW.lo; k <= K.ROW.hi; k++) {
-    const s = { flags: { [`flow:base:coffee:${c}`]: true, [`flow:base:criticality:${k}`]: true, ...(colt ? { "plant:colt": true } : {}) }, reports: 0, catches: 0, hides: 0 };
-    const culture = K.cultureOf(s), n = M.floorK(s).k;
-    assert.equal(culture === "respect", n >= 1, `${c}/${k}: ${culture} at ${n}`);
-    assert.equal(culture === "fear", n <= 0.7, `${c}/${k}: ${culture} at ${n}`);
+  for (const colt of [false, true]) for (const days of [0, 2, 9]) for (let x = K.FLOOR.lo; x < K.FLOOR.trip; x++) {
+    const s = { flags: { [`flow:dawn:x${x}:0:${days}:${x}`]: true, ...(colt ? { "plant:colt": true } : {}) }, reports: 0, catches: 0, hides: 0 };
+    const culture = K.cultureOf(s), band = F.bandOf(x).name;
+    assert.equal(culture === "comfort", band === "Too soft");
+    assert.equal(culture === "distrust", band === "Too harsh");
+    assert.equal(culture === "respect", Math.abs(x) < K.FLOOR.far && days >= 2, `${x} ${days}`);
+    assert.equal(M.looksOut(s), culture === "respect");
   }
-  assert.match(F.downLine(false), /^At 0\.70 or less, or with two things/);
-  assert.match(F.downLine(true), /three things/);
 });
 
 test("every choice that counts is a choice in the game, and says what you did", () => {
   const all = ["content.ts", "socialScenes.ts", "crewMoments.ts", "aftermath/words.ts"].map(read).join("\n");
-  for (const [id, w] of Object.entries(K.CHOICE_AXES)) {
+  for (const id of Object.keys(K.CHOICE_AXES)) {
     if (id.startsWith("flow-")) continue;
     assert.ok(all.includes(`"${id}"`), `${id} isn't in the game`);
     const s = shift(2, 2);
     dawn(s);
     s.flags[`choice:${id}`] = true;
     const [m] = F.movesToday(s);
-    assert.deepEqual([m.coffee, m.criticality], [w.t ?? 0, w.c ?? 0]);
+    if (!K.pushOf(id)) { assert.equal(m, undefined, id); continue; }
+    assert.equal(m.x, K.pushOf(id));
     assert.match(m.text, /^(You|Elena asked, and you) .+\.$/, id);
+    assert.doesNotMatch(m.text, /^You (were easy on somebody|said it out loud)\.$/, `${id} needs its own line`);
   }
-  // Two people talking: it says whom you answered.
-  for (const talk of T.ALL_FLOOR_TALKS) for (const way of ["t", "c"]) {
+  // Two people talking: it says whom you answered, and one answer heats it as much as the other cools it.
+  for (const talk of T.ALL_FLOOR_TALKS) {
+    for (const way of ["t", "c"]) {
+      const s = shift(2, 2);
+      dawn(s);
+      s.flags[`choice:floor-${talk.id}-${way}`] = true;
+      assert.match(F.movesToday(s)[0].text, new RegExp(` ${talk.npc[0].toUpperCase()}${talk.npc.slice(1)}\\.$`), talk.id);
+      assert.equal(F.movesToday(s)[0].way, way === "t" ? "kind" : "straight");
+    }
+  }
+  // Saying it wasn't you is never a way to cool it down kindly.
+  for (const id of ["mom-valve-hid-b", "mom-tag-moved-b"]) {
     const s = shift(2, 2);
     dawn(s);
-    s.flags[`choice:floor-${talk.id}-${way}`] = true;
-    assert.match(F.movesToday(s)[0].text, new RegExp(` ${talk.npc[0].toUpperCase()}${talk.npc.slice(1)}\\.$`), talk.id);
+    s.flags[`choice:${id}`] = true;
+    assert.equal(F.movesToday(s)[0].way, "hidden");
   }
-  // Owning up, or not, used to count for nothing.
-  for (const id of [...read("crewMoments.ts").matchAll(/id: "(mom-[a-z-]+-hid-[ab]|mom-[a-z-]+-moved-[ab])"/g)].map((m) => m[1])) assert.ok(K.CHOICE_AXES[id], id);
 });
 
-test("the words: what moved, by how much, and why k did or didn't", () => {
-  assert.equal(F.worth({ coffee: 2, criticality: 1 }), "Coffee +0.10, Criticality +0.05");
-  assert.equal(F.worth({ coffee: -2, criticality: -2 }), "Both -0.10");
-  assert.equal(F.whyK({ coffee: 3, criticality: 2 }, { coffee: 4, criticality: 2 }), "k stays at 0.90. Criticality is still the lower one.");
-  assert.equal(F.whyK({ coffee: 3, criticality: 2 }, { coffee: 3, criticality: 3 }), "k goes from 0.90 to 0.95.");
-  assert.equal(F.whyK({ coffee: 6, criticality: 6 }, { coffee: 6, criticality: 6 }), "k stays at 1.10. That's as high as it goes.");
-  const text = [...F.RAISES, ...F.LOWERS].flatMap((r) => [r.text, r.amount ?? ""]).concat(F.NEITHER, F.TWO_ROWS, F.DOWN_END, F.downLine(false), ...F.DOES.map((d) => d.text), ...[0.5, 0.75, 0.9, 1, 1.1].map((k) => F.bandOf(k).line));
+test("the words", () => {
+  assert.deepEqual([F.push(2), F.push(-4), F.push(0), F.kText(0), F.kText(-3)], ["+0.002", "-0.004", "No push", "1.000", "0.997"]);
+  assert.equal(F.whyK(0, 1), "k goes from 1.000 to 1.001. Steady.");
+  assert.equal(F.whyK(1, 3), "k goes from 1.001 to 1.003. Be kind to somebody.");
+  const text = [...F.HEATS, ...F.COOLS, ...F.SHUTS].map((r) => r.text).concat(F.NEITHER, F.LEVEL, F.downLine(false), F.TRIPPED, F.TRIP_LINE, ...F.holds(false), ...F.holds(true));
+  for (let x = K.FLOOR.lo; x <= K.FLOOR.trip; x++) for (const h of [false, true]) text.push(...Object.values(F.bandOf(x, h)));
   for (const t of text) assert.ok(!/[!—–]/.test(t) && t.length <= 210, t);
-  for (const r of F.RAISES) assert.ok(r.amount ? r.amount.includes("+") : (r.coffee ?? 0) + (r.criticality ?? 0) > 0, r.text);
-  for (const r of F.LOWERS) assert.ok(r.amount ? /-|fades/.test(r.amount) : (r.coffee ?? 0) + (r.criticality ?? 0) < 0, r.text);
 });
 
 test("losing a game in the arcade isn't hiding something", () => {

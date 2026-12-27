@@ -268,9 +268,7 @@ export function wroteBack(call: Call, tight: boolean): { plant: string; person: 
   };
 }
 /** The first time you see it, at the end of the first day. */
-export const K_FIRST = "In a reactor, a number called k says whether the reaction keeps itself going. At 1.00, it does. Honesty on a floor works the same way, and so this floor has a k of its own.";
-export const K_SHORT = "Below 1.00, honesty fades when you stop pushing. At 1.00, it keeps itself going.";
-export const K_LINE = "Below 1.00, honesty fades when you stop pushing. At 1.00 it keeps itself going. It's about people, not the reactor.";
+export const K_FIRST = "In a reactor, a number called k says whether the reaction holds steady. At 1.000, it does. Below that it dies away, and above it, it runs away. People work the same way, and so this floor has a k of its own.";
 export const TOMORROW = "Tomorrow your badge opens Maintenance. That's Tommy's.";
 export const LAPTOP_LOCKED = [
   "Mabel: That one's mine, love. Get through your time here first, and we'll see.",

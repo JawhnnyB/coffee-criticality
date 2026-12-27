@@ -1,29 +1,25 @@
 /**
  * What moved the floor's k, in words.
  *
- * The owner, 27 December 2026: "the K eff of how unstable the personalities and culture is in the game feels off, its good
- * to have but make it clear what raises and lowers the K-eff". The sum is floorCulture.ts. This says it: what you did
- * today and what each thing was worth, the whole list of what raises it and what lowers it, and what the number does.
- *
- * Amounts are in k, so they add up with what's on the page: one step of a row is 0.05. Words drafted by Claude.
+ * The owner, 27 December 2026: "make it clear what raises and lowers the K-eff", and then: "the perfect K-eff is 1.0000 ...
+ * We need a balance of nice and harsh personality." The sum is floorCulture.ts. This says it: what you did today and which
+ * way each thing pushed, what to do next, and what the number means. Words drafted by Claude.
  */
 import type { NpcId } from "../content";
-import { choiceAxes, cultureAxes, dawnOf, fridayK, ROW, sinceDawn, weekStartRows, type Rows } from "../floorCulture";
-import { callOf, dk, kitFor, kOfRow, planned, RESIDUE, type FlowShift } from "./model";
-import { two } from "./two";
+import { dawnOf, FLOOR, fridayX, pushOf, rawPush, sinceDawn, steady, steadyDays, trippedBy, weekStart, type CultureInput } from "../floorCulture";
+import { callOf, dk, kitFor, kOf, planned, RESIDUE, type FlowShift } from "./model";
 
-export const STEP = 0.05;
-/** "+0.10", "-0.05". */
-export const inK = (n: number): string => `${n < 0 ? "-" : "+"}${Math.abs(n * STEP).toFixed(2)}`;
+export const kText = (x: number): string => kOf(x).toFixed(3);
+/** "+0.001", "-0.004". */
+export const push = (x: number): string => (x === 0 ? "No push" : `${x < 0 ? "-" : "+"}${Math.abs(x * FLOOR.step).toFixed(3)}`);
+/** Straight heats it, kind cools it, and hiding something is neither. */
+export type Way = "straight" | "kind" | "hidden" | "level";
 
-export interface Move extends Rows {
+export interface Move {
   id: string;
+  x: number;
+  way: Way;
   text: string;
-}
-/** "Coffee +0.10, Criticality +0.05" */
-export function worth(m: Rows): string {
-  if (m.coffee && m.coffee === m.criticality) return `Both ${inK(m.coffee)}`;
-  return [m.coffee ? `Coffee ${inK(m.coffee)}` : "", m.criticality ? `Criticality ${inK(m.criticality)}` : ""].filter(Boolean).join(", ");
 }
 
 const NAME: Record<NpcId, string> = { mabel: "Mabel", holt: "Holt", elena: "Elena", tommy: "Tommy", marcus: "Marcus", priya: "Priya", jordan: "Jordan" };
@@ -44,6 +40,7 @@ const SAID: Record<string, string> = {
   "jordan-out": "You told Jordan you'd say it out loud.",
   "jordan-say": "You told Jordan you'd say it out loud.",
   "jordan-quiet": "You told Jordan that it depends who's listening.",
+  "soc-mabel-1a": "You sat and had a coffee with Mabel.",
   "soc-mabel-2a": "You asked Mabel if she'd ever said it out loud.",
   "soc-mabel-2b": "You told Mabel that nobody got hurt.",
   "soc-mabel-3a": "You said you'd chalk what's said, not what's pretty.",
@@ -83,126 +80,124 @@ function saidOf(id: string): string {
   // Two people talking (floorTalks.ts): the one who asked you is the first name in the id.
   const floor = /^floor-(?:c\d-)?([a-z]+)-.*-([tc])$/.exec(id);
   if (floor) return floor[2] === "t" ? `You had a kind word for ${NAME[floor[1] as NpcId] ?? "them"}.` : `You were straight with ${NAME[floor[1] as NpcId] ?? "them"}.`;
-  const w = choiceAxes(id) ?? {};
-  return (w.c ?? 0) < 0 ? "You let something go by." : (w.t ?? 0) < 0 ? "You kept your distance." : (w.c ?? 0) > 0 ? "You said it out loud." : "You backed somebody up.";
+  return pushOf(id) < 0 ? "You were easy on somebody." : "You said it out loud.";
 }
 
-/** What each way of handling a problem is worth. The same four every day, in every week. */
-export const CALLS = {
-  told: { coffee: 2, criticality: 1 },
-  wrote: { coffee: 0, criticality: 3 },
-  hour: { coffee: 2, criticality: 4 },
-  left: { coffee: -2, criticality: -2 },
-  late: { coffee: 3, criticality: 4 },
-} as const;
+/** What each way of handling a problem does. The same four every day, in every week. */
+export const CALLS = { told: 1, wrote: 2, hour: 0, left: FLOOR.hide } as const;
+const LIES = ["mom-valve-hid-b", "mom-tag-moved-b", "mom-jordan-distance-b"];
 
-type Shift = FlowShift & { reports: number; catches: number; hides: number };
+type Shift = FlowShift & CultureInput;
 
-/** Everything that has moved a row since this morning, in the order a day goes. */
+/** Everything that has pushed it since this morning, in the order a day goes. */
 export function movesToday(s: Shift): Move[] {
   // The first Monday of all has no morning on record. Any other day without one hasn't started yet.
   if (!dawnOf(s.flags) && (s.day > 1 || planned(s))) return [];
-  const f = s.flags, day = s.day, raw = cultureAxes(s), at = dawnOf(f) ?? { trust: 0, candor: 0 };
-  let coffee = raw.trust - at.trust, criticality = raw.candor - at.candor;
+  const f = s.flags, day = s.day;
+  let rest = rawPush(s) - (dawnOf(f)?.raw ?? 0);
   const first: Move[] = [], talks: Move[] = [], last: Move[] = [];
-  let late = false;
+  const add = (to: Move[], id: string, x: number, text: string, way: Way = x > 0 ? "straight" : x < 0 ? "kind" : "level") => {
+    to.push({ id, x, way, text });
+    rest -= x;
+  };
   for (const key of sinceDawn(f)) {
-    if (key.startsWith("gift:")) {
-      talks.push({ id: key, coffee: 1, criticality: 0, text: `You gave ${NAME[key.slice(5) as NpcId]} a present.` });
-      continue;
+    if (key.startsWith("gift:")) add(talks, key, -1, `You gave ${NAME[key.slice(5) as NpcId]} a present.`);
+    else {
+      const id = key.slice(7);
+      // The day's problem has a line of its own, below.
+      if (!/^flow-(told|wrote)/.test(id)) add(id.startsWith("flow-eve") ? last : talks, id, pushOf(id), saidOf(id), LIES.includes(id) ? "hidden" : undefined);
     }
-    const id = key.slice(7);
-    // The day's problem is one line, not a choice and a catch and a report.
-    if (/^flow-(told|wrote|hour)/.test(id)) continue;
-    if (id.startsWith("flow-late")) {
-      late = true;
-      continue;
-    }
-    const w = choiceAxes(id)!;
-    (id.startsWith("flow-eve") ? last : talks).push({ id, coffee: w.t ?? 0, criticality: w.c ?? 0, text: saidOf(id) });
-  }
-  for (const m of [...talks, ...last]) {
-    coffee -= m.coffee;
-    criticality -= m.criticality;
   }
   const call = callOf(f, day);
   const hid = call === "left" && s.residue[RESIDUE[day]] === "hid" && !f[dk(day, "missed")] && !f[dk(day, "hour:lost")];
   if (day <= 4 && (call !== "left" || hid)) {
-    const w = CALLS[call], who = day === 1 && !planned(s) ? "Elena" : (kitFor(s)?.name ?? "them");
+    const who = day === 1 && !planned(s) ? "Elena" : (kitFor(s)?.name ?? "them");
     const text = {
       told: `You told ${who} yourself.`,
       wrote: who === "Holt" ? "You wrote it up." : `You wrote it up. ${who} heard it from Holt.`,
       hour: `You gave ${who} an hour, and ${who} wrote it up.`,
       left: "You saw it, and you didn't say anything.",
     }[call];
-    first.push({ id: "call", ...w, text });
-    coffee -= w.coffee;
-    criticality -= w.criticality;
+    add(first, "call", call === "left" ? pushOfHide(f) : CALLS[call], text, call === "left" ? "hidden" : undefined);
   }
-  // What's left over came through sim.ts without a choice of its own.
-  if (coffee || criticality) first.unshift({ id: late ? "late" : "other", coffee, criticality, text: late || coffee + criticality > 0 ? "You went back and said what was still wrong." : "Something was left as it was." });
-  return [...first, ...talks, ...last].filter((m) => m.coffee || m.criticality);
+  // What's left over is something you hid on another day, said at last.
+  if (rest) add(first, "late", rest, rest > 0 ? "You went back and said what was still wrong." : "Something was left as it was.", rest > 0 ? "level" : "hidden");
+  const trip = trippedBy(f);
+  return [...first, ...talks, ...last, ...(trip ? [{ id: "trip", x: trip, way: "level" as const, text: TRIPPED }] : [])];
 }
+const pushOfHide = (f: Record<string, boolean>): number => rawPush({ flags: f["plant:colt"] ? { "plant:colt": true } : {}, reports: 0, catches: 0, hides: 1 });
 
-/** Where the rows stood this morning. */
-export const thisMorning = (s: Pick<Shift, "flags">): Rows => dawnOf(s.flags) ?? weekStartRows(s.flags);
+/** Where it stood this morning. */
+export const thisMorning = (s: Pick<Shift, "flags">): number => dawnOf(s.flags)?.x ?? weekStart(s.flags).x;
 
-/** Why k moved, or why it didn't. The part people miss: only the lower row counts. */
-export function whyK(before: Rows, now: Rows): string {
-  const a = Math.min(before.coffee, before.criticality), b = Math.min(now.coffee, now.criticality), k = kOfRow(b).toFixed(2);
-  if (b !== a) return `k goes from ${kOfRow(a).toFixed(2)} to ${k}.`;
-  if (b === ROW.hi || b === ROW.lo) return `k stays at ${k}. That's as ${b === ROW.hi ? "high" : "low"} as it goes.`;
-  const low = now.coffee < now.criticality ? "Coffee" : now.criticality < now.coffee ? "Criticality" : null;
-  return low ? `k stays at ${k}. ${low} is still the lower one.` : `k stays at ${k}.`;
+export interface Band {
+  name: string;
+  line: string;
+  /** What would bring it back. */
+  next: string;
 }
+/** What the number means, and what to do about it. */
+export function bandOf(x: number, hidden = false): Band {
+  if (hidden) return { name: "Something's hidden", line: "People can tell, and it won't settle until it's said.", next: "Go back and say what you left." };
+  if (x >= FLOOR.far) return { name: "Too harsh", line: "People are straight with each other, and it's starting to sound like blame.", next: "Be kind to somebody." };
+  if (x > FLOOR.band) return { name: "A little harsh", line: "More straight talk than kindness, lately.", next: "Something kind would level it." };
+  if (x <= -FLOOR.far) return { name: "Too soft", line: "Everybody's kind, and nobody's saying the hard thing.", next: "Be straight with somebody." };
+  if (x < -FLOOR.band) return { name: "A little soft", line: "More kindness than straight talk, lately.", next: "Something straight would level it." };
+  return { name: "Steady", line: "As kind as it is straight.", next: "Keep it there." };
+}
+/** What k just did, and what would level it. */
+export function whyK(before: number, now: number, hidden = false, tripped = false): string {
+  const b = bandOf(now, hidden), at = now === before ? `k stays at ${kText(now)}.` : `k goes from ${kText(before)} to ${kText(now)}.`;
+  if (tripped) return `${at} Everybody cools off.`;
+  return hidden ? `${at} ${b.name}.` : steady(now) ? `${at} Steady.` : `${at} ${b.next}`;
+}
+/** "Steady for 3 mornings" */
+export const steadyLine = (flags: Record<string, boolean>): string | null => {
+  const n = steadyDays(flags);
+  return n >= 2 ? `Steady for ${n} mornings.` : null;
+};
 
+/** What the night did, on any morning but a Monday. */
+export function overnightLine(flags: Record<string, boolean>): string | null {
+  const d = dawnOf(flags);
+  return d && d.eve !== d.x ? `It was ${kText(d.eve)} last night, and it settled to ${kText(d.x)}.` : null;
+}
 /** Monday of a later week: where last Friday's number went. */
 export function weekendLine(flags: Record<string, boolean>): string | null {
-  const was = fridayK(flags);
+  const was = fridayX(flags);
   if (was === null) return null;
-  const now = kOfRow(Math.min(...(Object.values(weekStartRows(flags)) as number[])));
-  if (was >= 1) return was > 1 ? `It was ${was.toFixed(2)} on Friday. A floor at 1.00 or more holds at 1.00 over a weekend.` : "It was 1.00 on Friday, and it held.";
-  if (now > was) return `It was ${was.toFixed(2)} on Friday. A weekend took the edge off.`;
-  return now < was ? `It was ${was.toFixed(2)} on Friday. Below 1.00, half of it fades over a weekend.` : `It was ${was.toFixed(2)} on Friday too.`;
+  const now = weekStart(flags).x;
+  return was === now ? `It was ${kText(was)} on Friday, and it held.` : `It was ${kText(was)} on Friday. A weekend settled it to ${kText(now)}.`;
 }
+/** Said out loud when it trips. */
+export const TRIPPED = "It got too hot, and Mabel sat everybody down.";
+export const TRIP_LINE = "Mabel: Right. Cups down, everybody sit. Nobody's shouting on an empty stomach.";
 
-export const bandOf = (k: number): { name: string; line: string } =>
-  k > 1 ? { name: "Growing", line: "One person speaks up, and more than one follows." }
-  : k === 1 ? { name: "Holding", line: "One person speaks up, and somebody else does too. It keeps itself going." }
-  : k >= 0.9 ? { name: "Nearly holding", line: "People speak up while you keep pushing. It fades when you stop." }
-  : k >= 0.75 ? { name: "Fading", line: "Somebody speaks up now and then. Nobody follows." }
-  : { name: "Dying out", line: "People see things, and they keep them to themselves." };
-
-export interface Rule extends Partial<Rows> {
+export interface Rule {
   /** What you do. */
   text: string;
-  /** Said instead of an amount. */
-  amount?: string;
+  x: number;
 }
-export const RAISES: Rule[] = [
-  { text: "Tell the person yourself", ...CALLS.told },
-  { text: "Write it up", ...CALLS.wrote },
-  { text: "Give them an hour, and they own up", ...CALLS.hour },
-  { text: "Go back and say what you left", ...CALLS.late },
-  { text: "Own up when somebody asks you", coffee: 1, criticality: 1 },
-  { text: "Be straight with somebody", coffee: 0, criticality: 1 },
-  { text: "Have a kind word for somebody", coffee: 1, criticality: 0 },
-  { text: "Spend the evening with somebody", coffee: 1, criticality: 0 },
-  { text: "Give somebody a present", coffee: 1, criticality: 0 },
+export const HEATS: Rule[] = [
+  { text: "Tell the person yourself", x: CALLS.told },
+  { text: "Write it up", x: CALLS.wrote },
+  { text: "Be straight with somebody", x: 1 },
 ];
-export const LOWERS: Rule[] = [
-  { text: "See something, and say nothing", ...CALLS.left },
-  { text: "Say it wasn't you when it was", coffee: -1, criticality: -1 },
-  { text: "Let something go by in a talk", coffee: 0, criticality: -1 },
-  { text: "Turn somebody away", coffee: -1, criticality: 0 },
-  { text: "A weekend, below 1.00", amount: "Half of it fades" },
+export const COOLS: Rule[] = [
+  { text: "Have a kind word for somebody", x: -1 },
+  { text: "Spend the evening with somebody", x: -1 },
+  { text: "Give somebody a present", x: -1 },
 ];
-export const NEITHER = "A few talks count double. Night shift, the arcade and small talk don't move it. Hearts are how one person feels about you. k is the whole floor, and it has nothing to do with the reactor's.";
-export const TWO_ROWS = "Coffee is trust. Criticality is saying it out loud. The lower one is the floor's k.";
-export const DOES: { at: string; text: string }[] = [
-  { at: "1.00 and up", text: "If you read something wrong, somebody stops you. And it holds over a weekend." },
-  { at: "Below 1.00", text: "Nobody stops you. You find out later." },
+export const SHUTS: Rule[] = [
+  { text: "See something, and say nothing", x: CALLS.left },
+  { text: "Say it wasn't you when it was", x: -3 },
 ];
-/** What a floor that has gone quiet leads to (campaign.ts). */
-export const downLine = (colt: boolean): string => `At ${kOfRow(-2).toFixed(2)} or less, or with ${colt ? "three" : "two"} things left in one week, heads go down.`;
-export const DOWN_END = two(["End a week like that, and Holt stops the work.", "End a week like that, and Colt sits everybody down."]);
+export const LEVEL = "Giving somebody an hour doesn't push it either way. Going back to say what you hid gets back everything it cost.";
+export const holds = (colt: boolean): string[] => [
+  "You want 1.000, and it takes both: straight with people, and kind to them.",
+  `It comes ${colt ? "most of the way" : "halfway"} back to 1.000 overnight, as long as nothing's hidden.`,
+  "Steady two mornings running, and people look out for you. Read something wrong, and somebody stops you.",
+  "It can't run away. At 1.006 Mabel sits everybody down, and you start again from 0.998.",
+];
+export const NEITHER = "A few talks push twice as hard. Night shift, the arcade and small talk don't push it. Hearts are how one person feels about you. This is the whole floor, and it has nothing to do with the reactor's k.";
+export const downLine = (colt: boolean): string => `Leave ${colt ? "three" : "two"} things hidden in one week, and heads go down.`;

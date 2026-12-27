@@ -2,7 +2,7 @@
  * What happens when you say that both lists match, and they don't (docs/GAME-FLOW.md, "If you miss it": a wrong call isn't
  * corrected on the spot, and you learn at dusk).
  *
- * On a floor whose k has reached 1.00, somebody asks you to read it back, once. On any other floor nobody does. They take your
+ * On a floor that has been steady for a while, somebody asks you to read it back, once. On any other floor nobody does. They take your
  * word for it, the day goes on, and the evening tells you. The next morning it is on the list of things you can still go and
  * say. The place it does damage is the same as if you had seen it and kept quiet (plan.ts `next.left`, aftermath/pairs.ts).
  *

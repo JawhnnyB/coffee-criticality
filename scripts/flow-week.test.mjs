@@ -148,22 +148,6 @@ test("the night's slips are never dealt in order, and every early pick gets an a
   assert.equal(D.NIGHT.signLines.filter((p) => p.id === D.NIGHT.signRight).length, 1);
 });
 
-test("told, written up or left: each moves the floor's k its own way, and an honest week reaches 1.00", () => {
-  const week = (call, eve) => {
-    const flags = {};
-    for (const d of [1, 2, 3, 4]) {
-      if (call !== "left") flags[d === 1 ? `choice:flow-${call}` : `choice:flow-${call}-${d}`] = true;
-      if (eve && call !== "told") flags[d === 1 ? "choice:flow-eve-mabel" : `choice:flow-eve-mabel-${d}`] = true;
-    }
-    return M.floorK({ flags, reports: call === "wrote" ? 4 : 0, catches: call === "left" ? 0 : 4, hides: call === "left" ? 4 : 0 }).k;
-  };
-  assert.ok(week("told") >= 1, `told ${week("told")}`);
-  assert.ok(week("wrote", true) >= 1, "written up, with evenings spent with people");
-  assert.ok(week("wrote", false) < 1, "written up, and home alone every night");
-  assert.equal(week("left"), 0.5);
-  assert.equal(K.cultureOf({ flags: {}, reports: 0, catches: 0, hides: 4 }), "fear");
-});
-
 test("three write-ups pay for one repair, once, on Friday after the core", () => {
   const f = { [M.dk(1, "wrote")]: true, [M.dk(2, "wrote")]: true };
   assert.equal(M.repairDue({ day: 5, shuffleDone: true, flags: f }), false, "two is not three");

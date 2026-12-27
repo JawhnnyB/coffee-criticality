@@ -9,7 +9,7 @@ import { fromTheNights, whereTheyWait } from "../aftermath/words";
 import { caughtInTime, hostWaiting, type After } from "../aftermath/model";
 import { PAIR_FIXED, PAIR_LEFT, pairOf } from "../aftermath/pairs";
 import { bumpCulture, bumpTrust, resolveIncident, slotOf, type GameState } from "../sim";
-import { callOf, dk, floorK, kitFor, leftOver, planned, RESIDUE } from "./model";
+import { callOf, dk, kitFor, leftOver, looksOut, planned, RESIDUE } from "./model";
 import { dayKit, FIRST_NEXT, speak, weekText, type DayKit } from "./plan";
 import type { MorningRow } from "./WeekScreens";
 import { DAY_NAME } from "./days";
@@ -70,13 +70,13 @@ export function yoursOf(flags: Record<string, boolean>): Yours | null {
   return by ? { how: "told", by } : { how: "found" };
 }
 /**
- * You said that every line of your own sheet matches. On a floor whose k has reached 1.00 somebody stops you, and it is
+ * You said that every line of your own sheet matches. On a floor that has been steady for a while somebody stops you, and it is
  * the person you are closest to. On any other floor nobody does. Returns what is said, and by whom.
  */
 export function signedBlind(s: GameState, kit: DayKit, away: NpcId | null = null): { who: NpcId; lines: Line[] } {
   const f = s.flags;
   const own = kit.yours!;
-  if (floorK(s).k >= 1) {
+  if (looksOut(s)) {
     const who = closest(s, [away]);
     f[dk(s.day, "match")] = true;
     f[dk(s.day, BY + who)] = true;
@@ -95,7 +95,7 @@ const missed = (s: Pick<GameState, "flags">, day: number) => !!s.flags[dk(day, "
 const unaware = (s: GameState, day: number) => missed(s, day) && !!dayKit(Math.max(1, partOf(s.flags)), day, s.plant?.type)?.yours;
 
 /**
- * You said that somebody else's two lists match, and they don't (missed.ts). On a floor whose k has reached 1.00, the person
+ * You said that somebody else's two lists match, and they don't (missed.ts). On a floor that has been steady for a while, the person
  * you are closest to asks you to read it back, once: returns the line. Anywhere else they take your word for it, and the day
  * is over: returns the talk. It isn't hiding, because you don't know.
  */
@@ -103,7 +103,7 @@ export function saidClean(s: GameState, kit: DayKit, away: NpcId | null = null):
   const f = s.flags;
   const part = Math.max(1, partOf(f));
   const again = dk(s.day, "again");
-  if (floorK(s).k >= 1 && !f[again]) {
+  if (looksOut(s) && !f[again]) {
     f[again] = true;
     return readBack(closest(s, [kit.who, away]), kit.same);
   }

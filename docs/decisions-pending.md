@@ -1045,20 +1045,56 @@ His notes after playing the whole first week on Windows:
 
 ## The floor's k (27 December 2026, Claude, on `c/first-look`, waiting for the owner)
 
-His note: "the K eff of how unstable the personalities and culture is in the game feels off, its good to have but make it clear what raises and lowers the K-eff."
+His notes: "make it clear what raises and lowers the K-eff", and after the first try: "the perfect K-eff is 1.0000 so we should make it easier to stay steady and keep it without seeing something and saying nothing or lying. Because we need it to be balanced it can't reach exponential growth. We need a balance of nice and harsh personality."
 
-**What was off,** found by running whole weeks through the score:
+The first try had it upside down: higher was better, up to 1.10, and the only things that brought it down were hiding and lying. Now:
 
-- A good week put trust as high as 17 when only 4 was needed, so after three good days nothing could lower k. Leaving something on Thursday did nothing. Each row stops at 1.10 now, and leaving something always shows.
-- The screen said that a floor at 1.00 keeps itself going. On Monday it had dropped to 0.95 anyway, with no word about why. Now 1.00 or more holds at 1.00 over a weekend, below that half of it fades, and Monday says so. **My choice:** no week starts below 0.75, so a bad week can be put right.
-- How people talked used a different sum that forgot last week. On a Monday the crew went from Respect back to Guarded while k said 1.00. It's one sum now, so Respect is always 1.00 or more, and Fear is always 0.70 or less, or two things left in a week.
-- Losing at Catch in the arcade counted as hiding something. It doesn't now.
-- Owning up to Elena or Jordan, blaming the night shift, and speaking up while something was still small all counted for nothing. They count.
-- Telling Elena on Monday was worth more than telling anybody on any other day, and from week 3 everything was worth less. **My choice:** the same thing is worth the same every day.
+- **1.000 is the target,** and a first week starts there. The green band is 0.999 to 1.001.
+- **Straight heats it:** telling somebody yourself +0.001, writing it up +0.002, being straight in a talk +0.001. **Kind cools it:** a kind word, an evening with somebody or a present, -0.001 each. Giving somebody an hour doesn't push it.
+- **Hiding something isn't a way to cool it.** It takes 0.004 off, the floor won't settle while it's hidden, and going back to say it gets all of it back.
+- **It holds itself.** With nothing hidden it comes halfway back to 1.000 overnight, so the further out it is, the harder it's pulled. Telling people yourself or writing things up, with an evening spent with somebody, keeps it steady all week. So does doing what the notebook suggests.
+- **It can't run away.** At 1.006 Mabel sits everybody down, and it starts again from 0.998. That's close to where a uranium core goes prompt critical, about 1.0065.
+- **Two steady mornings running** is what makes people look out for you: if you read something wrong, somebody stops you. It used to take 1.00 or more.
+- **How people talk comes from the same number:** too soft is Comfort, too harsh is Distrust, steady for a while is Respect, two things hidden is Fear.
+- **When two people ask what you think,** the answers are marked Kind and Straight. **My choice:** the cards about the day's problem still aren't marked.
+- **My choice:** Colt's floor settles twice as far overnight, and one more thing can stay hidden there before heads go down. A good boss makes a steadier floor.
+- Fixed on the way: a lost game of Catch counted as hiding something, and owning up counted for nothing.
 
-**What's clear now:**
+## Somebody else's reactor simulator (27 December 2026, Claude, notes for the owner)
 
-- When something moves it, a note says what you did, how much Coffee or Criticality moved, and what k did. If k didn't move, it says which of the two is still the lower one.
-- The end of the day shows both rows against a line at 1.00, and lists everything that moved them.
-- K, or a press on the notebook, opens a page with everything that raises it, everything that lowers it, by how much, what the number does, and how people are.
-- **My choice:** the cards where you choose what to do about a problem still don't show amounts, so it stays a decision and not a sum. The page has them for anybody who wants them.
+He sent a five-minute phone recording. It's a boiling water plant, not a PWR: a Mark I containment with 177 control rods, 345 kV and buses 13-1 and 14-1, which fits Quad Cities. The recording is its guided tour of Fukushima Daiichi Unit 1. Only what's in the recording is judged here. It has no sound in it.
+
+**What they do better than us**
+
+- One failure, followed from start to finish. Twenty stages, each with a title, a short paragraph, two to four numbers and a source.
+- The clock does the waiting. It runs up to 2400 times real speed, slows down by itself before the next stage, and stops.
+- "Look around": leave the story at any moment, work the plant, and come back to the same place.
+- Eight readings at the top. Four always stay, and four change to whatever matters now. You can pin three.
+- Trends for the whole run, with the limits drawn on, and you can drag back through them. Ours keep a minute.
+- Live numbers on the parts in 3D, electrical power and containment, and a list of events to start from full power.
+- They say "playback, not a calculation" at the start, and "No record" where nobody measured.
+- The best moment: a gauge comes back and says the core is covered, and it's wrong. Nobody knows for hours.
+
+**What they get wrong**
+
+- 177 of 177 rods in at Unit 1, which had 97 (TEPCO). It's the American plant's number.
+- Emergency water reads 0 gpm all through the stages where fire trucks are pumping water in.
+- Two hydrogen numbers at once: 14.9 to 15.0 percent at the top of the screen and 13.6 percent in the picture and on the card.
+- Power turns red at 5.8 percent just after a good scram. By the end nearly everything's red, with 21 and then 29 alarms and one line of text for all of them.
+- The paragraph stops at 1,509 F while the number goes on to 4,235 F.
+- Debris to the nearest degree and ton, on the same label style as a real gauge. Later studies worked those out.
+- The plant takes a third of a phone screen, and its labels cover it.
+- You press Next. There's nobody to be, and nothing to decide.
+
+**What we have that they don't show:** people, choices that come back, a reason to care, four kinds of reactor that you run yourself, and a night with a clock.
+
+**What I'd take from it, in order**
+
+1. A night that lies to you. A gauge that reads fine and isn't, found by checking it against something else. It's this game's whole idea, on the plant itself.
+2. After every bad night, a one-minute replay: what happened, when, and where you could have caught it. The clock slows down at each moment.
+3. Events on the live boards: start at full power, pick a failure, and see it through, with "look around" at any time.
+4. Trends for the whole run with the limits on, and four readings that change to what matters.
+5. Live 3D for the PWR, pebble bed and salt plants, with numbers on the parts. Only the boiling water one follows its board today.
+6. Bring one small live board into the story. All of ours are on the computer, which opens after it.
+
+Not for us: a real accident as entertainment. If Fukushima is ever in this game, it belongs in the Academy, with sources.

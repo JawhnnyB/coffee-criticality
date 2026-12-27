@@ -9,7 +9,7 @@ import type { NpcId, RoomId } from "../content";
 import type { Season } from "../parlorOS";
 import type { PlantType } from "../plant";
 import { partOf } from "../calendar";
-import { floorRows, overWeekend, ROW, stampBase, type CultureInput, type FloorBase } from "../floorCulture";
+import { cultureOf, floorX, overWeekend, stampBase, type CultureInput } from "../floorCulture";
 export type { FloorBase } from "../floorCulture";
 import { dayKit, weekText, type DayKit } from "./plan";
 
@@ -369,26 +369,13 @@ export function seatOf(angle: number): "open" | "shut" | "tight" {
 // ---------------------------------------------------------------------------------------------------------------
 // The score is the title
 
-export interface FloorScore {
-  /** Trust: people feel safe with each other. */
-  coffee: number;
-  /** Candor: people say the hard thing out loud. */
-  criticality: number;
-  /** One number, set by the weaker of the two. 1.00 is where a floor keeps itself going. */
-  k: number;
-}
-
-/**
- * The floor's k. floorCulture.ts calls a floor Respect when trust and candor are both 4 or more, so that is where k
- * reaches 1.00. A metaphor for people, never a reactor's k; the screens say so. floorMoves.ts says what moved it.
- */
-export const kOfRow = (n: number): number => Math.round(100 * (1 + 0.05 * (n - ROW.line))) / 100;
-export function floorK(s: CultureInput): FloorScore {
-  const rows = floorRows(s);
-  return { ...rows, k: kOfRow(Math.min(rows.coffee, rows.criticality)) };
-}
+/** The floor's k. 1.000 holds steady. A metaphor for people, never a reactor's k; the screens say so (floorCulture.ts). */
+export const kOf = (x: number): number => Math.round(1000 + x) / 1000;
+export const floorK = (s: CultureInput): number => kOf(floorX(s));
+/** A floor that's been steady for a while: somebody stops you when you've read something wrong. */
+export const looksOut = (s: CultureInput): boolean => cultureOf(s) === "respect";
 /** What a finished week hands to the next one. */
-export const keepFloor = (score: FloorScore, colt = false): FloorBase => ({ ...overWeekend(score, colt), k: score.k });
+export const keepFloor = overWeekend;
 export const stampFloor = stampBase;
 
 // ---------------------------------------------------------------------------------------------------------------
