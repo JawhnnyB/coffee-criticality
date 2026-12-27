@@ -1042,3 +1042,23 @@ His notes after playing the whole first week on Windows:
 - **Worth your eye:** the size of the effect uses the same temperature and void coefficients as the live plants, and names each source on the page. The boiling water one is the weakest: typical operating values quoted in a patent, not a plant's own report.
 - **"Apply it to the rest of the weeks."** In weeks 3 to 19, everybody on the way past, Mabel in the morning and every evening now ask you something and answer what you pick. You get one real talk with each person a day. When two people talk on the floor, both are in the room. Night weeks do the same on the walk in.
 - **Windows: the words grow with the window.** On a big screen the rooms filled it and the words stayed small. It's done in the desktop shell (`src-tauri/src/lib.rs`), and nobody has seen it on a real Windows screen yet.
+
+## The floor's k (27 December 2026, Claude, on `c/first-look`, waiting for the owner)
+
+His note: "the K eff of how unstable the personalities and culture is in the game feels off, its good to have but make it clear what raises and lowers the K-eff."
+
+**What was off,** found by running whole weeks through the score:
+
+- A good week put trust as high as 17 when only 4 was needed, so after three good days nothing could lower k. Leaving something on Thursday did nothing. Each row stops at 1.10 now, and leaving something always shows.
+- The screen said that a floor at 1.00 keeps itself going. On Monday it had dropped to 0.95 anyway, with no word about why. Now 1.00 or more holds at 1.00 over a weekend, below that half of it fades, and Monday says so. **My choice:** no week starts below 0.75, so a bad week can be put right.
+- How people talked used a different sum that forgot last week. On a Monday the crew went from Respect back to Guarded while k said 1.00. It's one sum now, so Respect is always 1.00 or more, and Fear is always 0.70 or less, or two things left in a week.
+- Losing at Catch in the arcade counted as hiding something. It doesn't now.
+- Owning up to Elena or Jordan, blaming the night shift, and speaking up while something was still small all counted for nothing. They count.
+- Telling Elena on Monday was worth more than telling anybody on any other day, and from week 3 everything was worth less. **My choice:** the same thing is worth the same every day.
+
+**What's clear now:**
+
+- When something moves it, a note says what you did, how much Coffee or Criticality moved, and what k did. If k didn't move, it says which of the two is still the lower one.
+- The end of the day shows both rows against a line at 1.00, and lists everything that moved them.
+- K, or a press on the notebook, opens a page with everything that raises it, everything that lowers it, by how much, what the number does, and how people are.
+- **My choice:** the cards where you choose what to do about a problem still don't show amounts, so it stays a decision and not a sum. The page has them for anybody who wants them.

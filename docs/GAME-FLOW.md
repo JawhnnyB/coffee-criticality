@@ -10,7 +10,7 @@ Approved by the owner on 22 December 2026, all six decisions, with one addition 
 - The core desk stands beside the vessel on Fridays, so the job is in the room you were just shown.
 - “A camera that stops flickering” became “new screens”: nothing flickers in Night Watch, but the picture does blur when you stare at it.
 - Two plants sign slightly above k = 1, at the closest setting that has a finished run: the BWR at 1.015 and the pebble bed at 1.014.
-- The floor’s k carries over now. Half of what a week built is there on the next Monday, and from week 3 each new thing counts for a little less (`keepFloor` and `stampFloor` in `flow/model.ts`).
+- The floor’s k carries over. A floor at 1.00 or more is at 1.00 on the next Monday, and below that half of it fades (`overWeekend` in `floorCulture.ts`). Everything is worth the same in every week.
 
 **Changed after the owner played week 1 (26 December 2026).** Where this disagrees with the plan below, this wins:
 
@@ -18,6 +18,7 @@ Approved by the owner on 22 December 2026, all six decisions, with one addition 
 - **A talk is something they say, something you say, and something they say back.** Everybody you pass has one a day, in every day week, and everybody at the lake has one every Friday. The limit of four taps is for talk between two things to do; an answer you pick counts as a thing to do.
 - **One talk box everywhere,** and the person is in the room with you. No framed pictures on black, and no black "15:30" screen.
 - **Friday's builder offers all four reactors,** whichever one the letter was signed for. A different one goes in when the week changes over (`plant.next`, `changeOver` in `plant.ts`).
+- **The floor's k says what moved it** (27 December). When something you do moves it, it says what, by how much, and what k did. The end of the day lists all of it. K, or the notebook, opens a page with everything that raises it and lowers it (`flow/floorMoves.ts`, `flow/FloorK.tsx`).
 - **The morning knows about the evening before,** and Holt knows about yesterday's note.
 - **Friday is on the shore,** west of the plant door, and it ends when you press E at Elena's van.
 

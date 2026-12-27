@@ -155,7 +155,8 @@ import { ShiftBar } from "./ShiftBar";
 import { PrizeShelf } from "./PrizeShelf";
 import { bestOf } from "./arcadeBook";
 import { readJar, TOYS, tokensForRun, toyState, writeJar } from "./parlorPrizes";
-import { CULTURE_INFO, cultureAxes, cultureOf } from "./floorCulture";
+import { capRows, CULTURE_INFO, cultureOf, dawnOf, floorRows, stampDawn } from "./floorCulture";
+import { DuskFloor, FloorLine, KNews, KPage } from "./flow/FloorK";
 import { RETURNING_FLAG, applyCrew, readCarry, snapshotCrew, writeCarry } from "./crewCarry";
 import {
   PLANTS,
@@ -309,7 +310,7 @@ const DESK_HOSTS: Mode[] = [
 
 /** Where a new week goes after the wipe question: the setup screen, a new shift from the desktop, or the desktop. */
 /** The flow's screens (flow/FlowScreens.tsx). */
-type FlowUi = { kind: "look"; at: "cafe" | Stop } | { kind: "stop"; id: string } | { kind: "note" } | { kind: "job" } | { kind: "reveal" } | { kind: "design" } | { kind: "repair" } | { kind: "weekend" } | { kind: "tell" } | { kind: "morning" } | { kind: "check" } | { kind: "letter" };
+type FlowUi = { kind: "look"; at: "cafe" | Stop } | { kind: "stop"; id: string } | { kind: "note" } | { kind: "job" } | { kind: "reveal" } | { kind: "design" } | { kind: "repair" } | { kind: "weekend" } | { kind: "tell" } | { kind: "morning" } | { kind: "check" } | { kind: "letter" } | { kind: "k" };
 
 /** The time on Monday's note, as the week log kept it. */
 const NOTE_LOG = /^Day 1 · (\d\d:\d\d) · Control\. 14-B/;
@@ -1251,8 +1252,16 @@ export function GameApp() {
     };
     /** Every day but the first Monday (flow/model.ts, flow/plan.ts): the same loop, told from one kit a day. */
     let hushUntil = 0; // Space ends a talk and also starts one, so the last press must not open the same talk again
+    let counted = -1;
     const weekStep = (s: GameState, a: Actions) => {
       const day = s.day as 1 | 2 | 3 | 4 | 5;
+      const things = Object.keys(s.flags).length + s.reports + s.catches + s.hides;
+      if (things !== counted) {
+        counted = things;
+        // A save from before mornings were kept: today starts now.
+        if (s.mode !== "brief" && !dawnOf(s.flags) && (day > 1 || planned(s))) stampDawn(s);
+        capRows(s);
+      }
       if (s.mode === "dialogue" || roomBeatRef.current) hushUntil = performance.now() + 900;
       const f = s.flags;
       const key = (name: string) => dk(day, name);
@@ -1703,7 +1712,9 @@ export function GameApp() {
         } else if (!door) lockToastRef.current = 0;
       }
       if (!s.flags["rot:nights"] && edges.has("KeyK")) {
-        if (flowOn(s)) pushMsg(s, `Not yet. ${flowLine(s, contextOf(s.flags).after ?? null)}`);
+        // K is the floor's k, once Monday has said what that is.
+        if (flowOn(s) && s.mode === "play" && !flowRef.current && !roomBeatRef.current && !s.pendingRoom && (s.day > 1 || planned(s))) showFlow({ kind: "k" });
+        else if (flowOn(s)) pushMsg(s, `Not yet. ${flowLine(s, contextOf(s.flags).after ?? null)}`);
         else tryCloseShift(s);
       }
       // A person in reach beats an object in reach when the player faces them (nearLabel.ts). sim.ts would hand E to
@@ -2202,7 +2213,7 @@ export function GameApp() {
     const unit = over || !was.plant ? null : changeOver(was.plant);
     writeCarry(over ? null : snapshotCrew(was, readCarry(wasPlant)), wasPlant);
     // Half of what the floor built goes with it (flow/model.ts).
-    profileSet("floor", { ...((profileGet("floor") as Record<string, unknown> | undefined) ?? {}), [wasPlant]: over ? null : keepFloor(floorK(was)) });
+    profileSet("floor", { ...((profileGet("floor") as Record<string, unknown> | undefined) ?? {}), [wasPlant]: over ? null : keepFloor(floorK(was), wasPlant === "colt") });
     // The campaign moves on if the week reached its ending; a week abandoned part-way replays.
     const part = weekOf(was.flags);
     const nextCamp = advanceWeek(readCampaign(), !!was.flags[NIGHTS_STOOD], wasPlant);
@@ -2612,7 +2623,7 @@ export function GameApp() {
             time={nightWalkNo ? "18:00" : s.timeLabel}
             day={s.day}
             notebook={s.flags[F.on] && s.flags.endingWalk && !nightWalkNo ? (
-              <Notebook time={s.timeLabel} room={say(ROOMS[s.room].name)} beat="dusk" day={5} k={floorK(s).k} line={lakeNote(s)} />
+              <Notebook time={s.timeLabel} room={say(ROOMS[s.room].name)} beat="dusk" day={5} floor={<FloorLine s={s} />} line={lakeNote(s)} />
             ) : flowOn(s) ? (
               <Notebook
                 time={s.timeLabel}
@@ -2621,7 +2632,7 @@ export function GameApp() {
                 day={s.day}
                 line={flowLine(s, contextOf(s.flags).after ?? null)}
                 first={!planned(s)}
-                k={floorK(s).k}
+                floor={s.day === 1 && !planned(s) ? null : <FloorLine s={s} onOpen={() => showFlow({ kind: "k" })} />}
                 seen={beatOf(s) === "rounds" && s.day < 5 ? `${3 - (s.day === 1 && !planned(s) ? stopsLeft(s.flags).length : dayStopsLeft(s).length)} of 3` : undefined}
                 onNote={beatOf(s) === "call" && s.day < 5 ? () => showFlow({ kind: "note" }) : undefined}
               />
@@ -2900,6 +2911,10 @@ export function GameApp() {
           </div>
         )}
 
+        {/* The notebook isn't up in a talk or a job, so what just moved k is said in its place. */}
+        {flowOn(s) && (s.day > 1 || planned(s)) && (mode === "dialogue" || (mode === "play" && flowUi && !["k", "design", "weekend"].includes(flowUi.kind))) ? (
+          <div className="pointer-events-none absolute left-3 top-2 z-50 w-[280px] max-w-[calc(100vw-120px)]"><KNews s={s} /></div>
+        ) : null}
         {mode === "play" && flowUi && flowOn(s) ? <FlowLayer s={s} ui={flowUi} show={showFlow} apply={() => { applyMode(s.mode); writeSave(s, true); refresh(); }} say={say} onLetter={(you) => { showFlow(null); openLetter(you); }} /> : null}
 
         {mode === "brief" && <WeekStrip s={s} />}
@@ -3451,9 +3466,8 @@ function openFlowDay(s: GameState) {
   s.toastT = 0;
   s.messages = [];
   s.introLock = 0;
-  // The floor's k as the day starts, so dusk can say which way it moved (flags are the save's only free room).
-  for (const k of Object.keys(s.flags)) if (k.startsWith("flow:k:")) delete s.flags[k];
-  s.flags[`flow:k:${floorK(s).k.toFixed(2)}`] = true;
+  // Where the floor stands this morning, so the day can say what moved it (floorCulture.ts).
+  stampDawn(s, s.day === 1);
   unstick(s);
 }
 /** Half past three. The evening's screen takes it from here (FlowEvening), out on the lot, and says how the day went on. */
@@ -3468,10 +3482,6 @@ function endShift(s: GameState): void {
 }
 /** A talk that is the whole scene: nothing from the relationship scenes (social.ts) is added after it. */
 const talkAlone = new WeakSet<Line[]>();
-const kAtDawn = (flags: Record<string, boolean>): number | null => {
-  const k = Object.keys(flags).find((x) => x.startsWith("flow:k:") && flags[x]);
-  return k ? Number(k.slice(7)) : null;
-};
 
 /** An accident can have Holt at Mabel's. He gives you the morning from there. */
 const holtAtMabels = (after: ReturnType<typeof afterFor>, day: number) => !!after && openOn(after, day) && hostOf(after).npc === "holt" && hostOf(after).slot.room === "cafe";
@@ -3515,6 +3525,7 @@ function startsOver(flags: Record<string, boolean>): boolean {
 /** The flow's screen over the world (flow/FlowScreens.tsx). It reads the shift, and changes it only through sim.ts. */
 function FlowLayer({ s, ui, show, apply, say, onLetter }: { onLetter: (you: You) => void; s: GameState; ui: FlowUi; show: (ui: FlowUi | null) => void; apply: () => void; say: (t: string) => string }) {
   setFlowVoice(say);
+  if (ui.kind === "k") return <KPage s={s} onClose={() => show(null)} />;
   if (s.day > 1 || planned(s)) return <WeekLayer s={s} ui={ui} show={show} apply={apply} />;
   const f = s.flags;
   /** After the last look, the note comes out by itself. */
@@ -3895,6 +3906,8 @@ function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui
 /** The evening, then what the floor writes back. The day is already closed (sim.ts finishDay). */
 function FlowEvening({ s, say, who, setWho, onCab, onParlor, onNext, refresh }: { /** All of Mabel's cabinets, any evening, for as long as you like. */ onParlor: () => void; s: GameState; say: (t: string) => string; who: Evening | null; setWho: (w: Evening | null) => void; onCab: (cab: EveCab) => void; onNext: () => void; refresh: () => void }) {
   setFlowVoice(say);
+  /** The page about the floor's k, over the end-of-day card. */
+  const [rules, setRules] = useState(false);
   const f = s.flags;
   const day = s.day;
   const call = callOf(f, day);
@@ -3938,8 +3951,8 @@ function FlowEvening({ s, say, who, setWho, onCab, onParlor, onNext, refresh }: 
     : day === 1 ? wroteBack(call, !!f[F.tight])
     : day === 5 ? Days.fridayBack(DESIGN_WORD[(s.plant?.next ?? s.plant)?.type ?? "pwr"], coreRun(s.plant?.next ?? s.plant ?? DEFAULT_PLANT).k.toFixed(3), s.trust.priya ?? 0)
     : Days.BACK[day as 2][call as "told"];
-  const start = kAtDawn(f) ?? floorK({ flags: f["plant:colt"] ? { "plant:colt": true } : {}, reports: 0, catches: 0, hides: 0 }).k;
-  return <DuskCard day={day} plant={back.plant} person={back.person} score={floorK(s)} before={start} marks={chalkMarks(s)} call={day === 5 ? "left" : call} tomorrow={kit?.tomorrow} meet={day === 1 && !kit} later={day === 5 ? later : undefined} jar={readJar().tokens} onParlor={parlorShut ? undefined : onParlor} onNext={onNext} />;
+  if (rules) return <KPage s={s} back="Back to the evening" onClose={() => setRules(false)} />;
+  return <DuskCard day={day} plant={back.plant} person={back.person} floor={<DuskFloor s={s} onOpen={() => setRules(true)} />} marks={chalkMarks(s)} call={day === 5 ? "left" : call} tomorrow={kit?.tomorrow} meet={day === 1 && !kit} later={day === 5 ? later : undefined} jar={readJar().tokens} onParlor={parlorShut ? undefined : onParlor} onNext={onNext} />;
 }
 const A_REACTOR: Record<PlantDesign["type"], string> = { pwr: "a PWR", bwr: "a BWR", pebble: "a pebble bed", msr: "a molten salt reactor" };
 const DESIGN_WORD: Record<PlantDesign["type"], string> = { pwr: "core", bwr: "core", pebble: "pebble bed", msr: "salt" };
@@ -4207,7 +4220,7 @@ function VerdictBlock({ verdict, week, plant, kind, friday = false, hallShut = f
 
 function FloorCultureCard({ s }: { s: GameState }) {
   const c = cultureOf(s);
-  const { trust, candor } = cultureAxes(s);
+  const { coffee: trust, criticality: candor } = floorRows(s);
   const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
   return (
     <div className="mt-3 border border-border bg-surface px-2 py-1.5 text-[11px]" data-testid="floor-culture" data-culture={c}>
@@ -4479,8 +4492,14 @@ function payCab(s: GameState, id: string, score: number, left = 0, way?: string)
   const { mode, returnMode } = s;
   // Endless Horde pays its own way. It's got rounds, not levels.
   const got = way === "endless" ? { ...payTokens(s, id, score, score >= 60), opened: null } : noteCab(s, id, score);
-  if (id === "catch") finishArcade(s, score, left);
-  else {
+  if (id === "catch") {
+    finishArcade(s, score, left);
+    // sim.ts counts a lost game of Catch as something you hid, and takes it off the floor when you clock out. It's a game.
+    if (s.flags.catchMiss) {
+      s.flags.catchMiss = false;
+      s.messages = s.messages.filter((m) => !/lie on the glass/.test(m.text));
+    }
+  } else {
     // sim.ts keeps golf's lowest score, from when a score was strokes. It's higher-is-better now, so the board keeps the best.
     const best = s.scores.golfBest;
     finishLeisure(s, score);

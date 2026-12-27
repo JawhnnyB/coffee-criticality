@@ -100,8 +100,8 @@ test("Mabel first, then the letter; and it comes back if you close the game befo
 });
 
 test("the floor's k isn't on Monday's page until Monday's last card says what it is", () => {
-  const f = read("flow/FlowScreens.tsx");
-  assert.match(f, /first && day === 1 \? null : <p[^>]*>The floor's k/);
+  assert.match(read("GameApp.tsx"), /floor=\{s\.day === 1 && !planned\(s\) \? null : <FloorLine/);
+  assert.ok(!read("flow/FlowScreens.tsx").includes("The floor's k "), "the notebook only shows what it's handed");
   assert.match(M.K_FIRST, /^In a reactor, a number called k/);
   for (const t of [M.K_FIRST, M.K_SHORT]) assert.ok(!/[!—–]/.test(t));
 });

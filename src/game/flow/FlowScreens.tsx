@@ -33,7 +33,6 @@ import {
   type CafeWrong,
   type Call,
   type Evening,
-  type FloorScore,
   type Row,
 } from "./model";
 import type { DayKit } from "./plan";
@@ -50,8 +49,6 @@ import {
   type EveLine,
   JOB,
   K_FIRST,
-  K_LINE,
-  K_SHORT,
   LOOK,
   NOTE,
   PLAY_LABEL,
@@ -769,50 +766,30 @@ export function EveningScene({ who, call, day = 1, said, look, hearts, shut = fa
   );
 }
 
-function Pips({ name, n, note }: { name: string; n: number; note: string }) {
-  const of = 6;
-  const lit = Math.max(0, Math.min(of, n));
-  return (
-    <div className="flex items-center gap-3" role="img" aria-label={`${name}: ${n}`}>
-      <span style={{ ...body, width: 112 }}>{name}</span>
-      <span className="flex gap-1" aria-hidden>
-        {Array.from({ length: of }, (_, i) => (
-          <span key={i} style={{ width: 16, height: 16, border: `1px solid ${EDGE}`, background: i < lit ? (name === "Coffee" ? "#c4783a" : "#3d5c44") : "#e8d5b8" }} />
-        ))}
-      </span>
-      <span style={small}>{note}</span>
-    </div>
-  );
-}
-
 /** The day in three lines: the plant, the person, the floor. Then a chalk mark, if you earned one. */
-export function DuskCard({ plant, person, score, before, marks, call, day = 1, tomorrow, meet = false, later, jar, onParlor, onNext }: { /** Tokens in your jar. */ jar?: number; /** Friday has no evening, so how the day went on is said here. */ later?: string; onParlor?: () => void; /** The first evening of all: the floor's k is new to you, so it's explained. */ meet?: boolean; day?: number; tomorrow?: string; plant: string; person: string; score: FloorScore; before: number; marks: number; call: Call; onNext: () => void }) {
-  const mood = score.k > before ? "Up" : score.k < before ? "Down" : "No change";
+export function DuskCard({ plant, person, floor, marks, call, day = 1, tomorrow, meet = false, later, jar, onParlor, onNext }: { /** Tokens in your jar. */ jar?: number; /** Friday has no evening, so how the day went on is said here. */ later?: string; onParlor?: () => void; /** The first evening of all: the floor's k is new to you, so it's explained. */ meet?: boolean; day?: number; tomorrow?: string; plant: string; person: string; /** The floor's k, and what moved it today (FloorK.tsx). */ floor: ReactNode; marks: number; call: Call; onNext: () => void }) {
   return (
     <div className="cc-dusk-in absolute inset-0 z-40 overflow-hidden bg-[#16110d]">
     <Backing place={EVE_PLACES["eve-lot"]} at={72} />
     <Shade clear aside testId="flow-dusk" label="The floor writes back">
-      <div className="paper cc-paper-in w-full max-w-[600px] p-4 sm:p-6">
-        <p style={small}>{DAY_NAME[day]} · Day {day}</p>
-        <h2 style={{ ...title, margin: "4px 0 12px" }}>The floor writes back</h2>
+      <div className="paper cc-paper-in w-full max-w-[660px] p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-3" style={{ marginBottom: 8 }}>
+          <div>
+            <p style={small}>{DAY_NAME[day]} · Day {day}</p>
+            <h2 style={title}>The floor writes back</h2>
+          </div>
+          <div style={{ background: "#33473f", border: `3px solid ${BROWN}`, padding: "4px 12px 6px", flex: "none" }}>
+            <p style={{ ...small, fontSize: 14, color: "#e2dacd" }}>Mabel's wall</p>
+            <p aria-label={`Your chalk on Mabel's wall: ${marks} ${marks === 1 ? "mark" : "marks"}`} style={{ fontFamily: "var(--font-title)", fontSize: 26, letterSpacing: 6, color: "#ffd98a", margin: 0, lineHeight: 1.05 }} data-testid="dusk-marks">
+              {Array.from({ length: marks }, (_, i) => <span key={i} className={i === marks - 1 && call !== "left" ? "flow-chalk" : undefined} style={{ display: "inline-block" }}>/</span>)}
+            </p>
+          </div>
+        </div>
         {later ? <p style={{ ...body, marginBottom: 8 }} data-testid="eve-later">{V(later)}</p> : null}
-        <p style={{ ...body, marginBottom: 8 }} data-testid="dusk-plant">{V(plant)}</p>
-        <p style={{ ...body, marginBottom: 14 }} data-testid="dusk-person">{V(person)}</p>
-        <div style={{ background: "#33473f", border: `3px solid ${BROWN}`, padding: "10px 14px", marginBottom: 14 }}>
-          <p style={{ ...small, color: "#e2dacd" }}>Your chalk on Mabel's wall</p>
-          <p aria-label={`${marks} chalk ${marks === 1 ? "mark" : "marks"}`} style={{ fontFamily: "var(--font-title)", fontSize: 30, letterSpacing: 6, color: "#ffd98a", margin: 0, lineHeight: 1.1 }} data-testid="dusk-marks">
-            {Array.from({ length: marks }, (_, i) => <span key={i} className={i === marks - 1 && call !== "left" ? "flow-chalk" : undefined} style={{ display: "inline-block" }}>/</span>)}
-          </p>
-        </div>
-        <div className="flex flex-col gap-2" style={{ marginBottom: 10 }}>
-          <Pips name="Coffee" n={score.coffee} note="trust" />
-          <Pips name="Criticality" n={score.criticality} note="saying it out loud" />
-        </div>
+        <p style={{ ...body, marginBottom: 4 }} data-testid="dusk-plant">{V(plant)}</p>
+        <p style={{ ...body, marginBottom: 10 }} data-testid="dusk-person">{V(person)}</p>
         {meet ? <p style={{ ...body, marginBottom: 8 }} data-testid="dusk-k-why">{K_FIRST}</p> : null}
-        <p style={body} data-testid="dusk-k">
-          The floor's k: <strong style={{ fontSize: 20 }}>{score.k.toFixed(2)}</strong> <span style={{ ...body, color: BROWN }}>{mood === "No change" ? mood : `${mood} from ${before.toFixed(2)}`}.</span>
-        </p>
-        <p style={{ ...body, fontSize: 14, color: BROWN, margin: "4px 0 14px" }}>The lower of the two rows sets it. {meet ? K_SHORT : K_LINE}</p>
+        {floor}
         <p style={{ ...body, marginBottom: 12 }}>{V(tomorrow ?? (day === 1 ? TOMORROW : LATER_TOMORROW[day]))}</p>
         <Btn primary first testId="eod-next" onClick={onNext}>{day === 5 ? "Walk out to the lake" : "Clock out"}</Btn>
         {onParlor ? <div className="mt-2"><ParlorDoor testId="dusk-parlor" jar={jar} onParlor={onParlor} /></div> : null}
@@ -823,7 +800,7 @@ export function DuskCard({ plant, person, score, before, marks, call, day = 1, t
 }
 
 /** What replaces the task list: the time, where you are, one line, and how far through the shift you are. */
-export function Notebook({ time, room, beat, line, k, seen, day = 1, first = true, onNote }: { day?: number; /** Week 1. */ first?: boolean; time: string; room: string; beat: Beat; line: string; k: number; seen?: string; onNote?: () => void }) {
+export function Notebook({ time, room, beat, line, floor, seen, day = 1, onNote, first = true }: { day?: number; /** Week 1. */ first?: boolean; time: string; room: string; beat: Beat; line: string; /** The floor's k. Monday's last card says what it is, so it isn't here before then. */ floor?: ReactNode; seen?: string; onNote?: () => void }) {
   const at = BEATS.findIndex((b) => b.id === beat);
   return (
     <div data-testid="notebook">
@@ -843,8 +820,7 @@ export function Notebook({ time, room, beat, line, k, seen, day = 1, first = tru
           Your note (N)
         </button>
       ) : null}
-      {/* Monday's last card says what this is, so it isn't here before then. */}
-      {first && day === 1 ? null : <p style={{ ...small, marginTop: 6, borderTop: "1px solid rgba(59,35,24,0.3)", paddingTop: 4 }}>The floor's k {k.toFixed(2)}</p>}
+      {floor}
     </div>
   );
 }

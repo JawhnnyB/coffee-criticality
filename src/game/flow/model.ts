@@ -9,7 +9,8 @@ import type { NpcId, RoomId } from "../content";
 import type { Season } from "../parlorOS";
 import type { PlantType } from "../plant";
 import { partOf } from "../calendar";
-import { cultureAxes, type CultureInput } from "../floorCulture";
+import { floorRows, overWeekend, ROW, stampBase, type CultureInput, type FloorBase } from "../floorCulture";
+export type { FloorBase } from "../floorCulture";
 import { dayKit, weekText, type DayKit } from "./plan";
 
 type Flags = Record<string, boolean>;
@@ -379,43 +380,16 @@ export interface FloorScore {
 
 /**
  * The floor's k. floorCulture.ts calls a floor Respect when trust and candor are both 4 or more, so that is where k
- * reaches 1.00. A metaphor for people, never a reactor's k; the screens say so.
+ * reaches 1.00. A metaphor for people, never a reactor's k; the screens say so. floorMoves.ts says what moved it.
  */
+export const kOfRow = (n: number): number => Math.round(100 * (1 + 0.05 * (n - ROW.line))) / 100;
 export function floorK(s: CultureInput): FloorScore {
-  const axes = cultureAxes(s);
-  // A floor remembers. Half of what last week built is there on Monday, and from week 3 each new thing counts for less.
-  const base = floorBase(s.flags);
-  const pace = partOf(s.flags) > 1 ? 0.6 : 1;
-  const trust = Math.round(base.coffee + axes.trust * pace);
-  const candor = Math.round(base.criticality + axes.candor * pace);
-  const low = Math.min(trust, candor);
-  const k = Math.max(0.5, Math.min(1.1, 1 + 0.05 * (low - 4)));
-  return { coffee: trust, criticality: candor, k: Math.round(k * 100) / 100 };
-}
-
-const BASE = "flow:base:";
-export interface FloorBase {
-  coffee: number;
-  criticality: number;
-}
-function floorBase(flags: Flags): FloorBase {
-  const out = { coffee: 0, criticality: 0 };
-  for (const k of Object.keys(flags)) {
-    const m = flags[k] ? /^flow:base:(coffee|criticality):(-?\d+)$/.exec(k) : null;
-    if (m) out[m[1] as "coffee"] = Number(m[2]);
-  }
-  return out;
+  const rows = floorRows(s);
+  return { ...rows, k: kOfRow(Math.min(rows.coffee, rows.criticality)) };
 }
 /** What a finished week hands to the next one. */
-export function keepFloor(score: Pick<FloorScore, "coffee" | "criticality">): FloorBase {
-  const half = (n: number) => Math.max(-2, Math.min(3, Math.round(n / 2)));
-  return { coffee: half(score.coffee), criticality: half(score.criticality) };
-}
-export function stampFloor(flags: Flags, b: FloorBase): void {
-  for (const k of Object.keys(flags)) if (k.startsWith(BASE)) delete flags[k];
-  flags[`${BASE}coffee:${b.coffee}`] = true;
-  flags[`${BASE}criticality:${b.criticality}`] = true;
-}
+export const keepFloor = (score: FloorScore, colt = false): FloorBase => ({ ...overWeekend(score, colt), k: score.k });
+export const stampFloor = stampBase;
 
 // ---------------------------------------------------------------------------------------------------------------
 // The evening

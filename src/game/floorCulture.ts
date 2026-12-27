@@ -37,7 +37,7 @@ export const CHOICE_AXES: Record<string, { t?: number; c?: number }> = {
   // First meetings and everyday talk.
   "mabel-sit": { t: 1 },
   // The flow (flow/model.ts): how you told someone, and who you spent the evening with.
-  "flow-told": { t: 2, c: 1 },
+  "flow-told": { t: 1 },
   "flow-wrote": { t: -1 },
   "flow-eve-mabel": { t: 1 },
   "flow-eve-elena": { t: 1 },
@@ -78,6 +78,17 @@ export const CHOICE_AXES: Record<string, { t?: number; c?: number }> = {
   "soc-jordan-1a": { c: 1 },
   "soc-jordan-2a": { t: 2 },
   "soc-jordan-3a": { t: 1 },
+  // Owning up, or not (crewMoments.ts), and the first half of a pair (aftermath/words.ts). These counted for nothing until
+  // the owner asked what raises and lowers k (27 December 2026).
+  "mom-valve-hid-a": { t: 1, c: 1 },
+  "mom-valve-hid-b": { t: -1, c: -1 },
+  "mom-tag-moved-a": { t: 1, c: 1 },
+  "mom-tag-moved-b": { t: -1, c: -1 },
+  "mom-jordan-distance-a": { t: 1, c: 1 },
+  "mom-jordan-distance-b": { t: -1 },
+  "mom-marcus-check-a": { c: 1 },
+  "pair-speak": { c: 1 },
+  "pair-let": { c: -1 },
 };
 
 /** Floor-talk choices: every "-t" backs someone up, every "-c" names the problem. */
@@ -108,15 +119,17 @@ for (const d of [2, 3, 4]) {
   for (const who of ["mabel", "elena", "holt", "tommy", "marcus", "jordan", "priya"]) CHOICE_AXES[`flow-eve-${who}-${d}`] = { t: 1 };
 }
 
-/** Trust and candor, from the week so far. */
+/** What one choice is worth, or null when it leans neither way. */
+export const choiceAxes = (id: string): { t?: number; c?: number } | null => CHOICE_AXES[id] ?? floorChoice(id);
+
+/** Trust and candor, from everything done this week, with no limits and no memory. `floorRows` is what the floor feels. */
 export function cultureAxes(s: CultureInput): { trust: number; candor: number } {
   let trust = 0;
   let candor = 0;
   for (const key of Object.keys(s.flags)) {
     if (!s.flags[key]) continue;
     if (key.startsWith("choice:")) {
-      const id = key.slice(7);
-      const w = CHOICE_AXES[id] ?? floorChoice(id);
+      const w = choiceAxes(key.slice(7));
       if (w) {
         trust += w.t ?? 0;
         candor += w.c ?? 0;
@@ -124,11 +137,6 @@ export function cultureAxes(s: CultureInput): { trust: number; candor: number } 
     } else if (key.startsWith("gift:")) {
       trust += 1;
     }
-  }
-  // Colt's plant: the floor starts with goodwill to spare (coltVoice.ts). A couple of good choices reach Respect.
-  if (s.flags["plant:colt"]) {
-    trust += COLT_HEADSTART;
-    candor += COLT_HEADSTART;
   }
   candor += 2 * s.reports;
   trust += s.catches;
@@ -138,16 +146,120 @@ export function cultureAxes(s: CultureInput): { trust: number; candor: number } 
   return { trust, candor };
 }
 
-/** How far ahead Colt's floor starts on both axes. */
+/** How far ahead Colt's floor starts on both axes: goodwill to spare (coltVoice.ts). A couple of good choices reach Respect. */
 export const COLT_HEADSTART = 3;
 
+/**
+ * The two rows, Coffee (trust) and Criticality (candor), and the same sum for the floor's k and for how people talk.
+ *
+ * They used to be two sums. A row could climb to 17, so after three good days nothing you did could lower k; and how
+ * people talked forgot last week while k remembered half of it, so on a Monday the crew went cold on a floor at 1.00.
+ * Now a row stops at both ends, each day starts from where the last one finished, and there is one answer.
+ */
+export const ROW = { lo: -6, hi: 6, /** Both rows here is k = 1.00, and Respect. */ line: 4, /** A new week never starts lower. */ monday: -1 } as const;
+export interface Rows {
+  coffee: number;
+  criticality: number;
+}
+type Flags = Record<string, boolean>;
+const BASE = "flow:base:";
+const DAWN = "flow:dawn:";
+const HAD = "flow:had:";
+const SPILT = "flow:spilt:";
+const hold = (n: number) => Math.max(ROW.lo, Math.min(ROW.hi, n));
+const restOf = (flags: Flags): number => (flags["plant:colt"] ? COLT_HEADSTART : 0);
+
+/** Where the week began: what the last one left, or a floor nobody has touched. */
+export function weekStartRows(flags: Flags): Rows {
+  const out = { coffee: restOf(flags), criticality: restOf(flags) };
+  for (const k of Object.keys(flags)) {
+    const m = flags[k] ? /^flow:base:(coffee|criticality):(-?\d+)$/.exec(k) : null;
+    if (m) out[m[1] as "coffee"] = Number(m[2]);
+  }
+  return { coffee: hold(out.coffee), criticality: hold(out.criticality) };
+}
+
+export interface Dawn extends Rows {
+  /** What `cultureAxes` said this morning, so today is the difference. */
+  trust: number;
+  candor: number;
+}
+/** How the day began, or null on a save from before days were kept apart. */
+export function dawnOf(flags: Flags): Dawn | null {
+  for (const k of Object.keys(flags)) {
+    const m = flags[k] ? /^flow:dawn:(-?\d+):(-?\d+):(-?\d+):(-?\d+)$/.exec(k) : null;
+    if (m) return { coffee: Number(m[1]), criticality: Number(m[2]), trust: Number(m[3]), candor: Number(m[4]) };
+  }
+  return null;
+}
+/** A new day: today starts from here. On a week's first morning, whatever is already in the flags came from before it. */
+export function stampDawn(s: CultureInput, monday = false): void {
+  const rows = monday ? weekStartRows(s.flags) : floorRows(s), raw = cultureAxes(s);
+  for (const k of Object.keys(s.flags)) if (k.startsWith(DAWN) || k.startsWith(HAD) || k.startsWith(SPILT)) delete s.flags[k];
+  s.flags[`${DAWN}${rows.coffee}:${rows.criticality}:${raw.trust}:${raw.candor}`] = true;
+  for (const k of Object.keys(s.flags)) if (s.flags[k] && (k.startsWith("gift:") || (k.startsWith("choice:") && choiceAxes(k.slice(7))))) s.flags[HAD + k] = true;
+}
+/** The things done since this morning that lean one way or the other: `choice:` and `gift:` flags. */
+export const sinceDawn = (flags: Flags): string[] => Object.keys(flags).filter((k) => flags[k] && !flags[HAD + k] && (k.startsWith("gift:") || (k.startsWith("choice:") && !!choiceAxes(k.slice(7)))));
+
+/** What went past the end of a row today and was lost: a full row doesn't save it up for later. */
+function spiltOf(flags: Flags): Rows {
+  for (const k of Object.keys(flags)) {
+    const m = flags[k] ? /^flow:spilt:(-?\d+):(-?\d+)$/.exec(k) : null;
+    if (m) return { coffee: Number(m[1]), criticality: Number(m[2]) };
+  }
+  return { coffee: 0, criticality: 0 };
+}
+function unheld(s: CultureInput): Rows {
+  const at = dawnOf(s.flags), from = at ?? weekStartRows(s.flags), raw = cultureAxes(s), spilt = spiltOf(s.flags);
+  return { coffee: from.coffee + raw.trust - (at?.trust ?? 0) - spilt.coffee, criticality: from.criticality + raw.candor - (at?.candor ?? 0) - spilt.criticality };
+}
+export function floorRows(s: CultureInput): Rows {
+  const now = unheld(s);
+  return { coffee: hold(now.coffee), criticality: hold(now.criticality) };
+}
+/** After anything that moves a row, so the next thing counts in full: at 1.10, one more good deed and then a hidden one is still a drop of 0.10. */
+export function capRows(s: CultureInput): void {
+  const now = unheld(s), over = { coffee: now.coffee - hold(now.coffee), criticality: now.criticality - hold(now.criticality) };
+  if (!over.coffee && !over.criticality) return;
+  const spilt = spiltOf(s.flags);
+  for (const k of Object.keys(s.flags)) if (k.startsWith(SPILT)) delete s.flags[k];
+  s.flags[`${SPILT}${spilt.coffee + over.coffee}:${spilt.criticality + over.criticality}`] = true;
+}
+
+/** What a finished week hands to the next one. `k` is only so that Monday can say where it came from. */
+export interface FloorBase extends Rows {
+  k?: number;
+}
+/**
+ * Over a weekend. "Below 1.00, honesty fades when you stop pushing. At 1.00, it keeps itself going" is what the game says,
+ * so that is what happens: a floor at 1.00 or more is at 1.00 on Monday, and one below it is halfway back to where it began.
+ */
+export function overWeekend(rows: Rows, colt = false): Rows {
+  const rest = colt ? COLT_HEADSTART : 0;
+  if (Math.min(rows.coffee, rows.criticality) >= ROW.line) return { coffee: ROW.line, criticality: ROW.line };
+  const half = (n: number) => Math.max(ROW.monday, Math.min(ROW.line, rest + Math.round((n - rest) / 2)));
+  return { coffee: half(rows.coffee), criticality: half(rows.criticality) };
+}
+export function stampBase(flags: Flags, b: FloorBase): void {
+  for (const k of Object.keys(flags)) if (k.startsWith(BASE)) delete flags[k];
+  flags[`${BASE}coffee:${b.coffee}`] = true;
+  flags[`${BASE}criticality:${b.criticality}`] = true;
+  if (typeof b.k === "number") flags[`${BASE}k:${b.k.toFixed(2)}`] = true;
+}
+/** The floor's k last Friday, or null. */
+export function fridayK(flags: Flags): number | null {
+  const k = Object.keys(flags).find((x) => flags[x] && x.startsWith(`${BASE}k:`));
+  return k ? Number(k.slice(BASE.length + 2)) : null;
+}
+
 export function cultureOf(s: CultureInput): Culture {
-  const { trust, candor } = cultureAxes(s);
+  const { coffee, criticality } = floorRows(s);
   // At Colt's plant one hide doesn't send heads down: it takes three, as it would anywhere people feel safe.
   const hideLimit = s.flags["plant:colt"] ? 3 : 2;
-  if (s.hides >= hideLimit || trust <= -2 || candor <= -2) return "fear";
-  if (trust >= 4 && candor >= 4) return "respect";
-  if (trust >= 4 && candor <= 1) return "comfort";
-  if (candor >= 4 && trust <= 1) return "distrust";
+  if (s.hides >= hideLimit || coffee <= -2 || criticality <= -2) return "fear";
+  if (coffee >= 4 && criticality >= 4) return "respect";
+  if (coffee >= 4 && criticality <= 1) return "comfort";
+  if (criticality >= 4 && coffee <= 1) return "distrust";
   return "guarded";
 }

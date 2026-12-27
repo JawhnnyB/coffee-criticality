@@ -98,7 +98,7 @@ test("the floor's k: the weaker of the two sets it, and 1.00 is where Respect st
   const left = M.floorK({ flags: {}, reports: 0, catches: 0, hides: 1 });
   assert.ok(told.coffee > told.criticality, "telling someone yourself is mostly trust");
   assert.ok(wrote.criticality > wrote.coffee, "writing it up is mostly candor");
-  assert.deepEqual([told.k, wrote.k, left.k], [0.9, 0.85, 0.7]);
+  assert.deepEqual([told.k, wrote.k, left.k], [0.85, 0.85, 0.7]);
   const four = M.floorK({ flags: {}, reports: 0, catches: 4, hides: 0 });
   assert.equal(four.k, 1);
   assert.equal(M.floorK({ flags: {}, reports: 9, catches: 0, hides: 0 }).k, 0.8, "candor alone does not carry a floor");
