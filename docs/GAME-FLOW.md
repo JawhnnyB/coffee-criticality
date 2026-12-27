@@ -15,8 +15,9 @@ Approved by the owner on 22 December 2026, all six decisions, with one addition 
 **Changed after the owner played week 1 (26 December 2026).** Where this disagrees with the plan below, this wins:
 
 - **The parlor is open every evening from Monday,** every cabinet, before and after the person you spend it with. "One evening a shift" is still one person.
-- **A talk is something they say, something you say, and something they say back.** Everybody you pass has one a day in week 1, and everybody at the lake has one every Friday. The limit of four taps is for talk between two things to do; an answer you pick counts as a thing to do.
+- **A talk is something they say, something you say, and something they say back.** Everybody you pass has one a day, in every day week, and everybody at the lake has one every Friday. The limit of four taps is for talk between two things to do; an answer you pick counts as a thing to do.
 - **One talk box everywhere,** and the person is in the room with you. No framed pictures on black, and no black "15:30" screen.
+- **Friday's builder offers all four reactors,** whichever one the letter was signed for. A different one goes in when the week changes over (`plant.next`, `changeOver` in `plant.ts`).
 - **The morning knows about the evening before,** and Holt knows about yesterday's note.
 - **Friday is on the shore,** west of the plant door, and it ends when you press E at Elena's van.
 
