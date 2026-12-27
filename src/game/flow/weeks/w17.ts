@@ -450,7 +450,7 @@ export const WEEK_17: WeekText = {
         ],
       },
       night: null,
-      small: ["Is there something wrong with it? It did start.", "What? It started. It did start."],
+      small: ["I have moved the ruler. I believe that Tuesday is now level.", "I'm just making it neat. You ever put a ruler next to one of these? Once you see it, you can't stop."],
     },
     4: {
       who: "tommy",
