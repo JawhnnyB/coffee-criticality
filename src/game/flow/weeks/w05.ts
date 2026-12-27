@@ -412,7 +412,7 @@ export const WEEK_5: WeekText = {
       },
       gone: ["You finished Elena's list for her", "She's asleep, and nobody's to call her"],
       eve: {
-        elena: ["You drop her things off at the house. Her daughter opens the door in pajamas, with a finger to her lips.", "Mom's asleep. My aunt says I can't wake her up unless there's a fire. Is there a fire? ...Okay. You can put it there."],
+        elena: ["You drop her things off at the house. Her daughter opens the door in pajamas, with a finger to her lips.", "“Mom's asleep. My aunt says I can't wake her up unless there's a fire. Is there a fire?”"],
         holt: ["Holt is still in the supervisor's chair. Dale is standing behind him with his coat on, waiting.", ["I had this chair for six years. I was better at it than I am at what I do now. Five more minutes, and then he may have it.", "I had this chair six years. I miss it. You sit here and you actually know how things are. Five more minutes, Dale. I'll buy you a coffee."], "soft"],
       },
       tomorrow: "Tomorrow there's a radiation boundary that isn't where it was posted.",

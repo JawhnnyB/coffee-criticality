@@ -2,12 +2,12 @@ import { applyWorldPostFx, postFxOn, type Light } from "./postfx";
 import { ROOMS, residueKey, type ResidueHow, type RoomId } from "./content";
 import { boardFace } from "./boardMark";
 import { paintNewFloor } from "./aftermath/rope";
-import { laptopOpen, paintLocks, ropesHere, paintMarks } from "./flow/world";
-import { LOOKS, PAL, drawChibi, drawEmote, drawSpeaking, pix, steam } from "./pixel";
+import { laptopOpen, marksHere, paintLocks, paintMark, ropesHere } from "./flow/world";
+import { LOOKS, PAL, drawChibi, drawEmote, drawSpeaking, headRoom, pix, steam } from "./pixel";
 import { maintenanceSteamOn } from "./steamRule";
 import { partOf } from "./calendar";
 import { A6_ROOMS } from "./roomArt";
-import { ROOM_LIGHT, drawCafeBack, drawCafeFront, drawCafeLights } from "./cafeLife";
+import { ROOM_LIGHT, drawCafeBack, drawCafeDust, drawCafeLights, drawCafeRecord, drawCafeSteam } from "./cafeLife";
 import { drawBreakLife, drawControlLife, drawCorridorLife, drawEngineeringLife, drawLakeGlass, drawLotLake, drawLotLife, drawTowerSteam, drawMaintenanceLife, drawParlorLife, drawReactorLife } from "./roomLife";
 import { daylightAt, mixHex, skyMinutes, skyOverridden, sunAt } from "./daylight";
 import { isRevealing, mouthNow } from "./chatter";
@@ -155,7 +155,9 @@ export function drawWorld(
   const upright = viewH > viewW;
   if (other) {
     if (room.w > bw) targetX = Math.max(bw / 2, Math.min(room.w - bw / 2, (s.x + other.x) / 2));
-    if (!upright) targetY = Math.max(targetY, Math.max(s.y, other.y) - 26 + Math.round(bh * 0.2));
+    // Just enough for your feet to clear the box. It went a good deal further, and in a room near its bottom wall that
+    // left a third of the screen black.
+    if (!upright) targetY = Math.max(targetY, Math.max(s.y, other.y) + 8 - Math.round(bh * 0.08));
   }
   targetX += shakeX;
   targetY += shakeY;
@@ -198,7 +200,15 @@ export function drawWorld(
 
   fillEdge(g, room);
 
+  // The card reader's on the wall and the light from the hall is on the floor, so they're under everybody. Painted
+  // last, they went across your head in every doorway (the owner's note, 26 Dec).
+  paintLocks(g, s.room, now, prefersReducedMotion());
+
+  // Everything else goes back to front by where it meets the floor. Nothing is painted after this that isn't light,
+  // the E key or a speech bubble: whatever is painted after you is painted on you.
   const drawables: { y: number; draw: () => void }[] = [];
+  for (const p of room.props) if (p.kind === "laptop") drawables.push({ y: footUnder(room, p.rect), draw: () => (laptopOpen() ? drawLaptop : drawLaptopShut)(g, p.rect.x, p.rect.y) });
+  for (const m of marksHere()) drawables.push({ y: m.foot + 0.5, draw: () => paintMark(g, m, now, prefersReducedMotion()) });
 
   if (usingA6 && atlas && spec) {
     // The reactor hall draws its vessel and its two main pipes for the site's reactor type.
@@ -271,6 +281,10 @@ export function drawWorld(
         draw: () => drawControlLife(g, now, prefersReducedMotion(), !boardFace(s.day, dayMark(s)).leaf),
       });
     }
+    if (s.room === "cafe") {
+      drawables.push({ y: 144.4, draw: () => drawCafeSteam(g, now, prefersReducedMotion()) });
+      drawables.push({ y: 240.4, draw: () => drawCafeRecord(g, now, prefersReducedMotion()) });
+    }
     if (s.room === "corridor") {
       drawables.push({ y: 50, draw: () => drawCorridorLife(g, now, skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]), prefersReducedMotion()) });
     }
@@ -292,7 +306,7 @@ export function drawWorld(
       drawables.push({ y: 193, draw: () => drawParlorLife(g, now, still, "bottom") });
     }
     if (s.room === "maintenance") {
-      drawables.push({ y: 81, draw: () => drawMaintenanceLife(g, now, prefersReducedMotion()) });
+      drawables.push({ y: 60.1, draw: () => drawMaintenanceLife(g, now, prefersReducedMotion()) });
     }
     if (s.room === "reactor") {
       drawables.push({ y: 65, draw: () => drawReactorLife(g, now, prefersReducedMotion()) });
@@ -321,7 +335,8 @@ export function drawWorld(
         // Talking moves your head: down a pixel on the open sounds.
         drawChibi(g, n.x, n.y, LOOKS[n.id], facing, n.phase, n.moving, false, n.id, undefined, false, step === null ? (talking && mouthNow() !== "shut" && mouthNow() !== "half" ? nodding(facing) : standing(n.id, facing, now, calm)) : walking(facing, step));
         if (other?.id === n.id) drawSpeaking(g, n.x, n.y, now, n.id, talking);
-        else if (n.emote && !other) drawEmote(g, n.x, n.y, n.emote, now, n.id);
+        // Not when it would hang on your face, because you're standing right behind them.
+        else if (n.emote && !other && !(s.y < n.y && s.y > n.y - 64 && Math.abs(s.x - n.x) < 16)) drawEmote(g, n.x, n.y, n.emote, now, n.id);
       },
     });
   }
@@ -335,15 +350,14 @@ export function drawWorld(
     },
   });
 
+  if (s.room === "maintenance" && maintenanceSteamOn(s.day, s.residue.valve, partOf(s.flags))) {
+    const valve = room.props.find((p) => p.kind === "valve")?.rect ?? { x: 120, y: 120, w: 0, h: 0 };
+    drawables.push({ y: valve.y + valve.h + 0.5, draw: () => steam(g, valve.x + Math.round(valve.w / 2), valve.y, now, true) });
+  }
   for (const r of ropesHere(s.room)) drawables.push({ y: r.strip.base, draw: () => r.draw(g, now, prefersReducedMotion()) });
   drawables.sort((a, b) => a.y - b.y);
   for (const d of drawables) d.draw();
-  for (const p of room.props) {
-    if (p.kind === "laptop") (laptopOpen() ? drawLaptop : drawLaptopShut)(g, p.rect.x, p.rect.y);
-  }
-  paintLocks(g, s.room, now, prefersReducedMotion());
-  paintMarks(g, now, prefersReducedMotion());
-  if (usingA6 && s.room === "cafe") drawCafeFront(g, now, prefersReducedMotion(), skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]));
+  if (usingA6 && s.room === "cafe") drawCafeDust(g, now, prefersReducedMotion(), skyMinutes(s.minutes, SEASON_PA[seasonOrDefault(s.setup.season)]));
   const painted = usingA6 ? ROOM_LIGHT[room.id] : undefined;
   if (painted) {
     // Light that falls on people too, in room pixels, by the hour (daylight.ts). First a light map, multiplied over
@@ -447,12 +461,6 @@ export function drawWorld(
     }
     g.restore();
   }
-  if (s.room === "maintenance" && maintenanceSteamOn(s.day, s.residue.valve, partOf(s.flags))) {
-    const valve = room.props.find((p) => p.kind === "valve");
-    const vx = valve ? valve.rect.x + Math.round(valve.rect.w / 2) : 120;
-    const vy = valve ? valve.rect.y : 120;
-    steam(g, vx, vy, now, true);
-  }
   drawUseKey(g, s, room, now);
   if (usingA6) {
     g.fillStyle = "#3b2318";
@@ -533,6 +541,13 @@ export function drawWorld(
  * A small E key over whatever E would use: the person's head, or the top of the thing. The words stay in the
  * chip at the bottom of the screen; this says where, so the player does not have to look away from the room.
  */
+/** Where the furniture under a thing on a table meets the floor. */
+function footUnder(room: (typeof ROOMS)[RoomId], r: { x: number; y: number; w: number; h: number }) {
+  let foot = r.y + r.h;
+  for (const p of room.props) if (p.kind !== "laptop" && p.block !== false && r.x + r.w / 2 > p.rect.x && r.x + r.w / 2 < p.rect.x + p.rect.w && p.rect.y <= r.y + r.h && p.rect.y + p.rect.h > r.y) foot = Math.max(foot, p.rect.y + p.rect.h);
+  return foot + 0.5;
+}
+
 function drawUseKey(g: CanvasRenderingContext2D, s: GameState, room: (typeof ROOMS)[RoomId], now: number) {
   if (s.mode !== "play" || s.sitting || !s.nearId || s.nearId === "stand") return;
   let x: number;
@@ -546,6 +561,14 @@ function drawUseKey(g: CanvasRenderingContext2D, s: GameState, room: (typeof ROO
     x = it.rect.x + it.rect.w / 2;
     y = it.rect.y - 13;
   } else return;
+  // It belongs over the thing. If you're standing in the way it goes over your head instead of on your face, and under
+  // a wall, where there's no room over your head, beside it.
+  const tall = headRoom("player") + 2;
+  if (Math.abs(x - s.x) < 14 && y + 10 > s.y - tall && y < s.y) {
+    x = s.x;
+    y = s.y - tall - 11;
+    if (y < 2) { y = Math.max(2, s.y - tall + 4); x = s.x + (s.x > room.w - 40 ? -18 : 18); }
+  }
   const bob = prefersReducedMotion() ? 0 : Math.round(Math.sin(now * 5));
   const left = Math.round(Math.max(1, Math.min(room.w - 10, x - 4.5)));
   const top = Math.round(Math.max(1, Math.min(room.h - 11, y))) + bob;
@@ -811,8 +834,10 @@ function drawPaperLog(ctx: CanvasRenderingContext2D, day: number, mark: ResidueH
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = PAL.cream;
   ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
-  pixText(ctx, "PAPER LOG", x + w / 2, y + 3, PAL.ink, w - 6);
-  pixText(ctx, face.paperMid, x + w / 2, y + 13, PAL.ink, w - 6);
+  // The heading is the small size, so there's paper between it and the line under it. At the big size the two ran
+  // together ("PAPER LOG" into "NIGHT LOG").
+  pixText(ctx, "PAPER LOG", x + w / 2, y + 4, "#8a6242", 0);
+  pixText(ctx, face.paperMid, x + w / 2, y + 11, PAL.ink, w - 6);
   pixText(ctx, face.paperFoot, x + w / 2, y + 23, face.leaf ? PAL.leaf : "#8a3a32", w - 6);
 }
 

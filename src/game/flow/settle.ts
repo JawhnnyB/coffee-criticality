@@ -16,6 +16,8 @@ import { DAY_NAME } from "./days";
 import { missedEnd, missedMorning, missedTell, readBack, took } from "./missed";
 import { two } from "./two";
 import { LAKE_AGAIN, LAKE_WEEKS, lakeTalk } from "./lakeTalk";
+import { WEEK_ASKS } from "./weekAsks";
+import { asking } from "./weekTalk";
 
 /** Whom sim.ts pays for each day's slot, and what. */
 const SIM_OWNER: Record<number, NpcId> = { 1: "elena", 2: "tommy", 3: "marcus", 4: "holt" };
@@ -201,18 +203,26 @@ export function tellLate(s: GameState, day: number): { who: NpcId; lines: Line[]
   return { who: n.who, lines: [{ speaker: "", text: `“${own}”`, mood: "even" }, ...late] };
 }
 
-/** A word on the way past, once a week has its own (weeks/). The person whose day it is says their own line. */
-export function passing(s: GameState, npc: NpcId): Line | null {
+/**
+ * On the way past, once a week has its own (weeks/): what they've got to say to you today, and what you can say back
+ * (weekAsks.ts). Two real talks a week with everybody, on two different days. The person whose day it is has a line of
+ * their own instead, and isn't up for a chat until it's sorted out. Null once they've had today's. `had` marks it.
+ *
+ * It used to be one line, then a second one, and then that second one again every time until Friday.
+ */
+export function passing(s: GameState, npc: NpcId): { lines: Line[]; had: () => void } | null {
   const w = weekText(partOf(s.flags), s.plant?.type);
   if (!w || !planned(s)) return null;
-  const kit = kitFor(s);
-  const own = kit?.small[npc];
-  if (own) return own;
-  const key = `flow:small:${npc}`;
-  const [first, then] = w.small[npc];
-  const text = s.flags[key] ? then : first;
-  s.flags[key] = true;
-  return { speaker: kitName(npc), text: typeof text === "string" ? text : two(text), mood: "even" };
+  const today = dk(s.day, `said:${npc}`);
+  if (s.flags[today]) return null;
+  const own = kitFor(s)?.small[npc];
+  if (own) return { lines: [own], had: () => { s.flags[today] = true; } };
+  const keys = [`flow:small:${npc}`, `flow:small2:${npc}`], i = keys.findIndex((k) => !s.flags[k]);
+  if (i < 0) return null;
+  const text = w.small[npc][i];
+  const line: Line = { speaker: kitName(npc), text: typeof text === "string" ? text : two(text), mood: "even" };
+  const ask = WEEK_ASKS[w.part]?.small[npc][i];
+  return { lines: ask ? asking([line], `say:p${w.part}:${npc}:${i}`, ask) : [line], had: () => { s.flags[today] = true; s.flags[keys[i]] = true; } };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

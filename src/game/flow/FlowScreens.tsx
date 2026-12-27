@@ -641,15 +641,15 @@ const EVE_WHO: Record<Exclude<Evening, "home">, string> = { mabel: "Mabel", elen
 const eveName = (id: Evening, day = 0) => (day === 1 && id === "mabel" ? EVE_NAME_FIRST : day === 2 && id === "elena" ? "Walk out with Elena" : EVE[id]?.name ?? EVE_NAME[id] ?? "");
 
 /** Down the stairs from the café, any evening: every cabinet, the prize case, and no clock. */
-function ParlorDoor({ jar = 0, onParlor }: { jar?: number; onParlor: () => void }) {
+export function ParlorDoor({ jar = 0, testId = "eve-parlor", onParlor }: { jar?: number; testId?: string; onParlor: () => void }) {
   return (
-    <button type="button" className="paper-btn flow-btn mt-3" data-testid="eve-parlor" onClick={onParlor} style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: "var(--font-body)", background: "#2a1f33", color: "#f3e6d0", borderColor: "#16110d" }}>
+    <button type="button" className="paper-btn flow-btn w-full" data-testid={testId} onClick={onParlor} style={{ display: "flex", alignItems: "center", gap: 14, textAlign: "left", padding: "10px 12px", fontFamily: "var(--font-body)", background: "#2a1f33", color: "#f3e6d0", borderColor: "#16110d" }}>
       <span aria-hidden className="flex shrink-0 gap-1" style={{ width: 48, justifyContent: "center" }}>
         {["#4f8a5b", "#c4783a", "#3f6fb0"].map((c) => <span key={c} style={{ width: 13, height: 24, background: c, borderTop: "6px solid #f3e6d0", borderBottom: "5px solid #16110d" }} />)}
       </span>
       <span>
-        <span style={{ ...body, fontSize: 17, display: "block", color: "#f3e6d0" }}>Mabel's parlor is open</span>
-        <span style={{ ...small, display: "block", color: "#cdb8d6" }}>Play anything, for as long as you like.{jar ? ` ${jar} token${jar === 1 ? "" : "s"} in your jar.` : ""}</span>
+        <span style={{ ...body, fontSize: 17, display: "block", color: "#f3e6d0" }}>Mabel's arcade is open</span>
+        <span style={{ ...small, display: "block", color: "#cdb8d6" }}>Eleven cabinets. It doesn't use up your evening.{jar ? ` ${jar} token${jar === 1 ? "" : "s"} in your jar.` : ""}</span>
       </span>
     </button>
   );
@@ -659,6 +659,9 @@ function ParlorDoor({ jar = 0, onParlor }: { jar?: number; onParlor: () => void 
 export function EveningCard({ call, day = 1, kit = null, noGames = false, rested = false, later, jar, onParlor, onPick }: { /** How the rest of the shift went. */ later?: string; /** Tokens in your jar. */ jar?: number; /** Not while the parlor's roped off. */ onParlor?: () => void; call: Call; day?: number; /** After week 1. */ kit?: DayKit | null; /** You slept all weekend (weekend/socials.ts). */ rested?: boolean; /** The parlor is roped off. */ noGames?: boolean; onPick: (id: Evening) => void }) {
   const list = evenings(call, day, kit, rested);
   const firstDay = day === 1 && !kit, on = kit ? 0 : day;
+  // You told somebody, so you stayed late with them. The others aren't listed as shut doors: a row of grey buttons read
+  // as having no time for anything, the games included (the owner's note, 26 Dec).
+  const late = call === "told" && list.filter((o) => o.open).length === 1;
   const words = kit ? kit.gone : day === 1 ? { spent: EVENING.spent, gone: EVENING.gone } : GONE[day as 2];
   return (
     <div className="cc-dusk-in absolute inset-0 z-40 overflow-hidden bg-[#16110d]">
@@ -672,12 +675,20 @@ export function EveningCard({ call, day = 1, kit = null, noGames = false, rested
             </div>
           ) : null}
           <h2 style={title}>{EVENING.title}</h2>
-          <p style={{ ...body, fontSize: 17, margin: "4px 0 10px" }}>{EVENING.ask}</p>
+          {onParlor ? (
+            <>
+              <p style={{ ...body, fontSize: 17, margin: "4px 0 10px" }}>{EVENING.ask}</p>
+              <ParlorDoor jar={jar} onParlor={onParlor} />
+            </>
+          ) : null}
+          <p style={{ ...body, fontSize: 17, margin: onParlor ? "14px 0 8px" : "4px 0 10px" }} data-testid="eve-then">
+            {late ? V(firstDay ? `${words.spent}. ${EVE_SHUT.home}.` : `${words.spent}. ${EVENING.only}`) : onParlor ? EVENING.then : EVENING.where}
+          </p>
           <div className="flex flex-col gap-2">
-            {list.map((o, i) => {
-              const why = o.open ? "" : call === "told" ? (firstDay && EVE_SHUT[o.id]) || words.spent : words.gone;
+            {list.filter((o) => o.open || !late).map((o, i, shown) => {
+              const why = o.open ? "" : words.gone;
               return (
-                <button key={o.id} type="button" className="paper-btn flow-btn" data-testid={`eve-${o.id}`} data-first={o.open && list.findIndex((x) => x.open) === i ? "" : undefined} disabled={!o.open} onClick={() => onPick(o.id)} style={{ fontFamily: "var(--font-body)", fontSize: 17, display: "flex", alignItems: "center", gap: 14 }}>
+                <button key={o.id} type="button" className="paper-btn flow-btn" data-testid={`eve-${o.id}`} data-first={o.open && shown.findIndex((x) => x.open) === i ? "" : undefined} disabled={!o.open} onClick={() => onPick(o.id)} style={{ fontFamily: "var(--font-body)", fontSize: 17, display: "flex", alignItems: "center", gap: 14 }}>
                   {o.id === "home" ? <span aria-hidden style={{ width: 48, height: 48, flexShrink: 0 }} /> : <AnimeFace id={o.id} size={48} />}
                   <span>
                     <span style={{ ...body, fontSize: 17, display: "block" }}>{V(noGames && o.id === "mabel" && !firstDay ? "Help Mabel close up" : noGames ? eveName(o.id, on).replace("in the parlor", "in the café").replace("Bowling with Jordan", "Sit with Jordan") : eveName(o.id, on))}</span>
@@ -687,7 +698,6 @@ export function EveningCard({ call, day = 1, kit = null, noGames = false, rested
               );
             })}
           </div>
-          {onParlor ? <ParlorDoor jar={jar} onParlor={onParlor} /> : null}
         </div>
       </Shade>
     </div>
@@ -776,7 +786,7 @@ function Pips({ name, n, note }: { name: string; n: number; note: string }) {
 }
 
 /** The day in three lines: the plant, the person, the floor. Then a chalk mark, if you earned one. */
-export function DuskCard({ plant, person, score, before, marks, call, day = 1, tomorrow, meet = false, later, onParlor, onNext }: { /** Friday has no evening, so how the day went on is said here. */ later?: string; onParlor?: () => void; /** The first evening of all: the floor's k is new to you, so it's explained. */ meet?: boolean; day?: number; tomorrow?: string; plant: string; person: string; score: FloorScore; before: number; marks: number; call: Call; onNext: () => void }) {
+export function DuskCard({ plant, person, score, before, marks, call, day = 1, tomorrow, meet = false, later, jar, onParlor, onNext }: { /** Tokens in your jar. */ jar?: number; /** Friday has no evening, so how the day went on is said here. */ later?: string; onParlor?: () => void; /** The first evening of all: the floor's k is new to you, so it's explained. */ meet?: boolean; day?: number; tomorrow?: string; plant: string; person: string; score: FloorScore; before: number; marks: number; call: Call; onNext: () => void }) {
   const mood = score.k > before ? "Up" : score.k < before ? "Down" : "No change";
   return (
     <div className="cc-dusk-in absolute inset-0 z-40 overflow-hidden bg-[#16110d]">
@@ -805,7 +815,7 @@ export function DuskCard({ plant, person, score, before, marks, call, day = 1, t
         <p style={{ ...body, fontSize: 14, color: BROWN, margin: "4px 0 14px" }}>The lower of the two rows sets it. {meet ? K_SHORT : K_LINE}</p>
         <p style={{ ...body, marginBottom: 12 }}>{V(tomorrow ?? (day === 1 ? TOMORROW : LATER_TOMORROW[day]))}</p>
         <Btn primary first testId="eod-next" onClick={onNext}>{day === 5 ? "Walk out to the lake" : "Clock out"}</Btn>
-        {onParlor ? <Btn testId="dusk-parlor" style={{ textAlign: "center", marginTop: 8 }} onClick={onParlor}>Stay in the parlor a while</Btn> : null}
+        {onParlor ? <div className="mt-2"><ParlorDoor testId="dusk-parlor" jar={jar} onParlor={onParlor} /></div> : null}
       </div>
     </Shade>
     </div>

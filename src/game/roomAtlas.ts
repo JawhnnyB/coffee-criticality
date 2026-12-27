@@ -43,9 +43,9 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "bench", x: 95, y: 174, foot: 208, sx: 384, sy: 0, sw: 54, sh: 37 },
     { kind: "plant", x: 25, y: 173, foot: 224, sx: 384, sy: 37, sw: 47, sh: 55 },
   ] },
-  control: { src: "/art/rooms/control/plant.png?v=p1", stamps: [
+  control: { src: "/art/rooms/control/plant.png?v=p2", stamps: [
     { kind: "prints", x: 16, y: 18, foot: 48, sx: 352, sy: 216, sw: 32, sh: 26 },
-    { kind: "lamp", x: 283, y: 4, foot: 80, sx: 461, sy: 84, sw: 27, sh: 55 },
+    { kind: "lamp", x: 283, y: 4, foot: 60, sx: 461, sy: 84, sw: 27, sh: 20 },
     { kind: "board", x: 58, y: 78, foot: 128, sx: 352, sy: 0, sw: 109, sh: 55 },
     { kind: "console", x: 222, y: 57, foot: 128, sx: 352, sy: 73, sw: 57, sh: 76 },
     { kind: "pipe_h", x: 0, y: 162, foot: 174, sx: 352, sy: 55, sw: 61, sh: 18 },
@@ -80,16 +80,16 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "cabinet", x: 31, y: 120, foot: 176, sx: 352, sy: 107, sw: 39, sh: 61 },
     { kind: "console", x: 284, y: 142, foot: 192, sx: 352, sy: 52, sw: 44, sh: 55 },
   ] },
-  maintenance: { src: "/art/rooms/maintenance/plant.png?v=p1", stamps: [
+  maintenance: { src: "/art/rooms/maintenance/plant.png?v=p2", stamps: [
     { kind: "rug", x: 142, y: 80, foot: 0, sx: 352, sy: 89, sw: 70, sh: 20 },
     { kind: "poster", x: 31, y: 15, foot: 48, sx: 464, sy: 134, sw: 34, sh: 30 },
     { kind: "prints", x: 124, y: 16, foot: 48, sx: 464, sy: 217, sw: 28, sh: 28 },
-    { kind: "lamp", x: 300, y: 4, foot: 80, sx: 505, sy: 0, sw: 25, sh: 59 },
+    { kind: "lamp", x: 300, y: 4, foot: 60, sx: 505, sy: 0, sw: 25, sh: 19 },
     { kind: "pipe_run", x: 44, y: 79, foot: 96, sx: 352, sy: 20, sw: 102, sh: 18 },
     { kind: "cab_lototo", x: 254, y: 76, foot: 128, sx: 464, sy: 76, sw: 41, sh: 58 },
-    { kind: "dose", x: 223, y: 110, foot: 144, sx: 505, sy: 122, sw: 19, sh: 35 },
+    { kind: "dose", x: 223, y: 110, foot: 144, sx: 505, sy: 82, sw: 19, sh: 35 },
     { kind: "pipe_h", x: 28, y: 158, foot: 159, sx: 352, sy: 0, sw: 112, sh: 20 },
-    { kind: "pipe_v", x: 175, y: 98, foot: 160, sx: 505, sy: 59, sw: 24, sh: 63 },
+    { kind: "pipe_v", x: 175, y: 98, foot: 160, sx: 505, sy: 19, sw: 24, sh: 63 },
     { kind: "valve", x: 110, y: 124, foot: 160, sx: 464, sy: 164, sw: 33, sh: 53 },
     { kind: "railing", x: 30, y: 154, foot: 176, sx: 352, sy: 109, sw: 54, sh: 26 },
     { kind: "cabinet", x: 286, y: 121, foot: 192, sx: 464, sy: 0, sw: 41, sh: 76 },

@@ -15,6 +15,8 @@ import type { Evening, StopDef } from "./model";
 import type { PlantType } from "../plant";
 import { two, type Two } from "./two";
 import { LATER_WEEKS } from "./weeks";
+import type { EveLine } from "./monday";
+import { WEEK_ASKS } from "./weekAsks";
 
 // ---------------------------------------------------------------------------------------------------------------
 // How a week is written
@@ -584,12 +586,14 @@ export const fridayBeats = (w: WeekText) => ({
 });
 
 /** An evening with somebody: what you see, then what they say. Mabel has one for each night you spend there. */
-export function eveLines(w: WeekText, day: number, who: Evening, nth: number): { who: NpcId | null; text: string; mood?: Line["mood"] }[] {
+export function eveLines(w: WeekText, day: number, who: Evening, nth: number): EveLine[] {
   if (who === "home") return [{ who: null, text: HOME[(w.part + day) % HOME.length] }];
+  const asks = WEEK_ASKS[w.part];
   const own = w.days[day as 1]?.eve[who];
-  if (own) return [{ who: null, text: own[0] }, { who, text: plain(own[1]), mood: own[2] ?? "warm" }];
-  const [see, line] = w.mabels[nth % w.mabels.length];
-  return [{ who: null, text: see }, { who: "mabel", text: line, mood: "warm" }];
+  // In quotes, it's somebody who isn't one of the crew: Elena's daughter, at the door.
+  if (own) { const text = plain(own[1]); return [{ who: null, text: own[0] }, { who: text.startsWith("“") ? null : who, text, mood: own[2] ?? "warm", ask: asks?.eve[day as 1][who] }]; }
+  const n = nth % w.mabels.length, [see, line] = w.mabels[n];
+  return [{ who: null, text: see }, { who: "mabel", text: line, mood: "warm", ask: asks?.mabels[n] }];
 }
 const HOME = [
   "You go home while it's still light. You sleep well.",

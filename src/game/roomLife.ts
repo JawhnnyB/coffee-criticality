@@ -150,7 +150,7 @@ export function drawReactorLife(g: Pen, t: number, still: boolean) {
 }
 export function drawMaintenanceLife(g: Pen, t: number, still: boolean) {
   const on = still || Math.floor(t * 3) % 4 !== 0;
-  px(g, 306, 56, on ? "#fff8e4" : "#3a2818", 12, 6);
+  px(g, 306, 18, on ? "#fff8e4" : "#3a2818", 12, 4);
 }
 export function drawEngineeringLife(g: Pen, t: number, still: boolean) {
   const shift = still ? 2 : Math.floor(t * 6) % 8;

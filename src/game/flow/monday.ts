@@ -168,14 +168,19 @@ export const LATER: Record<Exclude<Call, "hour">, string> = {
 };
 
 export const EVENING = {
-  title: "One evening",
-  ask: "The shift is done. Where do you go?",
+  title: "The evening's yours",
+  ask: "Play as long as you like. Nobody's keeping time.",
+  /** Over the people. The parlor doesn't use the evening up; one of these does. */
+  then: "And when you're done in there:",
+  where: "Where do you go?",
+  /** After "You stayed late with Tommy." */
+  only: "There's time to see one person.",
   spent: "You stayed late with Elena",
   gone: "She went home early",
 };
-/** Monday, when you've stayed late with her. Why the others aren't an option. */
-export const EVE_SHUT: Partial<Record<Evening, string>> = { holt: "It's late. His light is off", home: "Mabel has already poured yours" };
-export const EVE_NAME: Partial<Record<Evening, string>> = { mabel: "An hour in Mabel's parlor", elena: "Sit by the lake with Elena", holt: "Sit with Holt", home: "Go home" };
+/** Monday, when you've stayed late with her. Why it's Mabel's. */
+export const EVE_SHUT = { home: "Mabel has already poured yours" } as const;
+export const EVE_NAME: Partial<Record<Evening, string>> = { mabel: "Sit with Mabel a while", elena: "Sit by the lake with Elena", holt: "Sit with Holt", home: "Go home" };
 /** Your first evening. Everybody's still a stranger, so it's a cup at the counter. */
 export const EVE_NAME_FIRST = "A cup at Mabel's";
 

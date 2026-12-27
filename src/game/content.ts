@@ -146,6 +146,7 @@ export interface RoomDef {
   floorKind: FloorKind;
   floorPatches?: { rect: Rect; kind: FloorKind }[];
   windows?: { rect: Rect; still: string }[];
+  /** A door in the far wall is as tall as the wall: you go through at its sill, you don't climb it. */
   doors: { to: RoomId; rect: Rect; spawn?: { x: number; y: number }; label: string }[];
   props: { rect: Rect; kind: string; label?: string; block?: boolean; hit?: Rect[] }[];
   interacts: Interactable[];
@@ -1515,7 +1516,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     tile: TILE,
     floorKind: "wood",
     windows: [],
-    doors: [{ to: "cafe", rect: t(10, 0, 4, 1), label: "Cafe" }],
+    doors: [{ to: "cafe", rect: t(10, 0, 4, 3), label: "Cafe" }],
     props: [
       { rect: t(1, 4, 2, 3), kind: "cab_catch", label: "Catch", hit: [{ x: 13, y: 64, w: 38, h: 51 }] },
       { rect: t(5, 4, 2, 3), kind: "cab_delay", label: "Delay", hit: [{ x: 77, y: 64, w: 38, h: 51 }] },
@@ -1614,7 +1615,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     windows: [{ rect: t(10, 0.4, 4, 2), still: "window_control" }],
     doors: [
       { to: "gate", rect: t(0, 6, 1, 4), label: "Lot" },
-      { to: "control", rect: t(10, 0, 4, 1), label: "Control" },
+      { to: "control", rect: t(10, 0, 4, 3), label: "Control" },
       { to: "engineering", rect: t(10, 15, 4, 1), label: "Eng" },
       { to: "breakroom", rect: t(23, 6, 1, 4), label: "Break" },
     ],
@@ -1680,7 +1681,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     floorKind: "wood",
     windows: [{ rect: t(8, 0.4, 5, 2), still: "window_lake" }],
     doors: [
-      { to: "corridor", rect: t(9, 0, 4, 1), label: "Hall" },
+      { to: "corridor", rect: t(9, 0, 4, 3), label: "Hall" },
       { to: "maintenance", rect: t(21, 6, 1, 4), label: "Maint" },
     ],
     props: [
@@ -1715,7 +1716,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     windows: [{ rect: t(6, 0.4, 5, 2), still: "window_lake" }],
     doors: [
       { to: "corridor", rect: t(0, 5, 1, 4), label: "Hall" },
-      { to: "reactor", rect: t(13, 0, 4, 1), label: "Core" },
+      { to: "reactor", rect: t(13, 0, 4, 3), label: "Core" },
     ],
     props: [
       { rect: t(6, 6, 3, 2), kind: "kettle", hit: [{ x: 96, y: 87, w: 50, h: 43 }] },
@@ -1786,7 +1787,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     floorPatches: [{ rect: t(2, 8, 16, 1), kind: "asphalt" }],
     windows: [],
     doors: [
-      { to: "reactor", rect: t(9, 0, 4, 1), label: "Core" },
+      { to: "reactor", rect: t(9, 0, 4, 3), label: "Core" },
       { to: "engineering", rect: t(0, 6, 1, 4), label: "Eng" },
     ],
     props: [

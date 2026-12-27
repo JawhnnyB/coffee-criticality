@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { UserButton } from "@/lib/auth/gates";
 import { authEnabled } from "@/lib/auth/client";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import {
+import { type NpcSlot,
   ACADEMY,
   CAFE_SPAWN,
   INTRO,
@@ -54,7 +54,7 @@ import { isRevealing, requestSkip } from "./chatter";
 import { Chatter } from "./ChatterLine";
 import { heartCount } from "./pixel";
 import { drawWorld, glyphWidth, paintGlyphs, playerOnScreen, preloadRoomArt } from "./render";
-import { DEFAULT_PLANT, withTypeDefaults, plantTitle, thermalState, type PlantDesign, type PlantType, type ShuffleCell } from "./plant";
+import { changeOver, DEFAULT_PLANT, withTypeDefaults, plantTitle, thermalState, type PlantDesign, type PlantType, type ShuffleCell } from "./plant";
 import { prefersReducedMotion, usePrefersReducedMotion } from "./reducedMotion";
 import { bootSettings, frameChoice } from "./frameRate";
 import { hasSave, hydrateSave, peekSave, wipeSave, writeSave } from "./save";
@@ -192,7 +192,7 @@ import { setNewFloor } from "./aftermath/rope";
 import { dueMoment, markMoment } from "./crewMoments";
 import { floorStep, newFloor, nextStep, pinPeople, ropeLine, ropesNow, travelShut } from "./aftermath/step";
 import { coldWordsHint } from "./weekend/hint";
-import { heldIssues, holdIssues, issuesOf, readIssues, writeIssues } from "./weekend/issues";
+import { coldOver, heldIssues, holdIssues, issuesOf, readIssues, writeIssues } from "./weekend/issues";
 import { LOOK, nightWalkTalk, openingTalk } from "./weekend/talk";
 import { clearOutings, readOutings, restedDays, restedFrom, socialDue, wentTo } from "./weekend/socials";
 import { WeekendOut } from "./weekend/WeekendOut";
@@ -209,9 +209,10 @@ import { JobScreen } from "./flow/JobScreens";
 import { Sunrise } from "./flow/Sunrise";
 import { standBy, stepAside } from "./flow/standBy";
 import { inFront, roomToTalk } from "./flow/roomToTalk";
-import { AGAIN, asking, BEAT_ASK, holtKnows, mabelSaw, mabelSawLater, PERSON, smallTalk, type Ask } from "./flow/weekTalk";
-import { talkKey } from "./floorTalks";
+import { AGAIN, AGAIN_LATER, asking, BEAT_ASK, holtKnows, mabelSaw, mabelSawLater, PERSON, smallTalk, type Ask } from "./flow/weekTalk";
+import { dueFloorTalk, talkKey } from "./floorTalks";
 import { eveLines, fridayBeats, speak, weekText as flowWeek } from "./flow/plan";
+import { WEEK_ASKS } from "./flow/weekAsks";
 import { byTheLake, endOf, lakeKey, lakeLeft, lakeLines, lakeNote, morningRows, passing, repair, repairable, saidClean, settle, signedBlind, tellLate, yoursOf, type Yours } from "./flow/settle";
 import { closedRoom, hostOf, hostWaiting, openOn } from "./aftermath/model";
 import { deskOpen, earnDesk, watchDesk } from "./deskLock";
@@ -457,6 +458,11 @@ export function GameApp() {
    * Which screen is due is worked out from the shift's flags, so a reload lands on the same one.
    */
   const flowRef = useRef<FlowUi | null>(null);
+  /** You picked this game off the arcade's list, so leaving it puts you back in front of the list. */
+  const fromHall = useRef(false);
+  /** Somebody who has come by to talk to the person you're about to walk in on (floorTalks.ts), while you're in that room. */
+  const guestRef = useRef<{ id: NpcId; with: NpcId; room: RoomId; post: NpcSlot } | null>(null);
+  const enteredRef = useRef("");
   const [flowUi, setFlowUi] = useState<FlowUi | null>(null);
   /** Beside you, now. Nobody moves while a talk is on, so they have to be there before it starts. */
   const bringOver = (s: GameState, id: NpcId, spot: { x: number; y: number; face: "up" | "down" | "left" | "right" }) => {
@@ -1190,11 +1196,34 @@ export function GameApp() {
     const comeOver = (s: GameState) => {
       if (s.pendingRoom) return;
       const who = hostHere(s);
-      if (!who || sitting(s, who) || (stayRef.current?.id === who && stayRef.current.room === s.room)) return;
+      const stay = stayRef.current;
+      // Already on the way, unless that was to where you were standing yesterday.
+      if (!who || sitting(s, who) || (stay?.id === who && stay.room === s.room && Math.hypot(stay.post.x - s.x, stay.post.y - s.y) < 72)) return;
       const n = npcsHere(s).find((x) => x.id === who);
       if (n && Math.hypot(n.x - s.x, n.y - s.y) < 60) return;
       const spot = standBy(s, (x, y) => solidAt(x, y, s, s.room, false));
       if (spot) bringOver(s, who, spot);
+    };
+    /**
+     * What you walk in on, in the later weeks: two of them, talking (floorTalks.ts). They used to talk to people who
+     * weren't there. The other one has come by, so they're standing together when the door opens. Null if nobody here has
+     * one due, or if today needs either of them somewhere else.
+     */
+    const walkIn = (s: GameState): { id: NpcId; with: NpcId; room: RoomId; post: NpcSlot } | null => {
+      const beat = beatOf(s), after = contextOf(s.flags).after ?? null;
+      if (s.day > 4 || beat === "coffee" || beat === "brief" || closedRoom(after, s.day)) return null;
+      const issues = readIssues(plantOf(s.flags), weekOf(s.flags)), here = npcsHere(s);
+      const busy = (id: NpcId) => id === whoOf(s) || id === neededNow(s) || id === kitFor(s)?.desk || id === hostHere(s) || !!coldOver(issues, s.flags, id);
+      for (const n of here) {
+        let k = 1;
+        while (s.flags[talkKey(n.id, k)]) k += 1;
+        const due = busy(n.id) ? null : dueFloorTalk(s.flags, n.id, k);
+        if (!due || busy(due.with) || here.some((x) => x.id === due.with)) continue;
+        const spot = standBy({ x: n.x, y: n.y, facing: n.facing }, (x, y) => solidAt(x, y, s, s.room, false));
+        if (!spot || Math.hypot(spot.x - s.x, spot.y - s.y) < 36) continue;
+        return { id: due.with, with: n.id, room: s.room, post: { room: s.room, x: spot.x, y: spot.y, face: spot.face, radius: 0 } };
+      }
+      return null;
     };
     /**
      * A job is in a room of its own. If you said it somewhere else, the two of you go there: it used to open over
@@ -1245,8 +1274,8 @@ export function GameApp() {
       const here = beat === "rounds" ? dayStopsLeft(s).filter((d) => d.room === s.room) : [];
       const desk = day === 5 && (beat === "call" || beat === "job") && s.room === "reactor";
       setMarks([
-        ...here.flatMap((d) => ROOMS[s.room].interacts.filter((i) => i.id === d.near)).map((i) => ({ x: i.rect.x + i.rect.w / 2, y: Math.max(i.rect.y, 66) })),
-        ...(desk ? ROOMS.reactor.interacts.filter((i) => i.id === "shuffle").map((i) => ({ x: i.rect.x + i.rect.w / 2, y: i.rect.y })) : []),
+        ...here.flatMap((d) => ROOMS[s.room].interacts.filter((i) => i.id === d.near)).map((i) => ({ x: i.rect.x + i.rect.w / 2, y: Math.max(i.rect.y, 66), foot: i.rect.y + i.rect.h })),
+        ...(desk ? ROOMS.reactor.interacts.filter((i) => i.id === "shuffle").map((i) => ({ x: i.rect.x + i.rect.w / 2, y: i.rect.y, foot: i.rect.y + i.rect.h })) : []),
       ]);
       a.peer = false;
       a.report = false;
@@ -1263,7 +1292,7 @@ export function GameApp() {
         f[key("cup")] = true;
         f.mabelTalked = true;
         if (owner === "mabel") f[key("met")] = true;
-      }, first ? { [first === 2 ? "second" : "first"]: mabelSaw(first, last, callOf(f, day - 1)), ask: BEAT_ASK[first].mabel } : { first: last ? mabelSawLater(partOf(f), day, last) : null });
+      }, first ? { [first === 2 ? "second" : "first"]: mabelSaw(first, last, callOf(f, day - 1)), ask: BEAT_ASK[first].mabel } : { first: last ? mabelSawLater(partOf(f), day, last) : null, ask: week ? WEEK_ASKS[week.part]?.mornings[day - 1] : undefined, id: `say:p${partOf(f)}:d${day}:mabel:am` });
       if (beat !== "coffee" && s.room === "cafe") {
         // Looking works on people, too: on a Monday, one of them isn't right.
         if (later && day === 1 && week && !f["flow:tell"]) return showFlow({ kind: "tell" });
@@ -1346,15 +1375,27 @@ export function GameApp() {
         if (performance.now() < hushUntil) return;
         met(s, who);
         if (later) {
-          // Their line, and then whatever is due comes before or after it: the last night, their weekend, a scene.
-          const line = passing(s, who);
-          if (!line) return;
-          s.toastT = 0;
-          s.dialogue = [line];
-          s.dialogueI = 0;
-          s.talkNpc = who;
-          s.mode = "dialogue";
-          introTalkRef.current.pending = false;
+          playLines(s, [], who);
+          // Two of them are standing there talking when you walk in, so that's what you walk in on.
+          const beside = npcsHere(s).filter((n) => n.id !== who && guestRef.current?.id === n.id && guestRef.current.with === who).map((n) => n.id);
+          if (beside.length) addScene(s, false, beside);
+          if (!s.dialogue.length) {
+            // The last night, who isn't speaking to you, or their weekend come first. If one of those is all there is to
+            // say, today's talk keeps for the next time you pass.
+            const word = passing(s, who);
+            if (word) s.dialogue = copyLines(word.lines);
+            const mine = s.dialogue[s.dialogue.length - 1];
+            const taken = openingTalk(s, { after: contextOf(f).after ?? null, week: weekOf(f), site: siteKind(s.plant), plant: plantOf(f), issues: readIssues(plantOf(f), weekOf(f)), close: tierOf(s, who) >= 1 });
+            if (word && s.dialogue[s.dialogue.length - 1] === mine) {
+              word.had();
+              let n = 1;
+              while (f[talkKey(who, n)]) n += 1;
+              f[talkKey(who, n)] = true;
+            }
+            if (!word && !taken) addScene(s, false, []);
+          }
+          const said = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => f[talkKey(who, n)]).length;
+          playLines(s, s.dialogue.length ? s.dialogue : [{ speaker: PERSON[who], text: AGAIN_LATER[who][(day + said) % 3], mood: "warm" }], who);
           return;
         }
         // What they've been meaning to say about week 1's problems (crewMoments.ts), once their own day is over.
@@ -1379,7 +1420,7 @@ export function GameApp() {
         }
         playLines(s, [], who);
         if (who === owner && talk) s.dialogue = [{ ...talk[0], choices: undefined }];
-        else addScene(s, false, true);
+        else addScene(s, false, []);
         playLines(s, s.dialogue.length ? s.dialogue : [{ speaker: PERSON[who], text: AGAIN[who], mood: "warm" }], who);
         return;
       }
@@ -1443,7 +1484,7 @@ export function GameApp() {
       const stops = beat === "rounds" && s.room === "control" ? stopsLeft(s.flags) : [];
       setMarks(stops.map((id) => {
         const it = ROOMS.control.interacts.find((x) => stopFor(x.id) === id)!;
-        return { x: it.rect.x + it.rect.w / 2, y: id === "board" ? it.rect.y + 16 : id === "log" ? 72 : it.rect.y };
+        return { x: it.rect.x + it.rect.w / 2, y: id === "board" ? it.rect.y + 16 : id === "log" ? 72 : it.rect.y, foot: it.rect.y + it.rect.h };
       }));
       a.peer = false;
       a.report = false;
@@ -1600,6 +1641,12 @@ export function GameApp() {
       const stay = stayRef.current;
       if (stay && s.room === stay.room) pins[stay.id] = stay.post;
       else if (stay && !s.pendingRoom) stayRef.current = null;
+      if (!s.pendingRoom && enteredRef.current !== `${s.day}:${s.room}`) {
+        enteredRef.current = `${s.day}:${s.room}`;
+        guestRef.current = flowOn(s) && planned(s) && !walking && !s.flags.endingWalk && s.mode === "play" ? walkIn(s) : null;
+      }
+      const guest = guestRef.current;
+      if (guest && guest.room === s.room && !pins[guest.id]) pins[guest.id] = guest.post;
       const posts = flowOn(s) ? flowPins(s) : {};
       if (flowOn(s) && planned(s)) pinPeople(contextOf(s.flags).after ?? null, s.day, pins, (id) => posts[id] ?? slotOf(s, id), posts, whoOf(s), beatOf(s) === "brief" && holtAtMabels(contextOf(s.flags).after ?? null, s.day) ? null : neededNow(s));
       else pinPeople(contextOf(s.flags).after ?? null, s.day, { ...pins, ...posts, ...(stay && s.room === stay.room ? { [stay.id]: stay.post } : {}) }, (id) => slotOf(s, id));
@@ -2143,7 +2190,7 @@ export function GameApp() {
     const wasPlant = plantOf(was.flags);
     // A first week that never reached its ending starts over from the letter: nobody has met you yet.
     const over = strangers || startsOver(was.flags);
-    const unit = over ? null : was.plant;
+    const unit = over || !was.plant ? null : changeOver(was.plant);
     writeCarry(over ? null : snapshotCrew(was, readCarry(wasPlant)), wasPlant);
     // Half of what the floor built goes with it (flow/model.ts).
     profileSet("floor", { ...((profileGet("floor") as Record<string, unknown> | undefined) ?? {}), [wasPlant]: over ? null : keepFloor(floorK(was)) });
@@ -2251,8 +2298,13 @@ export function GameApp() {
   const deskHosted = s.deskHost && DESK_HOSTS.includes(mode);
   const deskShown = mode === "desktop" || deskHosted;
   // Sim overlays: full screen from the world, inside a desktop window when the desktop launched them.
+  // A game you picked off the arcade's list gives you the list back, so you can play the next one. It used to drop you
+  // out to the evening after every game.
   const leaveCab = () => {
+    const from = s.returnMode, hall = fromHall.current && s.mode !== "cabs";
+    fromHall.current = false;
     abortOverlay(s);
+    if (hall) openArcade(s, from);
     applyMode(s.mode);
     playBlip("click");
     refresh();
@@ -2275,6 +2327,7 @@ export function GameApp() {
             fromEod={s.returnMode === "eod"}
             levelOf={(id: CabId) => (LADDERS[id] ? cabLevel(s.flags, id) : null)}
             onPick={stableHandler("ov1:onPick", (id: CabId) => {
+              fromHall.current = true;
               openCab(s, id, s.returnMode === "eod" ? "eod" : "play");
               applyMode(s.mode);
               refresh();
@@ -2312,17 +2365,16 @@ export function GameApp() {
             look={look}
             back={s.returnMode === "eod" ? "Back" : "Leave"}
             onDone={stableHandler("ov9:onDone", (score: number) => {
+              const from = s.returnMode;
               payDelay(s, score);
               finishLeisure(s, score);
+              if (fromHall.current) openArcade(s, from);
+              fromHall.current = false;
               applyMode(s.mode);
               playBlip("ok");
               refresh();
             })}
-            onAbort={stableHandler("ov10:onAbort", () => {
-              abortOverlay(s);
-              applyMode(s.mode);
-              refresh();
-            })}
+            onAbort={stableHandler("ov10:onAbort", leaveCab)}
           />
         )}
         {mode === "reactor" && (
@@ -3109,6 +3161,9 @@ export function GameApp() {
                     {verdictCard("transfer", weekOf(s.flags), plantNow, kindNow).next}
                   </button>
                 ) : null}
+                {verdict !== "transfer" && s.plant?.next ? (
+                  <p className="text-[14px] text-[#3a2818]" data-testid="next-plant">Unit 1 changes over this weekend. Your nights are on {A_REACTOR[s.plant.next.type]}.</p>
+                ) : null}
                 {verdict === "transfer" ? null : (
                 <button
                   type="button"
@@ -3121,6 +3176,11 @@ export function GameApp() {
                     s.flags["rot:nights"] = true;
                     // What the crew holds against you, from this week's own record, before the nights turn the ledger's page.
                     holdIssues(s.flags, issuesOf(s, weekStart(plantNow), readLedger(plantNow), weekOf(s.flags)));
+                    // The reactor you signed for on Friday is the one the nights run (ReactorBuilder.tsx).
+                    if (s.plant?.next) {
+                      s.plant = changeOver(s.plant);
+                      s.run.history = [];
+                    }
                     s.closePrompt = false;
                     keysRef.current.clear();
                     edgesRef.current.clear();
@@ -3185,6 +3245,9 @@ export function GameApp() {
               beginNewWeek();
             }}
             onMenu={() => goMenu("menu")}
+            jar={readJar().tokens}
+            playing={mode === "cabs" || mode === "delay" || !!cab}
+            onParlor={mode === "play" ? () => { openArcade(s, "play"); applyMode(s.mode); refresh(); } : undefined}
           />
         ) : null}
 
@@ -3774,12 +3837,13 @@ function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui
     return (
       <div className="absolute inset-0 z-40" data-testid="flow-design">
         <ReactorBuilder
-          rail
-          lockType={s.plant?.type}
+          running={s.plant?.type ?? "pwr"}
+          opening={Days.whichReactor(s.plant?.type ?? "pwr", !later)}
           onKeep={later ? () => { f[key("design")] = true; reach(780); pushMsg(s, week!.friday.redesign!); close(); } : close}
           keepLabel={later ? "Keep the one we have" : "Step back"}
           onDone={(plant) => {
-            s.plant = { ...plant, shuffleMap: s.plant?.shuffleMap };
+            const swap = !!s.plant && s.plant.type !== plant.type;
+            s.plant = swap ? { ...s.plant!, next: plant } : { ...plant, shuffleMap: s.plant?.shuffleMap };
             f[key("design")] = true;
             f.priyaTalked = true;
             bumpTrust(s, "priya", 10);
@@ -3788,7 +3852,7 @@ function WeekLayer({ s, ui, show, apply }: { s: GameState; ui: FlowUi; show: (ui
             show(null);
             s.toastT = 0;
             s.messages = [];
-            s.dialogue = copyLines(Days.SIGNED);
+            s.dialogue = copyLines(swap ? Days.SIGNED_NEXT : Days.SIGNED);
             talkAlone.add(s.dialogue);
             s.dialogueI = 0;
             s.talkNpc = "priya";
@@ -3863,11 +3927,12 @@ function FlowEvening({ s, say, who, setWho, onCab, onParlor, onNext, refresh }: 
     kit ? endOf(s, kit).back
     : week && day === 5 ? { plant: week.friday.back[0], person: week.friday.back[1] }
     : day === 1 ? wroteBack(call, !!f[F.tight])
-    : day === 5 ? Days.fridayBack(DESIGN_WORD[s.plant?.type ?? "pwr"], coreRun(s.plant ?? DEFAULT_PLANT).k.toFixed(3), s.trust.priya ?? 0)
+    : day === 5 ? Days.fridayBack(DESIGN_WORD[(s.plant?.next ?? s.plant)?.type ?? "pwr"], coreRun(s.plant?.next ?? s.plant ?? DEFAULT_PLANT).k.toFixed(3), s.trust.priya ?? 0)
     : Days.BACK[day as 2][call as "told"];
   const start = kAtDawn(f) ?? floorK({ flags: f["plant:colt"] ? { "plant:colt": true } : {}, reports: 0, catches: 0, hides: 0 }).k;
-  return <DuskCard day={day} plant={back.plant} person={back.person} score={floorK(s)} before={start} marks={chalkMarks(s)} call={day === 5 ? "left" : call} tomorrow={kit?.tomorrow} meet={day === 1 && !kit} later={day === 5 ? later : undefined} onParlor={parlorShut ? undefined : onParlor} onNext={onNext} />;
+  return <DuskCard day={day} plant={back.plant} person={back.person} score={floorK(s)} before={start} marks={chalkMarks(s)} call={day === 5 ? "left" : call} tomorrow={kit?.tomorrow} meet={day === 1 && !kit} later={day === 5 ? later : undefined} jar={readJar().tokens} onParlor={parlorShut ? undefined : onParlor} onNext={onNext} />;
 }
+const A_REACTOR: Record<PlantDesign["type"], string> = { pwr: "a PWR", bwr: "a BWR", pebble: "a pebble bed", msr: "a molten salt reactor" };
 const DESIGN_WORD: Record<PlantDesign["type"], string> = { pwr: "core", bwr: "core", pebble: "pebble bed", msr: "salt" };
 
 /**

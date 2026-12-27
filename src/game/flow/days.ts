@@ -657,6 +657,17 @@ export const SIGNED: Line[] = [
   say("priya", "Priya", "That's yours now. Not a drawing of one. Yours.", "warm"),
   say("priya", "Priya", "The desk has Friday's job on it whenever you're ready. This one we do together.", "even"),
 ];
+/** You signed for a different reactor than the one in the hall. Friday's job is still on the old one. */
+export const SIGNED_NEXT: Line[] = [
+  say("priya", "Priya", "That's yours now. Not a drawing of one. Yours.", "warm"),
+  say("priya", "Priya", "It goes in when the week changes over. Your nights will be on this one, so read up on it.", "even"),
+  say("priya", "Priya", "Until then we've still got the old one, and it's got Friday's job waiting. This one we do together.", "even"),
+];
+const RUNNING: Record<"pwr" | "bwr" | "pebble" | "msr", string> = { pwr: "a PWR", bwr: "a BWR", pebble: "a pebble bed", msr: "a molten salt reactor" };
+/** Priya, on the builder's first page: the reactor was picked in Monday's letter, and nobody ever said you could change it. */
+export const whichReactor = (kind: keyof typeof RUNNING, first: boolean): string =>
+  first ? `You picked ${RUNNING[kind]} in Monday's letter, and that's what's been running all week. You're not stuck with it. Draw any of the four.`
+    : `We're running ${RUNNING[kind]}. You're not stuck with it, though. Draw any of the four.`;
 export const REPAIR = {
   title: "Three is a budget line",
   /** OWNER: the first sentence is Holt's from Day 4. */

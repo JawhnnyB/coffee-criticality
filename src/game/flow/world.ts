@@ -69,7 +69,8 @@ export function lockedDoorAt(room: RoomId, x: number, y: number): RoomId | null 
   for (const d of lockedHere(room)) {
     const nx = Math.max(d.rect.x, Math.min(d.rect.x + d.rect.w, x));
     const ny = Math.max(d.rect.y, Math.min(d.rect.y + d.rect.h, y));
-    if (Math.hypot(x - nx, y - ny) < 14) return d.to;
+    // The shut wall keeps your feet at 66, and a door in it ends at 48.
+    if (Math.hypot(x - nx, y - ny) < 20) return d.to;
   }
   return null;
 }
@@ -113,10 +114,15 @@ export function laptopOpen(): boolean {
   return lid;
 }
 
-let marks: { x: number; y: number }[] = [];
+/** `foot`: where the thing it's about meets the floor, so somebody standing in front of that is in front of the card. */
+export type Mark = { x: number; y: number; foot: number };
+let marks: Mark[] = [];
 /** The things in this room still to look at. */
-export function setMarks(list: { x: number; y: number }[]): void {
+export function setMarks(list: Mark[]): void {
   marks = list;
+}
+export function marksHere(): readonly Mark[] {
+  return marks;
 }
 
 type Pen = CanvasRenderingContext2D;
@@ -164,9 +170,9 @@ export function paintLocks(g: Pen, room: RoomId, t: number, still: boolean): voi
   }
 }
 
-/** A small card with a question mark over anything you have not looked at yet. */
-export function paintMarks(g: Pen, t: number, still: boolean): void {
-  for (const m of marks) {
+/** A small card with a question mark over anything you have not looked at yet. render.ts puts it in depth order. */
+export function paintMark(g: Pen, m: Mark, t: number, still: boolean): void {
+  {
     const bob = still ? 0 : Math.round(Math.sin(t * 3 + m.x) * 1.5);
     const w = textW3("?") + 8;
     const x = Math.round(m.x - w / 2);

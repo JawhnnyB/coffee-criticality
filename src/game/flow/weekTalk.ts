@@ -383,3 +383,17 @@ export const AGAIN: Record<NpcId, string> = {
   jordan: "Hey again. I'd walk with you, but I'm supposed to look busy.",
   priya: "Take your time. It isn't going anywhere, and neither am I.",
 };
+/** The same in the later weeks: a different few words each time, since you're there for eighteen more of them. */
+export const AGAIN_LATER: Record<NpcId, [string, string, string]> = {
+  mabel: ["Go on, love. I'll be here, and so will the kettle.", "You've had yours. Let somebody else have a go at the counter.", "Twice in one day. I'll have to start charging."],
+  holt: [
+    two(["I have nothing to add to this morning. I enjoyed it, however.", "That's all I've got. It was good, though."]),
+    two(["You are still looking around. Good. Carry on.", "Still looking around? Good. Keep going."]),
+    two(["If it is urgent, say so. If it is not, I am glad of the visit.", "If it's urgent, say it. If it's not, hey, good to see you."]),
+  ],
+  elena: ["I'm all right. Are you all right? Okay, then.", "Nothing new since the last time you asked. I'd tell you.", "Walk with me or walk on. I'm behind."],
+  tommy: ["Still here, boss. So are the pumps.", "I told you all my good ones already today.", "Grab a rag, or get out of the light."],
+  marcus: ["I haven't thought of anything since. I'm trying to.", "Same as before. To two decimal places.", "Was there a question? I can pretend there was a question."],
+  jordan: ["Hey. Still hey.", "I've got, like, nine minutes of round left. Catch me after.", "If anybody asks, I was walking the whole time."],
+  priya: ["Go and look at something. Then come back and tell me what it was.", "I'm counting. Give me a minute. ...No, I've lost it. Hello.", "You again. Good. I was starting to talk to the rail."],
+};

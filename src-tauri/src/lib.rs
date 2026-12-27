@@ -44,9 +44,40 @@ fn remove_save_file(app: tauri::AppHandle, name: String) -> Result<(), String> {
     Ok(())
 }
 
+/// The game's screens are drawn for a 1280 by 720 window, words and all. In a bigger window, or full screen on a bigger
+/// monitor, everything grows with it, the way Ctrl and + does in a browser. Without this the room grew and the words
+/// stayed the size they were, so on a 1920 by 1080 screen they came out two thirds of the size they should be.
+fn fit_words(app: &tauri::AppHandle, label: &str) {
+    let Some(window) = app.get_webview_window(label) else {
+        return;
+    };
+    let (Ok(size), Ok(scale)) = (window.inner_size(), window.scale_factor()) else {
+        return;
+    };
+    let size = size.to_logical::<f64>(scale);
+    if size.width < 1.0 || size.height < 1.0 {
+        return; // minimized
+    }
+    let fit = (size.width / 1280.0).min(size.height / 720.0);
+    let _ = window.set_zoom(((fit * 20.0).floor() / 20.0).clamp(1.0, 3.0));
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .on_window_event(|window, event| {
+            if matches!(
+                event,
+                tauri::WindowEvent::Resized(_) | tauri::WindowEvent::ScaleFactorChanged { .. }
+            ) {
+                fit_words(window.app_handle(), window.label());
+            }
+        })
+        .on_page_load(|webview, payload| {
+            if payload.event() == tauri::webview::PageLoadEvent::Finished {
+                fit_words(webview.app_handle(), webview.label());
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             read_save_file,
             write_save_file,

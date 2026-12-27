@@ -613,14 +613,40 @@ export function dueFloorTalk(flags: Record<string, boolean>, npc: NpcId, n: numb
   return talksFor(flags).filter((f) => f.npc === npc && f.n <= n && !flags[floorKey(f.id)]).sort((a, b) => a.n - b.n)[0] ?? null;
 }
 
-/** The exchange as dialogue lines, in the given culture. Narration has an empty speaker. */
-export function floorLines(t: FloorTalk, culture: Culture): Line[] {
+/**
+ * What you walk in on, for the weeks where you can see it: the two of them are standing there (GameApp `walkIn`), in the
+ * room that person works in. These are the ones whose first line put them somewhere else, like an office the plant
+ * hasn't got. AI-drafted by Claude, 26 December 2026.
+ */
+export const SEEN_HERE: Record<string, string> = {
+  "holt-elena": "Elena has the morning sheet. Holt waves her in ahead of you.",
+  "holt-priya": "Priya has brought Holt a walkdown request. It's her third this month.",
+  "elena-jordan": "Jordan has one boot unlaced. Elena stops beside him.",
+  "marcus-jordan": "Jordan has come by with two coffees. Marcus hovers for a second before he says anything.",
+  "priya-tommy": "Tommy is hanging a lockout. Priya is watching him do it, with a clipboard.",
+  "priya-elena": "Priya and Elena are standing together, both holding the outage schedule.",
+  "jordan-tommy": "Jordan is pinning the bowling sign-up sheet to the wall. Tommy is watching him do it.",
+  "c2-holt-marcus": "Marcus has a folder that he keeps opening and closing. The promotion board is Friday.",
+  "c2-holt-jordan": "Jordan's at the end of his night. Holt has come in early for the restart.",
+  "c2-elena-holt": "Elena has brought Holt the outage overtime sheet. Some names have five weeks without a day off.",
+  "c2-marcus-mabel": "Marcus is in a tie, practicing answers under his breath. Mabel has brought him a cup, and she's pretending not to listen.",
+  "c2-marcus-elena": "Elena has come to find Marcus during the power ascension. He has a calculation in his hand.",
+  "c2-priya-holt": "Holt has Priya's reload report. Page one says the core is fine. Page four says three things nearly weren't.",
+  "c2-priya-marcus": "Priya's quizzing Marcus before Friday's promotion board. He's pacing.",
+  "c2-jordan-tommy": "Jordan has the bowling sign-up sheet. Tommy's name isn't on it.",
+  "c3-holt-mabel": "Mabel has walked a cup over to Holt. For once, he isn't on his way somewhere.",
+  "c3-marcus-jordan": "Marcus has caught Jordan on his way through. He's been working up to this.",
+  "c3-marcus-tommy": "Tommy's apprentice is practicing on the training breaker. Marcus is watching him, and Tommy's watching both of them.",
+  "c3-priya-elena": "Elena's teaching her relief to read the night log in the van, with a flashlight. Priya went along to watch.",
+};
+/** The exchange as dialogue lines, in the given culture. Narration has an empty speaker. `seen`: they're both in front of you. */
+export function floorLines(t: FloorTalk, culture: Culture, seen = false): Line[] {
   const choices: Choice[] = [
     { id: `floor-${t.id}-t`, label: t.trust.label, reply: t.trust.reply, trust: 1 },
     { id: `floor-${t.id}-c`, label: t.callout.label, reply: t.callout.reply, culture: 1 },
   ];
   return [
-    { speaker: "", text: t.scene, mood: "soft" },
+    { speaker: "", text: (seen && SEEN_HERE[t.id]) || t.scene, mood: "soft" },
     ...t.lines[culture].map(([who, text]) => ({ speaker: who ? SPEAKER[who] : "", text, mood: (culture === "fear" || culture === "distrust" ? "tired" : culture === "respect" ? "warm" : "even") as Line["mood"] })),
     { speaker: SPEAKER[t.npc], text: t.ask, mood: "even", choices },
   ];

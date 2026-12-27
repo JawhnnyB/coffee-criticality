@@ -148,7 +148,7 @@ def control():
     [cv.r(66 + i * 8, 131, 4, 4, hx('#e8c040')) for i in range(12)]; [cv.r(70 + i * 8, 131, 4, 4, INK) for i in range(11)]; cv.r(65, 130, 95, 1, INK); cv.r(65, 135, 95, 1, INK)
     rug(cv, 74, 150, 76, 40, '#8a4634', '#e8d8b0'); side(cv, 352, 96, 160, 'CORE', None, True, '#6a7a86'); lip(cv, 352, 256, '#5c7486', [(144, 208, 'HALL', '#6b8f71')])
     def prints(cv): frame(cv, 17, 19, 30, 24, '#6a7a86'); cv.r(19, 21, 26, 20, hx('#2f5a86')); [cv.d.line(q, fill=hx('#c8e0f0')) for q in ([(22, 26), (42, 26)], [(28, 22), (28, 39)], [(28, 34), (42, 34)], [(38, 26), (38, 34)])]; cv.circle(38, 26, 2, hx('#c8e0f0'), False); cv.circle(28, 34, 2, hx('#c8e0f0'), False)
-    def lamp(cv): x, y = 296, 46; cv.r(x - 1, 4, 3, 44, INK); cv.r(x, 4, 1, 44, STEEL); poly(cv, [(x - 6, y), (x + 6, y), (x + 13, y + 11), (x - 13, y + 11)], hx('#e8eef0')); cv.r(x - 5, y + 1, 11, 1, hx('#ffffff')); cv.r(x - 11, y + 10, 23, 3, INK); cv.r(x - 10, y + 10, 21, 2, hx('#fff2c0'))
+    def lamp(cv): x, y = 296, 11; cv.r(x - 1, 4, 3, 9, INK); cv.r(x, 4, 1, 9, STEEL); poly(cv, [(x - 6, y), (x + 6, y), (x + 13, y + 11), (x - 13, y + 11)], hx('#e8eef0')); cv.r(x - 5, y + 1, 11, 1, hx('#ffffff')); cv.r(x - 11, y + 10, 23, 3, INK); cv.r(x - 10, y + 10, 21, 2, hx('#fff2c0'))
     def board(cv):
         """Board A: a bench of controls you stand at, and the panel behind it. The lamps are the game's (roomLife.ts)."""
         x, foot = 62, 129; under(cv, x, foot, 100, foot, 6); b = hx('#7f9c92'); cv.r(x, 78, 100, 42, INK); cv.r(x + 1, 79, 98, 40, b); cv.r(x + 1, 79, 98, 2, lit(b, .4)); cv.r(x + 1, 81, 2, 38, lit(b, .2)); cv.r(x + 96, 81, 3, 38, drk(b, .2)); cv.r(x + 5, 88, 86, 30, INK); cv.r(x + 6, 89, 84, 28, hx('#22302e')); [cv.r(x + 6, yy, 84, 1, hx('#33443f')) for yy in (99, 109)]
@@ -163,7 +163,7 @@ def control():
         cx = 40; cv.r(cx - 6, 158, 13, 18, INK); cv.r(cx - 5, 159, 11, 16, hx('#4f7a92')); cv.r(cx - 5, 159, 3, 16, hx('#8ab4c8')); cv.r(cx - 1, 146, 3, 13, INK); cv.r(cx, 146, 1, 13, hx('#c8ccc8')); cv.circle(cx + 1, 144, 9, hx('#d8402e')); cv.circle(cx + 1, 144, 6, INK, False); cv.r(cx - 7, 143, 16, 3, hx('#d8402e')); cv.r(cx - 1, 136, 3, 16, hx('#d8402e')); cv.circle(cx + 1, 144, 2, hx('#f0e0c0')); cv.r(cx - 5, 137, 4, 1, hx('#f09080')); cv.r(cx + 9, 152, 13, 9, INK); cv.r(cx + 10, 153, 11, 7, hx('#e8c040')); words(cv, cx + 12, 154, '14', INK)
     def cabinet(cv):
         x, y, foot = 287, 130, 194; under(cv, x, y, 36, foot); c = hx('#6f8896'); cv.r(x, y, 36, foot - y, INK); cv.r(x + 1, y + 1, 34, foot - y - 2, c); cv.r(x + 1, y + 1, 34, 2, lit(c, .4)); cv.r(x + 32, y + 3, 3, foot - y - 5, drk(c, .22)); [(cv.r(x + 3, yy, 28, 17, INK), cv.r(x + 4, yy + 1, 26, 15, hx('#2e3a40')), books(cv, x + 5, yy + 2, 24, 14, yy)) for yy in (y + 5, y + 24)]; drawers(cv, x + 3, y + 43, 29, 18, 2, '#5f7886')
-    return cv, [('prints', 48, prints), ('lamp', 80, lamp), ('board', 128, board), ('console', 128, console), ('pipe_h', 174, pipe), ('valve', 176, valve), ('chair', 176, lambda c: office_chair(c, 112, 179, '#a8583a')), ('cabinet', 192, cabinet)]
+    return cv, [('prints', 48, prints), ('lamp', 60, lamp), ('board', 128, board), ('console', 128, console), ('pipe_h', 174, pipe), ('valve', 176, valve), ('chair', 176, lambda c: office_chair(c, 112, 179, '#a8583a')), ('cabinet', 192, cabinet)]
 
 # ------------------------------------------------------------------------------------------------ engineering
 def engineering():
@@ -300,7 +300,7 @@ def maintenance():
     [cv.r(xx, yy, w, h, hx('#e8c040')) for xx, yy, w, h in ((38, 182, 12, 2), (38, 182, 2, 12), (114, 182, 12, 2), (124, 182, 2, 12), (38, 234, 12, 2), (38, 224, 2, 12), (114, 234, 12, 2), (124, 224, 2, 12))]; cv.r(166, 208, 20, 20, INK); cv.r(167, 209, 18, 18, hx('#5a6266')); [cv.r(169, yy, 14, 2, INK) for yy in range(212, 225, 4)]
     def poster(cv): cv.r(31, 15, 34, 30, INK); cv.r(32, 16, 32, 28, PAPER); cv.r(32, 16, 32, 7, hx('#c8403a')); words(cv, 40, 17, 'LOCK', PAPER); cv.circle(48, 31, 4, INK, False); cv.circle(48, 31, 2, PAPER, False); cv.r(42, 31, 13, 9, INK); cv.r(43, 32, 11, 7, hx('#d8402e')); cv.r(47, 34, 3, 3, INK);
     def prints(cv): frame(cv, 125, 17, 26, 26, '#6a7a86'); cv.r(127, 19, 22, 22, hx('#2f5a86')); [cv.d.line(q, fill=hx('#c8e0f0')) for q in ([(130, 23), (146, 23)], [(134, 23), (134, 38)], [(134, 34), (146, 34)], [(142, 23), (142, 34)])]; cv.circle(142, 28, 2, hx('#c8e0f0'), False)
-    def lamp(cv): x = 312; cv.r(x - 1, 4, 3, 42, INK); cv.r(x, 4, 1, 42, STEEL); poly(cv, [(x - 4, 45), (x + 4, 45), (x + 12, 55), (x - 12, 55)], hx('#e8b830')); cv.r(x - 3, 46, 7, 1, hx('#fff0a8')); cv.r(305, 55, 14, 8, INK); cv.r(306, 56, 12, 6, hx('#fff8e4'))
+    def lamp(cv): x = 312; cv.r(x - 1, 4, 3, 5, INK); cv.r(x, 4, 1, 5, STEEL); poly(cv, [(x - 4, 7), (x + 4, 7), (x + 12, 17), (x - 12, 17)], hx('#e8b830')); cv.r(x - 3, 8, 7, 1, hx('#fff0a8')); cv.r(305, 17, 14, 6, INK); cv.r(306, 18, 12, 4, hx('#fff8e4'))
     def pipe_run(cv): soft(cv, 50, 94, 96, 3, .24); cv.r(44, 79, 7, 18, INK); cv.r(45, 80, 5, 16, STEEL); lagged(cv, 48, 82, 95, 12)
     def pipe_v(cv): soft(cv, 190, 98, 3, 62, .2); lagged(cv, 178, 98, 12, 60); cv.r(175, 154, 18, 7, INK); cv.r(176, 155, 16, 5, STEEL); cv.r(176, 155, 16, 1, lit(STEEL, .5)); cv.r(188, 118, 11, 11, INK); cv.r(189, 119, 9, 9, PAPER); cv.d.line([(193, 124), (195, 121)], fill=hx('#c8403a'))
     def step(cv): x, y = 142, 80; soft(cv, x + 2, 97, 68, 3, .26); cv.r(x, y, 68, 18, INK); cv.r(x + 1, y + 1, 66, 13, hx('#8a969a')); cv.r(x + 1, y + 1, 66, 1, lit(STEEL, .5)); [cv.r(x + 3 + i * 5 + (j % 2) * 2, y + 4 + j * 3, 3, 1, hx('#c0cacc') if (i + j) % 2 else hx('#5a686c')) for j in range(3) for i in range(13)]; stripes(cv, x + 1, y + 14, 66, 3)
@@ -327,7 +327,7 @@ def maintenance():
         cv.r(x + 4, 180, 16, 6, INK); cv.r(x + 5, 181, 14, 4, STEEL); cv.r(x + 5, 181, 14, 1, lit(STEEL, .5)); cv.r(x + 8, 185, 8, 8, INK); cv.r(x + 9, 185, 6, 7, STEELD); cv.r(x + 11, 179, 2, 7, INK); cv.r(x + 1, 183, 4, 2, INK); paper(cv, x + 25, 192, 15, 9); cv.r(x + 43, 187, 12, 13, INK); cv.r(x + 44, 188, 10, 11, hx('#4f8f9c')); cv.r(x + 44, 188, 10, 2, hx('#a8d4d8')); cv.r(x + 47, 191, 4, 4, INK); mug(cv, x + 59, 193, '#e8c040'); cv.r(x + 26, 187, 9, 3, INK); cv.r(x + 27, 188, 3, 1, hx('#c8503e')); cv.r(x + 30, 188, 4, 1, STEEL)
     def chest(cv):
         x, y, foot = 222, 184, 226; c = '#d8402e'; under(cv, x, y, 38, foot); drawers(cv, x, y + 6, 38, foot - y - 10, 4, c, '#e8ecea'); cv.r(x - 1, y, 40, 8, INK); cv.r(x, y + 1, 38, 5, hx('#4a4a4e')); cv.r(x, y + 1, 38, 1, hx('#8a8a90')); [(cv.circle(xx, foot - 2, 3, INK), cv.px(xx, foot - 2, STEEL)) for xx in (x + 5, x + 32)]; cv.r(x + 5, y - 4, 11, 6, INK); cv.r(x + 6, y - 3, 9, 4, hx('#e8c040')); cv.r(x + 20, y - 2, 13, 3, INK); cv.r(x + 21, y - 1, 11, 1, STEEL)
-    return cv, [('poster', 48, poster), ('prints', 48, prints), ('lamp', 80, lamp), ('pipe_run', 96, pipe_run), ('rug', 0, step), ('cab_lototo', 128, lototo), ('dose', 144, dose), ('pipe_v', 160, pipe_v), ('valve', 160, valve), ('pipe_h', 159, pipe_h), ('railing', 176, railing), ('cabinet', 192, locker), ('bench', 224, bench), ('cabinet', 224, chest)]
+    return cv, [('poster', 48, poster), ('prints', 48, prints), ('lamp', 60, lamp), ('pipe_run', 96, pipe_run), ('rug', 0, step), ('cab_lototo', 128, lototo), ('dose', 144, dose), ('pipe_v', 160, pipe_v), ('valve', 160, valve), ('pipe_h', 159, pipe_h), ('railing', 176, railing), ('cabinet', 192, locker), ('bench', 224, bench), ('cabinet', 224, chest)]
 
 # ------------------------------------------------------------------------------------------------ Mabel's parlor
 CABS = [('cab_catch', 'CATCH', '#e8b830', '#8a4a2c'), ('cab_delay', 'DELAY', '#7fc08a', '#2f6a5a'), ('cab_rods', 'RODS', '#8ab8d0', '#3f5f8a'), ('cab_load', 'LOAD', '#f0985a', '#a8482e'), ('cab_phys', 'PHYS', '#ffe080', '#5a4a8a'), ('cab_pebble', 'PEBBLE', '#f0b088', '#7a3a4a'),
@@ -457,7 +457,7 @@ if __name__ == '__main__':
         sys.exit(0)
     # The light in the four rooms that have it painted (cafeLife.ts ROOM_LIGHT). The two halls get theirs from render.ts.
     LIGHT = {                                              # tubes on the ceiling, lamps (x, the shade's y, where its light lands), glass to leave alone
-        'corridor': ((31, 119, 261, 343), ((80, 148, 190),), ()), 'control': ((32, 330), ((296, 58, 118),), ((62, 78, 100, 40), (186, 2, 94, 36), (130, 10, 50, 28), (232, 72, 24, 20))),
+        'corridor': ((31, 119, 261, 343), ((80, 148, 190),), ()), 'control': ((32, 330), ((296, 19, 118),), ((62, 78, 100, 40), (186, 2, 94, 36), (130, 10, 50, 28), (232, 72, 24, 20))),
         'engineering': ((146, 215, 328), ((146, 148, 192),), ((56, 12, 68, 18), (201, 99, 10, 10))), 'breakroom': ((29, 193), (), ((100, 12, 60, 16),)), 'parlor': ((48, 112, 272, 336), (), (), tuple(q for i in range(12) for X, Y in [(13 + i % 6 * 64, (51, 131)[i // 6])] for q in ((X + 4, Y + 16, 30, 20, 48), (X + 3, Y + 2, 32, 10, 63))) + ((254, 221, 74, 12, 54),))}
     def lamps(w, h, tubes, lights, glass, glow=()):
         """Soft, and where two meet the brighter one wins, so there's no edge to a pool of light and no notch between two."""
@@ -472,7 +472,7 @@ if __name__ == '__main__':
         im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); im.putdata([(255, 226, 164, round(v / 3) * 3) if v >= 2 else (0, 0, 0, 0) for q in a for v in q]); return im
     def shade(w, h):
         im = Image.new('RGBA', (w, h), (232, 216, 210, 255)); im.paste((246, 238, 234, 255), (3, 3, w - 3, h - 3)); im.paste((255, 255, 255, 255), (7, 7, w - 7, h - 7)); return im
-    V, code, ok, t = {'parlor': 'p2'}, f'{ROOT}/src/game/roomAtlas.ts', True, open(f'{ROOT}/src/game/roomAtlas.ts').read(); check = '--check' in sys.argv
+    V, code, ok, t = {'parlor': 'p2', 'control': 'p2', 'maintenance': 'p2'}, f'{ROOT}/src/game/roomAtlas.ts', True, open(f'{ROOT}/src/game/roomAtlas.ts').read(); check = '--check' in sys.argv
     for n in ROOMS:
         base, ps = pieces(n); W, H = base.size; x = W; y = wide = 0; place = []; at = {}
         for i, (kind, foot, px, py, im) in sorted(enumerate(ps), key=lambda q: (-q[1][4].width, -q[1][4].height)):

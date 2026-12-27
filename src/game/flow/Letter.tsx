@@ -29,7 +29,7 @@ export const LETTER = {
   title: "Welcome to Unit 1",
   body: "Elena Voss runs the shift. She's out in the lot by her van. Holt is in the control room, and he'll want to meet you before you touch anything.",
   ask: "Which reactor did you sign up for?",
-  unsure: "Not sure? Take the first one. The story works with all four.",
+  unsure: "Not sure? Take the first one. You can sign for a different one on Friday.",
   go: "Put the hoodie on and go in",
 };
 
