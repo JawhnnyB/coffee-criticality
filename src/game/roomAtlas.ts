@@ -53,7 +53,7 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "chair", x: 98, y: 140, foot: 176, sx: 461, sy: 42, sw: 30, sh: 42 },
     { kind: "cabinet", x: 287, y: 130, foot: 192, sx: 352, sy: 149, sw: 39, sh: 67 },
   ] },
-  engineering: { src: "/art/rooms/engineering/plant.png?v=p1", stamps: [
+  engineering: { src: "/art/rooms/engineering/plant.png?v=p2", stamps: [
     { kind: "board", x: 238, y: 14, foot: 48, sx: 352, sy: 144, sw: 68, sh: 38 },
     { kind: "poster", x: 16, y: 16, foot: 48, sx: 425, sy: 156, sw: 32, sh: 28 },
     { kind: "plant", x: 302, y: 53, foot: 96, sx: 425, sy: 108, sw: 36, sh: 48 },
@@ -62,7 +62,7 @@ export const ROOM_ATLAS: Record<string, { src: string; stamps: AtlasStamp[] }> =
     { kind: "bench", x: 190, y: 74, foot: 144, sx: 352, sy: 0, sw: 73, sh: 76 },
     { kind: "prints", x: 285, y: 145, foot: 192, sx: 352, sy: 182, sw: 40, sh: 51 },
     { kind: "chair", x: 96, y: 154, foot: 192, sx: 425, sy: 67, sw: 37, sh: 41 },
-    { kind: "lamp", x: 136, y: 140, foot: 192, sx: 425, sy: 184, sw: 22, sh: 53 },
+    { kind: "lamp", x: 73, y: 140, foot: 192, sx: 425, sy: 184, sw: 22, sh: 53 },
   ] },
   breakroom: { src: "/art/rooms/breakroom/plant.png?v=p1", stamps: [
     { kind: "kettle", x: 94, y: 85, foot: 128, sx: 288, sy: 43, sw: 57, sh: 49 },

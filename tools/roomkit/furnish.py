@@ -201,7 +201,7 @@ def engineering():
         poly(cv, [(x + 2, 145), (x + 34, 145), (x + 37, 181), (x - 1, 181)], WOODL); poly(cv, [(x + 5, 148), (x + 31, 148), (x + 33, 177), (x + 3, 177)], PAPER); cx, cy = x + 18, 162; cv.r(cx - 12, cy - 11, 25, 23, hx('#a8d4e8')); cv.circle(cx, cy, 9, hx('#8a949a')); cv.circle(cx, cy, 7, hx('#efe4c8'), False); cv.circle(cx, cy, 5, hx('#e8923c')); cv.r(cx - 2, cy - 3, 2, 2, hx('#ffd898')); cv.r(x, 180, 37, 4, INK); cv.r(x + 1, 181, 35, 2, WOOD); cv.r(x + 8, 179, 8, 2, hx('#e8c040')); cv.r(x + 20, 179, 6, 2, hx('#c8403a'))
     def armchair(cv):
         x, foot = 96, 192; c = hx('#b8643c'); under(cv, x, foot, 34, foot); cv.r(x + 3, foot - 38, 28, 26, INK); cv.r(x + 4, foot - 37, 26, 24, c); cv.r(x + 4, foot - 37, 26, 2, lit(c, .35)); [cv.r(x + 9 + i * 7, foot - 31, 2, 2, drk(c, .35)) for i in range(3)]; cv.r(x + 5, foot - 18, 24, 10, INK); cv.r(x + 6, foot - 18, 22, 8, lit(c, .16)); cv.r(x + 6, foot - 18, 22, 1, lit(c, .45)); [(cv.r(xx, foot - 26, 7, 23, INK), cv.r(xx + 1, foot - 25, 5, 20, drk(c, .06)), cv.r(xx + 1, foot - 25, 5, 2, lit(c, .35))) for xx in (x, x + 27)]; cv.r(x + 6, foot - 9, 22, 6, INK); cv.r(x + 6, foot - 9, 22, 4, drk(c, .2)); [cv.r(xx, foot - 4, 4, 4, INK) for xx in (x + 3, x + 27)]; cv.r(x + 11, foot - 22, 11, 6, INK); cv.r(x + 12, foot - 21, 9, 4, hx('#5f86a2')); cv.r(x + 12, foot - 21, 9, 1, PAPER)
-    return cv, [('board', 48, board), ('poster', 48, poster), ('plant', 96, lambda c: fern(c, 320, 97, 42, '#5a7f9c', 5)), ('cabinet', 128, shelf), ('desk', 144, desk), ('bench', 144, bench), ('prints', 192, drafting), ('chair', 192, armchair), ('lamp', 192, lambda c: floor_lamp(c, 146, 190, '#f6e2b4', 50))]
+    return cv, [('board', 48, board), ('poster', 48, poster), ('plant', 96, lambda c: fern(c, 320, 97, 42, '#5a7f9c', 5)), ('cabinet', 128, shelf), ('desk', 144, desk), ('bench', 144, bench), ('prints', 192, drafting), ('chair', 192, armchair), ('lamp', 192, lambda c: floor_lamp(c, 83, 190, '#f6e2b4', 50))]
 def side_low(cv, w, y0, y1, name, mat):
     """A right-hand door with its sign under it, where something tall stands above."""
     side(cv, w, y0, y1, '', mat, True); n = len(name) * 4 + 5; cv.r(w - n - 1, y1 + 6, n, 11, INK); cv.r(w - n, y1 + 7, n - 2, 9, hx('#2a1c16')); words(cv, w - n + 2, y1 + 9, name, hx('#ffe6a8'))
@@ -458,7 +458,7 @@ if __name__ == '__main__':
     # The light in the four rooms that have it painted (cafeLife.ts ROOM_LIGHT). The two halls get theirs from render.ts.
     LIGHT = {                                              # tubes on the ceiling, lamps (x, the shade's y, where its light lands), glass to leave alone
         'corridor': ((31, 119, 261, 343), ((80, 148, 190),), ()), 'control': ((32, 330), ((296, 19, 118),), ((62, 78, 100, 40), (186, 2, 94, 36), (130, 10, 50, 28), (232, 72, 24, 20))),
-        'engineering': ((146, 215, 328), ((146, 148, 192),), ((56, 12, 68, 18), (201, 99, 10, 10))), 'breakroom': ((29, 193), (), ((100, 12, 60, 16),)), 'parlor': ((48, 112, 272, 336), (), (), tuple(q for i in range(12) for X, Y in [(13 + i % 6 * 64, (51, 131)[i // 6])] for q in ((X + 4, Y + 16, 30, 20, 48), (X + 3, Y + 2, 32, 10, 63))) + ((254, 221, 74, 12, 54),))}
+        'engineering': ((146, 215, 328), ((83, 148, 192),), ((56, 12, 68, 18), (201, 99, 10, 10))), 'breakroom': ((29, 193), (), ((100, 12, 60, 16),)), 'parlor': ((48, 112, 272, 336), (), (), tuple(q for i in range(12) for X, Y in [(13 + i % 6 * 64, (51, 131)[i // 6])] for q in ((X + 4, Y + 16, 30, 20, 48), (X + 3, Y + 2, 32, 10, 63))) + ((254, 221, 74, 12, 54),))}
     def lamps(w, h, tubes, lights, glass, glow=()):
         """Soft, and where two meet the brighter one wins, so there's no edge to a pool of light and no notch between two."""
         a = [[0.0] * w for _ in range(h)]
@@ -472,7 +472,7 @@ if __name__ == '__main__':
         im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); im.putdata([(255, 226, 164, round(v / 3) * 3) if v >= 2 else (0, 0, 0, 0) for q in a for v in q]); return im
     def shade(w, h):
         im = Image.new('RGBA', (w, h), (232, 216, 210, 255)); im.paste((246, 238, 234, 255), (3, 3, w - 3, h - 3)); im.paste((255, 255, 255, 255), (7, 7, w - 7, h - 7)); return im
-    V, code, ok, t = {'parlor': 'p2', 'control': 'p2', 'maintenance': 'p2'}, f'{ROOT}/src/game/roomAtlas.ts', True, open(f'{ROOT}/src/game/roomAtlas.ts').read(); check = '--check' in sys.argv
+    V, code, ok, t = {'parlor': 'p2', 'control': 'p2', 'maintenance': 'p2', 'engineering': 'p2'}, f'{ROOT}/src/game/roomAtlas.ts', True, open(f'{ROOT}/src/game/roomAtlas.ts').read(); check = '--check' in sys.argv
     for n in ROOMS:
         base, ps = pieces(n); W, H = base.size; x = W; y = wide = 0; place = []; at = {}
         for i, (kind, foot, px, py, im) in sorted(enumerate(ps), key=lambda q: (-q[1][4].width, -q[1][4].height)):

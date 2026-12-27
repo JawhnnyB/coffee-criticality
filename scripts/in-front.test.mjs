@@ -98,3 +98,49 @@ test("nothing is painted over the people afterwards but light, dust, the E key a
   // The E key gets out of the way of your face.
   assert.match(src, /const tall = headRoom\("player"\)/);
 });
+
+test("nobody standing at their post shuts you into a corner of the room", () => {
+  // The person's own circle is 14 across the feet (sim.ts solidAt). Every place the day stories put somebody.
+  const posts = new Map();
+  const add = (room, x, y) => { if (C.ROOMS[room] && x > 0) posts.set(`${room} ${x} ${y}`, [room, x, y]); };
+  for (const file of ["week.ts", "flow/model.ts", "content.ts"]) {
+    const text = readFileSync(join(root, "src/game", file), "utf8");
+    for (const m of text.matchAll(/room: "(\w+)", x: (\d+), y: (\d+)/g)) add(m[1], +m[2], +m[3]);
+  }
+  for (const day of Object.values(C.NPC_SCHEDULE)) for (const p of Object.values(day)) add(p.room, p.x, p.y);
+  assert.ok(posts.size > 25, `${posts.size} posts`);
+  const step = 2, SLACK = 4;
+  const pockets = (room, person) => {
+    const { w, h } = C.ROOMS[room];
+    const cols = Math.ceil(w / step), rows = Math.ceil(h / step);
+    const open = new Uint8Array(cols * rows);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = i * step, y = j * step;
+      // A gap you have to thread to the pixel isn't a way through: leave SLACK to spare on every side.
+      const inPerson = person && Math.hypot(x - person[0], y - person[1]) < 14 + SLACK;
+      const free = [[0, 0], [SLACK, 0], [-SLACK, 0], [0, SLACK], [0, -SLACK]].every(([a, b]) => !solid(room)(x + a, y + b));
+      open[j * cols + i] = !inPerson && free ? 1 : 0;
+    }
+    const out = [];
+    for (let k = 0; k < open.length; k++) {
+      if (open[k] !== 1) continue;
+      const stack = [k]; open[k] = 2;
+      const at = [(k % cols) * step, Math.floor(k / cols) * step];
+      let n = 0;
+      while (stack.length) {
+        const q = stack.pop(); n += 1;
+        const i = q % cols;
+        for (const z of [i > 0 ? q - 1 : -1, i < cols - 1 ? q + 1 : -1, q - cols, q + cols]) if (z >= 0 && z < open.length && open[z] === 1) { open[z] = 2; stack.push(z); }
+      }
+      out.push({ n, at });
+    }
+    return out.sort((a, b) => b.n - a.n);
+  };
+  const bad = [];
+  for (const [room, x, y] of posts.values()) {
+    const empty = pockets(room, null).slice(1).filter((p) => p.n > 30).length;
+    const shut = pockets(room, [x, y]).slice(1).filter((p) => p.n > 30);
+    if (shut.length > empty) bad.push(`${room}: someone at ${x},${y} shuts off ${shut.map((p) => `${p.n * step * step} px by ${p.at}`).join("; ")}`);
+  }
+  assert.deepEqual(bad, []);
+});
