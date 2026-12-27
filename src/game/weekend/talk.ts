@@ -17,7 +17,7 @@ import type { Said } from "../aftermath/pairWords";
 import type { SiteKind } from "../plantLoops";
 import { COLD_NIGHT, coldWords, LEAVE_IT, STILL } from "./coldWords";
 import { coldOver, leftIt, saidIt, type Issue, type Issues } from "./issues";
-import { NIGHT_BYE, NIGHT_WEEKENDS, THATS_ALL, weekendOf, type OnNights, type Teller } from "./weekends";
+import { NIGHT_ASKS, NIGHT_BYE, NIGHT_WEEKENDS, THATS_ALL, weekendOf, type OnNights, type Teller } from "./weekends";
 import { YOU_WERE_THERE } from "./outings/after";
 import { dayWeek, nightWeek } from "../calendar";
 import { forPlant, socialAfter, wentKey } from "./socials";
@@ -125,10 +125,12 @@ export function nightWalkTalk(s: Talk, night: number, week: number, issues: Issu
     const out1 = night === 1 && !(npc === "jordan" && s.flags[NIGHT_TOLD]) ? outingNight(npc, week, s.flags, plant) : null;
     if (out1) out.push([out1, "warm"]);
     if (night === 1 && line && !(npc === "jordan" && s.flags[NIGHT_TOLD])) out.push([line, "warm"]);
-    out.push([NIGHT_BYE[npc], "warm"]);
+    out.push([NIGHT_BYE[npc][Math.max(0, Math.min(3, night - 1))], "warm"]);
   }
   if (npc === "jordan") s.flags[NIGHT_TOLD] = true;
-  s.dialogue.splice(0, s.dialogue.length, ...lines(npc, out));
+  const said = lines(npc, out), mine = said.find((l) => l.text === NIGHT_WEEKENDS[npc][week - 1]), ask = NIGHT_ASKS[npc][week - 1];
+  if (mine && ask) mine.choices = ask.map(([label, reply], i) => ({ id: `wkn-${npc}-${week}-${i}`, label, reply, trust: 1 }));
+  s.dialogue.splice(0, s.dialogue.length, ...said);
 }
 
 /** What Elena says first at the first turnover of a night week, or what you see instead. */

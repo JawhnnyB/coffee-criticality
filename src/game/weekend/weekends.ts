@@ -694,8 +694,39 @@ export const NIGHT_WEEKENDS: Record<OnNights, string[]> = {
   ],
 };
 
-/** Any other night, and what follows the weekend on the first one. */
-export const NIGHT_BYE: Record<"jordan" | "mabel", string> = {
-  mabel: "Off you go, then. I'll leave the light on.",
-  jordan: "Radio's charged. See you up there.",
+/**
+ * What you can say to that, on the first night (the owner, 26 December 2026: "their conversations are not conversations
+ * but one lines"). In the order above. AI-drafted by Claude, waiting to be read (docs/ai-content.md).
+ */
+export const NIGHT_ASKS: Record<"jordan" | "mabel", [[string, string], [string, string]][]> = {
+  jordan: [
+    [["Did you win?", "I came second. I don't know how. I was the only one there."], ["Want company next time?", "Yeah? Okay. Friday. I'll act like I haven't practiced."]],
+    [["What kind is it?", "The tag just said, hard to kill. I took that kind of personally."], ["Does it have a log?", "It's got, like, an index card. Water, light, any concerns. No concerns so far."]],
+    [["Is it growing toward the light?", "Toward the window, actually. So I moved the lamp. We're negotiating."], ["It's a good plant.", "Thanks. I'll tell it. I mean, I won't. ...I will."]],
+    [["What did it say?", "It said, hey, sorry, I've been weird. And then there were four more paragraphs."], ["Send the first line.", "Just the first line? Huh. ...Okay. After shift. If I say it on the radio, you've got to make me."]],
+    [["I ate already.", "No, you didn't. You had crackers. I can hear crackers over the radio."], ["What is it?", "Grilled cheese. It was hot at home. Now it's, like, a cheese sandwich with a history."]],
+    [["What are you nervous about?", "That it'll be fine. And then I'll have been weird for two years over nothing."], ["I'll ask you about it.", "Good. Do. Don't let me say, it was fine, and walk off."]],
+    [["What did you talk about?", "Parking. For like an hour. And then the other thing, for five minutes. That was about right."], ["I'm glad.", "Me, too. I woke up, and I didn't know what day it was. It was great."]],
+    [["Is it happier?", "It sulked for two days. I looked it up, and that's normal. Now it's got a leaf the size of my hand."], ["An hour?", "You can't pull. You've got to sort of ask each one. I was late for bowling."]],
+    [["You're why I stay awake, too.", "Really? Because sometimes I'm just describing a stairwell."], ["What have you got for tonight?", "There's a moth on the turbine deck, and in the lights it's got, like, a forty-foot shadow. I've got a whole report."]],
+    [["Ninth out of what?", "Ten. But the tenth team moved away. So it's sort of a moral ninth."], ["What did he say when you saw?", "He said, lucky. Six strikes. He said lucky six times."]],
+  ],
+  mabel: [
+    [["Can he play it?", "Not a note. He dusts it. He's very good at dusting it."], ["Where did you put it?", "In the hall. We go around it sideways. I've not said a word, love, and I'd like that noted."]],
+    [["Why did you say no?", "So that he'd play them again."], ["Which five?", "He won't tell me. But I know what comes sixth, and he hasn't found it yet."]],
+    [["Is she strict?", "She told him that he was rushing. Thirty years a mailman, love. Nobody's ever told him that."], ["Do you listen?", "I'm in the kitchen with the water running. It isn't running, mind you. But that's what I say."]],
+    [["Maybe he's stuck.", "He is. I know just where. I could hum it to him, and I'd sooner bite my tongue."], ["You miss it.", "A week ago I was complaining about it to the butcher."]],
+    [["What kind?", "Lemon. What do you take me for?"], ["You'll spoil us.", "Somebody should. It's nights."]],
+    [["Has he got a secret?", "He's got a suit, a piano and a date. I ran a control room for twenty years, love. I can read a trend."], ["Did he find it?", "He came back up with a paint can. We're not painting. I said, oh, good."]],
+    [["What are you going to do?", "Be surprised. I've been practicing in the mirror. I've got it down to one eyebrow."], ["Does he know that you know?", "He asked me what I was doing on the twelfth. I said, nothing. He had to go and sit down."]],
+    [["It looks lovely.", "It's the same as it was, with more pins in. But thank you. You're the first one who's noticed."], ["No reason at all?", "None. And I've not been standing on one foot in the stockroom in my good shoes, either."]],
+    [["How was the first one?", "He got to the end. He missed two, and he said so. I've never been so proud of a wrong note."], ["What's it like, through the door?", "Like somebody walking about upstairs with something on his mind."]],
+    [["Show me.", "With a tray? ...There. Like that. You didn't see it."], ["Does he know?", "He asked me why the counter squeaks. I said that it was the floor."]],
+  ],
+};
+
+/** What they send you up with, night by night. It was one line each, and you heard it four nights running. */
+export const NIGHT_BYE: Record<"jordan" | "mabel", [string, string, string, string]> = {
+  mabel: ["Off you go, then. I'll leave the light on.", "There's soup in the flask tonight. That's not a suggestion.", "Go on up. I've cut the sandwiches in triangles. It felt like that sort of a night.", "Last one. I'll see you at the other end of it, love."],
+  jordan: ["Radio's charged. See you up there.", "I'm starting at the turbine and going backward. Keep me company.", "If I go quiet, say something. Anything. I like it when you do the weather.", "Last one. Okay. Let's not say that it's been quiet."],
 };

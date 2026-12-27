@@ -1398,8 +1398,13 @@ export function GameApp() {
             }
             if (!word && !taken) addScene(s, false, []);
           }
-          const said = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => f[talkKey(who, n)]).length;
-          playLines(s, s.dialogue.length ? s.dialogue : [{ speaker: PERSON[who], text: AGAIN_LATER[who][(day + said) % 3], mood: "warm" }], who);
+          if (!s.dialogue.length) {
+            let n = 0;
+            while (f[`flow:again:${who}:${n}`]) n += 1;
+            f[`flow:again:${who}:${n}`] = true;
+            s.dialogue = [{ speaker: PERSON[who], text: AGAIN_LATER[who][n % 3], mood: "warm" }];
+          }
+          playLines(s, s.dialogue, who);
           return;
         }
         // What they've been meaning to say about week 1's problems (crewMoments.ts), once their own day is over.
