@@ -16,6 +16,7 @@ import { coreHealth, fuelUseLine, inBandFraction, lookLine, partPercent } from "
 import { runOf } from "./neutrons/model";
 import { Bar, Figure, HeatScale, hex, LineChart, mapCells, PowerMap, Tabs, type Pt } from "./screens";
 import { BurnResults } from "./reload/BurnResults";
+import { SafetyPage } from "./safety/SafetyPage";
 import type { GameState } from "./sim";
 
 const RUN_CITE: Cite[] = [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }];
@@ -27,15 +28,15 @@ export function healthOf(s: GameState, plant: PlantDesign) {
 
 export function ResultsApp({ s }: { s: GameState }) {
   const plant = s.plant ?? DEFAULT_PLANT;
-  const [tab, setTab] = useState<"unit" | "openmc">("unit");
+  const [tab, setTab] = useState<"unit" | "openmc" | "safety">("unit");
   return (
     <div className="plant-screen ps-cq p-4" data-testid="app-results">
       <div className="mx-auto w-full max-w-[88rem]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="ps-title">{plantTitle(plant)}</p>
-          <Tabs value={tab} onPick={setTab} label="Results" testId="results-tab" options={[["unit", "Your unit"], ["openmc", "OpenMC runs"]]} />
+          <Tabs value={tab} onPick={setTab} label="Results" testId="results-tab" options={[["unit", "Your unit"], ["openmc", "OpenMC runs"], ["safety", "Safety analysis"]]} />
         </div>
-        {tab === "unit" ? <UnitResults s={s} plant={plant} onOpenmc={() => setTab("openmc")} /> : <OpenmcResults own={plant.type} />}
+        {tab === "unit" ? <UnitResults s={s} plant={plant} onOpenmc={() => setTab("openmc")} /> : tab === "openmc" ? <OpenmcResults own={plant.type} /> : <div className="mt-4"><SafetyPage plant={plant} /></div>}
       </div>
     </div>
   );

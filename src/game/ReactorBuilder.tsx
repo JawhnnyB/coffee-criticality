@@ -6,6 +6,7 @@ import { holdIndex, KNOB, START } from "./neutrons/model";
 import { downloadOpenMC } from "./openmcExport";
 import { PlantHud } from "./PlantHud";
 import { TeachMeta, TeachPriya, TYPE_PICTURE } from "./TeachFrame";
+import { SafetyPage } from "./safety/SafetyPage";
 import { typeLine, dtHoldLine } from "./siteText";
 import { dTAt, FLOW, flowAt, heatEffect, HEAT_SOURCE, inBand, linked } from "./heatLink";
 import { COEFF } from "./plantModel/model";
@@ -67,6 +68,7 @@ export function ReactorBuilder({
   const [i, setI] = useState(0);
   const [plant, setPlant] = useState<PlantDesign>(linked(withTypeDefaults(DEFAULT_PLANT, lockType ?? running ?? "pwr")));
   const [at, setAt] = useState<Partial<Record<PlantType, number>>>({});
+  const [safety, setSafety] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
   const go = (n: number) => {
     setI(n);
@@ -151,6 +153,12 @@ export function ReactorBuilder({
               Unit 1 stays {A[other]} for the rest of this week. When the week changes, it’s {A[kind]}.
             </p>
           ) : null}
+          <div className="mt-3">
+            <button type="button" className="btn-ghost" data-testid="safety-open" onClick={() => setSafety(true)}>
+              Run the safety analysis
+            </button>
+            <p className="ps-note">Its worst days, worked out for this design, against the NRC’s rules.</p>
+          </div>
           <button type="button" className="btn-ghost mt-3" data-testid="openmc-download" onClick={() => downloadOpenMC(design)}>
             Download an OpenMC starter file
           </button>
@@ -160,6 +168,12 @@ export function ReactorBuilder({
     </>
   );
 
+  if (safety)
+    return (
+      <div className="plant-screen absolute inset-0 z-30 overflow-x-hidden overflow-y-auto px-4 pb-6 pt-4" data-testid="builder-safety">
+        <div className="mx-auto w-full max-w-[88rem]"><SafetyPage plant={plant} onClose={() => setSafety(false)} /></div>
+      </div>
+    );
   return (
     <div className="plant-screen ps-cq absolute inset-0 z-30 flex flex-col" data-testid="reactor-builder">
       <div ref={sheet} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-6 pt-4">

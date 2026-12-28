@@ -1018,6 +1018,14 @@
 }
 .ps-table thead th { color: #b8b0a4; border-color: #443d49; }
 .ps-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The safety analysis: accidents down the side when there's room, over the detail when there isn't. */
+@container (min-width: 820px) {
+  .sf-cols { grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); align-items: start; }
+}
+.sf-case { width: 100%; text-align: left; }
+.sf-nums { display: flex; flex-wrap: wrap; gap: 6px 36px; }
+.sf-nums dt { font-size: var(--text-small); color: #b8b0a4; }
+.sf-nums dd { margin: 0; font-size: 28px; line-height: 1.15; }
 
 .teach-ink {
   background: #17121c;

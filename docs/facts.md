@@ -199,3 +199,15 @@ Opened in this pass or the one before it:
   - The paper's coefficients (−1.9 and −15.7 pcm/K) are close to TECDOC-1694's.
 
 Estimated, not found in these sources: see "The live pebble bed" in docs/decisions-pending.md for the list and the reasoning behind each.
+
+## Safety analysis (read 27 December 2026)
+
+- **GDC 10, 11, 15, 20, 25, 26, 27, 28, 61, 62:** 10 CFR Part 50 Appendix A, <https://www.law.cornell.edu/cfr/text/10/appendix-A_to_part_50>.
+- **10 CFR 50.46(b):** 2,200 °F, 17 % oxidation, 1 % hydrogen, coolable, long-term cooling. <https://www.law.cornell.edu/cfr/text/10/50.46>
+- **10 CFR 50.63(a):** a set time, from the diesels and the grid; no hours in the rule. <https://www.law.cornell.edu/cfr/text/10/50.63>
+- **10 CFR 50.68(b)(4):** racks 0.95 in plain water, or 0.95 with boron counted and under 1.0 without. <https://www.law.cornell.edu/cfr/text/10/50.68>
+- **Boron dilution, 15 minutes** from alarm to criticality in Modes 3, 4 and 5: NRC Information Notice 93-32.
+- **Rod ejection:** the NRC's TMI-1 study, ML020430129: under 40 cal/g for $1.5, under 70 for $2.0, pulses 65 to 10 ms. Limits: 280 in the old RG 1.77, 230 as the interim one: ACRS letter ML20204A985.
+- **Loss of flow:** trip 1.5 s after the pumps lose voltage, 4 % Δk/k of trip worth: Comanche Peak FSAR chapter 15, ML16180A430, Table 15.0-4 and section 15.0.
+- **W-3 and its 1.30 limit:** NRC Westinghouse manual §2.2 (WTSM22), pp. 2.2-6 and 2.2-7. The SI form is in MIT 22.313J's notes on flux shape.
+- **From general knowledge, not read again:** 0.38 % and 1.3 % shutdown margins, 4 and 8 hour blackout times, 110,000 gallon tank, Baker and Just, Fink's UO₂ properties, the overtemperature ΔT settings.

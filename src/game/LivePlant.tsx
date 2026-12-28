@@ -299,7 +299,7 @@ function PwrBoard({ colorSafe }: { colorSafe: boolean }) {
         <p className="mt-1">
           Six-group point kinetics, Doppler and moderator feedback, xenon, samarium, decay heat, the Academy&apos;s rod
           worths, a lumped loop and steam generators, the pressurizer at Westinghouse setpoints, and the startup and
-          power trips. It leaves out the flux shape and axial offset, the ΔT trips, pump trips, steam generator level,
+          power trips. It leaves out the flux shape and axial offset, the overpower ΔT trip, pump trips, steam generator level,
           the Tavg mode of the steam dumps, and two-phase pressurizer physics. Teaching model, not a procedure.
         </p>
       </details>

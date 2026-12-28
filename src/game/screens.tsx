@@ -197,6 +197,7 @@ export function LineChart({
   label,
   testId,
   values = true,
+  floor = -Infinity,
 }: {
   pts: readonly Pt[];
   xLabel: string;
@@ -209,14 +210,17 @@ export function LineChart({
   height?: number;
   label: string;
   testId?: string;
+  /** A value on every point. */
   values?: boolean;
+  /** The lowest the axis may go: 0 for things that can't be less. */
+  floor?: number;
 }) {
   const [box, w] = useWidth<HTMLDivElement>();
   const ys = pts.map((p) => p[1]).concat(mark ? [mark.v] : []);
   const lo0 = Math.min(...ys);
   const hi0 = Math.max(...ys);
   const step = nice(Math.max(hi0 - lo0, 1e-6) * 1.25);
-  const lo = Math.floor((lo0 - step * 0.3) / step) * step;
+  const lo = Math.max(floor, Math.floor((lo0 - step * 0.3) / step) * step);
   const hi = Math.ceil((hi0 + step * 0.45) / step) * step;
   const L = 48, R = 26, TOP = 26, B = 42;
   const x0 = pts[0]?.[0] ?? 0;

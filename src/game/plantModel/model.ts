@@ -13,9 +13,10 @@
  * - Pressurizer: level from coolant swell plus charging, which follows the level program; pressure from the
  *   bubble's compression and the heaters, spray, PORVs and code safeties, at their Westinghouse setpoints.
  * - Protection: the source, intermediate and power range flux trips with their P-6 and P-10 blocks, the positive
- *   flux rate trip, pressurizer pressure low and high and level high, and a manual trip. Rod stops C-1, C-2, C-5.
+ *   flux rate trip, overtemperature ΔT (27 December 2026: the safety analysis found slow rod pulls slipping under the
+ *   high flux trip without it), pressurizer pressure low and high and level high, and a manual trip. Rod stops C-1, C-2, C-3, C-5.
  *
- * What it leaves out, on purpose: spatial flux and axial offset, ΔT trips (OTΔT/OPΔT), reactor coolant pump trips
+ * What it leaves out, on purpose: spatial flux and axial offset (so OTΔT has no axial term), OPΔT, reactor coolant pump trips
  * and flow coastdown, steam generator level, the Tavg mode of the steam dumps, boron's effect on the moderator
  * coefficient, and two-phase pressurizer physics. The pressurizer is lumped and tuned to the size of real swings.
  *
@@ -128,6 +129,12 @@ export const NI = {
   rateTau: 2,
 };
 
+/**
+ * Overtemperature ΔT: the core's ΔT, as a share of the full-power one, may not pass a limit that drops as Tavg goes over its
+ * full-power value or the pressure goes under 2235 psig. Constants typical of a 4-loop plant's Tech Specs; no lead or lag.
+ */
+export const OTDT = { k1: 1.15, perF: 0.0224, perPsi: 0.00115 };
+
 /** Pressurizer [WTSM 10.2]: setpoints in psig, sizes typical for a 4-loop plant (1800 ft³, 1800 kW of heaters). */
 export const PZR = {
   volM3: 51,
@@ -183,6 +190,7 @@ export type TripCause =
   | "power range low setpoint"
   | "power range high setpoint"
   | "power range positive rate"
+  | "overtemperature ΔT"
   | "pressurizer pressure low"
   | "pressurizer pressure high"
   | "pressurizer level high";
@@ -246,6 +254,8 @@ export type StepOptions = {
   maxStep?: number;
   /** Extra reactivity, pcm. Test setup only: a step insertion that no lever on the board can make. */
   extraPcm?: number;
+  /** Take the overtemperature ΔT trip out. Test setup only: the safety analysis shows what it's for. */
+  noHotTrip?: boolean;
   /** Hold xenon and samarium where they are. Test setup only, to isolate a fast transient. */
   freezePoisons?: boolean;
 };
@@ -560,7 +570,12 @@ export function readings(s: PlantState) {
 }
 export type Readings = ReturnType<typeof readings>;
 
-function tripCheck(s: PlantState, r: Readings): TripCause | null {
+/** The overtemperature ΔT limit right now, as a share of full-power ΔT. */
+export const otdtLimit = (tav: number, psig: number) => OTDT.k1 - OTDT.perF * 1.8 * (tav - TREF_FULL) + OTDT.perPsi * (psig - PZR.setPsig);
+
+const dtShare = (s: PlantState) => (s.tHot - s.tCold) / (PLANT.tHotFull - PLANT.tColdFull);
+
+function tripCheck(s: PlantState, r: Readings, opts: StepOptions = {}): TripCause | null {
   if (r.srCps !== null && NI.srCpsPerN * s.n > NI.srTripCps) return "source range high flux";
   if (!s.irBlocked && s.n > NI.prLowTripN) return "power range low setpoint";
   if (!s.irBlocked && s.n > NI.irTripN) return "intermediate range high flux";
@@ -569,6 +584,7 @@ function tripCheck(s: PlantState, r: Readings): TripCause | null {
   if (r.p7 && r.pzrPsig < PZR.tripLowPsig) return "pressurizer pressure low";
   if (r.pzrPsig > PZR.tripHighPsig) return "pressurizer pressure high";
   if (r.p7 && r.pzrLevel > PZR.tripLevelPct) return "pressurizer level high";
+  if (!opts.noHotTrip && dtShare(s) > otdtLimit(r.tavg, r.pzrPsig)) return "overtemperature ΔT";
   return null;
 }
 
@@ -578,6 +594,7 @@ export function rodStop(s: PlantState): string | null {
   if (s.sdSteps < STEPS_OUT) return "Shutdown banks not out";
   if (!s.irBlocked && s.n > NI.c1N) return "C-1 intermediate range rod stop";
   if (s.n > NI.c2N) return "C-2 power range rod stop";
+  if (dtShare(s) > otdtLimit(tavg(s), mpaToPsig(s.pzrP)) - 0.03) return "C-3 overtemperature ΔT rod stop"; // 3 % short of the trip
   if (s.bankDemand >= BANK_TOTAL_STEPS) return "Banks fully out";
   return null;
 }
@@ -729,7 +746,7 @@ function subStep(s: PlantState, inp: PlantInputs, h: number, opts: StepOptions) 
     if (r.p10) s.srBlocked = true;
     if (!r.p6) s.srBlocked = false;
     if (!r.p10) s.irBlocked = false;
-    const cause = tripCheck(s, r);
+    const cause = tripCheck(s, r, opts);
     if (cause) doTrip(s, cause);
   }
 }

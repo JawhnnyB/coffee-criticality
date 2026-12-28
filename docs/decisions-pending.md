@@ -2,6 +2,39 @@
 
 Conservative choices made so the work could continue. Nothing here is a tuned sim number.
 
+## Safety analysis (27 December 2026)
+
+You asked for the accidents the NRC looks at, which ones we can model properly, what your PC can run, and whether our reactor meets the rules. It's a screen now: "Run the safety analysis" on the last page of the builder, and a tab in Results on the computer.
+
+**How far to trust each one**
+
+| Case | Rule | Who works it | How good |
+|---|---|---|---|
+| Every pump stops | GDC 10, 20 | The game, from your design | Good. Normal margin 2.09, about what plants with this correlation had |
+| Rods pulled by mistake | GDC 10, 20, 25 | The game's plant model | Good for the whole core. No bunching of power near the rods |
+| A rod thrown out | GDC 28 | OpenMC for the rod, the game for the pulse | Checked: 41 and 71 cal/g for $1.5 and $2.0 rods. The NRC's 3D study says under 40 and under 70 |
+| Pure water by mistake | GDC 10, 26 | The game | Good. It's one line of algebra |
+| Strongest rod sticks | GDC 26, 27 | OpenMC | Good for a fresh core |
+| The core pushes back | GDC 11 | OpenMC, your first 60 runs | Good, but see the water below |
+| All power lost | 10 CFR 50.63 | The game | Estimate: water and decay heat only |
+| Fresh fuel in the pool | 10 CFR 50.68 | OpenMC | Good, short of the code's own bias |
+| The pool loses cooling | GDC 61 | The game | Estimate |
+| The biggest pipe breaks | 10 CFR 50.46 | The game | Only how long there is with no water. It gives no verdict, on purpose |
+
+**What it found**
+
+- Unit 1 had no trip for a slow rod pull. The margin went to 1.09 against 1.30. Real plants have an overtemperature ΔT trip for it, so the plant model has one now (`plantModel/model.ts`, `OTDT`). It can trip the board in the Reactor Trainer when the water is too warm for the power, as it would in a plant. Its settings (1.15, 0.0224 per °F, 0.00115 per psi) are typical, not one plant's.
+- Our rack can't hold 5 % fuel under 0.95 in plain water. It meets the rule by the other route, counting boron.
+- Our fresh core's warm water adds reactivity at no power, because it has no absorber rods and leans on boron. The fuel's pushback covers it. The `glass_*` cases in the kit would show the fix.
+- 1,300 MWe on this core needs flow near the top of the slider, or the pump case falls short. That's a real reason bigger plants have bigger cores.
+
+**Choices to check**
+
+- Sizes that are typical and not from one plant: pump coastdown (half the flow in 12 s), peaking (1.55 up and 1.55 across), 47 tonnes in each steam generator, 110,000 gallons in the tank, a 1,500 tonne pool.
+- 230 cal/g is the NRC's 2007 interim limit. Regulatory Guide 1.236 (June 2020) replaced the old guide; I couldn't open the guide itself to read its final number.
+- **The rules are moving.** The NRC proposed changes to 50.46 and 50.68 on 16 July 2026 (91 FR 44560). I found no final rule on 27 December 2026. Re-read both before a release.
+- The OpenMC numbers on screen now were counted in Claude's workspace with OpenMC 0.16 and fewer neutrons. `tools/openmc/safety` is the same deck for your PC, with about five times as many.
+
 ## Text for owner review
 
 Every line that changes with the reactor this site is lives in `src/game/siteText.ts`, keyed by `pwr`, `bwr`, `pebble`, `msr`. PWR values are the sentences that were already on the floor. The other three columns are new and are yours to rewrite.
@@ -304,7 +337,7 @@ These are the owner's calls:
   Say if any should be one plant's numbers instead.
 - **Left out, on purpose:**
   - flux shape and axial offset;
-  - the ΔT trips;
+  - the overpower ΔT trip (overtemperature ΔT went in on 27 December 2026);
   - reactor coolant pump trips;
   - steam generator level;
   - the Tavg mode of the steam dumps;

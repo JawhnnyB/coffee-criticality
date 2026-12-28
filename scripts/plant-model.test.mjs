@@ -318,12 +318,32 @@ test("power range low setpoint trips at 25 % until blocked", () => {
 
 test("power range high setpoint trips at 109 %; a fast step trips on positive rate first", () => {
   const slow = M.presetHfp();
-  for (let i = 0; i < 2000 && !slow.trip; i++) run(slow, 1, { extraPcm: i * 0.3, freezePoisons: true });
+  for (let i = 0; i < 2000 && !slow.trip; i++) run(slow, 1, { extraPcm: i * 0.3, freezePoisons: true, noHotTrip: true });
   assert.equal(slow.trip?.cause, "power range high setpoint");
   near(slow.trip.n, 1.09, 0.002, "at 109 %");
   const fast = M.presetHfp();
   run(fast, 1, { extraPcm: 80, maxStep: 0.001, freezePoisons: true });
   assert.equal(fast.trip?.cause, "power range positive rate");
+});
+
+test("overtemperature ΔT: a slow pull trips on it, well before the high setpoint; a steady plant and one at low power don't", () => {
+  const s = M.presetHfp();
+  for (let i = 0; i < 2000 && !s.trip; i++) run(s, 1, { extraPcm: i * 0.3, freezePoisons: true });
+  assert.equal(s.trip?.cause, "overtemperature ΔT");
+  assert.ok(s.trip.n < 1.05, `power ${s.trip.n}`);
+  assert.ok(M.otdtLimit(M.TREF_FULL + 5, 2235) < M.otdtLimit(M.TREF_FULL, 2235), "warmer water, lower limit");
+  assert.ok(M.otdtLimit(M.TREF_FULL, 2100) < M.otdtLimit(M.TREF_FULL, 2235), "lower pressure, lower limit");
+  const warm = M.presetHfp();
+  for (let i = 0; i < 2000 && !M.rodStop(warm)?.startsWith("C-3"); i++) run(warm, 1, { extraPcm: i * 0.3, freezePoisons: true });
+  assert.equal(warm.trip, null, "the C-3 rod stop comes before the trip");
+  const calm = M.presetHfp();
+  run(calm, 1800, { freezePoisons: true });
+  assert.equal(calm.trip, null);
+  const easing = M.presetHfp();
+  easing.loadSet = 0.5;
+  easing.rodsAuto = true;
+  run(easing, 1500, { freezePoisons: true });
+  assert.equal(easing.trip, null, "an ordinary load drop with the rods in automatic stays under it");
 });
 
 test("pressurizer trips: pressure low (above P-7) at 1865 psig, high at 2385, level high at 92 %", () => {

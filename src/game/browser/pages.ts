@@ -9,6 +9,7 @@ import { REFS, type Cite, type RefKey } from "../academy/refs";
 import { CODEX } from "../codex";
 import { NRC_ROWS, filterNrc, type NrcRow } from "../nrcIndex";
 import { ALL_FACTS } from "../radiation";
+import { CASES } from "../safety/cases";
 import { CLIMATE_CITES, SEASON_PA, seasonLine } from "../region";
 import type { Season } from "../parlorOS";
 
@@ -92,6 +93,14 @@ export function usesOf(key: RefKey): Use[] {
   for (const e of CODEX) for (const c of e.cites ?? []) if (c.ref === key) out.push({ topic: "How real is this?", label: e.title, value: "", page: c.page, pdf: c.pdf });
   for (const f of ALL_FACTS) for (const c of f.cites) if (c.ref === key) out.push({ topic: "Radiation", label: f.label, value: f.value, page: c.page, pdf: c.pdf });
   for (const c of CLIMATE_CITES) if (c.ref === key) for (const k of Object.keys(SEASON_PA) as Season[]) out.push({ topic: "The season", label: SEASON_PA[k].month, value: seasonLine(k), page: c.page });
+  // The safety analysis: a rule says what it asks for, anything else just says which case leans on it.
+  const seen = new Set<string>();
+  for (const c of Object.values(CASES).flat())
+    for (const x of c.cites)
+      if (x.ref === key && !seen.has(c.name)) {
+        seen.add(c.name);
+        out.push({ topic: "Safety analysis", label: c.name, value: /^(GDC|CFR|IN)/.test(key) ? c.law : "", page: x.page, pdf: x.pdf });
+      }
   return out;
 }
 
