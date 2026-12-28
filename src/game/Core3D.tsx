@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { CORES, kWord, PLANTS_3D, RAMP_CSS, type CoreKind, type Piece } from "./core3dModel";
 import { ownKeys } from "./keyOwner";
+import { prefersReducedMotion } from "./reducedMotion";
 import { createCoreScene, type Axis, type CoreScene, type Turn } from "./core3dScene";
 import type { PlantLook } from "./plant3dModel";
 import { degrees, usePlant3d } from "./usePlant3d";
@@ -80,7 +81,7 @@ function useScene(canvas: RefObject<HTMLCanvasElement | null>, calm: boolean) {
 
 /** The preview swings either side of its cut face, so the hot middle never turns out of sight. */
 const sway = (t: number): Turn => ({ x: 0, y: 0, z: -45 + 38 * Math.sin(t * 0.45) });
-const stillPlease = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const stillPlease = prefersReducedMotion;
 
 /** Words over the moving picture. */
 const LABEL = { color: "#f6efe2", textShadow: "0 1px 3px #000" };

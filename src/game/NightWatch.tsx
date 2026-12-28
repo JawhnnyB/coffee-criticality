@@ -12,6 +12,7 @@ import { hardestNight, siteWatch } from "./nightwatch/model";
 import { NightShift } from "./nightwatch/NightShift";
 import { plateUrl } from "./nightwatch/plates";
 import { clockText } from "./parlorOS";
+import { ParlorDoor } from "./flow/FlowScreens";
 import { prefersReducedMotion } from "./reducedMotion";
 import { readEndless } from "./nightwatch/endless";
 import { dawnCrewLine, noteARotation, readCrew } from "./nightwatch/crewUnlock";
@@ -143,12 +144,12 @@ function LiveFeeds({ s }: { s: GameState }) {
               <span style={{ position: "relative", display: "block", aspectRatio: "16 / 9", overflow: "hidden" }}>
               <img src={file} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
               <span aria-hidden style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px)" }} />
-                <span style={{ position: "absolute", right: 4, bottom: 3, padding: "0 4px", background: PAL.ink, color: PAL.cream, fontFamily: "var(--font-mono, monospace)", fontSize: 13 }}>
+                <span style={{ position: "absolute", right: 4, bottom: 3, padding: "0 4px", background: PAL.ink, color: PAL.cream, fontFamily: "var(--font-mono, monospace)", fontSize: 14 }}>
                   <span aria-hidden style={{ color: "#ff5a4e" }}>● </span>
                   {stamp}
                 </span>
               </span>
-              <span style={{ display: "block", padding: "3px 6px", color: PAL.cream, fontFamily: "var(--font-mono, monospace)", fontSize: 13, lineHeight: 1.3 }}>
+              <span style={{ display: "block", padding: "3px 6px", color: PAL.cream, fontFamily: "var(--font-mono, monospace)", fontSize: 14, lineHeight: 1.3 }}>
                 CAM {String(n).padStart(2, "0")} · {c.name}
               </span>
             </button>
@@ -219,6 +220,9 @@ export function NightRotation({
   onNewWeek,
   onMenu,
   onWalk,
+  jar = 0,
+  onParlor,
+  playing = false,
 }: {
   s: GameState;
   /** Who isn't speaking to you (weekend/issues.ts). */
@@ -232,6 +236,12 @@ export function NightRotation({
   onMenu: () => void;
   /** Walk in to the watch desk first (GameApp): from the café, across the lot, through the hall, at night. */
   onWalk?: (night: number) => void;
+  /** Tokens in your jar. */
+  jar?: number;
+  /** Mabel's arcade, between nights, for as long as you like. */
+  onParlor?: () => void;
+  /** You're down there now, so the cards wait. */
+  playing?: boolean;
 }) {
   const next = Math.min(4, nightsDone(s.flags) + 1);
   const [phase, setPhase] = useState<"off" | "out" | "opener" | "shift" | "dawn">(() => {
@@ -364,6 +374,7 @@ export function NightRotation({
       />
     );
   }
+  if (playing) return null;
   return (
     <div className="absolute inset-0 z-40 flex items-start justify-center overflow-y-auto overflow-x-hidden bg-bg/55 p-3 pb-28 sm:p-6">
       {phase === "off" ? (
@@ -409,6 +420,7 @@ export function NightRotation({
             <button type="button" className={`${onWalk ? "paper-btn mt-2" : "paper-btn-primary mt-5"} w-full`} style={{ minHeight: 44 }} data-testid="start-night" onClick={() => { writeSave(s, true); setPhase("shift"); }}>
               {onWalk ? "Straight to the desk" : "Take the watch"}
             </button>
+            {onParlor ? <div className="mt-2"><ParlorDoor testId="night-parlor" jar={jar} onParlor={onParlor} /></div> : null}
           </SceneCard>
         </div>
       ) : null}

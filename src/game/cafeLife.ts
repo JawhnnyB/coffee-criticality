@@ -53,8 +53,8 @@ export const ROOM_LIGHT: Record<string, RoomLight> = {
   },
   // The north glass is the lake. The mask is the outdoors light, not a second picture.
   engineering: {
-    shade: "/art/rooms/engineering/plant-shade.png?v=p1",
-    lamps: "/art/rooms/engineering/plant-lamps.png?v=p1",
+    shade: "/art/rooms/engineering/plant-shade.png?v=p2",
+    lamps: "/art/rooms/engineering/plant-lamps.png?v=p2",
     window: "/art/rooms/engineering/candy-window.png?v=candy3",
     glass: { x: 56, y: 12, w: 68, h: 18 },
     inside: [],
@@ -69,8 +69,8 @@ export const ROOM_LIGHT: Record<string, RoomLight> = {
   },
   // No window to the sky. glass is empty so the hall view dims with the room. The window mask is blank.
   control: {
-    shade: "/art/rooms/control/plant-shade.png?v=p1",
-    lamps: "/art/rooms/control/plant-lamps.png?v=p1",
+    shade: "/art/rooms/control/plant-shade.png?v=p2",
+    lamps: "/art/rooms/control/plant-lamps.png?v=p2",
     window: "/art/rooms/control/candy-window.png?v=candy3",
     glass: { x: 0, y: 0, w: 0, h: 0 },
     inside: [],
@@ -409,21 +409,29 @@ export function dustMotes(t: number): { x: number; y: number; a: number }[] {
   return out;
 }
 
-/** Things in the room's air and on the counter, in front of people. */
-export function drawCafeFront(g: Pen, t: number, still: boolean, minutes = 720) {
-  const tt = still ? 0.6 : t;
-  const day = daylightAt(minutes);
-  for (const p of steamPuffs(tt)) {
+/** The steam off the counter. At the counter's depth: somebody standing in front of it is in front of the steam too. */
+export function drawCafeSteam(g: Pen, t: number, still: boolean) {
+  for (const p of steamPuffs(still ? 0.6 : t)) {
     g.globalAlpha = p.a;
     px(g, p.x, p.y, "#fff8ec");
   }
+  g.globalAlpha = 1;
+}
+
+/** The record's label going round (record player stamp at 14,204; the disc's centre at 27,214). */
+export function drawCafeRecord(g: Pen, t: number, still: boolean) {
+  const a = still ? 0 : t * 3.5;
+  px(g, 26, 213, "#c84040", 3, 2);
+  px(g, Math.round(27 + Math.cos(a) * 2), Math.round(214 + Math.sin(a) * 1), "#f4ecd8");
+}
+
+/** Dust in the window's light. The only thing in the room that's in front of everybody. */
+export function drawCafeDust(g: Pen, t: number, still: boolean, minutes = 720) {
+  const tt = still ? 0.6 : t;
+  const day = daylightAt(minutes);
   for (const m of dustMotes(tt)) {
     g.globalAlpha = m.a * (1 - day.stars) * Math.min(1, day.outsideStrength * 1.4);
     px(g, m.x, m.y, "#fff4d0");
   }
   g.globalAlpha = 1;
-  // the record's label going round (record player stamp at 14,204; the disc's centre at 27,214)
-  const a = still ? 0 : tt * 3.5;
-  px(g, 26, 213, "#c84040", 3, 2);
-  px(g, Math.round(27 + Math.cos(a) * 2), Math.round(214 + Math.sin(a) * 1), "#f4ecd8");
 }

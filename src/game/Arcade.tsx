@@ -22,10 +22,10 @@ export const CABS: { id: CabId; title: string; line: string; wall: CabWall }[] =
   { id: "plot", title: "Plot", line: "Nine beds, one can, and the beetles.", wall: "after" },
 ];
 
-const WALLS: { id: CabWall; title: string }[] = [
-  { id: "unit", title: "The plant" },
-  { id: "compare", title: "A different reactor" },
+/** The fun ones first: they were under the fold, below the work ones and a row with one cabinet in it. */
+const WALLS: { id: CabWall; also?: CabWall; title: string }[] = [
   { id: "after", title: "After the shift" },
+  { id: "unit", also: "compare", title: "The plant" },
 ];
 
 const ShownLevel = createContext<number | null>(null);
@@ -85,13 +85,13 @@ export function ArcadeHall({
       <div className="hall">
         <header>
           <h2>Mabel&rsquo;s arcade</h2>
-          <button type="button" className="cab-btn cab-quiet" onClick={onAbort}>{fromEod ? "Back to clock-out" : "Back"}</button>
+          <button type="button" className="cab-btn cab-quiet" onClick={onAbort}>{fromEod ? "Back to the evening" : "Back"}</button>
         </header>
         {WALLS.map((w) => (
           <section key={w.id}>
             <h3>{w.title}</h3>
             <div className="hall-row">
-              {CABS.filter((c) => c.wall === w.id).map((c) => {
+              {CABS.filter((c) => c.wall === w.id || c.wall === w.also).map((c) => {
                 const level = levelOf?.(c.id);
                 return (
                   <button key={c.id} type="button" onClick={() => onPick(c.id)} className="hall-cab" data-testid={"cab-" + c.id}>

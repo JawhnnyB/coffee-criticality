@@ -184,7 +184,7 @@ test("tokens: one for a run, two for clearing it, three a day, and the levels co
 });
 test("the prize case is somewhere you can walk up to", () => {
   const room = M.content.ROOMS.parlor, it = room.interacts.find((q) => q.id === "cab-prizes"), prop = room.props.find((q) => q.kind === "prizes"); assert.ok(it && prop); assert.ok(room.interacts.findIndex((q) => q.id === "cab-prizes") > room.interacts.findIndex((q) => q.id === "cab-plot"), "Plot's in front of it");
-  const app = readFileSync(join(root, "src/game/GameApp.tsx"), "utf8"); assert.match(app, /cab-prizes/); assert.match(app, /onPrizes=\{\(\) => \{ openArcade\(s, "eod"\); setPrizes\(true\)/);
+  const app = readFileSync(join(root, "src/game/GameApp.tsx"), "utf8"); assert.match(app, /cab-prizes/); assert.match(app, /onParlor=\{\(\) => \{ openArcade\(s, "eod"\)/, "every evening, from the evening's page"); assert.match(app, /<ArcadeHall[\s\S]{0,900}<PrizeShelf/, "and it's in the parlor with the cabinets");
 });
 test("the words: plain, and no shouting", () => {
   const said = [...Object.values(M.hostsM.HOSTS).flatMap((h) => [...h.hello, ...Object.values(h.on).flat()].map((l) => l[0])), ...IDS.flatMap((id) => [GAMES[id].title, ...GAMES[id].how.flat()]), ...Object.values(M.catchM.RULES).map((r) => r.rule)];

@@ -220,7 +220,7 @@ function DischargePick({ eoc, onConfirm }: { eoc: Core; onConfirm: (ids: number[
                 aspectRatio: "1",
                 minWidth: 0,
                 padding: 0,
-                fontSize: 13,
+                fontSize: 14,
                 letterSpacing: "-1px",
                 fontFamily: "var(--font-mono, monospace)",
                 background: marked ? PAL.copper : a.e <= 1.6 ? PAL.steelD : a.e <= 2.4 ? PAL.steel : PAL.gold,
@@ -410,7 +410,7 @@ export function OutageApp({ s }: { s: GameState }) {
                   background: cellColor(a),
                   color: readableOn(cellColor(a)),
                   border: `1px solid ${PAL.outline}`,
-                  fontSize: 13,
+                  fontSize: 14,
                   letterSpacing: "-0.5px",
                   fontFamily: "var(--font-mono, monospace)",
                   display: "flex",
@@ -575,7 +575,7 @@ export function OutageApp({ s }: { s: GameState }) {
                     background: shown !== null ? powerColor(shown) : cellColor(a),
                     color: readableOn(shown !== null ? powerColor(shown) : cellColor(a)),
                     border: pick !== null && orbit(pick).includes(i) ? `2px solid ${PAL.white}` : `1px solid ${PAL.outline}`,
-                    fontSize: 13,
+                    fontSize: 14,
                     letterSpacing: "-0.5px",
                     fontFamily: "var(--font-mono, monospace)",
                     padding: 0,
@@ -677,7 +677,7 @@ export function OutageApp({ s }: { s: GameState }) {
           value={paste}
           onChange={(e) => setPaste(e.target.value)}
           rows={4}
-          style={{ width: "100%", fontFamily: "var(--font-body)", fontSize: 13 }}
+          style={{ width: "100%", fontFamily: "var(--font-body)", fontSize: 14 }}
           placeholder='{"version": 1, "name": "...", "curves": [...]}'
           data-testid="outage-paste"
         />

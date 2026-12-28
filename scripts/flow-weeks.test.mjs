@@ -252,7 +252,7 @@ test("Friday has one line to read back at every plant, and a core to draw only a
   }
 });
 
-test("your own number: a floor at 1.00 tells you, and any other floor doesn't", () => {
+test("your own number: a floor that's been steady tells you, and any other floor doesn't", () => {
   for (const kind of KINDS) {
     const kit = P.dayKit(5, 4, kind);
     assert.ok(kit.yours, "week 9's Thursday is yours");
@@ -267,7 +267,7 @@ test("your own number: a floor at 1.00 tells you, and any other floor doesn't", 
   const at = (flags) => ({ day: 4, flags: { "cw:5": true, ...flags }, plant: { type: "pwr" }, trust: { mabel: 10, holt: 12, elena: 60, tommy: 20, marcus: 5, priya: 30, jordan: 11 }, residue: { valve: "caught", tag: "caught", dose: "caught", log: "open" }, reports: 0, catches: 0, hides: 0, incidentOpen: true, incidentResolved: false, floatText: [], messages: [], weekLog: [], logEntries: [] });
   const kit = P.dayKit(5, 4, "pwr");
   const bad = at({});
-  assert.ok(M.floorK(bad).k < 1);
+  assert.ok(!M.looksOut(bad));
   const said = S.signedBlind(bad, kit);
   assert.equal(said.who, "priya");
   assert.ok(bad.incidentResolved && bad.residue.log === "hid" && bad.hides === 0, "it isn't hiding if you don't know");
@@ -276,9 +276,8 @@ test("your own number: a floor at 1.00 tells you, and any other floor doesn't", 
   const morning = S.morningRows(bad, null);
   assert.ok(morning.length === 1 && !morning[0].tell && morning[0].good, "and nobody mentions it the next morning");
   assert.equal(S.repairable(bad), null);
-  const good = at({ "flow:base:coffee:3": true, "flow:base:criticality:3": true, "choice:flow-told": true, "choice:flow-told-2": true, "choice:flow-told-3": true });
-  good.catches = 3;
-  assert.ok(M.floorK(good).k >= 1, `k ${M.floorK(good).k}`);
+  const good = at({ "flow:dawn:x0:0:2:0": true });
+  assert.ok(M.looksOut(good), "two steady mornings");
   assert.equal(S.signedBlind(good, kit).who, "elena", "the one you are closest to");
   assert.ok(!good.incidentResolved && good.flags["flow:d4:match"]);
   good.flags["flow:d4:told"] = true;
@@ -325,17 +324,17 @@ test("you say it matches, and it doesn't: a strong floor asks once, any other ta
     assert.ok(!t.includes("!") && !/[—–]/.test(t), t);
     assert.ok(t.length <= 220, `${t.length}: ${t}`);
   }
-  const strong = { "flow:base:coffee:3": true, "flow:base:criticality:3": true, "choice:flow-told": true, "choice:flow-told-2": true, "choice:flow-told-3": true };
-  // A slip you own up to never leaves the floor better off than reading it properly did.
+  const strong = { "flow:dawn:x0:0:2:0": true };
+  // A slip you own up to costs nothing: you didn't know. And it's no better than reading it properly was.
   const week = (slip) => {
     const w = at(1, 3, { "choice:flow-told": true, "choice:flow-told-2": true }, { catches: 2 });
-    if (slip) { S.saidClean(w, P.dayKit(1, 3, "pwr")); w.day = 4; S.tellLate(w, 3); } else { w.flags["choice:flow-told-3"] = true; w.catches += 1; } // what settle() and sim.ts do with "told"
-    return M.floorK(w).k;
+    if (slip) { S.saidClean(w, P.dayKit(1, 3, "pwr")); w.day = 4; S.tellLate(w, 3); }
+    return M.floorK(w);
   };
-  assert.ok(week(true) <= week(false), `${week(true)} against ${week(false)}`);
+  assert.equal(week(true), week(false));
   const kit = P.dayKit(3, 4, "pwr");
-  const s = at(3, 4, strong, { catches: 3 });
-  assert.ok(M.floorK(s).k >= 1);
+  const s = at(3, 4, strong);
+  assert.ok(M.looksOut(s));
   assert.match(S.saidClean(s, kit), /^Elena's on the radio\. She asks you to read it back\. /, "the one you are closest to");
   assert.ok(!s.incidentResolved);
   assert.equal(typeof S.saidClean(s, kit), "object", "once");

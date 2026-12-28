@@ -66,7 +66,7 @@ test("every live pixel lands whole, inside the room, still or moving", () => {
       const p = pen();
       for (const minutes of [412, 720, 1000, 1290]) {
         L.drawCafeBack(p.g, t, minutes, still);
-        L.drawCafeFront(p.g, t, still, minutes);
+        L.drawCafeSteam(p.g, t, still); L.drawCafeRecord(p.g, t, still); L.drawCafeDust(p.g, t, still, minutes);
         L.drawCafeLights(p.g, t, minutes, still);
       }
       for (const [x, y, w, h] of p.calls) {

@@ -2,6 +2,39 @@
 
 Conservative choices made so the work could continue. Nothing here is a tuned sim number.
 
+## Safety analysis (27 December 2026)
+
+You asked for the accidents the NRC looks at, which ones we can model properly, what your PC can run, and whether our reactor meets the rules. It's a screen now: "Run the safety analysis" on the last page of the builder, and a tab in Results on the computer.
+
+**How far to trust each one**
+
+| Case | Rule | Who works it | How good |
+|---|---|---|---|
+| Every pump stops | GDC 10, 20 | The game, from your design | Good. Normal margin 2.09, about what plants with this correlation had |
+| Rods pulled by mistake | GDC 10, 20, 25 | The game's plant model | Good for the whole core. No bunching of power near the rods |
+| A rod thrown out | GDC 28 | OpenMC for the rod, the game for the pulse | Checked: 41 and 71 cal/g for $1.5 and $2.0 rods. The NRC's 3D study says under 40 and under 70 |
+| Pure water by mistake | GDC 10, 26 | The game | Good. It's one line of algebra |
+| Strongest rod sticks | GDC 26, 27 | OpenMC | Good for a fresh core. The worst one is third from the edge on the diagonal side (group 5-3), 1,162 ± 86 pcm |
+| The core pushes back | GDC 11 | OpenMC, your first 60 runs | Good, but see the water below |
+| All power lost | 10 CFR 50.63 | The game | Estimate: water and decay heat only |
+| Fresh fuel in the pool | 10 CFR 50.68 | OpenMC | Good, short of the code's own bias |
+| The pool loses cooling | GDC 61 | The game | Estimate |
+| The biggest pipe breaks | 10 CFR 50.46 | The game | Only how long there is with no water. It gives no verdict, on purpose |
+
+**What it found**
+
+- Unit 1 had no trip for a slow rod pull. The margin went to 1.09 against 1.30. Real plants have an overtemperature ΔT trip for it, so the plant model has one now (`plantModel/model.ts`, `OTDT`). It can trip the board in the Reactor Trainer when the water is too warm for the power, as it would in a plant. Its settings (1.15, 0.0224 per °F, 0.00115 per psi) are typical, not one plant's.
+- Our rack can't hold 5 % fuel under 0.95 in plain water. It meets the rule by the other route, counting boron.
+- Our fresh core's warm water adds reactivity at no power, because it has no absorber rods and leans on boron. The fuel's pushback covers it. The `glass_*` cases in the kit would show the fix.
+- 1,300 MWe on this core needs flow near the top of the slider, or the pump case falls short. That's a real reason bigger plants have bigger cores.
+
+**Choices to check**
+
+- Sizes that are typical and not from one plant: pump coastdown (half the flow in 12 s), peaking (1.55 up and 1.55 across), 47 tonnes in each steam generator, 110,000 gallons in the tank, a 1,500 tonne pool.
+- 230 cal/g is the NRC's 2007 interim limit. Regulatory Guide 1.236 (June 2020) replaced the old guide; I couldn't open the guide itself to read its final number.
+- **The rules are moving.** The NRC proposed changes to 50.46 and 50.68 on 16 July 2026 (91 FR 44560). I found no final rule on 27 December 2026. Re-read both before a release.
+- The OpenMC numbers on screen now were counted in Claude's workspace with OpenMC 0.16 and fewer neutrons. `tools/openmc/safety` is the same deck for your PC, with about ten times as many. The four weakest stuck rods (near the middle, about nothing each) were run before the starting point was fixed; they don't set the answer.
+
 ## Text for owner review
 
 Every line that changes with the reactor this site is lives in `src/game/siteText.ts`, keyed by `pwr`, `bwr`, `pebble`, `msr`. PWR values are the sentences that were already on the floor. The other three columns are new and are yours to rewrite.
@@ -304,7 +337,7 @@ These are the owner's calls:
   Say if any should be one plant's numbers instead.
 - **Left out, on purpose:**
   - flux shape and axial offset;
-  - the ΔT trips;
+  - the overpower ΔT trip (overtemperature ΔT went in on 27 December 2026);
   - reactor coolant pump trips;
   - steam generator level;
   - the Tavg mode of the steam dumps;
@@ -997,3 +1030,104 @@ Two longer runs at each of 25, 50, 75 and 100 % in, treated the same way as the 
 
 - **My choice: k now comes from the longer runs everywhere it is shown,** blades out included (1.1330, was 1.1324). This replaces the earlier choice to keep the first run's.
 - **Then updated too, at the owner's request (`c/bwr-numbers`, merged with the owner's OK on 25 December 2026):** "Cooling down" goes from 2,271 to 2,224 pcm and the delayed neutron share from 0.0067 to 0.0073, because both are worked out from that k. Results and the Academy now say the longer runs happened.
+
+## The first look (25 December 2026, Claude, on `c/first-look`, waiting for the owner)
+
+The owner asked for steps 1 and 2 of the list: fix the opening and Monday's evening, and get the Windows version building again.
+
+- **The start-up terminal is gone.** The game opens on its name, one line and Begin. My draft of the line: "Something at Unit 1 is quietly wrong. Find it, and decide who hears about it."
+- **You meet Mabel before you choose anything.** She hands you the letter after you've found what's wrong on her wall. The reactor, the hoodie, the hair and who you are all come then. If you close the game before reading it, it's waiting when you come back.
+- **My choice: Holt's plant or Colt's isn't offered to a new player.** Everybody starts at Holt's. The two buttons show up on the title once you've had your letter.
+- **Every evening has a painting,** in all ten weeks. Six are new: the tailgate, the van, the lot, the parlor, the office and your room. The café, the lanes and the rest were painted already. You sit down beside Elena in the hoodie you picked. When the words are about somebody's porch, the break room or the control room, you see the lot from outside.
+- **My choice: Elena's two cups on Thursday are on the tailgate now,** not the hood, so the line fits the picture.
+- **The floor's k stays off Monday's page.** Monday's last card says what it is, the first time you see it.
+- **The three choices and what they cost are bigger,** 16 pixels at the smallest, on every day.
+- **Windows builds again.** It had failed since November, because two files had the same name except for a capital letter. A test now catches that. The build that came out had none of the game's layout, because the desktop version starts from its own folder and Tailwind only read that one. That's fixed too, with a test that builds it and looks. The installer isn't signed, so Windows warns before it runs.
+
+## The owner's first play on Windows (26 December 2026, Claude, on `c/first-look`, waiting for the owner)
+
+His notes after day one, and what changed:
+
+- **"We spend a night with the single mom looking at the sunset day one. That's a bit odd for a first time meeting someone."** Monday now ends at Mabel's counter. If you told Elena, she's there for ten minutes with her keys out, says his two lines, and goes to get her daughter. My choices: Tuesday is a word at her van, and the tailgate waits until Thursday, where she says she does it most weeks with whoever is still there.
+- **"The font is still overall too thin in some places to read."** All three faces are thicker, at the same widths, so no line moved. The smallest text went up a size.
+- **"The settings menu when I first open the game is too small."** It was a mistake: the night shift's paper note had the same style name and squeezed the menu to 192 pixels. It's 880 now, in two columns. "How to play", "Credits" and "Known issues" had the same problem. The pause menu opens the same screen from a button at the top.
+- **"The American flag is not waving 24/7."** It stopped whenever Windows had "Animation effects" off, along with everything else that moves, and the game had no way to turn it back on. The flag now waves whatever the setting says. Settings has Movement: Full or Less, and it beats Windows. If Windows asks for less and you've never chosen, the title offers to turn the movement on.
+
+## The week, joined up (26 December 2026, Claude, on `c/first-look`, waiting for the owner)
+
+His notes after playing the whole first week on Windows:
+
+- **"The end of the week it says to talk to everyone but I can't get infront of them."** He was right, and it was a mistake. They stood in one row on a strip of grass behind Unit 1. The campus was repainted around them and nobody moved them. They're along the shore now, spaced out, from the plant door to Elena's van. The notebook names who is still waiting. E at the van closes the week; it used to open a picture of the parking lot. A test walks to every person in every room of every day week.
+- **Also fixed for every talk in the game:** you can start one from a step further off, you take half a step so neither of you covers the other, and they turn round to face you.
+- **"Their conversations are not conversations but one lines."** By the lake, in all ten day weeks, each person says something, you pick one of two answers, they answer that, and say good night. In week 1, everybody you pass on Tuesday to Friday does the same once a day. After that they have the friendship scenes that were already written, which week 1 never showed. The evenings in week 1 ask you something too.
+- **Weeks 3 to 19 on the way past, and their evenings,** were still a line or two when this was written. He asked for them the same day; see the next section.
+- **"There is a lot of discontinuity with their conversations and the format."** There were three talk boxes. There's one now. The morning talks no longer cut to a small framed picture on black: the person is in the room and comes over to you. The black "15:30" screen is gone, and what it said is on the evening's page. A job opens in its own room, and you're taken there.
+- **"I don't see the fluidity in the days of the week."** Between one day and the next the sun comes up over the lake with the day's name on it, for two seconds, and any key goes past it. Mabel's first words know who you spent last evening with, in every week. In week 1, Holt's know what you did with yesterday's note, and so do the others.
+- **"We do not have access to the mini-games fully until the end of week one."** Mabel's parlor is open every evening from Monday, all of it, for as long as you like, before and after whoever you spend the evening with. The only thing that shuts it is an accident that ropes it off. My choice: it stays shut during the shift.
+
+## In front of things, and the reactor builder (26 December 2026, Claude, on `c/first-look`, waiting for the owner)
+
+- **"I walk in front of desks and items float over me."** Laptops, steam, the "?" cards and the E key were drawn after everybody, whoever was in front. They go by depth now, like the desks. Three lamps hung at head height and are at the ceiling. Engineering's floor lamp is on the other side of the armchair, so there's room to walk past Marcus.
+- **"My head being seen through when in front of doors."** You could walk up the door as if it were floor, and the sign, the badge reader and the light under the door were painted over your head. You go through at the sill now, in every room.
+- **"I don't have time after the shift to play the mini games."** There was time, and the page said there wasn't: the first thing on it was a greyed-out hour in the parlor with somebody who'd stayed late with you. The arcade is the first button now, it says it doesn't use up your evening, and leaving a game takes you back to the list. It's there between nights too.
+- **"I also only have PWR as the option."** Friday kept whatever Monday's letter was signed for and never said so. All four are on Friday's first page now, with a tag on the one that's running. **My choice:** a different one goes in over the weekend, so your nights are on it. Friday's own job is still on the reactor you've had all week.
+- **"Why does Delta T across the core not change K-eff on the reactor builder but coolant flow does?"** At a fixed power they're one choice: heat = flow x heat capacity x delta T. The builder had two sliders that ignored each other. They move together now, with the power, and the page shows what it does to k and why. The k on the core page still comes only from finished OpenMC runs, and the heat page says it doesn't move them.
+- **Worth your eye:** the size of the effect uses the same temperature and void coefficients as the live plants, and names each source on the page. The boiling water one is the weakest: typical operating values quoted in a patent, not a plant's own report.
+- **"Apply it to the rest of the weeks."** In weeks 3 to 19, everybody on the way past, Mabel in the morning and every evening now ask you something and answer what you pick. You get one real talk with each person a day. When two people talk on the floor, both are in the room. Night weeks do the same on the walk in.
+- **Windows: the words grow with the window.** On a big screen the rooms filled it and the words stayed small. It's done in the desktop shell (`src-tauri/src/lib.rs`), and nobody has seen it on a real Windows screen yet.
+
+## The floor's k (27 December 2026, Claude, on `c/first-look`, waiting for the owner)
+
+His notes: "make it clear what raises and lowers the K-eff", and after the first try: "the perfect K-eff is 1.0000 so we should make it easier to stay steady and keep it without seeing something and saying nothing or lying. Because we need it to be balanced it can't reach exponential growth. We need a balance of nice and harsh personality."
+
+The first try had it upside down: higher was better, up to 1.10, and the only things that brought it down were hiding and lying. Now:
+
+- **1.000 is the target,** and a first week starts there. The green band is 0.999 to 1.001.
+- **Straight heats it:** telling somebody yourself +0.001, writing it up +0.002, being straight in a talk +0.001. **Kind cools it:** a kind word, an evening with somebody or a present, -0.001 each. Giving somebody an hour doesn't push it.
+- **Hiding something isn't a way to cool it.** It takes 0.004 off, the floor won't settle while it's hidden, and going back to say it gets all of it back.
+- **It holds itself.** With nothing hidden it comes halfway back to 1.000 overnight, so the further out it is, the harder it's pulled. Telling people yourself or writing things up, with an evening spent with somebody, keeps it steady all week. So does doing what the notebook suggests.
+- **It can't run away.** At 1.006 Mabel sits everybody down, and it starts again from 0.998. That's close to where a uranium core goes prompt critical, about 1.0065.
+- **Two steady mornings running** is what makes people look out for you: if you read something wrong, somebody stops you. It used to take 1.00 or more.
+- **How people talk comes from the same number:** too soft is Comfort, too harsh is Distrust, steady for a while is Respect, two things hidden is Fear.
+- **When two people ask what you think,** the answers are marked Kind and Straight. **My choice:** the cards about the day's problem still aren't marked.
+- **My choice:** Colt's floor settles twice as far overnight, and one more thing can stay hidden there before heads go down. A good boss makes a steadier floor.
+- Fixed on the way: a lost game of Catch counted as hiding something, and owning up counted for nothing.
+
+## Somebody else's reactor simulator (27 December 2026, Claude, notes for the owner)
+
+He sent a five-minute phone recording. It's a boiling water plant, not a PWR: a Mark I containment with 177 control rods, 345 kV and buses 13-1 and 14-1, which fits Quad Cities. The recording is its guided tour of Fukushima Daiichi Unit 1. Only what's in the recording is judged here. It has no sound in it.
+
+**What they do better than us**
+
+- One failure, followed from start to finish. Twenty stages, each with a title, a short paragraph, two to four numbers and a source.
+- The clock does the waiting. It runs up to 2400 times real speed, slows down by itself before the next stage, and stops.
+- "Look around": leave the story at any moment, work the plant, and come back to the same place.
+- Eight readings at the top. Four always stay, and four change to whatever matters now. You can pin three.
+- Trends for the whole run, with the limits drawn on, and you can drag back through them. Ours keep a minute.
+- Live numbers on the parts in 3D, electrical power and containment, and a list of events to start from full power.
+- They say "playback, not a calculation" at the start, and "No record" where nobody measured.
+- The best moment: a gauge comes back and says the core is covered, and it's wrong. Nobody knows for hours.
+
+**What they get wrong**
+
+- 177 of 177 rods in at Unit 1, which had 97 (TEPCO). It's the American plant's number.
+- Emergency water reads 0 gpm all through the stages where fire trucks are pumping water in.
+- Two hydrogen numbers at once: 14.9 to 15.0 percent at the top of the screen and 13.6 percent in the picture and on the card.
+- Power turns red at 5.8 percent just after a good scram. By the end nearly everything's red, with 21 and then 29 alarms and one line of text for all of them.
+- The paragraph stops at 1,509 F while the number goes on to 4,235 F.
+- Debris to the nearest degree and ton, on the same label style as a real gauge. Later studies worked those out.
+- The plant takes a third of a phone screen, and its labels cover it.
+- You press Next. There's nobody to be, and nothing to decide.
+
+**What we have that they don't show:** people, choices that come back, a reason to care, four kinds of reactor that you run yourself, and a night with a clock.
+
+**What I'd take from it, in order**
+
+1. A night that lies to you. A gauge that reads fine and isn't, found by checking it against something else. It's this game's whole idea, on the plant itself.
+2. After every bad night, a one-minute replay: what happened, when, and where you could have caught it. The clock slows down at each moment.
+3. Events on the live boards: start at full power, pick a failure, and see it through, with "look around" at any time.
+4. Trends for the whole run with the limits on, and four readings that change to what matters.
+5. Live 3D for the PWR, pebble bed and salt plants, with numbers on the parts. Only the boiling water one follows its board today.
+6. Bring one small live board into the story. All of ours are on the computer, which opens after it.
+
+Not for us: a real accident as entertainment. If Fukushima is ever in this game, it belongs in the Academy, with sources.

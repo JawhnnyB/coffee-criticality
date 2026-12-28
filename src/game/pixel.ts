@@ -274,6 +274,8 @@ function max3(r: number, g: number, b: number) {
 // the frame top floats a head and a half above the person (Mabel's dots were drawn off the top of the café).
 const headTops = new Map<string, number>();
 const HEAD_TOP_GUESS = 24;
+/** How far the top of somebody's head is above their feet. */
+export const headRoom = (who: string) => WALK_H - headTop(who);
 function headTop(who: string): number {
   const id = artId(who);
   const known = headTops.get(id);

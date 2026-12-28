@@ -197,6 +197,7 @@ export function LineChart({
   label,
   testId,
   values = true,
+  floor = -Infinity,
 }: {
   pts: readonly Pt[];
   xLabel: string;
@@ -209,14 +210,17 @@ export function LineChart({
   height?: number;
   label: string;
   testId?: string;
+  /** A value on every point. */
   values?: boolean;
+  /** The lowest the axis may go: 0 for things that can't be less. */
+  floor?: number;
 }) {
   const [box, w] = useWidth<HTMLDivElement>();
   const ys = pts.map((p) => p[1]).concat(mark ? [mark.v] : []);
   const lo0 = Math.min(...ys);
   const hi0 = Math.max(...ys);
   const step = nice(Math.max(hi0 - lo0, 1e-6) * 1.25);
-  const lo = Math.floor((lo0 - step * 0.3) / step) * step;
+  const lo = Math.max(floor, Math.floor((lo0 - step * 0.3) / step) * step);
   const hi = Math.ceil((hi0 + step * 0.45) / step) * step;
   const L = 48, R = 26, TOP = 26, B = 42;
   const x0 = pts[0]?.[0] ?? 0;
@@ -226,7 +230,7 @@ export function LineChart({
   const ticks: number[] = [];
   for (let y = lo; y <= hi + step / 2; y += step) ticks.push(y);
   const d = Math.max(0, Math.min(3, Math.ceil(-Math.log10(step) - 1e-9) + (step / 10 ** Math.floor(Math.log10(step)) === 2.5 ? 1 : 0)));
-  const text = { fontFamily: "var(--font-body)", fontSize: 13 } as const;
+  const text = { fontFamily: "var(--font-body)", fontSize: 14 } as const;
   // The word on the level goes to whichever end the line is further from.
   const off = (p: Pt | undefined) => (p && mark ? Math.abs(Y(p[1]) - Y(mark.v)) : 0);
   const atEnd = off(pts[pts.length - 1]) >= off(pts[0]);

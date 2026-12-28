@@ -11,7 +11,14 @@ import { Chatter } from "../ChatterLine";
 import { isRevealing, requestSkip } from "../chatter";
 import { playBlip, playCatch, playHuntHit, playHuntMiss } from "../audio";
 import { prefersReducedMotion } from "../reducedMotion";
-import type { Line, NpcId } from "../content";
+import { NPCS, type Line, type NpcId } from "../content";
+import { ChoiceList } from "../ChoiceList";
+import { PlayerFace } from "../PlayerFace";
+import { GoOn, HeartRow, TalkBox } from "../TalkBox";
+import type { PlayerLook } from "../artSpec";
+import { fetchPainting } from "../motion/LivePainting";
+import { EVE_PLACES, evePlace } from "./eveningPlaces";
+import { Backing, painted } from "./Painted";
 import { CAFE_BOX, paintCafe, paintRing, paintValves, paintWheel, VALVE_BOX, VH, VW, WHEEL, type Box } from "./art";
 import {
   BEATS,
@@ -26,7 +33,6 @@ import {
   type CafeWrong,
   type Call,
   type Evening,
-  type FloorScore,
   type Row,
 } from "./model";
 import type { DayKit } from "./plan";
@@ -36,11 +42,13 @@ import {
   cafeParts,
   CALLS,
   EVE_NAME,
+  EVE_NAME_FIRST,
+  EVE_SHUT,
   EVENING,
   eveningScene,
   type EveLine,
   JOB,
-  K_LINE,
+  K_FIRST,
   LOOK,
   NOTE,
   PLAY_LABEL,
@@ -57,8 +65,8 @@ export const INK = "#16110d";
 export const BROWN = "#6a4a32";
 export const EDGE = "#3b2318";
 export const PAPER = "#f3e6d0";
-export const body: CSSProperties = { fontFamily: "var(--font-body)", fontSize: 15, lineHeight: 1.5, color: INK, margin: 0 };
-export const small: CSSProperties = { ...body, fontSize: 13, color: BROWN };
+export const body: CSSProperties = { fontFamily: "var(--font-body)", fontSize: 16, lineHeight: 1.5, color: INK, margin: 0 };
+export const small: CSSProperties = { ...body, fontSize: 15, color: BROWN };
 export const title: CSSProperties = { fontFamily: "var(--font-title)", fontSize: 24, lineHeight: 1.2, color: INK, margin: 0, fontWeight: 400 };
 
 /** At Colt's plant, Holt's lines are Colt's (coltVoice.ts). GameApp hands over the same voice the dialogue uses. */
@@ -69,7 +77,7 @@ export function setFlowVoice(fn: (t: string) => string): void {
 export const voice = (t: string): string => V(t);
 
 /** Dims the world and holds one panel. E does what Enter does, on whatever button has the focus. */
-export function Shade({ children, testId, dark = false, lake = false, clear = false, low = false, label }: { children: ReactNode; testId: string; dark?: boolean; /** The evening: the lake stays in view behind it. */ lake?: boolean; /** Nothing is dimmed: there is a painting behind it. */ clear?: boolean; /** The panel sits at the bottom. */ low?: boolean; label: string }) {
+export function Shade({ children, testId, dark = false, lake = false, clear = false, low = false, aside = false, label }: { children: ReactNode; testId: string; dark?: boolean; /** The evening: the lake stays in view behind it. */ lake?: boolean; /** Nothing is dimmed: there is a painting behind it. */ clear?: boolean; /** The panel sits at the bottom. */ low?: boolean; /** On a wide screen it stands to the left, so you can see what's behind it. */ aside?: boolean; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const focus = () => {
@@ -105,7 +113,7 @@ export function Shade({ children, testId, dark = false, lake = false, clear = fa
       className="cc-fade-in absolute inset-0 z-40 overflow-y-auto"
       style={{ background: clear ? "transparent" : dark ? "#16110d" : lake ? "rgba(22,17,13,0.25)" : "rgba(22,17,13,0.86)", outline: "none" }}
     >
-      <div className={`flex min-h-full flex-col items-center p-3 sm:p-6 ${low ? "justify-end" : "justify-center"}`}>{children}</div>
+      <div className={`flex min-h-full flex-col items-center p-3 sm:p-6 ${low ? "justify-end" : "justify-center"} ${aside ? "portrait:justify-end lg:items-start lg:pl-[4%]" : ""}`}>{children}</div>
     </div>
   );
 }
@@ -390,28 +398,38 @@ export function SheetLook({ kind, board, log, other, wrong, onDone, onMiss, onBa
   );
 }
 
+/** One way it could go, with what you get and what it costs, in letters big enough to weigh. */
+export function CallBtn({ id, name, gain, cost, first, on, onClick }: { id: string; name: string; gain: string; cost: string; first: boolean; on: boolean; onClick: () => void }) {
+  const line = (sign: string, text: string, color: string) => (
+    <span style={{ ...body, fontSize: 16, lineHeight: 1.4, display: "grid", gridTemplateColumns: "18px 1fr", color }}><span aria-hidden>{sign}</span><span>{V(text)}</span></span>
+  );
+  return (
+    <button type="button" className="paper-btn flow-btn" data-testid={`call-${id}`} data-first={first ? "" : undefined} aria-pressed={on} onClick={onClick} style={{ fontFamily: "var(--font-body)", padding: "14px 16px", outline: on ? `2px solid ${EDGE}` : undefined }}>
+      <span style={{ ...body, display: "block", fontSize: 19, lineHeight: 1.3, marginBottom: 4 }}>{V(name)}</span>
+      {line("+", gain, "#2f4a36")}
+      {line("-", cost, "#8a2f22")}
+    </button>
+  );
+}
+
 /** What you saw, in Holt's words, and who hears it. */
 export function NoteCard({ time, chosen, onChoose, onClose }: { time: string; chosen: CallOption["id"] | null; onChoose: (id: CallOption["id"]) => void; onClose: () => void }) {
   return (
     <Shade testId="flow-note" label="Your note">
-      <div className="paper cc-paper-in w-full max-w-[600px] p-4 sm:p-6">
-        <p style={small}>{NOTE.head}</p>
-        <div style={{ margin: "8px 0 12px", padding: "10px 12px", background: "#f8f0de", border: `1px solid ${BROWN}` }}>
-          <p style={{ ...body, fontSize: 17 }} data-testid="note-text">{time} · {NOTE.place}</p>
-          <p style={{ ...body, fontSize: 17 }}>{NOTE.saw}</p>
-          <p style={{ ...small, marginTop: 6 }}>{NOTE.who}</p>
+      <div className="paper cc-paper-in w-full max-w-[760px] p-4 sm:p-7">
+        <p style={{ ...small, fontSize: 15 }}>{NOTE.head}</p>
+        <div style={{ margin: "8px 0 14px", padding: "12px 14px", background: "#f8f0de", border: `1px solid ${BROWN}` }}>
+          <p style={{ ...body, fontSize: 18 }} data-testid="note-text">{time} · {NOTE.place}</p>
+          <p style={{ ...body, fontSize: 18 }}>{NOTE.saw}</p>
+          <p style={{ ...body, fontSize: 16, color: BROWN, marginTop: 4 }}>{NOTE.who}</p>
         </div>
-        <p style={{ ...body, marginBottom: 10 }}>{NOTE.ask}</p>
-        <div className="flex flex-col gap-2">
+        <p style={{ ...body, fontSize: 17, marginBottom: 12 }}>{NOTE.ask}</p>
+        <div className="flex flex-col gap-3">
           {CALLS.map((c, i) => (
-            <button key={c.id} type="button" className="paper-btn flow-btn" data-testid={`call-${c.id}`} data-first={i === 0 ? "" : undefined} aria-pressed={chosen === c.id} onClick={() => onChoose(c.id)} style={{ fontFamily: "var(--font-body)", padding: "10px 12px", outline: chosen === c.id ? `2px solid ${EDGE}` : undefined }}>
-              <span style={{ ...body, display: "block", fontSize: 16 }}>{V(c.title)}</span>
-              <span style={{ ...small, display: "block", color: "#2f4a36" }}>+ {V(c.gain)}</span>
-              <span style={{ ...small, display: "block", color: "#8a2f22" }}>- {V(c.cost)}</span>
-            </button>
+            <CallBtn key={c.id} id={c.id} name={c.title} gain={c.gain} cost={c.cost} first={i === 0} on={chosen === c.id} onClick={() => onChoose(c.id)} />
           ))}
         </div>
-        <p style={{ ...small, marginTop: 10 }}>{NOTE.after}</p>
+        <p style={{ ...small, fontSize: 15, marginTop: 12 }}>{NOTE.after}</p>
         {chosen ? <Btn testId="note-close" style={{ marginTop: 8, textAlign: "center" }} onClick={onClose}>Put it back in your pocket</Btn> : null}
       </div>
     </Shade>
@@ -615,131 +633,174 @@ export function Spoken({ line, room }: { line: string; room?: string }) {
 }
 
 /** A jump in the day: the time, one line, go on. */
-export function LaterCard({ time, line, onDone }: { time: string; line: string; onDone: () => void }) {
+const EVE_WHO: Record<Exclude<Evening, "home">, string> = { mabel: "Mabel", elena: "Elena", holt: "Holt", tommy: "Tommy", marcus: "Marcus", jordan: "Jordan", priya: "Priya" };
+/** `first`: Monday of the first week, when nobody knows you yet. On Tuesday Elena is only as far as her van. */
+const eveName = (id: Evening, day = 0) => (day === 1 && id === "mabel" ? EVE_NAME_FIRST : day === 2 && id === "elena" ? "Walk out with Elena" : EVE[id]?.name ?? EVE_NAME[id] ?? "");
+
+/** Down the stairs from the café, any evening: every cabinet, the prize case, and no clock. */
+export function ParlorDoor({ jar = 0, testId = "eve-parlor", onParlor }: { jar?: number; testId?: string; onParlor: () => void }) {
   return (
-    <Shade testId="flow-later" dark label={time}>
-      <p style={{ fontFamily: "var(--font-title)", fontSize: 56, color: "#e8a860", margin: 0, lineHeight: 1 }}>{time}</p>
-      <p style={{ ...body, color: PAPER, maxWidth: 420, textAlign: "center", margin: "18px 0 22px" }}>{V(line)}</p>
-      <Btn first primary testId="later-next" style={{ width: 220 }} onClick={onDone}>Go on</Btn>
-    </Shade>
+    <button type="button" className="paper-btn flow-btn w-full" data-testid={testId} onClick={onParlor} style={{ display: "flex", alignItems: "center", gap: 14, textAlign: "left", padding: "10px 12px", fontFamily: "var(--font-body)", background: "#2a1f33", color: "#f3e6d0", borderColor: "#16110d" }}>
+      <span aria-hidden className="flex shrink-0 gap-1" style={{ width: 48, justifyContent: "center" }}>
+        {["#4f8a5b", "#c4783a", "#3f6fb0"].map((c) => <span key={c} style={{ width: 13, height: 24, background: c, borderTop: "6px solid #f3e6d0", borderBottom: "5px solid #16110d" }} />)}
+      </span>
+      <span>
+        <span style={{ ...body, fontSize: 17, display: "block", color: "#f3e6d0" }}>Mabel's arcade is open</span>
+        <span style={{ ...small, display: "block", color: "#cdb8d6" }}>Eleven cabinets. It doesn't use up your evening.{jar ? ` ${jar} token${jar === 1 ? "" : "s"} in your jar.` : ""}</span>
+      </span>
+    </button>
   );
 }
 
-const EVE_WHO: Record<Exclude<Evening, "home">, string> = { mabel: "Mabel", elena: "Elena", holt: "Holt", tommy: "Tommy", marcus: "Marcus", jordan: "Jordan", priya: "Priya" };
-const eveName = (id: Evening) => EVE[id]?.name ?? EVE_NAME[id] ?? "";
-
-/** Where the evening goes. One choice; the others stay closed. */
-export function EveningCard({ call, day = 1, kit = null, noGames = false, rested = false, jar, onPrizes, onPick }: { /** Tokens in your jar, and the way to Mabel's prize case. Neither while the parlor's shut. */ jar?: number; onPrizes?: () => void; call: Call; day?: number; /** After week 1. */ kit?: DayKit | null; /** You slept all weekend (weekend/socials.ts). */ rested?: boolean; /** The parlor is roped off. */ noGames?: boolean; onPick: (id: Evening) => void }) {
+/** Where the evening goes. One person; the others stay closed. The parlor is there before and after. */
+export function EveningCard({ call, day = 1, kit = null, noGames = false, rested = false, later, jar, onParlor, onPick }: { /** How the rest of the shift went. */ later?: string; /** Tokens in your jar. */ jar?: number; /** Not while the parlor's roped off. */ onParlor?: () => void; call: Call; day?: number; /** After week 1. */ kit?: DayKit | null; /** You slept all weekend (weekend/socials.ts). */ rested?: boolean; /** The parlor is roped off. */ noGames?: boolean; onPick: (id: Evening) => void }) {
   const list = evenings(call, day, kit, rested);
+  const firstDay = day === 1 && !kit, on = kit ? 0 : day;
+  // You told somebody, so you stayed late with them. The others aren't listed as shut doors: a row of grey buttons read
+  // as having no time for anything, the games included (the owner's note, 26 Dec).
+  const late = call === "told" && list.filter((o) => o.open).length === 1;
   const words = kit ? kit.gone : day === 1 ? { spent: EVENING.spent, gone: EVENING.gone } : GONE[day as 2];
   return (
-    <Shade lake testId="flow-evening" label={EVENING.title}>
-      <div className="paper cc-paper-in w-full max-w-[560px] p-4 sm:p-6">
-        <h2 style={title}>{EVENING.title}</h2>
-        <p style={{ ...body, margin: "6px 0 14px" }}>{EVENING.ask}</p>
-        <div className="flex flex-col gap-2">
-          {list.map((o, i) => {
-            const why = o.open ? "" : call === "told" ? words.spent : words.gone;
-            return (
-              <button key={o.id} type="button" className="paper-btn flow-btn" data-testid={`eve-${o.id}`} data-first={o.open && list.findIndex((x) => x.open) === i ? "" : undefined} disabled={!o.open} onClick={() => onPick(o.id)} style={{ fontFamily: "var(--font-body)", fontSize: 15, display: "flex", alignItems: "center", gap: 12 }}>
-                {o.id === "home" ? <span aria-hidden style={{ width: 48, height: 48, flexShrink: 0 }} /> : <AnimeFace id={o.id} size={48} />}
-                <span>
-                  <span style={{ ...body, display: "block" }}>{V(noGames && o.id === "mabel" ? "Help Mabel close up" : noGames ? eveName(o.id).replace("in the parlor", "in the café").replace("Bowling with Jordan", "Sit with Jordan") : eveName(o.id))}</span>
-                  {why ? <span style={{ ...small, display: "block" }}>{why}</span> : null}
-                </span>
-              </button>
-            );
-          })}
+    <div className="cc-dusk-in absolute inset-0 z-40 overflow-hidden bg-[#16110d]">
+      <Backing place={EVE_PLACES["eve-lot"]} at={72} />
+      <Shade clear aside testId="flow-evening" label={EVENING.title}>
+        <div className="paper cc-paper-in w-full max-w-[560px] p-4 sm:p-6">
+          {later ? (
+            <div className="mb-3 pb-3" style={{ borderBottom: "1px solid #cbb693" }}>
+              <p style={{ fontFamily: "var(--font-title)", fontSize: 24, lineHeight: 1.1, color: "#8a4820", margin: 0 }}>15:30</p>
+              <p style={{ ...body, marginTop: 4 }} data-testid="eve-later">{V(later)}</p>
+            </div>
+          ) : null}
+          <h2 style={title}>{EVENING.title}</h2>
+          {onParlor ? (
+            <>
+              <p style={{ ...body, fontSize: 17, margin: "4px 0 10px" }}>{EVENING.ask}</p>
+              <ParlorDoor jar={jar} onParlor={onParlor} />
+            </>
+          ) : null}
+          <p style={{ ...body, fontSize: 17, margin: onParlor ? "14px 0 8px" : "4px 0 10px" }} data-testid="eve-then">
+            {late ? V(firstDay ? `${words.spent}. ${EVE_SHUT.home}.` : `${words.spent}. ${EVENING.only}`) : onParlor ? EVENING.then : EVENING.where}
+          </p>
+          <div className="flex flex-col gap-2">
+            {list.filter((o) => o.open || !late).map((o, i, shown) => {
+              const why = o.open ? "" : words.gone;
+              return (
+                <button key={o.id} type="button" className="paper-btn flow-btn" data-testid={`eve-${o.id}`} data-first={o.open && shown.findIndex((x) => x.open) === i ? "" : undefined} disabled={!o.open} onClick={() => onPick(o.id)} style={{ fontFamily: "var(--font-body)", fontSize: 17, display: "flex", alignItems: "center", gap: 14 }}>
+                  {o.id === "home" ? <span aria-hidden style={{ width: 48, height: 48, flexShrink: 0 }} /> : <AnimeFace id={o.id} size={48} />}
+                  <span>
+                    <span style={{ ...body, fontSize: 17, display: "block" }}>{V(noGames && o.id === "mabel" && !firstDay ? "Help Mabel close up" : noGames ? eveName(o.id, on).replace("in the parlor", "in the café").replace("Bowling with Jordan", "Sit with Jordan") : eveName(o.id, on))}</span>
+                    {why ? <span style={{ ...small, fontSize: 15, display: "block" }}>{why}</span> : null}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-        {onPrizes ? (
-          <button type="button" className="paper-btn flow-btn mt-4" data-testid="eve-prizes" onClick={onPrizes} style={{ fontFamily: "var(--font-body)", minHeight: 44, width: "100%", textAlign: "center" }}>
-            Look in the prize case. {jar ? `${jar} token${jar === 1 ? "" : "s"} in your jar` : "No tokens yet"}
-          </button>
-        ) : null}
-      </div>
-    </Shade>
+      </Shade>
+    </div>
   );
 }
 
-/** A few lines with someone, then their game or goodnight. */
-export function EveningScene({ who, call, day = 1, said, onPlay, onEnd }: { who: Evening; call: Call; day?: number; /** After week 1 (plan.ts eveLines). */ said?: EveLine[]; onPlay?: () => void; onEnd: () => void }) {
+/** A few lines with someone, in the place it happens, then their game or goodnight. They ask you things, and you answer. */
+export function EveningScene({ who, call, day = 1, said, look, hearts, shut = false, onPlay, onEnd }: { who: Evening; call: Call; day?: number; /** After week 1 (plan.ts eveLines). */ said?: EveLine[]; /** Your hoodie and hair, for when you sit down in the picture. */ look?: PlayerLook; hearts?: number; /** The parlor is roped off. */ shut?: boolean; onPlay?: () => void; onEnd: () => void }) {
   const lines: EveLine[] = said ?? (day === 1 ? eveningScene(who, call) : laterEvening(day as 2, who, call as "told"));
   const [i, setI] = useState(0);
+  // What you said to this line. Their answer takes its place.
+  const [reply, setReply] = useState<string | null>(null);
   const l = lines[Math.min(i, lines.length - 1)];
-  const lastLine = i >= lines.length - 1;
+  const asks = l.ask && reply === null ? l.ask : null;
+  const lastLine = i >= lines.length - 1 && !asks;
   const play = EVE[who]?.play ?? PLAY_LABEL[who];
+  // Where you are, unless a line says it has changed: Elena goes, and there's an empty stool.
+  const at = lines.slice(0, i + 1).reduce<string | undefined>((now, x) => x.at ?? now, undefined);
+  const place = at ? EVE_PLACES[at] : evePlace(who, lines[0].text, shut);
+  useEffect(() => {
+    fetchPainting(place.src);
+    for (const x of lines) if (x.at) fetchPainting(EVE_PLACES[x.at].src);
+    // The lines don't change while you're here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [place.src]);
+  // You arrive while the first line is read. By the second, you've sat down.
+  const { back, top } = painted(place, i > 0 ? look : undefined);
+  const face = l.who ?? who;
+  const next = () => {
+    if (isRevealing()) return requestSkip();
+    setReply(null);
+    setI(i + 1);
+  };
   return (
-    <Shade lake testId="flow-evening-scene" label={V(eveName(who))}>
-      <div className="paper cc-paper-in flex w-full max-w-[600px] flex-col gap-4 p-4 sm:flex-row sm:p-5">
-        {who !== "home" ? <div className="shrink-0"><AnimeFace id={who} mood={(l.mood ?? "even") as Line["mood"] & string} live={!!l.who} size={144} /></div> : null}
-        <div className="min-w-0 flex-1">
-          <p style={{ ...small, color: "#8a4820", minHeight: 20 }}>{l.who ? V(EVE_WHO[l.who as "mabel"]) : ""}</p>
-          <div style={{ minHeight: 96 }}>
-            <Chatter key={`${who}-${i}`} text={V(l.text)} voice={l.who ? l.who : "narrator"} className="flow-line" />
-          </div>
-          {lastLine ? (
-            <div className="mt-2 flex flex-col gap-2">
-              {onPlay && play ? <Btn primary first testId="eve-play" onClick={onPlay}>{play}</Btn> : null}
-              <Btn first={!onPlay} primary={!onPlay} testId="eve-end" style={{ textAlign: "center" }} onClick={onEnd}>{EVE[who]?.stay ?? STAY_LABEL[who]}</Btn>
-            </div>
+    <div className="cc-dusk-in absolute inset-0 z-40 overflow-hidden bg-[#16110d]" data-testid="evening-out" data-place={place.id}>
+      {back}
+      <Shade clear low testId="flow-evening-scene" label={V(eveName(who, said ? 0 : day))}>
+        {top}
+        <TalkBox
+          testId="eve-talk"
+          face={face === "home" ? null : face}
+          name={l.who ? V(EVE_WHO[l.who as "mabel"]) : ""}
+          role={l.who ? NPCS[l.who].role : undefined}
+          hearts={l.who === who && hearts !== undefined ? <HeartRow n={hearts} /> : undefined}
+          text={V(reply ?? l.text)}
+          voice={l.who ?? "narrator"}
+          mood={reply ? "soft" : l.mood}
+          live={!!l.who}
+          reserve={lines.flatMap((x) => [x.text, ...(x.ask ?? []).map((a) => a[1])]).map(V)}
+          onTap={lastLine || asks ? undefined : next}
+        >
+          {asks ? (
+            <ChoiceList choices={asks.map(([label], k) => ({ id: `${who}-${i}-${k}`, label: V(label), k }))} onChoice={(c) => setReply(asks[c.k][1])} you={look ? <PlayerFace look={look} /> : undefined} />
           ) : (
-            <Btn primary first testId="eve-next" onClick={() => (isRevealing() ? requestSkip() : setI(i + 1))}>Go on</Btn>
+            <div className="eve-go mt-2 flex flex-col gap-2 sm:flex-row sm:justify-end">
+              {lastLine ? (
+                <>
+                  <Btn first={!onPlay} primary={!onPlay} testId="eve-end" style={{ textAlign: "center", fontSize: 16 }} onClick={onEnd}>{EVE[who]?.stay ?? STAY_LABEL[who]}</Btn>
+                  {onPlay && play ? <Btn primary first testId="eve-play" style={{ textAlign: "center", fontSize: 16 }} onClick={onPlay}>{play}</Btn> : null}
+                </>
+              ) : (
+                <GoOn first testId="eve-next" onClick={next} />
+              )}
+            </div>
           )}
-        </div>
-      </div>
-    </Shade>
-  );
-}
-
-function Pips({ name, n, note }: { name: string; n: number; note: string }) {
-  const of = 6;
-  const lit = Math.max(0, Math.min(of, n));
-  return (
-    <div className="flex items-center gap-3" role="img" aria-label={`${name}: ${n}`}>
-      <span style={{ ...body, width: 112 }}>{name}</span>
-      <span className="flex gap-1" aria-hidden>
-        {Array.from({ length: of }, (_, i) => (
-          <span key={i} style={{ width: 16, height: 16, border: `1px solid ${EDGE}`, background: i < lit ? (name === "Coffee" ? "#c4783a" : "#3d5c44") : "#e8d5b8" }} />
-        ))}
-      </span>
-      <span style={small}>{note}</span>
+        </TalkBox>
+      </Shade>
     </div>
   );
 }
 
 /** The day in three lines: the plant, the person, the floor. Then a chalk mark, if you earned one. */
-export function DuskCard({ plant, person, score, before, marks, call, day = 1, tomorrow, onNext }: { day?: number; tomorrow?: string; plant: string; person: string; score: FloorScore; before: number; marks: number; call: Call; onNext: () => void }) {
-  const mood = score.k > before ? "Up" : score.k < before ? "Down" : "No change";
+export function DuskCard({ plant, person, floor, marks, call, day = 1, tomorrow, meet = false, later, jar, onParlor, onNext }: { /** Tokens in your jar. */ jar?: number; /** Friday has no evening, so how the day went on is said here. */ later?: string; onParlor?: () => void; /** The first evening of all: the floor's k is new to you, so it's explained. */ meet?: boolean; day?: number; tomorrow?: string; plant: string; person: string; /** The floor's k, and what moved it today (FloorK.tsx). */ floor: ReactNode; marks: number; call: Call; onNext: () => void }) {
   return (
-    <Shade lake testId="flow-dusk" label="The floor writes back">
-      <div className="paper cc-paper-in w-full max-w-[600px] p-4 sm:p-6">
-        <p style={small}>{DAY_NAME[day]} · Day {day}</p>
-        <h2 style={{ ...title, margin: "4px 0 12px" }}>The floor writes back</h2>
-        <p style={{ ...body, marginBottom: 8 }} data-testid="dusk-plant">{V(plant)}</p>
-        <p style={{ ...body, marginBottom: 14 }} data-testid="dusk-person">{V(person)}</p>
-        <div style={{ background: "#33473f", border: `3px solid ${BROWN}`, padding: "10px 14px", marginBottom: 14 }}>
-          <p style={{ ...small, color: "#e2dacd" }}>Your chalk on Mabel's wall</p>
-          <p aria-label={`${marks} chalk ${marks === 1 ? "mark" : "marks"}`} style={{ fontFamily: "var(--font-title)", fontSize: 30, letterSpacing: 6, color: "#ffd98a", margin: 0, lineHeight: 1.1 }} data-testid="dusk-marks">
-            {Array.from({ length: marks }, (_, i) => <span key={i} className={i === marks - 1 && call !== "left" ? "flow-chalk" : undefined} style={{ display: "inline-block" }}>/</span>)}
-          </p>
+    <div className="cc-dusk-in absolute inset-0 z-40 overflow-hidden bg-[#16110d]">
+    <Backing place={EVE_PLACES["eve-lot"]} at={72} />
+    <Shade clear aside testId="flow-dusk" label="The floor writes back">
+      <div className="paper cc-paper-in w-full max-w-[660px] p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-3" style={{ marginBottom: 8 }}>
+          <div>
+            <p style={small}>{DAY_NAME[day]} · Day {day}</p>
+            <h2 style={title}>The floor writes back</h2>
+          </div>
+          <div style={{ background: "#33473f", border: `3px solid ${BROWN}`, padding: "4px 12px 6px", flex: "none" }}>
+            <p style={{ ...small, fontSize: 14, color: "#e2dacd" }}>Mabel's wall</p>
+            <p aria-label={`Your chalk on Mabel's wall: ${marks} ${marks === 1 ? "mark" : "marks"}`} style={{ fontFamily: "var(--font-title)", fontSize: 26, letterSpacing: 6, color: "#ffd98a", margin: 0, lineHeight: 1.05 }} data-testid="dusk-marks">
+              {Array.from({ length: marks }, (_, i) => <span key={i} className={i === marks - 1 && call !== "left" ? "flow-chalk" : undefined} style={{ display: "inline-block" }}>/</span>)}
+            </p>
+          </div>
         </div>
-        <div className="flex flex-col gap-2" style={{ marginBottom: 10 }}>
-          <Pips name="Coffee" n={score.coffee} note="trust" />
-          <Pips name="Criticality" n={score.criticality} note="saying it out loud" />
-        </div>
-        <p style={body} data-testid="dusk-k">
-          The floor's k: <strong style={{ fontSize: 20 }}>{score.k.toFixed(2)}</strong> <span style={small}>{mood === "No change" ? mood : `${mood} from ${before.toFixed(2)}`}. The lower of the two sets it.</span>
-        </p>
-        <p style={{ ...small, margin: "6px 0 14px" }}>{K_LINE}</p>
+        {later ? <p style={{ ...body, marginBottom: 8 }} data-testid="eve-later">{V(later)}</p> : null}
+        <p style={{ ...body, marginBottom: 4 }} data-testid="dusk-plant">{V(plant)}</p>
+        <p style={{ ...body, marginBottom: 10 }} data-testid="dusk-person">{V(person)}</p>
+        {meet ? <p style={{ ...body, marginBottom: 8 }} data-testid="dusk-k-why">{K_FIRST}</p> : null}
+        {floor}
         <p style={{ ...body, marginBottom: 12 }}>{V(tomorrow ?? (day === 1 ? TOMORROW : LATER_TOMORROW[day]))}</p>
         <Btn primary first testId="eod-next" onClick={onNext}>{day === 5 ? "Walk out to the lake" : "Clock out"}</Btn>
+        {onParlor ? <div className="mt-2"><ParlorDoor testId="dusk-parlor" jar={jar} onParlor={onParlor} /></div> : null}
       </div>
     </Shade>
+    </div>
   );
 }
 
 /** What replaces the task list: the time, where you are, one line, and how far through the shift you are. */
-export function Notebook({ time, room, beat, line, k, seen, day = 1, first = true, onNote }: { day?: number; /** Week 1. */ first?: boolean; time: string; room: string; beat: Beat; line: string; k: number; seen?: string; onNote?: () => void }) {
+export function Notebook({ time, room, beat, line, floor, seen, day = 1, onNote, first = true }: { day?: number; /** Week 1. */ first?: boolean; time: string; room: string; beat: Beat; line: string; /** The floor's k. Monday's last card says what it is, so it isn't here before then. */ floor?: ReactNode; seen?: string; onNote?: () => void }) {
   const at = BEATS.findIndex((b) => b.id === beat);
   return (
     <div data-testid="notebook">
@@ -755,11 +816,11 @@ export function Notebook({ time, room, beat, line, k, seen, day = 1, first = tru
       <p style={{ ...small, marginTop: 4 }}>{beatName(beat, day, first)}{seen ? ` · ${seen}` : ""}</p>
       <p style={{ ...body, fontSize: 14, marginTop: 4 }} data-testid="notebook-line">{V(line)}</p>
       {onNote ? (
-        <button type="button" className="paper-btn pointer-events-auto flow-btn" data-testid="open-note" onClick={(e) => { onNote(); (e.target as HTMLElement).blur(); }} style={{ fontFamily: "var(--font-body)", fontSize: 13, minHeight: 36, padding: "4px 8px", marginTop: 6, textAlign: "center" }}>
+        <button type="button" className="paper-btn pointer-events-auto flow-btn" data-testid="open-note" onClick={(e) => { onNote(); (e.target as HTMLElement).blur(); }} style={{ fontFamily: "var(--font-body)", fontSize: 14, minHeight: 36, padding: "4px 8px", marginTop: 6, textAlign: "center" }}>
           Your note (N)
         </button>
       ) : null}
-      <p style={{ ...small, marginTop: 6, borderTop: "1px solid rgba(59,35,24,0.3)", paddingTop: 4 }}>The floor's k {k.toFixed(2)}</p>
+      {floor}
     </div>
   );
 }

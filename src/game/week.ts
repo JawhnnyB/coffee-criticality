@@ -25,7 +25,12 @@ export interface WeekLogEntry {
 /** Days 2–5: on the lot, east of the cafe door and west of the van, facing the hall. */
 export const COMMUTE_SPAWN = { room: "gate" as const, x: 240, y: 200, facing: "right" as const };
 /** Friday close: the alley west of the shore, looking up at the people. Not in the row. */
-export const DUSK_SPAWN = { room: "gate" as const, x: 1072, y: 216, facing: "up" as const };
+/**
+ * Friday evening. You come out of the plant door, and everybody is along the water to the west, spaced out so that you
+ * can stand in front of each of them, with Elena's van at the far end. (They were in one tight row on a strip of grass
+ * behind Unit 1. The campus was repainted around them, and you couldn't get to them.)
+ */
+export const DUSK_SPAWN = { room: "gate" as const, x: 806, y: 172, facing: "left" as const };
 
 export const WEEK: DayDef[] = [
   {
@@ -379,19 +384,27 @@ function away(id: NpcId): NpcSlot {
   return { room: "cafe", x: 210, y: 150, face: "down", radius: 12 };
 }
 
+/** Along the shore from the plant door to the van, in the order you reach them. Feet on the grass, never under a lamp. */
+export const SHORE: Record<NpcId, NpcSlot> = {
+  priya: { room: "gate", x: 680, y: 122, face: "up", radius: 12 },
+  tommy: { room: "gate", x: 626, y: 112, face: "up", radius: 12 },
+  jordan: { room: "gate", x: 552, y: 124, face: "left", radius: 12 },
+  marcus: { room: "gate", x: 446, y: 124, face: "right", radius: 12 },
+  holt: { room: "gate", x: 392, y: 118, face: "up", radius: 12 },
+  mabel: { room: "gate", x: 304, y: 126, face: "down", radius: 12 },
+  elena: { room: "gate", x: 372, y: 236, face: "up", radius: 12 },
+};
 function duskPost(id: NpcId, residue: Residue, ended: "a" | "c" | null, shuffleDone: boolean, elenaSecondEyes: boolean): NpcSlot | undefined {
   const hid = anyHid(residue);
-  if (ended !== "a") {
-    if (id === "mabel") return { room: "gate", x: 1048, y: 172, face: "left", radius: 12 };
-    if (id === "jordan") return { room: "gate", x: 1224, y: 172, face: "right", radius: 12 };
-    return undefined;
-  }
-  if (id === "mabel") return { room: "gate", x: 1058, y: 172, face: "down", radius: 12 };
-  if (id === "holt" && residue.log === "caught") return { room: "gate", x: 1094, y: 172, face: "down", radius: 12 };
-  if (id === "elena" && (residue.valve === "caught" || elenaSecondEyes)) return { room: "gate", x: 1130, y: 172, face: "down", radius: 12 };
-  if (id === "jordan" && !hid) return { room: "gate", x: 1166, y: 172, face: "down", radius: 12 };
-  if (id === "tommy" && residue.tag === "caught") return { room: "gate", x: 1202, y: 172, face: "down", radius: 12 };
-  if (id === "marcus" && residue.dose === "caught") return { room: "gate", x: 1230, y: 172, face: "down", radius: 12 };
-  if (id === "priya" && shuffleDone && !hid) return { room: "gate", x: 1112, y: 142, face: "down", radius: 12 };
-  return undefined;
+  // They came. They are not looking at you.
+  if (ended !== "a") return id === "mabel" || id === "jordan" ? { ...SHORE[id], face: "up" } : undefined;
+  const here =
+    id === "mabel" ? true
+    : id === "holt" ? residue.log === "caught"
+    : id === "elena" ? residue.valve === "caught" || elenaSecondEyes
+    : id === "tommy" ? residue.tag === "caught"
+    : id === "marcus" ? residue.dose === "caught"
+    : id === "priya" ? shuffleDone && !hid
+    : !hid;
+  return here ? SHORE[id] : undefined;
 }

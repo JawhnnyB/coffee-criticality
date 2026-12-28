@@ -24,7 +24,7 @@ function Boron({ id, day }: { id: Id; day: number }) {
   const H = 230, L = 48, R = 14, T = 24, B = 40;
   const X = (d: number) => L + (d / 380) * (w - L - R);
   const Y = (b: number) => T + (1 - b / 2600) * (H - T - B);
-  const text = { fontFamily: "var(--font-body)", fontSize: 13 } as const;
+  const text = { fontFamily: "var(--font-body)", fontSize: 14 } as const;
   const pts = (k: Id) => BURN.runs[k].steps.slice(1).map((s) => ({ d: s.days, b: s.boron })).filter((q) => q.b > 0).concat([{ d: BURN.runs[k].days, b: 0 }]);
   const line = (k: Id) => pts(k).map((q) => `${X(q.d).toFixed(1)},${Y(q.b).toFixed(1)}`).join(" ");
   const at = BURN.runs[id].steps.find((s) => s.days === day);

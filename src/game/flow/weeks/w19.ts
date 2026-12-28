@@ -630,7 +630,7 @@ export const WEEK_19: WeekText = {
     back: ["Nora found her first mistake today. It was her own, and she said it out loud.", "Mabel gave her the chalk. She held on to it for a second before she let go."],
   },
   small: {
-    mabel: ["You had yours on upside down, too. I've been waiting nineteen weeks to tell you that.", "She asked me who does the wall when I'm gone. I said, who do you think, love? And I looked at you, and you weren't looking."],
+    mabel: ["You had yours on upside down, too. I'm saving that one for her.", "She asked me who does the wall when I'm gone. I said, who do you think, love? And I looked at you, and you weren't looking."],
     holt: [
       ["Nora has asked me what it is that I do. I told her I would get back to her. I am working on a draft.", "Nora asked me what I do all day. I said, that's a great question. I told her I'd get back to her."],
       ["She calls me sir. I told her that it is Reginald. She has gone back to sir. I believe we both found it easier.", "She called me Mr. Colt. I said, it's Russ. She said, okay, Mr. Russ. I'll take it."],

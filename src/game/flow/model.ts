@@ -9,7 +9,8 @@ import type { NpcId, RoomId } from "../content";
 import type { Season } from "../parlorOS";
 import type { PlantType } from "../plant";
 import { partOf } from "../calendar";
-import { cultureAxes, type CultureInput } from "../floorCulture";
+import { cultureOf, floorX, overWeekend, stampBase, type CultureInput } from "../floorCulture";
+export type { FloorBase } from "../floorCulture";
 import { dayKit, weekText, type DayKit } from "./plan";
 
 type Flags = Record<string, boolean>;
@@ -29,6 +30,8 @@ export const F = {
   tight: "flow:job:tight",
   told: "flow:told",
   wrote: "flow:wrote",
+  /** You haven't had your letter yet: the kind of plant, and what you look like. Mabel has it. */
+  letter: "flow:letter",
 } as const;
 
 /** The flags of one shift's flow that a new day must not inherit. */
@@ -366,54 +369,14 @@ export function seatOf(angle: number): "open" | "shut" | "tight" {
 // ---------------------------------------------------------------------------------------------------------------
 // The score is the title
 
-export interface FloorScore {
-  /** Trust: people feel safe with each other. */
-  coffee: number;
-  /** Candor: people say the hard thing out loud. */
-  criticality: number;
-  /** One number, set by the weaker of the two. 1.00 is where a floor keeps itself going. */
-  k: number;
-}
-
-/**
- * The floor's k. floorCulture.ts calls a floor Respect when trust and candor are both 4 or more, so that is where k
- * reaches 1.00. A metaphor for people, never a reactor's k; the screens say so.
- */
-export function floorK(s: CultureInput): FloorScore {
-  const axes = cultureAxes(s);
-  // A floor remembers. Half of what last week built is there on Monday, and from week 3 each new thing counts for less.
-  const base = floorBase(s.flags);
-  const pace = partOf(s.flags) > 1 ? 0.6 : 1;
-  const trust = Math.round(base.coffee + axes.trust * pace);
-  const candor = Math.round(base.criticality + axes.candor * pace);
-  const low = Math.min(trust, candor);
-  const k = Math.max(0.5, Math.min(1.1, 1 + 0.05 * (low - 4)));
-  return { coffee: trust, criticality: candor, k: Math.round(k * 100) / 100 };
-}
-
-const BASE = "flow:base:";
-export interface FloorBase {
-  coffee: number;
-  criticality: number;
-}
-function floorBase(flags: Flags): FloorBase {
-  const out = { coffee: 0, criticality: 0 };
-  for (const k of Object.keys(flags)) {
-    const m = flags[k] ? /^flow:base:(coffee|criticality):(-?\d+)$/.exec(k) : null;
-    if (m) out[m[1] as "coffee"] = Number(m[2]);
-  }
-  return out;
-}
+/** The floor's k. 1.000 holds steady. A metaphor for people, never a reactor's k; the screens say so (floorCulture.ts). */
+export const kOf = (x: number): number => Math.round(1000 + x) / 1000;
+export const floorK = (s: CultureInput): number => kOf(floorX(s));
+/** A floor that's been steady for a while: somebody stops you when you've read something wrong. */
+export const looksOut = (s: CultureInput): boolean => cultureOf(s) === "respect";
 /** What a finished week hands to the next one. */
-export function keepFloor(score: Pick<FloorScore, "coffee" | "criticality">): FloorBase {
-  const half = (n: number) => Math.max(-2, Math.min(3, Math.round(n / 2)));
-  return { coffee: half(score.coffee), criticality: half(score.criticality) };
-}
-export function stampFloor(flags: Flags, b: FloorBase): void {
-  for (const k of Object.keys(flags)) if (k.startsWith(BASE)) delete flags[k];
-  flags[`${BASE}coffee:${b.coffee}`] = true;
-  flags[`${BASE}criticality:${b.criticality}`] = true;
-}
+export const keepFloor = overWeekend;
+export const stampFloor = stampBase;
 
 // ---------------------------------------------------------------------------------------------------------------
 // The evening
@@ -436,7 +399,8 @@ export function callOf(flags: Flags, day = 1): Call {
   return "left";
 }
 const EVENINGS: Record<number, Evening[]> = {
-  1: ["mabel", "elena", "holt", "home"],
+  // Monday is a first meeting, so Elena isn't an evening of her own yet. She's at Mabel's counter for ten minutes.
+  1: ["mabel", "holt", "home"],
   2: ["tommy", "mabel", "elena", "home"],
   3: ["marcus", "tommy", "mabel", "home"],
   4: ["jordan", "elena", "holt", "home"],
@@ -448,7 +412,7 @@ export function evenings(call: Call, day = 1, kit: DayKit | null = null, rested 
   return (kit?.eves ?? EVENINGS[day] ?? EVENINGS[1]).map((id) => ({
     id,
     // Holt and Mabel don't go home early over a note.
-    open: rested ? true : call === "told" ? id === who : call === "wrote" ? id !== who || id === "mabel" || id === "holt" : true,
+    open: rested ? true : call === "told" ? id === (day === 1 && !kit ? "mabel" : who) : call === "wrote" ? id !== who || id === "mabel" || id === "holt" : true,
     ...(EVE_CAB[id] ? { cab: EVE_CAB[id] } : {}),
   }));
 }

@@ -5,6 +5,8 @@
  */
 import type { IntroBeat, Line, NpcId } from "../content";
 import type { CafeWrong, Call, Evening } from "./model";
+import { two } from "./two";
+import type { Ask } from "./weekTalk";
 
 const shot = (focus: string, zoom: number, lean = 0) => ({ focus, zoom, lean });
 
@@ -166,43 +168,79 @@ export const LATER: Record<Exclude<Call, "hour">, string> = {
 };
 
 export const EVENING = {
-  title: "One evening",
-  ask: "The shift is done. Where do you go?",
+  title: "The evening's yours",
+  ask: "Play as long as you like. Nobody's keeping time.",
+  /** Over the people. The parlor doesn't use the evening up; one of these does. */
+  then: "And when you're done in there:",
+  where: "Where do you go?",
+  /** After "You stayed late with Tommy." */
+  only: "There's time to see one person.",
   spent: "You stayed late with Elena",
   gone: "She went home early",
 };
-export const EVE_NAME: Partial<Record<Evening, string>> = { mabel: "An hour in Mabel's parlor", elena: "Sit by the lake with Elena", holt: "Sit with Holt", home: "Go home" };
+/** Monday, when you've stayed late with her. Why it's Mabel's. */
+export const EVE_SHUT = { home: "Mabel has already poured yours" } as const;
+export const EVE_NAME: Partial<Record<Evening, string>> = { mabel: "Sit with Mabel a while", elena: "Sit by the lake with Elena", holt: "Sit with Holt", home: "Go home" };
+/** Your first evening. Everybody's still a stranger, so it's a cup at the counter. */
+export const EVE_NAME_FIRST = "A cup at Mabel's";
 
 export interface EveLine {
   who: NpcId | null;
   text: string;
   mood?: Line["mood"];
+  /** Where you are from this line on (eveningPlaces.ts), if the words alone don't say. */
+  at?: string;
+  /** Two things you can say to it, and what they say back (weekTalk.ts Ask). */
+  ask?: Ask;
 }
+/**
+ * Monday. The first one used to be a sunset with Elena, and that's a lot for somebody you met at seven that morning (the
+ * owner, 26 December 2026). So she has ten minutes and her keys out, and Mabel's there too. The tailgate is Thursday's.
+ */
 export function eveningScene(who: Evening, call: Call): EveLine[] {
-  if (who === "elena" && call === "left") {
+  if (who === "mabel" && call === "told") {
     return [
-      { who: null, text: "Elena's sitting on the tailgate with her boots off. She moves over to make room." },
-      { who: "elena", text: "Good first day? Mine was easy. Clean log, quiet board. I could get used to that.", mood: "warm" },
+      { who: null, text: "Mabel has kept the kettle on for the two of you. Elena's keys are already on the counter.", at: "eve-cafe" },
+      // OWNER, both. Only "I'm my daughter's, in ten minutes." is new.
+      { who: "elena", text: "That's the whole reason for two sets of eyes. Everybody here is somebody's ride home.", mood: "even" },
+      { who: "elena", text: "I'm my daughter's, in ten minutes. She's six. She thinks I drive the reactor. I've stopped correcting her.", mood: "soft",
+        ask: [
+          ["What did you use to say?", "That it's more like looking after somebody who's very strong, and never sleeps. She said, like Grandma."],
+          ["I won't tell her.", "Thank you. One day she'll ask me for a turn, and I don't know what I'm going to do."],
+        ] },
+      { who: "mabel", text: "Off she goes. She's never once been late for that child. Five holes, love? I don't let new people win.", mood: "wry", at: "eve-counter" },
     ];
   }
-  if (who === "elena") {
+  if (who === "mabel" && call === "left") {
     return [
-      { who: null, text: "The lot is nearly empty. Elena drops the tailgate, and there's room for two." },
-      // OWNER, both
-      { who: "elena", text: "That's the whole reason for two sets of eyes. Everybody here is somebody's ride home.", mood: "even" },
-      { who: "elena", text: "She's six. She thinks I drive the reactor. I've stopped correcting her.", mood: "soft" },
+      { who: null, text: "Mabel has the kettle on. Elena is at the counter, and her keys are already out.", at: "eve-cafe" },
+      { who: "elena", text: "Good first day? Mine was easy. Clean log, quiet board. I could get used to that.", mood: "warm",
+        ask: [
+          ["It was a good day.", "I'm glad. If that ever changes, come and find me. Any hour. I mean that."],
+          ["I'm still finding my feet.", "That takes a month. Nobody'll tell you that, so I'm telling you."],
+        ] },
+      { who: "mabel", text: "Off she goes, to pick up her little girl. Five holes, love? I don't let new people win.", mood: "wry", at: "eve-counter" },
     ];
   }
   if (who === "mabel") {
     return [
-      { who: null, text: "The parlor lights are on. Mabel has the golf cabinet warmed up and two coins on the glass." },
+      { who: null, text: "Mabel has the kettle on. There's a cup on the counter that somebody left half full.", at: "eve-counter" },
+      { who: "mabel", text: "That's Elena's. She's gone to get her daughter. She'd sooner have heard it from you, that's all. Sit down.", mood: "even",
+        ask: [
+          ["Is she angry?", "No. She's proud, and she's tired. It'll be gone in a day or two. Say good morning to her."],
+          ["It had to go on paper.", "It did. And telling her as well would have taken four minutes, love. Next time, do both."],
+        ] },
       { who: "mabel", text: "Five holes, love, and I don't let new people win. I did it once and he never shut up about it.", mood: "wry" },
     ];
   }
   if (who === "holt") {
     return [
       { who: null, text: "Holt's door is open. He stands up when you come in." },
-      { who: "holt", text: "You don't need a reason. Most people who sit there have brought one.", mood: "even" },
+      { who: "holt", text: "You don't need a reason. Most people who sit there have brought one.", mood: "even",
+        ask: [
+          ["What are you reading?", two(["A book about bridges that did not fall down. Hardly anyone writes about those, so it is a short one.", "Book about bridges that didn't fall down. Nobody writes about those, so it's pretty short."])],
+          ["I just wanted to sit down.", two(["That is the best reason that anyone has brought to that chair.", "Best reason I've heard in that chair all year."])],
+        ] },
       { who: "holt", text: "Stay as long as you like. I'm only reading.", mood: "soft" },
     ];
   }
@@ -229,7 +267,8 @@ export function wroteBack(call: Call, tight: boolean): { plant: string; person: 
     person: "Elena's name is still under the line that says it isn't. She doesn't know.",
   };
 }
-export const K_LINE = "Below 1.00, honesty fades when you stop pushing. At 1.00 it keeps itself going. It's about people, not the reactor.";
+/** The first time you see it, at the end of the first day. */
+export const K_FIRST = "In a reactor, a number called k says whether the reaction holds steady. At 1.000, it does. Below that it dies away, and above it, it runs away. People work the same way, and so this floor has a k of its own.";
 export const TOMORROW = "Tomorrow your badge opens Maintenance. That's Tommy's.";
 export const LAPTOP_LOCKED = [
   "Mabel: That one's mine, love. Get through your time here first, and we'll see.",

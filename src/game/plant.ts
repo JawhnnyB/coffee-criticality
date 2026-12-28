@@ -27,6 +27,15 @@ export interface PlantDesign {
   shuffleMap?: ShuffleCell[];
   /** Where the core's own control was left: ppm of boron, % of blades or rods in, or cm of pebble bed. Always a finished OpenMC run. */
   setting?: number;
+  /** A different reactor you signed for on a Friday. Unit 1 changes over to it when the week does (`changeOver`). */
+  next?: PlantDesign;
+}
+
+/** The reactor the next week runs: the one you signed for if that's a different one, or the same one again. */
+export function changeOver(p: PlantDesign): PlantDesign {
+  if (!p.next) return p;
+  const { next: _, ...unit } = p.next;
+  return unit;
 }
 
 /** One source for the Builder and the Trainer. ΔT at power/flow = 1 (°C), the hold band, cold leg at flow 100. */

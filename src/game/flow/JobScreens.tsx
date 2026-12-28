@@ -298,7 +298,7 @@ function Count({ job, call, place, seed, onDone }: Props<CountJob>) {
           <p style={{ ...small, color: "#f3e6d0", marginBottom: 6 }}>{job.ask} ({round + 1} of {job.rounds.length})</p>
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
             {job.tools.map((id, i) => (
-              <button key={id} type="button" className="paper-btn flow-btn" data-testid={`tool-${id}`} data-first={i === 0 ? "" : undefined} onClick={() => pick(id)} style={{ fontFamily: "var(--font-body)", fontSize: 13, minHeight: 42, padding: "4px 6px", textAlign: "center", background: no === id ? "#f0c8b8" : undefined }}>{TOOL_NAME[id] ?? id}</button>
+              <button key={id} type="button" className="paper-btn flow-btn" data-testid={`tool-${id}`} data-first={i === 0 ? "" : undefined} onClick={() => pick(id)} style={{ fontFamily: "var(--font-body)", fontSize: 14, minHeight: 42, padding: "4px 6px", textAlign: "center", background: no === id ? "#f0c8b8" : undefined }}>{TOOL_NAME[id] ?? id}</button>
             ))}
           </div>
           <Btn testId="tool-none" style={{ marginTop: 6, textAlign: "center", background: no === "" ? "#f0c8b8" : undefined }} onClick={() => pick("")}>They're all there</Btn>
@@ -394,7 +394,7 @@ function Survey({ job, call, place, onDone }: Props<SurveyJob>) {
             const v = seen[k];
             const thing = job.things.find((q) => q.x === x && q.y === y);
             return (
-              <button key={k} type="button" className="flow-spot" data-testid={`cell-${x}-${y}`} data-first={i === 0 ? "" : undefined} aria-label={`${thing ? `${thing.name}, ` : ""}${v === undefined ? "not measured" : `${v} microsieverts an hour`}`} onClick={() => read(x, y)} style={{ ...body, fontSize: 12, lineHeight: 1.1, minHeight: 40, padding: 1, border: 0, cursor: "pointer", overflow: "hidden", textAlign: "center", background: over && k === hot ? "#d85848" : v !== undefined ? tone(v) : thing ? "#c8b08a" : "#e8dcc0", outline: at === k ? `3px solid ${INK}` : undefined, outlineOffset: -3 }}>
+              <button key={k} type="button" className="flow-spot" data-testid={`cell-${x}-${y}`} data-first={i === 0 ? "" : undefined} aria-label={`${thing ? `${thing.name}, ` : ""}${v === undefined ? "not measured" : `${v} microsieverts an hour`}`} onClick={() => read(x, y)} style={{ ...body, fontSize: 14, lineHeight: 1.1, minHeight: 40, padding: 1, border: 0, cursor: "pointer", overflow: "hidden", textAlign: "center", background: over && k === hot ? "#d85848" : v !== undefined ? tone(v) : thing ? "#c8b08a" : "#e8dcc0", outline: at === k ? `3px solid ${INK}` : undefined, outlineOffset: -3 }}>
                 {v !== undefined ? <strong>{v}</strong> : thing ? thing.name : ""}
               </button>
             );

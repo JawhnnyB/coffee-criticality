@@ -10,7 +10,18 @@ Approved by the owner on 22 December 2026, all six decisions, with one addition 
 - The core desk stands beside the vessel on Fridays, so the job is in the room you were just shown.
 - “A camera that stops flickering” became “new screens”: nothing flickers in Night Watch, but the picture does blur when you stare at it.
 - Two plants sign slightly above k = 1, at the closest setting that has a finished run: the BWR at 1.015 and the pebble bed at 1.014.
-- The floor’s k carries over now. Half of what a week built is there on the next Monday, and from week 3 each new thing counts for a little less (`keepFloor` and `stampFloor` in `flow/model.ts`).
+- The floor’s k carries over, settled toward 1.000 by the weekend, and so does how long it has been steady (`overWeekend` in `floorCulture.ts`).
+
+**Changed after the owner played week 1 (26 December 2026).** Where this disagrees with the plan below, this wins:
+
+- **The parlor is open every evening from Monday,** every cabinet, before and after the person you spend it with. "One evening a shift" is still one person.
+- **A talk is something they say, something you say, and something they say back.** Everybody you pass has one a day, in every day week, and everybody at the lake has one every Friday. The limit of four taps is for talk between two things to do; an answer you pick counts as a thing to do.
+- **One talk box everywhere,** and the person is in the room with you. No framed pictures on black, and no black "15:30" screen.
+- **Friday's builder offers all four reactors,** whichever one the letter was signed for. A different one goes in when the week changes over (`plant.next`, `changeOver` in `plant.ts`).
+- **The builder can put your design through a safety analysis** (`src/game/safety/`): ten accidents for a PWR, each with the NRC rule, why it's asked, our number against the limit, and what the sum leaves out. The button is on the last page, before you sign. It's also a tab in Results on the computer.
+- **The floor's k is a balance, and 1.000 is the middle** (27 December). Being straight with people heats it, being kind cools it, and hiding something shuts it down until you say it. It comes halfway back overnight. At 1.006 Mabel stops it, so it can't run away. Steady two mornings running, and somebody stops you when you've read something wrong. A note says what pushed it, the end of the day lists all of it, and K opens a page about it (`floorCulture.ts`, `flow/floorMoves.ts`, `flow/FloorK.tsx`).
+- **The morning knows about the evening before,** and Holt knows about yesterday's note.
+- **Friday is on the shore,** west of the plant door, and it ends when you press E at Elena's van.
 
 **How the later weeks are built (23 December 2026):** the owner asked for "the future weeks like the first week we have honed a ton of detail on", with each mistake "made to continue on the next day".
 
@@ -18,7 +29,7 @@ Approved by the owner on 22 December 2026, all six decisions, with one addition 
 - Every mistake has a morning after. Put it right, and the next morning shows what that did. Leave it, and it is worse each morning until Friday, and you can still go and say it, late.
 - Three of each week's mistakes are on nights one, two and three if you left them. The fourth waits for the last night.
 - On the Monday, Mabel asks who isn't right this morning. That is the tell.
-- Week 9's Thursday is your own number. Say that it all matches, and on a floor whose k has reached 1.00 the person you are closest to stops you. On any other floor nobody does, and the game doesn't tell you either. The ending card has a line for each way it can go.
+- Week 9's Thursday is your own number. Say that it all matches, and on a floor that has been steady for two mornings the person you are closest to stops you. On any other floor nobody does, and the game doesn't tell you either. The ending card has a line for each way it can go.
 - No week repeats a kind of job inside the week, and the four words come back harder: three points and a crew on the way in week 3, a breaker that isn't on the drawing in week 7, you leading in week 9, you teaching somebody new in week 19.
 
 ## The short version
@@ -124,14 +135,15 @@ A shift is six beats and should take 10 to 12 minutes. Finishing a beat moves th
 
 The first thing you do in the game is notice something, inside two minutes.
 
-1. **0:00 The letter.** One screen: pick your plant from four pictures, set your look, begin. The season follows the real date and can be changed in Settings.
+1. **0:00 The title.** The game's name, one line, Begin. You walk straight into Mabel's café. (Changed 25 December 2026. It used to open on the letter.)
 2. **0:45 The café.** Mabel hands you a cup. “Before you go in, love. One thing in this room is wrong. Find it.” The clock, the cups or the chalk wall. You tap it, she laughs, and she chalks your first mark. That was the tutorial.
-3. **2:00 The lot.** Elena at her van, with the night log. Her approved lines, trimmed to four taps.
-4. **3:00 Control.** Holt wants a time, a place and what you saw.
-5. **4:00 Your rounds.** Board A, the paper log and the valve. Nobody says which one is wrong.
-6. **6:30 The call.** The bad line is in the log Elena handed you, and her name is at the bottom. You choose.
-7. **8:00 The job.** You and Elena walk the valve down and close it by hand. The hiss stops.
-8. **10:00 Dusk.** Three lines, a chalk mark, and the parlor lights come on.
+3. **After Mabel's wall: the letter.** She hands it to you: pick your plant from four pictures, put the hoodie on, go in. The season follows the real date and can be changed in Settings.
+4. **2:00 The lot.** Elena at her van, with the night log. Her approved lines, trimmed to four taps.
+5. **3:00 Control.** Holt wants a time, a place and what you saw.
+6. **4:00 Your rounds.** Board A, the paper log and the valve. Nobody says which one is wrong.
+7. **6:30 The call.** The bad line is in the log Elena handed you, and her name is at the bottom. You choose.
+8. **8:00 The job.** You and Elena walk the valve down and close it by hand. The hiss stops.
+9. **10:00 Dusk.** Three lines, a chalk mark, and the parlor lights come on.
 
 The reactor builder moves to Friday, where it gets a proper stage. Until then you run the standard version of the plant you picked. Anyone who came only for the reactor can open the computer early with a switch in Settings.
 
@@ -161,7 +173,7 @@ In week 1 your badge opens one more place each day, so you meet people a few at 
 | **Lot and lake** | Monday | The way in and the way home | Who’s waiting at dusk |
 | **Hall** | Monday | The hub: every door leads off it | The notice board |
 | **Control** | Monday | Looking and nights | Board A, the camera wall |
-| **Parlor** | Monday evening | Evenings | Toys leave the shelf as you give them |
+| **Parlor** | Monday evening, all of it | Every evening | Toys leave the shelf as you give them |
 | **Maintenance** | Tuesday | Hands-on work | Tommy’s lock board, steam |
 | **Engineering** | Wednesday | Numbers | Marcus’s gauge, the drawings |
 | **Break room** | Thursday | Hearing the truth | Who sits next to whom |

@@ -85,15 +85,17 @@ export function FateChart({ kind, runs }: { kind: Kind; runs: [string, Life][] }
   const [open, setOpen] = useState<FateId | null>(null);
   const all = runs.map(([x, l]) => ({ x, fates: fates(l) }));
   const max = Math.ceil(Math.max(...all.flatMap((r) => r.fates.map((f) => f.n))) / 100) * 100;
-  const wide = w >= 520;
-  const names = wide ? 210 : 0;
+  // The names go beside the bars only if the longest of them fits there. If not, each goes over its own bars.
+  const longest = Math.ceil(Math.max(...all[0].fates.map((f) => FATE[f.id](kind)[0].length)) * 8.6) + 8;
+  const wide = w >= longest + 330;
+  const names = wide ? longest : 0;
   const R = 34; // room for the number at the end of the longest bar
   const X = (n: number) => names + (Math.max(0, n) / max) * (w - names - R);
   const bar = 16, gap = 2, title = wide ? 0 : 20, pad = 14;
   const row = title + runs.length * (bar + gap) + pad;
   const H = 4 * row + 22;
   const ticks = Array.from({ length: max / 100 + 1 }, (_, i) => i * 100).filter((t) => max <= 300 || t % 200 === 0 || max === 500);
-  const text = { fontFamily: "var(--font-body)", fontSize: 13 } as const;
+  const text = { fontFamily: "var(--font-body)", fontSize: 14 } as const;
   return (
     <div ref={box} className="mt-3" data-testid="fates">
       {runs.length > 1 ? (
@@ -275,7 +277,7 @@ export function HillChart({ kind }: { kind: Kind }) {
     }
     return pts.join(" ");
   };
-  const text = { fontFamily: "var(--font-body)", fontSize: 13 } as const;
+  const text = { fontFamily: "var(--font-body)", fontSize: 14 } as const;
   const small = h.H < 300;
   return (
     <div ref={box} className="mt-2">

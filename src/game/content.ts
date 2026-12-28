@@ -78,6 +78,8 @@ export interface Line {
   text: string;
   mood?: Mood;
   choices?: Choice[];
+  /** What a morning's talk is called, over the words (flow/monday.ts and the rest). */
+  head?: string;
   /** Something held up over the talk box while this line plays (an image under /art), e.g. a gift toy. */
   item?: string;
   /** A painted place behind the talk from this line on (socialPlaces.ts BACKDROPS id); "" takes it away. */
@@ -144,6 +146,7 @@ export interface RoomDef {
   floorKind: FloorKind;
   floorPatches?: { rect: Rect; kind: FloorKind }[];
   windows?: { rect: Rect; still: string }[];
+  /** A door in the far wall is as tall as the wall: you go through at its sill, you don't climb it. */
   doors: { to: RoomId; rect: Rect; spawn?: { x: number; y: number }; label: string }[];
   props: { rect: Rect; kind: string; label?: string; block?: boolean; hit?: Rect[] }[];
   interacts: Interactable[];
@@ -1403,7 +1406,7 @@ export const STILLS: Record<string, { src: string; title: string; body: string; 
   corridor: still("/art/gen/stills/look_corridor.png?v=look4", "Main Corridor", "The spine of Unit 1."),
   control: still("/art/gen/stills/look_control.png?v=look4", "Control Room", "Board A and the paper log should agree."),
   reactor: still("/art/gen/stills/look_reactor.png?v=look4", "Reactor Hall — operating floor", "CRDMs on the head. Insulated legs. Polar crane."),
-  engineering: still("/art/gen/stills/look_engineering.png?v=look4", "Engineering Offices", "Priya's bench. Drawings are honest if the people are."),
+  engineering: still("/art/gen/stills/look_engineering.png?v=look5", "Engineering Offices", "Priya's bench. Drawings are honest if the people are."),
   breakroom: still("/art/gen/stills/look_breakroom.png?v=look4", "Break Room", "A pause is not a hide."),
   maintenance: still("/art/gen/stills/look_maintenance.png?v=look4", "Maintenance Wing", "Insulated run. Flange. Handwheel. Finish the sentence."),
   window_lake: still("/art/gen/stills/plate_lake.png?v=key", "Master's Power Station", "North glass. The lake holds."),
@@ -1488,7 +1491,8 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { rect: t(16, 1, 2, 2), kind: "poster", block: false },
       { rect: t(17, 4, 2, 3), kind: "plant" },
       { rect: t(1, 10, 2, 2), kind: "plant" },
-      { rect: t(17, 10, 2, 2), kind: "lamp", block: false },
+      // A floor lamp is solid as far back as its shade would hang in front of your face. The same in the hall and Engineering.
+      { rect: t(17, 10, 2, 2), kind: "lamp", hit: [{ x: 278, y: 173, w: 20, h: 18 }] },
       // The little table between the first two armchairs, and the record player in the corner (cafe_candy.py).
       { rect: { x: 178, y: 172, w: 14, h: 12 }, kind: "table" },
       { rect: t(1, 13, 2, 2), kind: "shelf" },
@@ -1513,7 +1517,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     tile: TILE,
     floorKind: "wood",
     windows: [],
-    doors: [{ to: "cafe", rect: t(10, 0, 4, 1), label: "Cafe" }],
+    doors: [{ to: "cafe", rect: t(10, 0, 4, 3), label: "Cafe" }],
     props: [
       { rect: t(1, 4, 2, 3), kind: "cab_catch", label: "Catch", hit: [{ x: 13, y: 64, w: 38, h: 51 }] },
       { rect: t(5, 4, 2, 3), kind: "cab_delay", label: "Delay", hit: [{ x: 77, y: 64, w: 38, h: 51 }] },
@@ -1612,14 +1616,14 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     windows: [{ rect: t(10, 0.4, 4, 2), still: "window_control" }],
     doors: [
       { to: "gate", rect: t(0, 6, 1, 4), label: "Lot" },
-      { to: "control", rect: t(10, 0, 4, 1), label: "Control" },
+      { to: "control", rect: t(10, 0, 4, 3), label: "Control" },
       { to: "engineering", rect: t(10, 15, 4, 1), label: "Eng" },
       { to: "breakroom", rect: t(23, 6, 1, 4), label: "Break" },
     ],
     props: [
       // Off the runner (see roomAtlas.ts). Hit boxes are the feet, not the whole picture: the lamp's two legs and
       // the machine's bottom edge, so the player can pass behind them as in any top-down room.
-      { rect: { x: 64, y: 156, w: 32, h: 32 }, kind: "lamp", hit: [{ x: 73, y: 178, w: 15, h: 11 }] },
+      { rect: { x: 64, y: 156, w: 32, h: 32 }, kind: "lamp", hit: [{ x: 71, y: 171, w: 20, h: 17 }] },
       { rect: t(4, 1, 2, 2), kind: "poster", block: false },
       { rect: t(18, 1, 2, 2), kind: "poster", block: false },
       { rect: { x: 288, y: 150, w: 32, h: 48 }, kind: "cabinet", hit: [{ x: 288, y: 182, w: 34, h: 18 }] },
@@ -1670,7 +1674,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     w: 22 * TILE,
     h: 16 * TILE,
     muralH: 48,
-    art: "/art/gen/stills/glimpse_engineering.png?v=p1",
+    art: "/art/gen/stills/glimpse_engineering.png?v=p2",
     floor: "#2a221b",
     accent: "#6b8f71",
     grout: "#1a1410",
@@ -1678,7 +1682,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     floorKind: "wood",
     windows: [{ rect: t(8, 0.4, 5, 2), still: "window_lake" }],
     doors: [
-      { to: "corridor", rect: t(9, 0, 4, 1), label: "Hall" },
+      { to: "corridor", rect: t(9, 0, 4, 3), label: "Hall" },
       { to: "maintenance", rect: t(21, 6, 1, 4), label: "Maint" },
     ],
     props: [
@@ -1690,7 +1694,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
       { rect: t(15, 1, 4, 2), kind: "board", label: "Whiteboard", block: false },
       { rect: t(1, 1, 2, 2), kind: "poster", block: false },
       { rect: t(19, 4, 2, 2), kind: "plant", hit: [{ x: 303, y: 54, w: 34, h: 44 }] },
-      { rect: t(8, 10, 2, 2), kind: "lamp", hit: [{ x: 140, y: 184, w: 13, h: 7 }] },
+      { rect: t(4, 10, 2, 2), kind: "lamp", hit: [{ x: 73, y: 171, w: 20, h: 20 }] },
     ],
     interacts: [
       { id: "trainer", rect: t(12, 6, 4, 3), label: "ΔT bench", kind: "trainer" },
@@ -1713,7 +1717,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     windows: [{ rect: t(6, 0.4, 5, 2), still: "window_lake" }],
     doors: [
       { to: "corridor", rect: t(0, 5, 1, 4), label: "Hall" },
-      { to: "reactor", rect: t(13, 0, 4, 1), label: "Core" },
+      { to: "reactor", rect: t(13, 0, 4, 3), label: "Core" },
     ],
     props: [
       { rect: t(6, 6, 3, 2), kind: "kettle", hit: [{ x: 96, y: 87, w: 50, h: 43 }] },
@@ -1784,7 +1788,7 @@ export const ROOMS: Record<RoomId, RoomDef> = {
     floorPatches: [{ rect: t(2, 8, 16, 1), kind: "asphalt" }],
     windows: [],
     doors: [
-      { to: "reactor", rect: t(9, 0, 4, 1), label: "Core" },
+      { to: "reactor", rect: t(9, 0, 4, 3), label: "Core" },
       { to: "engineering", rect: t(0, 6, 1, 4), label: "Eng" },
     ],
     props: [

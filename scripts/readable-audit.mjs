@@ -28,12 +28,14 @@ async function monday(page, { id, hook, look }) {
     await page.waitForTimeout(700);
   };
   const set = (names) => page.evaluate((list) => list.forEach((n) => window.__controlsTest.setFlag(n, true)), names);
-  await id("letter-begin").click();
-  await page.waitForTimeout(700);
   await space(4);
   await look("Mabels wall");
   await set(["flow:cup", "mabelTalked", "flow:met:elena", "elenaTalked", "flow:met:holt", "holtTalked", "plantEntered", "flow:look:board"]);
   await resume();
+  // Mabel hands you the letter once her wall is done.
+  await look("Letter");
+  await id("letter-begin").click();
+  await page.waitForTimeout(500);
   await hook(() => window.__controlsTest.warp("control", 192, 116));
   await page.waitForTimeout(500);
   await look("Notebook");
@@ -67,13 +69,13 @@ async function monday(page, { id, hook, look }) {
   await id("job-done").waitFor();
   await page.waitForTimeout(1500);
   await id("job-done").click();
-  await look("Later");
-  await id("later-next").click();
+  await id("flow-evening").waitFor();
   await look("Evening");
   await id("eve-holt").click();
   await look("Evening scene");
-  for (let i = 0; i < 12 && (await id("eve-next").count()); i++) {
-    await id("eve-next").click();
+  for (let i = 0; i < 12 && ((await id("eve-next").count()) || (await id("talk-choices").count())); i++) {
+    if (await id("talk-choices").count()) await id("talk-choices").locator("button").first().click();
+    else await id("eve-next").click();
     await page.waitForTimeout(200);
   }
   await id("eve-end").click();

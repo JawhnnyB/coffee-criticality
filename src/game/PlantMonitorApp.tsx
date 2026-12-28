@@ -32,7 +32,7 @@ export function PlantMonitorApp({ s }: { s: GameState }) {
         <div style={{ position: "absolute", left: `${(22 / 24) * 100}%`, right: 0, top: 0, bottom: 0, background: ARC.graphiteDeep }} />
         <div style={{ position: "absolute", left: `${(hour / 24) * 100}%`, top: -2, bottom: -2, width: 2, background: ARC.steel }} />
         {[0, 6, 12, 18].map((h) => (
-          <span key={h} style={{ position: "absolute", left: `${(h / 24) * 100}%`, top: 1, fontSize: 13, lineHeight: "18px", paddingLeft: 2, color: ARC.steel }}>
+          <span key={h} style={{ position: "absolute", left: `${(h / 24) * 100}%`, top: 1, fontSize: 14, lineHeight: "18px", paddingLeft: 2, color: ARC.steel }}>
             {String(h).padStart(2, "0")}
           </span>
         ))}
@@ -40,12 +40,12 @@ export function PlantMonitorApp({ s }: { s: GameState }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 4, marginTop: 14 }}>
         <div data-testid="pm-tile-trip" role="status" aria-label={st.tripped ? "Reactor trip, alarm" : "Reactor trip, normal"} style={{ padding: "4px 6px", border: `1px solid ${ARC.graphiteMid}`, animation: st.tripped ? "pmflash 0.8s infinite" : undefined }}>
-          <div style={{ fontSize: 13 }}>{st.tripped ? "▲ " : ""}REACTOR TRIP</div>
+          <div style={{ fontSize: 14 }}>{st.tripped ? "▲ " : ""}REACTOR TRIP</div>
           <div style={{ fontSize: 16 }}>{st.tripped ? "TRIPPED" : "NORMAL"}</div>
         </div>
         {st.values.map(({ m, v, alarm }) => (
           <div key={m.id} data-testid={`pm-tile-${m.id}`} data-alarm={alarm ? "1" : "0"} role="status" aria-label={alarm ? `${m.label}, alarm` : m.label} style={{ padding: "4px 6px", border: `1px solid ${ARC.graphiteMid}`, animation: alarm ? "pmflash 0.8s infinite" : undefined }}>
-            <div style={{ fontSize: 13, opacity: 0.9 }}>{alarm ? "▲ " : ""}{m.label.toUpperCase()}</div>
+            <div style={{ fontSize: 14, opacity: 0.9 }}>{alarm ? "▲ " : ""}{m.label.toUpperCase()}</div>
             <div style={{ fontSize: 16 }}>{m.ratio ? `×${v.toFixed(1)} normal` : `${v.toFixed(m.digits)} ${m.unit}`}</div>
           </div>
         ))}
@@ -79,7 +79,7 @@ export function CornerMonitor({ s, calm }: { s: GameState; calm?: boolean }) {
     <aside
       data-testid="corner-monitor"
       className="pointer-events-none absolute left-2 top-2 z-20"
-      style={{ ...MONO, width: 158, padding: "4px 6px", background: "rgba(16,12,20,0.92)", color: ARC.steel, border: `2px solid ${ARC.graphiteMid}`, lineHeight: 1.35, fontSize: 13 }}
+      style={{ ...MONO, width: 158, padding: "4px 6px", background: "rgba(16,12,20,0.92)", color: ARC.steel, border: `2px solid ${ARC.graphiteMid}`, lineHeight: 1.35, fontSize: 14 }}
     >
       <style>{`@keyframes pmflash { 0%,49% { background: ${ARC.red}; color: ${ARC.ground} } 50%,100% { background: ${ARC.graphiteMid}; color: ${ARC.steel} } }`}</style>
       <div style={{ color: ARC.steel }}>MONITOR · {st.shift.toUpperCase()}</div>

@@ -85,7 +85,7 @@ export interface TalkState {
  * (socialPlaces.ts), the café evening once the scrapbook is otherwise full (Mabel), a crew moment. The memories,
  * places and evenings go in the scrapbook (album.ts) as they start. Not during the ending walk, and nothing on the first meeting (that's the introduction).
  */
-export function addScene(s: TalkState, firstMeeting: boolean): Scene | null {
+export function addScene(s: TalkState, firstMeeting: boolean, beside: readonly NpcId[] | null = null): Scene | null {
   // Not on the walk to the shore. (sim's finishDay sets s.ended at the end of every day, not only the last, so it
   // can't be the test here: it used to silence every scene and moment from day 2 on.)
   if (s.mode !== "dialogue" || !s.talkNpc || s.flags.endingWalk) return null;
@@ -118,9 +118,10 @@ export function addScene(s: TalkState, firstMeeting: boolean): Scene | null {
   }
   // What you walk in on (floorTalks.ts): the 2nd and 3rd talk of the week open with two of the crew, in the floor's
   // culture right now. The owner asked for exactly those talks, so the relationship scene waits for the next one.
-  const floor = dueFloorTalk(s.flags, npc, n);
+  // `beside`: who's standing with them, where you can see who is. It takes two, so it waits until the other one is there.
+  const due = dueFloorTalk(s.flags, npc, n), floor = due && beside && !beside.includes(due.with) ? null : due;
   if (floor) {
-    s.dialogue.unshift(...floorLines(floor, cultureNow(s)));
+    s.dialogue.unshift(...floorLines(floor, cultureNow(s), !!beside));
     s.flags[floorKey(floor.id)] = true;
     return { tier: 1, title: floor.title, known: floor.says.text, lines: [] };
   }

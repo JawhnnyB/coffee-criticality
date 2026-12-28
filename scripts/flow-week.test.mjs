@@ -86,7 +86,7 @@ test("the notebook always knows the way from any room", () => {
   for (const day of [2, 3, 4, 5]) for (const room of rooms) for (const keys of [[], ["cup"], ["cup", "brief"], ["cup", "brief", "inside"]]) assert.ok(M.notebookLine({ ...shift(day, keys), room }).length > 8);
 });
 
-const talk = (day) => [...Object.values(D.BEAT[day]).flatMap((b) => [b.title, ...b.exchanges.map((e) => e.line)]), ...Object.values(D.SMALL[day]).map((l) => l.text)];
+const talk = (day) => [...Object.values(D.BEAT[day]).flatMap((b) => [b.title, ...b.exchanges.map((e) => e.line)])]; // What people say on the way past is in week-joined.test.mjs.
 test("rule 1: nobody names the problem before you have looked", () => {
   const names = { 2: /in service|2A|\btags?\b|card/i, 3: /40|forty|micro|milli|unit|sticker/i, 4: /blank|initial|signed?\b|03:00|at three/i, 5: /^$/ };
   for (const day of [2, 3, 4, 5]) for (const t of talk(day)) if (!/four words out loud|Isolate\. Lock\. Tag\. Try/.test(t)) assert.doesNotMatch(t, names[day], `day ${day}: ${t}`);
@@ -146,22 +146,6 @@ test("the night's slips are never dealt in order, and every early pick gets an a
   for (const id of ids) assert.ok(D.NIGHT.early[id]);
   assert.equal(D.NIGHT.gapPicks.filter((p) => p.id === D.NIGHT.gapRight).length, 1);
   assert.equal(D.NIGHT.signLines.filter((p) => p.id === D.NIGHT.signRight).length, 1);
-});
-
-test("told, written up or left: each moves the floor's k its own way, and an honest week reaches 1.00", () => {
-  const week = (call, eve) => {
-    const flags = {};
-    for (const d of [1, 2, 3, 4]) {
-      if (call !== "left") flags[d === 1 ? `choice:flow-${call}` : `choice:flow-${call}-${d}`] = true;
-      if (eve && call !== "told") flags[d === 1 ? "choice:flow-eve-mabel" : `choice:flow-eve-mabel-${d}`] = true;
-    }
-    return M.floorK({ flags, reports: call === "wrote" ? 4 : 0, catches: call === "left" ? 0 : 4, hides: call === "left" ? 4 : 0 }).k;
-  };
-  assert.ok(week("told") >= 1, `told ${week("told")}`);
-  assert.ok(week("wrote", true) >= 1, "written up, with evenings spent with people");
-  assert.ok(week("wrote", false) < 1, "written up, and home alone every night");
-  assert.equal(week("left"), 0.5);
-  assert.equal(K.cultureOf({ flags: {}, reports: 0, catches: 0, hides: 4 }), "fear");
 });
 
 test("three write-ups pay for one repair, once, on Friday after the core", () => {

@@ -8,13 +8,16 @@ import { partOf } from "../calendar";
 import { fromTheNights, whereTheyWait } from "../aftermath/words";
 import { caughtInTime, hostWaiting, type After } from "../aftermath/model";
 import { PAIR_FIXED, PAIR_LEFT, pairOf } from "../aftermath/pairs";
-import { bumpCulture, bumpTrust, resolveIncident, type GameState } from "../sim";
-import { callOf, dk, floorK, kitFor, leftOver, planned, RESIDUE } from "./model";
+import { bumpCulture, bumpTrust, resolveIncident, slotOf, type GameState } from "../sim";
+import { callOf, dk, kitFor, leftOver, looksOut, planned, RESIDUE } from "./model";
 import { dayKit, FIRST_NEXT, speak, weekText, type DayKit } from "./plan";
 import type { MorningRow } from "./WeekScreens";
 import { DAY_NAME } from "./days";
 import { missedEnd, missedMorning, missedTell, readBack, took } from "./missed";
 import { two } from "./two";
+import { LAKE_AGAIN, LAKE_WEEKS, lakeTalk } from "./lakeTalk";
+import { WEEK_ASKS } from "./weekAsks";
+import { asking } from "./weekTalk";
 
 /** Whom sim.ts pays for each day's slot, and what. */
 const SIM_OWNER: Record<number, NpcId> = { 1: "elena", 2: "tommy", 3: "marcus", 4: "holt" };
@@ -67,13 +70,13 @@ export function yoursOf(flags: Record<string, boolean>): Yours | null {
   return by ? { how: "told", by } : { how: "found" };
 }
 /**
- * You said that every line of your own sheet matches. On a floor whose k has reached 1.00 somebody stops you, and it is
+ * You said that every line of your own sheet matches. On a floor that has been steady for a while somebody stops you, and it is
  * the person you are closest to. On any other floor nobody does. Returns what is said, and by whom.
  */
 export function signedBlind(s: GameState, kit: DayKit, away: NpcId | null = null): { who: NpcId; lines: Line[] } {
   const f = s.flags;
   const own = kit.yours!;
-  if (floorK(s).k >= 1) {
+  if (looksOut(s)) {
     const who = closest(s, [away]);
     f[dk(s.day, "match")] = true;
     f[dk(s.day, BY + who)] = true;
@@ -92,7 +95,7 @@ const missed = (s: Pick<GameState, "flags">, day: number) => !!s.flags[dk(day, "
 const unaware = (s: GameState, day: number) => missed(s, day) && !!dayKit(Math.max(1, partOf(s.flags)), day, s.plant?.type)?.yours;
 
 /**
- * You said that somebody else's two lists match, and they don't (missed.ts). On a floor whose k has reached 1.00, the person
+ * You said that somebody else's two lists match, and they don't (missed.ts). On a floor that has been steady for a while, the person
  * you are closest to asks you to read it back, once: returns the line. Anywhere else they take your word for it, and the day
  * is over: returns the talk. It isn't hiding, because you don't know.
  */
@@ -100,7 +103,7 @@ export function saidClean(s: GameState, kit: DayKit, away: NpcId | null = null):
   const f = s.flags;
   const part = Math.max(1, partOf(f));
   const again = dk(s.day, "again");
-  if (floorK(s).k >= 1 && !f[again]) {
+  if (looksOut(s) && !f[again]) {
     f[again] = true;
     return readBack(closest(s, [kit.who, away]), kit.same);
   }
@@ -200,24 +203,59 @@ export function tellLate(s: GameState, day: number): { who: NpcId; lines: Line[]
   return { who: n.who, lines: [{ speaker: "", text: `“${own}”`, mood: "even" }, ...late] };
 }
 
-/** A word on the way past, once a week has its own (weeks/). The person whose day it is says their own line. */
-export function passing(s: GameState, npc: NpcId): Line | null {
+/**
+ * On the way past, once a week has its own (weeks/): what they've got to say to you today, and what you can say back
+ * (weekAsks.ts). Two real talks a week with everybody, on two different days. The person whose day it is has a line of
+ * their own instead, and isn't up for a chat until it's sorted out. Null once they've had today's. `had` marks it.
+ *
+ * It used to be one line, then a second one, and then that second one again every time until Friday.
+ */
+export function passing(s: GameState, npc: NpcId): { lines: Line[]; had: () => void } | null {
   const w = weekText(partOf(s.flags), s.plant?.type);
   if (!w || !planned(s)) return null;
-  const kit = kitFor(s);
-  const own = kit?.small[npc];
-  if (own) return own;
-  const key = `flow:small:${npc}`;
-  const [first, then] = w.small[npc];
-  const text = s.flags[key] ? then : first;
-  s.flags[key] = true;
-  return { speaker: kitName(npc), text: typeof text === "string" ? text : two(text), mood: "even" };
+  const today = dk(s.day, `said:${npc}`);
+  if (s.flags[today]) return null;
+  const own = kitFor(s)?.small[npc];
+  if (own) return { lines: [own], had: () => { s.flags[today] = true; } };
+  const keys = [`flow:small:${npc}`, `flow:small2:${npc}`], i = keys.findIndex((k) => !s.flags[k]);
+  if (i < 0) return null;
+  const text = w.small[npc][i];
+  const line: Line = { speaker: kitName(npc), text: typeof text === "string" ? text : two(text), mood: "even" };
+  const ask = WEEK_ASKS[w.part]?.small[npc][i];
+  return { lines: ask ? asking([line], `say:p${w.part}:${npc}:${i}`, ask) : [line], had: () => { s.flags[today] = true; s.flags[keys[i]] = true; } };
 }
 
-/** By the lake on Friday: one line each, about this week and not another one. */
-export function lakeLine(s: GameState, npc: NpcId): Line | null {
-  const w = weekText(partOf(s.flags), s.plant?.type);
-  if (!w || s.ended !== "a") return null;
-  const text = w.lake[npc];
-  return { speaker: kitName(npc), text: typeof text === "string" ? text : two(text), mood: "warm" };
+// ---------------------------------------------------------------------------------------------------------------
+// Friday, by the lake (lakeTalk.ts)
+
+/** The order you reach them in, walking west. Elena is by the van, so she's last. */
+const ALONG: NpcId[] = ["priya", "tommy", "jordan", "marcus", "holt", "mabel", "elena"];
+const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+/** sim.ts counts in figures. People say the word. */
+const spoken = (t: string) => t.replace(/\b\d\b/g, (d) => COUNT[Number(d)]).replace(/^[a-z]/, (c) => c.toUpperCase());
+/** You've said good night to them. */
+export const lakeKey = (npc: NpcId): string => `flow:lake:${npc}`;
+/** Everybody who came down to the water, and the ones you haven't got to yet. */
+export const byTheLake = (s: GameState): NpcId[] => ALONG.filter((id) => slotOf(s, id).room === "gate");
+export const lakeLeft = (s: GameState): NpcId[] => byTheLake(s).filter((id) => !s.flags[lakeKey(id)]);
+
+const DAY_OF: Partial<Record<NpcId, 1 | 2 | 3 | 4>> = { elena: 1, tommy: 2, marcus: 3, jordan: 4 };
+export function lakeLines(s: GameState, npc: NpcId, sim: Line[], again: boolean): Line[] {
+  if (again) return [{ speaker: kitName(npc), text: LAKE_AGAIN[npc], mood: "warm" }];
+  const first = sim[0] ?? { text: "", mood: "even" as const };
+  const w = planned(s) ? weekText(partOf(s.flags), s.plant?.type) : null;
+  const text = w?.lake[npc];
+  const answers = w ? LAKE_WEEKS[w.part]?.[npc] : undefined;
+  const day = DAY_OF[npc];
+  return lakeTalk(
+    { npc, held: s.ended === "a", call: day ? callOf(s.flags, day) : "told", line: spoken(first.text), mood: first.mood },
+    text && answers ? { open: typeof text === "string" ? text : two(text), answers } : null,
+  );
+}
+/** The notebook on Friday evening. It names who is still waiting, and never says everyone when it isn't. */
+export function lakeNote(s: GameState): string {
+  const left = lakeLeft(s).map((id) => kitName(id));
+  if (!left.length) return "That's everybody. Elena's van, when you're ready.";
+  const list = left.length === 1 ? left[0] : `${left.slice(0, -1).join(", ")} and ${left[left.length - 1]}`;
+  return `Along the water, west. Say good night to ${list}.`;
 }
