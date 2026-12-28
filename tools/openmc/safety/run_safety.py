@@ -57,8 +57,9 @@ def run(openmc, name, make, n, counted, first, quick=False):
                      openmc=openmc.__version__, quick=quick)
             if "rack" not in name:
                 e = [float(x) for x in sp.entropy]           # it should be flat once counting starts
-                half = len(e) // 2
-                r["entropy"] = [round(sum(e[s.inactive:half + s.inactive // 2]) / max(1, len(e[s.inactive:half + s.inactive // 2])), 3), round(sum(e[-half // 2:]) / len(e[-half // 2:]), 3)]
+                e = e[s.inactive:]
+                q = max(1, len(e) // 4)
+                r["entropy"] = [round(sum(e[:q]) / q, 3), round(sum(e[-q:]) / q, 3)]     # the first quarter counted, and the last
             if len(m.tallies):
                 r["power"] = cases.power_of(sp)
     if not math.isfinite(r["k"]):

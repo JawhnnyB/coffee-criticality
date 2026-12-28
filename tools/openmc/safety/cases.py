@@ -92,21 +92,26 @@ def surfaces():
     return S
 
 
+def fissionable(box):
+    try:                                                    # 0.15 and later
+        return openmc.IndependentSource(space=box, constraints={"fissionable": True})
+    except TypeError:                                       # 0.14, which the first runs used
+        return openmc.IndependentSource(space=openmc.stats.Box(box.lower_left, box.upper_right, only_fissionable=True))
+
+
 def model_of(root, half):
     g = openmc.Geometry(root)
     m = openmc.Model(g, openmc.Materials(g.get_all_materials().values()))
-    box = openmc.stats.Box((-half, -half, 0), (half, half, P.SLICE))
-    try:                                                    # 0.15 and later
-        m.settings.source = openmc.IndependentSource(space=box, constraints={"fissionable": True})
-    except TypeError:                                       # 0.14, which the first runs used
-        m.settings.source = openmc.IndependentSource(space=openmc.stats.Box((-half, -half, 0), (half, half, P.SLICE), only_fissionable=True))
+    m.settings.source = fissionable(openmc.stats.Box((-half, -half, 0), (half, half, P.SLICE)))
     m.settings.temperature = {"method": "interpolation", "default": 293.6, "tolerance": 60}
     return m
 
 
 # ------------------------------------------------------------------------------------------------ the core
-def core(down=(), ppm=1000.0, st=HOT0, glass_in=False, power=False):
-    """The first core, a slice. down: the positions whose control rods are in. glass_in: absorber rods in every 2.4 % assembly without a cluster."""
+def core(down=(), ppm=1000.0, st=HOT0, glass_in=False, power=False, near=None):
+    """The first core, a slice. down: the positions whose control rods are in. glass_in: absorber rods in every 2.4 % assembly without a cluster.
+    near: start most of the neutrons round this position. With one rod out near the edge the neutrons gather there, and from an even
+    start they take hundreds of batches to do it. Count before they have, and the rod looks weaker than it is."""
     S, (zr, ss, h2o, aic) = surfaces(), materials(st, ppm)
     vessel = P.metal("carbon steel", 7.85, [("Fe", .99), ("Mn", .01)], st["tw"])
     load, pos, h, down = P.first_loading(), set(P.POS), P.ASSY / 2, set(down)
@@ -143,6 +148,12 @@ def core(down=(), ppm=1000.0, st=HOT0, glass_in=False, power=False):
     z = +S["lo"] & -S["hi"]
     m = model_of([openmc.Cell(fill=lat, region=-cyl[0] & z), openmc.Cell(fill=ss, region=+cyl[0] & -cyl[1] & z),
                   openmc.Cell(fill=h2o, region=+cyl[1] & -cyl[2] & z), openmc.Cell(fill=vessel, region=+cyl[2] & -cyl[3] & z)], 7.5 * P.ASSY)
+    if near:
+        x, y = (near[1] - 7) * P.ASSY, (7 - near[0]) * P.ASSY
+        a, r = m.settings.source[0], 2.5 * P.ASSY
+        b = fissionable(openmc.stats.Box((x - r, y - r, 0), (x + r, y + r, P.SLICE)))
+        a.strength, b.strength = 0.3, 0.7
+        m.settings.source = [a, b]
     if power:                                               # a square for every pin, so both the hottest assembly and the hottest pin can be read
         mesh = openmc.RegularMesh()
         mesh.dimension = (15 * 17, 15 * 17)
@@ -206,7 +217,7 @@ def everything():
         "all_in": (lambda: core(ALL), 50000, 260, 100),
     }
     for g, p in STUCK.items():
-        out[f"stuck_{g}"] = (lambda p=p: core([q for q in ALL if q != p]), 50000, 260, 100)
+        out[f"stuck_{g}"] = (lambda p=p: core([q for q in ALL if q != p], near=p), 50000, 260, 250)
     out["late_in"] = (lambda: core(LATE, power=True), 50000, 400, 100)
     for g, p in EJECT.items():
         out[f"eject_{g}"] = (lambda p=p: core([q for q in LATE if q != p], power=True), 50000, 400, 100)

@@ -10,13 +10,15 @@ python3 run_safety.py             # everything; Ctrl-C any time, run it again to
 python3 run_safety.py rack        # only the cases whose names start with rack
 ```
 
-Use the Python environment and `OPENMC_CROSS_SECTIONS` of the first runs. It needs nothing new. Results land in `safety_results.zip`. By the speed of the first runs (13 million neutrons in about 190 seconds) it's two to three hours on the owner's PC, most of it the four `glass` cases.
+Use the Python environment and `OPENMC_CROSS_SECTIONS` of the first runs. It needs nothing new. Results land in `safety_results.zip`. By the speed of the first runs (13 million neutrons in about 190 seconds) it's about three hours on the owner's PC. Ctrl-C and carry on another day works.
 
 Then put them in the game:
 
 ```bash
 python3 to_game.py safety_results.zip      # writes src/game/safety/neutronRuns.ts
 ```
+
+The numbers in the game today came from Claude's workspace: OpenMC 0.16, the same deck, a fifth of the neutrons in each batch. Your run replaces them.
 
 ## The cases
 
@@ -34,6 +36,7 @@ python3 to_game.py safety_results.zip      # writes src/game/safety/neutronRuns.
 
 - Teaching models. Not licensing or criticality-safety calculations. A real one adds the code's bias against critical experiments, the makers' tolerances, and a review.
 - Every core case is a flat slice with mirrors above and below. `all_in` gives k 0.9958 at 1,000 ppm, against 0.9954 at 975 ppm for the full 3D core of the first runs.
+- With one rod stuck out near the edge, the neutrons gather there slowly. An even start and 100 batches of warm-up gave 434 pcm for `stuck_6-0`; starting them round the stuck rod, with 250, gave 637. So the `stuck_*` cases do that. Each result carries `entropy`, the first and last quarter counted: they should match.
 - The rack is our own drawing with ordinary sizes (10.25 inch pitch, 0.020 g of boron-10 per square cm on every face). It's not any plant's.
 
 ## What a PC can and can't do for the rest

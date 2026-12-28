@@ -14,7 +14,7 @@ You asked for the accidents the NRC looks at, which ones we can model properly, 
 | Rods pulled by mistake | GDC 10, 20, 25 | The game's plant model | Good for the whole core. No bunching of power near the rods |
 | A rod thrown out | GDC 28 | OpenMC for the rod, the game for the pulse | Checked: 41 and 71 cal/g for $1.5 and $2.0 rods. The NRC's 3D study says under 40 and under 70 |
 | Pure water by mistake | GDC 10, 26 | The game | Good. It's one line of algebra |
-| Strongest rod sticks | GDC 26, 27 | OpenMC | Good for a fresh core |
+| Strongest rod sticks | GDC 26, 27 | OpenMC | Good for a fresh core. The worst one is third from the edge on the diagonal side (group 5-3), 1,162 ± 86 pcm |
 | The core pushes back | GDC 11 | OpenMC, your first 60 runs | Good, but see the water below |
 | All power lost | 10 CFR 50.63 | The game | Estimate: water and decay heat only |
 | Fresh fuel in the pool | 10 CFR 50.68 | OpenMC | Good, short of the code's own bias |
@@ -33,7 +33,7 @@ You asked for the accidents the NRC looks at, which ones we can model properly, 
 - Sizes that are typical and not from one plant: pump coastdown (half the flow in 12 s), peaking (1.55 up and 1.55 across), 47 tonnes in each steam generator, 110,000 gallons in the tank, a 1,500 tonne pool.
 - 230 cal/g is the NRC's 2007 interim limit. Regulatory Guide 1.236 (June 2020) replaced the old guide; I couldn't open the guide itself to read its final number.
 - **The rules are moving.** The NRC proposed changes to 50.46 and 50.68 on 16 July 2026 (91 FR 44560). I found no final rule on 27 December 2026. Re-read both before a release.
-- The OpenMC numbers on screen now were counted in Claude's workspace with OpenMC 0.16 and fewer neutrons. `tools/openmc/safety` is the same deck for your PC, with about five times as many.
+- The OpenMC numbers on screen now were counted in Claude's workspace with OpenMC 0.16 and fewer neutrons. `tools/openmc/safety` is the same deck for your PC, with about ten times as many. The four weakest stuck rods (near the middle, about nothing each) were run before the starting point was fixed; they don't set the answer.
 
 ## Text for owner review
 

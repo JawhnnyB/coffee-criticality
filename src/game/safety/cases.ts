@@ -61,13 +61,13 @@ const near = (a: number, limit: number) => Math.abs(a - limit) < 0.05 * limit;
 
 /** The strongest thrown-out rod our core can offer, and the rod whose sticking costs the most. */
 const most = <T,>(o: Record<string, T>, f: (t: T) => number) => Object.values(o).reduce((a, b) => (f(b) > f(a) ? b : a));
-export const worstEject = () => most(RUNS.eject, (e) => e.pcm[0]);
-export const worstStuck = () => most(RUNS.stuck, (e) => e[0]);
+export const worstEject = () => most(RUNS.eject, (e) => e.pcm[0] + 2 * e.pcm[1]);
+export const worstStuck = () => most(RUNS.stuck, (e) => e[0] + 2 * e[1]);
 
 /** What's left holding the PWR down after a trip from full power, with the strongest rod stuck out, in pcm. */
 export function shutdownMargin() {
   const rods = RUNS.rodsIn[0];
-  const stuck = worstStuck()[0];
+  const stuck = worstStuck()[0] + 2 * worstStuck()[1]; // and the count's own error, against us
   const counted = 0.9 * (rods - stuck); // a tenth off, for what the count could be wrong by
   const cooling = Math.max(-DEFECT, -(COEFF.dopplerPcmK * (PLANT.tFuelFull - 292) + COEFF.modPcmK * 16.5)); // whichever model says it costs more
   const partIn = 100; // bank D is a little way in at full power, so that much is spent
