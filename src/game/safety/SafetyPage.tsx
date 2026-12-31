@@ -100,7 +100,7 @@ export function SafetyPage({ plant, onClose }: { plant: PlantDesign; onClose?: (
           <tbody>{BEYOND.map(([q, r, w]) => <tr key={q}><td>{q}</td><td>{r}</td><td className="text-muted">{w}</td></tr>)}</tbody>
         </table>
       </section> : null}
-      <p className="ps-note">Teaching models. This is not a licensing analysis, and nobody should run a plant on it. The rules were read on 27 December 2026. The NRC proposed changes to 50.46 and 50.68 that July, so check the current text.</p>
+      <p className="ps-note">Teaching models. This is not a licensing analysis, and nobody should run a plant on it. The rules were read on 27 December 2026. The NRC proposed changes to 50.46 and 50.68 that July. They weren’t final at the end of the year, so check the current text.</p>
     </div>
   );
 }

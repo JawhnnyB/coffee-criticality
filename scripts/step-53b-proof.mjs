@@ -85,7 +85,7 @@ async function discharge(page, tag) {
     await opener.click();
   } else {
     await page.getByTestId("start-button").click();
-    const opener = page.getByRole("menuitem", { name: "Refuelling Outage" });
+    const opener = page.getByRole("menuitem", { name: "Refueling Outage" });
     await opener.waitFor({ state: "visible", timeout: 10000 });
     await opener.click();
   }

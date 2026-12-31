@@ -70,7 +70,7 @@ export function htrStatusLine(s: HtrState) {
     `power ${fmtMW(r.powerMW)}${r.decayMW > 0.02 * r.powerMW ? `, ${fmtMW(r.decayMW)} of it decay heat` : ""}`,
     `period ${fmtSur(r.sur)}`,
     `core outlet ${Math.round(r.tOut)} °C, inlet ${Math.round(r.tIn)} °C`,
-    `helium ${r.flowPct.toFixed(0)} %, ${r.heliumKgS.toFixed(2)} kg/s, blower ${s.blowerOn ? "running" : "tripped"}`,
+    `helium ${r.flowPct.toFixed(0)}%, ${r.heliumKgS.toFixed(2)} kg/s, blower ${s.blowerOn ? "running" : "tripped"}`,
     `rods ${r.rodInCm.toFixed(1)} cm in of ${RODS.stroke}`,
     `hottest fuel ${Math.round(r.maxFuel)} °C, pebbles ${Math.round(r.tModNuc)} °C, reflector ${Math.round(r.tRefl)} °C, vessel ${Math.round(r.tVessel)} °C`,
     `cavity panels ${Math.round(r.qRccsKW)} kW`,

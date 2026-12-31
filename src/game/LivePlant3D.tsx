@@ -146,7 +146,7 @@ function View({ plantRef }: { plantRef: RefObject<BwrState> }) {
           }}
         />
         <p className="pointer-events-none absolute left-2 right-2 top-1 text-[12px] text-fg" style={{ textShadow: "0 1px 3px #000" }} data-testid="lp-3d-now">
-          Pumps {r.pumpSpeedPct.toFixed(0)} % · core flow {r.coreFlowPct.toFixed(0)} % · voids {r.voidPct.toFixed(0)} % · power {r.aprm < 1 ? "under 1" : r.aprm.toFixed(0)} %
+          Pumps {r.pumpSpeedPct.toFixed(0)}% · core flow {r.coreFlowPct.toFixed(0)}% · voids {r.voidPct.toFixed(0)}% · power {r.aprm < 1 ? "under 1" : r.aprm.toFixed(0)}%
         </p>
       </div>
       <p className="mt-1 min-h-[2.6em] text-[12px] leading-snug text-fg" aria-live="polite" data-testid="lp-3d-line">

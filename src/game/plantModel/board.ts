@@ -52,9 +52,9 @@ export function sci(x: number, digits = 1) {
 
 /** Power the way the power range shows it: percent, with enough digits low down to see it move. */
 export function fmtPower(pct: number) {
-  if (pct >= 10) return `${pct.toFixed(1)} %`;
-  if (pct >= 0.1) return `${pct.toFixed(2)} %`;
-  return `${sci(pct)} %`;
+  if (pct >= 10) return `${pct.toFixed(1)}%`;
+  if (pct >= 0.1) return `${pct.toFixed(2)}%`;
+  return `${sci(pct)}%`;
 }
 export const fmtAmps = (a: number) => `${sci(a)} A`;
 export const fmtCps = (c: number | null) => (c === null ? "blocked" : c >= 1e4 ? `${sci(c)} cps` : `${Math.round(c)} cps`);
@@ -119,9 +119,9 @@ export function statusLine(s: PlantState) {
     `Tavg ${fmtF(r.tavg)}`,
     `Tref ${fmtF(r.tref)}`,
     `pressurizer ${Math.round(r.pzrPsig)} psig`,
-    `level ${r.pzrLevel.toFixed(1)} %`,
+    `level ${r.pzrLevel.toFixed(1)}%`,
     `steam ${Math.round(r.steamPsig)} psig`,
-    `turbine ${r.loadPct.toFixed(1)} %`,
+    `turbine ${r.loadPct.toFixed(1)}%`,
     `banks ${r.banks.map((b) => Math.round(b)).join("/")}`,
     `boron ${Math.round(r.boronPpm)} ppm`,
     `xenon ${Math.round(r.xenonPcm)} pcm`,

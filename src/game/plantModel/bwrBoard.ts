@@ -31,15 +31,15 @@ export const BWR_SCENARIOS: { id: BwrScenario; label: string; make: () => BwrSta
   },
   {
     id: "heating",
-    label: "Heating, 1 %",
+    label: "Heating, 1%",
     make: bwrPresetHeating,
-    goal: "Critical at 1 % with the bypass valves carrying the steam. Pull rods toward 10 %, roll and sync the turbine, and turn the mode switch to Run before the APRMs reach the 15 % setdown.",
+    goal: "Critical at 1% with the bypass valves carrying the steam. Pull rods toward 10%, roll and sync the turbine, and turn the mode switch to Run before the APRMs reach the 15% setdown.",
   },
   {
     id: "full",
     label: "Full power",
     make: bwrPresetFull,
-    goal: "3293 MWt at 100 % flow. Lower recirculation flow and watch power slide down the rod line; raise the pressure setpoint and watch the voids collapse; then trip the turbine.",
+    goal: "3293 MWt at 100% flow. Lower recirculation flow and watch power slide down the rod line; raise the pressure setpoint and watch the voids collapse; then trip the turbine.",
   },
 ];
 
@@ -86,8 +86,8 @@ export function bwrStatusLine(s: BwrState) {
     s.mode === "startup" ? `IRM ${r.irm.toFixed(0)}/125 on range ${s.irmRange}` : "mode Run",
     `dome ${Math.round(r.domePsig)} psig`,
     `level ${r.level.toFixed(0)} in`,
-    `core flow ${r.coreFlowPct.toFixed(0)} %`,
-    `voids ${r.voidPct.toFixed(1)} %`,
+    `core flow ${r.coreFlowPct.toFixed(0)}%`,
+    `voids ${r.voidPct.toFixed(1)}%`,
     `rods group ${c.group} position ${String(c.position).padStart(2, "0")}`,
     `turbine ${Math.round(r.mwe)} MWe`,
     `xenon ${Math.round(r.xenonPcm)} pcm`,

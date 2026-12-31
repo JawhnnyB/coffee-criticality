@@ -89,10 +89,10 @@ export function openmcCaveat(p: OmcPlant): string {
     case "pwr":
       return "No burnable absorber (Pyrex) rods, so the boron worth and critical boron are higher than in a real first core.";
     case "bwr":
-      return "One bundle design everywhere, and the steam voids are fixed at 0, 40 and 70 % up the core instead of following the power.";
+      return "One bundle design everywhere, and the steam voids are fixed at 0, 40 and 70% up the core instead of following the power.";
     case "msr":
       return "β-eff is for salt standing still. In the real MSRE about a third of the delayed neutrons decayed outside the core.";
     case "pebble":
-      return `50 % fuel pebbles and no impurities, boronated bricks or coolant channels, so it goes critical at about ${Math.round(OPENMC.pebble.criticalHeightCm.v)} cm of pebbles, against HTR-10's 123 cm.`;
+      return `50% fuel pebbles and no impurities, boronated bricks or coolant channels, so it goes critical at about ${Math.round(OPENMC.pebble.criticalHeightCm.v)} cm of pebbles, against HTR-10's 123 cm.`;
   }
 }

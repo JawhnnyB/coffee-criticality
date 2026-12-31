@@ -67,10 +67,10 @@ export const FLOOR_TALKS: FloorTalk[] = [
       respect: [
         ["mabel", "You cut Marcus off in the review yesterday, Reggie. Before he'd finished."],
         ["holt", "I did. You're right. I'll tell him so this morning."],
-        ["mabel", "Good. Best junior I ever trained. Worst at apologising. You're getting better."],
+        ["mabel", "Good. Best junior I ever trained. Worst at apologizing. You're getting better."],
       ],
       comfort: [
-        ["mabel", "There's my favourite director. Extra sugar today, you've earned it."],
+        ["mabel", "There's my favorite director. Extra sugar today, you've earned it."],
         ["holt", "Have I? The review went well, I suppose. Nobody raised anything."],
         ["mabel", "Nobody raised anything. Lovely. Drink up."],
       ],
@@ -345,7 +345,7 @@ export const FLOOR_TALKS: FloorTalk[] = [
         ["mabel", "Tell him about the pump that turned over. He needs the story more than the yelling."],
       ],
       comfort: [
-        ["mabel", "How's my favourite grump?"],
+        ["mabel", "How's my favorite grump?"],
         ["tommy", "Grumpy. Knees hurt. Everything's fine."],
         ["mabel", "That's the spirit."],
       ],

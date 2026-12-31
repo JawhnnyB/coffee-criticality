@@ -7,7 +7,6 @@
  * Rod and channel: 17×17 fuel, 193 assemblies, 264 rods each, BEAVRS sizes, the same as the OpenMC models.
  */
 import { BORON, COEFF, moderatorTemp, NI, PLANT, presetHfp, stepPlant } from "../plantModel/model";
-import { DECAY_GROUPS } from "../plantModel/decay";
 import { decayFor, decayStep, kineticsStepWith, precursorsWith, scaleGroups } from "../plantModel/core";
 import { hLiquid } from "../plantModel/water";
 import { GEN_TIME_PWR, KEEPIN_U235 } from "../academy/physics";
@@ -325,10 +324,19 @@ export function dilution({ marginPcm, criticalPpm, worthPcmPpm, waterKg = BORON.
 
 /* ------------------------------------------------------- decay heat sums */
 
+/**
+ * Decay heat for a safety sum: the NRC review plan's own fit (NUREG-0800 9.2.5, Branch Technical Position ASB 9-2,
+ * p. 9.2.5-9), for a core that never stopped running. [A, a per second], in MeV a fission out of 200. The live plant and the Academy
+ * use Way–Wigner, which runs up to a third below this in the first hour, so 20 % on top of it would still have been short.
+ */
+export const ASB92 = [
+  [0.598, 1.772], [1.65, 0.5774], [3.1, 6.743e-2], [3.87, 6.214e-3], [2.33, 4.739e-4], [1.29, 4.81e-5],
+  [0.462, 5.344e-6], [0.328, 5.716e-7], [0.17, 1.036e-7], [0.0865, 2.959e-8], [0.114, 7.585e-10],
+] as const;
 /** Share of full power still coming out t seconds after shutdown, after a long run. */
-export const decayAt = (t: number) => DECAY_GROUPS.reduce((a, g) => a + g.a * Math.exp(-g.lambda * t), 0);
+export const decayAt = (t: number) => ASB92.reduce((s, [A, a]) => s + A * Math.exp(-a * t), 0) / 200;
 /** Joules of decay heat from shutdown to t, for a core that ran at `mw`. */
-export const decayJoules = (t: number, mw: number) => mw * 1e6 * DECAY_GROUPS.reduce((a, g) => a + (g.a / g.lambda) * (1 - Math.exp(-g.lambda * t)), 0);
+export const decayJoules = (t: number, mw: number) => (mw * 1e6 * ASB92.reduce((s, [A, a]) => s + (A / a) * (1 - Math.exp(-a * t)), 0)) / 200;
 
 /** All power gone. Typical four-loop sizes. */
 export const BLACKOUT = {

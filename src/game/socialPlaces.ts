@@ -35,7 +35,7 @@ export const BACKDROPS: Record<string, Backdrop> = Object.fromEntries(
   [
     bd("flash-mabel", "memory", "Memory · the old control room, 3 a.m.", "The old analog control room at night. A young Mabel stands at the console; a dented kettle steams on its hot plate."),
     bd("flash-jordan", "memory", "Memory · his last night at the old plant", "A locker room at two in the morning. One locker stands open and empty; a grocery bag sits on the bench."),
-    bd("flash-elena", "memory", "Memory · the plant lot, 5:20 a.m.", "A camper van in a dark car park before dawn. A flashlight glows in the cab; the child seat in the back is empty."),
+    bd("flash-elena", "memory", "Memory · the plant lot, 5:20 a.m.", "A camper van in a dark parking lot before dawn. A flashlight glows in the cab; the child seat in the back is empty."),
     bd("flash-tommy", "memory", "Memory · the kitchen table, years ago", "A kitchen table with a small cake and torn comics paper. Tommy sits at it; a child stands beside him."),
     bd("flash-marcus", "memory", "Memory · his first year as senior", "A meeting room. Slide nine is on the screen. Holt sits at the table; Marcus stands by the screen."),
     bd("flash-priya", "memory", "Memory · her first walkdown", "A dim pipe space. Priya shines a flashlight at a valve hidden behind a pipe, painted over."),
@@ -126,10 +126,10 @@ export const MEMORIES: Record<ToyNpc, Memory> = {
   },
   priya: {
     after: 1,
-    known: "Her first walkdown: ten minutes with a torch, sure she was lost. The valve was behind the pipe. She knelt to read the tag, and the boots got their first scuff.",
+    known: "Her first walkdown: ten minutes with a flashlight, sure she was lost. The valve was behind the pipe. She knelt to read the tag, and the boots got their first scuff.",
     lines: [
       { speaker: "Priya", text: "My first walkdown, these boots were so new they squeaked. Everybody heard me coming down the stairs.", mood: "wry" },
-      { speaker: "Priya", text: "Ten minutes with a torch, looking for a valve the drawing swore was on the left. I was sure it was me that was lost.", mood: "soft" },
+      { speaker: "Priya", text: "Ten minutes with a flashlight, looking for a valve the drawing swore was on the left. I was sure it was me that was lost.", mood: "soft" },
       { speaker: "Priya", text: "Then I got down on my knees and looked behind the pipe. First scuff. I've never trusted a clean pair since.", mood: "warm" },
     ],
   },

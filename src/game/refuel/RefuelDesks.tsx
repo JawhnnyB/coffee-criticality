@@ -91,7 +91,7 @@ function Desk({
 }) {
   return (
     <div className="absolute inset-0 z-30 overflow-y-auto bg-[#1a1410]/85 px-3 pb-28 pt-16 sm:px-8" data-testid={testId}>
-      <div className="mx-auto max-w-4xl border-8 border-[#1a1410] p-4 shadow-[0_0_0_4px_#c4783a] sm:p-6" style={{ background: PAPER, color: INK }}>
+      <div className="on-paper mx-auto max-w-4xl border-8 border-[#1a1410] p-4 shadow-[0_0_0_4px_#c4783a] sm:p-6" style={{ background: PAPER, color: INK }}>
         <div className="font-mono text-xs tracking-widest text-[#8a4820]">
           {kicker} · {practice ? "practice" : "Friday"} · teaching only
         </div>
@@ -203,7 +203,7 @@ export function BundleBench({
       onAbort={onAbort}
       onSign={() => onDone(r.hottestPin, bundle)}
       canSign={ok || practice}
-      signLabel={practice ? "Done practising" : ok ? "Sign the bundle" : "Not yet within limits"}
+      signLabel={practice ? "Done practicing" : ok ? "Sign the bundle" : "Not yet within limits"}
     >
       <div className="mb-3 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Pin to place">
         {(["L", "H", "G"] as const).map((p) => (
@@ -268,7 +268,7 @@ export function BundleBench({
             <div className="font-mono text-[11px] text-[#6a4a32]">Axial power, top of the core at the top (12 nodes)</div>
             <AxialBars values={r.power} max={2} color="#d9822b" testId="bundle-axial" />
             <div className="mt-1 font-mono text-[10px] text-[#6a4a32]">
-              Void, bottom → top: {r.voidFrac.map((v) => `${Math.round(v * 100)}`).join(" · ")} %
+              Void, bottom → top: {r.voidFrac.map((v) => `${Math.round(v * 100)}`).join(" · ")}%
             </div>
           </div>
           <Checklist items={list} testId="bundle-checks" />
@@ -385,7 +385,7 @@ export function PassDesk({
       onAbort={onAbort}
       onSign={() => onDone(r.k, plan)}
       canSign={ok || practice}
-      signLabel={practice ? "Done practising" : ok ? "Sign the settings" : "Not yet within limits"}
+      signLabel={practice ? "Done practicing" : ok ? "Sign the settings" : "Not yet within limits"}
     >
       <div className="grid gap-4 sm:grid-cols-[1fr_1fr]">
         <div className="space-y-3">
@@ -454,8 +454,8 @@ export function SaltDesk({
   const ok = list.every((c) => c.ok);
   const W = 320;
   const H = 120;
-  const lo = 620;
-  const hi = 680;
+  const lo = 610;
+  const hi = 690;
   const y = (t: number) => H - ((Math.max(lo, Math.min(hi, t)) - lo) / (hi - lo)) * H;
   const x = (h: number) => (h / (7 * 24)) * W;
   const points = run.hours.map((h, i) => `${x(h).toFixed(1)},${y(run.tempC[i]).toFixed(1)}`).join(" ");
@@ -471,7 +471,7 @@ export function SaltDesk({
       art={
         <DeskArt
           testId="salt-art"
-          caption="The pump bowl. The spray ring throws salt into the helium so xenon comes out (the dots leaving to the right). The salt's colour is its temperature, played through your week. The thermometer's green is the band."
+          caption="The pump bowl. The spray ring throws salt into the helium so xenon comes out (the dots leaving to the right). The salt's color is its temperature, played through your week. The thermometer's green is the band."
           paint={(g, t) => A.paintSaltBowl(g, { sparge: plan.sparge, spargeMax: S.LIMITS.spargeMax, tempC: run.tempC, lowC: S.BAND.lowC, highC: S.BAND.highC }, t)}
         />
       }
@@ -489,7 +489,7 @@ export function SaltDesk({
       onAbort={onAbort}
       onSign={() => onDone(run.maxC, plan)}
       canSign={ok || practice}
-      signLabel={practice ? "Done practising" : ok ? "Sign the week" : "Not yet within the band"}
+      signLabel={practice ? "Done practicing" : ok ? "Sign the week" : "Not yet within the band"}
     >
       <div className="grid gap-4 sm:grid-cols-[1fr_1fr]">
         <div className="space-y-3">

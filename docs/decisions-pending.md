@@ -2,6 +2,14 @@
 
 Conservative choices made so the work could continue. Nothing here is a tuned sim number.
 
+## The review (31 December 2026, Claude, the owner said to apply it and push to main)
+
+Everything changed and why: `docs/audit/2026-12-31-review/README.md`. Three things to know:
+
+- **The safety page reads worse than it did**, because its decay heat was too low. It uses the NRC's own curve now. The same rules are still met.
+- **The salt desk is tighter.** Its temperature coefficient had no source. It's ORNL's measured −13.1 pcm/°C now, not −20. **My choice:** the band stayed at 645 to 655 °C. If salt Fridays feel too hard, widen the band, not the number.
+- **American spelling everywhere**, and "3.1%" with no space. **My choice:** Mabel's "love" and "fellow" stayed. That's how she talks.
+
 ## Safety analysis (27 December 2026)
 
 You asked for the accidents the NRC looks at, which ones we can model properly, what your PC can run, and whether our reactor meets the rules. It's a screen now: "Run the safety analysis" on the last page of the builder, and a tab in Results on the computer.
@@ -16,7 +24,7 @@ You asked for the accidents the NRC looks at, which ones we can model properly, 
 | Pure water by mistake | GDC 10, 26 | The game | Good. It's one line of algebra |
 | Strongest rod sticks | GDC 26, 27 | OpenMC | Good for a fresh core. The worst one is third from the edge on the diagonal side (group 5-3), 1,162 ± 86 pcm |
 | The core pushes back | GDC 11 | OpenMC, your first 60 runs | Good, but see the water below |
-| All power lost | 10 CFR 50.63 | The game | Estimate: water and decay heat only |
+| All power lost | 10 CFR 50.63 | The game | Estimate: water and decay heat only. The decay heat is the NRC's own curve since 31 December |
 | Fresh fuel in the pool | 10 CFR 50.68 | OpenMC | Good, short of the code's own bias |
 | The pool loses cooling | GDC 61 | The game | Estimate |
 | The biggest pipe breaks | 10 CFR 50.46 | The game | Only how long there is with no water. It gives no verdict, on purpose |
@@ -723,7 +731,7 @@ Rules: `docs/STYLE-RULES.md`. Evidence: `docs/audit/2026-12-22-art-overhaul/`.
 The owner asked for all three on 22 December. Words and numbers in it that are AI-drafted and still need a yes:
 
 - **Regulation notes:** the one-line "about" and the main points for ten parts of 10 CFR (`src/game/nrcIndex.ts`). The titles were read on eCFR and nrc.gov and match. The points were read from eCFR, some from copies dated October 2026. This replaces the old rule that no title shows until the owner checks it.
-- **ALARA:** the Part 20 page says the NRC proposed replacing the ALARA rule in July 2026 and that no final rule was out in early December. Re-check before any release.
+- **ALARA:** the Part 20 page says the NRC proposed replacing the ALARA rule in July 2026 and that no final rule was out at the end of December. Re-check before any release.
 - **Notes beside numbers:** the short "what the page prints" lines in the Academy (`prints` in `curriculum.ts`).
 - **Four numbers changed** to match their page: listed in `docs/audit/2026-12-22-sources-browser/pages.md`.
 - **Short diagram labels and captions** in the Academy, cut or moved so they can be read.

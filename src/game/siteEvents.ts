@@ -132,11 +132,11 @@ export const SITE_EVENTS: ShiftEvent[] = [
     id: "pebble-jam",
     kind: "pebble",
     title: "Pebble jam in the discharge",
-    trigger: "Online fuelling, a pebble in the discharge line.",
+    trigger: "Online fueling, a pebble in the discharge line.",
     weight: 1,
     panel: "Discharge counter stuck. Burnup on that pebble stops moving.",
     hall: "The loading tube is dark. Core arrows still move if the blower is up.",
-    right: "In this model, fuelling stops, the blower stays on, and the line is clear before the next pass.",
+    right: "In this model, fueling stops, the blower stays on, and the line is clear before the next pass.",
     wrong: "In this model, another pebble is forced in. The line stays jammed.",
   },
   {

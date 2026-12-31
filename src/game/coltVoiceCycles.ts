@@ -13,7 +13,7 @@ export const COLT_LINES_CYCLES: Record<string, string> = {
   "Yes. A mistake told by the man who made it is a different thing to read. I will tell the board to ask him.":
     "Agreed. I'll ask the board to let him tell it himself, first thing. A mistake in his own words reads completely differently.",
   "The board will ask about the feedwater error. What will you say?":
-    "They'll ask about the feedwater error. Want to practise it on me?",
+    "They'll ask about the feedwater error. Want to practice it on me?",
   "Good. Say it in that order. The number first.":
     "That's the one. Number first, then what you changed. You'll be great.",
   "You will be fine on Friday. Everyone likes you.":
@@ -32,8 +32,8 @@ export const COLT_LINES_CYCLES: Record<string, string> = {
     "I came in early so the night crew would see me. Did it help, or did it just make Jordan nervous?",
   "Then I will do it every restart. And I will bring coffee, so it looks less like an inspection.":
     "Then I'll do it every restart, and I'll bring breakfast so it feels less like an inspection.",
-  "Yes. What happened first, then who. I have it the wrong way round with people. I will practise it on Jordan.":
-    "Yes. What happened first, then who. I'll practise it, and you can tell me when I slip.",
+  "Yes. What happened first, then who. I have it the wrong way round with people. I will practice it on Jordan.":
+    "Yes. What happened first, then who. I'll practice it, and you can tell me when I slip.",
   "I read it. You logged the camera time and the alarm time. That gap is why we have rovers. Thank you.":
     "I read it. You logged the camera time and the alarm time. That gap is why we have rovers. I read it out this morning.",
   "Restart went well, I hear.":

@@ -91,17 +91,16 @@ interface Saved {
 }
 
 function readSaved(): Saved {
+  const fresh: Saved = { custom: null, useCustom: false, history: [], draft: null, draftCycle: 2, discharged: null };
   try {
     const raw = localStorage.getItem(STORE);
-    if (raw) {
-      const v = JSON.parse(raw) as Saved;
-      if ((v as Partial<Saved>).discharged === undefined) v.discharged = null; // older saves have no field
-      return v;
-    }
+    // An older or half-written save can be short of fields, so it goes on top of a clean one.
+    const v = raw ? (JSON.parse(raw) as Partial<Saved> | null) : null;
+    if (v && typeof v === "object") return { ...fresh, ...v, history: Array.isArray(v.history) ? v.history : [], discharged: v.discharged ?? null };
   } catch {
     // Private mode or a broken entry: start clean.
   }
-  return { custom: null, useCustom: false, history: [], draft: null, draftCycle: 2, discharged: null };
+  return fresh;
 }
 
 function writeSaved(v: Saved) {
@@ -242,7 +241,7 @@ function DischargePick({ eoc, onConfirm }: { eoc: Core; onConfirm: (ids: number[
           {DISCHARGE_RULE}
         </p>
         <p style={SMALL}>
-          Selected {sel.length} of {DISCHARGE_COUNT}. Dark grey is 1.6%. The number is burnup, in GWd/t, once it is past 10.
+          Selected {sel.length} of {DISCHARGE_COUNT}. Dark gray is 1.6%. The number is burnup, in GWd/t, once it is past 10.
         </p>
         <div style={{ marginTop: 8 }}>
           <Btn primary disabled={sel.length !== DISCHARGE_COUNT} onClick={() => onConfirm(sel)} testId="outage-discharge-confirm">
@@ -310,7 +309,7 @@ function FridayPlan({
         {laid && notes ? (
           <p style={{ ...SMALL, margin: "6px 0 0" }} data-testid="outage-friday-rules">
             Priya laid it out with two rules the hall&apos;s small core doesn&apos;t need. Fresh fuel without absorber rods goes on the outer flats
-            ({notes.toFlats} {notes.toFlats === 1 ? "orbit" : "orbits"} moved): inside a real core, unpoisoned fresh fuel is a peak. And the very centre holds the most-burned fuel
+            ({notes.toFlats} {notes.toFlats === 1 ? "orbit" : "orbits"} moved): inside a real core, unpoisoned fresh fuel is a peak. And the very center holds the most-burned fuel
             ({notes.toCentre} {notes.toCentre === 1 ? "orbit" : "orbits"}): &quot;inside&quot; means the middle ring, not the middle. Everything else follows your plan.
           </p>
         ) : null}
@@ -378,7 +377,7 @@ export function OutageApp({ s }: { s: GameState }) {
   if (!saved.tutorialSeen && !saved.draft && saved.history.length === 0) {
     return (
       <div className="app-pad" style={FIELD} data-testid="outage-tutorial">
-        <p style={{ margin: 0 }}>Refuelling Outage · Cycle 1</p>
+        <p style={{ margin: 0 }}>Refueling Outage · Cycle 1</p>
         {CYCLE1_TUTORIAL.slice(0, 3).map((line) => (
           <p key={line} style={SMALL}>
             {line}
@@ -436,7 +435,7 @@ export function OutageApp({ s }: { s: GameState }) {
   if (!plantLoaded) {
     return (
       <div className="app-pad" style={FIELD} data-testid="app-outage">
-        <p style={{ margin: 0 }}>Refuelling Outage</p>
+        <p style={{ margin: 0 }}>Refueling Outage</p>
         <p style={SMALL}>Running Cycle 1 with your lattice data, to find where the burned fuel stands…</p>
       </div>
     );
@@ -502,7 +501,7 @@ export function OutageApp({ s }: { s: GameState }) {
 
   return (
     <div className="app-pad" style={FIELD} data-testid="app-outage">
-      <p style={{ margin: 0, fontSize: "var(--text-body)" }}>Refuelling Outage · Cycle {cycle}</p>
+      <p style={{ margin: 0, fontSize: "var(--text-body)" }}>Refueling Outage · Cycle {cycle}</p>
       {cycle === 2 && !discharging ? (
         <FridayPlan
           map={s.plant?.shuffleMap}
@@ -588,7 +587,7 @@ export function OutageApp({ s }: { s: GameState }) {
             })}
           </div>
           <p style={{ ...SMALL, marginTop: 4 }}>
-            {view === "fuel" ? "Gold: fresh (% enrichment · absorber rods). Grey: burned (GWd/t). Lower-right quarter; the centre is top-left." : "Assembly power at the start of the cycle, core average 1.00."}
+            {view === "fuel" ? "Gold: fresh (% enrichment · absorber rods). Gray: burned (GWd/t). Lower-right quarter; the center is top-left." : "Assembly power at the start of the cycle, core average 1.00."}
           </p>
         </div>
 
@@ -635,7 +634,7 @@ export function OutageApp({ s }: { s: GameState }) {
                 </p>
               ) : null}
               <p style={SMALL}>
-                FΔH estimate {result.fdh.toFixed(2)} (assembly peak × {PIN_FACTOR}, pins not modelled); the plant's limit is {FDH_LIMIT}. Read it against the plant's pattern in the same simulator, not as a licence check.
+                FΔH estimate {result.fdh.toFixed(2)} (assembly peak × {PIN_FACTOR}, pins not modeled); the plant's limit is {FDH_LIMIT}. Read it against the plant's pattern in the same simulator, not as a license check.
               </p>
               <Letdown
                 runs={[

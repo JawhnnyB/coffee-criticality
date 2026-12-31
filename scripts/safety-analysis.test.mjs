@@ -65,12 +65,14 @@ test("boron dilution is the textbook sum", () => {
   near(d.left + d.alarm, d.lost, 1e-6, "alarm and after");
 });
 
-test("decay heat: the sum matches Way and Wigner, and a blackout goes the way studies say", () => {
+test("decay heat: the NRC's own curve, never under Way and Wigner, and a blackout goes the way studies say", () => {
+  // Worked by hand from the table on p. 9.2.5-9 of ASB 9-2 (docs/audit/2026-12-31-review).
+  for (const [t, pct] of [[10, 4.995], [60, 3.716], [100, 3.374], [3600, 1.329], [86400, 0.496], [518400, 0.317]]) near(100 * M.decayAt(t), pct, 0.002, `share at ${t} s`);
   const ww = (t, T = 365 * 86400) => 0.0622 * (t ** -0.2 - (t + T) ** -0.2);
-  for (const t of [100, 3600, 86400]) near(M.decayAt(t) / ww(t), 1, 0.01, `share at ${t} s`);
+  for (const t of [1, 10, 60, 600, 3600, 86400, 604800]) assert.ok(M.decayAt(t) > ww(t), `not under it at ${t} s`);
   near(M.decayJoules(7200, 1) - M.decayJoules(3600, 1), 1e6 * 3600 * M.decayAt(5200), 4e5 * 3600 * 0.01, "an hour of it");
   const b = M.blackout(3411);
-  assert.ok(b.dry > 3600 && b.dry < 7200, `steam generators dry at ${b.dry / 60} min`);
+  assert.ok(b.dry > 45 * 60 && b.dry < 7200, `steam generators dry at ${b.dry / 60} min`);
   assert.ok(b.bare > b.dry + 1800 && b.bare < 4 * 3600);
   assert.ok(b.tankLasts > 4 * 3600);
 });

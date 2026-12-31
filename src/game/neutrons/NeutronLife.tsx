@@ -439,7 +439,7 @@ function PathPart({ life, kind, x, picker }: { life: Life; kind: Kind; x: string
       <button type="button" className="btn-primary mt-3" data-testid="path-next" onClick={() => setN(n + 1)}>
         Next neutron
       </button>
-      <p className="ps-note">White is fast, grey is slowing down, purple is slow.{p.thinned ? " This one is so long that some of its bumps are left out of the drawing." : ""}</p>
+      <p className="ps-note">White is fast, gray is slowing down, purple is slow.{p.thinned ? " This one is so long that some of its bumps are left out of the drawing." : ""}</p>
     </Section>
   );
 }

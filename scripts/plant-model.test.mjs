@@ -413,8 +413,8 @@ test("boron: dilution and boration run at the stated rates and the core sees the
 test("board readouts: log-meter notation, the clock, and reactivity bookkeeping that starts at zero", () => {
   const B = M.B;
   assert.equal(B.sci(0.00123), "1.2×10⁻³");
-  assert.equal(B.fmtPower(1e-3), "1.0×10⁻³ %");
-  assert.equal(B.fmtPower(42.42), "42.4 %");
+  assert.equal(B.fmtPower(1e-3), "1.0×10⁻³%");
+  assert.equal(B.fmtPower(42.42), "42.4%");
   assert.equal(B.fmtCps(null), "blocked");
   assert.equal(B.clock(3723), "T+01:02:03");
   assert.equal(B.decadeLabel(-4), "10⁻⁴");

@@ -26,17 +26,17 @@ export const SITE_TEXT: Record<SiteKind, Record<SiteLineKey, string>> = {
     whyThermal: "It is why this site is a PWR and not a fast reactor, and why steam in a BWR is not just a heat story. The thing that carries heat is also the thing that slows neutrons. One law.",
     voidStep: "BWR void is the same sentence in steam. This site is a PWR. Void is not a knob here.",
     heatLeaves:
-      "On this site (PWR): Q = ṁ × cp × ΔT. Cold leg in, downcomer down, core up, hot leg out. Primary stays liquid at ~16 MPa classroom. Teaching model — not a license.",
+      "On this site (PWR): Q = ṁ × cp × ΔT. Cold leg in, downcomer down, core up, hot leg out. The primary stays liquid at 15.5 MPa, a classroom value. Teaching model — not a license.",
     windowReactor: "The vessel has names. CRDMs from above.",
     loopHeader: "PRIMARY LOOP  ·  PWR  ·  teaching only",
     loopCaption:
-      "Vessel. Core. Hot leg. SG. PZR. RCP. Cold leg · downcomer. Q = ṁ × cp × ΔT. ~16 MPa liquid. CRDM from above. Not a license.",
+      "Vessel. Core. Hot leg. SG. PZR. RCP. Cold leg · downcomer. Q = ṁ × cp × ΔT. 15.5 MPa liquid. CRDM from above. Not a license.",
     anatomy:
-      "Reactor pressure vessel — thick steel, ~16 MPa classroom\nCRDMs on the head — rods from above\nDowncomer annulus · core barrel · fuel assemblies\nHot leg · steam generator U-tubes (heat leaves here)\nCold leg · reactor coolant pump\nPressurizer — keeps the primary from boiling",
+      "Reactor pressure vessel — thick steel, 15.5 MPa here\nCRDMs on the head — rods from above\nDowncomer annulus · core barrel · fuel assemblies\nHot leg · steam generator U-tubes (heat leaves here)\nCold leg · reactor coolant pump\nPressurizer — keeps the primary from boiling",
     fluids:
-      "IN cold leg → downcomer → lower plenum → core up → OUT hot leg → steam generator. PWR classroom ~16 MPa, liquid. BWR boils in-vessel instead. Teaching only.",
+      "IN cold leg → downcomer → lower plenum → core up → OUT hot leg → steam generator. The PWR here is 15.5 MPa, liquid. BWR boils in-vessel instead. Teaching only.",
     vesselPlain:
-      "The reactor pressure vessel is steel thick enough to hold the courier at temperature and pressure. Low-alloy carbon steel, stainless-clad on the wet face (a few millimetres — corrosion, not strength). Coolant hits the core barrel, down the downcomer, up the fuel, out the hot-leg nozzle. That path is the loop. Fast neutrons embrittle the beltline; plants treat the tank as irreplaceable. We draw a teaching cutaway. You do not walk into it.",
+      "The reactor pressure vessel is steel thick enough to hold the courier at temperature and pressure. Low-alloy carbon steel, stainless-clad on the wet face (a few millimeters — corrosion, not strength). Coolant hits the core barrel, down the downcomer, up the fuel, out the hot-leg nozzle. That path is the loop. Fast neutrons embrittle the beltline; plants treat the tank as irreplaceable. We draw a teaching cutaway. You do not walk into it.",
     coolantStepPwr: "PWR: keep it liquid. Pressure is a promise.",
     steamPath:
       "Fragments dump kinetic energy as heat in the pellet. That heat has to reach the clad, then the water, then the steam generator. Q = ṁ cp ΔT still applies.",
@@ -49,13 +49,13 @@ export const SITE_TEXT: Record<SiteKind, Record<SiteLineKey, string>> = {
     whyThermal: "It is why this site is a thermal BWR and not a fast reactor, and why steam in this core is not just a heat story. The thing that carries heat is also the thing that slows neutrons. One law.",
     voidStep: "BWR void is the same sentence in steam. This site is a BWR. Void is the knob here: recirc flow sweeps voids out, k rises, power follows.",
     heatLeaves:
-      "On this site (BWR): the core boils. Recirc flow sets the voids. Steam goes up the risers and out to the turbine. No steam generator. Rods come in from below. ~7 MPa classroom. Teaching model — not a license.",
+      "On this site (BWR): the core boils. Recirc flow sets the voids. Steam goes up the risers and out to the turbine. No steam generator. Rods come in from below. About 7 MPa, a classroom value. Teaching model — not a license.",
     windowReactor: "The vessel has names. No CRDMs on the head. Rods from below.",
     loopHeader: "PRIMARY LOOP  ·  BWR  ·  teaching only",
     loopCaption:
       "Vessel. Core. Steam to the turbine. Feedwater back. No steam generator. No pressurizer. Rods from below. Not a license.",
     anatomy:
-      "Reactor vessel — boils inside, ~7 MPa classroom\nNo CRDMs on the head — rods from below\nSteam separators and dryers above the core\nMain steam line to the turbine\nFeedwater back to the downcomer\nRecirc pumps — the power knob in the power range",
+      "Reactor vessel — boils inside, about 7 MPa here\nNo CRDMs on the head — rods from below\nSteam separators and dryers above the core\nMain steam line to the turbine\nFeedwater back to the downcomer\nRecirc pumps — the power knob in the power range",
     fluids:
       "Feedwater in → downcomer → core up, boiling → steam out the main steam line. No steam generator. Teaching only.",
     vesselPlain:

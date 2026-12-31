@@ -63,7 +63,7 @@ export function LoadingPuzzles({ onClose }: { enrich?: number; onClose: () => vo
 
   return (
     <div className="absolute inset-0 z-30 overflow-y-auto bg-[#1a1410]/85 px-3 pb-28 pt-16 sm:px-8">
-      <div className="mx-auto max-w-3xl border-8 border-[#1a1410] bg-[#f3e6d0] p-4 shadow-[0_0_0_4px_#c4783a] sm:p-6" data-testid="loading-puzzles">
+      <div className="on-paper mx-auto max-w-3xl border-8 border-[#1a1410] bg-[#f3e6d0] p-4 shadow-[0_0_0_4px_#c4783a] sm:p-6" data-testid="loading-puzzles">
         <p className="font-mono text-xs tracking-widest text-[#8a4820]">LOADING PUZZLES · teaching only</p>
         <h2 className="font-display mt-2 text-2xl text-[#1a1410]">Ten cores</h2>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#3a2818]">{PUZZLE_LINES.note}</p>

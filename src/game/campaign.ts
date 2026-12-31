@@ -247,9 +247,9 @@ export function isOutageWeek(week: number, kind: PlantType = "pwr") {
 
 const FRIDAY_NAME: Record<FridayJob, string> = {
   legacy: "Friday: fuel shuffle",
-  shuffle: "Friday: refuelling outage",
+  shuffle: "Friday: refueling outage",
   fluxmap: "Friday: flux map",
-  bundle: "Friday: refuelling outage, bundle bench",
+  bundle: "Friday: refueling outage, bundle bench",
   tip: "Friday: TIP traces",
   passes: "Friday: pass-count review",
   salt: "Friday: salt review",
@@ -276,7 +276,7 @@ function bwrWeek(b: CycleWeek): Pick<CycleWeek, "line" | "numbers"> {
           : `Start of cycle ${b.cycle}. No boron in a BWR: control blades and gadolinia hold the fresh fuel down. Power leans to the bottom, where the water hasn't boiled yet.`
         : b.phase === "moc"
           ? "Middle of cycle. The gadolinia is burning out and the bottom burns first, so the power shape climbs the core. The blade pattern is swapped every few weeks so no bundle burns unevenly beside a blade."
-          : "End of cycle. The blades are nearly all out and the bottom is well burned, so power sits higher in the core. Friday the reactor comes down for refuelling.";
+          : "End of cycle. The blades are nearly all out and the bottom is well burned, so power sits higher in the core. Friday the reactor comes down for refueling.";
   return { line, numbers: `Core void ≈ 40% · Blades: A/B sequence · Gadolinia left ≈ ${gad}% · No soluble boron` };
 }
 
@@ -306,12 +306,12 @@ function saltWeek(week: number): Pick<CycleWeek, "line" | "numbers" | "label" | 
     : week <= 2
       ? "Fresh salt. Fission products are only starting to build. Xenon leaves as a gas in the pump bowl, so it matters far less than in a solid-fuel core."
       : week <= 4
-        ? "The salt is ageing. Lanthanides, fission products that soak up neutrons and don't leave as gas, are building. Cleanup is how they come out."
+        ? "The salt is aging. Lanthanides, fission products that soak up neutrons and don't leave as gas, are building. Cleanup is how they come out."
         : "Old salt. Without cleanup, the lanthanides now take more fresh fuel every day just to stand still.";
   return {
     line,
     phase: eq ? "eq" : "moc",
-    label: `${weekOnWall(week, false)} · ${eq ? "Equilibrium salt" : "The salt is ageing"}`,
+    label: `${weekOnWall(week, false)} · ${eq ? "Equilibrium salt" : "The salt is aging"}`,
     numbers: `Salt outlet ≈ 650 °C · Lanthanides ≈ ${Math.round(saltWeekStart(dayWeek(week)).lanth)} pcm · No outages`,
   };
 }
@@ -354,7 +354,7 @@ function pwrWeek(week: number): CycleWeek {
           : `Start of cycle ${cycle}. Boron near ${boronPpm} ppm holds the fresh fuel down. The moderator temperature coefficient is only slightly negative, so a temperature swing moves power less than it will later.`
         : phase === "moc"
           ? `Middle of cycle. Boron is down to about ${boronPpm} ppm and falling about 4 ppm a day as the fuel burns. The quiet week, and the best one for getting to know people.`
-          : `End of cycle. Boron is nearly gone, about ${boronPpm} ppm. Temperature does most of the work now, and the coefficient is at its most negative. Friday the reactor comes down for refuelling.`;
+          : `End of cycle. Boron is nearly gone, about ${boronPpm} ppm. Temperature does most of the work now, and the coefficient is at its most negative. Friday the reactor comes down for refueling.`;
   return {
     week: w,
     cycle,
@@ -525,7 +525,7 @@ export function verdictCard(v: Verdict, week: number, plant: PlantId, kind: Plan
         body: [
           "Friday evening. You write it by hand, because that's how you'd want someone to tell you.",
           "Holt reads it twice. Holt: I won't argue. You gave this floor two weeks of chances it didn't give you back. That's on us. I'll sign it.",
-          "Mabel walks you to the car park and doesn't say goodbye. Mabel: There's a plant up the coast. Same kind of people. Different man in the chair. Go and see what you build there, love.",
+          "Mabel walks you to the parking lot and doesn't say goodbye. Mabel: There's a plant up the coast. Same kind of people. Different man in the chair. Go and see what you build there, love.",
           "This is an ending. The floor stayed afraid, and you chose not to stay with it. That's a real choice people make, and it's an honest one.",
         ],
         next: "Start at Colt's plant",

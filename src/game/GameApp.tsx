@@ -1,5 +1,6 @@
 "use client";
 
+import { CAN_SAVE } from "./storageGuard"; // first: files below read storage as they load
 import { useEffect, useMemo, useRef, useState, lazy, Suspense, type MutableRefObject, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { UserButton } from "@/lib/auth/gates";
@@ -674,9 +675,10 @@ export function GameApp() {
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", clear);
-    document.addEventListener("visibilitychange", () => {
+    const hidden = () => {
       if (document.visibilityState !== "visible") clear();
-    });
+    };
+    document.addEventListener("visibilitychange", hidden);
 
     window.__controlsTest = {
       getX: () => stateRef.current.x,
@@ -2015,6 +2017,7 @@ export function GameApp() {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", clear);
+      document.removeEventListener("visibilitychange", hidden);
       window.removeEventListener("cc-plant-download", onPlantDl);
       holdBox.port1.close();
       holdBox.port2.close();
@@ -2669,6 +2672,7 @@ export function GameApp() {
 
         {ART.menu && (mode === "menu" || mode === "splash") && (
           <PixelMenu
+            canSave={CAN_SAVE}
             saved={saved}
             saveNote={formatSaveNote(saved ? peekSave() : null)}
             onBegin={() => {

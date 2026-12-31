@@ -84,7 +84,7 @@ export const HOSTS: Record<string, Host> = {
       spare: [["That counts. A spare's the harder one, honestly.", "soft"], ["Cleaned it up. Nice.", "warm"]],
       split: [["Oh, that's a rotten one to be left with. Pick a side.", "wry"]],
       gutter: [["Gutter. I did three in a row on Thursday, you're fine.", "wry"], ["It drifts. Start a board further over.", "even"]],
-      few: [["You've got another ball.", "even"], ["Catch the front one a little off its nose. Dead centre goes straight through.", "even"]],
+      few: [["You've got another ball.", "even"], ["Catch the front one a little off its nose. Dead center goes straight through.", "even"]],
     },
   },
   fish: {
@@ -160,7 +160,7 @@ export const HOSTS: Record<string, Host> = {
     who: "priya",
     hello: [["Seven pebbles. A real one goes round about six times before it's done.", "even"], ["Wait for the gate. It isn't in a hurry and neither are you.", "even"]],
     on: {
-      core: [["Middle of the bed. That one got the flux it came for.", "warm"], ["Centre. Good.", "warm"]],
+      core: [["Middle of the bed. That one got the flux it came for.", "warm"], ["Center. Good.", "warm"]],
       round: [["Back up the tube. It's not spent yet.", "even"], ["That's a second pass. They do that.", "even"]],
       out: [["Out at the edge. Fewer neutrons there, they leak.", "even"]],
       gate: [["It hit the gate.", "wry"]],

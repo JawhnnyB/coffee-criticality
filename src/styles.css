@@ -226,6 +226,21 @@
   background: transparent;
 }
 
+/* The same two buttons on a cream desk. Their own colors are for dark panels, where the ghost's cream words show and the
+   other's cream fill stands out. On paper both disappeared. */
+.on-paper .btn-ghost {
+  color: #16110d;
+  border-color: #3a2818;
+}
+.on-paper .btn-ghost:hover {
+  background: #e8d5b8;
+}
+.on-paper .btn-primary {
+  background: #c4783a;
+  color: #16110d;
+  border: 1px solid #3a2818;
+}
+
 /* Live plant: a pressed toggle or a held lever reads as lit, like a backlit switch. Scoped to the board. */
 .live-plant .btn-ghost[aria-pressed="true"] {
   background: color-mix(in oklab, var(--color-good) 30%, transparent);
@@ -1018,6 +1033,10 @@
 }
 .ps-table thead th { color: #b8b0a4; border-color: #443d49; }
 .ps-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* On a phone the last column ran off the panel: headings may break, and nothing pads the right edge. */
+.ps-table th.ps-num { white-space: normal; }
+.ps-table th:last-child,
+.ps-table td:last-child { padding-right: 0; }
 /* The safety analysis: accidents down the side when there's room, over the detail when there isn't. */
 @container (min-width: 820px) {
   .sf-cols { grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); align-items: start; }

@@ -142,7 +142,7 @@ export const FLOOR_TALKS_CYCLE3: FloorTalk[] = [
         ["holt", "Someone told me people go quiet when I walk in. I wanted to see what it was like to stay."],
       ],
       respect: [
-        ["mabel", "You went and apologised to Marcus. He told me. He couldn't believe it."],
+        ["mabel", "You went and apologized to Marcus. He told me. He couldn't believe it."],
         ["holt", "It took thirty seconds. I have been saving it up for ten years."],
         ["mabel", "There's my best junior. Have a biscuit, Reggie."],
       ],
@@ -332,8 +332,8 @@ export const FLOOR_TALKS_CYCLE3: FloorTalk[] = [
     scene: "Marcus has caught Jordan at the lockers. He's been working up to this.",
     lines: {
       guarded: [
-        ["marcus", "I snapped at you over the dose sticker. Weeks ago. I apologised, but badly."],
-        ["jordan", "You apologised twice, honestly. It's fine."],
+        ["marcus", "I snapped at you over the dose sticker. Weeks ago. I apologized, but badly."],
+        ["jordan", "You apologized twice, honestly. It's fine."],
         ["marcus", "It wasn't fine. I want to do it once, properly."],
       ],
       respect: [
@@ -407,7 +407,7 @@ export const FLOOR_TALKS_CYCLE3: FloorTalk[] = [
     with: "elena",
     n: 2,
     title: "Who reads the log",
-    scene: "Elena's teaching her relief to read the night log in the van with a torch. Priya's come along to watch.",
+    scene: "Elena's teaching her relief to read the night log in the van with a flashlight. Priya's come along to watch.",
     lines: {
       guarded: [
         ["priya", "Why the van? You could read it at the desk."],
@@ -554,7 +554,7 @@ export const FLOOR_TALKS_CYCLE3: FloorTalk[] = [
     },
     ask: "Tommy's going to give that keychain away. What should I tell him?",
     trust: { label: "Tell him the apprentice will treasure it.", reply: "He will. I'll make sure the kid knows what it means. Honestly, I might cry." },
-    callout: { label: "Tell him to give it in front of everyone.", reply: "Yeah. Not in a corner. In front of the crew, so we all know what we're handing on. I'll organise it. With cake." },
+    callout: { label: "Tell him to give it in front of everyone.", reply: "Yeah. Not in a corner. In front of the crew, so we all know what we're handing on. I'll organize it. With cake." },
     says: { about: "tommy", text: "Jordan says Tommy's going to give his keychain to the apprentice, and it's the nicest thing he's seen on site." },
   },
 ];

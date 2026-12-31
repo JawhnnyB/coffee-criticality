@@ -192,17 +192,17 @@ function PwrBoard({ colorSafe }: { colorSafe: boolean }) {
         <Read k="Tavg" v={fmtF(r.tavg)} sub={`${r.tavg.toFixed(1)} °C`} id="lp-tavg" />
         <Read k="Tref" v={fmtF(r.tref)} sub={`Tavg ${devF >= 0 ? "+" : "−"}${Math.abs(devF).toFixed(1)} °F`} id="lp-tref" warn={s.load > 0.15 && Math.abs(devF) > 5} />
         <Read k="Pressurizer" v={`${Math.round(r.pzrPsig)} psig`} sub={`${r.pzrMPa.toFixed(2)} MPa`} id="lp-pzr" warn={r.pzrPsig < 2210 || r.pzrPsig > 2310} />
-        <Read k="Pzr level" v={`${r.pzrLevel.toFixed(1)} %`} sub={`program ${r.levelProgram.toFixed(1)} %`} id="lp-level" />
+        <Read k="Pzr level" v={`${r.pzrLevel.toFixed(1)}%`} sub={`program ${r.levelProgram.toFixed(1)}%`} id="lp-level" />
         <Read k="T-hot / T-cold" v={`${Math.round(r.tHot * 1.8 + 32)} / ${Math.round(r.tCold * 1.8 + 32)} °F`} id="lp-loop" />
         <Read k="Fuel average" v={fmtF(r.tFuel)} id="lp-fuel" />
-        <Read k="Heaters · spray" v={`${Math.round(r.heatersKW)} kW · ${Math.round(r.sprayPct)} %`} id="lp-pzrctl" />
+        <Read k="Heaters · spray" v={`${Math.round(r.heatersKW)} kW · ${Math.round(r.sprayPct)}%`} id="lp-pzrctl" />
         <Read k="Charging" v={`${Math.round(r.chargingGpm)} gpm`} id="lp-charging" />
       </Section>
       <Section title="Secondary">
         <Read k="Thermal" v={`${Math.round(r.thermalMW)} MW`} sub={`decay ${Math.round(r.decayMW)} MW`} id="lp-thermal" />
         <Read k="Steam" v={`${Math.round(r.steamPsig)} psig`} sub={`${r.steamMPa.toFixed(2)} MPa`} id="lp-steam" />
-        <Read k="Turbine" v={`${r.loadPct.toFixed(1)} %`} sub={`set ${r.loadSetPct.toFixed(0)} %`} id="lp-load" />
-        <Read k="Steam dumps" v={`${r.dumpPct.toFixed(1)} %`} id="lp-dumps" />
+        <Read k="Turbine" v={`${r.loadPct.toFixed(1)}%`} sub={`set ${r.loadSetPct.toFixed(0)}%`} id="lp-load" />
+        <Read k="Steam dumps" v={`${r.dumpPct.toFixed(1)}%`} id="lp-dumps" />
       </Section>
 
       <div className="mt-3 border border-good/30 px-3 py-2 text-xs">
@@ -263,7 +263,7 @@ function PwrBoard({ colorSafe }: { colorSafe: boolean }) {
 
         <Panel title="Turbine">
           <p className="text-xs text-good/80">
-            Load {r.loadPct.toFixed(1)} % · set {r.loadSetPct.toFixed(0)} % · 5 %/min
+            Load {r.loadPct.toFixed(1)}% · set {r.loadSetPct.toFixed(0)}% · 5%/min
           </p>
           <div className="mt-2 grid grid-cols-4 gap-2">
             {[-10, -1, 1, 10].map((d) => (

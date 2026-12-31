@@ -329,7 +329,7 @@ const SMALL: Record<2 | 3 | 4 | 5, Partial<Record<NpcId, (p: Past) => Small>>> =
       ],
     }),
     tommy: () => ({
-      open: "Do me a favour. Wear the good boots. Not those.", mood: "wry", // OWNER
+      open: "Do me a favor. Wear the good boots. Not those.", mood: "wry", // OWNER
       ask: [
         ["What's wrong with these?", "Nothing, if you like tripping on a grating in front of Priya. Take mine. They're ugly, and they grip."],
         ["Have you been in there?", "Lots of times, with a wrench. I still go quiet for a second when I walk in. Don't tell the pumps."],

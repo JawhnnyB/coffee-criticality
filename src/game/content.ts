@@ -493,7 +493,7 @@ export const ROOM_INTROS: RoomIntro[] = [
     talk: [
       {
         speaker: "Holt",
-        text: "One favour on day one. Not how you feel about it, only what you saw. Can you do that?",
+        text: "One favor on day one. Not how you feel about it, only what you saw. Can you do that?",
         mood: "sharp",
         choices: [
           { id: "holt-line", label: "Yes. Times and places.", reply: "Thank you. You'd be surprised how rare that is.", trust: 2 },
@@ -935,7 +935,7 @@ export function talkLines(
     return [
       { speaker: "Holt", text: "Ah. The core designer. I've been meaning to find you. I'm bad at hellos, so I'll skip it.", mood: "even" },
       { speaker: "Holt", text: "Reginald Holt. I run the site. People tell me what they think I want to hear. It makes me expensive to talk to.", mood: "even" },
-      { speaker: "Holt", text: "So, a favour on day one. If you see something wrong, bring me the time, the place, and what you saw.", mood: "even" },
+      { speaker: "Holt", text: "So, a favor on day one. If you see something wrong, bring me the time, the place, and what you saw.", mood: "even" },
       {
         speaker: "Holt",
         text: "Not how you feel about it. Can you do that?",
@@ -1047,7 +1047,7 @@ export function talkLines(
             "Don't worry. I won't tell anyone you're an engineer.",
             "Say the four words for me. Isolate. Lock. Tag. Try.",
             "Don't tell him I said so. He's all right, underneath.",
-            "Do me a favour. Wear the good boots. Not those.",
+            "Do me a favor. Wear the good boots. Not those.",
             "Keep an eye out for me, would you? I can't be everywhere.",
           ]),
           mood: "even",
@@ -1217,7 +1217,7 @@ export function talkLines(
         text: spin(day, [
           "How's the first day? Survived Holt yet? He's not as scary as he looks. He's exactly as scary as he looks.",
           "Elena gave me this job when nobody else would look at me. If she asks you for a check, do it properly.",
-          "Marcus snapped at me over a sticker this morning. Then he apologised. Twice. Weird day.",
+          "Marcus snapped at me over a sticker this morning. Then he apologized. Twice. Weird day.",
           "Somebody left a log unsigned last night. That sort of thing makes my stomach go funny. Old reasons.",
           "Outage week. Everything's loud and everyone's tired. Perfect conditions for missing stuff.",
         ]),
@@ -1270,7 +1270,7 @@ function welcomeBack(npc: NpcId, flags: Record<string, boolean>): Line[] {
   }
   if (npc === "holt") {
     return [
-      { speaker: "Holt", text: "Welcome back. Same favour as last week: times and places.", mood: "even" },
+      { speaker: "Holt", text: "Welcome back. Same favor as last week: times and places.", mood: "even" },
       {
         speaker: "Holt",
         text: flags.holtBoard ? "Your seat on the review board is still yours. Last vote, as before." : "I read every line you wrote last week. Twice. Thank you.",
@@ -1412,7 +1412,7 @@ export const STILLS: Record<string, { src: string; title: string; body: string; 
   window_lake: still("/art/gen/stills/plate_lake.png?v=key", "Master's Power Station", "North glass. The lake holds."),
   window_control: still("/art/gen/stills/look_control.png?v=look4", "Control glass", "Board A from the hall."),
   window_reactor: still("/art/gen/stills/look_reactor.png?v=look4", "Core window", "The vessel has names. CRDMs from above."),
-  pwr: still("/art/gen/stills/plate_pwr.png?v=loops", "PWR loop (this site)", "CRDMs on the head. Cold down the downcomer, core up, hot to the steam generator. Primary stays liquid ~16 MPa."),
+  pwr: still("/art/gen/stills/plate_pwr.png?v=loops", "PWR loop (this site)", "CRDMs on the head. Cold down the downcomer, core up, hot to the steam generator. Primary stays liquid at 15.5 MPa."),
   bwr: still("/art/gen/stills/plate_bwr.png?v=loops", "BWR — teaching comparison", "One vessel does the boiling. Rods from below. ~7 MPa."),
   pebble: still("/art/gen/stills/plate_pebble.png?v=loops", "Pebble / TRISO — teaching comparison", "Fuel as 6 cm pebbles. Helium is the courier. The SiC is the pressure vessel of the particle."),
   msr: still("/art/gen/stills/plate_msr.png?v=loops", "MSR — teaching comparison", "Thermal circulating fuel. FLiBe + UF4, 7Li, freeze plug, off-gas. β_eff is smaller than β."),

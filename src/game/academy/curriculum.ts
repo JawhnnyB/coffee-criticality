@@ -86,9 +86,9 @@ export const CURRICULUM: Topic[] = [
     priya: "Everything on this floor starts with one split. Learn where its energy goes, and the rest of the plant makes sense.",
     plain: [
       "A slow neutron hits a uranium-235 nucleus. The nucleus wobbles, splits into two smaller nuclei (fission fragments), and throws out two or three fast neutrons, about 2.4 on average.",
-      "One split releases about 200 MeV. More than 80% of it is the motion of the two fragments. They stop within a fraction of a millimetre inside the fuel pellet, and that stopping is heat. A power plant is a machine for carrying that heat away.",
+      "One split releases about 200 MeV. More than 80% of it is the motion of the two fragments. They stop within a fraction of a millimeter inside the fuel pellet, and that stopping is heat. A power plant is a machine for carrying that heat away.",
       "Not all of it arrives at once. About 6.5% comes later, as the radioactive fragments decay. That late share is decay heat, and it is why a shut-down core still has to be cooled.",
-      "The neutrinos (about 10 MeV) pass straight through the Earth. That energy is lost to every reactor ever built.",
+      "The neutrinos (about 10 MeV) get away, and nearly all of them pass straight through the Earth. That energy is lost to every reactor ever built.",
     ],
     diagram: "fission",
     diagramNote: "The bar is one fission's energy to scale. The line splits what arrives at the instant of fission from what arrives later by decay.",
@@ -138,7 +138,7 @@ export const CURRICULUM: Topic[] = [
     priya: "k is a story told six times over. Each factor is one way a neutron can win or lose.",
     plain: [
       "Follow one generation of neutrons from birth to the next fissions. Every way a neutron can be lost or multiplied is one factor, and multiplying the six gives k, the number of next-generation neutrons per neutron now.",
-      "ε (fast fission, ≈ 1.03): a few fast neutrons split U-238 before they slow down. p (resonance escape, ≈ 0.75–0.85): slowing down, they must get past U-238's capture resonances. f (thermal utilisation, ≈ 0.9): of the slow neutrons absorbed, the share absorbed in fuel rather than water, cladding or boron. η (≈ 1.8–2.0 for low-enriched fuel): new fast neutrons per slow neutron absorbed in fuel.",
+      "ε (fast fission, ≈ 1.03): a few fast neutrons split U-238 before they slow down. p (resonance escape, ≈ 0.75–0.85): slowing down, they must get past U-238's capture resonances. f (thermal utilization, ≈ 0.9): of the slow neutrons absorbed, the share absorbed in fuel rather than water, cladding or boron. η (≈ 1.8–2.0 for low-enriched fuel): new fast neutrons per slow neutron absorbed in fuel.",
       "Those four make k∞, the k of an infinite lattice with nowhere to leak. A fresh, hot, unborated lattice runs k∞ ≈ 1.3. The last two factors are the chances of not leaking out while fast and while slow, and they turn k∞ into k_eff.",
       "Operators hold k_eff = 1. Everything above 1 in the fresh fuel is excess reactivity, and boron, burnable absorbers and rods hold it down until the fuel burns.",
     ],
@@ -148,17 +148,17 @@ export const CURRICULUM: Topic[] = [
     numbers: [
       { label: "k_eff", value: "ε · p · f · η · P_FNL · P_TNL", cites: [{ ref: "DOE2", page: "NP-03 p. 10", pdf: 34 }] },
       { label: "ε, fast fission factor", value: "≈ 1.03", cites: [{ ref: "DOE2", page: "NP-03 p. 3", pdf: 27 }] },
-      { label: "f, thermal utilisation", value: "≈ 0.95 unborated, ≈ 0.88–0.92 with BOC boron", cites: [{ ref: "DOE2", page: "NP-03 p. 6", pdf: 30 }], approx: "Teaching values for this diagram. DOE's worked example on that page gives 0.932." },
+      { label: "f, thermal utilization", value: "≈ 0.95 unborated, ≈ 0.88–0.92 with BOC boron", cites: [{ ref: "DOE2", page: "NP-03 p. 6", pdf: 30 }], approx: "Teaching values for this diagram. DOE's worked example on that page gives 0.932." },
       { label: "η, low-enriched fuel", value: "≈ 1.8–2.0", cites: [{ ref: "DOE2", page: "NP-03 p. 7", pdf: 31 }], approx: "DOE prints 2.07 for pure U-235 and 1.96 at 10% enrichment. Power-reactor fuel, at 3–5%, sits lower." },
       { label: "k∞, fresh hot lattice", value: "≈ 1.3", approx: "Usual range 1.25–1.4, set by enrichment and burnable absorber." },
-      { label: "k∞, this game's PWR pin (OpenMC)", value: `${n(O.pwr.pinKinf.v, 3)} at 3.1 %, hot, with 975 ppm boron`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
+      { label: "k∞, this game's PWR pin (OpenMC)", value: `${n(O.pwr.pinKinf.v, 3)} at 3.1%, hot, with 975 ppm boron`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
     ],
     questions: [
       {
         id: "lifecycle-boron",
         ask: "Boron is added to the coolant. Which factor drops most?",
         choices: [
-          { label: "f, the thermal utilisation", ok: true, why: "Boron in the water absorbs slow neutrons, so a smaller share of absorptions happen in fuel." },
+          { label: "f, the thermal utilization", ok: true, why: "Boron in the water absorbs slow neutrons, so a smaller share of absorptions happens in fuel." },
           { label: "η, the reproduction factor", ok: false, why: "η belongs to the fuel itself: neutrons out per neutron absorbed in fuel. Boron is not in the fuel." },
           { label: "ε, the fast fission factor", ok: false, why: "ε is about fast neutrons splitting U-238. Boron works on slow ones." },
         ],
@@ -338,7 +338,7 @@ export const CURRICULUM: Topic[] = [
     still: "reactor",
     priya: "A rod doesn't make power. It decides how many neutrons the fuel gets to keep.",
     plain: [
-      "A control rod is a strong neutron absorber (silver-indium-cadmium in a Westinghouse RCCA) that slides into the core from above. In, it soaks up neutrons, so fewer reach the fuel and k falls. Pull it out and the rod absorbs fewer, more reach the fuel, the thermal utilisation f rises, and k rises.",
+      "A control rod is a strong neutron absorber (silver-indium-cadmium in a Westinghouse RCCA) that slides into the core from above. In, it soaks up neutrons, so fewer reach the fuel and k falls. Pull it out and the rod absorbs fewer, more reach the fuel, the thermal utilization f rises, and k rises.",
       "Position is counted in steps withdrawn: 0 is fully in, about 228 is fully out, and each step is 5/8 inch. The control banks are pulled A, then B, C and D, with about 100 steps of overlap, and inserted in the reverse order. Bank D leads, so at full power it sits near the top.",
       "A rod is worth most where the flux is highest, in the middle of the core. Worth per step (differential worth) is a bell; total worth inserted (integral worth) is an S-curve. A step near the top or bottom barely matters; a step through mid-core counts most.",
       "All the rods together hold roughly 7,000–9,000 pcm in a large PWR, and a single bank can hold up to a couple of thousand. Insertion limits keep enough worth ready to shut down and stop the power shape from skewing.",
@@ -368,7 +368,7 @@ export const CURRICULUM: Topic[] = [
         id: "rods-out",
         ask: "Pulling a rod out raises k because:",
         choices: [
-          { label: "The rod absorbs fewer neutrons, so more reach the fuel", ok: true, why: "The absorber leaves the flux, and the thermal utilisation f goes up." },
+          { label: "The rod absorbs fewer neutrons, so more reach the fuel", ok: true, why: "The absorber leaves the flux, and the thermal utilization f goes up." },
           { label: "The fuel absorbs fewer neutrons", ok: false, why: "Backwards: the fuel gets more neutrons, not fewer." },
           { label: "The rod gives off neutrons when it moves", ok: false, why: "Rods only absorb." },
         ],
@@ -445,7 +445,7 @@ export const CURRICULUM: Topic[] = [
       { label: "Doppler coefficient (typical)", value: "≈ −1 to −3 pcm/°F", cites: [{ ref: "CATAWBA", page: "Table 4-5, page 1 of 2" }, { ref: "WTSM21", page: "Figure 2.1-5, p. 2.1-10" }], prints: "Catawba requires −0.9 or more negative early and −1.2 late. The NRC figure is marked −1.2." },
       { label: "Doppler, this game's PWR (OpenMC)", value: `${signed(perF(O.pwr.dopplerPcmPerK.v), 1)} pcm/°F (${signed(O.pwr.dopplerPcmPerK.v, 2)} pcm/K), hot zero power`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
       { label: "MTC, this game's PWR (OpenMC)", value: `${signed(perF(O.pwr.mtcPcmPerK.v), 1)} pcm/°F (${signed(O.pwr.mtcPcmPerK.v, 1)} ± ${n(O.pwr.mtcPcmPerK.s ?? 0, 1)} pcm/K) at hot zero power, 975 ppm`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
-      { label: "Void coefficient, this game's BWR (OpenMC)", value: `${signed(O.bwr.voidCoeff0to40PcmPerPct.v, 0)} pcm per % void up to 40 %, ${signed(O.bwr.voidCoeff40to70PcmPerPct.v, 0)} from 40 to 70 %`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
+      { label: "Void coefficient, this game's BWR (OpenMC)", value: `${signed(O.bwr.voidCoeff0to40PcmPerPct.v, 0)} pcm per % void up to 40%, ${signed(O.bwr.voidCoeff40to70PcmPerPct.v, 0)} from 40 to 70%`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
       { label: "Salt temperature, this game's molten salt reactor (OpenMC)", value: `${signed(O.msr.saltCoeffPcmPerK.v, 1)} pcm/K; graphite ${signed(O.msr.graphiteCoeffPcmPerK.v, 1)} pcm/K`, cites: [{ ref: "OPENMC_RUN", page: "all 60 cases in summary.csv" }] },
       { label: "MTC, BOC HFP (typical)", value: "≈ 0 to −10 pcm/°F", cites: [{ ref: "CATAWBA", page: "Table 4-5, page 1 of 2" }], prints: "Above 70% power it must be −0.233 or more negative." },
       { label: "MTC, EOC HFP (typical)", value: "≈ −25 to −45 pcm/°F", cites: [{ ref: "CATAWBA", page: "Table 4-5, page 1 of 2" }, { ref: "SALEM", page: "Table 4.3-2, page 1 of 2" }], prints: "Catawba allows −24 to −51. Salem prints down to −44." },
@@ -540,7 +540,7 @@ export const CURRICULUM: Topic[] = [
       "Every watt made in the core has to be carried away, every second. The rule is Q = ṁ · c_p · ΔT: heat equals mass flow times heat capacity times temperature rise.",
       "In a 4-loop PWR, about 18,000 kg of water a second enters the vessel near 292 °C and leaves near 325 °C. The pressurizer holds the system at 15.5 MPa (2250 psia) so it can't boil. That carries 3,411 MW.",
       "If flow falls at the same power, ΔT has to rise. If power rises at the same flow, so does ΔT. Steam generators hand the heat to a second loop, which boils at about 6–7 MPa and drives the turbine.",
-      "Averaged over the core, each metre of fuel rod makes about 18 kW (5.4 kW per foot). The hottest spots run more than twice that, which is why peaking is limited.",
+      "Averaged over the core, each meter of fuel rod makes about 18 kW (5.4 kW per foot). The hottest spots run more than twice that, which is why peaking is limited.",
     ],
     diagram: "heat",
     diagramNote: "The temperatures come straight from Q = ṁ c_p ΔT with c_p ≈ 5.4 kJ/kg·K. Drop the flow or raise the power and watch the hot leg.",
@@ -614,13 +614,13 @@ export const CURRICULUM: Topic[] = [
     priya: "The rods stop the fission. Nothing stops the decay. Cooling is the job after the trip.",
     plain: [
       "When the rods drop, fission power falls away within a minute or two, but the fission products already in the fuel keep decaying, and that decay is heat.",
-      "Right after shutdown it is about 6–7% of full power. After a minute it is about 2.5%, after an hour about 1–1.5%, after a day about 0.4%, after a week about 0.2%. For a 3,411 MW core, an hour after a trip still means roughly 35–50 MW.",
+      "Right after shutdown it is about 6–7% of full power. After a minute it is about 2.5–3.5%, after an hour about 1–1.5%, after a day about 0.4%, after a week about 0.2%. For a 3,411 MW core, an hour after a trip still means roughly 35–50 MW.",
       "No control can switch it off; only cooling removes it. Three Mile Island (1979) and Fukushima Daiichi (2011) were both cooling failures after the reactors had already shut down.",
       "It is why a molten salt reactor's drain tank still has to be cooled, why spent fuel sits under water, and why half the night board watches cooling, not power.",
     ],
     diagram: "decay",
     diagramNote: "The curve is the Way–Wigner fit (good from about 10 s to 100 days) for a core that ran a year. Engineers use the ANS-5.1 standard for design.",
-    approx: ["Way–Wigner is a fit. It can differ from the ANS-5.1 standard by tens of percent at some times, which is why the one-hour figure is quoted anywhere from 1% to 1.5%."],
+    approx: ["Way–Wigner is a fit, and in the first hour it runs low. The curve in the NRC's review plan gives about 3.6% at one minute and 1.3% at one hour, against 2.5% and 1.0% here."],
     numbers: [
       { label: "Way–Wigner", value: "P/P₀ ≈ 0.0622 [t^−0.2 − (t + T)^−0.2]", cites: [{ ref: "WAYWIGNER", page: NO_PAGES }], approx: "A fit, not a law. Published versions of the front number run from about 0.062 to 0.066." },
       { label: "At shutdown", value: "≈ 6–7%", cites: [{ ref: "DOEHT", page: "HT-02 p. 52" }, { ref: "DOE2", page: "NP-04 p. 33", pdf: 125 }], prints: "One DOE handbook prints about 7%. The other prints 5 to 6%." },
@@ -665,8 +665,8 @@ export const CURRICULUM: Topic[] = [
     priya: "The average never melts. The hottest pin decides what the whole core is allowed to do.",
     plain: [
       "Power isn't even across the core. The limits are set by the hottest spots, measured as peaking factors (the hottest value divided by the average).",
-      "F_Q(Z), the heat flux hot channel factor, is the hottest local spot. It guards the fuel centreline and the cladding temperature in an accident, and is limited to about 2.3–2.5. F_ΔH, the nuclear enthalpy rise hot channel factor, is the hottest whole rod. It guards against DNB, and is limited to about 1.5–1.65.",
-      "DNB (departure from nucleate boiling) is when bubbles stop leaving the cladding and merge into a vapour film. The film insulates, heat transfer collapses, and the cladding temperature jumps by hundreds of degrees. DNBR is the margin to it; its limit depends on the correlation used (for example 1.30 for W-3, 1.17 for WRB-1).",
+      "F_Q(Z), the heat flux hot channel factor, is the hottest local spot. It guards the fuel centerline and the cladding temperature in an accident, and is limited to about 2.3–2.5. F_ΔH, the nuclear enthalpy rise hot channel factor, is the hottest whole rod. It guards against DNB, and is limited to about 1.5–1.65.",
+      "DNB (departure from nucleate boiling) is when bubbles stop leaving the cladding and merge into a vapor film. The film insulates, heat transfer collapses, and the cladding temperature jumps by hundreds of degrees. DNBR is the margin to it; its limit depends on the correlation used (for example 1.30 for W-3, 1.17 for WRB-1).",
       "Rods in the top of the core push power to the bottom (negative axial offset), so axial flux difference is held in a band. Across the core, the loading pattern sets the radial shape: fresh fuel inside, burned fuel on the rim (low leakage) saves neutrons and spares the vessel, but makes inner peaks that burnable absorbers have to control.",
     ],
     diagram: "axial",
@@ -701,7 +701,7 @@ export const CURRICULUM: Topic[] = [
     ],
     desk: ["Fq"],
     bench: ["shuffle"],
-    seen: "The Friday shuffle and the refuelling outage's F_ΔH map.",
+    seen: "The Friday shuffle and the refueling outage's F_ΔH map.",
     refs: ["WTSM22", "SALEM", "TS_FQ"],
   },
   {
@@ -712,7 +712,7 @@ export const CURRICULUM: Topic[] = [
     still: "barriers",
     priya: "Every barrier is somebody's job. Know which one your work could open.",
     plain: [
-      "Fission products are kept from the public by barriers in series. US regulation counts three in a water reactor: the fuel cladding, the reactor coolant pressure boundary, and the containment. The IAEA's defence-in-depth view adds the ceramic fuel pellet as a fourth. Both are right; say which you mean.",
+      "Fission products are kept from the public by barriers in series. US regulation counts three in a water reactor: the fuel cladding, the reactor coolant pressure boundary, and the containment. The IAEA's defense-in-depth view adds the ceramic fuel pellet as a fourth. Both are right; say which you mean.",
       "Other designs place them differently. In a pebble bed, each TRISO particle's silicon carbide and carbon coatings are the main barrier. In a molten salt reactor, the salt itself holds many fission products chemically. The primary boundary, the reactor cell and the facility containment do the rest, and an off-gas system catches the noble gases. The graphite there is a moderator, not a barrier.",
       "Spent fuel sits in a pool with at least 23 feet (about 7 m) of water over it. The water shields, cools, and scrubs iodine if an assembly is ever damaged.",
       "The blue glow is Cherenkov light: electrons moving faster than light does in water. In a spent fuel pool they come mostly from gamma rays knocking electrons loose (Compton scattering). It glows because the fuel is radioactive, not because it is hot.",
