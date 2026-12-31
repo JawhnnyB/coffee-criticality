@@ -77,7 +77,7 @@ export const FLOOR_TALKS_CYCLE2: FloorTalk[] = [
       distrust: [
         ["priya", "Three of these marks are people reporting each other. Not themselves."],
         ["mabel", "I chalk what's said, love. I can't chalk why."],
-        ["priya", "Then maybe you need a second colour."],
+        ["priya", "Then maybe you need a second color."],
       ],
       fear: [
         ["mabel", "No marks since the outage. Not one."],
@@ -165,7 +165,7 @@ export const FLOOR_TALKS_CYCLE2: FloorTalk[] = [
     },
     ask: "I came in early so the night crew would see me. Did it help, or did it just make Jordan nervous?",
     trust: { label: "It helped. He saw you'd come to listen.", reply: "Then I will do it every restart. And I will bring coffee, so it looks less like an inspection." },
-    callout: { label: "Ask him about the pump before you ask if he was there.", reply: "Yes. What happened first, then who. I have it the wrong way round with people. I will practise it on Jordan." },
+    callout: { label: "Ask him about the pump before you ask if he was there.", reply: "Yes. What happened first, then who. I have it the wrong way round with people. I will practice it on Jordan." },
     says: { about: "jordan", text: "Holt says Jordan's restart log had the camera time and the alarm time, and the gap is why rovers exist." },
   },
   {
@@ -294,7 +294,7 @@ export const FLOOR_TALKS_CYCLE2: FloorTalk[] = [
     scene: "Elena's at the maintenance board with a work package. Tommy can tell from her face it isn't good.",
     lines: {
       guarded: [
-        ["elena", "The try step on pump 1B wasn't initialled during the outage."],
+        ["elena", "The try step on pump 1B wasn't initialed during the outage."],
         ["tommy", "Who hung it?"],
         ["elena", "One of yours. I wanted you to hear it before I asked him."],
       ],
@@ -330,7 +330,7 @@ export const FLOOR_TALKS_CYCLE2: FloorTalk[] = [
     with: "mabel",
     n: 2,
     title: "The interview tie",
-    scene: "Marcus is at the café in a tie, practising answers under his breath. Mabel's pretending not to listen.",
+    scene: "Marcus is at the café in a tie, practicing answers under his breath. Mabel's pretending not to listen.",
     lines: {
       guarded: [
         ["marcus", "Mabel. Honestly. Do I sound like I'm reading a script?"],
@@ -340,7 +340,7 @@ export const FLOOR_TALKS_CYCLE2: FloorTalk[] = [
       respect: [
         ["mabel", "Tell me your feedwater story. The way you'd tell the board."],
         ["marcus", "I was off by a percent and a bit. I told the new engineer before I told the floor. Then I told the board."],
-        ["mabel", "Good. Now tell it without apologising four times. Once is plenty, love."],
+        ["mabel", "Good. Now tell it without apologizing four times. Once is plenty, love."],
       ],
       comfort: [
         ["mabel", "You'll walk it, Marcus. You're the cleverest lad on the site."],
@@ -477,7 +477,7 @@ export const FLOOR_TALKS_CYCLE2: FloorTalk[] = [
     },
     ask: "Marcus would rather be clever than honest when he's scared. How do I help him?",
     trust: { label: "Remind him the board picked him because of the honesty.", reply: "Yes. They read his file. They know. I'll tell him the honest answer is the one they're waiting for." },
-    callout: { label: "Tell him the printing-error answer is a hide.", reply: "It is. I'll say it to him straight, the way he'd want someone to say it to me. Then we'll practise the true one." },
+    callout: { label: "Tell him the printing-error answer is a hide.", reply: "It is. I'll say it to him straight, the way he'd want someone to say it to me. Then we'll practice the true one." },
     says: { about: "marcus", text: "Priya says Marcus checks his own work like it's somebody else's, and is still bad at it." },
   },
   {

@@ -484,7 +484,7 @@ export const WEEK_9: WeekText = {
       stops: [["sheet", "your sheet", "control", "board"], ["plan", "the core design", "reactor", "core"], ["book", "your notebook, Monday's page", "engineering", "shuffle"]],
       a: ["Your sheet", "Setpoints for {the restart|full power}", "Prepared by: you", "It looks very official, typed. Copy it down.", "The core design is beside it. They're both yours. Read them anyway."],
       b: ["The core design", "What the core requires", "In your own writing", "Your own page, with a coffee ring on it. Copy it down.", "Your sheet is beside it. They're both yours. Read them anyway."],
-      rows: [["power", "Full power", "100 %", "100 %"], ["num", "{Critical boron|Feedwater temp|Helium outlet|Salt outlet}", "{1,340 ppm|128 °C|570 °C|560 °C}", "{1,430 ppm|218 °C|750 °C|650 °C}"], ["rods", "Rods left in", "{none|4|6|1}", "{none|4|6|1}"], ["next", "Next {outage|half power}", "in 18 months", "in 18 months"]],
+      rows: [["power", "Full power", "100%", "100%"], ["num", "{Critical boron|Feedwater temp|Helium outlet|Salt outlet}", "{1,340 ppm|128 °C|570 °C|560 °C}", "{1,430 ppm|218 °C|750 °C|650 °C}"], ["rods", "Rods left in", "{none|4|6|1}", "{none|4|6|1}"], ["next", "Next {outage|half power}", "in 18 months", "in 18 months"]],
       wrong: "num",
       got: "The core design says {1,430|218|750|650}. Your sheet says {1,340|128|570|560}. It's your number, and the digits are transposed.",
       same: "They all match.",

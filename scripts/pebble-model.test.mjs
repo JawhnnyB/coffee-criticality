@@ -272,7 +272,7 @@ test("xenon: about 1.9 % at full power, peaking near 2.9 % some seven hours afte
 test("trips: 120 % power, the blower lost at power, the inlet over 350 °C with the feedwater off", () => {
   const a = H.htrPresetFull();
   H.stepHtr(a, HOLD, 60, { extraPcm: 200 });
-  assert.equal(a.scram?.cause, "power above 120 %");
+  assert.equal(a.scram?.cause, "power above 120%");
   const b = H.htrPresetFull();
   H.htrAct(b, { kind: "blowerTrip" });
   H.stepHtr(b, HOLD, 2);

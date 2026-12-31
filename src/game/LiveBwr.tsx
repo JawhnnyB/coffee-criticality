@@ -173,18 +173,18 @@ export function BwrBoard({ colorSafe }: { colorSafe: boolean }) {
       <Section title="Vessel">
         <Read k="Dome" v={`${Math.round(r.domePsig)} psig`} sub={`${r.domeMPa.toFixed(2)} MPa`} id="lp-dome" warn={r.domePsig > SETPOINT.pressAlarmPsig} />
         <Read k="Level" v={`${r.level >= 0 ? "+" : ""}${r.level.toFixed(0)} in`} sub="L8 +56.5 · L3 +12.5 · L2 −38" id="lp-level" warn={r.level > SETPOINT.L7 || r.level < SETPOINT.L4} />
-        <Read k="Core flow" v={`${r.coreFlowPct.toFixed(0)} %`} sub={s.pumpsTripped ? "pumps tripped" : `pumps set ${r.pumpSetPct.toFixed(0)} %`} id="lp-flow" />
-        <Read k="Core voids" v={`${r.voidPct.toFixed(1)} %`} sub={`exit quality ${(r.exitQuality * 100).toFixed(1)} %`} id="lp-void" />
+        <Read k="Core flow" v={`${r.coreFlowPct.toFixed(0)}%`} sub={s.pumpsTripped ? "pumps tripped" : `pumps set ${r.pumpSetPct.toFixed(0)}%`} id="lp-flow" />
+        <Read k="Core voids" v={`${r.voidPct.toFixed(1)}%`} sub={`exit quality ${(r.exitQuality * 100).toFixed(1)}%`} id="lp-void" />
         <Read k="Inlet subcooling" v={`${r.subcoolingKJ.toFixed(0)} kJ/kg`} id="lp-sub" />
         <Read k="Fuel average" v={`${cToF(r.tFuel).toFixed(0)} °F`} sub={`${r.tFuel.toFixed(0)} °C`} id="lp-fuel" />
         <Read k="Thermal" v={`${Math.round(r.thermalMW)} MW`} sub={`decay ${Math.round(r.decayMW)} MW`} id="lp-thermal" />
         <Read k="SRVs" v={r.srvOpen ? "open" : "shut"} sub={s.injecting ? "HPCI + RCIC injecting" : "lift 1105 psig"} id="lp-srvs" warn={r.srvOpen} />
       </Section>
       <Section title="Steam and feed">
-        <Read k="Steam" v={`${r.steamPct.toFixed(0)} %`} sub={`throttle ${Math.round(r.throttlePsig)} psig`} id="lp-steam" />
-        <Read k="Generator" v={`${Math.round(r.mwe)} MWe`} sub={`turbine ${r.turbinePct.toFixed(0)} %`} id="lp-mwe" />
-        <Read k="Bypass" v={`${r.bypassPct.toFixed(0)} %`} sub="capacity 25 %" id="lp-bypass" />
-        <Read k="Feedwater" v={`${r.feedPct.toFixed(0)} %`} sub={`${cToF(r.fwTempC).toFixed(0)} °F`} id="lp-feed" />
+        <Read k="Steam" v={`${r.steamPct.toFixed(0)}%`} sub={`throttle ${Math.round(r.throttlePsig)} psig`} id="lp-steam" />
+        <Read k="Generator" v={`${Math.round(r.mwe)} MWe`} sub={`turbine ${r.turbinePct.toFixed(0)}%`} id="lp-mwe" />
+        <Read k="Bypass" v={`${r.bypassPct.toFixed(0)}%`} sub="capacity 25%" id="lp-bypass" />
+        <Read k="Feedwater" v={`${r.feedPct.toFixed(0)}%`} sub={`${cToF(r.fwTempC).toFixed(0)} °F`} id="lp-feed" />
       </Section>
 
       <div className="mt-3 border border-good/30 px-3 py-2 text-xs">
@@ -231,7 +231,7 @@ export function BwrBoard({ colorSafe }: { colorSafe: boolean }) {
               IRM range ▲
             </button>
           </div>
-          <p className="mt-1 text-[11px] text-good/60">Startup: IRMs scram at 120/125, APRMs at 15 %. Run needs the APRMs on scale (5 %).</p>
+          <p className="mt-1 text-[11px] text-good/60">Startup: IRMs scram at 120/125, APRMs at 15%. Run needs the APRMs on scale (5%).</p>
         </Panel>
 
         <Panel title="Control rods">
@@ -249,7 +249,7 @@ export function BwrBoard({ colorSafe }: { colorSafe: boolean }) {
 
         <Panel title="Recirculation">
           <p className="text-xs text-good/80">
-            Core flow {r.coreFlowPct.toFixed(0)} % · pumps set {r.pumpSetPct.toFixed(0)} %
+            Core flow {r.coreFlowPct.toFixed(0)}% · pumps set {r.pumpSetPct.toFixed(0)}%
           </p>
           <div className="mt-2 grid grid-cols-4 gap-2">
             {[-5, -1, 1, 5].map((d) => (
@@ -393,7 +393,7 @@ function PowerFlowMap({ power, flow, line }: { power: number; flow: number; line
   const stab = inStabilityRegion(power, flow);
   return (
     <figure className="mt-3 border border-good/30 bg-black/20 p-1">
-      <canvas ref={ref} data-testid="lp-map" className="block h-44 w-full" role="img" aria-label={`Power–flow map: ${power.toFixed(0)} % power at ${flow.toFixed(0)} % core flow${stab ? ", inside the region marked for oscillations" : ""}`} />
+      <canvas ref={ref} data-testid="lp-map" className="block h-44 w-full" role="img" aria-label={`Power–flow map: ${power.toFixed(0)}% power at ${flow.toFixed(0)}% core flow${stab ? ", inside the region marked for oscillations" : ""}`} />
       <figcaption className="live-key px-1 pb-0.5 text-[10px] text-good/60">
         Power against core flow: <span className="text-warn">● plant</span> · <span className="text-good">━ rod line now</span> · <span className="text-bad">┅ APRM scram</span> · <span className="text-accent">┅ rod block</span> · shaded: oscillations possible (not modeled)
       </figcaption>

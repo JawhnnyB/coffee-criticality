@@ -23,8 +23,11 @@ export interface SaltPlan {
 
 export const LIMITS = { feedMax: 4, spargeMax: 0.9, cleanupMax: 0.03 };
 
-/** Teaching temperature coefficient, pcm per °C: strongly negative, which is why the salt temperature is the readout. */
-const ALPHA = -20;
+/**
+ * Temperature coefficient, pcm per °C: what ORNL measured on the MSRE, −7.3 × 10⁻⁵ per °F for salt and graphite together
+ * (ORNL-4233). Our own OpenMC run of the salt core gives −11.6. It is why the salt temperature is the readout.
+ */
+const ALPHA = -13.1;
 /** Reactivity burned out of the salt each day at full power, pcm. */
 const BURN = 55;
 /** Each unit of daily feed adds this much a day, pcm. */

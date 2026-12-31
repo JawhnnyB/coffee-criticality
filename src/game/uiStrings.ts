@@ -9,6 +9,8 @@ export const UI = {
   soundOn: "Sound on",
   soundOff: "Sound off",
   teaching: "Teaching model, not a license",
+  /** Only when the browser refuses storage (storageGuard.ts). */
+  noSaves: "Your browser is blocking saves. Your week ends when you close this tab.",
   paused: "Paused",
   clockStopped: "The clock is stopped.",
   resume: "Resume",

@@ -16,7 +16,7 @@ const INFO: Record<CoreKind, { name: string; what: string; unit: string; note: s
   pwr: { name: "Pressurized water", what: "193 fuel assemblies. Rods drop in from the top.", unit: "Assembly", note: "The rods shown are bank D, one of nine banks." },
   bwr: { name: "Boiling water", what: "740 fuel bundles. Cross-shaped blades push up from below.", unit: "Bundle", note: "Steam voids are fixed at 0, 40 and 70% going up." },
   msr: { name: "Molten salt", what: "Graphite columns with liquid fuel flowing between them.", unit: "Column", note: "The power is made in the salt around each graphite column." },
-  pebble: { name: "Pebble bed", what: "Fuel pebbles 6 cm across, mixed with plain graphite ones (grey).", unit: "Pebble", note: "Pebbles sit on a regular grid here. In a real bed they pile up at random." },
+  pebble: { name: "Pebble bed", what: "Fuel pebbles 6 cm across, mixed with plain graphite ones (gray).", unit: "Pebble", note: "Pebbles sit on a regular grid here. In a real bed they pile up at random." },
 };
 const AXES: { id: Axis; label: string; tip: string }[] = [
   { id: "x", label: "X", tip: "tips it toward you" },

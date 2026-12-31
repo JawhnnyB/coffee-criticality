@@ -13,7 +13,7 @@ export const CYCLE1_TUTORIAL = [
   "Worked example. Cycle 1, fresh, from the benchmark map in this build.",
   "Each cell is enrichment in percent. A second number is absorber rods.",
   "The counts are the map. This screen adds no figures.",
-  "Lower-right quarter. The centre of the core is the top-left of this grid.",
+  "Lower-right quarter. The center of the core is the top-left of this grid.",
 ] as const;
 
 export function cycle1Batches(): BatchCount[] {

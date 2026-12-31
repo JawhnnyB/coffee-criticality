@@ -254,13 +254,13 @@ export const MOMENTS: Moment[] = [
     id: "jordan-rounds",
     npc: "jordan",
     title: "Wave at the camera",
-    known: "Jordan walks the night rounds. Watch for his torch, and call him if he walks past something.",
+    known: "Jordan walks the night rounds. Watch for his flashlight, and call him if he walks past something.",
     day: 5,
     when: () => true,
     lines: [
       { speaker: "Jordan", text: "Heard you're coming to nights. I'm the one who walks the rounds.", mood: "even" },
       { speaker: "Jordan", text: "Turbine deck, aux building, the pool, out to the yard and back.", mood: "even" },
-      { speaker: "Jordan", text: "You'll see a torch moving on the cameras. That's me. Please don't report me. The paperwork is a nightmare.", mood: "wry" },
+      { speaker: "Jordan", text: "You'll see a flashlight moving on the cameras. That's me. Please don't report me. The paperwork is a nightmare.", mood: "wry" },
       { speaker: "Jordan", text: "Seriously, though. If something's wrong where I've just walked, call me. I'd much rather turn around.", mood: "even" },
       {
         speaker: "Jordan",

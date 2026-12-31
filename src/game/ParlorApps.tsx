@@ -267,9 +267,9 @@ function SettingsApp({ ctx }: { ctx: AppCtx }) {
           Reduced motion {d.reducedMotion ? "on" : "off"}
         </Chip>
       </Row>
-      <Row label="Reactor colours" note="Lightness and symbols, not hue alone.">
+      <Row label="Reactor colors" note="Lightness and symbols, not hue alone.">
         <Chip on={d.colorSafe} onClick={() => ctx.onPatch({ colorSafe: !d.colorSafe })} testId="color-safe">
-          Colour-safe bands {d.colorSafe ? "on" : "off"}
+          Color-safe bands {d.colorSafe ? "on" : "off"}
         </Chip>
       </Row>
       <Row label="Sound">

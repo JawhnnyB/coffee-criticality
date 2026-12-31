@@ -98,12 +98,12 @@ export function msrStatusLine(s: MsrState) {
     `period ${fmtSur(r.sur)}`,
     `mode ${s.mode === "run" ? "Run, servo at " + Math.round(s.tSet) + " °F" : "Start"}`,
     `core outlet ${Math.round(r.tOut)} °F, inlet ${Math.round(r.tIn)} °F`,
-    `fuel flow ${r.flowPct.toFixed(0)} %`,
-    `radiator ${r.qRad.toFixed(2)} MW, doors ${r.doorsPct.toFixed(0)} %, ${s.blowers} blower${s.blowers === 1 ? "" : "s"}`,
+    `fuel flow ${r.flowPct.toFixed(0)}%`,
+    `radiator ${r.qRad.toFixed(2)} MW, doors ${r.doorsPct.toFixed(0)}%, ${s.blowers} blower${s.blowers === 1 ? "" : "s"}`,
     `rods: regulating ${s.rods[0].toFixed(1)} in, shims ${s.rods[1].toFixed(1)} in`,
     `delayed neutrons lost to the loop ${Math.round(lossAtFlow(s.flow))} pcm`,
     `xenon ${Math.round(r.xenonPcm)} pcm`,
-    s.drain ? (s.drained > 0 ? `draining, ${r.drainedPct.toFixed(0)} %` : "freeze valve thawing") : "fuel in the loop",
+    s.drain ? (s.drained > 0 ? `draining, ${r.drainedPct.toFixed(0)}%` : "freeze valve thawing") : "fuel in the loop",
     s.scram ? `scrammed: ${s.scram.cause}` : "not scrammed",
   ].join("; ");
 }

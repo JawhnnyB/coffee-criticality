@@ -43,7 +43,7 @@ export const HEAT_SOURCE: Record<PlantType, string> = {
   pwr: "NRC Westinghouse manual, section 2.1",
   bwr: "operating BWR values in US patent 5,812,621",
   pebble: "HTR-10, IAEA-TECDOC-1694",
-  msr: "Molten-Salt Reactor Experiment, Kerlin and others, 1971",
+  msr: "ORNL's calculated values for the Molten-Salt Reactor Experiment, Kerlin and others, 1971",
 };
 
 /** Share of a boiling core's channels that is steam, from the live plant's own boiling model. */

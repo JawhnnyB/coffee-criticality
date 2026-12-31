@@ -351,7 +351,7 @@ export function ReactorTrainer({
 
   return (
     <Term scroll>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-xs tracking-widest text-good">
             {PLANTS.find((p) => p.id === plant)?.title} — this site · teaching only
@@ -389,7 +389,7 @@ export function ReactorTrainer({
       <Schematic plant={plant} tHot={tHot} tCold={tCold} colorSafe={colorSafe} />
       <p className="mt-2 text-sm text-muted">{msg}</p>
       <div className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-5">
-        <Stat k="Power" v={`${power.toFixed(0)} %`} />
+        <Stat k="Power" v={`${power.toFixed(0)}%`} />
         <Stat k="ρ" v={`${Math.round(rhoPcm) > 0 ? "+" : ""}${Math.round(rhoPcm) || 0} pcm`} />
         <Stat k="T-hot" v={`${tHot.toFixed(1)} °C`} />
         <Stat k="T-cold" v={`${tCold.toFixed(1)} °C`} />
@@ -550,9 +550,9 @@ function CompareCard({ yours }: { yours: PlantType }) {
 
 function Term({ children, scroll }: { children: ReactNode; scroll?: boolean }) {
   return (
-    <div className={"bench-shell absolute inset-0 z-30 grid place-items-center bg-bg/80 px-3 pb-24 pt-16 " + (scroll ? "overflow-y-auto" : "")}>
+    <div className={"bench-shell absolute inset-0 z-30 grid grid-cols-[minmax(0,1fr)] place-items-center bg-bg/80 px-3 pb-24 pt-16 " + (scroll ? "overflow-y-auto" : "")}>
       <div className="bench-frame w-full max-w-2xl border-8 border-surface-hot bg-[#100c14] p-1 shadow-[0_0_0_4px_#8d8594]">
-        <div className="bench-screen border border-border bg-bg p-4 sm:p-5">{children}</div>
+        <div className="bench-screen border border-border bg-bg p-1.5 sm:p-5">{children}</div>
       </div>
     </div>
   );
@@ -581,7 +581,7 @@ export function benchApprox(type: PlantType): string {
     return `${kin} Power defect ${defect.toLocaleString("en-US")} pcm (a PWR runs about 1,000–1,500 early in a cycle, 2,000–3,000 late). Coolant coefficient ${perC.toFixed(0)} pcm/°C, which is ${(perC / 1.8).toFixed(0)} pcm/°F (a typical MTC runs from about 0 early in a cycle to −45 pcm/°F late). Close to a real core, not one plant's numbers.`;
   }
   if (type === "bwr") {
-    return `${kin} Power defect ${defect.toLocaleString("en-US")} pcm. The coolant number, ${perC.toFixed(0)} pcm/°C, stands in for voids (a BWR's void coefficient is about −60 to −140 pcm per % void). Illustrative sizes, not one plant's numbers.`;
+    return `${kin} Power defect ${defect.toLocaleString("en-US")} pcm. The coolant number, ${perC.toFixed(0)} pcm/°C, stands in for voids (this game's OpenMC BWR gives about −34 pcm per % void up to 40%, and −79 from 40 to 70%). Illustrative sizes, not one plant's numbers.`;
   }
   return `${kin} Power defect ${defect.toLocaleString("en-US")} pcm and coolant coefficient ${perC.toFixed(perC > -1 ? 2 : 0)} pcm/°C are illustrative sizes for this type, small and negative as its feedback is, not published plant values.`;
 }

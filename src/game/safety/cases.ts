@@ -155,8 +155,8 @@ const PWR: Case[] = [
   {
     id: "dilute", name: "Pure water by mistake", rule: "GDC 10 and 26", trust: "sum",
     what: "The reactor is shut down, held there by boron. A valve is lined up wrong, and 120 gallons a minute of pure water goes in.",
-    why: "It's slow and quiet, and it can bring a shutdown reactor back to critical with nobody expecting it.",
-    law: "There have to be at least 15 minutes between the first alarm and the point where the margin is gone, so people have time to find it. The NRC's review plan sets that for a shut down plant.",
+    why: "It's slow and quiet, and it can bring a shut-down reactor back to critical with nobody expecting it.",
+    law: "There have to be at least 15 minutes between the first alarm and the point where the margin is gone, so people have time to find it. The NRC's review plan asks for that, and for 30 minutes during refueling.",
     how: "We start with only 1.3% holding the reactor down, the least its Tech Specs would allow. The boron thins out as the water swaps. The alarm comes when the counts have doubled, and that's when half the margin has gone. Boron's worth and the critical boron are OpenMC's.",
     missing: "Water that doesn't mix. A slug of pure water reaching the core at once is a different and faster accident.",
     cites: [{ ref: "IN9332", page: "the whole notice" }, { ref: "OPENMC_RUN", page: "derived.json" }, { ref: "GDC", page: "Criterion 26" }],
@@ -202,11 +202,11 @@ const PWR: Case[] = [
   {
     id: "blackout", name: "All the power is lost", rule: "10 CFR 50.63", trust: "estimate",
     what: "The grid goes, and none of the diesels start. The only pump left for the steam generators runs on their own steam, and the only electricity is in the batteries.",
-    why: "A shut down core still makes heat. With no water it boils its way dry. This is what Fukushima lost.",
+    why: "A shut-down core still makes heat. With no water it boils its way dry. This is what Fukushima lost.",
     law: "A plant has to ride out a blackout for a set time and recover. The time is worked out for each plant from its diesels and its grid. Four and eight hours are the usual ones.",
-    how: "Decay heat, taken 20% high, against the water there is to boil: what's in the steam generators, then a 110,000 gallon storage tank.",
+    how: "Decay heat from the NRC's own curve, taken 20% high, against the water there is to boil: what's in the steam generators, then a 110,000 gallon storage tank.",
     missing: "The batteries, which often run out before the water does. Leaks at the pump seals.",
-    cites: [{ ref: "CFR5063", page: "(a)(1)" }, { ref: "WAYWIGNER", page: "the formula" }],
+    cites: [{ ref: "CFR5063", page: "(a)(1)" }, { ref: "ASB92", page: "p. 9.2.5-9" }],
     run: (p) => {
       const b = P.blackout(mwOf(p));
       return {
@@ -221,9 +221,9 @@ const PWR: Case[] = [
     what: "The largest pipe in the reactor's loop breaks clean through. The water is gone in about half a minute, and the emergency pumps have to refill the vessel from the bottom.",
     why: "Everything about emergency cooling is sized for this one.",
     law: "The hottest cladding may not pass 2,200 °F. No more than 17% of its thickness may turn to oxide, and only 1% of the hydrogen that could be made. The core has to stay coolable, for as long as it takes.",
-    how: "Only the first half of the answer: how fast the hottest spot heats if no water ever comes. Decay heat 20% high and the steam reaction by Baker and Just, as Appendix K asks.",
+    how: "Only the first half of the answer: how fast the hottest spot heats if no water ever comes. The NRC's decay heat curve 20% high and the steam reaction by Baker and Just, the way Appendix K asks.",
     missing: "The water coming back, which is the whole question. It takes a code like the NRC's TRACE, checked against big experiments.",
-    cites: [{ ref: "CFR5046", page: "(b)(1) to (b)(5)" }, { ref: "GDC", page: "Criterion 35" }],
+    cites: [{ ref: "CFR5046", page: "(b)(1) to (b)(5)" }, { ref: "GDC", page: "Criterion 35" }, { ref: "ASB92", page: "p. 9.2.5-9" }],
     run: (p) => {
       const h = P.heatUp(pointOf(p).power);
       const t = h.find((x) => x.f > 2200)?.t ?? Infinity;
@@ -240,7 +240,7 @@ const PWR: Case[] = [
     what: "The spent fuel racks are packed with the strongest fuel allowed, all of it fresh, in cold water.",
     why: "There are no control rods in the pool. The racks themselves have to keep it from going critical.",
     law: "Leaving the boron out of the sum, k may not pass 0.95. Or a plant can count the boron: then k may not pass 0.95 with it, and has to stay under 1 without it.",
-    how: "OpenMC followed neutrons through one cell of a rack we drew ourselves, repeated for ever: steel boxes 10.25 inches apart with boron panels on every side.",
+    how: "OpenMC followed neutrons through one cell of a rack we drew ourselves, repeated forever: steel boxes 10.25 inches apart with boron panels on every side.",
     missing: "What the count could be wrong by. The rule wants that added on, at 95% confidence, from tests against real critical experiments.",
     cites: [{ ref: "CFR5068", page: "(b)(4)" }, { ref: "GDC", page: "Criterion 62" }],
     run: () => {
@@ -271,7 +271,7 @@ const PWR: Case[] = [
     law: "Fuel storage has to be able to take its decay heat away and must not lose a lot of its water in an accident. There's no number in it.",
     how: "The heat of one core at six days, and 1.5 MW from older fuel, into 1,500 tonnes of water that starts at 120 °F.",
     missing: "Heat lost to the air and the walls, which buys more time.",
-    cites: [{ ref: "GDC", page: "Criterion 61" }, { ref: "SFP", page: "LCO 3.7.1" }],
+    cites: [{ ref: "GDC", page: "Criterion 61" }, { ref: "SFP", page: "LCO 3.7.1" }, { ref: "ASB92", page: "p. 9.2.5-9" }],
     run: (p) => {
       const q = P.poolHeat(mwOf(p));
       return {
@@ -336,7 +336,7 @@ const BWR: Case[] = [
     why: "Cold water makes a BWR more reactive, and there's no boron in it. The blades have to hold it alone.",
     law: "The rods have to shut the reactor down with room to spare for a stuck one. A BWR's Tech Specs usually ask for 0.38%.",
     how: "OpenMC ran the cold core with one strong blade left out.",
-    missing: "Burnt fuel. A real core has its tightest day partway through a cycle.",
+    missing: "Burned fuel. A real core has its tightest day partway through a cycle.",
     cites: [{ ref: "GDC", page: "Criteria 26 and 27" }, { ref: "OPENMC_RUN", page: "derived.json" }],
     run: () => {
       const m = OPENMC.bwr.shutdownMarginPctDkK.v;
@@ -351,8 +351,8 @@ export const CASES: Record<PlantType, Case[]> = { pwr: [...PWR.slice(0, 5), feed
 /** For the ones that aren't a PWR: what this page is and isn't. */
 export const ONLY: Partial<Record<PlantType, string>> = {
   bwr: "This page was built for the PWR first. For a BWR it can answer two so far.",
-  msr: "The rules on this page were written for water. A salt reactor would show its own list to the NRC, and since March 2026 there's a newer rule for that, Part 53. Its own feedback is the one thing we can answer today.",
-  pebble: "The rules on this page were written for water. A pebble bed would show its own list to the NRC, and since March 2026 there's a newer rule for that, Part 53. We haven't run the pebble bed hot and cold yet, so there's nothing honest to put here.",
+  msr: "The rules on this page were written for water. A salt reactor would show its own list to the NRC, and since April 2026 there's a newer rule for that, Part 53. Its own feedback is the one thing we can answer today.",
+  pebble: "The rules on this page were written for water. A pebble bed would show its own list to the NRC, and since April 2026 there's a newer rule for that, Part 53. We haven't run the pebble bed hot and cold yet, so there's nothing honest to put here.",
 };
 
 /** What no home computer sum settles, and what does. */

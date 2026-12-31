@@ -63,7 +63,7 @@ try {
     if (w < 720) await page.getByTestId("home-outage").click();
     else {
       await page.getByTestId("start-button").click();
-      await page.getByRole("menuitem", { name: "Refuelling Outage" }).click();
+      await page.getByRole("menuitem", { name: "Refueling Outage" }).click();
     }
     await page.getByTestId("outage-discharge").waitFor({ timeout: 10000 });
     const lay = await page.evaluate(() => {

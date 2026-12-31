@@ -35,8 +35,8 @@ export const COLT_LINES: Record<string, string> = {
     "There you are. The core designer. I came down to find you instead of sending for you. Coffee's on me.",
   "Reginald Holt. I run the site. People tell me what they think I want to hear. It makes me expensive to talk to.":
     "Russ Colt. I run the site, which mostly means I walk it. If I ever make you nervous to tell me something, tell me that too.",
-  "So, a favour on day one. If you see something wrong, bring me the time, the place, and what you saw.":
-    "One favour on day one. If you see something wrong, come and find me. The time and the place help, but come either way.",
+  "So, a favor on day one. If you see something wrong, bring me the time, the place, and what you saw.":
+    "One favor on day one. If you see something wrong, come and find me. The time and the place help, but come either way.",
   "Not how you feel about it. Can you do that?":
     "And how you feel about it is welcome too. Half our catches start as a funny feeling. Deal?",
   "Thank you. You'd be surprised how rare that is.":
@@ -81,7 +81,7 @@ export const COLT_LINES: Record<string, string> = {
     "I did the same thing my first year, for the same reason, I'd bet. Come and see me today. We'll fix the line together.",
 
   // Welcome back.
-  "Welcome back. Same favour as last week: times and places.": "Welcome back. Good to see you. Same deal as last week: come and find me.",
+  "Welcome back. Same favor as last week: times and places.": "Welcome back. Good to see you. Same deal as last week: come and find me.",
   "I read every line you wrote last week. Twice. Thank you.": "I read every line you wrote last week. I read the good ones out at the Monday meeting. Hope you don't mind.",
   "Your seat on the review board is still yours. Last vote, as before.": "Your seat on the review board's still yours. Last vote, as before. Bring the awkward questions.",
 
@@ -134,7 +134,7 @@ export const COLT_LINES: Record<string, string> = {
     "Then disagree with me in the room. I'll thank you for it in front of everyone, so they all see it's safe.",
 
   // Crew moment: the log, read twice.
-  "I read your log last night. Twice.": "I read your log last night. Can I show you my favourite line?",
+  "I read your log last night. Twice.": "I read your log last night. Can I show you my favorite line?",
   "There's a correction on yesterday's entry. A line through it, your initials, the right number beside it.":
     "This one. A line through the wrong number, your initials, the right one beside it. That's a beautiful log.",
   "Most logs I read are perfect. They're perfect because somebody fixed them afterwards.":
@@ -235,7 +235,7 @@ export const COLT_LINES: Record<string, string> = {
   "Holt: Discharge review today. Set the pass count and the burnup that sends a pebble out.":
     "Colt: Discharge review today. Set the pass count and the burnup. I'll sit in if you want a sounding board.",
   "Holt: Salt sample's back. Set the feed, the sparge and the cleanup for next week.":
-    "Colt: Salt sample's back. Set the feed, the sparge and the cleanup. Ask me anything, it's my favourite desk.",
+    "Colt: Salt sample's back. Set the feed, the sparge and the cleanup. Ask me anything, it's my favorite desk.",
 
   // The weekly pairs (aftermath/pairWords.ts, words.ts).
   "Holt: He shut a radiation door himself, and his dosimeter alarmed. He is well. See him before me.":
@@ -287,7 +287,7 @@ export const COLT_LINES: Record<string, string> = {
   "I have written that down, with the date. Thank you for the time and the place.":
     "It's written down now, and so is your name. Thank you for having my back when I didn't have yours.",
   "I have been looking at a dark room for some time. Mabel says that is allowed.":
-    "Sit down a minute. I've been apologising to the pinball machine.",
+    "Sit down a minute. I've been apologizing to the pinball machine.",
   "The diesel took two tries. I wrote that it started. I tidied it. That is my half.":
     "The diesel took two tries, and I only wrote that it started. I didn't want anybody worrying. That's my half.",
   "The people rebuilding it need to know how long the bus was dead. What did you see?":
@@ -353,7 +353,7 @@ export const COLT_LINES: Record<string, string> = {
     "Colt wrote it down, thanked me in front of the room, and asked what I needed. That was it. That was the whole thing.",
   "He told the board about the flow. Holt said thank you and moved on. It cost him nothing he needed.":
     "He told the board about the flow. Colt thanked him in front of the room. It cost him nothing he needed.",
-  "Holt read your log twice, and told you about the log he once rewrote.": "Colt showed you his favourite line in your log, and told you about the log he once tidied.",
+  "Holt read your log twice, and told you about the log he once rewrote.": "Colt showed you his favorite line in your log, and told you about the log he once tidied.",
   "Holt is at the café counter, waiting for a cup. Mabel takes her time with it.":
     "Colt is at the café counter, buying a round. Mabel takes her time with it, on purpose.",
   "You've had corporate at nine for fifteen years, Reggie. Sit for two minutes.": "Sit for two minutes, Russ. You always say yes to two minutes.",
@@ -428,8 +428,8 @@ export const COLT_LINES: Record<string, string> = {
     "“Good. Heroes burn out. Catches don't. If something looks wrong, come and tell me, even half sure.”",
   "“Then I'll read it twice. Thank you. Most people bring me the version they think I want.”":
     "“Then I'll come down and stand next to it with you. Thank you. That's how we work here.”",
-  "One favour on day one. Not how you feel about it, only what you saw. Can you do that?":
-    "One favour on day one: if something looks off, come and find me. A funny feeling counts. Deal?",
+  "One favor on day one. Not how you feel about it, only what you saw. Can you do that?":
+    "One favor on day one: if something looks off, come and find me. A funny feeling counts. Deal?",
   "Board A is yours this morning. Read it against the night shift's paper log, line by line.":
     "First job, if you'll take it: read Board A against the night shift's paper log. Shout if they argue.",
   "Board and paper disagree on Valve 14. That is a time, a place, and what you saw. Thank you.":

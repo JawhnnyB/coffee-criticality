@@ -69,7 +69,7 @@ function ShuffleDesk({
 
   return (
     <div className="absolute inset-0 z-30 overflow-y-auto bg-[#1a1410]/85 px-3 pb-28 pt-16 sm:px-8">
-      <div className="mx-auto max-w-3xl border-8 border-[#1a1410] bg-[#f3e6d0] p-4 shadow-[0_0_0_4px_#c4783a] sm:p-6">
+      <div className="on-paper mx-auto max-w-3xl border-8 border-[#1a1410] bg-[#f3e6d0] p-4 shadow-[0_0_0_4px_#c4783a] sm:p-6">
         <p className="font-mono text-xs tracking-widest text-[#8a4820]">
           FUEL.SHUFFLE  ·  {plant.type.toUpperCase()}  ·  {plant.enrich}%  ·  {practice ? "practice" : "outage"}  ·  teaching only
         </p>
@@ -84,7 +84,7 @@ function ShuffleDesk({
             This small core is where you work out the plan.
             {/* The full core is on the computer, which opens last (deskLock.ts). */}
             {deskOpen()
-              ? " Once you sign it, the Refuelling Outage on the computer lays the real 193-assembly core out the same way, and runs the cycle to see if your plan holds."
+              ? " Once you sign it, the Refueling Outage on the computer lays the real 193-assembly core out the same way, and runs the cycle to see if your plan holds."
               : " Priya checks it against the real one before anything moves."}
           </p>
         ) : null}

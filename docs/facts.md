@@ -138,7 +138,7 @@ Opened in this pass:
   - The six delayed groups (Table 2).
   - Circulation loss 0.212 ± 0.004 % measured (0.222 % calculated with the plena, 0.30 % without).
   - One rod 2.26 %, two 4.05 %, all three 5.59 %; 51 in of stroke.
-  - Isothermal coefficient −7.3 × 10⁻⁵/°F measured.
+  - Isothermal coefficient −7.3 × 10⁻⁵/°F measured. The salt desk uses it (`refuel/saltLoop.ts`). The live plant keeps [KERLIN]'s calculated pair.
   - Recirculated precursors felt about 13 s after the pump starts.
 - **[TM732]** MSRE Design and Operations Report Part V, Reactor Safety Analysis, ORNL-TM-732: <https://www.osti.gov/servlets/purl/4034157>
   - Rods at 0.5 in/s, dropping from 51 in in 0.8 s.
@@ -210,4 +210,5 @@ Estimated, not found in these sources: see "The live pebble bed" in docs/decisio
 - **Rod ejection:** the NRC's TMI-1 study, ML020430129: under 40 cal/g for $1.5, under 70 for $2.0, pulses 65 to 10 ms. Limits: 280 in the old RG 1.77, 230 as the interim one: ACRS letter ML20204A985.
 - **Loss of flow:** trip 1.5 s after the pumps lose voltage, 4 % Δk/k of trip worth: Comanche Peak FSAR chapter 15, ML16180A430, Table 15.0-4 and section 15.0.
 - **W-3 and its 1.30 limit:** NRC Westinghouse manual §2.2 (WTSM22), pp. 2.2-6 and 2.2-7. The SI form is in MIT 22.313J's notes on flux shape.
+- **Decay heat for the safety sums (31 December 2026):** the eleven-term fit in NRC Branch Technical Position ASB 9-2, NUREG-0800 section 9.2.5, p. 9.2.5-9, with 20 % on top (p. 9.2.5-8 asks for 20 % to 1,000 s and 10 % after). <https://www.nrc.gov/docs/ML0523/ML052350549.pdf>
 - **From general knowledge, not read again:** 0.38 % and 1.3 % shutdown margins, 4 and 8 hour blackout times, 110,000 gallon tank, Baker and Just, Fink's UO₂ properties, the overtemperature ΔT settings.

@@ -163,7 +163,7 @@ export const HTR_SOURCE = (1e-9 * 0.08) / HTR_LAMBDA;
 
 /* ------------------------------------------------------------------ state */
 
-export type HtrScramCause = "manual" | "power above 120 %" | "core outlet above 750 °C" | "core inlet above 350 °C" | "blower tripped at power";
+export type HtrScramCause = "manual" | "power above 120%" | "core outlet above 750 °C" | "core inlet above 350 °C" | "blower tripped at power";
 
 export type HtrState = {
   t: number;
@@ -566,7 +566,7 @@ function sub(s: HtrState, inp: HtrInputs, h: number, opts: HtrStepOptions) {
   if (!s.scram && !s.bypass) {
     // the power channels see neutrons: fission power, not the decay heat
     const p = s.n;
-    if (p > TRIP.powerFrac) doScram(s, "power above 120 %");
+    if (p > TRIP.powerFrac) doScram(s, "power above 120%");
     else if (s.tOut > TRIP.outletC) doScram(s, "core outlet above 750 °C");
     else if (s.tIn > TRIP.inletC) doScram(s, "core inlet above 350 °C");
     else if (!s.blowerOn && p > TRIP.flowPowerFrac) doScram(s, "blower tripped at power");

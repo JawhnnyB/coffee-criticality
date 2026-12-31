@@ -147,7 +147,7 @@ try {
     await T("setDay", 4);
     await T("openDesk");
     await page.locator("[data-testid='start-button']").click();
-    await page.getByRole("menuitem", { name: "Refuelling Outage" }).click();
+    await page.getByRole("menuitem", { name: "Refueling Outage" }).click();
     await page.locator("[data-testid='outage-grid']").waitFor();
     if (await page.locator("[data-testid='start-menu']").count()) await page.locator("[data-testid='start-button']").click();
     const cells = page.locator("[data-testid^='outage-cell-']");
@@ -195,7 +195,7 @@ try {
     await page.keyboard.press("Escape");
     await page.locator("[data-testid='pause-desktop']").click();
     await page.locator("[data-testid='start-button']").click();
-    await page.getByRole("menuitem", { name: "Refuelling Outage" }).click();
+    await page.getByRole("menuitem", { name: "Refueling Outage" }).click();
     await page.locator("[data-testid='outage-reset']").waitFor();
     const cells2 = page.locator("[data-testid^='outage-cell-']");
     const back = [(await cells2.nth(a).innerText()).trim(), (await cells2.nth(b).innerText()).trim()];

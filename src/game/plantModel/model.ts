@@ -496,7 +496,7 @@ export function act(s: PlantState, a: PlantAction): string | null {
       s.srBlocked = true;
       return null;
     case "blockIR":
-      if (!r.p10) return "Needs P-10 (power range above 10 %).";
+      if (!r.p10) return "Needs P-10 (power range above 10%).";
       s.irBlocked = true;
       return null;
     case "auto":

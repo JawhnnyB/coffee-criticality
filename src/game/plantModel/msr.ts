@@ -91,7 +91,11 @@ export const MSR_BETA = MSR_GROUPS.reduce((a, g) => a + g.beta, 0);
 /** Prompt neutron generation time [KERLIN] (ORNL-4233 gives 2.6 × 10⁻⁴ s at the first critical loading). */
 export const MSR_LAMBDA = 2.4e-4;
 
-/** Temperature coefficients, pcm per °F of nuclear-mean temperature [KERLIN]; zero at an isothermal 1200 °F. */
+/**
+ * Temperature coefficients, pcm per °F of nuclear-mean temperature [KERLIN]; zero at an isothermal 1200 °F. These are the
+ * calculated values in ORNL's dynamics model, kept together with the rest of that model. The plant measured less for the two
+ * together: −7.3 pcm/°F (−13.1 pcm/°C), and −4.7 ± 0.7 for the salt alone [ORNL4233], so its graphite was worth nearer −2.6.
+ */
 export const COEF = { fuelPcmF: -4.84, graphitePcmF: -3.7 };
 export const T_REF = 1200;
 

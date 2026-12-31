@@ -1,5 +1,5 @@
 // Browser test build of Coffee & Criticality: esbuild for the app, Tailwind v4's compile() for the CSS.
-// node build.mjs <repo> <outdir>
+// node build.mjs <repo> <outdir>. DEPS=<folder with node_modules> for packages that aren't in /opt/npm-tools (three).
 import * as esbuild from "/opt/npm-tools/node_modules/esbuild/lib/main.js";
 import { compile } from "/opt/npm-tools/node_modules/tailwindcss/dist/lib.mjs";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
@@ -21,7 +21,7 @@ const plugin = {
 };
 await esbuild.build({
   entryPoints: [join(H, "entry.tsx")], bundle: true, format: "esm", splitting: true, outdir: out, platform: "browser",
-  jsx: "automatic", loader: { ".png": "file", ".jpg": "file", ".svg": "file", ".woff2": "file" }, nodePaths: [NM],
+  jsx: "automatic", loader: { ".png": "file", ".jpg": "file", ".svg": "file", ".woff2": "file" }, nodePaths: [NM, ...(process.env.DEPS ? [join(process.env.DEPS, "node_modules")] : [])],
   resolveExtensions: [".tsx", ".ts", ".jsx", ".js", ".mjs"], define: { "process.env.NODE_ENV": '"development"', "import.meta.env": "{}" },
   plugins: [plugin], logLevel: "warning", sourcemap: false,
 });

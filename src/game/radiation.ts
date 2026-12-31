@@ -36,7 +36,7 @@ export const STOPS: RadFact[] = [
 export type Shield = "concrete" | "steel" | "lead";
 /** Centimetres that halve the gamma rays (half-value layers), and that cut them to a tenth. */
 export const LAYERS: Record<"cs137" | "co60", { name: string; half: Record<Shield, number>; tenth: Record<Shield, number> }> = {
-  cs137: { name: "Cesium-137", half: { concrete: 4.8, steel: 1.6, lead: 0.7 }, tenth: { concrete: 15.7, steel: 5.3, lead: 2.1 } },
+  cs137: { name: "Cesium-137", half: { concrete: 4.8, steel: 1.6, lead: 0.65 }, tenth: { concrete: 15.7, steel: 5.3, lead: 2.1 } },
   co60: { name: "Cobalt-60", half: { concrete: 6.6, steel: 2.1, lead: 1.2 }, tenth: { concrete: 20.8, steel: 6.9, lead: 4.0 } },
 };
 export const LAYER_CITES: Cite[] = [{ ref: "OSHAHVL", page: "the table" }];
@@ -50,7 +50,7 @@ export const doseNear = (rateAt1m: number, metres: number, minutes: number) => (
 
 /** For the scale of doses, mrem. `limit` marks a legal limit rather than something people get. */
 export const DOSES: { label: string; mrem: number; limit?: boolean; cites: Cite[] }[] = [
-  { label: "Living near Three Mile Island in the 1979 accident (average)", mrem: 1, cites: [{ ref: "TMI", page: "Health Effects" }] },
+  { label: "Extra for people near Three Mile Island in the 1979 accident (average)", mrem: 1, cites: [{ ref: "TMI", page: "Health Effects" }] },
   { label: "Dental x-ray", mrem: 1.5, cites: [{ ref: "NRCDOSES", page: "Medical Procedure Doses" }] },
   { label: "Chest x-ray", mrem: 10, cites: [{ ref: "NRCDOSES", page: "Medical Procedure Doses" }] },
   { label: `A year of ${REGION}'s sky and ground`, mrem: GROUND.pa.total, cites: [GROUND.cites[0]] },
@@ -81,7 +81,7 @@ export const REGION_FACTS: RadFact[] = [
   { label: "Radon indoors", value: `About ${RADON.homesOver}% of homes are over ${RADON.actionPci} pCi/L`, note: "That is the level where the EPA says to fix the house. It gathers in basements, and only a test kit can tell you.", cites: RADON.cites },
   { label: "Radon in the average US home", value: `${RADON.usAveragePci} pCi/L`, cites: RADON.usCites },
   { label: "Reactors running", value: `${PLANTS.reduce((n, p) => n + p.units, 0)} at ${PLANTS.length} plants`, note: PLANTS.map((p) => `${p.name} (${p.units} ${p.type}s)`).join(", ") + ".", cites: [{ ref: "PAPLANTS", page: "the list" }] },
-  { label: "Three Mile Island Unit 2, 28 March 1979", value: "About 1 mrem extra, on average, to 2 million people nearby", note: "Part of the core melted. The most anyone at the fence could have had was under 100 mrem.", cites: [{ ref: "TMI", page: "Health Effects" }] },
+  { label: "Three Mile Island Unit 2, 28 March 1979", value: "About 1 mrem extra, on average, to 2 million people nearby", note: "Part of the core melted. The most anyone at the fence could have had was under 100 mrem on top of the usual.", cites: [{ ref: "TMI", page: "Health Effects" }] },
 ];
 
 /** Every figure above, for the Browser's source pages and the tests. */

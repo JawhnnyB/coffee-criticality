@@ -12,7 +12,7 @@ const COPY: Record<PlantType, string> = {
 };
 
 const LEGEND: Record<PlantType, string[]> = {
-  pwr: ["CRDMs on the head", "Hot leg → steam generator", "Cold leg · downcomer", "~16 MPa liquid"],
+  pwr: ["CRDMs on the head", "Hot leg → steam generator", "Cold leg · downcomer", "15.5 MPa liquid"],
   bwr: ["Boils in the vessel", "Rods from below", "No steam generator", "~7 MPa"],
   pebble: ["Helium courier", "Packed pebbles", "Graphite reflector", "TRISO onion"],
   msr: ["Fuel is the salt", "Graphite channels", "Freeze plug / drain", "Near-atm"],
@@ -70,7 +70,7 @@ export function PlantHud({ plant, brief = false }: { plant: PlantDesign; brief?:
       <CutawayLoop type={plant.type} hot={hot} className="mt-2 w-full" />
       <div className="mt-3 grid grid-cols-4 gap-2 max-[520px]:grid-cols-2">
         <TeachReadout k="ΔT" v={`${plant.dT} °C`} />
-        <TeachReadout k="Flow" v={`${plant.flow} %`} />
+        <TeachReadout k="Flow" v={`${plant.flow}%`} />
         <TeachReadout k="P" v={`${p.toFixed(1)} MPa`} />
         <TeachReadout
           k={plant.type === "pebble" || plant.type === "msr" ? "q" : "q′"}

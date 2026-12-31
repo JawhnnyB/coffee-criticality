@@ -166,7 +166,7 @@ export const BWR_SOURCE = (3e-9 * ((ROD_GROUPS.reduce((a, b) => a + b, 0) - RHO_
 export type BwrScramCause =
   | "manual"
   | "IRM high flux"
-  | "APRM setdown (15 %)"
+  | "APRM setdown (15%)"
   | "APRM flow-biased high flux"
   | "reactor pressure high"
   | "reactor water level low (L3)"
@@ -612,7 +612,7 @@ export function rodCursor(demand: number) {
 
 function scramCheck(s: BwrState, r: BwrReadings, opts: BwrStepOptions): BwrScramCause | null {
   if (s.mode === "startup" && r.irm > NM.irmScram) return "IRM high flux";
-  if (s.mode === "startup" && r.aprm > NM.setdownScram) return "APRM setdown (15 %)";
+  if (s.mode === "startup" && r.aprm > NM.setdownScram) return "APRM setdown (15%)";
   if (s.mode === "run" && r.aprm > r.aprmScramPct) return "APRM flow-biased high flux";
   if (r.domePsig > SETPOINT.scramPsig) return "reactor pressure high";
   if (r.level < SETPOINT.L3) return "reactor water level low (L3)";
@@ -628,7 +628,7 @@ export function bwrRodBlock(s: BwrState): string | null {
   if (s.mode === "startup") {
     if (r.irm > NM.irmBlock) return "IRM upscale (108/125): range up";
     if (s.irmRange > 1 && r.irm < NM.irmDown) return "IRM downscale (5/125): range down";
-    if (r.aprm > NM.setdownBlock) return "APRM setdown rod block (12 %)";
+    if (r.aprm > NM.setdownBlock) return "APRM setdown rod block (12%)";
   } else if (r.aprm > r.aprmBlockPct) return "APRM flow-biased rod block";
   if (s.rodDemand >= ROD_TOTAL) return "All rods out";
   return null;
@@ -665,7 +665,7 @@ export function bwrAct(s: BwrState, a: BwrAction): string | null {
       return null;
     }
     case "mode":
-      if (a.to === "run" && r.aprm < NM.runMinApm) return `APRMs below ${NM.runMinApm} % (downscale): stay in Startup.`;
+      if (a.to === "run" && r.aprm < NM.runMinApm) return `APRMs below ${NM.runMinApm}% (downscale): stay in Startup.`;
       s.mode = a.to;
       if (a.to === "run") s.irmRange = 10;
       return null;
@@ -687,7 +687,7 @@ export function bwrAct(s: BwrState, a: BwrAction): string | null {
       return null;
     case "sync":
       if (s.turbineOnline && !s.turbineTripped) return "Turbine is online.";
-      if (s.flows.steam < 0.05 * W_RATED) return "Not enough steam to roll the turbine (5 %).";
+      if (s.flows.steam < 0.05 * W_RATED) return "Not enough steam to roll the turbine (5%).";
       if (r.level > SETPOINT.L8) return "Level above L8: turbine trip still in.";
       s.turbineOnline = true;
       s.turbineTripped = false;

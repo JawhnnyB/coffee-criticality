@@ -5,7 +5,7 @@ import { SITE_TEXT, anatomyLines, siteLine, typeLine } from "../src/game/siteTex
 test("PWR lines stay the original sentences", () => {
   assert.equal(
     siteLine("pwr", "heatLeaves"),
-    "On this site (PWR): Q = ṁ × cp × ΔT. Cold leg in, downcomer down, core up, hot leg out. Primary stays liquid at ~16 MPa classroom. Teaching model — not a license.",
+    "On this site (PWR): Q = ṁ × cp × ΔT. Cold leg in, downcomer down, core up, hot leg out. The primary stays liquid at 15.5 MPa, a classroom value. Teaching model — not a license.",
   );
   assert.equal(
     siteLine("pwr", "vesselNames"),

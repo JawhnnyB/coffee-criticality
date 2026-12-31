@@ -168,7 +168,7 @@ export function PebbleBoard({ colorSafe }: { colorSafe: boolean }) {
       <Section title="Helium">
         <Read k="Core outlet" v={`${r.tOut.toFixed(0)} °C`} sub="to the steam generator" id="lp-out" warn={r.tOut > ALARM.outletC} />
         <Read k="Core inlet" v={`${r.tIn.toFixed(0)} °C`} sub={s.feedOn ? "back from the steam gen." : "steam gen. dry"} id="lp-in" warn={r.tIn > ALARM.inletC} />
-        <Read k="Flow" v={`${r.flowPct.toFixed(0)} %`} sub={`${r.heliumKgS.toFixed(2)} kg/s · ${s.blowerOn ? "blower on" : "coasting down"}`} id="lp-flow" />
+        <Read k="Flow" v={`${r.flowPct.toFixed(0)}%`} sub={`${r.heliumKgS.toFixed(2)} kg/s · ${s.blowerOn ? "blower on" : "coasting down"}`} id="lp-flow" />
         <Read k="Heat to helium" v={fmtMW(Math.max(0, r.qGas))} sub="at 3 MPa" id="lp-qgas" />
       </Section>
       <Section title="Graphite and fuel">
@@ -210,13 +210,13 @@ export function PebbleBoard({ colorSafe }: { colorSafe: boolean }) {
             <Hold testId="lp-rods-out" label="Rods OUT" active={held.rods === -1} disabled={!!s.scram} onHold={(on) => lever("rods", on ? -1 : 0)} />
           </div>
           <p className="mt-1 text-[11px] text-good/60" data-testid="lp-rodblock">
-            {block && /period/.test(block) ? `Withdraw inhibit: ${block}. Clear it, then press again.` : "Hold to drive, 1 cm a second. Short taps near the middle of the stroke, where each centimetre is worth most."}
+            {block && /period/.test(block) ? `Withdraw inhibit: ${block}. Clear it, then press again.` : "Hold to drive, 1 cm a second. Short taps near the middle of the stroke, where each centimeter is worth most."}
           </p>
         </Panel>
 
         <Panel title="Helium blower">
           <p className="text-xs text-good/80">
-            Speed {Math.round(100 * s.blower)} %{s.blowerOn ? ` · set ${Math.round(100 * s.blowerSet)} %` : " · tripped"}
+            Speed {Math.round(100 * s.blower)}%{s.blowerOn ? ` · set ${Math.round(100 * s.blowerSet)}%` : " · tripped"}
           </p>
           <div className="mt-2 flex gap-2">
             <Hold testId="lp-blower-down" label="Blower −" active={held.blower === -1} disabled={!s.blowerOn} onHold={(on) => lever("blower", on ? -1 : 0)} />
@@ -230,7 +230,7 @@ export function PebbleBoard({ colorSafe }: { colorSafe: boolean }) {
               Start blower
             </button>
           </div>
-          <p className="mt-1 text-[11px] text-good/60">The speed moves 2 % a second. A trip coasts down in about 10 s.</p>
+          <p className="mt-1 text-[11px] text-good/60">The speed moves 2% a second. A trip coasts down in about 10 s.</p>
         </Panel>
 
         <Panel title="Steam generator">
@@ -257,7 +257,7 @@ export function PebbleBoard({ colorSafe }: { colorSafe: boolean }) {
               {s.bypass ? "Test switch ON: trips bypassed" : "Test switch: bypass the trips"}
             </button>
           </div>
-          <p className="mt-1 text-[11px] text-good/60">Scrams above 120 % power, an outlet over 750 °C, an inlet over 350 °C, or the blower lost at power. Withdrawal stops at a period under 30 s.</p>
+          <p className="mt-1 text-[11px] text-good/60">Scrams above 120% power, an outlet over 750 °C, an inlet over 350 °C, or the blower lost at power. Withdrawal stops at a period under 30 s.</p>
         </Panel>
       </div>
 
@@ -390,8 +390,8 @@ function CoreMap({ s }: { s: HtrState }) {
     // labels
     g.fillStyle = "#f6efe2";
     g.textAlign = "left";
-    g.fillText(cells.flow > 0.01 ? `helium in ${Math.round(cells.tIn)} °C, ${Math.round(100 * cells.flow)} %` : "helium still: conduction, radiation", vx0, 11);
-    g.fillText(cells.flow > 0.01 ? `out ${Math.round(r.tOut)} °C · rods ${Math.round(100 * cells.rodFrac)}%` : `rods ${Math.round(100 * cells.rodFrac)} % in`, vx0, h - 3);
+    g.fillText(cells.flow > 0.01 ? `helium in ${Math.round(cells.tIn)} °C, ${Math.round(100 * cells.flow)}%` : "helium still: conduction, radiation", vx0, 11);
+    g.fillText(cells.flow > 0.01 ? `out ${Math.round(r.tOut)} °C · rods ${Math.round(100 * cells.rodFrac)}%` : `rods ${Math.round(100 * cells.rodFrac)}% in`, vx0, h - 3);
     g.textAlign = "right";
     g.fillText(`panels ${Math.round(r.qRccsKW)} kW`, w - 2, h - 3);
     g.textAlign = "left";
@@ -403,7 +403,7 @@ function CoreMap({ s }: { s: HtrState }) {
         ref={ref}
         data-testid="lp-map"
         className="mt-1 block h-56 w-full"
-        aria-label={`Core map: pebbles from ${Math.round(Math.min(...cells.layers.map((l) => l.mod)))} to ${Math.round(Math.max(...cells.layers.map((l) => l.mod)))} °C, reflector ${Math.round(cells.refl)} °C, vessel ${Math.round(cells.vessel)} °C, rods ${Math.round(100 * cells.rodFrac)} % in`}
+        aria-label={`Core map: pebbles from ${Math.round(Math.min(...cells.layers.map((l) => l.mod)))} to ${Math.round(Math.max(...cells.layers.map((l) => l.mod)))} °C, reflector ${Math.round(cells.refl)} °C, vessel ${Math.round(cells.vessel)} °C, rods ${Math.round(100 * cells.rodFrac)}% in`}
       />
       <p className="mt-1 text-[11px] text-good/60">Each pebble shows its graphite (ring) and fuel zone (dot). Color runs from 20 °C (green) to the 1230 °C fuel limit (red). The bars at left are each layer&apos;s share of the fission power; the numbers at right, the helium leaving it.</p>
     </div>

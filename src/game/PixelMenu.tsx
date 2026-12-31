@@ -25,6 +25,7 @@ function Dawn() {
 }
 
 export function PixelMenu({
+  canSave,
   saved,
   saveNote,
   onBegin,
@@ -34,6 +35,8 @@ export function PixelMenu({
   onDesk,
   plantPick,
 }: {
+  /** False when the browser refuses storage (storageGuard.ts). */
+  canSave: boolean;
   saved: boolean;
   saveNote: string;
   onBegin: () => void;
@@ -164,6 +167,7 @@ export function PixelMenu({
               </button>
             </div>
           ) : null}
+          {canSave ? null : <p className="cc-menu-note" data-testid="no-saves">{UI.noSaves}</p>}
           <p className="cc-menu-note flex justify-between gap-2">
             <span>{UI.teaching}</span>
             <span data-testid="game-version">{GAME_VERSION}</span>

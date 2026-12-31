@@ -163,7 +163,7 @@ export function MsrBoard({ colorSafe }: { colorSafe: boolean }) {
       <Section title="Nuclear">
         <Read k="Power" v={fmtMW(r.powerMW)} sub={`decay ${fmtMW(r.decayMW)}`} id="lp-power" warn={r.powerMW > 8.625} />
         <Read k="Period" v={fmtSur(r.sur)} sub={Number.isFinite(r.period) ? `${Math.round(r.period)} s` : "∞"} id="lp-sur" />
-        <Read k="Delayed lost" v={`${Math.round(loss)} pcm`} sub={`born in core ${(100 - (loss / 666) * 100).toFixed(0)} % of β`} id="lp-loss" />
+        <Read k="Delayed lost" v={`${Math.round(loss)} pcm`} sub={`born in core ${(100 - (loss / 666) * 100).toFixed(0)}% of β`} id="lp-loss" />
         <Read k="Xenon" v={`${fmtPcm(r.xenonPcm)} pcm`} sub="stripped in the pump bowl" id="lp-xenon" />
       </Section>
       <Section title="Fuel salt">
@@ -171,14 +171,14 @@ export function MsrBoard({ colorSafe }: { colorSafe: boolean }) {
         <Read k="Core inlet" v={`${r.tIn.toFixed(0)} °F`} sub={`${fToC(r.tIn).toFixed(0)} °C`} id="lp-in" />
         <Read k="Salt, nuclear" v={`${r.fuelNuc.toFixed(0)} °F`} sub="what the neutrons feel" id="lp-fuelnuc" />
         <Read k="Graphite" v={`${r.graphiteNuc.toFixed(0)} °F`} sub="catches up in minutes" id="lp-graphite" />
-        <Read k="Fuel flow" v={`${r.flowPct.toFixed(0)} %`} sub={s.fuelPump ? "pump running" : r.flowPct > 0.5 ? "natural circulation" : "pump off"} id="lp-flow" />
-        <Read k="Drain" v={s.drain ? (s.drained > 0 ? `${r.drainedPct.toFixed(0)} % out` : "thawing") : "plug frozen"} sub={s.drain ? `since ${Math.round(s.t - s.drain.t)} s` : "FV-103"} id="lp-drainstate" warn={!!s.drain} />
+        <Read k="Fuel flow" v={`${r.flowPct.toFixed(0)}%`} sub={s.fuelPump ? "pump running" : r.flowPct > 0.5 ? "natural circulation" : "pump off"} id="lp-flow" />
+        <Read k="Drain" v={s.drain ? (s.drained > 0 ? `${r.drainedPct.toFixed(0)}% out` : "thawing") : "plug frozen"} sub={s.drain ? `since ${Math.round(s.t - s.drain.t)} s` : "FV-103"} id="lp-drainstate" warn={!!s.drain} />
       </Section>
       <Section title="Coolant and radiator">
         <Read k="Coolant hot" v={`${r.coolHot.toFixed(0)} °F`} sub="leaving the exchanger" id="lp-coolhot" />
         <Read k="Radiator out" v={`${r.radOut.toFixed(0)} °F`} sub="freezes at 850" id="lp-radout" warn={r.radOut < RADIATOR.loadScramF + 50} />
-        <Read k="Radiator" v={`${r.qRad.toFixed(2)} MW`} sub={`air ${r.airPct.toFixed(0)} %`} id="lp-qrad" />
-        <Read k="Coolant flow" v={`${r.coolFlowPct.toFixed(0)} %`} sub={s.coolPump ? "pump running" : "pump off"} id="lp-coolflow" />
+        <Read k="Radiator" v={`${r.qRad.toFixed(2)} MW`} sub={`air ${r.airPct.toFixed(0)}%`} id="lp-qrad" />
+        <Read k="Coolant flow" v={`${r.coolFlowPct.toFixed(0)}%`} sub={s.coolPump ? "pump running" : "pump off"} id="lp-coolflow" />
       </Section>
 
       <div className="mt-3 border border-good/30 px-3 py-2 text-xs">
@@ -248,7 +248,7 @@ export function MsrBoard({ colorSafe }: { colorSafe: boolean }) {
 
         <Panel title="Radiator">
           <p className="text-xs text-good/80">
-            Doors {r.doorsPct.toFixed(0)} % · {s.blowers === 0 ? "no blowers" : `${s.blowers} blower${s.blowers > 1 ? "s" : ""}`} · {r.qRad.toFixed(2)} MW
+            Doors {r.doorsPct.toFixed(0)}% · {s.blowers === 0 ? "no blowers" : `${s.blowers} blower${s.blowers > 1 ? "s" : ""}`} · {r.qRad.toFixed(2)} MW
           </p>
           <div className="mt-2 flex gap-2">
             <Hold testId="lp-doors-down" label="Doors lower" active={held.doors === -1} disabled={!!s.loadScram} onHold={(on) => lever("doors", on ? -1 : 0)} />

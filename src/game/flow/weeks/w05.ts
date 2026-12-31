@@ -38,10 +38,10 @@ export const WEEK_5: WeekText = {
       a: ["Power range channels", "Indicated power", "Board A, 07:10", "Four detectors outside the core, each reading reactor power. Copy them down.", "The calibration sheet is beside it. They all watch the same core. Tap the channel you wouldn't trust."],
       b: ["The calibration sheet", "Last matched to the heat balance", "Signed: P. Sharma", "After {a reload|the half-power weekend}, every channel is adjusted to match the heat balance, which is the power we can prove. Copy it down.", "The readings are beside it. They all watch the same core. Tap the channel you wouldn't trust."],
       rows: [
-        ["c1", "Channel 1", "98 %", "Sunday"],
-        ["c2", "Channel 2", "98 %", "Sunday"],
-        ["c3", "Channel 3", "94 %", "3 weeks ago"],
-        ["c4", "Channel 4", "98 %", "Sunday"],
+        ["c1", "Channel 1", "98%", "Sunday"],
+        ["c2", "Channel 2", "98%", "Sunday"],
+        ["c3", "Channel 3", "94%", "3 weeks ago"],
+        ["c4", "Channel 4", "98%", "Sunday"],
       ],
       wrong: "c3",
       got: "Three channels read 98. Channel 3 reads 94, and it hasn't been calibrated since before the {reload|half-power weekend}.",
@@ -67,7 +67,7 @@ export const WEEK_5: WeekText = {
       saw: "Power range channel 3 reads 94 percent. The other three read 98. It hasn't been calibrated for three weeks, since before the {reload|half-power weekend}.",
       sign: "The calibration sheet is signed: P. Sharma. All four channels complete.",
       ask: "It takes two channels of the four to trip the reactor, and three of them are good. The plant is safe. Who hears about it?",
-      log: "Board A. Power range channel 3 at 94 %, others at 98 %. Not calibrated since before the {reload|half-power weekend}.",
+      log: "Board A. Power range channel 3 at 94%, others at 98%. Not calibrated since before the {reload|half-power weekend}.",
       costs: {
         who: ["It's calibrated today, and she'll trust you more.", "Your evening. She'll want to walk the cable from the detector to the panel."],
         holt: "Priya hears it from Holt before she hears it from you.",
@@ -200,7 +200,7 @@ export const WEEK_5: WeekText = {
       saw: "1,700 gallons have gone into the radwaste holdup tank since Sunday, and its indicated level hasn't moved off 60 percent.",
       sign: "Nobody has signed anything. Mabel told you, and she asked you not to quote her.",
       ask: "There's still some room in the tank, so nothing is on the floor yet. Who hears about it?",
-      log: "Radwaste holdup tank. 1,700 gallons in since Sunday, level indication stuck at 60 %.",
+      log: "Radwaste holdup tank. 1,700 gallons in since Sunday, level indication stuck at 60%.",
       costs: {
         who: ["She says it herself, with you beside her, and somebody sounds the tank today.", "Your evening. She'll want to tell you about the first time."],
         holt: "It goes in as your catch. She'll say that's fine, love.",
@@ -559,7 +559,7 @@ export const WEEK_5: WeekText = {
       },
       gone: ["You stayed late with Jordan", "He said good night, politely"],
       eve: {
-        jordan: ["Jordan isn't bowling. He's sitting on the ball return with the dosimetry report in his lap.", "I had two millirem. For the whole day. You get more than that on a flight. I've been carrying around, like, a thousand. In my head."],
+        jordan: ["Jordan isn't bowling. He's sitting on the ball return with the dosimetry report in his lap.", "I had two millirem. For the whole day. You get that flying across the country. I've been carrying around, like, a thousand. In my head."],
         priya: ["Priya's walking the lot in a slow circle, counting under her breath.", "I'm pacing off ten steps. I teach inverse square every year on a whiteboard, and I had my lunch in the middle of it. I'd like my feet to know it, too."],
       },
       tomorrow: "Tomorrow Priya gets her first full power map of the core.",

@@ -168,7 +168,7 @@ export const APPS: Record<AppId, AppDef> = {
   music: { id: "music", title: "Music", short: "MUS", kind: "static" },
   design: { id: "design", title: "Reactor Design", short: "DSN", kind: "static" },
   control: { id: "control", title: "Reactor Control", short: "CTL", kind: "sim", mode: "reactor", needsDesign: true },
-  outage: { id: "outage", title: "Refuelling Outage", short: "OUT", kind: "static", needsOutage: true },
+  outage: { id: "outage", title: "Refueling Outage", short: "OUT", kind: "static", needsOutage: true },
   monitor: { id: "monitor", title: "Plant Monitor", short: "MON", kind: "static", needsDesign: true },
   nightwatch: { id: "nightwatch", title: "Night Watch", short: "NGT", kind: "static", needsDesign: true },
   academy: { id: "academy", title: "Academy", short: "ACA", kind: "sim", mode: "academy" },
