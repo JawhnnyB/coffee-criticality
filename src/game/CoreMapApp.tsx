@@ -10,7 +10,7 @@ import { CORES } from "./core3dModel";
 import { readCoreMap, rememberCoreMap } from "./coreMapMemory";
 import { strongestOn } from "./palette";
 import { DEFAULT_PLANT, plantTitle } from "./plant";
-import { Bar, HeatScale, hex, PowerMap } from "./screens";
+import { Bar, HeatScale, flatHex, PowerMap } from "./screens";
 import { FQ_MAX, fluxOf, isRim, MIN_SWAPS, passes, RIM_MAX, startMap, type Burn, type Flux } from "./shuffleModel";
 import type { GameState, ResultsSave } from "./sim";
 
@@ -87,7 +87,7 @@ export function CoreMapApp({ s, onResults }: { s: GameState; onResults: (patch: 
               <div className="grid w-full max-w-[560px] gap-1 self-start" style={{ gridTemplateColumns: "repeat(6, minmax(0, 1fr))" }} data-testid="core-grid">
                 {grid.map((cell, i) => {
                   const share = flux.power[i] / flux.avg;
-                  const fill = by === "power" ? hex(share) : AGE_INK[cell];
+                  const fill = by === "power" ? flatHex(share) : AGE_INK[cell];
                   return (
                     <button
                       key={i}
@@ -152,7 +152,7 @@ export function CoreMapApp({ s, onResults }: { s: GameState; onResults: (patch: 
             <div className="ps-grid ps-board mt-3">
               <div className="min-w-0">
                 <PowerMap kind={plant.type} state={si} onRead={setSpot} testId="map-power" max={560} />
-                <HeatScale />
+                <HeatScale flat />
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap gap-1" role="group" aria-label={plant.type === "pebble" ? "Bed height and rods" : "Rods"}>

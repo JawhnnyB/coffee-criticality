@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { ARC } from "../arcadePalette";
 import { HeatScale, LineChart, Tabs, useWidth, type Pt } from "../screens";
+import { BEAVRS } from "../outage/beavrs";
 import { BURN } from "./burnData";
 import { WholeCore } from "./CoreMap";
 
@@ -47,6 +48,7 @@ function Boron({ id, day }: { id: Id; day: number }) {
             <polyline key={k} fill="none" stroke={ARC.graphite} strokeWidth={2} points={line(k)} />
           ))}
           <polyline fill="none" stroke="#6a8bff" strokeWidth={3} points={line(id)} />
+          {id === "core1" ? BEAVRS.letdown.cycle1.map(([d, b]) => <path key={d} d={`M${X(d)} ${Y(b) - 4}l4 7h-8z`} fill={ARC.light} />) : null}
           {at && at.boron > 0 && day > 0 ? <circle cx={X(day)} cy={Y(at.boron)} r={6} fill="#6a8bff" stroke={ARC.ground} strokeWidth={2} /> : null}
         </svg>
       ) : null}
@@ -85,7 +87,7 @@ export function BurnResults() {
               <div className="ps-num text-fg" style={{ fontSize: 24 }}>{s.boron.toLocaleString("en-US")}</div>
             </div>
           </div>
-          <HeatScale />
+          <HeatScale flat />
           <label className="mt-3 block text-muted">
             Day <span className="text-fg">{Math.round(s.days)}</span>
             <input type="range" min={1} max={steps.length} step={1} value={Math.min(i, steps.length)} onChange={(e) => setI(Number(e.target.value))} className="mt-1 block w-full" data-testid="burn-day" aria-valuetext={`Day ${Math.round(s.days)}`} />
@@ -93,7 +95,7 @@ export function BurnResults() {
         </div>
         <div className="min-w-0">
           <Boron id={id} day={s.days} />
-          <p className="ps-note">Blue is the core you picked. When it reaches zero, the fuel can&apos;t hold the core any more.</p>
+          <p className="ps-note">Blue is the core you picked. When it reaches zero, the fuel can&apos;t hold the core any more.{id === "core1" ? " The triangles are a real plant's first load (BEAVRS, Table 25, p. 73). It starts lower because absorber rods shared the work." : ""}</p>
         </div>
         <div className="min-w-0" data-testid="burn-who">
           <p className="ps-p" style={{ marginTop: 0 }}>What is splitting on day {Math.round(s.days)}</p>

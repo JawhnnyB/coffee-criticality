@@ -16,7 +16,8 @@ HOT0 = dict(tf=565.0, tc=565.0, tw=565.0, rho=0.7405)       # hot zero power: up
 WARM = dict(tf=565.0, tc=565.0, tw=583.0, rho=0.7050)       # the same core with only the water warmer
 COLD = dict(tf=293.6, tc=293.6, tw=293.6, rho=0.9982)       # the spent fuel pool, at its densest
 
-# Which assemblies the 53 control rod clusters stand in (BEAVRS), by symmetry group: distance from the middle along each axis, bigger first.
+# Which assemblies the 53 control rod clusters stand in, as in the first 60 runs. There are as many as in BEAVRS, but only 37 stand in squares where that plant has one, and 13 in the same bank:
+# its bank D, for one, has its outer four at (3, 3) and not (3, 7). MIT's layout is in the kit next door (../first_core, core.py, rcca_positions).
 # D and C are the two banks that are still in the core when it goes critical at no power. The rest are out by then.
 BANKS = {"D": [(7, 7), (3, 7)], "C": [(5, 5), (1, 7)], "B": [(3, 5), (3, 9)], "A": [(5, 7)],
          "SA": [(1, 5), (1, 9)], "SB": [(3, 3)], "SC": [(2, 7)], "SD": [(4, 4)], "SE": [(2, 4), (2, 10)]}

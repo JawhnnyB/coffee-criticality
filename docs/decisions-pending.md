@@ -2,6 +2,15 @@
 
 Conservative choices made so the work could continue. Nothing here is a tuned sim number.
 
+## OpenMC beside real reactors (1 January 2027, Claude, on `c/results-measured`, not merged)
+
+What and why: `docs/audit/2027-01-01-results-measured/README.md`. Yours to say:
+
+- **Flat maps are gray, blue and red now.** You chose green, blue, purple, red for the 3D cores, and those keep it. On a flat map most of the PWR came out the same blue. `docs/STYLE-RULES.md` has the new line.
+- **The words on the screen** are mine and pending (`docs/ai-content.md`).
+- **Should the game's PWR become the real one?** It would make bank D, the boron and the warm water right, and move every PWR number in the game, the fuel desk's included. I left the teaching core as it is and put the real one beside it.
+- **Our rod clusters aren't where BEAVRS's are.** The stuck rod and the thrown-out rod on the Safety screen are for our arrangement. Worth moving before the long safety run on your PC, not after.
+
 ## The review (31 December 2026, Claude, the owner said to apply it and push to main)
 
 Everything changed and why: `docs/audit/2026-12-31-review/README.md`. Three things to know:

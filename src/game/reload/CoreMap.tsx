@@ -3,7 +3,7 @@
  * loading is the same in every eighth, so one tap picks every matching spot (outage.ts).
  */
 import { ARC } from "../arcadePalette";
-import { hex } from "../screens";
+import { flatHex } from "../screens";
 import { nameOf, twins } from "./solver";
 
 /** Black or white, whichever reads better on this colour. */
@@ -19,6 +19,8 @@ export interface Cell {
   fill: string;
   /** Cycles already run: 0 draws the corner that says new. Leave out for no mark. */
   trips?: number;
+  /** A control rod cluster is down in this one. */
+  rod?: boolean;
 }
 
 const SIDE = 8;
@@ -77,6 +79,7 @@ export function QuarterMap({ cells, on, ok, onPick, label, ringed, testId }: {
               <span aria-hidden className="absolute right-0 top-0" style={{ width: 0, height: 0, borderTop: `12px solid ${ink}`, borderLeft: "12px solid transparent" }} />
             ) : null}
             {cell.text}
+            {cell.rod ? <span aria-hidden className="absolute inset-x-[30%] bottom-[3px] h-[3px]" style={{ background: ink }} /> : null}
           </button>
         );
       })}
@@ -92,7 +95,7 @@ export function WholeCore({ power, on, size = 152 }: { power: Record<string, num
     for (let x = -7; x <= 7; x += 1) {
       const g = nameOf(Math.abs(x), Math.abs(y));
       if (power[g] === undefined) continue;
-      out.push(<rect key={`${x},${y}`} x={(x + 7) * px} y={(y + 7) * px} width={px - 0.8} height={px - 0.8} fill={hex(power[g])} stroke={on === g ? "#ffffff" : "none"} strokeWidth={1.5} />);
+      out.push(<rect key={`${x},${y}`} x={(x + 7) * px} y={(y + 7) * px} width={px - 0.8} height={px - 0.8} fill={flatHex(power[g])} stroke={on === g ? "#ffffff" : "none"} strokeWidth={1.5} />);
     }
   return (
     <svg width={size} height={size} role="img" aria-label="The whole core from above, colored by power" data-testid="whole-core" className="block shrink-0">

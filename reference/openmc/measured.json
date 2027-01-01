@@ -1,0 +1,97 @@
+{
+ "about": "What real machines measured, to hold the game's OpenMC runs against. Copied from the page named, read on 31 December 2026. tools/openmc/checked.py sets these beside our runs.",
+ "pwr": {
+  "plant": "BEAVRS: the first two fuel cycles of a four-loop Westinghouse plant, published by MIT",
+  "boron_ppm": {
+   "v": 975,
+   "ref": "BEAVRS",
+   "page": "Table 22, p. 65",
+   "what": "all rods out, hot, no power"
+  },
+  "bank_d_pcm": {
+   "v": 788,
+   "ref": "BEAVRS",
+   "page": "Table 22, p. 65"
+  },
+  "isothermal_pcm_per_F": {
+   "v": -1.75,
+   "ref": "BEAVRS",
+   "page": "Table 22, p. 65",
+   "what": "all rods out"
+  },
+  "first_cycle_days": {
+   "v": 327.2,
+   "ref": "BEAVRS",
+   "page": "Table 25, p. 73"
+  },
+  "detector_map": {
+   "ref": "BEAVRS",
+   "page": "Figure 56, p. 67",
+   "what": "rev. 3.0.2. U-235 detector signals at no power, averaged over height, after MIT took out a 10 % lean from one corner to the other. Matching spots still differ by 3.7 % (p. 63).",
+   "spread_pct": 3.7,
+   "by_group": {
+    "1-0": 0.779,
+    "1-1": 1.011,
+    "2-0": 1.065,
+    "2-1": 0.897,
+    "2-2": 1.138,
+    "3-0": 0.94,
+    "3-1": 1.143,
+    "3-2": 0.968,
+    "3-3": 1.249,
+    "4-0": 1.147,
+    "4-1": 0.974,
+    "4-2": 1.212,
+    "4-4": 1.343,
+    "5-0": 0.935,
+    "5-1": 1.168,
+    "5-2": 0.984,
+    "5-3": 1.307,
+    "5-4": 1.196,
+    "5-5": 0.852,
+    "6-0": 1.264,
+    "6-1": 0.873,
+    "6-2": 1.242,
+    "6-4": 0.958,
+    "6-5": 0.702,
+    "7-0": 0.778,
+    "7-1": 0.815,
+    "7-2": 0.728,
+    "7-3": 0.584
+   }
+  }
+ },
+ "msr": {
+  "plant": "The Molten-Salt Reactor Experiment, Oak Ridge, 1965",
+  "three_rods_pcm": {
+   "v": 5592,
+   "ref": "ORNL4233",
+   "page": "Table 3, p. 22"
+  },
+  "fuel_salt_1e5_per_F": {
+   "v": -4.7,
+   "s": 0.7,
+   "ref": "ORNL4233",
+   "page": "p. 42"
+  },
+  "isothermal_1e5_per_F": {
+   "v": -7.3,
+   "ref": "ORNL4233",
+   "page": "p. 37",
+   "what": "with 71.7 kg of U-235. The first of the three tests ranged from -6.6 to -8.3."
+  }
+ },
+ "pebble": {
+  "plant": "HTR-10, Tsinghua University, Beijing, December 2000",
+  "critical_height_cm": {
+   "v": 123.06,
+   "ref": "TECDOC1382",
+   "page": "p. 251",
+   "what": "16,890 pebbles, 57 % of them fuel, in air at 15 °C"
+  }
+ },
+ "bwr": {
+  "plant": null,
+  "what": "No measurement we can read matches our BWR yet."
+ }
+}

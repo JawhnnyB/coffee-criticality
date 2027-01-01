@@ -853,7 +853,7 @@ export function SpectraDiagram() {
             [1e3, "1k"],
             [1e6, "1M"],
           ].map(([v, s]) => ({ at: xr(v as number), s: s as string }))}
-          yt={[0, 0.5, 1].map((v) => ({ at: yr(v), s: String(v) }))}
+          yt={[0.5, 1].map((v) => ({ at: yr(v), s: String(v) }))}
         />
         {order.map((p) => (
           <g key={p} opacity={p === front ? 1 : 0.4}>

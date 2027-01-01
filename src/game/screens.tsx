@@ -1,12 +1,17 @@
 /**
  * Shared pieces for the plant's dark screens: a power map drawn from the OpenMC runs, a small line chart, bars and
- * figures. Colours are the screens table in docs/STYLE-RULES.md (ARC). Heat runs green, blue, purple, red.
+ * figures. Colours are the screens table in docs/STYLE-RULES.md (ARC). In 3D, heat runs green, blue, purple, red. On a flat map gray is
+ * average, blue is less and red is more.
  */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ARC } from "./arcadePalette";
-import { CORES, heat, RAMP_CSS, type CoreKind } from "./core3dModel";
+import { CORES, flat, FLAT_CSS, heat, RAMP_CSS, type CoreKind } from "./core3dModel";
 
-export const hex = (v: number) => `#${heat(v).map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("")}`;
+const toHex = (c: number[]) => `#${c.map((q) => Math.round(q * 255).toString(16).padStart(2, "0")).join("")}`;
+/** The 3D core's colours. */
+export const hex = (v: number) => toHex(heat(v));
+/** A flat map's colours: gray is average. */
+export const flatHex = (v: number) => toHex(flat(v));
 
 export function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
   const ref = useRef<T>(null);
@@ -89,7 +94,7 @@ export function PowerMap({ kind, state = 0, onRead, testId = "power-map", max = 
     ring(reach - 1.6 / px, kind === "pwr" || kind === "bwr" ? ARC.grid : ARC.graphiteDeep);
     if (kind === "pebble") {
       const bins = s.p ?? [];
-      for (let i = bins.length - 1; i >= 0; i -= 1) ring((i + 1) * 10 * 0.9999, hex(bins[i]));
+      for (let i = bins.length - 1; i >= 0; i -= 1) ring((i + 1) * 10 * 0.9999, flatHex(bins[i]));
       g.fillStyle = s.rod > 0 ? ARC.steel : ARC.graphite;
       for (let k = 0; k < 10; k += 1) {
         g.beginPath();
@@ -107,7 +112,7 @@ export function PowerMap({ kind, state = 0, onRead, testId = "power-map", max = 
       g.fillStyle = fill;
       g.fillRect(x0, y0, x1 - x0 - gap, y1 - y0 - gap);
     };
-    for (const q of cells) spot(q.x, q.y, half, hex(q.v));
+    for (const q of cells) spot(q.x, q.y, half, flatHex(q.v));
     for (const [x, y] of p.rods ?? []) {
       const fill = s.rod > 0 ? ARC.steel : ARC.ground;
       if (kind === "bwr") {
@@ -161,11 +166,11 @@ export function PowerMap({ kind, state = 0, onRead, testId = "power-map", max = 
   );
 }
 
-/** The colour scale every power picture shares. */
-export function HeatScale() {
+/** The colour scale under a power picture: the 3D core's, or a flat map's. */
+export function HeatScale({ flat: isFlat = false }: { flat?: boolean }) {
   return (
     <div className="mt-2">
-      <div className="h-3" style={{ background: RAMP_CSS }} />
+      <div className="h-3" style={{ background: isFlat ? FLAT_CSS : RAMP_CSS }} />
       <p className="flex justify-between text-[13px] text-subtle">
         <span>0</span>
         <span>average power</span>
@@ -198,6 +203,7 @@ export function LineChart({
   testId,
   values = true,
   floor = -Infinity,
+  real = [],
 }: {
   pts: readonly Pt[];
   xLabel: string;
@@ -214,9 +220,11 @@ export function LineChart({
   values?: boolean;
   /** The lowest the axis may go: 0 for things that can't be less. */
   floor?: number;
+  /** What a real plant measured, drawn as light triangles. */
+  real?: readonly { x: number; v: number; text: string }[];
 }) {
   const [box, w] = useWidth<HTMLDivElement>();
-  const ys = pts.map((p) => p[1]).concat(mark ? [mark.v] : []);
+  const ys = pts.map((p) => p[1]).concat(mark ? [mark.v] : [], real.map((q) => q.v));
   const lo0 = Math.min(...ys);
   const hi0 = Math.max(...ys);
   const step = nice(Math.max(hi0 - lo0, 1e-6) * 1.25);
@@ -234,6 +242,32 @@ export function LineChart({
   // The word on the level goes to whichever end the line is further from.
   const off = (p: Pt | undefined) => (p && mark ? Math.abs(Y(p[1]) - Y(mark.v)) : 0);
   const atEnd = off(pts[pts.length - 1]) >= off(pts[0]);
+  const wide = (t: string) => t.length * 7.4;
+  // Words already drawn: a label that would land on one is left out. The point still reads out when you point at it.
+  const taken: [number, number, number, number][] = [];
+  const room = (x: number, y: number, t: string, anchor: "start" | "middle" | "end") => {
+    const a = anchor === "start" ? x : anchor === "end" ? x - wide(t) : x - wide(t) / 2;
+    const q: [number, number, number, number] = [a - 3, y - 13, a + wide(t) + 3, y + 3];
+    if (taken.some((b) => q[0] < b[2] && q[2] > b[0] && q[1] < b[3] && q[3] > b[1])) return false;
+    taken.push(q);
+    return true;
+  };
+  if (mark) room(atEnd ? w - R + 12 : L + 4, Y(mark.v) - 5, mark.text, atEnd ? "end" : "start");
+  for (const q of real) room(X(q.x) - 12, Y(q.v) + 5, q.text, "end");
+  // First and last go first, so a crowded axis keeps its ends.
+  const order = pts.map((_, i) => i).sort((a, b) => Number(b === 0 || b === pts.length - 1) - Number(a === 0 || a === pts.length - 1) || a - b);
+  const spot = new Map(
+    order.map((i) => {
+      const p = pts[i];
+      // The value goes above its point, or below where the line falls away from it.
+      const falls = i > 0 && pts[i - 1][1] > p[1];
+      const near = mark && Math.abs(Y(mark.v) - Y(p[1])) < 22;
+      const under = near ? p[1] < (mark?.v ?? 0) : falls && i === pts.length - 1 && Y(p[1]) < height - B - 22;
+      const bar = p[2] ? Math.abs(Y(p[1]) - Y(p[1] + p[2])) : 0;
+      const at = { x: X(p[0]) + (i === 0 ? -4 : i === pts.length - 1 ? 4 : 0), y: Y(p[1]) + (under ? 18 + bar : -8 - bar), anchor: (i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle") as "start" | "middle" | "end" };
+      return [i, { ...at, bar, value: values && room(at.x, at.y, p[1].toFixed(digits), at.anchor), tick: room(X(p[0]), height - B + 18, xText(p[0]), "middle") }] as const;
+    }),
+  );
   return (
     <div ref={box} className="w-full min-w-0">
       {w > 0 ? (
@@ -242,7 +276,7 @@ export function LineChart({
           {ticks.map((y) => (
             <g key={y}>
               <line x1={L} x2={w - R + 12} y1={Y(y)} y2={Y(y)} stroke={ARC.graphiteDeep} />
-              <text x={L - 6} y={Y(y) + 4} textAnchor="end" fill={ARC.steelDim} style={text}>{y.toFixed(d)}</text>
+              <text x={L - 6} y={Y(y) + 4} textAnchor="end" fill={ARC.steelDim} style={text}>{Math.abs(y) >= 10000 ? `${y / 1000}k` : y.toFixed(d)}</text>
             </g>
           ))}
           {mark ? (
@@ -253,22 +287,24 @@ export function LineChart({
           ) : null}
           <polyline fill="none" stroke={line} strokeWidth={2} points={pts.map((p) => `${X(p[0])},${Y(p[1])}`).join(" ")} />
           {pts.map((p, i) => {
-            // The value goes above its point, or below where the line falls away from it.
-            const falls = i > 0 && pts[i - 1][1] > p[1];
-            const near = mark && Math.abs(Y(mark.v) - Y(p[1])) < 22;
-            const under = near ? p[1] < (mark?.v ?? 0) : falls && i === pts.length - 1 && Y(p[1]) < height - B - 22;
-            return (
+            const q = spot.get(i);
+            return q ? (
               <g key={p[0]}>
+                {q.bar >= 2 ? <path d={`M${X(p[0])} ${Y(p[1]) - q.bar}V${Y(p[1]) + q.bar}M${X(p[0]) - 5} ${Y(p[1]) - q.bar}h10M${X(p[0]) - 5} ${Y(p[1]) + q.bar}h10`} stroke={ARC.steel} strokeWidth={1.5} /> : null}
                 <rect x={X(p[0]) - 3} y={Y(p[1]) - 3} width={6} height={6} fill={ARC.steel}>
-                  <title>{`${xText(p[0])}: ${p[1].toFixed(5)}${p[2] ? ` ± ${p[2].toFixed(5)}` : ""}`}</title>
+                  <title>{`${xText(p[0])}: ${p[1].toFixed(Math.max(digits, digits ? 5 : 0))}${p[2] ? ` ± ${p[2].toFixed(Math.max(digits, digits ? 5 : 0))}` : ""}`}</title>
                 </rect>
-                {values ? (
-                  <text x={X(p[0]) + (i === 0 ? -4 : i === pts.length - 1 ? 4 : 0)} y={Y(p[1]) + (under ? 18 : -8)} textAnchor={i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle"} fill={ARC.steel} style={text}>{p[1].toFixed(digits)}</text>
-                ) : null}
-                <text x={X(p[0])} y={height - B + 18} textAnchor="middle" fill={ARC.steelDim} style={text}>{xText(p[0])}</text>
+                {q.value ? <text x={q.x} y={q.y} textAnchor={q.anchor} fill={ARC.steel} style={text}>{p[1].toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}</text> : null}
+                {q.tick ? <text x={X(p[0])} y={height - B + 18} textAnchor="middle" fill={ARC.steelDim} style={text}>{xText(p[0])}</text> : null}
               </g>
-            );
+            ) : null;
           })}
+          {real.map((q) => (
+            <g key={q.text}>
+              <path d={`M${X(q.x)} ${Y(q.v) - 7}l7 12h-14z`} fill={ARC.light} />
+              <text x={X(q.x) - 12} y={Y(q.v) + 5} textAnchor="end" fill={ARC.light} style={text}>{q.text}</text>
+            </g>
+          ))}
           <text x={(L + w - R) / 2} y={height - 5} textAnchor="middle" fill={ARC.steelDim} style={text}>{xLabel}</text>
         </svg>
       ) : null}
@@ -277,6 +313,15 @@ export function LineChart({
 }
 
 /* ------------------------------------------------------------------ small parts */
+
+export function Panel({ title, children, testId }: { title: string; children: ReactNode; testId?: string }) {
+  return (
+    <section className="ps-panel" data-testid={testId}>
+      <h3 className="ps-h">{title}</h3>
+      {children}
+    </section>
+  );
+}
 
 export function Bar({ value, color = ARC.pipe, height = 10 }: { value: number; color?: string; height?: number }) {
   return (

@@ -7,7 +7,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ARC } from "../arcadePalette";
-import { HeatScale, hex, Tabs, useWidth } from "../screens";
+import { HeatScale, flatHex, Tabs, useWidth } from "../screens";
 import { TeachMeta, TeachPriya } from "../TeachFrame";
 import { BURN } from "./burnData";
 import { QuarterMap, spotsOf, WholeCore, type Cell } from "./CoreMap";
@@ -173,7 +173,7 @@ function Desk({ outage, core, start, still, onSign, onAbort }: { outage: number;
     const fresh = now.trips[g] === 0;
     cells[g] =
       view === "power"
-        ? { text: power[g].toFixed(2), fill: hex(Math.min(2, power[g])), trips: now.trips[g] }
+        ? { text: power[g].toFixed(2), fill: flatHex(Math.min(2, power[g])), trips: now.trips[g] }
         : { text: fresh ? "new" : String(Math.round(now.fuel[g][1])), fill: fresh ? "#f6efe2" : ["#8d8594", "#5b5560", "#443d49"][Math.min(2, now.trips[g] - 1)], trips: now.trips[g] };
   }
   const base = start.ran;
@@ -236,7 +236,7 @@ function Desk({ outage, core, start, still, onSign, onAbort }: { outage: number;
               <p className="ps-note mt-2" aria-live="polite" data-testid="reload-pick" style={{ minHeight: "2.8em" }}>
                 {on ? `${fuelWords(now, on)}, in ${twins(on)} matching spots. Tap another lit square to trade places.` : view === "power" ? "Each number is power, times the average. A corner mark means new fuel. The top left corner is the middle of the core." : "Each number is how much the fuel has burned, in MWd/kg. The top left corner is the middle of the core."}
               </p>
-              {view === "power" ? <HeatScale /> : null}
+              {view === "power" ? <HeatScale flat /> : null}
             </section>
             <div className="min-w-0">
               <section className="ps-panel">

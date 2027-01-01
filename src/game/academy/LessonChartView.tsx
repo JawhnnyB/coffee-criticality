@@ -15,7 +15,7 @@ function MapPart({ kind }: { kind: Kind }) {
   return (
     <>
       <PowerMap kind={kind} state={kind === "pebble" ? 5 : 0} onRead={setSpot} testId="lesson-map" max={300} />
-      <HeatScale />
+      <HeatScale flat />
       <p className="ps-note" aria-live="polite">{spot}</p>
     </>
   );

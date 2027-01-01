@@ -20,6 +20,8 @@ Raw output of the full run of the Coffee & Criticality OpenMC model set: the fou
 | `neutron_life_results.zip` | 23 December 2026: where every neutron goes, 19 cases, 2 h (`tools/openmc/neutron_life`). Read by `to_game.py` there |
 | `neutron_life.csv` | k of those 19 cases, one row each. Three are new fuels: 3.5, 4.5 and 5.0 % |
 | `burn_results.zip` | 23 December 2026: four whole PWR cores and six assemblies burned, 2 h 10 min (`tools/openmc/burn`). Read by `to_game.py` there |
+| `measured.json` | What four real machines measured, each number with its page. Typed in from the documents on 31 December 2026 |
+| `first_core.json` | 31 December 2026 and 1 January 2027: the BEAVRS plant's real first core, in MIT's own OpenMC model (`tools/openmc/first_core`). `tools/openmc/checked.py` sets it, the teaching core and `measured.json` side by side for the Results app |
 | `checks.json`, `compare.py` | Each derived number beside the range expected before the run, and the script that made it |
 | `run.log` | The run's own log (local only: `*.log` is git-ignored) |
 
@@ -27,6 +29,7 @@ Raw output of the full run of the Coffee & Criticality OpenMC model set: the fou
 
 These are teaching models built from public benchmark data (BEAVRS, Peach Bottom, MSRE, HTR-10). They are not those benchmarks, and not design, licensing or criticality-safety calculations. The simplifications that matter most for what the game shows:
 
+- **PWR:** 37 of its 53 control rod clusters stand in squares where the BEAVRS plant has one, and only 13 in the same bank. Bank D's outer four are on the straight lines out from the middle, not on the diagonals, which is part of why it's worth 422 pcm and not 788.
 - **PWR:** no burnable absorber (Pyrex) rods, so the boron worth (−13.3 pcm/ppm) and critical boron (1,483 ppm) are higher than in a real first core, and the hot-zero-power moderator coefficient is slightly positive.
 - **BWR:** one bundle design everywhere, and the steam voids are fixed at 0, 40 and 70 % up the core instead of following the power, so the void coefficient comes from set steps, not a boiling core.
 - **Molten salt:** β-eff is for salt standing still. In the real MSRE about a third of the delayed neutrons decayed outside the core.

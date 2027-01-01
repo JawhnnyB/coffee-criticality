@@ -32,6 +32,7 @@ One exception, 24 December, still to be approved by the owner: the after-shift g
 | Rods, steel | `#f6efe2`, `#b8b0a4` |
 
 - Heat always runs green, blue, purple, red. Never use these four in an order that says something else about heat.
+- Flat power maps (31 December 2026, still to be approved by the owner): gray is average, blue is less, red is more, and a square is brighter the further it is from average (`flat` in `src/game/core3dModel.ts`). Three quarters of the PWR's assemblies fall between 0.8 and 1.35, where the four colours above are equally bright, so the flat map looked like one blue. The 3D cores keep the four.
 - No cream or paper backgrounds on a screen.
 - The live plant drawing and its still pictures share one map, `src/game/screenPalette.ts`. Change colours there, then run `python3 tools/artkit/dark_screens.py`.
 

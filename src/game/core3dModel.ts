@@ -26,15 +26,32 @@ export const RAMP: [number, [number, number, number]][] = [
 ];
 export const RAMP_CSS = `linear-gradient(90deg, ${RAMP.map(([v, c]) => `rgb(${c.join(" ")}) ${v * 50}%`).join(", ")})`;
 
-export function heat(v: number): [number, number, number] {
+function mix(stops: typeof RAMP, v: number): [number, number, number] {
   const x = Math.max(0, Math.min(2, v));
   let i = 1;
-  while (x > RAMP[i][0]) i += 1;
-  const [a, p] = RAMP[i - 1];
-  const [b, q] = RAMP[i];
+  while (x > stops[i][0]) i += 1;
+  const [a, p] = stops[i - 1];
+  const [b, q] = stops[i];
   const t = (x - a) / (b - a);
   return [0, 1, 2].map((j) => (p[j] + (q[j] - p[j]) * t) / 255) as [number, number, number];
 }
+
+/**
+ * Flat maps, seen from above: gray is average, blue is less, red is more, and a square gets brighter the further it is from
+ * average. The 3D ramp above runs through four colours of much the same brightness where most of a core sits (0.8 to 1.35),
+ * which looks fine lit and turning, and like one blue on a flat map.
+ */
+export const FLAT: [number, [number, number, number]][] = [
+  [0, [96, 150, 255]],
+  [0.5, [40, 88, 235]],
+  [1, [74, 67, 80]],
+  [1.5, [226, 30, 46]],
+  [2, [255, 88, 60]],
+];
+export const FLAT_CSS = `linear-gradient(90deg, ${FLAT.map(([v, c]) => `rgb(${c.join(" ")}) ${v * 50}%`).join(", ")})`;
+
+export const flat = (v: number) => mix(FLAT, v);
+export const heat = (v: number) => mix(RAMP, v);
 
 function lin(a: number[], t: number) {
   const u = Math.max(0, Math.min(a.length - 1, t));

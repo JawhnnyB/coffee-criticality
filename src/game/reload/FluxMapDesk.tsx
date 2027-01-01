@@ -5,7 +5,7 @@
  * see it. The first core's map is OpenMC's own. Later ones are the player's core, burned by solver.ts. Teaching model, not a license.
  */
 import { useEffect, useMemo, useState } from "react";
-import { HeatScale, hex } from "../screens";
+import { HeatScale, flatHex } from "../screens";
 import { TeachMeta, TeachPriya } from "../TeachFrame";
 import { QuarterMap, spotsOf, WholeCore, type Cell } from "./CoreMap";
 import { GROUPS, measure, type Measured, type Reload } from "./outage";
@@ -49,7 +49,7 @@ function Reading({ m, onSign, onAbort }: { m: Measured; onSign: (hot: number, da
   for (const g of GROUPS) {
     const [e, B] = m.loading.fuel[g];
     const t = m.loading.trips[g];
-    if (shown || reads.includes(g)) cells[g] = { text: m.power[g].toFixed(2), fill: hex(Math.min(2, m.power[g])), trips: firstCore ? undefined : t };
+    if (shown || reads.includes(g)) cells[g] = { text: m.power[g].toFixed(2), fill: flatHex(Math.min(2, m.power[g])), trips: firstCore ? undefined : t };
     else if (firstCore) cells[g] = { text: `${e.toFixed(1)}`, fill: FIRST[e.toFixed(1)] };
     else cells[g] = { text: t === 0 ? "new" : String(Math.round(B)), fill: HIDDEN[Math.min(3, t)], trips: t };
   }
@@ -83,7 +83,7 @@ function Reading({ m, onSign, onAbort }: { m: Measured; onSign: (hot: number, da
                   label={(g) => `${fuel(g)}. ${spotsOf(g)}.${shown || reads.includes(g) ? ` Power ${m.power[g].toFixed(2)} times the average.` : ""}`}
                 />
               </div>
-              {shown ? <HeatScale /> : null}
+              {shown ? <HeatScale flat /> : null}
               <p className="ps-note mt-2">
                 The top left corner is the middle of the core.{" "}
                 {shown ? "The numbers are power, times the average." : firstCore ? "The numbers are uranium-235, in percent. More of it makes more power, and so do rich neighbors." : "The numbers are how much each one has burned, in MWd/kg. New fuel makes the most power, and so do fresh neighbors."}
