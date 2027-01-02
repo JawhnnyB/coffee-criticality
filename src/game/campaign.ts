@@ -264,18 +264,18 @@ export function cycleWeek(week: number, kind: PlantType = "pwr"): CycleWeek {
   return { ...base, friday };
 }
 
-/** A BWR has no soluble boron: blades and gadolinia hold the fresh fuel down, and the power shape climbs the core. */
+/** A BWR has no soluble boron: blades and gadolinia hold the fresh fuel down. The power sinks by mid-cycle, then climbs (refuel/bwrBundle.ts). */
 function bwrWeek(b: CycleWeek): Pick<CycleWeek, "line" | "numbers"> {
-  const gad = b.phase === "moc" ? 35 : b.phase === "eoc" ? 0 : 100;
+  const gad = b.phase === "moc" ? 35 : b.phase === "eoc" ? 5 : 100;
   const line =
     b.phase === "eq"
       ? "Equilibrium. Three reloads have taken out every bundle you started with. Every bundle in the core is one you designed, and the loading now looks like last cycle's."
       : b.phase === "boc"
         ? b.restart
           ? "Restart week. The reload is in, and the blades come out in sequence. Gadolinia in the new bundles holds them down while xenon builds."
-          : `Start of cycle ${b.cycle}. No boron in a BWR: control blades and gadolinia hold the fresh fuel down. Power leans to the bottom, where the water hasn't boiled yet.`
+          : `Start of cycle ${b.cycle}. No boron in a BWR: control blades and gadolinia hold the fresh fuel down. Water that hasn't boiled yet pulls power to the bottom, and the extra gadolinia down there pushes it back up.`
         : b.phase === "moc"
-          ? "Middle of cycle. The gadolinia is burning out and the bottom burns first, so the power shape climbs the core. The blade pattern is swapped every few weeks so no bundle burns unevenly beside a blade."
+          ? "Middle of cycle. The gadolinia is burning out, the bottom's first, so power has sunk toward the bottom. From here it climbs. The blade pattern is swapped every few weeks so no bundle burns unevenly beside a blade."
           : "End of cycle. The blades are nearly all out and the bottom is well burned, so power sits higher in the core. Friday the reactor comes down for refueling.";
   return { line, numbers: `Core void ≈ 40% · Blades: A/B sequence · Gadolinia left ≈ ${gad}% · No soluble boron` };
 }
@@ -340,8 +340,8 @@ function pwrWeek(week: number): CycleWeek {
   const pos = phase === "moc" ? 1 : phase === "eoc" ? 2 : 0;
   // Days and boron come from the owner's OpenMC burn runs (reload/burnData.ts): the first core, and for every later one the
   // low-leakage second core. scripts/reload.test.mjs checks them against the runs.
-  const boronPpm = (cycle === 1 ? [1150, 660, 125] : [1430, 730, 120])[pos];
-  const efpd = [24, 179, 322][pos];
+  const boronPpm = (cycle === 1 ? [1155, 655, 125] : [1425, 725, 135])[pos];
+  const efpd = [25, 185, 333][pos];
   const mtcPcmPerF = [-8, -20, -34][pos];
   const startingFuelThirds = Math.max(0, 3 - (cycle - 1));
   const outageFriday = isOutageWeek(w);

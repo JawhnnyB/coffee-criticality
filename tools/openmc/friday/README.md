@@ -9,7 +9,9 @@ python run_friday.py             # everything; stop it any time and run it again
 
 Use the `openmc-env` of the first runs. Run of 1 January 2027, owner's PC: 57 of 57 cases, 12 hours, no failures. Raw results: `reference/openmc/friday_results.zip`. The absorber rod set (`../burn`, `run_burn.py --rods`), same day, 1.2 hours: `reference/openmc/rods_results.zip`.
 
-**Nothing here is in the game yet.**
+**In the game:** `python to_game.py out` writes `src/game/refuel/fridayRuns.ts` (and the numbers `scripts/refuel.test.mjs` checks it against). Needs NumPy and SciPy.
+
+On 2 January 2027 seven short runs were added, `fresh_new_*` and `fresh_corner_v40`: the desk's redesigned reference bundle. The old one (`low`, `top`) has a pin at 1.43 times its layer's average, past the desk's own limit of 1.30, and no gadolinia on top, where real gadolinia's strength would send nearly all the power.
 
 ## Read this before using a burnup or a number of days
 

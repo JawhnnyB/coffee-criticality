@@ -8,10 +8,12 @@
  *
  * Teaching numbers from HTR-PM's published design: a 250 MWt module, about 420,000 pebbles, fuel enriched to 8.5%,
  * 7 g of heavy metal per pebble, helium in at 250 °C and out at 750 °C, an average of 15 passes and a discharge
- * burnup of 90 GWd/tHM. The equilibrium below reproduces HTR-PM's 70-day pass with those settings. Limits are
+ * burnup of 90 GWd/tHM. The equilibrium below reproduces HTR-PM's 70-day pass with those settings. How a pebble tires and
+ * where the power sits come from this game's own OpenMC runs (fridayRuns.ts, made by tools/openmc/friday). Limits are
  * teaching limits. Teaching model, not a license.
  */
 import { solveAxial } from "./axial";
+import { FRIDAY } from "./fridayRuns";
 
 export const MODULE = {
   powerMW: 250,
@@ -63,13 +65,19 @@ export interface PassResult {
   peakFuelC: number;
 }
 
-/** k∞ of a pebble at a burnup, a straight-line teaching fit for 8.5% fuel. */
+/** k∞ of a hot 8.5% pebble at a burnup, straight between the steps OpenMC burned it in. */
 export function kInfAt(burnup: number) {
-  return 1.52 - 0.0062 * burnup;
+  const { at, k } = FRIDAY.pebble;
+  const i = Math.min(at.length - 2, Math.max(0, at.findIndex((b) => b > burnup) - 1));
+  return k[i] + ((burnup - at[i]) / (at[i + 1] - at[i])) * (k[i + 1] - k[i]);
 }
 
-/** Non-leakage for the module: neutrons that don't escape through the reflectors. */
-const NON_LEAKAGE = 0.81;
+/** The whole cores we ran had no control rods and no channels in the graphite. A real one has both: our estimate of what they cost. */
+const RODS_AND_CHANNELS = 0.98;
+/** The share of neutrons that stay in the core. */
+const NON_LEAKAGE = FRIDAY.pebble.kept * RODS_AND_CHANNELS;
+/** Slices of a zone: fresh pebbles lose a lot in their first few days, which one point a zone would miss. */
+const SLICES = 10;
 
 export function evaluate(plan: PassPlan): PassResult {
   const n = Math.max(1, Math.round(plan.passes));
@@ -77,15 +85,14 @@ export function evaluate(plan: PassPlan): PassResult {
   // Every pebble in the core is on one of n passes; on pass j, in zone i, it has burned about (j + depth) / n of B.
   const kZone: number[] = [];
   for (let i = 0; i < ZONES; i++) {
-    const depth = (i + 0.5) / ZONES;
     let sum = 0;
-    for (let j = 0; j < n; j++) sum += kInfAt(((j + depth) / n) * B);
-    kZone.push(sum / n);
+    for (let s = 0; s < SLICES; s++) for (let j = 0; j < n; j++) sum += kInfAt(((j + (i + (s + 0.5) / SLICES) / ZONES) / n) * B);
+    kZone.push(sum / n / SLICES);
   }
   const mean = kZone.reduce((x, y) => x + y, 0) / ZONES;
   const k = NON_LEAKAGE * mean;
-  // Graphite moderates slowly and the core is tall: a large migration area for the axial coupling.
-  const r = solveAxial(kZone, new Array(ZONES).fill(2400), MODULE.heightCm / ZONES, 0.5);
+  // The migration area and the ends are fitted to the power shape of four whole cores.
+  const r = solveAxial(kZone, new Array(ZONES).fill(FRIDAY.pebble.m2), MODULE.heightCm / ZONES, FRIDAY.pebble.albedo);
   const power = r.power;
   // Helium flows down: it's coldest at the top.
   const total = power.reduce((x, y) => x + y, 0);

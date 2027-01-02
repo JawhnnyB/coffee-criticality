@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -18,6 +18,8 @@ writeFileSync(entry, Object.entries(mods).map(([k, f]) => `export * as ${k} from
 const b = spawnSync(process.env.ESBUILD ?? "npx", [...(process.env.ESBUILD ? [] : ["esbuild"]), entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`, "--loader:.png=empty", "--external:@tauri-apps/*"], { encoding: "utf8", cwd: root });
 if (b.status !== 0) throw new Error(b.stderr || b.stdout);
 const { B, P, S, T, K, W, V } = await import(out);
+
+const RUNS = JSON.parse(readFileSync(join(root, "scripts/fixtures/friday-runs.json"), "utf8")); // tools/openmc/friday/to_game.py
 
 const failing = (list) => list.filter((c) => !c.ok).map((c) => c.id).sort();
 
@@ -54,7 +56,7 @@ test("the brief and the sim's own lines read as each type's Friday", () => {
 test("the weeks read for each type: no boron in a BWR, no outages for a pebble bed or salt", () => {
   assert.match(K.cycleWeek(2, "bwr").numbers, /No soluble boron/);
   assert.match(K.cycleWeek(3, "bwr").line, /gadolinia/i);
-  assert.match(K.cycleWeek(3, "pwr").numbers, /Boron ≈ 1430 ppm/);
+  assert.match(K.cycleWeek(3, "pwr").numbers, /Boron ≈ 1425 ppm/);
   assert.match(K.cycleWeek(3, "pebble").friday, /pass-count review/);
   assert.equal(K.cycleWeek(2, "pebble").outageFriday, false);
   assert.match(K.cycleWeek(6, "msr").label, /Equilibrium salt/);
@@ -65,21 +67,50 @@ test("the weeks read for each type: no boron in a BWR, no outages for a pebble b
 });
 
 test("BWR bench: each design lesson is a check that fails until it's learned", () => {
-  const edges = (pin) => {
-    const x = B.uniformBundle("H");
-    for (const l of x) for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) if (r === 0 || c === 0 || r === 9 || c === 9) l[r * 10 + c] = pin;
-    return x;
-  };
+  const rim = (i) => [0, 9].includes(Math.floor(i / 10)) + [0, 9].includes(i % 10);
+  const edges = (edge, corner) => B.uniformBundle("H").map((l) => l.map((p, i) => [p, edge, corner][rim(i)]));
   const ev = (x) => failing(B.checks(B.evaluate(x)));
-  assert.deepEqual(ev(B.uniformBundle("H")), ["enrich", "fz", "hot", "kboc"], "the all-high start fails four ways");
-  assert.deepEqual(ev(edges("L")), ["fz", "hot", "kboc"], "low edges fix the enrichment, but no gadolinia leaves the bottom peak");
-  const gadTop = edges("L");
-  for (const [r, c] of [[2, 2], [2, 7], [7, 2], [7, 7], [4, 2], [2, 4], [7, 5], [5, 7]]) gadTop[2][r * 10 + c] = gadTop[1][r * 10 + c] = "G";
-  assert.ok(ev(gadTop).includes("fz"), "gadolinia at the top makes the bottom peak worse");
-  assert.deepEqual(ev(B.referenceBundle()), [], "gadolinia low, edges low: it passes");
-  const hotCorners = B.referenceBundle();
-  for (const l of hotCorners) l[0] = l[9] = "H";
-  assert.deepEqual(ev(hotCorners), ["local"], "high enrichment in the corners: pin peaking");
+  const all = ev(B.uniformBundle("H"));
+  for (const id of ["enrich", "fz", "kboc", "local"]) assert.ok(all.includes(id), `the all-high start fails ${id}`);
+  assert.deepEqual(ev(edges("L", "C")), ["fz", "kboc"], "weak edges and corners fix the enrichment and the pins, but without gadolinia nothing holds it down");
+  assert.deepEqual(ev(B.referenceBundle()), [], "gadolinia in every layer, edges low, corners lowest: it passes");
+  const bareTop = B.referenceBundle();
+  bareTop[2] = bareTop[2].map((p) => (p === "G" ? "H" : p));
+  const top = B.evaluate(bareTop);
+  assert.ok(ev(bareTop).includes("fz") && top.power.indexOf(top.fz) >= 8, "a top layer without gadolinia takes the power");
+  const same = B.referenceBundle();
+  same[2][44] = same[2][55] = "G";
+  const low = B.evaluate(same);
+  assert.ok(low.fz > B.evaluate(B.referenceBundle()).fz && low.power.indexOf(low.fz) < 6, "as much at the top as at the bottom: power leans down again");
+  for (const p of ["L", "H"]) {
+    const corners = B.referenceBundle();
+    for (const l of corners) for (const i of [0, 9, 90, 99]) l[i] = p;
+    assert.deepEqual(ev(corners).filter((id) => id === "local"), ["local"], `corners of ${p} run hot`);
+  }
+});
+
+test("BWR numbers: the desk's sums give back the OpenMC bundles they came from, and ones they never saw", () => {
+  for (const [name, r] of Object.entries(RUNS.bundles)) {
+    const layer = r.top ? 2 : 0;
+    const b = B.uniformBundle("H");
+    b[layer] = [...r.rods].map((p) => (p === "." ? "H" : p));
+    const L = B.layerOf(b, layer);
+    for (const [v, k] of Object.entries(r.k)) {
+      const got = B.layerK(L, !!r.top, Number(v.slice(1)) / 100);
+      assert.ok(Math.abs(got - k) < 0.015, `${name} ${v}: k ${got.toFixed(4)} against ${k.toFixed(4)}`);
+    }
+    const hot = Math.max(...r.pins);
+    assert.ok(Math.abs(L.localPeak - hot) < 0.06, `${name}: hottest ${L.localPeak.toFixed(3)} against ${hot}`);
+    const miss = Math.sqrt(r.pins.reduce((a, p, i) => a + (p ? (L.pinPower[i] - p) ** 2 : 0), 0) / L.pins);
+    assert.ok(miss < 0.04, `${name}: ${miss.toFixed(3)}`);
+  }
+  for (const n of ["new_low", "new_top"]) assert.ok(Math.max(...RUNS.bundles[n].pins) <= B.LIMITS.local, `OpenMC agrees that ${n} is inside the pin limit`);
+  const ref = B.referenceBundle();
+  assert.equal(ref[0].map((p, i) => (B.hasPin(0, i) ? p : ".")).join(""), RUNS.bundles.new_low.rods, "the layer OpenMC checked is the one in the game");
+  assert.equal(ref[2].map((p, i) => (B.hasPin(2, i) ? p : ".")).join(""), RUNS.bundles.new_top.rods);
+  const left = B.cycleState("moc", ref).gadLeft.reduce((a, v) => a + v, 0) / 3;
+  assert.ok(Math.abs(left - 0.35) < 0.05, `the brief says about 35% of the gadolinia is left: ${left}`);
+  assert.ok(Math.max(...B.cycleState("eoc", ref).gadLeft) < 0.2);
 });
 
 test("BWR physics: void climbs the channel, power leans down, part-length rods help the top", () => {
@@ -96,12 +127,13 @@ test("BWR physics: void climbs the channel, power leans down, part-length rods h
   assert.ok(withRods > without, "the water above the part-length rods lifts the top");
 });
 
-test("TIP traces: the axial peak climbs through the cycle", () => {
+test("TIP traces: the peak sinks as the bottom's gadolinia burns out, then ends the cycle up high", () => {
   const at = (phase) => {
-    const r = B.evaluate(B.referenceBundle(), B.cycleState(phase));
+    const r = B.evaluate(B.referenceBundle(), B.cycleState(phase, B.referenceBundle()));
     return r.power.reduce((s, p, i) => s + p * i, 0) / B.NODES;
   };
-  assert.ok(at("boc") < at("moc") && at("moc") < at("eoc"), "the power's centre of mass rises");
+  assert.ok(at("moc") < at("boc") - 0.5 && at("eoc") > at("moc") + 0.5, `${at("boc")} ${at("moc")} ${at("eoc")}`);
+  assert.ok(at("eoc") > at("boc"), "the bottom has burned most by the end");
   assert.equal(B.validBundle(B.referenceBundle()) !== null, true);
   assert.equal(B.validBundle([["X"]]), null);
 });
@@ -112,13 +144,22 @@ test("pebble bed: HTR-PM's own settings pass, and each wrong choice fails its ow
   assert.ok(Math.abs(r.daysPerPass - 70.5) < 1.5, `about 70.5 days a pass, as HTR-PM's benchmark (${r.daysPerPass.toFixed(1)})`);
   assert.ok(Math.abs(r.freshPerDay - 400) < 20);
   assert.deepEqual(ev(P.HTR_PM), []);
-  assert.deepEqual(ev({ passes: 1, burnup: 90 }), ["burnup", "pebbleKw"], "once through: hot top, pebbles overshoot");
+  assert.deepEqual(ev({ passes: 1, burnup: 90 }), ["burnup", "fuelC", "pebbleKw"], "once through: hot top, pebbles overshoot");
   assert.deepEqual(ev({ passes: 22, burnup: 90 }), ["handling"], "too many trips for the burnup meter");
   assert.deepEqual(ev({ passes: 15, burnup: 98 }), ["burnup", "k"], "burned too far: the core can not stay critical, and the outliers overshoot");
   assert.deepEqual(ev({ passes: 15, burnup: 70 }), ["economy", "handling"]);
   const once = P.evaluate({ passes: 1, burnup: 90 });
   assert.ok(once.power.indexOf(Math.max(...once.power)) <= 1, "once through, power peaks at the top");
   assert.ok(r.peakFuelC < P.LIMITS.fuelC);
+  assert.ok(ev({ passes: 6, burnup: 90 }).includes("pebbleKw"), "six trips leave the top too hot");
+});
+
+test("pebble bed: the power shape is the one in the whole cores OpenMC ran", () => {
+  for (const c of RUNS.cores) {
+    const { power } = P.evaluate({ passes: c.passes, burnup: c.burnup });
+    assert.ok(Math.abs(Math.max(...power) - Math.max(...c.axial)) < 0.1, `${c.passes} passes: ${Math.max(...power)} against ${Math.max(...c.axial)}`);
+    power.forEach((p, i) => assert.ok(Math.abs(p - c.axial[i]) < 0.21, `${c.passes} passes, zone ${i}: ${p} against ${c.axial[i]}`));
+  }
 });
 
 test("salt loop: last month's settings drift cold; the week has an answer; old salt needs cleanup", () => {

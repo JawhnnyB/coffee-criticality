@@ -140,7 +140,7 @@ test("a flux map Friday measures the right core: OpenMC's in the first cycle, th
   assert.equal(first.power["5-4"], BURN.runs.core1.steps[3].power[BURN.groups.indexOf("5-4")]);
   const later = O.measure(2, 0.5, null); // a save that never signed: the low-leakage layout stands in
   assert.equal(later.openmc, false);
-  assert.ok(Math.abs(later.days - 179) < 20);
+  assert.ok(Math.abs(later.days - 185) < 20);
 });
 
 test("the brief's days and boron are the runs'", () => {

@@ -5,6 +5,7 @@
   low_v00/v40/v70           the game's reference bundle, bottom layer: 92 rods, 8 of them gadolinia
   low_..._nogad             the same with plain 3.8 % fuel in those 8 places: the difference is what the gadolinia is worth
   top_v40/v70               the top layer: the 14 part-length rods have stopped, 78 rods left, no gadolinia in the reference bundle
+  fresh_new_low/new_top     the desk's redesigned reference bundle (2 January 2027): weak corner rods, and gadolinia in every layer
   fresh_*                   fresh bundles that change one thing at a time, to fit the desk's sums for a bundle the player draws
 
 Game bundle: GE14 sizes from ORNL (Cumberland 2021, doi 10.2172/1782042). Same temperatures, water and 25 W/gU as the check, so the check
@@ -27,10 +28,11 @@ UGD = {"U234": 6.8396e-6, "U235": 7.6521e-4, "U238": 2.1460e-2, "O16": 4.6225e-2
 RINGS = 10
 CHECK = dict(n=9, pitch=1.45, fuel=0.48, ci=0.48, co=0.55, chan=13.40, wall=0.25, cell=15.24)
 GAME = dict(n=10, pitch=1.295, fuel=0.4380, ci=0.4470, co=0.5130, chan=13.406, wall=0.2032, cell=15.24, wi=1.20, wo=1.28)
-ENRICH = {"L": 3.4, "H": 4.8, "G": 3.8}                                                                  # the desk's three pins
+ENRICH = {"C": 2.0, "L": 3.4, "H": 4.8, "G": 3.8}                                                        # the desk's pins
 WATER = {(3, 5), (3, 6), (4, 5), (4, 6), (5, 3), (5, 4), (6, 3), (6, 4)}
 PART = {(2, 5), (2, 6), (4, 7), (5, 2), (7, 3), (7, 4), (0, 3), (0, 6), (3, 0), (6, 0), (9, 3), (9, 6), (3, 9), (6, 9)}
 GAD = {(2, 2), (2, 7), (7, 2), (7, 7), (4, 2), (2, 4), (7, 5), (5, 7)}
+NEW8 = {(1, 1), (1, 8), (8, 1), (8, 8), (2, 2), (2, 7), (7, 2), (7, 7)}
 GAD9 = {(1, 2), (2, 1), (1, 6), (2, 7), (6, 1), (7, 2), (6, 7), (7, 6)}
 
 
@@ -147,13 +149,21 @@ def one_by_one(r, c):
     return r, c
 
 
-def game_pins(layer, gad=True, only=None, plus=()):
+# two layers drawn by chance, to test the desk's sums on bundles they were not fitted to
+DRAWN = {"drawn_low": "CLLLHLLLLCLLHHGGHGHLLHGHHHHLHLHHHHH..GHLLHGHG..HHLLHH..HHHHLLLH..HHHHLLHLHHHHHHLLHLHHHHHHLCLLLLLLLLC", "drawn_top": "CLL.LL.HLCLHHHLHHHHLLHHHH..LHL.HHHH..HH.LHHHH...HLLH...HHGGL.HH..GHHG.LHG..HHLHLLHHHHLHHGLCLL.LL.LLC"}
+
+
+def game_pins(layer, gad=True, only=None, plus=(), corner="L", drawn=None):
     pins = {}
+    if drawn:
+        return {divmod(i, 10): (k, recipe(ENRICH[k], k == "G"), k == "G") for i, k in enumerate(DRAWN[drawn]) if k != "."}
     for r in range(10):
         for c in range(10):
             if (r, c) in WATER or (layer == "top" and (r, c) in PART):
                 continue
             kind = only or ("L" if r in (0, 9) or c in (0, 9) else "G" if layer == "low" and (r, c) in GAD else "H")
+            if r in (0, 9) and c in (0, 9) and not only:
+                kind = corner
             if (r, c) in plus:
                 kind = "G"
             g = kind == "G" and gad
@@ -169,7 +179,9 @@ SIZE = (10000, 20, 80)
 FRESH = {"low": dict(layer="low"), "low_nogad": dict(layer="low", gad=False), "top": dict(layer="top"), "allL": dict(layer="low", only="L"),
          "allH": dict(layer="low", only="H"), "topH": dict(layer="top", only="H"), "gad1": dict(layer="mid", plus=((2, 2),)),
          "gad4": dict(layer="mid", plus=((2, 2), (2, 7), (7, 2), (7, 7))), "gad0": dict(layer="mid"),
-         "gad14": dict(layer="mid", plus=tuple(GAD) + ((1, 1), (1, 8), (8, 1), (8, 8), (4, 4), (5, 5)))}
+         "gad14": dict(layer="mid", plus=tuple(GAD) + ((1, 1), (1, 8), (8, 1), (8, 8), (4, 4), (5, 5))),
+         "new_low": dict(layer="mid", corner="C", plus=(*NEW8, (4, 4), (5, 5))), "new_top": dict(layer="top", corner="C", plus=tuple(NEW8)),
+         "corner": dict(layer="mid", corner="C"), "drawn_low": dict(layer="low", drawn="drawn_low"), "drawn_top": dict(layer="top", drawn="drawn_top")}
 CASES = [f"check_{v}" for v in WET] + [f"low_{v}{g}" for v in WET for g in ("", "_nogad")] + ["top_v40", "top_v70"]
 CASES = [f"fresh_{k}_{v}" for k in FRESH for v in WET] + CASES
 

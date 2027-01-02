@@ -1139,3 +1139,10 @@ He sent a five-minute phone recording. It's a boiling water plant, not a PWR: a 
 6. Bring one small live board into the story. All of ours are on the computer, which opens after it.
 
 Not for us: a real accident as entertainment. If Fukushima is ever in this game, it belongs in the Academy, with sources.
+
+## The PC's OpenMC runs, in the game (2 January 2027, Claude, on `c/pc-runs-0101`, waiting for the owner)
+
+- **Core days and boron** now come from the corrected burn runs, and every burnup and day is 3.5% longer (`docs/facts.md` says why). The first core runs 376 days. The game's solver was fitted again to two of the cores and still lands within 1.5% on the days of the other two, and of a third core it never saw.
+- **The bundle bench** runs on our own bundles. Three things changed for the player. There is a fourth rod, 2.0%, for the corners: with the old three, no sensible layout met the 1.30 pin limit, which stays. Real gadolinia is four times as strong as the old number, so every layer needs some, and a top without any takes nearly all the power. And over a cycle the power first sinks, then climbs, because the bottom's gadolinia burns out first. The old text said it only climbs.
+- **The pass count** uses a burned pebble and four whole cores. Six passes now leaves the top too hot; fifteen still passes everything. The 2% of k kept back for control rods and channels is our estimate.
+- **Not put in:** absorber rods in the second core. They cut its first boron from 1,874 to 1,167 ppm and cost about 39 days. They could be a choice on the shuffle desk.
