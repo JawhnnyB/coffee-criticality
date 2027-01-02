@@ -19,7 +19,9 @@ Raw output of the full run of the Coffee & Criticality OpenMC model set: the fou
 | `bwr_even_map.json` | 24 and 25 December 2026: the BWR's power map, height profile and k at five blade positions, from two longer runs each, evened out (`tools/openmc/bwr_even.py`). The 3D core, the Academy and the Results app show these, not the first run's |
 | `neutron_life_results.zip` | 23 December 2026: where every neutron goes, 19 cases, 2 h (`tools/openmc/neutron_life`). Read by `to_game.py` there |
 | `neutron_life.csv` | k of those 19 cases, one row each. Three are new fuels: 3.5, 4.5 and 5.0 % |
-| `burn_results.zip` | 23 December 2026: four whole PWR cores and six assemblies burned, 2 h 10 min (`tools/openmc/burn`). Read by `to_game.py` there |
+| `burn_results.zip` | 24 December 2026: four whole PWR cores and six assemblies burned (`tools/openmc/burn`), with the power held steady over each step (`method` 2). Read by `to_game.py` there, which multiplies burnups and days by 1.035 (`tools/openmc/friday/README.md` says why). Replaces the first set of 23 December, whose whole-core power swung from step to step |
+| `rods_results.zip` | 1 January 2027: the same second core with absorber rods, and a third core, 1.2 h (`run_burn.py --rods`). Not in the game. The third core tests the game's solver |
+| `friday_results.zip` | 1 and 2 January 2027: the BWR bundle and the pebble, 12 h (`tools/openmc/friday`). Read by `to_game.py` there |
 | `checks.json`, `compare.py` | Each derived number beside the range expected before the run, and the script that made it |
 | `run.log` | The run's own log (local only: `*.log` is git-ignored) |
 

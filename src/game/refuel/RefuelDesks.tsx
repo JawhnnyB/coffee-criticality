@@ -156,7 +156,7 @@ function AxialBars({ values, labels, max, color, testId, onPick, hidden }: { val
 
 // --- BWR: the bundle bench -----------------------------------------------------------------------------------------
 
-const PIN_COLOR: Record<B.Pin, string> = { L: "#ead48c", H: "#d9822b", G: "#6f8f6a" };
+const PIN_COLOR: Record<B.Pin, string> = { C: "#f7efd6", L: "#ead48c", H: "#d9822b", G: "#6f8f6a" };
 const LAYER_NAME = ["Bottom third", "Middle third", "Top third (part-length rods end below it)"];
 
 export function BundleBench({
@@ -195,9 +195,10 @@ export function BundleBench({
       intro={
         <>
           One bundle, three layers, one boiling channel. Water enters at the bottom and leaves as a steam-water mix, so
-          the bottom moderates best and power leans down. Gadolinia low down pushes it back up. The part-length rods
-          end below the top layer, leaving room for water where the steam is thickest. Pins on the edges and corners
-          sit by the water gap between bundles and run hot: give them lower enrichment.
+          the bottom moderates best and power leans down. Gadolinia soaks up neutrons: every fresh layer needs some, and
+          the bottom a little more than the top. The part-length rods end below the top layer, leaving room for water
+          where the steam is thickest. Pins on the edges sit by the water gap between bundles and run hot, and the four
+          corners run hottest: lower enrichment on the edges, lowest in the corners.
         </>
       }
       onAbort={onAbort}
@@ -206,7 +207,7 @@ export function BundleBench({
       signLabel={practice ? "Done practicing" : ok ? "Sign the bundle" : "Not yet within limits"}
     >
       <div className="mb-3 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Pin to place">
-        {(["L", "H", "G"] as const).map((p) => (
+        {(["C", "L", "H", "G"] as const).map((p) => (
           <button
             key={p}
             type="button"
@@ -282,8 +283,9 @@ export function BundleBench({
 
 /**
  * Weeks without an outage. A traversing in-core probe runs up a channel and reads the power at each height. The trace
- * is hidden until you find the peak: tap a height to read it. Where the cycle is decides the shape: early on the
- * gadolinia holds the bottom down; later it's burned out and the bottom has burned most, so the peak climbs.
+ * is hidden until you find the peak: tap a height to read it. Where the cycle is decides the shape: early on
+ * gadolinia holds the bottom down. It burns out there first, so by mid-cycle the peak has sunk. By the end the bottom has burned most, and
+ * the peak is up high.
  */
 export function TipTrace({
   bundle,
@@ -298,7 +300,7 @@ export function TipTrace({
   onDone: (fz: number) => void;
   onAbort: () => void;
 }) {
-  const st = useMemo(() => B.cycleState(phase), [phase]);
+  const st = useMemo(() => B.cycleState(phase, bundle), [phase, bundle]);
   const r = useMemo(() => B.evaluate(bundle, st), [bundle, st]);
   const peak = r.power.indexOf(Math.max(...r.power));
   const [reads, setReads] = useState<number[]>([]);
@@ -315,8 +317,8 @@ export function TipTrace({
       intro={
         <>
           No fuel moves this week. The probe has run up the channel of the bundle you designed. Tap a height to read
-          it. Gadolinia left: about {Math.round(st.gadLeft * 100)}%. The bottom burns first, and as the gadolinia
-          burns out the peak climbs.
+          it. Gadolinia left: about {Math.round((st.gadLeft.reduce((a, v) => a + v, 0) / 3) * 100)}%. It burns out at the bottom first,
+          so by the middle of a cycle the peak has sunk. By the end the bottom has burned most, and the peak is up high.
         </>
       }
       onAbort={onAbort}

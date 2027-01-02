@@ -40,8 +40,19 @@ KEYS = [("D", 0), ("D", 1), ("Sa", 0), ("Sa", 1), ("S12", None), ("nSf", 0), ("n
 TRACE = (0.00078, 0.00402)
 
 
+# The burn chain credits a split atom with 193 to 202 MeV. A reactor also keeps the heat of the gammas given off when neutrons are captured:
+# 6.9 MeV for each fission, counted in tools/openmc/friday (README). So the fuel did 3.5 % more than its label says, at every step.
+HEAT = 1.035
+
+
 def load(name):
-    return json.load(open(os.path.join(SRC, name + ".json")))
+    d = json.load(open(os.path.join(SRC, name + ".json")))
+    if name.startswith("core") and d.get("method") != 2:
+        sys.exit(f"{name} was burned the old way, with a power that swings. Use the results of 24 December 2026 or later.")
+    for s in d["steps"]:
+        s["burnup"], s["days"] = round(s["burnup"] * HEAT, 5), s["days"] * HEAT
+    d["end"], d["endDays"] = d["end"] * HEAT, d["endDays"] * HEAT
+    return d
 
 
 def spots(g):
