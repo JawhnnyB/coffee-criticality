@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='utf-8'?>
+<materials>
+  <material id="1" name="graphite (CGB)" temperature="911.0">
+    <density units="g/cm3" value="1.86"/>
+    <nuclide ao="0.9893" name="C12"/>
+    <nuclide ao="0.0107" name="C13"/>
+    <sab name="c_Graphite"/>
+  </material>
+  <material depletable="true" id="2" name="fuel salt, 2.00 mol % UF4, U 19.75 %" temperature="911.0">
+    <density units="g/cm3" value="2.4561478189595247"/>
+    <nuclide ao="1.2774890043981e-05" name="Li6"/>
+    <nuclide ao="0.25548502598960415" name="Li7"/>
+    <nuclide ao="0.11635345861655337" name="Be9"/>
+    <nuclide ao="0.6001599360255898" name="F19"/>
+    <nuclide ao="0.010285885645741703" name="Zr90"/>
+    <nuclide ao="0.0022431027588964416" name="Zr91"/>
+    <nuclide ao="0.0034286285485805685" name="Zr92"/>
+    <nuclide ao="0.0034746101559376256" name="Zr94"/>
+    <nuclide ao="0.0005597760895641744" name="Zr96"/>
+    <nuclide ao="1.4260745894585287e-05" name="U234"/>
+    <nuclide ao="0.0015954935438515913" name="U235"/>
+    <nuclide ao="0.006387046989742029" name="U238"/>
+  </material>
+  <material id="3" name="INOR-8 (Hastelloy N)" temperature="911.0">
+    <density units="g/cm3" value="8.86"/>
+    <nuclide ao="0.020069040534154075" name="Si28"/>
+    <nuclide ao="0.0010195228403165355" name="Si29"/>
+    <nuclide ao="0.0006728633131822257" name="Si30"/>
+    <nuclide ao="0.0035750842287361664" name="Cr50"/>
+    <nuclide ao="0.06894194072303213" name="Cr52"/>
+    <nuclide ao="0.007817462659890062" name="Cr53"/>
+    <nuclide ao="0.0019459319219703184" name="Cr54"/>
+    <nuclide ao="0.003198442856730352" name="Fe54"/>
+    <nuclide ao="0.05020871272479671" name="Fe56"/>
+    <nuclide ao="0.0011595381374528" name="Fe57"/>
+    <nuclide ao="0.0001543132396232608" name="Fe58"/>
+    <nuclide ao="0.503313656254865" name="Ni58"/>
+    <nuclide ao="0.19387551929269625" name="Ni60"/>
+    <nuclide ao="0.00842763458331564" name="Ni61"/>
+    <nuclide ao="0.02687098683486333" name="Ni62"/>
+    <nuclide ao="0.0068432481536248434" name="Ni64"/>
+    <nuclide ao="0.01480695657711903" name="Mo92"/>
+    <nuclide ao="0.00932440830561866" name="Mo94"/>
+    <nuclide ao="0.01614192650939886" name="Mo95"/>
+    <nuclide ao="0.016987747153515084" name="Mo96"/>
+    <nuclide ao="0.009782985763272035" name="Mo97"/>
+    <nuclide ao="0.024854898204813014" name="Mo98"/>
+    <nuclide ao="0.010007179187013686" name="Mo100"/>
+  </material>
+  <material id="4" name="Inconel 600" temperature="911.0">
+    <density units="g/cm3" value="8.47"/>
+    <nuclide ao="0.007421224886071094" name="Cr50"/>
+    <nuclide ao="0.1431109348628333" name="Cr52"/>
+    <nuclide ao="0.016227631218080886" name="Cr53"/>
+    <nuclide ao="0.0040394008873551514" name="Cr54"/>
+    <nuclide ao="0.00521461155476382" name="Mn55"/>
+    <nuclide ao="0.004797491727988824" name="Fe54"/>
+    <nuclide ao="0.07531036030964697" name="Fe56"/>
+    <nuclide ao="0.0017392446486926122" name="Fe57"/>
+    <nuclide ao="0.0002314615341818389" name="Fe58"/>
+    <nuclide ao="0.505067721065769" name="Ni58"/>
+    <nuclide ao="0.1945511819175046" name="Ni60"/>
+    <nuclide ao="0.008457005169784024" name="Ni61"/>
+    <nuclide ao="0.026964633116571664" name="Ni62"/>
+    <nuclide ao="0.006867097100756288" name="Ni64"/>
+  </material>
+  <material id="5" name="70 Gd2O3 - 30 Al2O3 wt %" temperature="911.0">
+    <density units="g/cm3" value="5.873"/>
+    <nuclide ao="0.599772" name="O16"/>
+    <nuclide ao="0.00022800000000000004" name="O17"/>
+    <nuclide ao="0.24151073311916765" name="Al27"/>
+    <nuclide ao="0.0003169785337616647" name="Gd152"/>
+    <nuclide ao="0.003455066018002145" name="Gd154"/>
+    <nuclide ao="0.02345641149836319" name="Gd155"/>
+    <nuclide ao="0.032442752930506386" name="Gd156"/>
+    <nuclide ao="0.02480357026685027" name="Gd157"/>
+    <nuclide ao="0.03936873389319877" name="Gd158"/>
+    <nuclide ao="0.03464575374014995" name="Gd160"/>
+  </material>
+</materials>
