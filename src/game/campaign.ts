@@ -266,7 +266,7 @@ export function cycleWeek(week: number, kind: PlantType = "pwr"): CycleWeek {
 
 /** A BWR has no soluble boron: blades and gadolinia hold the fresh fuel down. The power sinks by mid-cycle, then climbs (refuel/bwrBundle.ts). */
 function bwrWeek(b: CycleWeek): Pick<CycleWeek, "line" | "numbers"> {
-  const gad = b.phase === "moc" ? 35 : b.phase === "eoc" ? 5 : 100;
+  const gad = b.phase === "moc" ? 35 : b.phase === "eoc" ? 10 : 100;
   const line =
     b.phase === "eq"
       ? "Equilibrium. Three reloads have taken out every bundle you started with. Every bundle in the core is one you designed, and the loading now looks like last cycle's."

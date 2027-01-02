@@ -178,7 +178,7 @@ All from this game's own OpenMC runs (`OPENMC_RUN`), unless it says teaching num
 | Number in the game | Where | Basis |
 |---|---|---|
 | Core days and boron: first core 376 days, worn fuel outside 373, new fuel outside 310, new fuel in the middle 341 | Fuel shuffle, flux map, Results, the brief | Four burned cores, `tools/openmc/burn`. Burnups and days are 3.5% longer than the raw files: the burn chain leaves out the heat of neutron-capture gammas, 6.9 MeV a fission by our own count |
-| k∞ of a bundle layer by enrichment, steam and gadolinia; pin powers; how gadolinia burns away | Bundle bench, TIP traces | Fresh and burned bundles, `tools/openmc/friday`. 3% gadolinia is our choice |
+| k∞ of a bundle layer by enrichment, steam and gadolinia; pin powers; how gadolinia burns away | Bundle bench, TIP traces | Fresh and burned bundles, `tools/openmc/friday`. 3% gadolinia is our choice. On layouts it was not fitted to, the desk's hottest pin can be off by 0.08 |
 | Corner rods of 2.0% | Bundle bench | Our choice. Real bundles use weak corner rods for the same reason, the water on two sides |
 | Steam up the channel, axial spread, the five limits, 7 and 15 MWd/kg at mid and end of cycle | Bundle bench, TIP traces | Teaching numbers |
 | k∞ of an 8.5% pebble by burnup, power by height | Pass count | One pebble burned, four whole cores. No measured curve of 8.5% pebble fuel was found, so it is a prediction |

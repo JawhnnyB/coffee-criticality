@@ -100,17 +100,22 @@ test("BWR numbers: the desk's sums give back the OpenMC bundles they came from, 
       assert.ok(Math.abs(got - k) < 0.015, `${name} ${v}: k ${got.toFixed(4)} against ${k.toFixed(4)}`);
     }
     const hot = Math.max(...r.pins);
-    assert.ok(Math.abs(L.localPeak - hot) < 0.06, `${name}: hottest ${L.localPeak.toFixed(3)} against ${hot}`);
+    // Layers drawn by chance, never fitted, are harder: gadolinia side by side, strong rods on the rim.
+    assert.ok(Math.abs(L.localPeak - hot) < (r.fitted ? 0.04 : 0.08), `${name}: hottest ${L.localPeak.toFixed(3)} against ${hot}`);
     const miss = Math.sqrt(r.pins.reduce((a, p, i) => a + (p ? (L.pinPower[i] - p) ** 2 : 0), 0) / L.pins);
-    assert.ok(miss < 0.04, `${name}: ${miss.toFixed(3)}`);
+    assert.ok(miss < (r.fitted ? 0.025 : 0.045), `${name}: ${miss.toFixed(3)}`);
   }
   for (const n of ["new_low", "new_top"]) assert.ok(Math.max(...RUNS.bundles[n].pins) <= B.LIMITS.local, `OpenMC agrees that ${n} is inside the pin limit`);
   const ref = B.referenceBundle();
   assert.equal(ref[0].map((p, i) => (B.hasPin(0, i) ? p : ".")).join(""), RUNS.bundles.new_low.rods, "the layer OpenMC checked is the one in the game");
   assert.equal(ref[2].map((p, i) => (B.hasPin(2, i) ? p : ".")).join(""), RUNS.bundles.new_top.rods);
-  const left = B.cycleState("moc", ref).gadLeft.reduce((a, v) => a + v, 0) / 3;
-  assert.ok(Math.abs(left - 0.35) < 0.05, `the brief says about 35% of the gadolinia is left: ${left}`);
-  assert.ok(Math.max(...B.cycleState("eoc", ref).gadLeft) < 0.2);
+  for (const [phase, week] of [["moc", 7], ["eoc", 4]]) {
+    const cw = K.cycleWeek(week, "bwr");
+    assert.equal(cw.phase, phase);
+    const says = Number(cw.numbers.match(/Gadolinia left ≈ (\d+)%/)[1]) / 100;
+    const left = B.cycleState(phase, ref).gadLeft.reduce((a, v) => a + v, 0) / 3;
+    assert.ok(Math.abs(left - says) < 0.03, `${phase}: the brief says ${says}, the bundle has ${left}`);
+  }
 });
 
 test("BWR physics: void climbs the channel, power leans down, part-length rods help the top", () => {
